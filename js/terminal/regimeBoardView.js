@@ -91,7 +91,7 @@ ${rows}<p class="muted bv-note">${h?.recordedSince ? `The server has recorded ev
 
 // the measured size of each effect, from its Evidence Book entry (2026-12-29: the row said a condition mattered, not by how much)
 const EDGE_SIZE = { 'forecast-miss-shock-fx': 'FX ranges ran 6% beyond the forecast with 4 of the 5 on, 15% with all 5 (2020 to 2026)', 'forecast-miss-shock-idx': 'index ranges ran 6% beyond the forecast with both on, 4% inside it with neither (2020 to 2026)', 'forecast-miss-month-end-fx': 'FX ranges ran about 7% beyond the forecast on these sessions (2020 to 2026)', 'vix-inversion': 'on the first day it inverts, the next week was wider by 0.8 average days on the S&P 500 and Nasdaq, 0.4 on USD/JPY and gold (86 cases since 2008)' };
-function edgesCard(rb, cov) {
+function edgesCard(rb, cov, { coverageBelow = false } = {}) {
   if (!rb.edges?.length) return '';
   const GR = { ROBUST: 'up', PLAUSIBLE: 'gold', FRAGILE: '' };
   // a broker's symbol never reaches the reader (site review 2026-12-29: "SPX500_USD" in a reading)
@@ -100,7 +100,7 @@ function edgesCard(rb, cov) {
   const rows = [...rb.edges].sort((a, b) => (b.active === true) - (a.active === true)).map(e => `<tr><td>${esc(plain(e.label))}</td><td><span class="chip ${GR[e.grade] ?? ''}">${esc(String(e.grade ?? '').toLowerCase())}</span></td><td>${e.active === true ? '<span class="chip gold">on today</span>' : e.active === false ? '<span class="chip">off today</span>' : '<span class="chip">not scored</span>'}</td><td class="bv-why">${esc(plain(e.why ?? ''))}${EDGE_SIZE[e.id] ? `<div class="muted" style="font-size:11px">Measured: ${esc(EDGE_SIZE[e.id])}.</div>` : ''}</td></tr>`).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Registered range edges</span><span class="r muted">conditions that have been shown to change the size of the day</span></div>
 <div class="scroll"><table><thead><tr><th>Condition</th><th>Grade</th><th>Today</th><th>Reading</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="muted bv-note">These are range effects (how wide the day tends to run), never direction. "On today" means the condition is met now. The grade is how well the finding held when our audit re-ran it (robust, plausible, fragile); the Evidence Book tags at the foot carry the first study's own verdict, so one finding can read "validated" there and "plausible" here. How often the plain range lines held, market by market, is in "Did the range lines hold?" further down.</p>${rangeLineRecord(cov) ? `<p style="font-size:12.5px;margin:6px 0 0"><span class="chip gold">measured</span> ${esc(rangeLineRecord(cov))}</p>` : ''}</div>`;
+<p class="muted bv-note">These are range effects (how wide the day tends to run), never direction. "On today" means the condition is met now. The grade is how well the finding held when our audit re-ran it (robust, plausible, fragile); the Evidence Book tags at the foot carry the first study's own verdict, so one finding can read "validated" there and "plausible" here. How often the plain range lines held, market by market, is in "Did the range lines hold?" ${coverageBelow ? 'directly below' : 'further down'}.</p>${!coverageBelow && rangeLineRecord(cov) ? `<p style="font-size:12.5px;margin:6px 0 0"><span class="chip gold">measured</span> ${esc(rangeLineRecord(cov))}</p>` : ''}</div>`;
 }
 
 /** The whole board. rb = /api/regime-board. */
@@ -117,6 +117,12 @@ export function boardHtml(rb, extra = {}) {
   ].filter(Boolean).join('');
   const stamp = `<div class="bv-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Regimes here describe size and backdrop. Where a regime has been tested it changed how wide the day runs; none has been shown to call direction.</span></div>`;
   const links = ownerOnly(` ${ownerLink('regime.html', 'Regime page')} · ${ownerLink('state.html', 'Market State page')}.`);
+  // SITE MAP 2.16 (2026-12-30): Markets & FX draws the board in two parts. 'edges' is the Registered range edges card alone, second on the page, with "Did the range
+  // lines hold?" directly under it (so the lines' record is printed once, there). 'rest' is everything else, each piece folded with its reading on the bar; the opening
+  // sentence is not drawn, because the section's lead says the same from the same payload.
+  if (extra?.part === 'edges') return `<div class="sfc" data-surface="panel.macro.regime"><div data-jump="Registered range edges" data-jump-top>${edgesCard(rb, E?.['markets-extra']?.coverage, { coverageBelow: true })}</div></div>`;
+  if (extra?.part === 'rest') return `<div class="sfc" data-surface="panel.macro.regime"><div data-jump="Stress flags, quiet or active, textbook lenses">${cardFold('stressflags', 'Daily stress flags and the correlation regime', `<div style="margin-top:4px">${top.now}</div>`, lines.stressflags ?? '')}${cardFold('quietactive', 'Quiet or active today, market by market', hmmCard(rb), lines.quietactive ?? '')}${cardFold('quadrant', 'US growth × inflation: the textbook name for the levels now (the headline word is on Economy)', top.quad, lines.quadrant ?? '')}${cardFold('lenses', 'Seven lenses on where the market is (reference: textbook names)', lensesCard(rb, E), lines.lenses ?? '')}
+<p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div></div>`;
   return `<div class="sfc" data-surface="panel.macro.regime">${head}
 ${say ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
 <div style="margin-top:14px">${edgesCard(rb, E?.['markets-extra']?.coverage)}</div>

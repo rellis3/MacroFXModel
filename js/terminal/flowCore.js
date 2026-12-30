@@ -260,7 +260,7 @@ export const PROMOS = [
   { id: 'flags', host: 'stress', label: 'Risk flags with their evidence', text: 'Each stress light beside what the tests found for it', target: 'panel.insight.flags' },
   // (2026-11-29) no promo on the Overview strength line any more: the line itself is the link to the one board (Currencies tab), so a second button would repeat it
   { id: 'unusual', host: 'overview', label: 'What is unusual right now', text: 'Every series ranked by how extreme it is against its own history', target: 'panel.insight.unusual' },
-  { id: 'economies', host: 'macro', label: 'World economies', text: 'Growth, prices, jobs and spending for the eight economies', target: 'panel.insight.economies' },
+  // (2026-12-30) no World economies link on Macro any more: the board itself is on Macro, Economy now (site map change 3), under the eight-economies table
 ];
 export const promosFor = host => PROMOS.filter(p => p.host === host);
 export function promoHtml(p) {
