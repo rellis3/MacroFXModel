@@ -31,11 +31,13 @@ const switchOf = o => (o?.gamma ? o.gamma.switchPrice : o?.gammaFlip);
  * session-refs), expiries = the edition's expiry block. Each market: { key, name, dp, open, price, hi, lo, reachUp, reachDn, reachUp75, reachDn75, pdh, pdl, pdc,
  * flip, callWall, putWall, expiry {k, n}, oiAsOf, levels: [{ id, label, price, kind }] } where kind = 'tested' | 'ref' | 'options'.
  */
-export function levelsBlock(rows, vf, oi, sr, expiries = null) {
+/* 2026-12-30: ql = the QLIKE board ({ session, levels }): the terminal's forecast lines, so the Letter's map draws the same ones where it is for the market's own day and covers it. */
+const qlLines = (ql, key, day) => { const q = ql?.session && (!day || ql.session === day) ? ql.levels?.[String(key).toUpperCase()] : null; return fin(q?.oh_p50) && fin(q?.ol_p50) ? { oh50: q.oh_p50, oh75: q.oh_p75, ol50: q.ol_p50, ol75: q.ol_p75, hl50: q.hl_p50 } : null; };
+export function levelsBlock(rows, vf, oi, sr, expiries = null, ql = null) {
   const V = dataOf(vf)?.instruments ?? {}, O = dataOf(oi)?.markets ?? {}, S = dataOf(sr)?.instruments ?? {}, R = Object.fromEntries((rows ?? []).filter(x => x?.key).map(x => [x.key, x]));
   const out = [];
   for (const m of LEVEL_MARKETS) {
-    const s = S[m.key], v = V[m.key], o = O[m.oi], row = R[m.key], D = v ? dayLinesOf(v) : null;
+    const s = S[m.key], v = V[m.key], o = O[m.oi], row = R[m.key], q = qlLines(ql, m.key, s?.date), D = q ?? (v ? dayLinesOf(v) : null);
     const open = fin(s?.dayOpen) ? s.dayOpen : null; if (!open) continue;
     const at = pct => (fin(pct) ? r(open * (1 + pct / 100), m.dp + 1) : null);
     const price = row && fin(row.oc) ? at(row.oc) : null;
@@ -43,7 +45,7 @@ export function levelsBlock(rows, vf, oi, sr, expiries = null) {
       key: m.key, name: m.name, dp: m.dp, date: s.date ?? null, open: r(open, m.dp + 1), price,
       hi: row && fin(row.oh) ? at(Math.max(row.oh, row.oc ?? 0, 0)) : null, lo: row && fin(row.ol) ? at(-Math.max(row.ol, -(row.oc ?? 0), 0)) : null,
       reachUp: fin(D?.oh50) ? at(D.oh50) : null, reachDn: fin(D?.ol50) ? at(-D.ol50) : null,
-      reachUp75: fin(D?.oh75) ? at(D.oh75) : null, reachDn75: fin(D?.ol75) ? at(-D.ol75) : null, usualRange: fin(v?.hl_p50) ? r(v.hl_p50, 2) : null,   // the forecast median day range (core vol-forecast hl_p50), the one range figure (2026-12-22)
+      reachUp75: fin(D?.oh75) ? at(D.oh75) : null, reachDn75: fin(D?.ol75) ? at(-D.ol75) : null, usualRange: fin(q?.hl50) ? r(q.hl50, 2) : fin(v?.hl_p50) ? r(v.hl_p50, 2) : null,   // the forecast median day range (core vol-forecast hl_p50), the one range figure (2026-12-22)
       pdh: fin(s.prior?.pdh) ? s.prior.pdh : null, pdl: fin(s.prior?.pdl) ? s.prior.pdl : null, pdc: fin(s.prior?.pdc) ? s.prior.pdc : null,
       flip: o && !o.dataWarning && fin(switchOf(o)) ? r(switchOf(o), m.dp + 1) : null, callWall: o && !o.dataWarning && fin(o.callWall) ? r(o.callWall, m.dp + 1) : null,
       putWall: o && !o.dataWarning && fin(o.putWall) ? r(o.putWall, m.dp + 1) : null, oiAsOf: o?.oiAsOf ?? null, expiry: null,

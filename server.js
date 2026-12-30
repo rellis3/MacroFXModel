@@ -42840,7 +42840,8 @@ async function _pcRun() {
   let recRun = null, recLad = null;   // kept for the morning sheet's rows below
   { const { forecastGroups } = await import('./js/jarvis/forecastCheck.js'), [fRun, fLad, fRead] = await Promise.all(['desk-run', 'vol-forecast/persist-ladder/json', 'global-read'].map(soft));
     recRun = fRun; recLad = fLad;
-    same.push(...forecastGroups({ run: fRun, ladder: fLad, read: fRead })); }
+    const [fQl, fUsed, fHx] = await Promise.all([soft('vol-forecast/ladder-v2/qlike-today?track=cfd'), soft('core/range-used'), _hxFacts(_dpLondonDate(now)).catch(() => null)]);
+    same.push(...forecastGroups({ run: fRun, ladder: fLad, read: fRead, qlike: fQl, used: fUsed, facts: fHx })); }
   // What moved and why must rank every market the live layer shows (2026-12-29: it said "nothing unusual" while platinum and palladium, which it did not hold,
   // were up over 4% on the tile above it). The universe is a pure list, so this costs one read of the live layer.
   const mlv = await soft('market-live'), mwIds = new Set(_mwUniverse().map(m => m.id)), mwMiss = Object.keys(mlv?.markets ?? {}).filter(k => !mwIds.has(k));

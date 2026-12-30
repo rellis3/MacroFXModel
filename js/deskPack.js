@@ -182,6 +182,12 @@ export function regimeFxForDesk(j) {
   const { movesPriced, direction, ...p } = j.policy;
   return { ...j, policy: { ...p, note: 'gapBp = the 2-year yield less the policy rate: a yield gap, term premium included. For the hikes or cuts priced read cb-expectations (futures).' } };
 }
+/** The QLIKE board cut to its widths, in the shape every ladder here has ({ oh, ol, hl } by p50/p75/p90), dated by its session. */
+export function qlikeLines(d) {
+  if (!d?.session || !d.levels) return d;
+  const leg = (v, k) => Object.fromEntries(['p50', 'p75', 'p90'].filter(q => Number.isFinite(v?.[`${k}_${q}`])).map(q => [q, Math.round(v[`${k}_${q}`] * 1000) / 1000]));
+  return { ok: d.ok, session_date: d.session, what: 'QLIKE per-line forecast lines, % of the 00:00 London open: how far, never which way', instruments: Object.fromEntries(Object.entries(d.levels).map(([n, v]) => [n, { oh: leg(v, 'oh'), ol: leg(v, 'ol'), hl: leg(v, 'hl') }])) };
+}
 const F = (skill, path, maxAgeH, extra = {}) => ({ id: path.replace(/\?.*$/, ''), skill, path, maxAgeH, ...extra });
 // A central bank's newest decision on or before `now` (its calendar in js/<bank>Calendar.js), as YYYY-MM-DD. A bank's
 // */latest document older than this does not cover that decision, so the pack marks it stale (validation 2026-12-12:
@@ -275,6 +281,7 @@ export const DESK_FEEDS = [
   F('vol_iv', 'vol-forecast', 1 * D, { maxBytes: 400_000 }),   // the core vol feed: every instrument's lines; ~200 KB raw
   F('vol_iv', 'vol-forecast/session', 1 * D),
   F('vol_iv', 'vol-forecast/persist-ladder/json?line=site', 1 * D),   // "Forecast · chosen ★" (forecast-pick, validated): the card price lines where it covers the market (prereg A17)
+  F('vol_iv', 'vol-forecast/ladder-v2/qlike-today?track=cfd', 1 * D, { trim: qlikeLines }),   // the QLIKE per-line lines: the terminal's forecast lines and size of day (owner 2026-11-26, 2026-12-30; prereg A28), so the cards' price lines where they cover the market
   F('vol_iv', 'vol-forecast/weekly', 7 * D),
   F('vol_iv', 'vol-forecast/intelligence', 1 * D),
   F('vol_iv', 'cvol', 5 * D),   // FRED daily vol indices: Thursday's close is the newest on a Monday morning; stale series are named by the payload (staleParts)

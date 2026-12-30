@@ -46,3 +46,8 @@ assert.equal(g.length, 1); assert.equal(g[0].met, true); assert.equal(g[0].now, 
 }
 
 console.log('helixLetterData: ok');
+
+// 2026-12-30: the Letter's map draws the terminal's lines (QLIKE) where that board is for the market's day; another day's board is not used
+{ const day = sr.data.instruments.EURUSD.date ?? null, q = { session: day ?? 'x', levels: { EURUSD: { oh_p50: 0.2, oh_p75: 0.37, ol_p50: 0.21, ol_p75: 0.37, hl_p50: 0.48 } } };
+  const row = b => (b?.markets ?? b)?.find?.(x => x.key === 'EURUSD'), a = row(levelsBlock(rows, vf, oi, sr, null, q)), o = row(levelsBlock(rows, vf, oi, sr, null, { ...q, session: '1999-01-01' })), n = row(levelsBlock(rows, vf, oi, sr));
+  assert.equal(a.usualRange, 0.48); assert.ok(Math.abs(a.reachUp / a.open - 1.002) < 1e-4); if (day) assert.equal(o.usualRange, n.usualRange); }

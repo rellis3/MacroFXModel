@@ -335,7 +335,7 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
   e.awards = awardsOf(e.markets, e.ranges, e.rates);
   e.leadMove = leadOf(e.markets, part === 'morning' ? 'so far' : 'today'); e.unusual = unusualRows(extras.scan, label);      // one lead for every page; how unusual by this time of day
   // the professional pages (2026-12-11, js/jarvis/helixLetterData.js): each from a core dataset, each optional
-  try { e.levels = levelsBlock(inp?.rows, extras.vf, extras.oi, extras.sr, e.expiries); } catch { e.levels = null; }
+  try { e.levels = levelsBlock(inp?.rows, extras.vf, extras.oi, extras.sr, e.expiries, extras.ql ?? null); } catch { e.levels = null; }
   try { e.positioning = positioningBlock(extras.cot); } catch { e.positioning = null; }
   try { e.options = optionsBlock(extras.oi, e.ranges, label, extras.facts?.ivrv ?? null); } catch { e.options = null; }
   try { e.charts = chartsBlock(extras.charts, extras.facts ?? null); } catch { e.charts = null; }

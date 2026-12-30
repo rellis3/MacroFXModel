@@ -278,6 +278,11 @@ export function groupData(pack, names) {
   const rawVf = feed('vol-forecast')?.data?.instruments ?? {}, rawSes = feed('vol-forecast/session')?.data?.instruments ?? {};
   const chosenFeed = feed('vol-forecast/persist-ladder/json'), chosen = chosenFeed?.data?.instruments ?? null;
   const chosenOk = !!chosen && (!chosenFeed.status || chosenFeed.status === 'ok');
+  // OWNER 2026-12-30 (prereg A28): the cards' price lines are the QLIKE per-line lines, the ones the whole terminal draws, where that board is this session's and covers the market;
+  // else the chosen forecast, else the plain ladder, as before. The board is built from the previous close, so the lines cannot move after the run (on 30 Dec the option prices
+  // landed three minutes after the pack was built and six dollar pairs ended the morning with two sets of lines)
+  const qFeed = feed('vol-forecast/ladder-v2/qlike-today'), qd = qFeed?.data, wantDay = feed('vol-forecast/session')?.data?.session_date ?? null;
+  const qOk = !!qd?.instruments && (!qFeed.status || qFeed.status === 'ok') && (!wantDay || qd.session_date === wantDay);
   for (const n of names) {
     const row = { legs: instrumentLegs(n) };
     if (vf.instruments?.[n]) row.lines = vf.instruments[n];
@@ -285,8 +290,11 @@ export function groupData(pack, names) {
     // the price lines: the validated pick, "Forecast · chosen ★" (persistence + IV; Evidence Book forecast-pick, prereg A17)
     // where it covers the market and its feed is fresh, else the plain production ladder; the source travels with the lines
     const ch = chosenOk ? chosen?.[n] : null, useChosen = !!(ch?.oh && ch?.ol);
-    const lv = priceLadder(Number(rawSes[n]?.anchor_open), useChosen ? ch : rawVf[n]?.ladder, isScandi(n) ? SCANDI_DIGITS : null);
-    if (lv) row.levels = { ...lv, source: useChosen ? 'chosen' : 'plain' };
+    const ql = qOk ? qd.instruments[n] ?? qd.instruments[String(n).toUpperCase()] : null, useQ = Number.isFinite(ql?.oh?.p50) && Number.isFinite(ql?.ol?.p50);
+    const lv = priceLadder(Number(rawSes[n]?.anchor_open), useQ ? ql : useChosen ? ch : rawVf[n]?.ladder, isScandi(n) ? SCANDI_DIGITS : null);
+    if (lv) row.levels = { ...lv, source: useQ ? 'qlike' : useChosen ? 'chosen' : 'plain' };
+    // the size of the day the analysts quote is the same board's, so a card's words and its lines are one forecast
+    if (useQ && Number.isFinite(ql.hl?.p50)) row.dayRange = { medianPct: ql.hl.p50, p75Pct: ql.hl.p75 ?? null, date: qd.session_date, source: 'QLIKE lines: the site\'s one size of day' };
     if (isScandi(n)) { const sc = scandiContext(pack, n); if (sc) row.scandi = sc; }
     if (intel.instruments?.[n]) row.implied = intel.instruments[n];
     const sm = feed(`swing-map:${n}`); if (sm?.data) row.swing = sliceFeed(`swing-map:${n}`, sm.data);

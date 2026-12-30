@@ -415,7 +415,8 @@ registerJarvisModule({
             '/api/g10-rates', '/api/helix/stress', '/api/funding-board', '/api/vol-terrain', '/api/core/vol-forecast', '/api/core/oi', '/api/core/session-refs', '/api/core/cot',
             '/api/core/macro-series/points?keys=hy,ig,us2y,us10y,tips,bei,tp10,vix,dxy,sofr', '/api/funding-read?spark=0', '/api/core/live-scan', '/api/events'].map(u => api.jf(u, { timeoutMs: 45_000 }).catch(() => null)));
           const dOf = ms => (Number.isFinite(ms) ? new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) : null);
-          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: day, label: k => plainMarket(k), dateOf: dOf, extras: { odds, expiries, rates, stress, funding, terrain, vf, oi, sr, cot, charts, fundingRead, scan, events: eventsFeed, facts } });
+          let ql = null; try { ql = await api.jf('/api/vol-forecast/ladder-v2/qlike-today?track=cfd', { timeoutMs: 20_000 }); } catch { ql = null; }
+          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: day, label: k => plainMarket(k), dateOf: dOf, extras: { odds, expiries, rates, stress, funding, terrain, vf, ql, oi, sr, cot, charts, fundingRead, scan, events: eventsFeed, facts } });
           await api.jf('/api/helix/letter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ed), timeoutMs: 30_000 });
         })().catch(() => { /* the paper never touches the broadcast */ });
       }

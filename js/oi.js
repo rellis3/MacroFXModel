@@ -1668,6 +1668,10 @@ export async function oiRefreshBasis(inst, { baseUrl = '', minPipFrac = 1e-6 } =
   if (!inst || !inst.pair) return { inst, changed: false, quoted: false };
   const live = await fetchPairedQuote(inst.pair, baseUrl).catch(() => null);
   if (!live || !Number.isFinite(live.price) || !Number.isFinite(live.spot) || live.spot <= 0) return { inst, changed: false, quoted: false };
+  // 2026-12-30: a future and a spot from different minutes, or a CFD standing in for the future (gap 0 by construction), is not a reading of the gap. Yahoo's futures run about ten
+  // minutes behind, so an unaligned pair carried ten minutes of price: gold's gap was stored as -9.8 against a steady +10.6 and every gold level moved $20. The last same-minute
+  // gap stands, with its own time (basisAt is not touched, so its age still shows), and is only replaced by another one. An entry with no gap at all takes what there is.
+  if (Number.isFinite(inst.basis) && ((live.kind === 'future' && live.aligned === false) || (live.kind === 'cfd' && inst.basis !== 0))) return { inst, changed: false, quoted: true, unaligned: true };
   const newFutures = live.price, newSpot = live.spot;
   const futuresSpot = futuresIsInverted(inst.pair) ? 1 / newFutures : newFutures;
   const newBasis = futuresSpot - newSpot;
