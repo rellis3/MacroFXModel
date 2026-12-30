@@ -70,9 +70,9 @@ export function leadLine(o) {
     : fin(em?.pct) && !mn?.over ? `Options price \u00b1${em.pct.toFixed(2)}% to the main expiry${fin(mn?.dte) ? `, ${mn.dte} day${mn.dte === 1 ? '' : 's'} away` : ''}: not one day's move` : null;
   const used = fin(o.used) ? `${Math.round(o.used * 100)}% of the median day used so far` : null;
   parts.push({ key: 'far', tone: fin(o.used) && o.used >= 1 ? 'gold' : '', text: [far, used].filter(Boolean).join('; ') || `How far: no option book for ${o.name ?? 'this market'} today` });
-  // 2. the dealers' state: a position, with the price it turns at. Size only (a range statement on the S&P, nothing on FX): never a direction
+  // 2. the dealers' state: a position, with the price it turns at. No effect is implied (the tested range statement is the S&P tile's; nothing carries on FX)
   const g = C?.gamma;
-  if (g?.state === 'long' || g?.state === 'short') parts.push({ key: 'gamma', tone: '', text: `Dealers estimated ${g.state} gamma${H.flip ? `, turning at ${px(H.flip.price, d)} (${sgPct(H.flip.pct)})` : ''}: about size, never direction` });
+  if (g?.state === 'long' || g?.state === 'short') parts.push({ key: 'gamma', tone: '', text: `Dealers estimated ${g.state} gamma${H.flip ? `, turning at ${px(H.flip.price, d)} (${sgPct(H.flip.pct)})` : ''}: a position, not a forecast` });
   // 3. where the book sits: the one headline wall each side
   const wall = (h, word) => (h ? `${h.itm ? h.short : word} ${px(h.price, d)} (${sgPct(h.pct)})` : null);
   const walls = [wall(H.put, 'put wall'), wall(H.call, 'call wall')].filter(Boolean);

@@ -26,7 +26,7 @@ test('the line says how far, the dealers\' state, the headline walls and the cro
   const p = leadLine({ name: 'Gold', core: GOLD, used: 0.68, today: { opt: 1.52, fc: 1.27 }, cot: COT.instruments.GOLD, cotDate: COT.reportDate, retail: BOOK.XAU_USD, skew: SKEW.rows[1], now: NOW });
   assert.deepEqual(p.parts.map(x => x.key), ['far', 'gamma', 'walls', 'crowd']);
   assert.match(p.parts[0].text, /Options price about ±1\.52% for today \(the forecast: ±1\.27%\); 68% of the median day used so far/);
-  assert.match(p.parts[1].text, /Dealers estimated short gamma, turning at 3627\.9 \(\+2\.37%\): about size, never direction/);
+  assert.match(p.parts[1].text, /Dealers estimated short gamma, turning at 3627\.9 \(\+2\.37%\): a position, not a forecast/);
   assert.match(p.parts[2].text, /put wall 3489\.3 \(−1\.54%\), call wall 3989\.3 \(\+12\.56%\)\. Places to look: tested no better than chance/);
   assert.match(p.parts[3].text, /funds net long 28\.5% of open interest, 46th percentile of 3 years, report of 21 Dec; 49% of retail clients long; in options puts are the dearer side \(−1\.58, 1-month\)/);
   assert.doesNotMatch(p.text, /\b(buy|sell|entry|stop|target|signal|edge|promising|bullish|bearish)\b/i);
