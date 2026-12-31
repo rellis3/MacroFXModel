@@ -6,7 +6,7 @@
 Cut on 2026-12-31 from 787 lines (owner: "yes cut the 787-line rules file down"), so that sessions stop choosing
 between conflicting versions. Only rules still in force are here, each in one place. The full old text is
 `plans/archive/RULES_FILE_FULL_2026-12-31.md` (history, never guidance). The environment variable table is now
-`MD files/ENV_VARS.md`; the brick catalogue is `MD files/LEGO_MODULES.md`; the layered core is
+`MD files/ENV_VARS.md`; the module map is `MODULE_MAP.md` (generated; the old hand-kept brick registry is archived); the layered core is
 `plans/CORE_BRAIN_ARCHITECTURE.md`. Taken out as retired: the Level/Vote Atlas pair checklist and live-parity notes
 (those bots were deleted on 2026-12-06), the volatility-bot plan and COG band notes and the HMM service notes (bots
 off, 2026-12-03), and the resolved `_resolvePython` history.
@@ -20,7 +20,8 @@ Build by connecting shared pieces, never by writing a bespoke engine each time. 
 
 1. **Import, never copy.** Vol math, bands, the fill walker, the regime and day-type classifiers, metrics and the
    IS/OOS split live in shared modules. Two copies drift, and then the backtest and the live number disagree.
-   Check `MD files/LEGO_MODULES.md` before adding a module, and add your brick there: the registry is part of "done".
+   Check `MODULE_MAP.md` (generated) before adding a module, so you import an existing brick; give a new module a header
+   comment whose first sentence says what it does, because that sentence is its line in the map.
 2. **One entry primitive, parameterised.** A trade is `{ band, action (fade|follow), entryType (limit|stop), exit }`
    through `simulateEntry` (`js/forecastCore.js`), not a new bespoke "leg" function per idea.
 3. **Horizon-agnostic.** Daily, weekly and 20-day differ only by σ scale and window. Never hard-code daily.

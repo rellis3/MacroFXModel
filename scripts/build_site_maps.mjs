@@ -3,7 +3,7 @@
 // the site map", and the same for the API "including what data it shares and how, like a YAML Swagger, so future analysis can see what's
 // available fast"). Nothing here is hand-kept: re-run it and both maps follow the code.
 //
-//   node scripts/build_site_maps.mjs          writes PAGE_MAP.md, API_MAP.md, docs/openapi.yaml and js/siteMapData.json (the in-app pop-up's data)
+//   node scripts/build_site_maps.mjs          writes PAGE_MAP.md, API_MAP.md, MODULE_MAP.md, docs/openapi.yaml and js/siteMapData.json (the pop-up's data)
 //   node scripts/build_site_maps.mjs --check  prints the counts only
 //
 // Sources, all read, none edited:
@@ -244,5 +244,79 @@ const readerPages = r => r.readers.filter(x => x.endsWith('.html')), readerMods 
   const { generated, ...rest } = data;   // the date on a line of its own, so the nightly job can ignore a date-only change
   writeFileSync(join(ROOT, 'js/siteMapData.json'), `{"generated":${JSON.stringify(generated)},\n${JSON.stringify(rest).slice(1)}\n`);
 }
+// MODULE_MAP.md: every code module (js/ and pylego/), what it does, what it exports, what imports it, the routes it serves and the
+// pages that load it (owner, 2026-12-31: "build the module map"). Words: the module's own header comment, else its row in the retired
+// hand-kept registry (plans/archive/LEGO_MODULES_2026-11-01.md), else none.
+{
+  const LEGO = rd('plans/archive/LEGO_MODULES_2026-11-01.md') || rd('MD files/LEGO_MODULES.md');
+  const legoWhat = new Map();
+  for (const m of LEGO.matchAll(/^\|\s*\*\*([^*|]+)\*\*[^|]*\|\s*`((?:js|pylego)\/[^`]+?\.(?:m?js|py))`[^|]*\|\s*([^|]+)\|/gm)) if (!legoWhat.has(m[2])) legoWhat.set(m[2], `${one(m[1])}: ${one(m[3])}`);
+  const pyFiles = files.filter(f => /^pylego\/[^/]+\.py$/.test(f) && !/_test\.py$|^pylego\/test_/.test(f));
+  const mods = [...jsFiles.filter(f => f !== 'server.js' && f.startsWith('js/')), ...pyFiles].sort();
+  const TQ = '"""';
+  const headerOf = (f, src) => {
+    let t = '';
+    if (f.endsWith('.py')) { const a = src.indexOf(TQ); const b = a >= 0 ? src.indexOf(TQ, a + 3) : -1; t = a >= 0 && a < 400 && b > a ? src.slice(a + 3, b) : (/^((?:#[^\n]*\n)+)/.exec(src)?.[1] ?? '').replace(/^#+\s?/gm, ' '); }
+    else { const m = /^\s*(?:#!.*\n)?\s*((?:\/\/[^\n]*\n\s*)+|\/\*[\s\S]*?\*\/)/.exec(src); t = m ? m[1].replace(/^\s*(\/\/+|\/\*+|\*\/?)\s?/gm, ' ') : ''; }
+    t = one(t).replace(/^[\w./-]+\.(m?js|py)\s*[:—–-]+\s*/, '');
+    const first = /^(.{20,240}?[.!?])(\s|$)/.exec(t)?.[1] ?? t;
+    return cut(first, 240);
+  };
+  const exportsOf = (f, src) => {
+    const out = new Set();
+    if (f.endsWith('.py')) { for (const m of src.matchAll(/^(?:def|class)\s+([A-Za-z]\w*)/gm)) out.add(m[1]); }
+    else {
+      for (const m of src.matchAll(/^export\s+(?:default\s+)?(?:async\s+)?(?:function\*?|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)) out.add(m[1]);
+      for (const m of src.matchAll(/^export\s*\{([^}]*)\}/gm)) for (const n of m[1].split(',')) { const k = n.trim().split(/\s+as\s+/).pop(); if (k) out.add(k); }
+      if (/^export\s+default\b/m.test(src) && !out.size) out.add('default');
+      if (!out.size && /module\.exports|window\.\w+\s*=/.test(src)) out.add('(script: sets globals)');
+    }
+    return [...out];
+  };
+  const importers = new Map(); const addImp = (to, from) => { if (to === from) return; if (!importers.has(to)) importers.set(to, new Set()); importers.get(to).add(from); };
+  for (const f of [...jsFiles, ...pages, 'server.js', ...files.filter(x => /^(scripts|analysis)\/.*\.m?js$/.test(x) && !SKIP.test(x))]) {
+    const src = rd(f); if (!src) continue;
+    for (const d of depsOf(f, src)) addImp(d, f);
+    for (const m of src.matchAll(/new\s+Worker\(\s*(?:new URL\()?['"]([^'"]+\.m?js)['"]/g)) { const p = posix.normalize(m[1].startsWith('/') ? m[1].slice(1) : posix.join(posix.dirname(f), m[1])); addImp(p, f); }
+  }
+  for (const f of files.filter(x => x.endsWith('.py') && !SKIP.test(x))) {
+    const src = rd(f); if (!src.includes('pylego')) continue;
+    for (const m of src.matchAll(/(?:from\s+pylego(?:\.(\w+))?\s+import\s+([\w, ]+)|import\s+pylego\.(\w+))/g)) {
+      const names = m[1] ? [m[1]] : m[3] ? [m[3]] : m[2].split(',').map(x => x.trim());
+      for (const n of names) if (n) addImp(`pylego/${n}.py`, f);
+    }
+  }
+  const pagesUsing = new Map();
+  for (const pg of pages) { const seen = new Set(), q = [...depsOf(pg, rd(pg))]; for (let depth = 0; depth < 3 && q.length; depth++) { const next = []; for (const d of q) { if (seen.has(d)) continue; seen.add(d); if (!pagesUsing.has(d)) pagesUsing.set(d, new Set()); pagesUsing.get(d).add(pg); for (const n of depsOf(d, rd(d))) next.push(n); } q.splice(0, q.length, ...next); } }
+  const routesIn = new Map(); for (const r of routes.values()) { if (!routesIn.has(r.file)) routesIn.set(r.file, []); routesIn.get(r.file).push(`${r.method === 'GET' ? '' : r.method + ' '}${r.path}`); }
+  const datasetOf = new Map(Object.entries(DATASETS).filter(([, d]) => d.module).map(([k, d]) => [d.module, `${k} (layer ${d.layer})`]));
+  const rows = mods.map(f => {
+    const src = rd(f);
+    return { f, what: headerOf(f, src) || cut(legoWhat.get(f), 240), ex: exportsOf(f, src), imp: [...(importers.get(f) ?? [])].sort(), pg: [...(pagesUsing.get(f) ?? [])].sort(), routes: routesIn.get(f) ?? [], core: datasetOf.get(f) ?? '', lines: src.split('\n').length };
+  });
+  // a module loaded by a name built in code (a view registry, `import(`./js/terminal/${name}.js`)`) still appears by its bare name somewhere
+  const named = new Map();   // bare word -> up to two files that contain it (so a module's mention of itself does not count)
+  for (const f of [...jsFiles, ...pages, 'server.js', 'start.sh', ...files.filter(x => /^(scripts|analysis)\/.*\.(m?js|py)$|\.py$/.test(x) && !SKIP.test(x))]) for (const w of new Set(rd(f).match(/[\w-]{3,}/g) ?? [])) { const a = named.get(w); if (!a) named.set(w, [f]); else if (a.length < 2 && a[0] !== f) a.push(f); }
+  const stem = f => f.split('/').pop().replace(/\.(m?js|py)$/, '');
+  const namedElsewhere = f => (named.get(stem(f)) ?? []).some(x => x !== f);
+  const unused = rows.filter(r => !r.imp.length && !r.pg.length && !r.routes.length && !namedElsewhere(r.f));
+  const folderOf = f => f.startsWith('pylego/') ? 'pylego' : f.split('/').length > 2 ? f.split('/').slice(0, 2).join('/') : 'js (top level)';
+  const groups = new Map(); for (const r of rows) { const g = folderOf(r.f); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }
+  const order = [...groups.keys()].sort((a, b) => (a === 'js/core' ? -1 : b === 'js/core' ? 1 : 0) || a.localeCompare(b));
+  const o = [];
+  o.push('# Module map', '', `Generated by \`node scripts/build_site_maps.mjs\` on ${today} from the code. Do not edit by hand: a module's line is the first sentence of its own header comment, so write that sentence well.`, '');
+  o.push(`${rows.length} modules: ${rows.length - pyFiles.length} in \`js/\`, ${pyFiles.length} in \`pylego/\` (tests left out). Start with \`js/core\` (the layered core, root \`CLAUDE.md\`). ${unused.length} have no importer, page or route found by a text search: listed at the end as candidates to check, not proof they are dead. Pages: \`PAGE_MAP.md\`. Routes and data shapes: \`API_MAP.md\`.`, '');
+  o.push('"Imported by" is every file that imports or loads it (server.js, pages, modules, scripts). "Core" names the core dataset the module is.', '');
+  for (const g of order) {
+    const rs = groups.get(g);
+    o.push(`## ${g} (${rs.length})`, '', '| Module | What it does | Exports | Imported by | Serves | Core | Lines |', '|---|---|---|---|---|---|---|');
+    for (const r of rs) o.push(`| \`${r.f}\` | ${md(r.what) || '(no header comment)'} | ${md(short(r.ex))} | ${md(short(r.imp))} | ${md(short(r.routes))} | ${md(r.core)} | ${r.lines} |`);
+    o.push('');
+  }
+  o.push(`## No importer, page or route found outside tests (${unused.length})`, '', 'Candidates to check before anyone calls them dead: some are test fixtures, and a module can be loaded by a computed path, a laptop task or a script outside the repo.', '', unused.map(r => `\`${r.f}\``).join(', '), '');
+  writeFileSync(join(ROOT, 'MODULE_MAP.md'), o.join('\n') + '\n');
+  counts.modules = rows.length; counts.unused = unused.length; counts.noWords = rows.filter(r => !r.what).length;
+}
 console.log(`PAGE_MAP.md: ${counts.pages} pages (${counts.live} live, ${counts.retired} retired, ${counts.noEdge} no edge, ${counts.orphan} in no menu), ${counts.surfaces} terminal surfaces`);
+console.log(`MODULE_MAP.md: ${counts.modules} modules (${counts.noWords} with no header comment, ${counts.unused} with no importer found)`);
 console.log(`API_MAP.md + docs/openapi.yaml: ${counts.routes} routes (${counts.get} GET), ${counts.datasets} core datasets, ${counts.engines} engines`);
