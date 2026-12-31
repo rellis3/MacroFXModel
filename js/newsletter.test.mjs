@@ -1,7 +1,8 @@
 // Tests for js/newsletter.js.   node js/newsletter.test.mjs
-import { buildNewsletterV2 } from './newsletterV2.js';
+// the 'v2' layout is the one V3 builds on (js/newsletterV3.js); the old V2 wrapper module was retired on 2026-12-31
 import { chainSvg, buildNewsletter, eventNote, familyOf, BANNER_SVG, sparkSvg, DISCLAIMER } from './newsletter.js';
 import { ASSETS, NOW as TAPE_NOW } from './morningTape.fixture.mjs';
+const buildNewsletterV2 = n => buildNewsletter({ ...n, layout: 'v2' });
 let failures = 0;
 const ok = (n, c, e = '') => { console.log(`  ${c ? '✓' : '✗ FAIL'} ${n}${e ? '  ' + e : ''}`); if (!c) failures++; };
 const NOW = Date.parse('2026-10-22T10:00:00Z');
