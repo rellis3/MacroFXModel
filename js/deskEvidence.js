@@ -23,6 +23,22 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'macro-lean-backtest-sameday', domain: 'price', verdict: 'null', date: '2026-12-31', doc: 'forge/MACRO_LEAN_BACKTEST_PREREG.md', also: ['analysis/output/macro-lean-backtest/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD'],
+    claim: 'At 08:00 London, taking the side the site macro bias leans (rule macro-bias-1: rates, last data surprise, mood, oil or copper, one vote each) on seven dollar pairs and closing at 21:00 pays after the real spread',
+    result: 'NULL. 2018-07 to 2026-07, OANDA bid/ask M1, 10,127 calls on 2,067 mornings: net -0.079 of a usual day [-0.101, -0.055], opposite side -0.105, random sides 95th percentile -0.077; both halves negative; MDE 0.033 vs bar 0.05. At mid with no costs +0.014. Clear leans -0.090; no pair and no single vote made money. Figures are after an audit fixed publication times (first run -0.082, same verdict).',
+    use: 'The lean stays as an explanation of where the macro facts point. Never present it as a side to trade in the dollar pairs, and say it was tested. Gold, indices, oil and the rate-futures votes were not in this test; the forward record (macro-bias-forward) goes on.',
+  },
+
+  {
+    id: 'macro-lean-backtest-5d', domain: 'price', verdict: 'null', date: '2026-12-31', doc: 'forge/MACRO_LEAN_BACKTEST_PREREG.md', also: ['analysis/output/macro-lean-backtest/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD'],
+    claim: 'At 08:00 London, taking the side the site macro bias leans (rule macro-bias-1) on seven dollar pairs and holding five sessions pays after the real spread and financing',
+    result: 'NULL. 2018-07 to 2026-07, 10,174 calls on 2,074 mornings: net -0.060 of a usual five-day move [-0.099, -0.022], opposite side -0.075, random sides 95th percentile -0.050; halves -0.097 and -0.024. MDE 0.055 is just above the 0.05 bar, but the interval rules the bar out. At mid with no costs +0.005. Figures are after the audit corrections (first run -0.059, same verdict).',
+    use: 'The lean stays as an explanation of where the macro facts point. Never present it as a side to trade in the dollar pairs, and say it was tested. Gold, indices, oil and the rate-futures votes were not in this test; the forward record (macro-bias-forward) goes on.',
+  },
+
+  {
     id: 'vol-surface-volume-time', domain: 'volatility', verdict: 'context', date: '2026-12-30', doc: 'forge/VOL_SURFACE_VOLUME_TIME_PREREG.md', also: ['analysis/output/vol-surface-volume-time/RESULTS.md'],
     claim: 'C.OG\'s short-vs-long vol gaps, measured on a traded-volume clock instead of a minute clock, add to next-hour big-move odds beyond the strong control (recent realised vol 30 min / 2 h / day, releases, 15-min clock, forecast) and beat the same gaps on the clock (NT8 NQ, GC, 6E futures; 5-minute rows 07:00-20:00 London; size only).',
     result: 'run by 2026-12-30 (pre-registered, A1-A3 amendments before each run; bug audit clean on the A3 rerun). Next hour, volume-time gaps over control: NQ +0.38% [0.10, 0.66], GOLD +0.30% [0.13, 0.46], EURUSD -0.05% [-0.14, 0.03]; volume over the clock twin -0.37 / -0.20 / -0.49% (worse on 3 of 3; ranges below 0 on NQ and EURUSD). Pass rule (add passes and beats the twin on 2 of 3) met on 0 of 3. 2-hour expansion: same picture. Power was adequate for an 8-column family (60% on 2 of 3 at +0.3%). Speed and acceleration not run (0-1% power in the A1 power run; owner closed them for this reading). The clock-time gaps were the comparison only and are not banked as a new result.',
@@ -7403,6 +7419,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'macro-lean-backtest-sameday': { n: '2,067 mornings, 20-session blocks', note: 'MDE 0.033 vs bar 0.05: powered' },
+  'macro-lean-backtest-5d': { n: '2,074 overlapping mornings, 20-session blocks', note: 'MDE 0.055 vs bar 0.05; the interval top (-0.022) rules the bar out' },
   'vol-surface-volume-time': { n: '1450-1464 test sessions a market (day-clustered bootstrap)', note: 'A1 power run: 8-column gaps family 30-81% power per market at +0.3% (60% on 2 of 3); MDE 0.30-0.40% under the full rule' },
   'es-option-size-implied': { n: '124 days (620 checkpoints), whole-day bootstrap', note: 'MDE 0.085 log vs bar 0.10; interval clears zero, not the bar' },
   'es-option-size-volume': { n: '114 days (570 checkpoints), whole-day bootstrap', note: 'MDE 0.095 log vs bar 0.10: powered, bar ruled out' },
