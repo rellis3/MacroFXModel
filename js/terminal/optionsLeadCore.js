@@ -141,6 +141,15 @@ export function posHeadline(rows) {
   return x.length ? `Funds are at an extreme of their own three years in ${x.length} of ${rows.length} markets: ${x.map(r => `${r.name} (net ${r.funds.side})`).join(', ')}` : `Funds are at an extreme of their own three years in none of the ${rows.length} markets`;
 }
 
+/** The same rows in plain words (owner, 2026-12-30, the plain-words rule): who is crowded where, what a crowd usually means, and where small traders stand against them. */
+export function posPlain(rows) {
+  if (!rows?.length) return []; const x = rows.filter(r => r.funds?.crowded), and = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`), on = s => x.filter(r => r.funds.side === s).map(r => r.name);
+  if (!x.length) return ['No market is crowded: big funds are inside their usual range everywhere on this list.'];
+  const S = on('short'), L = on('long'), opp = x.filter(r => r.retail && fin(r.retail.long) && (r.funds.side === 'short' ? r.retail.long >= 55 : r.retail.long <= 45)).map(r => r.name);
+  return [`${[S.length ? `Big funds are betting heavily against ${and(S)}` : '', L.length ? `${S.length ? 'and' : 'Big funds are betting'} heavily on ${and(L)}` : ''].filter(Boolean).join(', ')}, compared with the last three years.`,
+    `Why it matters: when most big funds are already on one side, few are left to join. If news goes against them they may all rush out together, which can make that move faster. It does not say which way price goes next: in our tests, price was no more likely to turn, or to carry on, after a crowd.${opp.length ? ` Small traders lean the other way in ${and(opp)}.` : ''}`];
+}
+
 // the first screen's two columns: the live chart, and The read beside it on a wide screen. Scoped to the Options tab.
 export const CSS = `.opt-stage{display:grid;gap:0 16px;grid-template-columns:minmax(0,1fr);align-items:start}.opt-stage>.opt-col{min-width:0}
 @media (min-width:1280px){.opt-stage{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.opt-stage .oprd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

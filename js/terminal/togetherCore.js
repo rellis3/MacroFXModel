@@ -47,7 +47,7 @@ export function togetherLine(t) {
 }
 const ST = { holding: 'holding', quiet: 'not showing', backwards: 'running backwards' };
 /** The detail: each usual link, why it usually holds, and whether it is. */
-export function togetherHtml(t) {
+export function togetherHtml(t, foot = 'Every figure is on the Correlations tab.') {
   if (!t?.links.length) return '';
-  return `<div class="card fxm wst"><div class="fxm-h"><span class="lbl">Which markets move together</span><span class="chip">the last three months, not a forecast</span></div>${t.links.map(l => `<div class="wst-r"><span class="wst-k">${ST[l.state]}</span><span class="wst-t">${esc(cap(l.t))}: ${esc(l.how)}.</span></div>`).join('')}<p class="muted fxm-foot">Daily moves over ${DAYS} trading days to ${esc(t.asOf)}. \u201CHolding\u201D means stronger than two unrelated markets would usually show by luck. It says how closely they have moved together, not which way either goes next. Every figure is on the Correlations tab.</p></div>`;
+  return `<div class="card fxm wst"><div class="fxm-h"><span class="lbl">Which markets move together</span><span class="chip">the last three months, not a forecast</span></div>${t.links.map(l => `<div class="wst-r"><span class="wst-k">${ST[l.state]}</span><span class="wst-t">${esc(cap(l.t))}: ${esc(l.how)}.</span></div>`).join('')}<p class="muted fxm-foot">Daily moves over ${DAYS} trading days to ${esc(t.asOf)}. \u201CHolding\u201D means stronger than two unrelated markets would usually show by luck. It says how closely they have moved together, not which way either goes next. ${esc(foot)}</p></div>`;
 }

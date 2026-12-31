@@ -88,3 +88,9 @@ test('the stage CSS uses theme tokens only and is scoped to the Options tab', ()
   assert.doesNotMatch(CSS, /#[0-9a-f]{3,8}\b|rgb\(\d/i);
   for (const sel of CSS.split('}').map(x => x.split('{').at(-2) ?? '').filter(Boolean)) assert.match(sel, /opt-|#options|@media/, sel);
 });
+
+test('positioning in plain words: who is crowded, what a crowd usually means, where small traders stand', async () => {
+  const { posPlain } = await import('./optionsLeadCore.js'), rows = posRows({ cot: COT, book: BOOK, skew: SKEW, skewId: SKID }), [a, b] = posPlain(rows);
+  assert.equal(a, 'Big funds are betting heavily against EUR/USD, compared with the last three years.'); assert.match(b, /after a crowd\. Small traders lean the other way in EUR\/USD\.$/);
+  assert.match(posPlain(rows.slice(1))[0], /^No market is crowded/); assert.deepEqual(posPlain([]), []);
+});
