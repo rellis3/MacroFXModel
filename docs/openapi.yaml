@@ -343,6 +343,17 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/autocorrelation":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Autocorrelation board"
+      x-layer: 3
+      x-code: "server.js:9706"
+      x-cadence-hours: 72
+      x-read-by: ["js/core/engines.js", "js/terminal/autocorrView.js", "js/terminal/terminalTabs.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/backtest-exit-study":
     get:
       tags: ["L3 derived engines"]
@@ -761,6 +772,16 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/bot-audit/allocations":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2798"
+      x-read-by: ["_worker.js", "bot-audit.html"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/bot-audit/backtest-curve":
     get:
       tags: ["L3 derived engines"]
@@ -781,6 +802,26 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/bot-audit/equity":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2759"
+      x-read-by: ["_worker.js", "bot-audit.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/bot-audit/expectation":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2785"
+      x-read-by: ["_worker.js", "bot-audit.html"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/bot-system-map":
     get:
       tags: ["L3 derived engines"]
@@ -798,6 +839,16 @@ paths:
       x-layer: 3
       x-code: "server.js:8271"
       x-read-by: ["js/core/catalogue.js", "system-backtest.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/bot/status":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2745"
+      x-read-by: ["_worker.js"]
       responses:
         "200":
           description: "JSON"
@@ -858,6 +909,17 @@ paths:
       x-code: "server.js:43307"
       x-cadence-hours: 24
       x-read-by: ["atlas.html", "js/core/engines.js", "js/core/eventCalendar.js", "js/core/registry.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixPodcastLookback.js", "js/jarvis/helixWeekCore.js", "js/terminal/dayAheadCore.js", "js/terminal/jarvisViewDayAhead.js", "js/terminal/newsView.js", "js/terminal/terminalTabs.js", "market-view.html", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/carry-vol":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Carry against vol"
+      x-layer: 3
+      x-code: "server.js:9597"
+      x-cadence-hours: 72
+      x-read-by: ["js/core/engines.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/hedgeView.js", "js/terminal/terminalTabs.js"]
       responses:
         "200":
           description: "JSON"
@@ -1512,6 +1574,17 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/commodity-fx":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Commodity currencies"
+      x-layer: 3
+      x-code: "server.js:9582"
+      x-cadence-hours: 72
+      x-read-by: ["js/core/engines.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/config":
     get:
       tags: ["no layer"]
@@ -1520,6 +1593,16 @@ paths:
       x-layer: null
       x-code: "cog-standalone/server.js:123"
       x-read-by: ["_worker.js", "cog-standalone/server.js", "js/caps.js", "js/main.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/config/caps":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:990"
+      x-read-by: ["_worker.js", "js/caps.js", "js/capsConfig.js", "js/gold-app.js"]
       responses:
         "200":
           description: "JSON"
@@ -1550,6 +1633,17 @@ paths:
       x-layer: 0
       x-code: "server.js:16732"
       x-read-by: ["consumer-confidence.html", "js/core/catalogue.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/copper-gold":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Copper / gold"
+      x-layer: 3
+      x-code: "server.js:9608"
+      x-cadence-hours: 72
+      x-read-by: ["js/core/engines.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js"]
       responses:
         "200":
           description: "JSON"
@@ -2788,6 +2882,16 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/cot":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2015"
+      x-read-by: ["_worker.js", "atlas.html", "js/core/cot.js", "js/core/registry.js", "js/cot.js", "js/dataCatalogueCore.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/gold-app.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/cot-analysis":
     get:
       tags: ["L1 core data"]
@@ -2847,6 +2951,16 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/cot-extremes":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2086"
+      x-read-by: ["_worker.js", "atlas.html", "cot-extremes.html", "discipline-map.html", "js/atlasPosition.js", "js/biasEngine.js", "js/core/cot.js", "js/core/registry.js", "js/cot.js", "js/cotArchive.js", "js/cotFreshness.js", "js/cotState.js", "js/dataFeeds.js", "js/deskPack.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/pairCompositeEngine.js", "js/positioningIntoEvent.js", "js/releasesBoardCore.js", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/cot-factor-test/run":
     get:
       tags: ["L0 ops (not analysis)"]
@@ -2874,6 +2988,16 @@ paths:
       x-layer: 1
       x-code: "server.js:13705"
       x-read-by: ["atlas.html", "desk-terminal.html", "js/atlasPosition.js", "js/biasEngine.js", "js/core/catalogue.js", "js/core/cot.js", "js/core/registry.js", "js/dataFeeds.js", "js/directionResearch.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixPodcast.js", "js/jarvis/helixPodcastCore.js", "js/jarvis/helixPodcastData.js", "js/jarvis/helixPodcastShows.js", "js/serviceFlags.js", "js/terminal/broadcastPanels.js", "js/terminal/factorScorecardCore.js", "js/terminal/flowView.js", "js/terminal/fxMorningCore.js", "js/terminal/fxMorningView.js", "js/terminal/goldCore.js", "js/terminal/goldView.js", "js/terminal/optionsLeadCore.js", "js/terminal/pairLead.js", "js/terminal/terminalTabs.js", "js/terminal/traderReadView.js", "js/traderRead.js", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/cot/urls":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:1988"
+      x-read-by: ["_worker.js", "js/cot.js", "js/siteSettings.js"]
       responses:
         "200":
           description: "JSON"
@@ -2917,6 +3041,28 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/credit-board":
+    get:
+      tags: ["L1 core data"]
+      summary: "Credit board (HY, IG, CCC spreads)"
+      x-layer: 1
+      x-code: "server.js:9377"
+      x-cadence-hours: 48
+      x-read-by: ["js/core/engines.js", "js/creditLiquidityCore.js", "js/creditWords.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixPodcastCore.js", "js/jarvis/helixPodcastData.js", "js/jarvis/helixStoryCore.js", "js/newsletterTermV2.js", "js/terminal/broadcastPanels.js", "js/terminal/helixFactCheckCore.js", "js/terminal/plumbingView.js", "scripts/validate/daily_check.mjs"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/credit-cycle":
+    get:
+      tags: ["L1 core data"]
+      summary: "Credit cycle (BIS credit gaps and debt service ratios)"
+      x-layer: 1
+      x-code: "server.js:9576"
+      x-cadence-hours: 6960
+      x-read-by: ["js/core/engines.js", "js/dataFeeds.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/credit-leadlag/run":
     post:
       tags: ["no layer"]
@@ -2950,6 +3096,16 @@ paths:
       x-layer: 3
       x-code: "server.js:29383"
       x-read-by: ["credit-leadlag.html", "js/core/catalogue.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/credit-liquidity":
+    get:
+      tags: ["no layer"]
+      summary: "Credit & liquidity: the CSI + Baa-10Y (FRED), global liquidity and net liquidity (state document), the gate's z-scores and the pulse stats (self-calls)"
+      x-layer: null
+      x-code: "js/deskBoardRoutes.js:47"
+      x-read-by: ["js/creditLiquidityCore.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/creditLiquidityView.js"]
       responses:
         "200":
           description: "JSON"
@@ -3010,6 +3166,16 @@ paths:
       x-layer: null
       x-code: "server.js:12285"
       x-read-by: ["js/deskSharedReads.js", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/curve-board":
+    get:
+      tags: ["no layer"]
+      summary: "The curve through time: the Treasury series the Rates & policy board holds (12 years, in memory), the yield-vs-EURUSD coupling and the spread-turn log"
+      x-layer: null
+      x-code: "js/deskBoardRoutes.js:59"
+      x-read-by: ["js/curveBoardCore.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/curveBoardView.js"]
       responses:
         "200":
           description: "JSON"
@@ -4170,6 +4336,16 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/ecbsdw":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:957"
+      x-read-by: ["_worker.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/levels.js", "js/main.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/eco-grid":
     get:
       tags: ["L3 derived engines"]
@@ -4579,6 +4755,17 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/fci-board":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Financial conditions"
+      x-layer: 3
+      x-code: "server.js:9671"
+      x-cadence-hours: 72
+      x-read-by: ["js/core/engines.js", "js/core/registry.js", "js/terminal/macroModelsView.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/fed-path":
     get:
       tags: ["L3 derived engines"]
@@ -4759,6 +4946,16 @@ paths:
       x-layer: 0
       x-code: "server.js:14394"
       x-read-by: ["fomc-sentiment.html", "js/core/catalogue.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/fomc-event-times":
+    get:
+      tags: ["no layer"]
+      summary: "/api/fomc-event-times"
+      x-layer: null
+      x-code: "js/paperBoardsRoutes.js:45"
+      x-read-by: ["js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js"]
       responses:
         "200":
           description: "JSON"
@@ -5388,6 +5585,26 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/fred":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:927"
+      x-read-by: ["_worker.js", "js/core/macroSeries.js", "js/core/registry.js", "js/dataFeeds.js", "js/gold-app.js", "js/levels.js", "js/main.js", "js/serviceFlags.js", "rate-matrix.html", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/fredhistory":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:1528"
+      x-read-by: ["GlobalLiquidity/backtestCore.mjs", "_worker.js", "global-liquidity.html", "js/compass.js", "js/core/registry.js", "js/dataFeeds.js", "js/globalLiquidityEngine.js", "js/gold-app.js", "js/gold-lab-app.js", "js/jarvis/helixPodcastCore.js", "js/jarvis/helixPodcastData.js", "js/jarvis/jarvisWatch.js", "js/serviceFlags.js", "js/stateSources.js", "js/terminal/chainBoard.js", "js/terminal/helixFactCheckCore.js", "js/terminal/jarvisViewShockwave.js", "js/terminal/jarvisViewVol.js", "js/terminal/jarvisVolCore.js", "js/terminal/terminalTabs.js", "js/terminal/traderReadView.js", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/fundabias-log":
     get:
       tags: ["L4 decisions"]
@@ -5530,6 +5747,17 @@ paths:
       x-code: "server.js:43418"
       x-cadence-hours: 72
       x-read-by: ["desk-terminal.html", "js/core/cot.js", "js/core/engines.js", "js/core/fundamentalCore.js", "js/core/registry.js", "js/core/surpriseZ.js", "js/core/swingBias.js", "js/core/yield2y.js", "js/deskAnchor.js", "js/deskEngines.js", "js/deskFactCheck.js", "js/deskVoice.js", "js/terminal/factorScorecardCore.js", "js/terminal/factorScorecardView.js", "js/terminal/liveFigures.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/fx-fair-value":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "FX fair value"
+      x-layer: 3
+      x-code: "server.js:9506"
+      x-cadence-hours: 72
+      x-read-by: ["js/core/engines.js", "js/core/registry.js", "js/deskEvidence.js", "js/fxFairValue.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js", "js/terminal/fairValueView.js", "js/terminal/terminalTabs.js"]
       responses:
         "200":
           description: "JSON"
@@ -6969,6 +7197,16 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/jgb-curve":
+    get:
+      tags: ["no layer"]
+      summary: "/api/jgb-curve"
+      x-layer: null
+      x-code: "js/paperBoardsRoutes.js:43"
+      x-read-by: ["js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/jobs-read":
     get:
       tags: ["L3 derived engines"]
@@ -7012,6 +7250,26 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/kv/get":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:1073"
+      x-read-by: ["PatternBot/pattern_live_bot.mjs", "_worker.js", "analysis/book_health_check.mjs", "analysis/vote_atlas_this_week_drift_audit.mjs", "bot-audit.html", "bot-config.html", "gold-zones.html", "index.html", "js/alerts.js", "js/bot-config.js", "js/core/stores.js", "js/gold-app.js", "js/journal-app.js", "js/siteSettings.js", "js/utils.js", "js/winrate.js", "kv.js", "oi-zones.html", "oi_recon/.tmp/audit.mjs", "oi_recon/.tmp/baseline.mjs", "oi_recon/.tmp/chain.mjs", "oi_recon/.tmp/dig.mjs", "oi_recon/.tmp/vol_h.mjs", "oi_recon/.tmp/xcheck.mjs", "oi_recon/.tmp/xcheck2.mjs", "oi_recon/audit_holiday.mjs", "oi_recon/compare_entries.mjs", "oi_recon/compare_matrix.mjs", "oi_recon/ingest.mjs", "oi_recon/log_expectations.mjs", "oi_recon/score_expectations.mjs", "pattern-lab.html", "performance.html", "regime-backtest.html", "scripts/freeze_expectation.mjs", "scripts/oi-replay/backfill_cmdty.mjs", "scripts/rangebook/paper_flags_test.mjs", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/kv/set":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:1091"
+      x-read-by: ["PatternBot/pattern_live_bot.mjs", "_worker.js", "bot-audit.html", "bot-config.html", "index.html", "js/alerts.js", "js/bot-config.js", "js/botRegistry.js", "js/jarvis/helixBroadcast.js", "js/journal-app.js", "js/siteSettings.js", "js/utils.js", "js/winrate.js", "kv.js", "oi_recon/ingest.mjs", "oi_recon/log_expectations.mjs", "pattern-lab.html", "scripts/freeze_expectation.mjs", "scripts/oi-replay/backfill_cmdty.mjs", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/labor-market":
     get:
       tags: ["L1 core data"]
@@ -7039,6 +7297,29 @@ paths:
       x-layer: 0
       x-code: "server.js:15973"
       x-read-by: ["js/core/catalogue.js", "labor-market.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/lead-lag":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Lead-lag board"
+      description: "GET /api/lead-lag: does one market's daily move lead another's 1-5 days later? Every ordered pair of the same markets (js/leadLag.js): robust cross-correlations, BH 10% across ~1,900 pairs, both halves, in-sample to the lockbox. DESCRIPTION, NOT A SIGNAL: never in the Desk Pack."
+      x-layer: 3
+      x-code: "server.js:9714"
+      x-cadence-hours: 72
+      x-read-by: ["js/core/engines.js", "js/infoMap.js", "js/terminal/leadLagView.js", "js/terminal/terminalTabs.js", "js/whoMovesFirstCore.js", "who-moves-first.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/leading-indicators":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Leading indicators (OECD)"
+      x-layer: 3
+      x-code: "server.js:9577"
+      x-cadence-hours: 1080
+      x-read-by: ["js/core/engines.js", "js/core/officialStats.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/cycleHoloCore.js", "js/terminal/jarvisViewCycle.js"]
       responses:
         "200":
           description: "JSON"
@@ -7500,6 +7781,17 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/liquidity-board":
+    get:
+      tags: ["L1 core data"]
+      summary: "Liquidity board"
+      x-layer: 1
+      x-code: "server.js:9383"
+      x-cadence-hours: 168
+      x-read-by: ["js/core/engines.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/broadcastPanels.js", "scripts/validate/daily_check.mjs"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/liquidity-gate/backtest":
     get:
       tags: ["L3 derived engines"]
@@ -7872,6 +8164,16 @@ paths:
       x-layer: 3
       x-code: "server.js:38459"
       x-read-by: ["js/core/catalogue.js", "market-sense.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/markets-extra":
+    get:
+      tags: ["no layer"]
+      summary: "/api/markets-extra"
+      x-layer: null
+      x-code: "js/paperBoardsRoutes.js:81"
+      x-read-by: ["js/infoMap.js", "js/infoMapDerived.js", "js/terminal/dollarView.js", "js/terminal/paperBoardsView.js", "js/terminal/recordBoardCore.js", "js/terminal/recordBoardView.js", "js/terminal/terminalTabs.js"]
       responses:
         "200":
           description: "JSON"
@@ -8596,6 +8898,26 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/oanda_book":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:876"
+      x-read-by: ["_worker.js", "js/dataFeeds.js", "js/main.js", "js/positionBookMetrics.js", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/oanda_ohlc1m":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:731"
+      x-read-by: ["_worker.js", "bot-config.html", "js/journal-app.js", "js/zone-audit.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/oanda_ohlc5m":
     get:
       tags: ["L1 core data"]
@@ -8700,6 +9022,16 @@ paths:
       x-layer: 1
       x-code: "server.js:8661"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/ohlc":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:617"
+      x-read-by: ["_worker.js", "js/dataFeeds.js", "js/gold-app.js", "js/jarvis/helixPodcastCore.js", "js/jarvis/helixPodcastData.js", "js/jarvis/jarvisWatch.js", "js/levels.js", "js/main.js", "js/stateSources.js", "js/terminal/chainBoard.js", "js/terminal/jarvisSessionCore.js", "js/terminal/jarvisViewSession.js", "js/terminal/terminalTabs.js", "js/terminal/traderReadView.js", "js/travelRead.js", "today.html"]
       responses:
         "200":
           description: "JSON"
@@ -9318,6 +9650,16 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/policy-extra":
+    get:
+      tags: ["no layer"]
+      summary: "── board feeds ─────────────────────────────────────────────────────────────────────────────────────────────"
+      x-layer: null
+      x-code: "js/paperBoardsRoutes.js:66"
+      x-read-by: ["js/infoMap.js", "js/infoMapDerived.js", "js/terminal/paperBoardsView.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/policy-rates":
     get:
       tags: ["L1 core data"]
@@ -9326,6 +9668,16 @@ paths:
       x-code: "server.js:9732"
       x-cadence-hours: 72
       x-read-by: ["atlas.html", "desk-terminal.html", "js/core/ccyLine.js", "js/core/engines.js", "js/core/ratesRead.js", "js/core/registry.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/morningPanelsCheck.js", "js/policyRates.js", "js/taylorRuleCore.js", "js/terminal/bpRound.js", "js/terminal/cbBoardCore.js", "js/terminal/cbSummaryCore.js", "js/terminal/factorScorecardCore.js", "js/terminal/liveFigures.js", "js/terminal/terminalTabs.js", "js/worldRates.js", "scripts/validate/daily_check.mjs"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/policy-uncertainty":
+    get:
+      tags: ["no layer"]
+      summary: "/api/policy-uncertainty"
+      x-layer: null
+      x-code: "js/paperBoardsRoutes.js:51"
+      x-read-by: ["js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js"]
       responses:
         "200":
           description: "JSON"
@@ -9484,6 +9836,16 @@ paths:
           in: path
           required: true
           schema: { type: string }
+      responses:
+        "200":
+          description: "JSON"
+  "/api/quote":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:594"
+      x-read-by: ["_worker.js", "gold-zones.html", "js/dataFeeds.js", "js/gold-app.js", "js/levels.js", "js/main.js", "today.html"]
       responses:
         "200":
           description: "JSON"
@@ -9819,6 +10181,16 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/rates-extra":
+    get:
+      tags: ["no layer"]
+      summary: "/api/rates-extra"
+      x-layer: null
+      x-code: "js/paperBoardsRoutes.js:71"
+      x-read-by: ["js/infoMap.js", "js/infoMapDerived.js", "js/terminal/paperBoardsView.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/rates-regime":
     get:
       tags: ["L3 derived engines"]
@@ -9889,6 +10261,16 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/refresh":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2717"
+      x-read-by: ["_worker.js", "bot-config.html"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/regime":
     get:
       tags: ["L3 derived engines"]
@@ -9897,6 +10279,26 @@ paths:
       x-code: "server.js:26350"
       x-cadence-hours: 72
       x-read-by: ["atlas.html", "desk-terminal.html", "js/atlasPosition.js", "js/core/countryRegime.js", "js/core/engines.js", "js/core/macroRegime.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/replayVizCore.js", "js/terminal/tabsPlain.js", "regime.html", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/regime-append":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:3069"
+      x-read-by: ["_worker.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/regime-backfill":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:3121"
+      x-read-by: ["_worker.js"]
       responses:
         "200":
           description: "JSON"
@@ -9925,6 +10327,26 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/regime-board":
+    get:
+      tags: ["no layer"]
+      summary: "Where the market is: the state document's regime lenses, risk flags, vol and registered edges, the daily two-state HMM, the pair-correlation regime"
+      x-layer: null
+      x-code: "js/deskBoardRoutes.js:79"
+      x-read-by: ["js/core/daysLike.js", "js/core/registry.js", "js/core/riskState.js", "js/infoMap.js", "js/infoMapDerived.js", "js/newsletterTermV2.js", "js/regimeBoardCore.js", "js/terminal/liveFigures.js", "js/terminal/macroLeadCore.js", "js/terminal/plumbingView.js", "js/terminal/regimeBoardView.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/regime-candles":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:3011"
+      x-read-by: ["_worker.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/regime-history":
     get:
       tags: ["L1 core data"]
@@ -9942,6 +10364,26 @@ paths:
       description: "Export local data/regime_history JSON files to R2 (run once to seed history). POST /api/regime-history-export → { uploaded: N, results: [...] }"
       x-layer: null
       x-code: "server.js:48757"
+      responses:
+        "200":
+          description: "JSON"
+  "/api/regime-v2/tg-test":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:1402"
+      x-read-by: ["_worker.js", "js/bot-config.js", "js/telegramGuard.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/regime-v7/tg-test":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:1465"
+      x-read-by: ["_worker.js", "js/bot-config.js", "js/telegramGuard.js"]
       responses:
         "200":
           description: "JSON"
@@ -10065,6 +10507,16 @@ paths:
       x-layer: 3
       x-code: "server.js:42739"
       x-read-by: ["js/core/catalogue.js", "js/core/registry.js", "js/core/surpriseZ.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/publishedCheck.js", "js/serviceFlags.js", "js/terminal/ecoGridCore.js", "js/terminal/terminalTabs.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/releases-board":
+    get:
+      tags: ["no layer"]
+      summary: "Releases and who is positioned: the calendar, the COT crowding, the measured reactions and the front-end rate legs (self-calls, all cached feeds)"
+      x-layer: null
+      x-code: "js/deskBoardRoutes.js:113"
+      x-read-by: ["js/infoMap.js", "js/infoMapDerived.js", "js/releasesBoardCore.js", "js/terminal/releasesBoardView.js"]
       responses:
         "200":
           description: "JSON"
@@ -11035,6 +11487,16 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/sentiment":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2934"
+      x-read-by: ["_worker.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/main.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/services":
     get:
       tags: ["L0 ops (not analysis)"]
@@ -11107,6 +11569,17 @@ paths:
           in: path
           required: true
           schema: { type: string }
+      responses:
+        "200":
+          description: "JSON"
+  "/api/session-heat":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Session heat"
+      x-layer: 3
+      x-code: "server.js:9603"
+      x-cadence-hours: 72
+      x-read-by: ["js/core/engines.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/pairLead.js", "js/terminal/terminalTabs.js"]
       responses:
         "200":
           description: "JSON"
@@ -11276,6 +11749,16 @@ paths:
       x-layer: 3
       x-code: "server.js:42569"
       x-read-by: ["js/core/catalogue.js", "js/core/cbLanguage.js", "js/core/registry.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/spread":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2573"
+      x-read-by: ["_worker.js", "js/main.js"]
       responses:
         "200":
           description: "JSON"
@@ -11456,6 +11939,16 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/surprise":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:1678"
+      x-read-by: ["_worker.js", "js/dataFeeds.js", "js/econSurprise.js", "js/events.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/swing-map":
     get:
       tags: ["L4 decisions"]
@@ -11601,6 +12094,37 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/taylor-board":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Taylor rule"
+      x-layer: 3
+      x-code: "server.js:9690"
+      x-cadence-hours: 1080
+      x-read-by: ["js/core/engines.js", "js/core/swingBias.js", "js/terminal/macroModelsView.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/telegram":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:1954"
+      x-read-by: ["PatternBot/pattern_live_bot.mjs", "_worker.js", "js/alerts.js", "js/anonGate.js", "js/deskAccess.js", "js/telegramGuard.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/telegram/config":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:1920"
+      x-read-by: ["_worker.js", "js/siteSettings.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/telegram/master":
     get:
       tags: ["L0 ops (not analysis)"]
@@ -11648,6 +12172,17 @@ paths:
       x-layer: null
       x-code: "server.js:3656"
       x-read-by: ["js/siteSettings.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/term-premium":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Term premium"
+      x-layer: 3
+      x-code: "server.js:9384"
+      x-cadence-hours: 240
+      x-read-by: ["js/core/engines.js", "js/dataFeeds.js", "js/fedPathYieldsCore.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/fedPathYieldsView.js", "js/terminal/tenYearPartsCore.js", "js/terminal/terminalTabs.js"]
       responses:
         "200":
           description: "JSON"
@@ -11711,6 +12246,17 @@ paths:
       x-layer: 5
       x-code: "js/surfaceLabRoutes.js:225"
       x-read-by: ["js/core/catalogue.js", "today.html"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/tot-board":
+    get:
+      tags: ["L3 derived engines"]
+      summary: "Terms of trade"
+      x-layer: 3
+      x-code: "server.js:9630"
+      x-cadence-hours: 72
+      x-read-by: ["js/core/engines.js", "js/terminal/factorScorecardCore.js", "js/terminal/macroModelsView.js"]
       responses:
         "200":
           description: "JSON"
@@ -11907,6 +12453,36 @@ paths:
       responses:
         "200":
           description: "JSON"
+  "/api/trade-history":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2806"
+      x-read-by: ["_worker.js", "bot-audit.html", "bot-config.html", "js/anonGate.js", "js/botRegistry.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/trade-history/annotate":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2840"
+      x-read-by: ["_worker.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/trade-history/backfill":
+    get:
+      tags: ["no layer"]
+      summary: "Answered by the Cloudflare worker (_worker.js) before the request reaches the server"
+      x-layer: null
+      x-code: "_worker.js:2882"
+      x-read-by: ["_worker.js"]
+      responses:
+        "200":
+          description: "JSON"
   "/api/trade-lab/candles":
     get:
       tags: ["L1 core data"]
@@ -11987,6 +12563,16 @@ paths:
       x-code: "server.js:8963"
       x-cadence-hours: 72
       x-read-by: ["desk-terminal.html", "js/core/engines.js", "js/deskAccess.js", "js/serviceFlags.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/treasury-auction-results":
+    get:
+      tags: ["no layer"]
+      summary: "/api/treasury-auction-results"
+      x-layer: null
+      x-code: "js/paperBoardsRoutes.js:58"
+      x-read-by: ["js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js"]
       responses:
         "200":
           description: "JSON"
@@ -12288,6 +12874,26 @@ paths:
       x-layer: 3
       x-code: "server.js:38076"
       x-read-by: ["backtest-viewer.html", "js/core/catalogue.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/vol-board":
+    get:
+      tags: ["no layer"]
+      summary: "The fear complex: the state document's vol readings (VIX, VVIX, SKEW, MOVE ...) and realised vol by market, plus the laptop's FX skew pull (its age is shown)"
+      x-layer: null
+      x-code: "js/deskBoardRoutes.js:94"
+      x-read-by: ["js/infoMap.js", "js/infoMapDerived.js", "js/terminal/macroLeadCore.js", "js/terminal/volBoardView.js", "js/volBoardCore.js"]
+      responses:
+        "200":
+          description: "JSON"
+  "/api/vol-clock":
+    get:
+      tags: ["no layer"]
+      summary: "/api/vol-clock"
+      x-layer: null
+      x-code: "js/deskBoardRoutes.js:102"
+      x-read-by: ["js/core/morningSheet.js", "js/core/registry.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/newsletterTermV2.js", "js/newsletterTermV2Svg.js", "js/terminal/monitorCore.js", "js/terminal/monitorView.js", "js/terminal/volClockView.js", "js/volClockCore.js"]
       responses:
         "200":
           description: "JSON"

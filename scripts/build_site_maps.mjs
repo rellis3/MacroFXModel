@@ -69,7 +69,11 @@ for (const f of ['server.js', ...jsFiles.filter(f => f !== 'server.js')]) {
   const lines = src.split('\n');
   const starts = []; { let o = 0; for (const l of lines) { starts.push(o); o += l.length + 1; } }
   const lineAt = idx => { let lo = 0, hi = starts.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (starts[m] <= idx) lo = m; else hi = m - 1; } return lo; };
-  for (const m of src.matchAll(RX)) {
+  // a local helper that registers a route (const route = (path, ...) => app.get(path, ...)) counts as app.get for each call to it
+  const helpers = [...src.matchAll(/(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*\(\s*([A-Za-z_$][\w$]*)[^)]*\)\s*=>\s*(?:app|router)\.(get|post|put|delete|patch|all)\(\s*\2\b/g)];
+  const found = [...src.matchAll(RX)];
+  for (const [, name, , verb] of helpers) for (const m of src.matchAll(new RegExp(`\\b${name.replace(/\$/g, '\\$')}\\(\\s*(['"\`])(\\/api\\/[^'"\`]+)\\1`, 'g'))) found.push(Object.assign([m[0], verb, m[1], m[2]], { index: m.index }));
+  for (const m of found) {
     const method = m[1].toUpperCase(), path = m[3].split('?')[0];
     if (path.includes('${')) continue;
     const key = `${method} ${path}`; if (routes.has(key)) continue;
@@ -80,6 +84,12 @@ for (const f of ['server.js', ...jsFiles.filter(f => f !== 'server.js')]) {
     note = one(above.join(' ')) || one(tail?.[1]);
     routes.set(key, { method, path, file: f, line: ln + 1, note });
   }
+}
+
+// the Cloudflare worker answers some /api/ paths itself, before they reach the server (if (path === '/api/x'))
+{
+  const src = rd('_worker.js'); const lines = src.split('\n');
+  lines.forEach((l, i) => { for (const m of l.matchAll(/path\s*===\s*['"](\/api\/[^'"]+)['"]/g)) { const key = `ALL ${m[1]}`; if (![...routes.keys()].some(k => k.endsWith(' ' + m[1]))) routes.set(key, { method: 'ALL', path: m[1], file: '_worker.js', line: i + 1, note: one(/\/\/\s*(.+)$/.exec(l)?.[1]) || 'Answered by the Cloudflare worker (_worker.js) before the request reaches the server' }); } });
 }
 
 // ---------- readers: '/api/...' strings in pages and modules ----------
