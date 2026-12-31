@@ -62,3 +62,5 @@ The live rule with rate futures; gold, indices and oil (their votes need the 63-
 **QA exemption:** NOT_REPLICATED - the forward record `macro-bias-forward` is the replication.
 
 ## Amendments
+
+- **2026-12-31, PRE-RESULTS** (after the vote count, before any outcome was read). `calendar_events.csv` holds releases for USD, EUR and GBP only, so the data vote never sees an Australian, New Zealand, Canadian, Japanese or Swiss release: on those pairs it is the dollar's alone. The live rule sees all eight. Nothing is changed; it is stated as a limit. Vote count: 2,074 mornings, a lean on 71% of pair-mornings, clear on 26%.
