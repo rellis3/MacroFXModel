@@ -512,6 +512,8 @@ export const EVIDENCE_PLAIN = {
   "gr-risk-tone-direction": "tightening corporate credit, a 20-day rise in the gap between corporate bond yields and Treasuries, moves the risk-on side of each currency pair up the next day",
   "gr-today-tape-direction": "the London session's move from 00:00 to 13:00, scaled to the usual size of move, continues from 13:00 to 21:00",
   "ema-regime-line-filter": "an intraday trend filter picks which trades at forecast lines pay: taking a trade only when fast, medium and slow averages line up on its side, or a fade only when price is stretched far from the 15-minute average",
+  "macro-lean-backtest-sameday": "taking the side the desk's morning macro lean points to in the dollar pairs, and closing the same evening, makes money after costs",
+  "macro-lean-backtest-5d": "taking the side the desk's morning macro lean points to in the dollar pairs, and holding for a trading week, makes money after costs",
   "bias-day-trade-fx": "a trade opened at 00:00 London on the desk's macro bias side and closed at 21:00 London makes money after real spreads on 27 FX pairs, beyond a random-side placebo with the same mix of directions",
   "bias-day-trade-gold": "the same 00:00-to-21:00 bias trade makes money after costs on gold",
   "bias-day-trade-idx": "the same 00:00-to-21:00 bias trade makes money after costs on the main US stock indices",

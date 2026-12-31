@@ -1,9 +1,11 @@
 """macro-lean-backtest (forge/MACRO_LEAN_BACKTEST_PREREG.md). Seed 20261230.
 python scripts/macro-lean-backtest/run.py            all of it (below-normal priority)
 python scripts/macro-lean-backtest/run.py --signals  votes and their counts only, no outcome read
+python scripts/macro-lean-backtest/run.py --as-run   the first run's definitions, before the audit's corrections (prereg, amendment of 2026-12-31)
 """
 import json, os, re, subprocess, sys
 import numpy as np, pandas as pd
+ASRUN = '--as-run' in sys.argv
 try:
     import psutil; psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
 except Exception as e:
@@ -83,7 +85,13 @@ os.makedirs(OUT, exist_ok=True); fi, fo = f'{OUT}/_mood_in.json', f'{OUT}/_mood_
 json.dump(rows, open(fi, 'w')); subprocess.run(['node', 'scripts/macro-lean-backtest/mood.mjs', fi, fo], check=True)
 mood = json.load(open(fo)); os.remove(fi); os.remove(fo)
 
-# rates: the pair's 2-year gap on dates both legs hold
+# rates: the pair's 2-year gap on dates both legs hold, each leg usable only once it was published
+def usable(c, D):
+    d0 = pd.Timestamp(D)
+    if ASRUN or c in ('USD', 'JPY'): return D
+    return str(((d0 - pd.offsets.BDay(1)) if c != 'AUD' else d0 - pd.Timedelta(days=5)).date())
+
+
 y2 = {c: pd.Series({x['date']: x['value'] for x in v if x['value'] is not None}).sort_index() for c, v in json.load(open('analysis/output/prop-all-systems/inputs/swing_data/y2.json')).items()}
 
 
@@ -93,7 +101,7 @@ def rates_vote(p):
     g = pd.concat([y2[b], y2[q]], axis=1, join='inner').dropna(); g = (g.iloc[:, 0] - g.iloc[:, 1]) * 100; ix = g.index
 
     def f(D):
-        i = ix.searchsorted(D) - 1
+        i = ix.searchsorted(min(usable(b, D), usable(q, D))) - 1
         if i < 20 or (pd.Timestamp(D) - pd.Timestamp(ix[i])).days > 7.5: return 0
         a, c = g.iloc[i] - g.iloc[i - 20], g.iloc[i] - g.iloc[i - 5]
         sa, sc = (np.sign(a) if abs(a) >= 5 else 0), (np.sign(c) if abs(c) >= 3 else 0)
@@ -101,7 +109,8 @@ def rates_vote(p):
     return f
 
 
-# data: newest surprise per currency, point in time. The file's times are London (the parent script reads them so).
+# data: newest surprise per currency, point in time. The file's times are UTC from 2016 (plans/DATA_SPEC.md #26); the first run read them as London.
+lon = lambda t: t if ASRUN else pd.Timestamp(t, tz='UTC').tz_convert('Europe/London').strftime('%Y-%m-%d %H:%M:%S')
 INV = re.compile(r'unemploy|jobless|claims|claimant', re.I); rx = re.compile(r'^(\d{4}-\d\d-\d\d),(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d),([^,]*),([A-Z]{3}),(Major|Moderate|Standard),(.*),([^,]*),([^,]*),([^,]*)$')
 seen, ev = set(), []
 for l in open('calendar_events.csv', encoding='latin1').read().splitlines()[1:]:
@@ -110,12 +119,18 @@ for l in open('calendar_events.csv', encoding='latin1').read().splitlines()[1:]:
     if not m or m[5] == 'Standard': continue
     try: a, c = float(m[7]), float(m[9])
     except ValueError: continue
-    ev.append((m[2], m[4], m[6].replace('"', '').strip(), (a - c) * (-1 if INV.search(m[6]) else 1)))
+    ev.append((lon(m[2]), m[4], m[6].replace('"', '').strip(), (a - c) * (-1 if INV.search(m[6]) else 1)))
 ev.sort(key=lambda x: x[0]); hist, sur = {}, {}
 for t, c, n, s in ev:
     h = hist.setdefault((c, n), [])
     if len(h) >= 6 and np.std(h, ddof=1) > 0: sur.setdefault(c, []).append((t, s / np.std(h, ddof=1)))
     h.append(s)
+if not ASRUN:                                                                # releases in one minute: the largest surprise, as js/core/ccyLine.js lastSurprise
+    for c, v in sur.items():
+        best = {}
+        for t, z in v:
+            if t not in best or abs(z) > abs(best[t]): best[t] = z
+        sur[c] = sorted(best.items())
 stime = {c: [x[0] for x in v] for c, v in sur.items()}
 
 
@@ -163,7 +178,7 @@ def boot(x, a=0.05):
 def score(side, col, fills=(0, 1), rowsel=None, ci=True):
     k = (side != 0) & d[col].notna() & (True if rowsel is None else rowsel); g = d[k]; a = np.array(g[col].tolist()); s = side[k].values
     v = np.where(s > 0, a[:, fills[0]], a[:, fills[1]]); ok = np.isfinite(v); bk = pd.Series(v[ok]).groupby(g.D.values[ok]).mean()
-    o = {'calls': int(ok.sum()), 'mornings': len(bk), 'net': float(bk.mean()), 'hit': float((v[ok] > 0).mean()), 'dropped': int((~ok).sum())}
+    o = {'calls': int(ok.sum()), 'mornings': len(bk), 'net': float(bk.mean()), 'hit': float((v[ok] > 0).mean()), 'dropped': int((~ok).sum()) + int(((side != 0) & d[col].isna() & (True if rowsel is None else rowsel)).sum())}
     if ci: o['ci'], o['p'] = boot(bk.values)
     return o
 
@@ -185,6 +200,9 @@ for name, col in (('sameday', 'd'), ('5d', 'w')):
         'clearOnly': score(L.where(d.clear, 0), col), 'byKind': {k: score(d[k], col) for k in KINDS}, 'byPair': {p: score(L, col, rowsel=d.p == p) for p in PAIRS},
         'byYear': {y: score(L, col, rowsel=d.D.str[:4] == y, ci=False) for y in sorted(d.D.str[:4].unique())}}
     g = d[have]; m = np.array(g[col].tolist())[:, 4] * g.lean.values; res['cells'][name]['midGross'] = float(pd.Series(m).groupby(g.D.values).mean().mean())
-json.dump(res, open(f'{OUT}/results.json', 'w'), indent=1, default=float)
+res['id'], res['B'], res['version'], res['ranAt'] = res['study'], B, 'as run' if ASRUN else 'corrected after the audit', pd.Timestamp.now('UTC').strftime('%Y-%m-%dT%H:%M:%SZ')
+res['detail'] = res.pop('cells'); res['cells'] = [{'name': n, 'n': c['net']['mornings'], 'est': c['net']['net'], 'lo': c['net']['ci'][0], 'hi': c['net']['ci'][1], 'mde': c['mde'], 'p': c['net']['p'], 'bar': BAR, 'verdict': c['verdict'].lower()} for n, c in res['detail'].items()]
+vs = {c['verdict'] for c in res['cells']}; res['verdict'] = vs.pop() if len(vs) == 1 else 'mixed'
+json.dump(res, open(f'{OUT}/results{"_as_run" if ASRUN else ""}.json', 'w'), indent=1, default=float)
 d.drop(columns=['i']).to_parquet(f'{OUT}/_panel.parquet') if os.environ.get('DUMP') else None
-for n, c in res['cells'].items(): print(n, c['verdict'], json.dumps({k: c[k] for k in ('gates', 'net', 'mde', 'openingQuotes', 'midGross', 'mirror', 'alwaysLong', 'placebo95', 'half1', 'half2', 'clearOnly')}, default=float))
+for n, c in res['detail'].items(): print(n, c['verdict'], json.dumps({k: c[k] for k in ('gates', 'net', 'mde', 'openingQuotes', 'midGross', 'mirror', 'alwaysLong', 'placebo95', 'half1', 'half2', 'clearOnly')}, default=float))
