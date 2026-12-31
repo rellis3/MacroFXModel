@@ -9,8 +9,8 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
-  { surface: 'tab.today', tab: 'Today \u203a Chain', hash: '#today', title: 'Global Read, Day Read, Precedent and Timeline', state: 'folded', date: '2026-12-30',
-    why: 'The tab is the chain map and what is broken in it. These four ran three more screens underneath; the Day Read failed its forward tests and the Global Read says no market stands out on most days.', asked: '29 Dec 2026, site review: Chain folds into Today. The four panels: no dated request found in the code.' },
+  { surface: 'tab.today', tab: 'Today \u203a Chain', hash: '#today', title: 'Every link with its figures; Global Read, Day Read, Precedent and Timeline', state: 'folded', date: '2026-12-30',
+    why: 'The tab is the chain map and what is broken in it. These four ran three more screens underneath; the Day Read failed its forward tests and the Global Read says no market stands out on most days. From 31 Dec the tab opens on what is working together and what is not, in words, so the list of every link is a fold too.', asked: '29 Dec 2026, site review: Chain folds into Today. The four panels: no dated request found in the code.' },
   { surface: 'panel.changed.thesis', tab: 'Today \u203a Changed', hash: '#changed', title: 'Morning thesis vs evening reality', state: 'folded', date: '2026-12-30',
     why: 'It is the record of the desk run\'s claims, half the length of the tab, on a page that answers what is new.', asked: 'No dated request found in the code.' },
   { surface: 'tab.changed', tab: 'Today \u203a Changed', hash: '#changed', title: 'The desk run\'s currency read and the second copy of the stress tiles', state: 'folded', date: '2026-12-30',
@@ -85,10 +85,6 @@ export const PANELS = [
   { surface: 'panel.deep.opt', tab: 'Markets \u203a Pair', hash: '#pair', title: 'Options, positioning and lines (on Pair)', state: 'folded', date: '2026-12-30',
     why: 'The same card is in the Deep dive and on the Options tab. On Pair it is one line; one press opens the card.', asked: '4 Nov 2026: options are a lens on positioning, never a signal on their own.' },
   // site map step 3, Currencies (owner, 2026-12-30: "Yes to all six"; change 2: the Overview's own Currencies section empties and its pill goes)
-  { surface: 'tab.today', tab: 'Today \u203a Chain', hash: '#today', title: 'Every link with its figures', state: 'folded', date: '2026-12-31',
-    why: 'A wall of links the reader had to work out. The page now says which markets are working together and which are not, and why, then draws the chain; the list is the fold under it.', asked: '31 Dec 2026: "do Chain, Options, Calendar and River next"; 30 Dec: "to the point analysis instead of proof and reason".' },
-  { surface: 'tab.options', tab: 'Options', hash: '#options', title: 'So, today: the line of figures', state: 'folded', date: '2026-12-31',
-    why: 'Two or three plain sentences now say how far, how the crowd is placed and where the big strikes are. The figures behind them are one press away.', asked: '31 Dec 2026: "do Chain, Options, Calendar and River next"; 30 Dec: "to the point analysis instead of proof and reason".' },
   { surface: 'panel.ccy.lines', tab: 'Currencies', hash: '#tab/ccy', title: 'Each currency in one line (the figures)', state: 'folded', date: '2026-12-31',
     why: 'A table of figures the reader had to work out. The page now says why each currency is strong or weak in a sentence; the figures behind it are one press away.', asked: '30 Dec 2026: "to the point analysis instead of proof and reason"; "do Currencies then Rates the same way".' },
   { surface: 'panel.ccy.dollar', tab: 'Currencies', hash: '#tab/ccy', title: 'The dollar in detail', state: 'folded', date: '2026-12-31',
@@ -150,8 +146,8 @@ export const PANELS = [
     why: 'It is about where the option book sits, which is this tab\'s question, not the economy\'s. Folded in Levels with this market\'s two distances on the closed line.', asked: 'No dated request found in the code.' },
   { surface: 'panel.opt.smile', tab: 'Options \u203a Vol & structure', hash: '#tab/options/vol', title: 'The IV smile', state: 'folded', date: '2026-12-30',
     why: 'The index chain it is drawn from was six days old when reviewed. It now folds itself whenever its pull is more than a day old and says so on the closed line; a fresh pull opens as before, and your own choice is kept.', asked: 'No dated request found in the code.' },
-  { surface: 'tab.options', sel: '#opt-mkt-bar .opt-how', tab: 'Options', hash: '#tab/options/read', title: 'How to read this tab, and today\'s size in the bar', state: 'moved', date: '2026-12-30', from: 'its own card above the market bar',
-    why: 'The tab now opens on one line that answers its question for the linked market. The how-to card is one line at the foot of the market bar, the live chart\'s colour key is one line above the chart, and the options\' size for today is said once, in the line under the bar.', asked: '4 Nov 2026: options are a lens on positioning, never a signal on their own.' },
+  { surface: 'tab.options', sel: '#opt-mkt-bar .opt-how', tab: 'Options', hash: '#tab/options/read', title: 'How to read this tab, the bar\'s readings and the "So, today" line', state: 'moved', date: '2026-12-30', from: 'its own card above the market bar',
+    why: 'The tab now opens on one line that answers its question for the linked market. The how-to card is one line at the foot of the market bar, the live chart\'s colour key is one line above the chart, and the options\' size for today is said once, in the line under the bar. From 31 Dec two or three plain sentences open the tab, and that line and the bar\'s readings are the fold under them.', asked: '4 Nov 2026: options are a lens on positioning, never a signal on their own.' },
   { surface: 'panel.opt.ripple', tab: 'Options \u203a Dealers', hash: '#tab/options/dealers', title: 'What each level is made of', state: 'folded', date: '2026-12-29',
     why: 'Reference: each band\'s gamma split by how soon it expires. Folded since 29 Dec with its figure on the closed line; listed here so the fold is on record.', asked: '20 Dec 2026: "port the remaining OI Lab cards across, but make them fit into desk terminal".' },
   { surface: 'panel.opt.heat', tab: 'Options \u203a Dealers', hash: '#tab/options/dealers', title: 'Strike against expiry', state: 'folded', date: '2026-12-29',
