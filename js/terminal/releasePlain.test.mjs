@@ -14,3 +14,9 @@ test('the lead names the next high-impact release and no other', () => {
   const s = nextSay([r('US', 'CPI y/y', { ms: 500 }), r('GB', 'GDP m/m', { ms: 3000, impact: 'medium' }), r('US', 'Non-Farm Payrolls', { ms: 4000 }), r('US', 'Average Hourly Earnings m/m', { ms: 4000 })], 1000, () => 'Fri 13:30');
   assert.equal(s.head, 'Next to matter: US Non-Farm Payrolls, Fri 13:30, with 1 more at the same time.'); assert.match(s.why, /More jobs/); assert.equal(nextSay([], 1, String), null);
 });
+import { riverPlain, bookPlain } from './riverDraw.js';
+test('the River says how much day is left and where days like this finished; the open trades say why they can differ from today\u2019s call', () => {
+  const d = { ok: true, inst: 'EURUSD', date: '2026-12-30', k: 36, price: 1.05, close: [1.045, 1.048, 1.05, 1.052, 1.055] }, t = Date.parse('2026-12-30T09:00:00Z');
+  assert.match(riverPlain(d, t), /^About 13 hours of the day left\. Days like this one usually finish within about 0\.19% of here: half of them between 1\.0480\d? and 1\.0520\d?/); assert.equal(riverPlain({ ok: true, close: [1] }), null);
+  assert.match(bookPlain({ ok: true, total: 9, q: [-1, -0.5, 0, 0.5, 1] }), /^9 trades opened on earlier days are still held.*other way to today's call/); assert.doesNotMatch(riverPlain(d, t), /\b(buy|sell|target)\b/i);
+});

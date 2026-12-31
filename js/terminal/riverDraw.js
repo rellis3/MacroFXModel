@@ -259,6 +259,11 @@ const fmtR = r => `${r >= 0 ? '+' : '−'}${Math.abs(r).toFixed(Math.abs(r) < 10
 /** Plain words for the book river. */
 /** "7 Dec" from a trade's id ("2026-12-07-XAUUSD"): the day it was opened. */
 export const openedOn = l => { const m = /^(\d{4}-\d{2}-\d{2})-/.exec(String(l?.id ?? '')); return m ? new Date(`${m[1]}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
+/** The open-trades view in one plain line (2026-12-31): why a trade here can differ from today's call, and how far the lot could move today. */
+export function bookPlain(b) {
+  if (!b?.ok || !(b.q?.length === 5)) return null;
+  return `${b.total} trades opened on earlier days are still held, so one here can point the other way to today's call on the same market. On nine in ten days like this one, all of them together would end between ${fmtR(b.q[0])} and ${fmtR(b.q[4])} by 22:00 (R = one trade's full stop distance).`;
+}
 export function bookWords(b) {
   if (!b?.ok) return null;
   const [lo, , , , hi] = b.q, [ilo, , , , ihi] = b.independent.q, cm = b.comovement;

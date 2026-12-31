@@ -1,7 +1,7 @@
 // js/terminal/riverView.js: the Desk Terminal's RIVER tab (preview, surface tab.river): the Multiverse cloud for one market, live, drawn by the shared renderer (riverDraw.js),
 // the same picture as multiverse.html and Helix's RIVER view. Data: /api/multiverse/cloud (js/multiverseRoutes.js). Redraws every minute while the tab is open; idle when it is not.
 // DESCRIPTION ONLY: the river is symmetric by design; it shows how far a market can still travel today, never which way.
-import { drawRiver, riverPlain, riverWords, chosenWords, levelWords, drawBook, bookWords, drawScorecard, scorecardWords, fmtPrice } from './riverDraw.js';
+import { drawRiver, riverPlain, bookPlain, riverWords, chosenWords, levelWords, drawBook, bookWords, drawScorecard, scorecardWords, fmtPrice } from './riverDraw.js';
 import { pickBranch, explainBranch, branchWords } from './riverTree.js';
 import { ownerLink } from './links.js';
 
@@ -96,7 +96,7 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
     if (mode === 'score') {
       data = await getJson('/api/multiverse/scorecard'); full = null; $('#rv-st').textContent = '';
       const F = (data?.forward?.days ?? []).filter(d => Number.isFinite(d.skillRange)), left = (data?.need ?? 60) - F.length, by = F.length ? doneBy(F.at(-1).date, left) : null, wf = data?.walkforward;
-      $('#rv-words').textContent = data?.ok ? `The same for every market. ${scorecardWords(data)}${wf?.start && wf?.end ? ` The history checks use sessions from ${wf.start} to ${wf.end}.` : ''}${F.length ? ` The live record's last scored day is ${F.at(-1).date}${by ? `; at one session a weekday it is complete around ${by}` : ''}.` : ''}` : (data?.error ?? ''); say(null, $('#rv-words').textContent); $('#rv-words').textContent = ''; paint(); return;
+      $('#rv-words').textContent = data?.ok ? `The same for every market. ${scorecardWords(data)}${wf?.start && wf?.end ? ` The history checks use sessions from ${wf.start} to ${wf.end}.` : ''}${F.length ? ` The live record's last scored day is ${F.at(-1).date}${by ? `; at one session a weekday it is complete around ${by}` : ''}.` : ''}` : (data?.error ?? ''); say(data?.ok ? bookPlain(data) : data?.error); paint(); return;
     }
     if (mode === 'book') {
       data = await getJson('/api/multiverse/book'); full = null; $('#rv-st').textContent = '';
