@@ -3,7 +3,7 @@
 // each other" (plans/OWNER_DECISIONS.md, the plain-words rule).
 // Every figure is one the panels below print: World's from /api/world-monitor (the last finished close), Assets' from /api/market-live (since 00:00 London). A figure that is
 // missing, late or from another day leaves its words out. How the markets sat together, never a forecast. Pure: no DOM, no fetch. Tested in marketsPlain.test.mjs.
-import { esc, COUNTRIES, bondsToday } from './worldStoryCore.js';
+import { esc, NAME, COUNTRIES, bondsToday } from './worldStoryCore.js';
 import { instLabel } from './commandCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '');
@@ -70,12 +70,15 @@ export function sinceClose(L, { story = null, news = null, now = Date.now(), bon
   // with the News stories to hand: shares even when small, then oil and copper with their reasons, then gold
   if (eq.length && story) {
     const g = L?.GOLD?.chgPct, ut = bondsToday(bonds, 'USD'), w = sharesSay(news, L, now, ut), du = today?.USD, dd = fin(du) && Math.abs(du) >= 0.45 ? Math.sign(du) : 0, st = story.filter(r => r.short && /^(Oil|Copper)$/.test(r.k)).map(r => r.short);
-    return { k: 'Today so far', text: [`${cap(eq[0])}${w.why}.${w.more}`, eq[1] ? `${eq[1]}${Math.abs(uk) >= 0.3 ? ', with no clear reason held here' : ''}.` : '', ...st, fin(g) && Math.abs(g) >= 0.3 ? `Gold is ${g > 0 ? 'up' : 'down'} ${Math.abs(g).toFixed(1)}%${dd && dd === Math.sign(g) ? ` and the dollar is ${dd > 0 ? 'up' : 'down'} too, which is unusual: they usually move in opposite directions` : ''}.` : '', dd && !(fin(g) && Math.abs(g) >= 0.3 && dd === Math.sign(g)) ? `The dollar is ${dd > 0 ? 'up' : 'down'}.` : '', ut?.side && !w.more ? `US yields are ${ut.side > 0 ? 'up' : 'down'} about ${(Math.abs(ut.bp) / 100).toFixed(2)} points.` : ''].filter(Boolean).join(' ') };
+    const gUp = fin(g) && g >= 0.3 && dd > 0, war = (news ?? []).some(h => now - h.ms < 864e5 && /\b(strikes?|attacks?|houthis?|war|missiles?)\b/i.test(h.title ?? '')), T8 = Object.entries(today ?? {}).filter(([c, v]) => NAME[c] && fin(v)).sort((a, b) => b[1] - a[1]), nmc = c => (/^(USD|EUR|GBP|JPY)$/.test(c) ? NAME[c].toLowerCase() : NAME[c]);
+    const R = { shares: [`${cap(eq[0])}${w.why}.${w.more}`, eq[1] ? `${eq[1]}${Math.abs(uk) >= 0.3 ? ', and we have no clear reason' : ''}.` : ''], goods: [...st, fin(g) && Math.abs(g) >= 0.3 ? `Gold is ${g > 0 ? 'up' : 'down'} ${Math.abs(g).toFixed(1)}%${dd && dd === Math.sign(g) ? ` and the dollar is ${dd > 0 ? 'up' : 'down'} too, which is unusual: they usually move in opposite directions` : ''}.${gUp && war ? ' Gold usually gains when fighting makes people nervous, and that may be the stronger pull today.' : ''}` : ''], ccy: [T8.length === 8 && T8[0][1] >= 0.45 && T8.at(-1)[1] <= -0.45 ? `The ${nmc(T8[0][0])} is the strongest and the ${nmc(T8.at(-1)[0])} the weakest.` : '', dd && !(T8.length === 8 && [T8[0][0], T8.at(-1)[0]].includes('USD')) ? `The dollar is ${dd > 0 ? 'up' : 'down'}.` : ''], yields: [ut?.side && !w.more ? `US yields are ${ut.side > 0 ? 'up' : 'down'} about ${(Math.abs(ut.bp) / 100).toFixed(2)} points. That is a live estimate from bond futures; the table below waits for the official figure.` : ''] };
+    const J = a => a.filter(Boolean).join(' '), rows = [['Today: shares', R.shares], ['Today: metals and oil', R.goods], ['Today: currencies', R.ccy], ['Today: yields', R.yields]].map(([k, a]) => ({ k, text: J(a) })).filter(r => r.text);
+    return { k: 'Today so far', text: rows.map(r => r.text).join(' '), rows };
   }
   const f = [['SPX500', 'US shares', MIN.shares, 1], ['GOLD', 'gold', MIN.gold], ['BRENT', 'Brent oil', MIN.oil], ['COPPER', 'copper', 1]].filter(([k]) => fin(L?.[k]?.chgPct)); if (!f.length) return null;
   const mv = f.filter(([k, , min]) => dir(L[k].chgPct, min)).map(([k, n, , many]) => `${n} ${many ? 'are' : 'is'} ${L[k].chgPct > 0 ? 'up' : 'down'} ${Math.abs(L[k].chgPct).toFixed(1)}%`); return { k: 'Today so far', text: mv.length ? `${cap(list(mv))}.` : 'Little has moved since midnight.' };
 }
 /** Every row under today's says which day it is about (31 Dec 2026: "gold is up 1.8%" stood over "gold fell 0.5%" with no date on either). */
-export const worldHtml = (m, L = null, o = {}) => { const x = worldSay(m, o), t = x && sinceClose(L, o); if (t) { x.rows = x.rows.map(r => ({ ...r, k: `${x.day}: ${r.k.toLowerCase()}` })); x.rows.unshift(t); } return sayHtml(x, `The markets in short: ${t ? 'today, then ' : ''}${x?.day}'s close`); };
+export const worldHtml = (m, L = null, o = {}) => { const x = worldSay(m, o), t = x && sinceClose(L, o); if (t) { x.rows = x.rows.map(r => ({ ...r, k: `${x.day}: ${r.k.toLowerCase()}` })); x.rows.unshift(...(t.rows ?? [t])); } return sayHtml(x, `The markets in short: ${t ? 'today, then ' : ''}${x?.day}'s close`); };
 /** story = the News tab's rows (tabsPlain.js newsSay): the reason behind the big movers, in its short form. */
 export const assetsHtml = (L, story = null) => { const x = assetsSay(L), t = (story ?? []).filter(r => r.short); if (x && t.length) x.rows.splice(1, 0, { k: 'Why', text: t.map(r => r.short).join(' ') }); return sayHtml(x, 'Today in short'); };

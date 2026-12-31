@@ -3,7 +3,7 @@
 // and stopped there. These cards carry it one step on: for each currency, does this evidence point the way the currency has moved, the other way, or can the site not say?
 // The same facts and the same rules as Today and Pair (js/terminal/worldStoryCore.js why()), so the four pages cannot disagree. A side-by-side reading: not a cause, not a forecast.
 // Pure: no DOM, no fetch. Tested in linkStoryCore.test.mjs.
-import { why, esc, NAME, BANK, COUNTRIES, futuresGap, levelOff } from './worldStoryCore.js';
+import { why, bondsToday, esc, NAME, BANK, COUNTRIES, futuresGap, levelOff } from './worldStoryCore.js';
 import { countSay, displayFacts, howItWorks, plainFact, plainParts, plainWhy, turnOf, unsureNote, headFits, dataOf, flatToday } from './todayPlain.js';
 import { repriced } from './ratesRepricedCore.js';
 import { shownZ } from '../core/surpriseZ.js';
@@ -11,6 +11,7 @@ import { leadCcy } from './movedWhyCore.js';
 import { causeScore } from '../officialNews.js';
 import { plainName } from './releasePlain.js';
 import { newsSay } from './tabsPlain.js';
+import { sharesSay } from './marketsPlain.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const EIGHT = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
@@ -97,8 +98,8 @@ export function sinceYesterday(i) {
   const now = i.now ?? Date.now(), out = [], D = Object.entries(i.day ?? {}).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]);
   if (D.length >= 2) { const up = D.filter(([, v]) => v >= 0.95).map(([c]) => low(c)), dn = D.filter(([, v]) => v <= -0.95).reverse().map(([c]) => low(c)); out.push({ k: 'Currencies', items: up.length || dn.length ? [`Over 24 hours ${[up.length ? `the ${join(up)} rose` : '', dn.length ? `the ${join(dn)} fell` : ''].filter(Boolean).join(' and ')} by more than a normal move.`] : [], none: 'No currency has moved more than normal in 24 hours.' }); }
   // why, for the day's two ends: the same sentence Today and Currencies print
-  const T2 = Object.entries(i.today ?? {}).filter(([c, v]) => EIGHT.includes(c) && fin(v)).sort((a, b) => b[1] - a[1]), E2 = [T2[0], T2.at(-1)].filter((e, n) => e && (n ? e[1] <= -0.95 : e[1] >= 0.95)); if (E2.length) out.push({ k: 'Why', items: E2.map(([c]) => plainWhy(whyOf(c, i))) });
-  const LM = i.live?.open === false ? null : i.live?.markets, us = LM?.SPX500?.chgPct, gd = LM?.GOLD?.chgPct, td = [fin(us) && Math.abs(us) >= 0.3 ? `US shares are ${us > 0 ? 'up' : 'down'} ${Math.abs(us).toFixed(1)}% today.` : '', fin(gd) && Math.abs(gd) >= 0.5 ? `Gold is ${gd > 0 ? 'up' : 'down'} ${Math.abs(gd).toFixed(1)}% today.` : ''].filter(Boolean); if (td.length) out.push({ k: 'Today so far', items: td });
+  const T2 = Object.entries(i.today ?? {}).filter(([c, v]) => EIGHT.includes(c) && fin(v)).sort((a, b) => b[1] - a[1]), E2 = T2.filter(e => Math.abs(e[1]) >= 0.95); if (E2.length) out.push({ k: 'Why', items: E2.map(([c]) => plainWhy(whyOf(c, i))) });
+  const LM = i.live?.open === false ? null : i.live?.markets, us = LM?.SPX500?.chgPct, gd = LM?.GOLD?.chgPct, uy = LM ? bondsToday(i.bonds, 'USD') : null, td = [fin(us) && Math.abs(us) >= 0.3 ? `US shares are ${us > 0 ? 'up' : 'down'} ${Math.abs(us).toFixed(1)}% today${sharesSay(i.news, LM, now).why}.` : '', uy?.side ? `US yields are ${uy.side > 0 ? 'up' : 'down'} about ${(Math.abs(uy.bp) / 100).toFixed(2)} points today.` : '', fin(gd) && Math.abs(gd) >= 0.5 ? `Gold is ${gd > 0 ? 'up' : 'down'} ${Math.abs(gd).toFixed(1)}% today.` : ''].filter(Boolean); if (td.length) out.push({ k: 'Today so far', items: td });
   // copper and oil, when the news behind them is the day's story: the same sentence Today prints (31 Dec 2026: the two biggest moves of the day were missing here)
   const cm = (newsSay({ ...i, now })?.rows ?? []).filter(r => /^(Copper|Oil)$/.test(r.k)).map(r => r.short ?? r.text); if (cm.length) out.push({ k: 'Commodities', items: cm });
   const R = new Map((i.monitor?.sections ?? []).flatMap(x => x.rows ?? []).map(r => [r.id, r])), sh = COUNTRIES.map(([id, n]) => ({ n, r: R.get(id) })).filter(x => x.r?.ok && !x.r.stale && fin(x.r.d1));

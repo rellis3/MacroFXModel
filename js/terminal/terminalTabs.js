@@ -740,8 +740,8 @@ async function renderPair() {
 ${legs?.length === 2 && legs.every(c => /^(USD|EUR|GBP|JPY|CAD|AUD|NZD|CHF)$/.test(c)) ? `<div class="sfc" data-surface="panel.pair.economy"><div data-pair-economy="${h(n)}"><p class="muted" style="margin:12px 0 0">The two economies side by side: still loading…</p></div></div>` : ''}
 <div data-pl-lead="${h(n)}"></div>
 <div class="pp-stage"><div class="pp-col"><div class="sfc" data-surface="panel.pair.sheet"><div class="ms" data-ms-sheet="${h(n)}"><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div>
-<div class="sfc" data-surface="panel.pair.fromhere"><div data-from-here="${h(n)}"><p class="muted" style="margin:12px 0 0">Gathering what usually happens from here…</p></div></div>
-<div class="sfc" data-surface="panel.pair.dayslike"><div data-days-like="${h(n)}"><p class="muted" style="margin:12px 0 0">Counting the days that began like today…</p></div></div></div>
+${memFold({ id: 'pair.odds', title: 'What usually happens from here, and days like today', preview: 'past odds: how far, never which way', attrs: 'style="margin-top:12px"', body: `<div class="sfc" data-surface="panel.pair.fromhere"><div data-from-here="${h(n)}"><p class="muted" style="margin:12px 0 0">Gathering what usually happens from here…</p></div></div>
+<div class="sfc" data-surface="panel.pair.dayslike"><div data-days-like="${h(n)}"><p class="muted" style="margin:12px 0 0">Counting the days that began like today…</p></div></div>` })}</div>
 <div class="pp-col"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
 <div class="pl-row" data-pl-row></div>
@@ -1335,7 +1335,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const C = coreOf(id), m = globalThis.liveLayer?.move?.(id) ?? null, book = T.optBook?.instruments ?? null;
     // 2026-12-30: the options' day is the Morning sheet's own figure, so this line and the Pair page print one number (they read 0.41% and 0.44%); the size of day is the QLIKE median the share used is measured against
     const osz = globalThis.morningSheet?.want?.(id)?.sizes, oday = osz?.clock?.options?.pct ?? osz?.implied?.pct;
-    const inp = { name: nameOf(id), core: C, used: Number.isFinite(m?.rangeUsed) ? m.rangeUsed : null, today: Number.isFinite(oday) ? { opt: oday } : null,
+    const inp = { name: nameOf(id), live: globalThis.liveLayer?.payload?.()?.markets?.[id]?.last ?? null, core: C, used: Number.isFinite(m?.rangeUsed) ? m.rangeUsed : null, today: Number.isFinite(oday) ? { opt: oday } : null,
       cot: T.optCot?.instruments?.[id] ?? null, cotDate: T.optCot?.reportDate ?? null, retail: book?.[OLC.retailKey(id, book ?? {})] ?? null, skew: (sk?.rows ?? []).find(r => (OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair)) === id) ?? null }, p = OLC.leadLine(inp), sayBox = root.querySelector('[data-opt-say]');
     // plain words first (owner, 2026-12-31): the same figures said once; the line of figures and the bar's readings are the fold under it
     if (sayBox) { const st = OLC.plainLead(inp).map((x, i) => `<p class="${i ? 'opt-say2' : 'lnk-say'}" data-say="${x.key}">${h(x.text)}</p>`).join(''); if (sayBox.innerHTML !== st) sayBox.innerHTML = st; }

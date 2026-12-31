@@ -104,7 +104,7 @@ function movesHtml(env) {
   // a quiet morning is one sentence, with the ranking and its arithmetic one press away (plain-words rule, 30 Dec 2026)
   // the official yields stop at the last close: today's move comes from the bond futures, so it leads (31 Dec 2026: "nothing unusual" stood here on a day US yields rose 0.09 points)
   const ut = bondsToday(globalThis.deskStoryInputs?.()?.bonds, 'USD'), td = ut?.side ? `<p class="rr-quiet"><b>US yields are ${ut.side > 0 ? 'up' : 'down'} about ${(Math.abs(ut.bp) / 100).toFixed(2)} points today.</b> That is a live estimate from bond futures. The figures below stop at the last close.</p>` : '';
-  if (moves.length && !any) return `<div class="rr-top"><span class="lbl">What moved in rates</span>${td}<p class="rr-quiet"><b>${td ? 'At the last close, nothing' : 'Nothing'} unusual in a day.</b> No two-year yield, and no gap to the US, moved more than it normally does.</p>${farHtml}<details class="muted" style="font-size:12.5px"><summary>The details: the largest moves, ranked</summary>${lead}${list}${unHtml}</details></div>`;
+  if (moves.length && !any) return `<div class="rr-top"><span class="lbl">What moved in rates</span>${td}<p class="rr-quiet"><b>At the last close, nothing unusual in a day.</b> No two-year yield, and no gap to the US, moved more than it normally does.</p>${farHtml}<details class="muted" style="font-size:12.5px"><summary>The details: the largest moves, ranked</summary>${lead}${list}${unHtml}</details></div>`;
   return `<div class="rr-top"><span class="lbl">What moved in rates</span>${lead}${list}${farHtml}${unHtml}</div>`;
 }
 

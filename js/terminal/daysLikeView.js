@@ -62,5 +62,5 @@ if (typeof document !== 'undefined' && !globalThis.daysLikeUi) {
   }
   document.addEventListener('click', e => { const a = e.target.closest?.('[data-dl-hash]'); if (!a) return; e.preventDefault(); document.querySelector('#tabs [data-t="macro"]')?.click(); setTimeout(() => { location.hash = a.dataset.dlHash.split('/').slice(0, 2).join('/'); }, 60); if (/analogues$/.test(a.dataset.dlHash)) toPanel('panel.macro.analogues'); });
   let t = null; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = null; if (document.querySelector('[data-days-like]:not([data-dl-at])')) draw(); }, 150); }).observe(document.body, { childList: true, subtree: true });
-  addEventListener('marketlive', draw); globalThis.daysLikeUi = { draw }; draw();
+  addEventListener('marketlive', draw); document.addEventListener('toggle', () => draw(), true); globalThis.daysLikeUi = { draw }; draw();
 }

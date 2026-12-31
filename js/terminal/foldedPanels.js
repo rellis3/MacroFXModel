@@ -9,6 +9,10 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'panel.pair.fromhere', tab: 'Markets \u203a Pair', hash: '#pair', title: 'What usually happens from here', state: 'folded', date: '2026-12-31',
+    why: 'Pair repeated the same three releases in up to four places. The page now opens on the story, the levels and the chart; the past odds are one press away.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.pair.dayslike', tab: 'Markets \u203a Pair', hash: '#pair', title: 'Days like today', state: 'folded', date: '2026-12-31',
+    why: 'It sits under the same fold as the past odds. On many days it has no useful guide to give, and it says so.', asked: '30 Dec 2026: "keep going, push today\'s work then build days like today".' },
   { surface: 'panel.world.fxperf', tab: 'Markets \u203a World', hash: '#world', title: 'FX performance: how every pair has done', state: 'folded', date: '2026-12-31',
     why: 'World printed three tables one after the other, with the main pairs in two of them. The world monitor stays open; the currency tables are one press away.', asked: 'No dated request found in the code.' },
   { surface: 'panel.world.fxmatrix', tab: 'Markets \u203a World', hash: '#world', title: 'Currency against currency', state: 'folded', date: '2026-12-31',

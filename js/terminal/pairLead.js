@@ -62,7 +62,7 @@ export function leadHtml(o) {
   const { inst, m, card: c, now } = o, T = [];
   T.push(m ? tile('price', `Price now${o.readAt ? ` <span class="pl-at">read ${E(o.readAt)}</span>` : ''}`,
     `<span class="pl-big mono">${px(m.last)}</span>`,
-    [sub(`<b class="${tone(m.nowU)}">${m.chgPct > 0 ? '▲' : m.chgPct < 0 ? '▼' : '▬'} ${sg(m.chgPct)}%</b>${fin(m.open) ? ` · ${distText(inst, m.last - m.open)}` : ''} from today's open${fin(m.nowU) ? `, ${Math.abs(m.nowU).toFixed(1)}× a usual day's move` : ''}`), o.spark ? `<span class="pl-spark">${o.spark}</span>` : '', o.against?.length ? sub(`⚠ day against the call: ${E(o.against.join('; '))}`, 'gold') : ''],
+    [sub(`<b class="${tone(m.nowU)}">${m.chgPct > 0 ? '▲' : m.chgPct < 0 ? '▼' : '▬'} ${sg(m.chgPct)}%</b>${fin(m.open) ? ` · ${distText(inst, m.last - m.open)}` : ''} from today's open${fin(m.nowU) ? `, ${Math.abs(m.nowU).toFixed(1)}× as far as a day usually ends from its open` : ''}`), o.spark ? `<span class="pl-spark">${o.spark}</span>` : '', o.against?.length ? sub(`⚠ day against the call: ${E(o.against.join('; '))}`, 'gold') : ''],
     'A usual day\'s move is how far a normal day reaches from its open (the median day of today\'s forecast).')
     : tile('price', 'Price now', '<span class="pl-big mono">–</span>', [sub('no live price for this market right now')]));
   T.push(m && fin(m.rangeUsed) ? tile('range', 'Range used today', `<span class="pl-big mono ${m.rangeUsed >= 1 ? 'gold' : ''}">${Math.round(m.rangeUsed * 100)}%</span>`,

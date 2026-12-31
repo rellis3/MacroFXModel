@@ -50,5 +50,5 @@ if (typeof document !== 'undefined' && !globalThis.fromHereUi) {
     paint();
   }
   let t = null; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = null; if (document.querySelector('[data-from-here]:not([data-fh-at])')) draw(); }, 150); }).observe(document.body, { childList: true, subtree: true });
-  addEventListener('marketlive', draw); addEventListener('sheetheld', paint); globalThis.fromHereUi = { draw }; draw();
+  addEventListener('marketlive', draw); document.addEventListener('toggle', () => draw(), true); addEventListener('sheetheld', paint); globalThis.fromHereUi = { draw }; draw();
 }

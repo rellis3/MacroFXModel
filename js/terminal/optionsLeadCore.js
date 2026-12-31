@@ -89,7 +89,8 @@ export function leadLine(o) {
  * the biggest strikes sit. The same figures as leadLine, said once; the line itself is the fold under it. Same o. Returns [{ key, text }].
  */
 export function plainLead(o) {
-  const C = o.core ?? null, H = headline(C, o.now ?? Date.now()), d = dp(H.spot ?? 1), n = o.name ?? 'this market', out = [], em = C?.expectedMove, mn = C ? mainNow(C, o.now ?? Date.now()) : null;
+  // distances are from the live price when there is one: the book is read once in the morning, and by the evening +0.67% was really +0.34% (31 Dec 2026)
+  const C = o.core ?? null, H0 = headline(C, o.now ?? Date.now()), sp = fin(o.live) && fin(H0.spot) && Math.abs(o.live / H0.spot - 1) < 0.1 ? o.live : H0.spot, re = x => (x && fin(sp) ? { ...x, pct: (x.price / sp - 1) * 100 } : x), H = { ...H0, spot: sp, put: re(H0.put), call: re(H0.call) }, d = dp(H.spot ?? 1), n = o.name ?? 'this market', out = [], em = C?.expectedMove, mn = C ? mainNow(C, o.now ?? Date.now()) : null;
   const used = fin(o.used) ? (o.used >= 1 ? `Measured a different way, from today's high to its low, it has already covered more than a normal day (${Math.round(o.used * 100)}%).` : `Measured a different way, from today's high to its low, it has covered ${Math.round(o.used * 100)}% of a normal day.`) : '';
   const far = fin(o.today?.opt) ? `Options price an average day of about ${o.today.opt.toFixed(2)}% either way for ${n} over the next month.` : fin(em?.pct) && fin(mn?.dte) && !mn.over ? `Options expect ${n} to move about ${em.pct.toFixed(1)}% either way over the next ${mn.dte} day${mn.dte === 1 ? '' : 's'}.` : '';
   if (far || used) out.push({ key: 'far', text: [far, used].filter(Boolean).join(' ') });
