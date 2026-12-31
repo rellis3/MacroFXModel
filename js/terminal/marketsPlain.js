@@ -35,7 +35,7 @@ export function worldSay(m, { news = null, now = Date.now() } = {}) {
   if (s && fin(y)) fit.push(s < 0 ? (Y > 0 ? 'US shares fell while yields rose. Higher yields make borrowing dearer, which usually weighs on shares.' : Y < 0 ? 'US shares and yields fell together. That is what a nervous day usually looks like: money moves into government bonds, which pushes their yields down.' : 'US shares fell while yields hardly moved, so interest rates do not explain the fall.')
     : (Y > 0 ? 'US shares and yields rose together. That is what a confident day usually looks like: people expect growth and hold fewer bonds.' : Y < 0 ? 'US shares rose while yields fell. Lower yields make borrowing cheaper, which usually helps shares.' : 'US shares rose while yields hardly moved, so interest rates do not explain the rise.'));
   // the wire's own reason, when yields hardly moved and the headlines carry one (2026-12-31: the line stopped at "interest rates do not explain the fall")
-  const wy = s && !Y ? sharesWhy(news, s, now) : ''; if (wy && fit.length) fit[0] = `US shares ${s < 0 ? 'fell' : 'rose'} while yields hardly moved, so it was not about that day's interest rates. The headlines point to ${wy}.`;
+  const wy = s && !Y ? sharesWhy(news, s, now) : ''; if (wy && fit.length) fit[0] = `US shares ${s < 0 ? 'fell' : 'rose'} although the 10-year yield hardly moved. The headlines point to ${wy}. The bond market did not react much, so ${/technology/.test(wy) ? 'technology is the better fit' : 'interest rates are not the whole story'}.`;
   if (D && G) fit.push(D === -G ? `The dollar ${D > 0 ? 'rose and gold fell' : 'fell and gold rose'}, as they usually do: gold is priced in dollars.` : `The dollar and gold both ${D > 0 ? 'rose' : 'fell'}. They usually move in opposite directions, so something else was moving gold.`);
   if (fit.length) out.push({ k: 'How it fits', text: fit.join(' ') });
   return { day, asOf: sp.asOf, rows: out };
@@ -45,7 +45,7 @@ export function worldSay(m, { news = null, now = Date.now() } = {}) {
 export function assetsSay(L) {
   const all = Object.entries(L ?? {}).filter(([, m]) => fin(m?.nowU) && fin(m.chgPct)).map(([id, m]) => ({ id, n: instLabel(id), ...m })); if (all.length < 5) return null;
   const by = [...all].sort((a, b) => Math.abs(b.nowU) - Math.abs(a.nowU)), big = by.filter(m => Math.abs(m.nowU) >= 1), quiet = all.filter(m => Math.abs(m.nowU) < 0.5).length, one = m => `${m.n} (${sg(m.chgPct)})`, out = [];
-  out.push({ k: 'Moving most', text: big.length ? `${cap(list(big.slice(0, 4).map(one)))}${big.length > 4 ? `, and ${big.length - 4} more,` : ''} ${big.length > 1 ? 'have' : 'has'} moved further from today's open than on a normal day.` : `Nothing has moved further than on a normal day yet. The furthest is ${one(by[0])}.` });
+  out.push({ k: 'Moving most', text: big.length ? `${cap(list(big.slice(0, 4).map(one)))}${big.length > 4 ? `, and ${big.length - 4} more,` : ''} ${big.length > 1 ? 'have' : 'has'} moved further from today's open than on a normal day, most unusual for that market first.` : `Nothing has moved further than on a normal day yet. The furthest is ${one(by[0])}.` });
   out.push({ k: 'The rest', text: quiet > all.length / 2 ? `Most markets are quiet: ${quiet} of ${all.length} have made less than half a normal day's move.` : `It is a busy day: only ${quiet} of ${all.length} markets have made less than half a normal day's move.` });
   const full = all.filter(m => fin(m.rangeUsed) && m.rangeUsed >= 1).sort((a, b) => b.rangeUsed - a.rangeUsed);
   if (full.length) out.push({ k: 'Range', text: `${cap(list(full.slice(0, 4).map(m => m.n)))}${full.length > 4 ? ` and ${full.length - 4} more` : ''} ${full.length > 1 ? 'have' : 'has'} already covered a normal day's range. That counts the whole swing from low to high, not just where price is now.` });
@@ -59,7 +59,7 @@ export function sinceClose(L, { story = null, news = null, now = Date.now() } = 
   // with the News stories to hand: shares even when small, then oil and copper with their reasons, then gold
   if (eq.length && story) {
     const g = L?.GOLD?.chgPct, w = fin(sh) && Math.abs(sh) >= 0.2 ? sharesWhy(news, Math.sign(sh), now, 18) : '', st = story.filter(r => r.short && /^(Oil|Copper)$/.test(r.k)).map(r => r.short);
-    return { k: 'Today so far', text: [`${cap(list(eq))}${w ? `; the headlines point to ${w}` : ''}.`, ...st, fin(g) && Math.abs(g) >= 0.3 ? `Gold is ${g > 0 ? 'up' : 'down'} ${Math.abs(g).toFixed(1)}%.` : ''].filter(Boolean).join(' ') };
+    return { k: 'Today so far', text: [`${cap(eq[0])}${w ? `; the headlines point to ${w}` : ''}.`, eq[1] ? `${eq[1]}${Math.abs(uk) >= 0.3 ? ', with no clear reason held here' : ''}.` : '', ...st, fin(g) && Math.abs(g) >= 0.3 ? `Gold is ${g > 0 ? 'up' : 'down'} ${Math.abs(g).toFixed(1)}%.` : ''].filter(Boolean).join(' ') };
   }
   const f = [['SPX500', 'US shares', MIN.shares, 1], ['GOLD', 'gold', MIN.gold], ['BRENT', 'Brent oil', MIN.oil], ['COPPER', 'copper', 1]].filter(([k]) => fin(L?.[k]?.chgPct)); if (!f.length) return null;
   const mv = f.filter(([k, , min]) => dir(L[k].chgPct, min)).map(([k, n, , many]) => `${n} ${many ? 'are' : 'is'} ${L[k].chgPct > 0 ? 'up' : 'down'} ${Math.abs(L[k].chgPct).toFixed(1)}%`); return { k: 'Today so far', text: mv.length ? `${cap(list(mv))}.` : 'Little has moved since midnight.' };

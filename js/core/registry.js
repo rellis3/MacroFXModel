@@ -311,6 +311,15 @@ export const DATASETS = {
     readers: ['Desk terminal: Today, Pair, Record'],
     findings: ['2026-12-30 BUILT (owner: "Yes, build the macro bias"): a description the owner weighs, not a signal. 46 related tests found no proven edge in macro facts agreeing; forge/MACRO_BIAS_FORWARD_PREREG.md scores the lean itself, forward only.'],
   },
+  'ccy-why': {
+    layer: 4, status: 'shadow', name: 'Why each currency is where it is (one reason, for every page, Helix and the letters)', since: '2026-12-31',
+    module: 'js/core/ccyWhy.js', routes: { core: '/api/core/ccy-why' },
+    shape: 'data: { at, missing[], rows[CCY]: { ccy, score (today, typical moves), week, dir +1|0|-1, move, text (the sentence the pages print, without the headline), helping[], hurting[] (kinds of fact) } }',
+    builtOn: 'through this server: core ccy-strength, rates-read, surprise-z, risk-state, cot; /api/market-live, bond-futures, cb-expectations, priced-vs-desk, macro-engines-board, desk-news. The rule is the pages\' own (worldStoryCore.js why, todayPlain.js plainWhy, storyData.js inputsFrom), run on the server',
+    oldWays: [],
+    readers: ['Helix, the podcast scripts, the letters and the videos (js/jarvis/helixConsistency.js core facts)', 'Desk terminal: Today, Currencies, Pair (the same functions, run in the page)'],
+    findings: ['2026-12-31 BUILT (owner: "a core system. So if its wrong in one place, its wrong everywhere and we can fix centrally"): the pages gave one reason and Helix had none to quote, so its writers made their own. Core macro-bias keeps its own frozen votes and does not read this.'],
+  },
   'pair-economy': {
     layer: 4, status: 'shadow', name: 'The two economies behind a pair (jobs, growth, spending, trade, rates, inflation, borrowing, dollar funding)', since: '2026-12-30',
     module: 'js/core/pairEconomy.js', routes: { core: '/api/core/pair-economy' },

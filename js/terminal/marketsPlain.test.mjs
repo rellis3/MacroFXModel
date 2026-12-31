@@ -23,7 +23,7 @@ test('every sign of shares against yields has its own words, and gold with the d
 });
 test('assets: the movers, how quiet the rest are, and who has had a full range', () => {
   const m = (nowU, chgPct, rangeUsed = 0.4) => ({ nowU, chgPct, rangeUsed }), L = { WTI: m(1.58, 1.93), GOLD: m(0.6, 0.5), EURUSD: m(-0.2, -0.04), GBPUSD: m(-0.3, -0.1), USDJPY: m(0.1, 0.02), NQ: m(0.06, 0.04, 1.1) };
-  const x = assetsSay(L); assert.equal(get(x, 'Moving most'), "WTI crude (+1.9%) has moved further from today's open than on a normal day.");
+  const x = assetsSay(L); assert.equal(get(x, 'Moving most'), "WTI crude (+1.9%) has moved further from today's open than on a normal day, most unusual for that market first.");
   assert.match(get(x, 'The rest'), /^Most markets are quiet: 4 of 6/); assert.equal(get(x, 'Range'), "Nasdaq 100 has already covered a normal day's range. That counts the whole swing from low to high, not just where price is now.");
   assert.match(get(assetsSay({ ...L, WTI: m(0.7, 0.9) }), 'Moving most'), /^Nothing has moved further/); assert.equal(assetsSay({}), null); assert.equal(assetsHtml(null), '');
 });

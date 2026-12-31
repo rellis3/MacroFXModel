@@ -263,6 +263,7 @@ function chainNow() {
 function drawChain() {
   const box = el('tt-chain'); if (!box || !T.chain.inputs) return;
   const C = T.chain, win = C.win, now = chainNow(), { links, sum } = now;
+  if (!NS.items && !C.newsAsked) { C.newsAsked = true; newsFeed().then(() => { if (T.tab === 'today' || el('tt-chain')) drawChain(); }).catch(() => {}); }   // the reasons (a copper tax, fighting) come from the day's headlines
   const pills = `<div class="tt-pills" role="group" aria-label="window">${CB.WINDOWS.map(w => `<button data-act="win" data-w="${w}" aria-pressed="${w === win}">${w === 'live' ? (C.live?.frozen ? 'Last session' : 'Live') : `${w}D`}</button>`).join('')}</div>`;
   const liveLine = win === 'live' ? `<div class="tt-note" style="margin-top:0">${C.live?.frozen ? `<span class="chip gold mkt-chip">market closed</span> The last session: ${h(new Date(C.live.window.from).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }))} to ${h(new Date(C.live.window.to).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }))} London (the close before the last one to the last close), because the FX week is shut. Those are the last prints, not a forecast. It goes live by itself at the reopen. Yields, the real yield, the Bund gap and the dollar are implied; a chip with no live price keeps its last print (dashed) and its links are not judged.` : C.live ? `Live since the last daily close (${h(new Date(C.live.refAt).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }))} London), refreshed every minute; last ${h(hm(Date.parse(C.live.asOf)))}. Yields, the real yield, the Bund gap and the dollar are implied; a chip with no live price keeps its last print (dashed) and its links are not judged.` : C.liveErr ? `Live feed: ${h(C.liveErr)}` : 'Fetching live prices…'}</div>` : '';
   // the Fed path against the yields (js/fedPathYieldsCore.js): one rule-built line for this window; nothing on Live (no per-meeting strip intraday)
@@ -275,7 +276,7 @@ function drawChain() {
   const keep = [...box.querySelectorAll('details[data-keep][open]')].map(d => d.dataset.keep); if (box.querySelector('[data-keep="chain-more"]')) C.moreOpen = keep.includes('chain-more');
   if (!document.getElementById('cpl-css')) { const st = document.createElement('style'); st.id = 'cpl-css'; st.textContent = CPL.CSS; document.head.appendChild(st); }
   box.innerHTML = `<div class="tt-head"><span class="lbl">How the markets are working together</span><span class="r">${pills}</span></div>
-${CPL.storyHtml(CPL.chainStory(links, win, usual))}
+${CPL.storyHtml(CPL.chainStory(links, win, usual, win === 'live' || +win === 1 ? NS.items && { tariff: NS.items.some(x => Date.now() - x.ms < 864e5 && /\bcopper\b/i.test(x.title) && /\btariffs?\b/i.test(x.title)), war: NS.items.some(x => Date.now() - x.ms < 864e5 && (x.read?.tier ?? x.tier ?? 9) <= 2 && /\b(strikes?|attacks?|houthis?|iran|war|missiles?)\b/i.test(x.title)) } : null))}
 <div class="cg-wrap" id="tt-cg">${CB.chainSvg(links, { win, nodeSel: C.nodeSel, linkSel: C.linkSel, showQuiet: C.showQuiet })}</div>
 <div class="cg-legend"><span><i class="hold"></i>working the usual way</span><span><i class="broke"></i>the wrong way round</span><span><i class="quiet"></i>not moved enough to judge · <u data-act="quiet" role="button" tabindex="0">${C.showQuiet ? 'hide' : 'show'}</u></span><span>press a market or a line for the why</span></div>
 ${C.linkSel ? linkCard(links.find(l => l.id === C.linkSel)) : ''}${C.nodeSel ? nodeCard(C.nodeSel, links) : ''}
@@ -1637,7 +1638,7 @@ function newsFeed(force = false) {
   if (!force && NS.items && Date.now() - NS.at < NEWS_EVERY_MS - 5_000) return Promise.resolve(NS.items);
   return (NS.loading ??= getJson('/api/desk-news?hours=72&tier=3').then(r => {
     // the read cut to the currencies each title names, the markets capped at the book + 3, near-identical stories folded (newsView.tidyHeadline / dedupeNews)
-    if (r?.ok) { NS.items = newsTidyAll(r.items ?? []); NS.at = Date.now(); NS.updatedAt = r.updatedAt ?? null; NS.err = null; } else NS.err = r?.error ?? 'not available';
+    if (r?.ok) { NS.raw = r.items ?? []; NS.items = newsTidyAll(NS.raw); globalThis.deskStoryLoad?.(); NS.at = Date.now(); NS.updatedAt = r.updatedAt ?? null; NS.err = null; } else NS.err = r?.error ?? 'not available';
     newsPrinted();
     return NS.items ?? [];
   }).finally(() => { NS.loading = null; }));
@@ -1649,6 +1650,9 @@ function newsPrinted() {
   getJson('/api/calendar-feed').then(c => { NS.printed = c?.printed?.rows ?? null; if (T.tab === 'news') drawNews(); globalThis.repaintWireCard?.(); }).catch(() => {});
 }
 // the stance ("supports / against your card") is worked out against the cards on the page: the kept bias system's calls (js/terminal/callOfRecord.js)
+// the checks need the day's prices and strengths; when those arrive after the headlines, or are read again, the headlines are checked again and what shows them is redrawn (2026-12-31:
+// headlines that came first were never checked at all)
+globalThis.deskStoryLoaded = () => { if (NS.raw) { NS.items = newsTidyAll(NS.raw); if (T.tab === 'news') drawNews(); } globalThis.repaintWireCard?.(); };
 const newsTidyAll = items => { const bk = liveBook(); return checkItems(NV.dedupeNews((items ?? []).map(x => NV.tidyHeadline(x, Object.keys(D?.cards ?? {}).length ? bk : null))), globalThis.deskStoryInputs?.() ?? null); };
 const liveBook = () => Object.fromEntries(Object.entries(D?.cards ?? {}).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0 && (x.call || x.size > 0)).map(([k, x]) => [k, x.rating]));   // the kept system's long and short calls (no size)
 function drawPairNews(box, n, c) {
@@ -1766,7 +1770,8 @@ globalThis.mountAnalyse = box => AAV.mount(box).catch(e => console.warn('analyse
 globalThis.openNewsTab = openNews;
 // the Assets cards' one-line latest headline (desk-terminal.html assetCard reads it; D.news is tier 1-2, 24 h)
 // nowU = the day's move from the open: with it the line says when price has gone the other way (2026-12-30: the wrapper dropped it, so no card ever said it)
-globalThis.newsLatestLine = (items, inst, rating, nowU) => NV.latestLine(items, inst, rating, nowU ?? null);
+globalThis.newsChecked = items => checkItems(items ?? [], globalThis.deskStoryInputs?.() ?? { live: globalThis.liveLayer?.payload?.() ?? null });
+globalThis.newsLatestLine = (items, inst, rating, nowU) => NV.latestLine(globalThis.newsChecked(items), inst, rating, nowU ?? null);
 // the ONE RULE for an earlier day's forecast lines (js/terminal/forecastRecord.js), for the asset cards, their pop-up chart and the sparklines: null = today's, else the day they are of
 globalThis.deskOldLines = (card, inst) => { const was = oldForecast(card?.levels, globalThis.liveLayer?.move?.(inst) ?? null); return was ? { was, day: lineDay(card.levels.date), note: oldLinesNote(card.levels.date) } : null; };
 // the Overview wire card (desk-terminal.html wireCard): the same tidied read, and the book line worked out from the arrows and the cards

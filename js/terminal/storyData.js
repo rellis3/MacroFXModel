@@ -12,15 +12,18 @@ export function loadStory({ now = Date.now(), fetcher = u => fetch(u, { cache: '
   const slow = now - S.slowAt > SLOW_MS, fast = now - S.fastAt > FAST_MS; if (S.busy) return S.busy; if (!slow && !fast) return Promise.resolve(false);
   const ks = Object.keys(PATHS).filter(k => (FAST.has(k) ? fast : slow));
   S.busy = Promise.all(ks.map(async k => { try { const r = await fetcher(`/api/${PATHS[k]}`), j = r.ok ? await r.json() : null; if (j) S.raw[k] = j; } catch { /* kept as it was */ } }))
-    .then(() => { if (slow) S.slowAt = now; if (fast) S.fastAt = now; return true; }).finally(() => { S.busy = null; });
+    .then(() => { if (slow) S.slowAt = now; if (fast) S.fastAt = now; try { globalThis.deskStoryLoaded?.(); } catch (e) { console.warn('story loaded', e); } return true; }).finally(() => { S.busy = null; });
   return S.busy;
 }
 /** Each economy's newest prints against forecasts, counted by the Economy tab's own rule, so a page that says why a currency moved and that tab cannot disagree (2026-12-31). */
 const printsOf = (mb, now) => { try { return mb?.cells ? Object.fromEntries(economyLead({ mb, now }).rows.map(r => [r.ccy, { n: r.n, net: r.net, beat: r.beat, miss: r.miss }])) : {}; } catch { return {}; } };
-if (typeof document !== 'undefined') globalThis.deskStoryInputs = () => storyInputs();
+if (typeof document !== 'undefined') Object.assign(globalThis, { deskStoryInputs: () => storyInputs(), deskStoryLoad: () => loadStory() });
 /** The inputs both cores take, or null before the first answer. */
 export function storyInputs(now = Date.now()) {
-  const r = S.raw; if (!S.slowAt) return null;
+  return S.slowAt ? { ...inputsFrom(S.raw, now), readAt: S.slowAt } : null;
+}
+/** The same from any set of raw answers: the server builds /api/core/ccy-why (js/core/ccyWhy.js) with it, so Helix and the letters work from what the pages work from. */
+export function inputsFrom(r, now = Date.now()) {
   const strength = r.cs ? fromCore(r.cs) : null, H = strength?.horizons ?? {}, of = h => Object.fromEntries((h?.available ? h.scores : []).map(s => [s.ccy, s.score]));
-  return { ...r, news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), day: of(H['1D']), week: of(H['1W']), h4: of(H['4H']), prints: printsOf(r.mb, now), readAt: S.slowAt, now };
+  return { ...r, news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), day: of(H['1D']), week: of(H['1W']), h4: of(H['4H']), prints: printsOf(r.mb, now), now };
 }

@@ -10829,8 +10829,9 @@ async function _hxFacts(date, { book = null } = {}) {
   const [oi, size, nqRates, jobs, dailyRead] = await Promise.all([soft(() => _coreOiStore()), soft(() => _coreRpStore()), soft(() => _coreNqrStore()), soft(() => _coreLocal('jobs-read?n=1')), soft(() => _coreLocal('daily-read'))]);   // 2026-12-23: what the terminal shows, Helix says
   const [risk, vf, rates, ccy, biasCall, credit] = await Promise.all([soft(() => _coreRiskStore()), soft(() => _coreVfStore()), soft(() => _coreRatesReadStore()), soft(() => _coreCcysStore()), book ? null : soft(() => _coreBiasCallStore()),
     soft(async () => { const r = await _dpFetchFeed({ path: 'credit-board', timeoutMs: 20_000 }); return r.json?.ok === false ? null : r.json; })]);
+  const why = await soft(() => _coreCcyWhyStore());   // the pages' own reason per currency (owner 2026-12-31)
   const qlike = await soft(() => _ruQlike(vf?.data?.sessionDate ?? date));   // the terminal's size of day (owner 2026-12-30), so the Letter, the videos and the podcast say the same one
-  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, oi, dailyRead, qlike, now: Date.now() });
+  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, oi, dailyRead, qlike, why, now: Date.now() });
   if (!book) _hxFactsCache = { at: Date.now(), date, facts };
   return facts;
 }
@@ -24508,6 +24509,17 @@ async function _coreMacroBiasStore({ fresh = false } = {}) {
   return _mbiasBusy;
 }
 app.get('/api/core/macro-bias', _coreStoreRoute(_coreMacroBiasStore));
+// ── dataset: why each currency is where it is (js/core/ccyWhy.js, L4; owner 2026-12-31: one reason, from the core, for every page, Helix and the letters). Kept a minute.
+let _cwhyC = { at: 0, body: null }, _cwhyBusy = null;
+async function _coreCcyWhyStore() {
+  if (_cwhyC.body && Date.now() - _cwhyC.at < 60_000) return _cwhyC.body;
+  return (_cwhyBusy ??= (async () => {
+    const CW = await import('./js/core/ccyWhy.js'), ks = Object.keys(CW.SOURCES), got = await Promise.all(ks.map(k => _coreLocal(CW.SOURCES[k])));
+    const body = CW.coreStore(Object.fromEntries(ks.map((k, n) => [k, got[n]])), { now: Date.now() });
+    _cwhyC = { at: Date.now(), body }; return body;
+  })().finally(() => { _cwhyBusy = null; }));
+}
+app.get('/api/core/ccy-why', _coreStoreRoute(_coreCcyWhyStore));
 // ── dataset: days like today (js/core/daysLike.js, L3; owner 2026-12-30). One market a call; kept until the London date changes, or 30 minutes while a part is missing.
 const _dlkC = new Map(), _dlkBusy = new Map();
 async function _coreDaysLikeStore(market) {
@@ -43439,7 +43451,7 @@ app.get('/api/eco-grid', async (req, res) => {
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 // ── /api/event-moves — event implied moves against history (js/terminal/eventMovesCore.js; Calendar tab, beside the grid) ────────────────────────────────
-// The week's high-impact releases (the eco-grid rows and the rated rows past the week), the release study's record of past moves (_rlRows: the repo's
+// The week's high-impact releases (core event-calendar), the release study's record of past moves (_rlRows: the repo's
 // summary.json merged with the laptop rebuild) and the laptop's IBKR options pull (KV options_skew_v1, read only here; /api/options-skew keeps its history).
 // Cached 5 minutes. A release outside the study's ten families, or a market with no option held, says so instead of a number.
 let _evmCache = { at: 0, body: null };
@@ -43447,10 +43459,11 @@ app.get('/api/event-moves', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     if (!_evmCache.body || Date.now() - _evmCache.at > 5 * 60_000) {
-      const [eco, ahead, rl, pull, hist] = await Promise.all([_wbEcoGet(4, 8).catch(() => null), _calAheadRows().catch(() => null), _rlRows().catch(() => null),
+      // the core's one calendar (2026-12-31: this panel kept its own list and said "no high-impact release" in a week with six)
+      const [cal, rl, pull, hist] = await Promise.all([_coreEventCalendarStore().catch(() => null), _rlRows().catch(() => null),
         _kvJson('options_skew_v1').catch(() => null), _rpGet('options_skew_hist', {})]);
       const skew = pull?.rows ? _osBoard(pull, hist) : null;
-      _evmCache = { at: Date.now(), body: _evmBuild({ events: [...(eco?.rows ?? []), ...(ahead?.rows ?? [])], history: rl?.rows ?? [], skew, now: Date.now(), historyAsOf: rl?.live?.asOf ?? rl?.base?.built ?? null }) };
+      _evmCache = { at: Date.now(), body: _evmBuild({ events: cal?.data?.rows ?? [], history: rl?.rows ?? [], skew, now: Date.now(), historyAsOf: rl?.live?.asOf ?? rl?.base?.built ?? null }) };
     }
     res.json(_evmCache.body);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

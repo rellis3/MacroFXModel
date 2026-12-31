@@ -139,7 +139,7 @@ export function readCards(e0, { id = null, skew = null, now = Date.now() } = {})
   const c6 = card(6, 'Which side is dearer',
     rr == null ? null : `${rr > 0 ? '+' : ''}${rr.toFixed(2)}`,
     rr == null ? 'No risk reversal in today\'s book.'
-      : `${rrSide(rr)}: ${Math.abs(rr) < 0.005 ? 'protection costs the same both ways' : rr < 0 ? 'traders pay more to protect against a fall' : 'traders pay more to protect against a rise'}. Call price less put price, in vol points, ${s25 != null ? `${tn}${ownTxt ? `; for ${ownTxt}: ${own > 0 ? '+' : ''}${own.toFixed(2)}` : ''}` : ownTxt}. It has been tested as a guide to direction and does not work as one.`,
+      : `${rrSide(rr)}: ${Math.abs(rr) < 0.005 ? 'protection costs the same both ways' : rr < 0 ? 'traders pay more to protect against a fall' : 'traders pay more to protect against a rise'}. Call price less put price, in vol points, ${s25 != null ? `${tn}${ownTxt ? `; for ${ownTxt}: ${own > 0 ? '+' : ''}${own.toFixed(2)}` : ''}` : ownTxt}. In currencies it gave no useful guide to the next day's direction when we tested it; for the rest there is too little data to tell.`,
     'underpowered', 'positioning-flow-rr: a next-day direction gain from the FX risk reversal is ruled out. "RR stays vol / skew information, not a direction lean."', 'panel.opt.skew');
 
   return [c1, c2, c3, c4, c5, c6];

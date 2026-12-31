@@ -26,7 +26,7 @@ export function asOfHtml(r, today = new Date().toLocaleDateString('en-CA', { tim
 /** Today so far, from the live layer (/api/market-live: since 00:00 London), under the same number as the price tape. No live price: an empty cell. */
 export const LIVE_KEYS = new Set(['SPX500', 'NQ', 'US30', 'US2000', 'DE30', 'UK100', 'GOLD', 'SILVER', 'WTI', 'BRENT', 'COPPER', 'NATGAS', 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF']);
 const today = (id, live) => (LIVE_KEYS.has(id) ? `<td class="n" data-wm-live="${esc(id)}">${todayHtml(live?.[id])}</td>` : '<td class="n muted" title="no live price is held for this row">–</td>');
-export const todayHtml = m => (fin(m?.chgPct) ? `<span class="${cls(m.chgPct)}">${pct(m.chgPct)}</span>` : '–');
+export const todayHtml = m => (fin(m?.chgPct) ? `<span class="${cls(m.chgPct)}">${pct(m.chgPct)}</span>` : '<span class="muted" title="No live price today: the market is shut, or its price has not come in yet">shut or no price</span>');
 export function fillToday(host, live) { for (const td of host?.querySelectorAll?.('[data-wm-live]') ?? []) { const h = todayHtml(live?.[td.dataset.wmLive]); if (td.innerHTML !== h) td.innerHTML = h; } }
 
 export function sectionHtml(s, live = null) {

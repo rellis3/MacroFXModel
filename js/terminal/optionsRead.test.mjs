@@ -42,7 +42,7 @@ test('the risk reversal card refuses a direction read', () => {
   assert.match(rr.words, /Calls are the dearer side/);   // the stored figure is put vol minus call vol (js/ivMetrics.js): the fixture's -1.4 means calls are dearer
   assert.equal(rr.value, '+1.40', 'one sign on the site: call vol minus put vol');
   const withSkew = readCards(BOOK, { id: 'NQ', skew: { pairRr: -2.95, tenor: '1w' } })[5]; assert.equal(withSkew.value, '-2.95'); assert.match(withSkew.words, /protect against a fall\. Call price less put price, in vol points, 1-week/); assert.match(withSkew.words, /\+1\.40/);
-  assert.match(rr.words, /tested as a guide to direction and does not work/);
+  assert.match(rr.words, /gave no useful guide to the next day's direction when we tested it/);
   assert.doesNotMatch(rr.words, /\b(buy|sell|long|short) /i);
 });
 

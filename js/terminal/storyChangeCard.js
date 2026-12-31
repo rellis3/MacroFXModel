@@ -21,12 +21,14 @@ export function byEvent(ahead, max = 5) {
   const all = [...by.values()].filter(h => h.good.size || h.bad.size).sort((a, b) => a.ms - b.ms); return { rows: all.slice(0, max), more: Math.max(0, all.length - max) };
 }
 const NOW = { up: 'leans up', down: 'leans down', mixed: 'is mixed', none: 'has no lean' };
-const GROUP = { 'turns to a lean up': 'to a lean up', 'turns to a lean down': 'to a lean down', 'turns mixed': 'to mixed', 'has no lean left': 'to no lean' };
-export const sideText = m => [...m].map(([t, ps]) => `<b>${esc(list(ps))}</b> ${GROUP[t] ?? esc(t)}`).join('; ') || '<span class="muted">no pair changes</span>';
+const GROUP = { 'turns to a lean up': 'would lean up', 'turns to a lean down': 'would lean down', 'turns mixed': 'would have facts on both sides', 'has no lean left': 'would have nothing left to lean on' };
+export const sideText = m => [...m].map(([t, ps]) => `<b>${esc(list(ps))}</b> ${GROUP[t] ?? esc(t)}`).join('; ') || '<span class="muted">nothing here would change</span>';
 export function changeHtml(env) {
   const a = env?.ok ? env.data?.ahead : null; if (!a || !Object.keys(a).length) return '';
   const { rows, more } = byEvent(a), n = Object.keys(a).length;
-  const body = rows.map(e => { const [g, b] = sidesOf(e); return `<div class="stc-r"><div class="stc-w"><b>${esc(e.name)}</b><small>${esc(whenOf(e.ms))}${e.sure ? '' : ' (expected date)'}</small></div><div><span class="stc-k">${esc(g)}</span>${sideText(e.good)}</div><div><span class="stc-k">${esc(b)}</span>${sideText(e.bad)}</div></div>`; }).join('');
+  // releases of one country that would change the same pairs the same way are one row (31 Dec 2026: three US rows were word for word the same)
+  const same = new Map(); for (const e of rows) { const k = `${e.ccy}|${sidesOf(e).join()}|${sideText(e.good)}|${sideText(e.bad)}`; if (same.has(k)) same.get(k).also.push(e); else same.set(k, { ...e, also: [] }); }
+  const body = [...same.values()].map(e => { const [g, b] = sidesOf(e); return `<div class="stc-r"><div class="stc-w"><b>${esc(e.name)}</b><small>${esc(whenOf(e.ms))}${e.sure ? '' : ' (expected date)'}</small>${e.also.map(x => `<b>${esc(x.name)}</b><small>${esc(whenOf(x.ms))}${x.sure ? '' : ' (expected date)'}</small>`).join('')}</div><div><span class="stc-k">${esc(g)}</span>${sideText(e.good)}</div><div><span class="stc-k">${esc(b)}</span>${sideText(e.bad)}</div></div>`; }).join('');
   return `<div class="card fxm stc"><div class="fxm-h"><span class="lbl">What would change the story</span><span class="r muted">next 10 days, London time</span></div>
 ${body || `<p class="muted">No big release in the next 10 days would, on its own, turn any of the ${n} currency pairs.</p>`}${more ? `<p class="muted fxm-foot">And ${more} more after these; each pair's own page lists its own.</p>` : ''}
 <p class="muted fxm-foot">The macro lean above, asked again with one fact changed: a clear surprise in that release. It says what the facts would then say, not what the release will be or where price would go.</p></div>`;

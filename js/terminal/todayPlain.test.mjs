@@ -3,18 +3,18 @@ import { shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, 
 const x = o => ({ ccy: 'JPY', move: 'Strong today, flat over the week', dir: 1, facts: [], head: null, text: 'Full text (29 Dec).', fit: '', next: '', ...o });
 test('no fact on the side of the move is said as no clear reason, never filled in', () => {
   const t = plainWhy(x({ facts: [{ k: 'rates', side: -1, span: 'month' }, { k: 'mood', side: -1 }], head: { title: 'Yen gains on talk', src: 'FXStreet', ms: 0 } }));
-  assert.equal(t, 'The yen is strong today, even though its yields have lost ground against US ones over the past month and the market mood of recent weeks usually hurts it. The news: “Yen gains on talk”.'); assert.doesNotMatch(plainWhyHtml(x({ head: { title: '<b>x</b>' } })), /<b>x/);
+  assert.equal(t, 'The yen is strong today, with no clear reason in the data. The news: “Yen gains on talk”. Two things point the other way: its yields have lost ground against US ones over the past month and the market mood of recent weeks usually hurts it.'); assert.doesNotMatch(plainWhyHtml(x({ head: { title: '<b>x</b>' } })), /<b>x/);
 });
 test('a currency is where it is because of the facts on that side; partly, when another stands against it', () => {
   const f = [{ k: 'rates', side: 1, span: 'month' }, { k: 'bank', side: 0, prob: 0.84, date: '2027-01-27' }];
   assert.equal(plainWhy(x({ ccy: 'USD', move: 'Firm today and strong over the week', facts: f })), 'The dollar is firm today, with no clear trigger. The bigger picture points the same way: US yields have risen over the past month and markets expect the Fed to raise rates on 27 Jan.');   // a month's pull is not today's reason (2026-12-31)
   assert.equal(plainWhy(x({ ccy: 'USD', move: 'Firm today and strong over the week', facts: [{ k: 'bonds', side: 1 }, ...f] })), 'The dollar is firm today because US yields are up today. Behind it: US yields have risen over the past month and markets expect the Fed to raise rates on 27 Jan.');
   assert.match(plainWhy(x({ ccy: 'USD', facts: [{ k: 'bonds', side: 1 }, ...f, { k: 'data', side: -1 }] })), /partly because/); assert.match(plainWhy(x({ facts: [{ k: 'data', side: 1, today: true }] })), /because its last data beat forecasts/); assert.match(plainWhy(x({ dir: -1, move: 'Weak today, flat over the week', facts: [] })), /no clear reason/);
-  assert.equal(plainWhy(x({ ccy: 'CAD', dir: 0, facts: [{ k: 'oil', side: -1 }] })), 'The Canadian dollar has barely moved, even though oil, which Canada sells, is down today.');
-  assert.match(plainWhy(x({ dir: -1, move: 'Flat today, soft over the week', facts: [{ k: 'data', side: -1 }] })), /The yen is flat today and soft over the week\. Behind the week's move: its last data missed/); assert.match(moreHtml(x({})), /<details.*Full text \(29 Dec\)/);
+  assert.equal(plainWhy(x({ ccy: 'CAD', dir: 0, facts: [{ k: 'oil', side: -1 }] })), 'The Canadian dollar has barely moved. Oil, which Canada sells, is down today, but that has not hurt it.');
+  assert.match(plainWhy(x({ dir: -1, move: 'Flat today, soft over the week', facts: [{ k: 'data', side: -1 }] })), /The yen is flat today and soft over the week, with no clear trigger for the week\. In the background, its last data missed/); assert.match(moreHtml(x({})), /<details.*Full text \(29 Dec\)/);
 });
 test("today's shares explain the yen and the Aussie where they moved the usual way, and the weeks-old mood steps aside", () => {
-  assert.equal(plainWhy(x({ sp: -0.9, facts: [{ k: 'mood', side: -1 }] })), 'The yen is strong today because shares are falling, which usually helps it.');
+  assert.equal(plainWhy(x({ sp: -0.9, facts: [{ k: 'mood', side: -1 }] })), 'The yen is strong today partly because shares are falling, which usually helps it.');
   assert.match(plainWhy(x({ ccy: 'AUD', dir: -1, move: 'Weak today, flat over the week', sp: -0.9 })), /because shares are falling, which usually hurts it/); assert.match(plainWhy(x({ sp: -0.2 })), /no clear reason/);
 });
 test('how it fits: together, against, and nothing when nothing clear has moved', () => {
@@ -35,8 +35,8 @@ test('the top answer: the ends, the clearest pair, the next release; a missing f
 });
 test('the pair: forces against each other, together, and a move nothing explains', async () => {
   const { pairFit } = await import('./todayPlain.js'), s = (votes, dir, sp = null) => ({ fx: true, base: 'USD', quote: 'JPY', dir, votes, legs: [{ ccy: 'USD', sp }, { ccy: 'JPY', sp }] });
-  assert.equal(pairFit(s([{ k: 'rates', side: 1 }, { k: 'mood', side: 1 }], -1, -0.9)), 'Against each other: interest rates favour the dollar, but falling shares favour the yen. Today the yen side is winning.');
-  assert.match(pairFit(s([{ k: 'rates', side: 1 }, { k: 'data', side: 1 }], 1)), /Working together: interest rates and the latest data favour the dollar, and the pair is moving that way/); assert.match(pairFit(s([{ k: 'rates', side: 1 }], -1)), /Something else is in charge/); assert.match(pairFit(s([], 1)), /no clear reason/);
+  assert.equal(pairFit(s([{ k: 'rates', side: 1 }, { k: 'mood', side: 1 }], -1, -0.9)), 'Against each other: the past month’s move in interest rates favours the dollar, but falling shares favour the yen. Today the yen side is winning.');
+  assert.match(pairFit(s([{ k: 'rates', side: 1 }, { k: 'data', side: 1 }], 1)), /Working together: the past month’s move in interest rates and the latest data favour the dollar, and the pair is moving that way/); assert.match(pairFit(s([{ k: 'rates', side: 1 }], -1)), /Something else is in charge/); assert.match(pairFit(s([], 1)), /no clear reason/);
 });
 test('a leader is named only where the strength board names one', () => {
   const v = { ok: true, ccys: [['JPY', 1], ['NZD', 0.6], ['USD', 0], ['GBP', -0.7], ['AUD', -1]].map(([ccy, score]) => ({ ccy, score })), pairs: [] }, one = ends => brief(v, { now: 1, ends })[0].text;

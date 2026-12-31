@@ -24,7 +24,7 @@ export function eventsAhead(cal, ccys, now, days = AHEAD_D) {
 const SAY = { up: 'leans up', down: 'leans down', mixed: 'is mixed', none: 'has no lean' };
 export function words(from, to) {
   if (to.lean !== from.lean) return { moves: true, text: to.lean === 'mixed' ? 'turns mixed' : to.lean === 'none' ? 'has no lean left' : `turns to a lean ${to.lean}` };
-  if (to.clear !== from.clear) return { moves: true, text: to.clear ? `still ${SAY[to.lean]}, with every fact agreeing` : `still ${SAY[to.lean]}, but the facts no longer all agree` };
+  if (to.clear !== from.clear) return { moves: true, text: to.clear ? `still ${SAY[to.lean]}, and more clearly than now` : `still ${SAY[to.lean]}, but less clearly than now` };
   return { moves: false, text: `still ${SAY[to.lean]}` };
 }
 /**

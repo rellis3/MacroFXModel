@@ -42,8 +42,8 @@ export function fundsWords(c) {
   // the side is the sign of the net share of open interest, as the COT card reads it (the stored `side` is set only at an extreme)
   const side = +c?.share > 0 ? 'long' : +c?.share < 0 ? 'short' : c?.side ?? null; if (!c || !side) return null;
   const share = fin(+c.share) ? ` ${Math.abs(+c.share).toFixed(1)}% of open interest` : '';
-  return { side, crowded: c.crowd === 1 || c.crowd === -1, pct: fin(c.pct) ? c.pct : null, trend: c.trend > 0 ? 'up' : c.trend < 0 ? 'down' : null,
-    text: `net ${side}${share}${fin(c.pct) ? `, ${nth(c.pct)} percentile of 3 years` : ''}` };
+  return { side, share: fin(+c.share) ? +c.share : null, crowded: c.crowd === 1 || c.crowd === -1, pct: fin(c.pct) ? c.pct : null, trend: c.trend > 0 ? 'up' : c.trend < 0 ? 'down' : null,
+    text: `net ${side}${share}${fin(c.pct) ? `, ${c.pct <= 1 ? 'about the lowest in 3 years' : c.pct >= 99 ? 'about the highest in 3 years' : `${nth(c.pct)} percentile of 3 years`}` : ''}` };
 }
 /** A retail read: r = one OANDA position-book instrument ({ latest: [ms, price, % long, ...], change24h: { delta } }). */
 export function retailWords(r) {
@@ -90,11 +90,11 @@ export function leadLine(o) {
  */
 export function plainLead(o) {
   const C = o.core ?? null, H = headline(C, o.now ?? Date.now()), d = dp(H.spot ?? 1), n = o.name ?? 'this market', out = [], em = C?.expectedMove, mn = C ? mainNow(C, o.now ?? Date.now()) : null;
-  const used = fin(o.used) ? (o.used >= 1 ? `It has already covered more than a normal day (${Math.round(o.used * 100)}% of its usual high-to-low range).` : `Today it has covered ${Math.round(o.used * 100)}% of its usual high-to-low range.`) : '';
+  const used = fin(o.used) ? (o.used >= 1 ? `Measured a different way, from today's high to its low, it has already covered more than a normal day (${Math.round(o.used * 100)}%).` : `Measured a different way, from today's high to its low, it has covered ${Math.round(o.used * 100)}% of a normal day.`) : '';
   const far = fin(o.today?.opt) ? `Options price an average day of about ${o.today.opt.toFixed(2)}% either way for ${n} over the next month.` : fin(em?.pct) && fin(mn?.dte) && !mn.over ? `Options expect ${n} to move about ${em.pct.toFixed(1)}% either way over the next ${mn.dte} day${mn.dte === 1 ? '' : 's'}.` : '';
   if (far || used) out.push({ key: 'far', text: [far, used].filter(Boolean).join(' ') });
   const f = fundsWords(o.cot), s = skewWords(o.skew);
-  const crowd = f?.crowded ? `Big funds are heavily ${f.side} compared with the last three years. If price goes against them they may have to ${f.side === 'long' ? 'sell' : 'buy back'}, which can make that move faster.` : f ? `Big funds are net ${f.side}, but not to an extreme.` : '';
+  const crowd = f?.crowded ? `Big funds are heavily ${f.side} compared with the last three years. If price goes against them they may have to ${f.side === 'long' ? 'sell' : 'buy back'}, which can make that move faster. In our tests price was no more likely to turn, or to carry on, after a crowd like this.` : f ? `Big funds are net ${f.side}, but not to an extreme.` : '';
   const dear = s?.side ? `Traders are paying more to protect against a ${s.side === 'puts' ? 'fall' : 'rise'} than a ${s.side === 'puts' ? 'rise' : 'fall'}.` : '';
   if (crowd || dear) out.push({ key: 'crowd', text: [crowd, dear].filter(Boolean).join(' ') });
   // a strike further off than options price to the main expiry is not worth a reader's morning: it stays in the figures
@@ -146,7 +146,7 @@ export function posPlain(rows) {
   if (!rows?.length) return []; const x = rows.filter(r => r.funds?.crowded), and = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`), on = s => x.filter(r => r.funds.side === s).map(r => r.name);
   if (!x.length) return ['No market is crowded: big funds are inside their usual range everywhere on this list.'];
   const S = on('short'), L = on('long'), opp = x.filter(r => r.retail && fin(r.retail.long) && (r.funds.side === 'short' ? r.retail.long >= 55 : r.retail.long <= 45)).map(r => r.name);
-  return [`${[S.length ? `Big funds' bets against ${and(S)} are unusually large` : '', L.length ? `${S.length ? 'and so are their bets' : "Big funds' bets"} on ${and(L)}${S.length ? '' : ' are unusually large'}` : ''].filter(Boolean).join(', ')}, compared with the last three years.`,
+  return [`${[S.length ? `Big funds' bets against ${and(S)} are unusually large` : '', L.length ? `${S.length ? 'and so are their bets' : "Big funds' bets"} on ${and(L)}${S.length ? '' : ' are unusually large'}` : ''].filter(Boolean).join(', ')}, compared with their own last three years.${(z => (z.length ? ` The bet on ${and(z)} is small in size, though: ${z.length > 1 ? 'each is ' : ''}under 3% of open contracts.` : ''))(x.filter(r => fin(r.funds.share) && Math.abs(r.funds.share) < 3).map(r => r.name))}`,
     `Why it matters: when most big funds are already on one side, few are left to join. If news goes against them they may all rush out together, which can make that move faster. It does not say which way price goes next: in our tests, price was no more likely to turn, or to carry on, after a crowd.${opp.length ? ` Small traders lean the other way in ${and(opp)}.` : ''}`];
 }
 

@@ -9,6 +9,10 @@ import { plainWhy } from './todayPlain.js';
 import { ccyStory, ccyStoryHtml, ratesMeaning, dataMeaning, EIGHT } from './linkStoryCore.js';
 import { pairStory, storyHtml } from './pairStoryCore.js';
 import { wordOf } from './fxMorningCore.js';
+import { brief, pairFit } from './todayPlain.js';
+import { chainStory } from './chainPlain.js';
+import * as CW from '../core/ccyWhy.js';
+import { whyFacts, factsPrompt, factLines } from '../jarvis/helixConsistency.js';
 
 const now = Date.parse('2026-12-31T11:00:00Z');
 const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -30,6 +34,34 @@ const YIELD_UP = /\b(yields|interest rates) (?:have |are )?(?:risen|gained|up)\b
 const split = t => { const m = /(?:even though|That goes against)([\s\S]*)$/.exec(t); return { because: m ? t.slice(0, m.index) : t, against: m?.[1] ?? '' }; };
 
 const DAYS = 1500;
+test('the core, and so Helix, the podcast and the letters, gives the sentence the pages print', () => {
+  for (let k = 1; k <= DAYS; k += 10) {
+    const i = day(k), rows = CW.build(i), F = { why: whyFacts({ ok: true, data: { at: new Date(now).toISOString(), rows } }) }, P = factsPrompt(F), L = factLines(F);
+    for (const c of EIGHT) { const t = plainWhy(why(c, { ...i, today: i.today[c], week: i.week[c], now })); assert.equal(rows[c].text, t); assert.ok(P.includes(t), `the writers' block leaves out ${c}`); assert.ok(L.includes(t)); }
+  }
+  assert.equal(CW.answer('EUR', { today: {}, week: {} }), null); assert.equal(whyFacts({ ok: true, stale: true, data: { rows: { USD: { text: 'x' } } } }), null);
+});
+test("the pair's \"how it fits\" line never denies the reason on its own currency cards, or gives one they rule out", () => {
+  let n = 0;
+  for (let k = 1; k <= DAYS; k++) {
+    const i = day(k);
+    for (const [b, q] of PAIRS) {
+      const s = pairStory({ ...i, inst: b + q, name: `${b}/${q}`, legs: [b, q] }), t = pairFit(s); if (!t) continue; n++;
+      const own = Object.fromEntries([b, q].map(c => { const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }); return [c, { w, t: plainWhy(w) }]; }));
+      const m = s.dir ?? 0, W = own[m > 0 ? b : q], Lo = own[m > 0 ? q : b];
+      if (m && ((W.w.dir > 0 && / because /.test(W.t)) || (Lo.w.dir < 0 && / because /.test(Lo.t))) && !/Yields pull both ways today/.test(t)) assert.doesNotMatch(t, /no clear reason in the data|Something else is in charge/, `day ${k} ${b}/${q}: ${t} | ${W.t} | ${Lo.t}`);
+      if (own.USD && /US yields are (up|down) today, but that has not/.test(own.USD.t)) assert.doesNotMatch(t.replace(/ US yields are (up|down) today, but the dollar has not followed.*$/, ''), new RegExp('US yields'), `day ${k} ${b}/${q}: ${t} | ${own.USD.t}`);
+    }
+  }
+  assert.ok(n > 1000);
+});
+test("Today's Rates line and the dollar's own sentence agree on whether US yields are behind the dollar", () => {
+  for (let k = 1; k <= DAYS; k++) {
+    const i = day(k), ccys = EIGHT.map(c => ({ ccy: c, score: i.today[c] })).sort((a, b) => b.score - a.score), r = brief({ ok: true, ccys, pairs: [] }, i).find(x => x.k === 'Rates')?.text ?? '', t = plainWhy(why('USD', { ...i, today: i.today.USD, week: i.week.USD, now }));
+    if (/something else is in charge of it/.test(r)) assert.doesNotMatch(split(t).because.split('Against it')[0], / because [^.]*US yields are (up|down) today/, `day ${k}: ${r} | ${t}`);
+    if (/, and the dollar is (up|down)\./.test(r)) assert.match(t, / because [^.]*US yields are (up|down) today/, `day ${k}: ${r} | ${t}`);
+  }
+});
 test('Currencies and Pair print Today\'s own sentence for a currency, word for word', () => {
   for (let k = 1; k <= DAYS; k += 10) {
     const i = day(k), T = Object.fromEntries(EIGHT.map(c => [c, plainWhy(why(c, { ...i, today: i.today[c], week: i.week[c], now }))]));

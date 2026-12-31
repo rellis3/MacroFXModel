@@ -10,5 +10,5 @@ const side = (text, moves = true) => ({ text, moves }), ahead = { EURUSD: { item
 test('one row a minute, soonest first, past and small ones out; a release that turns a pair says how, one that does not says so', () => {
   const cal = [r('USD', 'Non-Farm Employment Change', 7), r('USD', 'Unemployment Rate', 7), r('CHF', 'CPI m/m', 2, { certainty: 'expected' }), r('EUR', 'Old', -2), r('EUR', 'Small', 3, { tier: 2 }), r('JPY', 'Far', 24 * 12)];
   const d = due(cal, ahead, now); assert.deepEqual(d.rows.map(x => x.ccy), ['CHF', 'USD']); const t = dueHtml(cal, { ok: true, data: { ahead } }, now);
-  assert.match(t, /CHF CPI m\/m.*expected date.*Would not turn any pair.*US jobs report.*EUR\/USD<\/b> to a lean down.*to a lean up/s); assert.equal(dueHtml(null, null, now), ''); assert.match(dueHtml([], null, now), /No big release is due/);
+  assert.match(t, /CHF CPI m\/m.*expected date.*Would not turn any pair.*US jobs report.*EUR\/USD<\/b> would lean down.*would lean up/s); assert.equal(dueHtml(null, null, now), ''); assert.match(dueHtml([], null, now), /No big release is due/);
 });

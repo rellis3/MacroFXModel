@@ -14,8 +14,8 @@ test('sparkSvg: needs two points; coloured by the move', () => {
 
 test('assetHtml: the move in u, the range position, the lines hit', () => {
   const h = assetHtml(m, '2026-11-23T14:05:00Z');
-  assert.match(h, /▲ \+0\.90u/);
-  assert.match(h, /97% of the day's range/);
+  assert.match(h, /▲ \+0\.25%<\/b> <span class="muted">0\.9× a usual day/);
+  assert.match(h, /97% up the day's range/);
   assert.match(h, /lines reached: usual high/);
   assert.equal(assetHtml(null), '');
   assert.match(assetHtml({ ...m, nowU: null }), /\+0\.25%/);   // no unit: the % move leads

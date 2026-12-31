@@ -35,9 +35,9 @@ test('the line says how far, the dealers\' state, the headline walls and the cro
 
 test('the plain words say the same figures once, explain a crowded trade, and name no direction', () => {
   const p = plainLead({ name: 'EUR/USD', core: GOLD, used: 0.68, today: { opt: 0.41 }, cot: COT.instruments.EURUSD, skew: SKEW.rows[0], now: NOW }).map(x => x.text);
-  assert.equal(p[0], 'Options price an average day of about 0.41% either way for EUR/USD over the next month. Today it has covered 68% of its usual high-to-low range.');
+  assert.equal(p[0], 'Options price an average day of about 0.41% either way for EUR/USD over the next month. Measured a different way, from today\'s high to its low, it has covered 68% of a normal day.');
   assert.match(p[1], /heavily short.*may have to buy back.*protect against a fall than a rise/); assert.match(p[2], /price in reach is the put wall at 3489\.3 .*not as a barrier/); assert.doesNotMatch(p[2], /3989/);
-  assert.match(plainLead({ name: 'Gold', core: GOLD, used: 1.2, now: NOW })[0].text, /about 5\.3% either way over the next 27 days\. It has already covered more than a normal day/); assert.deepEqual(plainLead({ core: null, now: NOW }), []);
+  assert.match(plainLead({ name: 'Gold', core: GOLD, used: 1.2, now: NOW })[0].text, /about 5\.3% either way over the next 27 days\. Measured a different way, from today's high to its low, it has already covered more than a normal day/); assert.deepEqual(plainLead({ core: null, now: NOW }), []);
 });
 
 test('without today\'s figure the move is named as the main expiry\'s, never as a day; a used-up median day is gold; a market with nothing says so', () => {
@@ -60,7 +60,7 @@ test('one age for the CFTC report: whole London calendar days', () => {
 
 test('funds, retail and skew each read from their own payload; the side of a funds read is the sign of its share', () => {
   assert.equal(fundsWords(COT.instruments.GOLD).side, 'long'); assert.equal(fundsWords(COT.instruments.GOLD).crowded, false);
-  assert.equal(fundsWords(COT.instruments.EURUSD).text, 'net short 9.4% of open interest, 0th percentile of 3 years'); assert.equal(fundsWords(COT.instruments.EURUSD).crowded, true);
+  assert.equal(fundsWords(COT.instruments.EURUSD).text, 'net short 9.4% of open interest, about the lowest in 3 years'); assert.equal(fundsWords(COT.instruments.EURUSD).crowded, true);
   assert.equal(fundsWords(null), null); assert.equal(retailWords({ latest: [1, 2] }), null);
   assert.equal(retailWords(BOOK.EUR_USD).text, '64% of retail clients long'); assert.equal(retailWords(BOOK.EUR_USD).d24, -1.1);
   assert.equal(skewWords(SKEW.rows[0]).side, 'puts'); assert.equal(skewWords(SKEW.rows[2]).side, 'calls'); assert.equal(skewWords(SKEW.rows[2]).tenor, '1-week'); assert.equal(skewWords({}), null);
@@ -91,6 +91,6 @@ test('the stage CSS uses theme tokens only and is scoped to the Options tab', ()
 
 test('positioning in plain words: who is crowded, what a crowd usually means, where small traders stand', async () => {
   const { posPlain } = await import('./optionsLeadCore.js'), rows = posRows({ cot: COT, book: BOOK, skew: SKEW, skewId: SKID }), [a, b] = posPlain(rows);
-  assert.equal(a, 'Big funds\' bets against EUR/USD are unusually large, compared with the last three years.'); assert.match(b, /after a crowd\. Small traders lean the other way in EUR\/USD\.$/);
+  assert.equal(a, 'Big funds\' bets against EUR/USD are unusually large, compared with their own last three years.'); assert.match(b, /after a crowd\. Small traders lean the other way in EUR\/USD\.$/);
   assert.match(posPlain(rows.slice(1))[0], /^No market is crowded/); assert.deepEqual(posPlain([]), []);
 });

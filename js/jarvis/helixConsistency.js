@@ -159,7 +159,8 @@ export function gradeFactsFromCalls(env) {
  * The day's core facts. Each input is the core's own answer (an envelope, the credit board, the public book); a missing one leaves its fact null and its
  * check is then skipped. Returns { v, date, risk, credit, ranges, rates, grades, strength?, size?, nqRates?, jobs? }.
  */
-export function coreFacts({ date = null, risk = null, credit = null, vf = null, rates = null, ccy = null, book = null, biasCall = null, size = null, nqRates = null, jobs = null, oi = null, dailyRead = null, qlike = null, now = null } = {}) {
+export function coreFacts({ date = null, risk = null, credit = null, vf = null, rates = null, ccy = null, book = null, biasCall = null, size = null, nqRates = null, jobs = null, oi = null, dailyRead = null, qlike = null, why = null, now = null } = {}) {
+  const wy = whyFacts(why);
   const ivrv = ivrvFacts(dailyRead);
   const flips = flipFacts(oi);
   const sz = size?.ok && size.data?.line ? { line: `${size.data.line}. ${size.data.words}`, on: size.data.on, n: size.data.n, stale: !!size.stale } : null;
@@ -167,7 +168,15 @@ export function coreFacts({ date = null, risk = null, credit = null, vf = null, 
   const nq = nqRates?.ok && !nqRates.stale && nqRates.data?.line ? { line: `${nqRates.data.line}.`, sharePct: nqRates.data.sharePct, date: nqRates.data.date } : null, jb = jobsFacts(jobs, now);
   const shut = boardClosed(date), closed = shut ? {} : closedMarkets(date), last = shut ? WDAYS[new Date(`${sessionBefore(date)}T12:00:00Z`).getUTCDay()] : null;
   return { v: CONSISTENCY_VERSION, date, ...(Object.keys(closed).length ? { closed } : {}), ...(shut ? { boardClosed: { ...shut, lastDay: last[0].toUpperCase() + last.slice(1) } } : {}), risk: riskFact(risk), credit: creditFact(credit), ranges: rangeFacts(vf, qlike), rates: ratesFacts(rates), grades: gradeFacts(book) ?? gradeFactsFromCalls(biasCall),
-    ...(st && !shut ? { strength: st } : {}), ...(flips ? { flips } : {}), ...(ivrv ? { ivrv } : {}), ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
+    ...(st && !shut ? { strength: st } : {}), ...(wy && !shut ? { why: wy } : {}), ...(flips ? { flips } : {}), ...(ivrv ? { ivrv } : {}), ...(sz ? { size: sz } : {}), ...(nq ? { nqRates: nq } : {}), ...(jb.length ? { jobs: jb } : {}) };
+}
+/**
+ * Why each currency is where it is, from the /api/core/ccy-why envelope (js/core/ccyWhy.js): the sentence the Desk Terminal prints for it. { at (HH:MM London), rows: { USD: sentence } };
+ * null when it is old or not held. Owner 2026-12-31: the reason is worked out once and said the same everywhere.
+ */
+export function whyFacts(env) {
+  if (!env?.ok || env.stale) return null; const rows = Object.fromEntries(Object.entries(env.data?.rows ?? {}).filter(([, r]) => r?.text).map(([c, r]) => [c, r.text])), at = Date.parse(env.data?.at ?? '');
+  return Object.keys(rows).length ? { at: fin(at) ? UK_HM.format(new Date(at)) : null, rows } : null;
 }
 const FLIP_PAIR = { NQ: 'NAS100_USD', SPX500: 'SPX500_USD', US2000: 'US2000_USD', US30: 'US30_USD', GOLD: 'XAU/USD', EURUSD: 'EUR/USD', GBPUSD: 'GBP/USD', USDJPY: 'USD/JPY', AUDUSD: 'AUD/USD', USDCAD: 'USD/CAD', USDCHF: 'USD/CHF' };
 /** The price where each market's one gamma read switches side (/api/core/oi, js/gammaState.js): { NQ: 27381, ... }; null when none is held. */
@@ -205,7 +214,7 @@ const GRADE_WORD = { V: 'validated rule', U: 'untested lean', '-': 'no view' };
 export function factLines(facts) {
   if (!facts) return [];
   const R = Object.entries(facts.rates?.ccys ?? {}).map(([k, c]) => `${k}: policy rate ${c.policy ?? 'n/a'} percent${c.policyAsOf ? ` as of ${c.policyAsOf}` : ''}${c.y2 != null ? `; 2-year yield ${c.y2} percent on ${c.y2Date}` : ''}${c.gap != null ? `; 2-year gap to the dollar ${c.gap} basis points on ${c.gapDate}` : ''}${pricedWords(c)}.`);
-  return [facts.risk?.line, vixFactLine(facts), ...closedLines(facts), facts.credit?.line, rangeLine(facts.ranges), ...R, ...(facts.rates?.us ? [yieldsLine(facts.rates)] : []), facts.strength?.line, facts.size?.line, facts.nqRates?.line, ...(facts.jobs ?? []).map(j => j.line)].filter(Boolean);
+  return [facts.risk?.line, vixFactLine(facts), ...closedLines(facts), facts.credit?.line, rangeLine(facts.ranges), ...R, ...(facts.rates?.us ? [yieldsLine(facts.rates)] : []), facts.strength?.line, ...Object.values(facts.why?.rows ?? {}), facts.size?.line, facts.nqRates?.line, ...(facts.jobs ?? []).map(j => j.line)].filter(Boolean);
 }
 /** Markets a writer is most likely to name, for the range line in a prompt. */
 export const PROMPT_RANGE_KEYS = ['NQ', 'SPX500', 'GOLD', 'EURUSD', 'USDJPY', 'GBPUSD', 'BRENT', 'WTI', 'BTCUSD', 'DE30'];
@@ -233,6 +242,7 @@ export function factsPrompt(facts, { published = true } = {}) {
   if (R.length) L.push(`- Rates (core rates-read${facts.rates.stale ? ', flagged stale' : ''}): ${R.map(([k, c]) => `${k}${c.policy != null ? ` policy rate ${c.policy}%${c.policyAsOf ? ` (${c.policyAsOf})` : ''}` : ''}${c.y2 != null ? `, 2-year ${c.y2}%${c.y2Date ? ` (${c.y2Date})` : ''}` : ''}${c.gap != null ? `, 2-year gap to USD ${c.gap} bp${c.gapDate ? ` (${c.gapDate})` : ''}` : ''}${pricedWords(c).replace(/^;/, ',')}`).join('; ')}. A policy rate, a 2-year yield, a 2-year gap or what is priced is said as written here, with its date, or left out.`);
   if (facts.rates?.us) L.push(`- US yields and the curve (no other figure for these): ${yieldsLine(facts.rates)} The percentile is of the window named and no longer one.`);
   if (facts.strength?.line) L.push(`- Currency strength today: "${facts.strength.line}" Name a strongest or a weakest currency for today only as this does; where it names none, say there is no clear leader or leave it out.`);
+  if (facts.why) L.push(`- Why each currency is where it is today${facts.why.at ? ` (at ${facts.why.at} London)` : ''}, as the site says it: ${Object.values(facts.why.rows).map(t => `"${t}"`).join(' ')} If you give a reason for a currency's move today, give this one, in these words or shorter. Where it says there is no clear reason or trigger, say that. Never swap in another reason, turn a background pull into today's cause, or drop what stands against the move.`);
   if (L.length) L.push('- Dealer gamma: say where positions sit, never what hedging does to price (damps, amplifies, pins, holds): tested, and it is null outside the S&P 500; on the S&P 500 the honest form is that long gamma has coincided with quieter days.');
   if (facts.ivrv) L.push(`- Options against movement: "${ivrvLine(facts.ivrv)}" No other figure is "times realised": a ratio to the day's forecast is another quantity and is left out.`);
   if (facts.flips) L.push(`- Gamma flips (where the modelled sign changes; no other figure): ${Object.entries(facts.flips).map(([k, v]) => `${k} ${v >= 1000 ? Math.round(v).toLocaleString('en-GB') : v >= 100 ? v.toFixed(2) : v.toFixed(4)}`).join(', ')}.`);

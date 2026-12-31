@@ -56,10 +56,10 @@ export function economyLead({ mb = null, rows = [], events = [], now = Date.now(
   const scored = out.filter(r => r.n), up = scored.filter(r => r.net >= 2).sort((a, b) => b.net - a.net), dn = scored.filter(r => r.net <= -2).sort((a, b) => a.net - b.net);
   const say = [];
   if (scored.length) {
-    const side = (xs, w) => (xs.length ? `mostly ${w} than expected in ${list(xs.map(r => r.economy))}` : '');
+    const side = (xs, w) => (xs.length ? `${w === 'stronger' ? 'more beats than misses' : 'more misses than beats'} in ${list(xs.map(r => r.economy))}` : '');
     const a = side(up, 'stronger'), b = side(dn, 'weaker'), rest = scored.length - up.length - dn.length;
     say.push(a || b ? `Latest prints against forecasts: ${[a, b].filter(Boolean).join('; ')}${rest ? `; mixed in the other ${rest}` : ''}.`
-      : `Latest prints against forecasts are mixed in all ${scored.length} economies: none has printed mostly stronger or mostly weaker than expected.`);
+      : `Latest prints against forecasts are mixed in all ${scored.length} economies: none has clearly more beats than misses, or the reverse.`);
   }
   const inf = out.filter(r => fin(r.infl)).sort((a, b) => b.infl - a.infl);
   if (inf.length > 1) {

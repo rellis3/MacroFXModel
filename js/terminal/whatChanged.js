@@ -61,6 +61,7 @@ export function diffBooks(prev, cur) {
   const out = [];
   if (!prev || !cur) return out;
   const sameTone = (prev.toneFrom ?? 'desk') === (cur.toneFrom ?? 'desk');   // a word from the core and a word from the desk are two measures: a change of source is not a change of tone
+  const word = r => { const w = String(r ?? 'FLAT').replace('_', ' ').toLowerCase(); return w === 'mixed' ? 'neutral' : w; };   // the header's own word for it
   if (sameTone && prev.tone !== cur.tone && (prev.tone || cur.tone)) out.push({ kind: 'tone', key: 'tone', title: `The market mood went from ${word(prev.tone)} to ${word(cur.tone)}`, detail: prev.conviction || cur.conviction ? `conviction ${prev.conviction ?? '?'} → ${cur.conviction ?? '?'}` : 'the site\'s one risk reading, built from shares, volatility and credit', weight: 6, dir: 0 });
   else if (sameTone && prev.conviction && cur.conviction && prev.conviction !== cur.conviction) out.push({ kind: 'tone', key: 'conviction', title: `Global conviction ${prev.conviction} → ${cur.conviction}`, detail: `tone still ${word(cur.tone)}`, weight: 2, dir: 0 });
   for (const c of new Set([...Object.keys(prev.biases ?? {}), ...Object.keys(cur.biases ?? {})])) {

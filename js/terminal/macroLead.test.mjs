@@ -32,7 +32,7 @@ test('driftOf compares the newest print with the one three releases back, and sa
 test('the Economy lead: a sentence on all the economies, the tiles, the next release, and the hand-offs', () => {
   const rows = [{ ccy: 'USD', cpi: { v: 3.7 } }, { ccy: 'EUR', cpi: { v: 2.1 } }, { ccy: 'GBP', cpi: { v: 3.0 } }];
   const L = economyLead({ mb, rows, now: T, events: [{ ms: T - 1000, country: 'US', event: 'old', impact: 'High' }, { ms: T + 3600e3, country: 'US', event: 'FOMC Meeting Minutes', impact: 'High' }, { ms: T + 60e3, country: 'EU', event: 'small', impact: 'Low' }] });
-  assert.match(L.say[0], /mostly stronger than expected in the euro area; mixed in the other 2\./);
+  assert.match(L.say[0], /more beats than misses in the euro area; mixed in the other 2\./);
   assert.match(L.say[1], /highest in the United States \(3\.7%\) and lowest in the euro area \(2\.1%\)/);
   assert.equal(L.rows.find(r => r.ccy === 'EUR').word, 'above forecast'); assert.equal(L.rows.find(r => r.ccy === 'USD').word, 'mixed');
   assert.equal(L.due.event, 'FOMC Meeting Minutes');

@@ -5,7 +5,7 @@ import { esc } from './worldStoryCore.js';
 import { whenOf } from './storyChangeCard.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), pc = v => (v < 0.01 ? 'under 1%' : `${Math.round(v * 100)}%`);
-const LINE = { p50: 'usual', p75: 'big-day', p90: 'extreme' };
+const LINE = { p50: 'usual', p75: 'big-day', p90: 'far' };
 /** The nearest forecast line still ahead on each side, with the sheet's own chance of reaching it by 22:00. */
 export function reach(sheet) {
   if (!sheet?.rows?.length || sheet.clock?.state !== 'open') return [];

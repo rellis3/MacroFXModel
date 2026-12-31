@@ -4,7 +4,7 @@
 // Pure: no DOM. Tested in helixLogPlain.test.mjs.
 const CODE = { Euro: 'EUR', Dollar: 'USD', Pound: 'GBP', Yen: 'JPY', Aussie: 'AUD', Kiwi: 'NZD', Loonie: 'CAD', Franc: 'CHF', Krone: 'NOK', Krona: 'SEK', Yuan: 'CNH', Rand: 'ZAR' }, W = Object.keys(CODE).join('|');
 /** p50, p75, p90 in the words the Pair ladder and the charts use for the same lines. */
-const LINE = { p50: 'usual', p75: 'big-day', p90: 'extreme' };
+const LINE = { p50: 'usual', p75: 'big-day', p90: 'far' };
 const LEVELS = [
   [/the prior day high/, "the previous day's high"], [/the prior day low/, "the previous day's low"],
   [/the prior day VAH/, "the top of the previous day's busiest price range"], [/the prior day VAL/, "the bottom of the previous day's busiest price range"], [/the prior day POC/, "the previous day's most traded price"],

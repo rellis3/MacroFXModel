@@ -58,7 +58,7 @@ export function pairStory(o) {
   }
   // a pair that has barely moved has no winner to name
   if (still && fin(chg) && !/^The /.test(side)) side = '';
-  const up = [], down = [], both = [], votes = [], put = (s, t, k = 'rates') => { votes.push({ k, side: Math.sign(s) || 0, text: t }); (s > 0 ? up : s < 0 ? down : both).push(t); };
+  const up = [], down = [], both = [], votes = [], put = (s, t, k = 'rates', more = null) => { votes.push({ k, side: Math.sign(s) || 0, text: t, ...more }); (s > 0 ? up : s < 0 ? down : both).push(t); };
   // rates: the pair's OWN 2-year gap, never the two legs' gaps to the dollar added up
   const g = o.rr?.data?.pairs?.[inst];
   // a gap up to a week old still says which way the month went, with its date; an older one says nothing about today
@@ -67,10 +67,10 @@ export function pairStory(o) {
     if (sa && sc && sa !== sc) both.push(`the 2-year yield gap moved ${pts(a)} towards the ${to(sa)} in about a month, but ${pts(c)} back in the last five sessions${to7}`); else if (sa || sc) put(sa || sc, `the 2-year yield gap has moved ${pts(sa ? a : c)} towards the ${to(sa || sc)} in ${sa ? 'about a month' : 'five sessions'}${to7}`); else both.push(`the 2-year yield gap has barely moved${to7}`); }
   else if (futuresGap(o.cbx, b, q, now)) { const f = futuresGap(o.cbx, b, q, now), s = Math.abs(f.d20) >= 5 ? Math.sign(f.d20) : 0; put(s, s ? `the rate markets expect a year from now has moved ${pts(f.d20)} towards the ${low(s > 0 ? b : q)} in four weeks (rate futures to ${dm(f.to)}; the 2-year yields are not current)` : `the rates markets expect a year from now have moved in step (rate futures to ${dm(f.to)})`); }
   else both.push(g?.date ? `the newest 2-year gap both countries hold is from ${dm(g.date)}, too old to explain today` : 'no 2-year yield gap is held for this pair');
-  for (const [c, w, k] of [[b, wb, 1], [q, wq, -1]]) for (const f of w.facts) if (f.side && f.k !== 'rates' && f.k !== 'bonds') put(f.side * k, f.k === 'data' ? `the ${low(c)}'s ${f.text.replace(/^the /, '')}` : f.text, f.k);
+  for (const [c, w, k] of [[b, wb, 1], [q, wq, -1]]) for (const f of w.facts) if (f.side && f.k !== 'rates' && f.k !== 'bonds') put(f.side * k, f.k === 'data' ? `the ${low(c)}'s ${f.text.replace(/^the /, '')}` : f.text, f.k, f.today ? { today: true } : null);
   // today's own move in yields: the pair's gap where both have a future, else the one side that has
   const bt = bondsToday(o.bonds, b, q), bb = bt ? null : bondsToday(o.bonds, b), bq = bt || bb ? null : bondsToday(o.bonds, q);
-  if (bt || bb) put((bt ?? bb).side, (bt ?? bb).text, 'bonds'); else if (bq) put(-bq.side, bq.text, 'bonds');
+  if (bt || bb) put((bt ?? bb).side, (bt ?? bb).text, 'bonds', bt ? null : { alone: true }); else if (bq) put(-bq.side, bq.text, 'bonds', { alone: true });
   const offs = [wb, wq].flatMap(w => w.facts.filter(f => f.k === 'official').map(f => f.text));
   // the two central banks, side by side: what is expected next. A level, so it argues for neither side
   const P = c => (o.priced?.rows ?? []).find(r => r.ccy === c)?.market?.next, bk = c => { const n = P(c); if (!n?.date || !fin(n.prob)) return ''; const p = Math.round(Math.abs(n.prob) * 100); return p < 15 ? `no change from ${BANK[c]} on ${dm(n.date)}` : `${pc(n.prob)} ${BANK[c]} ${n.prob > 0 ? 'raises' : 'cuts'} on ${dm(n.date)}`; };

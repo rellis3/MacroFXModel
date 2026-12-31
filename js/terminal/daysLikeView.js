@@ -27,7 +27,7 @@ export function daysLikeHtml(env) {
   const lead = !x.n ? `No past day matches today's conditions.` : x.word === 'few' ? `Only <b>${x.n}</b> past days match today's conditions, too few to say anything.` : x.word === 'nocomp' ? 'There are no other days to compare today with.'
     : `<b>${x.n}</b> past days began like today${x.word === 'same' ? '. <b>They were no clearly bigger or smaller than any other day.</b>' : `, and <b>they ran about ${p0(x.pct)} ${x.word} than usual.</b>`}`;
   return `<div class="dl card"><div class="dl-h"><span class="lbl">Days like today</span><span class="chip">how far, never which way</span></div>
-<p class="dl-lead">${plain}${d.tested?.length ? ` ${E(d.tested.map(e => e.text).join('; ').replace(/^./, c => c.toUpperCase()))}.${x.word === 'smaller' && d.tested.some(e => /beyond the forecast/.test(e.text)) ? ' The two point different ways, so take neither as a guide to how big today will be.' : ''}` : ''}</p>
+<p class="dl-lead">${plain}${d.tested?.length ? ` ${E(d.tested.map(e => e.text).join('; ').replace(/^./, c => c.toUpperCase()))}.${x.word === 'smaller' && d.tested.some(e => /beyond the forecast/.test(e.text)) ? ' The two point different ways, so this has no useful guide to the size of today.' : ''}` : ''}</p>
 <details class="tdy-n" data-keep="dayslike"><summary>The days behind this</summary><p class="muted dl-f">${E(d.name)} · ${d.total.toLocaleString('en-GB')} days since ${E(day(d.from))}</p>
 <p class="dl-lead">${lead}${fin(x.up) && x.n >= 40 ? ` <span class="muted">${x.up} of the ${x.n} closed higher.</span>` : ''}</p>
 ${d.each.filter(e => e.value != null).map(e => row(COND[e.key](e.value, t), e)).join('')}${all ? row('All of these together', x, 'all') : ''}
