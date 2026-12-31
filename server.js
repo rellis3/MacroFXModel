@@ -822,6 +822,11 @@ function svcBoot(id, fn, delayMs, maxAgeMs) {
   }, delayMs);
 }
 
+/** One scheduled tick: a failure, thrown or rejected, is logged and the next tick tries again. */
+function svcTick(id, run) {
+  const failed = e => console.error(`[svc] ${id} tick failed:`, e?.message ?? e);
+  try { const out = run(); if (out && typeof out.then === 'function') out.then(null, failed); } catch (e) { failed(e); }
+}
 /** Gated, timed `setInterval`. Returns null (and starts nothing) when the service is off. */
 function svcInterval(id, fn, ms) {
   const st = _svcStat(id);
@@ -830,10 +835,7 @@ function svcInterval(id, fn, ms) {
   st.intervalsMs.push(ms);
   // 2026-12-31 00:42: a spread read that timed out while the overnight rebuild held the event loop was a rejection nobody caught, and it took the whole server down.
   // One failed tick is logged and the next one tries again, as svcTimeout already does.
-  return setInterval(() => {
-    try { const out = svcRun(id, fn); if (out && typeof out.then === 'function') out.then(null, e => console.error(`[svc] ${id} tick failed:`, e?.message ?? e)); }
-    catch (e) { console.error(`[svc] ${id} tick failed:`, e?.message ?? e); }
-  }, ms);
+  return setInterval(() => svcTick(id, () => svcRun(id, fn)), ms);
 }
 
 /** Gated, timed `setTimeout` — for the one-off boot run several jobs pair with their interval. */
