@@ -67,6 +67,15 @@ export function riverWords(d, asOf = null, now = Date.now()) {
   return `${weekend}${left}${band} It says how far, never which way.`;
 }
 
+/** THE TAB'S ANSWER in plain words (owner, 2026-12-31): how much day is left and where days like this one finished. close = the 5/25/50/75/95 marks. Size only. */
+export function riverPlain(d, now = Date.now(), { at = null } = {}) {
+  const c = d?.ok ? d.close : null; if (!c || c.length !== 5 || !c.every(fin)) return null;
+  const p = v => fmtPrice(v, d.price), hrs = Math.round((SLOTS - d.k) * SLOT_MIN / 60), half = (c[3] - c[1]) / 2 / d.price * 100;
+  if (!at && !d.lastSession && (d.k >= SLOTS || sessionOver(d, now))) return `${d.inst}: today is over.`;
+  const lead = d.lastSession ? 'Markets are closed; this is the last session, replayed.' : at ? `As it stood at ${at}.` : `About ${hrs} hour${hrs === 1 ? '' : 's'} of the day left.`;
+  return `${lead} Days like this one usually finish${d.lastSession || at ? 'ed' : ''} within about ${half.toFixed(2)}% of here: half of them between ${p(c[1])} and ${p(c[3])}, and nine in ten between ${p(c[0])} and ${p(c[4])}. A price outside those would make this an unusually big day.`;
+}
+
 /** The prices typed into the Levels box, in words: how many of the sessions reached each one from here. */
 export function levelWords(d) {
   const T = d?.ok ? d.touch ?? [] : []; if (!T.length) return '';

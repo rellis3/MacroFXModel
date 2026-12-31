@@ -1,0 +1,16 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { kindOf, releaseSay, sayOnce, nextSay } from './releasePlain.js';
+const r = (country, event, o = {}) => ({ country, event, key: country + event, ms: 1000, impact: 'high', ...o });
+test('each kind of release says which way it usually pushes its own currency, and the ones that work in reverse say so', () => {
+  assert.match(releaseSay(r('US', 'CPI y/y')), /^Higher than expected usually helps the dollar: the Fed is then less likely to cut/); assert.match(releaseSay(r('DE', 'HICP m/m')), /the euro: the ECB/);
+  assert.match(releaseSay(r('GB', 'Unemployment Rate')), /in reverse.*hurts the pound/); assert.match(releaseSay(r('US', 'Unemployment Claims')), /more claims/); assert.equal(kindOf(r('US', 'Average Hourly Earnings m/m')), 'wages');
+  assert.equal(kindOf(r('AU', 'RBA Meeting Minutes')), 'minutes'); assert.equal(kindOf(r('CA', 'BoC Interest Rate Decision')), 'decision'); assert.match(releaseSay(r('CN', 'Manufacturing PMI')), /Australian dollar/);
+});
+test('no rule means no line, and the same reason is said once a day', () => {
+  assert.equal(releaseSay(r('US', 'Something New')), ''); assert.equal(releaseSay(r('US', '10-Year Note Auction', { kind: 'auction' })), ''); assert.equal(releaseSay(r('SE', 'CPI y/y')), '');
+  const m = sayOnce([r('US', 'CPI y/y'), r('US', 'Core CPI m/m'), r('US', 'CPI m/m', { ms: 9e8 })], ms => Math.floor(ms / 864e5)); assert.deepEqual([...m.keys()], ['USCPI y/y', 'USCPI m/m']);
+});
+test('the lead names the next high-impact release and no other', () => {
+  const s = nextSay([r('US', 'CPI y/y', { ms: 500 }), r('GB', 'GDP m/m', { ms: 3000, impact: 'medium' }), r('US', 'Non-Farm Payrolls', { ms: 4000 }), r('US', 'Average Hourly Earnings m/m', { ms: 4000 })], 1000, () => 'Fri 13:30');
+  assert.equal(s.head, 'Next to matter: US Non-Farm Payrolls, Fri 13:30, with 1 more at the same time.'); assert.match(s.why, /More jobs/); assert.equal(nextSay([], 1, String), null);
+});

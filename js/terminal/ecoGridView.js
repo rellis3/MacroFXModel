@@ -6,6 +6,7 @@ import { filterEco, IMPACTS } from './ecoGridCore.js';
 import { esc } from './fxPerfView.js';
 import { closuresBetween } from '../marketCalendars.js';
 import { homeMoveHtml, homeOf } from './homeMoveView.js';
+import { sayOnce, nextSay } from './releasePlain.js';
 import { linkedMarket, followLinked } from './pairPlanCore.js';
 import { ccyLegs } from './selectionCore.js';
 
@@ -27,7 +28,7 @@ export function replayFamily(r) {
   if (c === 'US') return /federal funds rate|fomc statement/i.test(e) ? 'FOMC' : /non-farm employment change|nonfarm payrolls/i.test(e) ? 'NFP' : /^(core )?cpi (m\/m|y\/y)/i.test(e) ? 'CPI' : null;
   return c === 'EU' && /refinancing rate|deposit facility/i.test(e) ? 'ECB' : c === 'GB' && /bank rate/i.test(e) ? 'BOE' : c === 'JP' && /policy rate/i.test(e) ? 'BOJ' : null;
 }
-export function rowHtml(r, { drill = false, moves = null } = {}) {
+export function rowHtml(r, { drill = false, moves = null, say = '' } = {}) {
   const fam = globalThis.deskEventReplay ? replayFamily(r) : null, rp = fam ? ` <button type="button" class="btn eco-rp" data-eco-replay="${fam}" title="Replay the last one minute by minute, over the five before it. Size and timing only">▶ replay</button>` : '';
   // two figures more than twice apart are not one series revised ("-62.2B → -149.5B" for US goods trade, 2026-12-28): said, not printed as a revision
   const amt = v => { const m = /^([+\-−]?[\d.]+)([MBT])$/.exec(String(v ?? '').replace(/,/g, '')); return m ? Math.abs(parseFloat(m[1].replace('−', '-'))) * { M: 1e6, B: 1e9, T: 1e12 }[m[2]] : null; };
@@ -42,7 +43,7 @@ export function rowHtml(r, { drill = false, moves = null } = {}) {
   const st0 = r.oddWhy ? ` <span class="chip gold" title="${esc(r.oddWhy)}">unusual, not checked</span>` : '';
   const st = r.noPrint ? ` <span class="chip" title="${esc(`This was due at ${r.london ?? timeLondon(r.ms)}. None of the free feeds the desk reads has carried its number since, so it is probably out and we do not hold it. The News tab may have the headline.`)}">out, number not held</span>` : r.status === 'awaiting' ? ' <span class="chip" title="the time has passed and no feed carries the actual yet">awaiting</span>' : r.certainty === 'expected' ? ` <span class="chip" title="${esc(r.note)}">expected, ±${esc(r.marginDays)}d</span>` : r.timeTentative ? ` <span class="chip" title="${esc(r.note)}">time not set</span>` : '';
   return `<tr class="eco-r${r.held ? ' eco-held' : ''}${r.status === 'upcoming' ? ' eco-up' : ''}${drill ? ' eco-click' : ''}" data-key="${esc(r.key)}"${drill ? ' tabindex="0" title="Open the release drill"' : ''}>
-<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev"${r.label || r.aka?.length ? ` title="${esc(`On the feeds as: ${[r.event, ...(r.aka ?? [])].join('; ')}`)}"` : ''}>${esc(r.label ?? r.event)}${st}${st0}${rp}${r.home === undefined ? '' : homeMoveHtml(r.home, r.key, r)}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
+<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev"${r.label || r.aka?.length ? ` title="${esc(`On the feeds as: ${[r.event, ...(r.aka ?? [])].join('; ')}`)}"` : ''}>${esc(r.label ?? r.event)}${st}${st0}${rp}${say ? `<small class="eco-say">${esc(say)}</small>` : ''}${r.home === undefined ? '' : homeMoveHtml(r.home, r.key, r)}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
 <td class="n">${r.estimate ? esc(r.estimate) : noCons(r)}</td><td class="n"><b>${esc(r.actual ?? '')}</b></td><td class="n muted"${r.prevNote ? ` title="${esc(r.prevNote)}"` : ''}>${esc(r.prev ?? '')}${r.prevNote ? '*' : ''}</td><td class="n muted">${rev}</td><td class="n">${sur}</td><td class="n">${z}</td>${moves ? movesTd(r, moves) : ''}</tr>`;
 }
 
@@ -65,6 +66,8 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
   if (!rows.length) { const n = [...hiddenBy.values()].reduce((s, a) => s + a.length, 0); return n ? `<p class="muted">No ${esc(tierWord)} release in the window; ${n} lower-tier one${n === 1 ? ' is' : 's are'} hidden by the impact filter. <button type="button" class="btn" style="padding:2px 8px" data-eco-showall>Show them</button></p>` : '<p class="muted">No release matches these filters.</p>'; }
   const cols = moves ? 11 : 10, today = now == null ? null : dayKey(now), head = (ms, extra = '') => `<tr class="eco-day${extra ? ' eco-today' : ''}"><th colspan="${cols}" scope="rowgroup"><span class="eco-dayin">${esc(dayLondon(ms))}${extra}</span></th></tr>`;
   const old = today ? rows.filter(r => dayKey(r.ms) < today) : [], fold = old.length > 0 && old.length < rows.length;
+  // the reason, once a day, on what is still to come (js/terminal/releasePlain.js)
+  const says = sayOnce(rows.filter(r => r.impact !== 'low' && (now == null || r.ms >= now)), dayKey);
   let day = null, lastShown = null, seen = !fold; const out = [];
   if (fold) out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-past aria-expanded="${past}">${past ? 'Hide' : 'Show'} earlier days (${old.length} since ${esc(dayLondon(old[0].ms))})</button></div></td></tr>`);
   // today's heading carries the count the impact filter hides (site map 2.17, 30 Dec 2026: "7 lower-rated releases hidden" said where the eye lands first)
@@ -83,7 +86,7 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
     if (!seen && k >= today) { todayHead(); if (k > today) emptyToday(); day = today; }
     if (k !== day) { if (day && lastShown === day) out.push(plusMsg(day)); day = k; out.push(head(r.ms, k === today ? todayExtra() : '')); }
     if (r.gap) { out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(k)}</td></tr>`); continue; }
-    out.push(rowHtml(r, { drill, moves })); lastShown = k;
+    out.push(rowHtml(r, { drill, moves, say: says.get(r.key) ?? '' })); lastShown = k;
   }
   if (day && lastShown === day) out.push(plusMsg(day));
   if (far.length) { const hi = far.filter(r => r.impact === 'high').length; out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-later aria-expanded="${later}">${later ? 'Hide' : 'Show'} the days after ${esc(dayLondon(now + 14 * 864e5))} (${far.length} releases and decisions, ${hi} high impact, to ${esc(dayLondon(far.at(-1).ms))})</button></div></td></tr>`); }
@@ -132,12 +135,18 @@ export function shutHtml(data, now) {
   return `<p class="muted eco-shut" style="font-size:12px;margin:2px 0 8px"><b>Shut or closing early, today to ${esc(lab(to))}:</b> ${[...byDay.entries()].sort().map(([d, v]) => `<span${d === today ? ' style="color:var(--gold)"' : ''}>${esc(d === today ? 'today' : lab(d))}: ${esc(v.join('; '))}</span>`).join(' · ')}${byDay.has(today) ? '' : ' · nothing shut today'}. <span title="Exchange days are the site's own list (US, UK, German and euro-area markets); bank holidays are the ones the calendar feed lists, each on that country's own date. A country with no entry may still be shut.">ⓘ</span></p>`;
 }
 
+/** The line the tab opens on: the next release that matters for the countries shown, and which way it usually pushes. */
+export function nextHtml(rows, f, now) {
+  const s = nextSay(filterEco(rows, { ...f, status: 'all', impacts: null }), now, ms => `${dayKey(ms) === dayKey(now) ? 'today' : new Date(ms).toLocaleDateString('en-GB', { timeZone: LONDON, weekday: 'long', day: 'numeric', month: 'short' })} at ${timeLondon(ms)}`);
+  return s ? `<p class="lnk-say eco-next">${esc(s.head)}${s.why ? ` <span>${esc(s.why)}</span>` : ''}</p><style>.eco-next{margin:4px 0 10px;font-size:16px;line-height:1.5;color:var(--tx)}.eco-next span{color:var(--tx2)}.eco-say{display:block;margin-top:3px;max-width:62ch;font-size:12.5px;line-height:1.45;color:var(--tx2);white-space:normal}</style>` : '';
+}
+
 export function cardHtml(data, f, { drill = false, moves = null, now = null, past = false, later = true } = {}) {
   if (!data?.ok) return `<div class="card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span></div>${globalThis.loadFail?.html('The calendar', data, { inline: true }) ?? '<p class="muted">The calendar could not load.</p>'}</div>`;
   const rows = filterEco(data.rows, f), c = data.counts ?? {};
   const src = Object.entries(data.sources ?? {}).map(([k, v]) => `<span class="chip" title="${esc(v?.label ?? k)}">${esc(k)} ${esc(v?.at ? new Date(v.at).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' }) : v?.asOf ?? '–')}</span>`).join(' ');
   return `<div class="card eco-card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span> <span class="chip" title="Dates, consensus and what past releases did. It never says which way a release will go">description, not a forecast</span><span class="r muted">${c.released ?? 0} released · ${c.upcoming ?? 0} upcoming${c.expected ? ` · ${c.expected} expected dates` : ''}${c.held ? ` · ${c.held} held back` : ''} · times London${data.asOfText ? ` · read ${esc(data.asOfText)}` : ''} <button type="button" class="btn" style="padding:3px 8px;margin-left:6px" onclick="globalThis.setCalView?.('list')" title="The same events as a list by day, each date marked confirmed or expected, with debt auctions and fiscal dates">day-by-day list ›</button></span></div>
-${now != null ? shutHtml(data, now) : ''}${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past, later, all: filterEco(data.rows, { ...f, impacts: null }), impacts: f.impacts })}
+${now != null ? nextHtml(data.rows, f, now) + shutHtml(data, now) : ''}${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past, later, all: filterEco(data.rows, { ...f, impacts: null }), impacts: f.impacts })}
 <p class="muted fxp-foot">${esc(data.note ?? '')} <span class="eco-src">${src}</span></p></div>`;
 }
 

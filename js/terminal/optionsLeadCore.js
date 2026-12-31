@@ -84,6 +84,24 @@ export function leadLine(o) {
   return { parts, text: `${parts.map(p => p.text).join('. ')}.`, label: LABEL };
 }
 
+/**
+ * THE TAB'S ANSWER in plain words (owner, 2026-12-30/31): how far options expect it to go and how much is used, whether the crowd is stretched and what that can do, and where
+ * the biggest strikes sit. The same figures as leadLine, said once; the line itself is the fold under it. Same o. Returns [{ key, text }].
+ */
+export function plainLead(o) {
+  const C = o.core ?? null, H = headline(C, o.now ?? Date.now()), d = dp(H.spot ?? 1), n = o.name ?? 'this market', out = [], em = C?.expectedMove, mn = C ? mainNow(C, o.now ?? Date.now()) : null;
+  const used = fin(o.used) ? (o.used >= 1 ? `It has already covered more than a normal day (${Math.round(o.used * 100)}%).` : `It has covered ${Math.round(o.used * 100)}% of a normal day so far.`) : '';
+  const far = fin(o.today?.opt) ? `Options expect ${n} to move about ${o.today.opt.toFixed(2)}% either way today.` : fin(em?.pct) && fin(mn?.dte) && !mn.over ? `Options expect ${n} to move about ${em.pct.toFixed(1)}% either way over the next ${mn.dte} day${mn.dte === 1 ? '' : 's'}.` : '';
+  if (far || used) out.push({ key: 'far', text: [far, used].filter(Boolean).join(' ') });
+  const f = fundsWords(o.cot), s = skewWords(o.skew);
+  const crowd = f?.crowded ? `Big funds are heavily ${f.side} compared with the last three years. If price goes against them they may have to ${f.side === 'long' ? 'sell' : 'buy back'}, which can make that move faster.` : f ? `Big funds are net ${f.side}, but not to an extreme.` : '';
+  const dear = s?.side ? `Traders are paying more to protect against a ${s.side === 'puts' ? 'fall' : 'rise'} than a ${s.side === 'puts' ? 'rise' : 'fall'}.` : '';
+  if (crowd || dear) out.push({ key: 'crowd', text: [crowd, dear].filter(Boolean).join(' ') });
+  const w = [H.put, H.call].filter(Boolean).sort((a, b) => a.price - b.price).map(x => `${px(x.price, d)} (${fin(x.pct) ? sgPct(x.pct) : '\u2013'})`);
+  if (w.length) out.push({ key: 'walls', text: `The biggest option strike${w.length === 1 ? ' is' : 's are'} ${w.join(' and ')}: worth watching, but price often goes straight through.` });
+  return out;
+}
+
 /** The next question and the tab that answers it. */
 export function handoffs({ name }) {
   return [
@@ -125,7 +143,7 @@ export function posHeadline(rows) {
 // the first screen's two columns: the live chart, and The read beside it on a wide screen. Scoped to the Options tab.
 export const CSS = `.opt-stage{display:grid;gap:0 16px;grid-template-columns:minmax(0,1fr);align-items:start}.opt-stage>.opt-col{min-width:0}
 @media (min-width:1280px){.opt-stage{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.opt-stage .oprd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#options [data-opt-lead] .pp-line{margin:10px 0 12px}#options [data-opt-hand] .pp-hand{margin:12px 0 4px}
+#options [data-opt-say]{margin:12px 0 8px;max-width:110ch}#options [data-opt-say] p{margin:0 0 6px;font-size:16px;line-height:1.5;color:var(--tx)}#options [data-opt-say] .opt-say2{font-size:14.5px;color:var(--tx2)}#options [data-opt-lead] .pp-line{margin:10px 0 12px}#options [data-opt-hand] .pp-hand{margin:12px 0 4px}
 #opt-mkt-bar [data-opt-linked]{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}#opt-mkt-bar .opt-how>summary{cursor:pointer;color:var(--tx3);font-size:11.5px}#opt-mkt-bar .opt-how[open]{flex-basis:100%}
 @media (min-width:1100px){#opt-mkt-bar .omb-spot{max-width:350px}}`;
 if (typeof document !== 'undefined' && !document.getElementById('optionsLeadCss')) { const st = document.createElement('style'); st.id = 'optionsLeadCss'; st.textContent = CSS; document.head?.appendChild(st); }

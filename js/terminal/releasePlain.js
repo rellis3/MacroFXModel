@@ -1,0 +1,44 @@
+// js/terminal/releasePlain.js: WHAT A RELEASE MEANS, in one line: which way a higher number usually pushes its currency, and why.
+// Owner, 2026-12-30: "to the point, teaching me how to trade macro"; 31 Dec: "do Chain, Options, Calendar and River next".
+// This is the textbook link between a number and its currency, worded as that. What each release has really done (its usual size, and the count each way) is the line under it
+// (js/terminal/homeMoveView.js). It says nothing about how a release will come in. A release it has no rule for gets no line, never a guess.
+// Pure: no DOM, no fetch. Tested in releasePlain.test.mjs.
+const AREA = { EU: 'EUR', EA: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', US: 'USD', GB: 'GBP', UK: 'GBP', JP: 'JPY', AU: 'AUD', NZ: 'NZD', CA: 'CAD', CH: 'CHF', CN: 'CNY' };
+const NAME = { USD: 'the dollar', EUR: 'the euro', GBP: 'the pound', JPY: 'the yen', AUD: 'the Australian dollar', NZD: 'the New Zealand dollar', CAD: 'the Canadian dollar', CHF: 'the franc' };
+const BANK = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', AUD: 'the RBA', NZD: 'the RBNZ', CAD: 'the Bank of Canada', CHF: 'the SNB' };
+const RULES = [
+  ['minutes', /minutes|meeting accounts|summary of opinions/i], ['speech', /speaks|speech|testif|press conference/i],
+  ['decision', /rate decision|interest rate|bank rate|cash rate|overnight rate|policy rate|federal funds|refinancing rate|deposit facility|fomc statement|monetary policy statement/i],
+  ['claims', /jobless claims|initial claims|continuing claims|claimant count|unemployment claims/i], ['unemp', /unemployment/i],
+  ['wages', /earnings|wage|employment cost/i], ['jobs', /payroll|employment change|adp|jolts|job openings/i],
+  ['infl', /\bcpi\b|\bhicp\b|\bppi\b|\bpce\b|inflation|consumer price|producer price/i], ['stocks', /crude oil (inventor|stock)|crude.*inventor/i],
+  ['growth', /\bgdp\b|retail sales|\bpmi\b|\bism\b|industrial production|manufacturing production|durable goods|confidence|sentiment|ifo|zew|tankan|household spending|factory orders|empire state|philly|chicago/i],
+  ['trade', /trade balance|current account|goods trade/i], ['homes', /home sales|housing starts|building permits|house price|\bhpi\b/i],
+];
+/** The kind of release, or null. */
+export const kindOf = r => (r?.kind === 'auction' || r?.kind === 'fiscal' || r?.kind === 'holiday' ? null : (RULES.find(([, re]) => re.test(`${r?.label ?? ''} ${r?.event ?? ''}`)) ?? [null])[0]);
+/** The one line, or ''. r: a calendar row ({ country, event, label, kind }). */
+export function releaseSay(r) {
+  const cc = AREA[r?.country], k = kindOf(r); if (!cc || !k) return '';
+  if (cc === 'CNY') return k === 'growth' || k === 'trade' ? 'China buys much of Australia\u2019s metals, so a stronger number usually helps the Australian dollar.' : '';
+  const c = NAME[cc], b = BANK[cc], B = b[0].toUpperCase() + b.slice(1);
+  return { decision: `Higher rates, or a hint of them, usually lift ${c}. If the decision is expected, the words matter more than the number.`,
+    minutes: `Shows how ${b} is thinking. More worry about inflation usually helps ${c}.`, speech: `A hint of higher rates usually helps ${c}; a hint of cuts usually hurts it.`,
+    infl: `Higher than expected usually helps ${c}: ${b} is then less likely to cut rates.`, wages: `Faster pay growth usually helps ${c}: it feeds inflation, so ${b} is less likely to cut.`,
+    jobs: `More jobs than expected usually helps ${c}: a strong economy gives ${b} less reason to cut.`, unemp: `Works in reverse: a higher rate means a weaker economy, which usually hurts ${c}.`,
+    claims: `Works in reverse: more claims mean a weaker jobs market, which usually hurts ${c}.`, growth: `Stronger than expected usually helps ${c}: a growing economy gives ${b} less reason to cut.`,
+    trade: `Selling more abroad helps ${c} slowly; on the day it rarely moves much.`, homes: `Shows how much high rates are hurting. ${B} watches it, but it rarely moves ${c} much.`,
+    stocks: 'More oil in storage than expected usually pushes oil down, and the Canadian dollar with it.' }[k];
+}
+/** key -> line, said once a day: three inflation figures at 13:30 share one reason, so it is printed under the first. day(ms): the London day. */
+export function sayOnce(rows, day) {
+  const out = new Map(), seen = new Set();
+  for (const r of rows ?? []) { const t = releaseSay(r), k = `${day(r.ms)}|${t}`; if (!t || seen.has(k)) continue; seen.add(k); out.set(r.key, t); }
+  return out;
+}
+/** The tab's answer: the next release that matters. rows: calendar rows in any order; when(ms): the time in words. */
+export function nextSay(rows, now, when) {
+  const up = (rows ?? []).filter(r => r.ms > now && r.impact === 'high' && r.status !== 'released').sort((a, b) => a.ms - b.ms), r = up[0]; if (!r) return null;
+  const also = up.filter(x => x !== r && x.ms === r.ms && x.country === r.country).length, name = `${r.country} ${r.label ?? r.event}`;
+  return { head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), days: (r.ms - now) / 864e5 };
+}

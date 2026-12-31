@@ -1,7 +1,7 @@
 // js/terminal/riverView.js: the Desk Terminal's RIVER tab (preview, surface tab.river): the Multiverse cloud for one market, live, drawn by the shared renderer (riverDraw.js),
 // the same picture as multiverse.html and Helix's RIVER view. Data: /api/multiverse/cloud (js/multiverseRoutes.js). Redraws every minute while the tab is open; idle when it is not.
 // DESCRIPTION ONLY: the river is symmetric by design; it shows how far a market can still travel today, never which way.
-import { drawRiver, riverWords, chosenWords, levelWords, drawBook, bookWords, drawScorecard, scorecardWords, fmtPrice } from './riverDraw.js';
+import { drawRiver, riverPlain, riverWords, chosenWords, levelWords, drawBook, bookWords, drawScorecard, scorecardWords, fmtPrice } from './riverDraw.js';
 import { pickBranch, explainBranch, branchWords } from './riverTree.js';
 import { ownerLink } from './links.js';
 
@@ -49,12 +49,16 @@ export function mountRiver({ doc = document, win = window, fetchJson = null } = 
 <label for="rv-lv">Levels</label><input id="rv-lv" type="text" size="20" spellcheck="false" placeholder="e.g. 1.0850, 1.0900">
 <button type="button" class="btn" data-rv="live" aria-pressed="true">Live</button><button type="button" class="btn" data-rv="28" aria-pressed="false">From 07:00</button><button type="button" class="btn" data-rv="book" aria-pressed="false" title="The trades the swing book opened on earlier days and still holds, on the same past sessions: the rest of today in R and each stop's odds. Not today's calls">Open trades</button><button type="button" class="btn" data-rv="score" aria-pressed="false" title="Is the multiverse honest? The five checks written down before any result, and the live record">Scorecard</button><button type="button" class="btn" data-rv="tree" aria-pressed="false" title="Draw the futures as a branching timeline: one trunk at now, forking where the futures stop agreeing. Trunk thickness = how many futures travel that way">Tree</button>
 ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide: true })}<span class="muted" id="rv-st" role="status" aria-live="polite"></span></div>
+<p id="rv-say" class="lnk-say" style="font-size:16px;line-height:1.5;max-width:110ch;margin:4px 0 12px;color:var(--tx)" hidden></p>
 <div style="position:relative;width:100%;height:min(58vh,560px)"><canvas id="rv-cv" style="width:100%;height:100%;display:block" aria-label="Probability river"></canvas></div>
 <p class="muted" id="rv-why" style="max-width:120ch;display:none"></p>
-<p class="muted" id="rv-words" style="max-width:120ch"></p>
-<details id="rv-legs" hidden></details>
-<p class="muted" style="font-size:11px">The Multiverse cloud: past London sessions like today, weighted by volatility, calendar, weekday and the range used so far, laid from now to 22:00. Symmetric by design. The bands say where price stands at each time; the high and low lines on the Pair page say how far the day reaches at its furthest, so those sit wider. The Scorecard has two separate things: the checks run on past days, each with its result, and the live record, which is still being scored and has no verdict yet.</p>`;
+<p id="rv-lvsay" style="max-width:110ch;color:var(--tx2)" hidden></p>
+<details id="rv-more" class="tdy-n"><summary>The details: how this is worked out</summary><p class="muted" id="rv-words" style="max-width:120ch"></p>
+<p class="muted" style="font-size:12px">The Multiverse cloud: past London sessions like today, weighted by volatility, calendar, weekday and the range used so far, laid from now to 22:00. Symmetric by design. The bands say where price stands at each time; the high and low lines on the Pair page say how far the day reaches at its furthest, so those sit wider. The Scorecard has two separate things: the checks run on past days, each with its result, and the live record, which is still being scored and has no verdict yet.</p></details>
+<details id="rv-legs" hidden></details>`;
   const $ = s => sec.querySelector(s);
+  // the tab's sentence and the typed levels' line; the scorecard and open-trades views say theirs in the same place
+  const say = (t, lv = '') => { for (const [id, x] of [['#rv-say', t], ['#rv-lvsay', lv]]) { const e = $(id); e.textContent = x ?? ''; e.hidden = !x; } };
   let open = false, timer = null, mode = 'live', data = null, full = null, tree = false, pick = -1, markets = [], followed = null;
   // the library symbol the server is asked for: the second box's when this market has two, otherwise the market's own
   const libSym = () => { const m = markets.find(x => x.key === $('#rv-inst').value); return m ? (m.libs.length > 1 && $('#rv-lib').value ? $('#rv-lib').value : m.libs[0].sym) : $('#rv-inst').value; };
@@ -110,7 +114,8 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
     const age = data?.ok && data.library?.last ? Math.floor((Date.now() - Date.parse(`${data.library.last}T12:00:00Z`)) / 864e5) : 0;
     $('#rv-st').textContent = data?.ok ? (data.library?.dev ? 'DEV LIBRARY: not for use' : age > 7 ? `Past sessions run to ${data.library.last} (${age} days ago); today's price is live.` : '') : '';
     if (data?.ok && data.close?.length === 5) $('#rv-lv').placeholder = `e.g. ${fmtPrice(data.close[0], data.price)}, ${fmtPrice(data.close[4], data.price)}`;
-    $('#rv-words').textContent = data?.ok ? [early ? '07:00 has not come yet today, so this is the river as it is now.' : '', riverWords(data, mode === 'live' || early ? null : '07:00'), levelWords(data), chosenWords(data)].filter(Boolean).join(' ') : (data?.error ?? '');
+    $('#rv-words').textContent = data?.ok ? [early ? '07:00 has not come yet today, so this is the river as it is now.' : '', riverWords(data, mode === 'live' || early ? null : '07:00'), chosenWords(data)].filter(Boolean).join(' ') : (data?.error ?? '');
+    say(data?.ok ? riverPlain(data, Date.now(), { at: mode === 'live' || early ? null : '07:00' }) : data?.error, data?.ok ? levelWords(data) : '');
     paint();
   }
   async function enter() {
