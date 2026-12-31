@@ -23,6 +23,13 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'implied-term-dislocation', domain: 'volatility', verdict: 'underpowered', date: '2026-12-31', doc: 'forge/IMPLIED_TERM_DISLOCATION_PREREG.md', also: ['analysis/output/implied-term-dislocation/RESULTS.md'],
+    claim: 'The S&P options market\'s own short- vs longer-dated implied vol (VIX9D / VIX / VIX3M / VIX6M gaps) adds to next-day big-session odds beyond the daily strong control (forecast, realised vol 1/5/22 days, releases, weekday).',
+    result: 'Power step only; no implied-vol feature was read. On 1,484 out-of-sample S&P days (2017-10 to 2026-07; big session 21.0%) a planted signal passes the rule (add > 0, 95% range clear of 0, both halves > 0) 3% of the time at +0.3%, 8% at +0.6%, 20% at +1.0% and 38% at +2.0% with 3 random columns (6 columns: 0 / 4 / 4 / 14%); placebo false-pass 0% at both widths. 80% power is not reached even at +2.0%, so the effect size of interest (the intraday gaps\' +0.3 to +1.0%) cannot be detected on daily S&P. Owner 2026-12-31: banked UNDERPOWERED, no real run.',
+    use: 'Implied term structure is not a size input on the S&P desk. A page may say "untested: daily history too short to detect a small effect", never that implied gaps add or do not add. Reopen only with intraday implied, a much longer term-structure history, or a test declared large-effect-only up front.',
+    instruments: ['SPX500'],
+  },
+  {
     id: 'macro-lean-backtest-sameday', domain: 'price', verdict: 'null', date: '2026-12-31', doc: 'forge/MACRO_LEAN_BACKTEST_PREREG.md', also: ['analysis/output/macro-lean-backtest/RESULTS.md'],
     instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD'],
     claim: 'At 08:00 London, taking the side the site macro bias leans (rule macro-bias-1: rates, last data surprise, mood, oil or copper, one vote each) on seven dollar pairs and closing at 21:00 pays after the real spread',
@@ -7419,6 +7426,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'implied-term-dislocation': { n: '1,484 test days (day bootstrap)', note: 'Planted-signal power 3/8/20/38% at +0.3/+0.6/+1.0/+2.0% (3 columns); 80% not reached at +2.0%: MDE above 2.0% vs an effect of interest of 0.3-1.0%' },
   'macro-lean-backtest-sameday': { n: '2,067 mornings, 20-session blocks', note: 'MDE 0.033 vs bar 0.05: powered' },
   'macro-lean-backtest-5d': { n: '2,074 overlapping mornings, 20-session blocks', note: 'MDE 0.055 vs bar 0.05; the interval top (-0.022) rules the bar out' },
   'vol-surface-volume-time': { n: '1450-1464 test sessions a market (day-clustered bootstrap)', note: 'A1 power run: 8-column gaps family 30-81% power per market at +0.3% (60% on 2 of 3); MDE 0.30-0.40% under the full rule' },

@@ -1,0 +1,57 @@
+{
+  "id": "implied-term-dislocation",
+  "at": "2026-12-31T08:39:16.557Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)",
+    "results ran 1.6h before the prereg was first committed (2026-12-31 vs 2026-12-31T01:33:12Z); a date and a timestamp under a day apart cannot be ordered, so the order check did not fire"
+  ],
+  "inputs": {
+    "prereg": "forge/IMPLIED_TERM_DISLOCATION_PREREG.md",
+    "preregRegistered": null,
+    "preregFirstCommit": {
+      "sha": "33a9458f",
+      "date": "2026-12-31T01:33:12Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/implied-term-dislocation/results.json",
+    "resultsMd": "analysis/output/implied-term-dislocation/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-31",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "underpowered",
+    "verdictSource": "results.json verdict",
+    "seed": 20261231,
+    "B": null,
+    "blocks": 0,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": null,
+    "registeredMdeProse": null,
+    "controls": [
+      "placebo",
+      "planted_0.3",
+      "planted_0.6",
+      "planted_1.0",
+      "planted_2.0",
+      "control"
+    ],
+    "splits": [],
+    "latestScoredDate": {
+      "key": "to",
+      "date": "2026-07-02"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}
