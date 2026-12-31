@@ -13,7 +13,8 @@
  */
 import { loadM1ForPair } from './volBacktestM1Engine.js';
 import { sessionHandoffWalk, TRANSITIONS } from './sessionHandoffEngine.js';
-import { buildContinuationBook, buildVolClusterBook, matchContinuation, matchVolCluster } from './sessionHandoffReport.js';
+import { nightlyWalk } from './nightlyWalk.js';
+import { matchContinuation, matchVolCluster } from './sessionHandoffReport.js';
 import { putJSON, getJSON, listKeys } from './r2Store.js';
 import { assetClassFor } from './forecastAnalyserStore.js';
 import { oandaSymbol } from './instrumentRegistry.js';
@@ -44,11 +45,9 @@ async function runOne(instrument, { onLog = () => {} } = {}) {
   }
   const assetClass = assetClassFor(pair);
   onLog(`${sym}: ${packed.n.toLocaleString()} M1 bars, assetClass ${assetClass} — walking session handoffs…`);
-  const { rows, coverage } = sessionHandoffWalk(packed, { instrument: sym, assetClass });
-  onLog(`${sym}: ${rows.length.toLocaleString()} rows, coverage ${coverage?.from}→${coverage?.to}`);
+  const { nRows, coverage, continuationBook, volClusterBook } = await nightlyWalk('handoff', packed, { instrument: sym, assetClass });   // off the server's thread (js/nightlyWalkWorker.js)
+  onLog(`${sym}: ${nRows.toLocaleString()} rows, coverage ${coverage?.from}→${coverage?.to}`);
 
-  const continuationBook = buildContinuationBook(rows);
-  const volClusterBook = buildVolClusterBook(rows);
   if (!continuationBook && !volClusterBook) throw new Error(`${sym}: not enough history to build a session-handoff book`);
 
   const result = { instrument: sym, assetClass, coverage, generatedAt: new Date().toISOString(), continuationBook, volClusterBook };
