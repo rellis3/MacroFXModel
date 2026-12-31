@@ -1,5 +1,8 @@
 # Data use review: which feeds the Today page, Atlas and the newsletters actually use
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Written 2026-11-01. Method: every `app.get/post('/api/...')` route in `server.js` (707 routes, 292 route families) was matched against every `*.html` page and `js/*.js` file that names it. A family counts as *used by the core* when `today.html`, `atlas.html`, `js/atlasPosition.js` or `js/newsletter*.js` names it. That is a string match: it shows a feed is loaded, not that its numbers shape a sentence in the issue.
 
 ## Counts
@@ -56,7 +59,7 @@ Most of the 153 are research, backtest and bot pages, which is expected. The one
 - Loaded is not used. Atlas fetches 58 feeds. Its newsletter input carries a subset; several feeds (the eight central-bank tone histories, the calendar feed, the chain read) feed Atlas's own panels and the newsletter only through derived fields.
 - Series-level coverage (which FRED/ECB/etc. series exist and which were ever tested) is `js/dataCatalogue.js` and `js/feedCoverage.js`, not this file. Captures that are running are in `plans/DATA_AND_INTEGRATION_TRACKER.md`.
 - Added 2026-11-01 to the core: per-economy growth, inflation, jobs, spending, confidence, trade, real yield and curve (`js/worldEconomies.js`); central-bank, Beige Book, UK Budget and US refunding reads (`js/policyWeek.js`). Both weekly only.
-- The state-page engine session's map is `plans/ENGINE_DATA_MAP.md` on branch `claude/repo-deep-review-refocus-xqe77q` (draft PR #1574, not on main when this was written). It uses the same method (643 feeds, 466 that never reach today, state, atlas or index) and adds what exists in the world and is not held. Its `js/stateCountries.js` overlaps `js/worldEconomies.js`; once it merges, the newsletter should read the one engine (`/api/state`) rather than keep two country tables.
+- The state-page engine session's map is `plans/archive/ENGINE_DATA_MAP.md` on branch `claude/repo-deep-review-refocus-xqe77q` (draft PR #1574, not on main when this was written). It uses the same method (643 feeds, 466 that never reach today, state, atlas or index) and adds what exists in the world and is not held. Its `js/stateCountries.js` overlaps `js/worldEconomies.js`; once it merges, the newsletter should read the one engine (`/api/state`) rather than keep two country tables.
 
 ## Feeds with no page and no core use (internal or dead)
 

@@ -1,5 +1,8 @@
 # Verification sweep, 2026-11-17
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Hand-kept. What was checked, what was found, what was fixed, what only a real login or phone can settle.
 Harness: `scripts/sweep-matrix.mjs` (headless Chromium against the LIVE read-only API, the page served from a local copy of main, the role stubbed client-side). Not part of CI (needs a browser and the network).
 Not a real login, not a real phone, not the live static files (those sit behind the login).

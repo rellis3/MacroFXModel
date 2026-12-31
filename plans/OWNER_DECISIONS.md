@@ -67,6 +67,7 @@ never "no decision": search the code for `owner` with a date before proposing a 
 |---|---|---|---|
 | 2026-10-07 | Telegram: vol line touches | Only touches on instruments with an open position are sent; the all-instrument digest was noise. | `server.js (vol level alerts)` |
 | 2026-10-16 | NQ gamma: one definition | NQ gamma is the sign of net dealer GEX, the same for the OI bot and the global read. | `js/globalReadInputs.js` |
+| 2026-10-19 | Forecast Line Backtest page | Leave `forecast-line-backtest.html` alone: anything built after the Lesson 05 checkpoint goes on `decision-lab.html` ("Rule A as a portfolio"). | `plans/archive/LESSON_TRACK_CHECKPOINT_L05.md` (backfilled 2026-12-31) |
 | 2026-10-24 | Paused bots | Paused bots are marked retired, never counted as needing attention. | `js/storeRegistry.js` |
 | 2026-11-04 | Options tab | Options are a lens on positioning, never a signal on their own. | `js/terminal/optionsView.js` |
 | 2026-11-05 | Telegram | One master kill switch for every Telegram message the server sends. | `js/telegramGuard.js` |
@@ -94,6 +95,7 @@ never "no decision": search the code for `owner` with a date before proposing a 
 | 2026-12-05 | Core for all but bias; dormant systems off | Readers move to the core, except the bias engine's inputs, which are frozen. Dormant services switched off. | `server.js, js/serviceFlags.js` |
 | 2026-12-06 | Surprise z: readers keep their own scale | SETTLED: the Economy grid, the live reader, its Telegram line and the bias rule keep their own scale (SD of the last 60 prints). The core's point-in-time z stays a side column. No switch planned. | `js/core/registry.js line 91` |
 | 2026-12-06 | Swing book | Unproven inputs get a small vote, confidence capped. No NZD 2-year pull. | `js/core/swingBook.js, js/yield2y.js` |
+| 2026-12-06 | Podcast schedule | "Podcasts were weekly as a discussion of what happens and anything big": a Sunday weekly plus release flashes, no daily show. Later widened by the six themed weekday shows (see `jarvis_broadcast/setup_tasks.ps1`); the weekly-not-daily part stands. | `plans/archive/HANDOFF_2026-12-06_NEWSLETTER_PODCAST.md` (backfilled 2026-12-31) |
 | 2026-12-10 | Release slots; release specials | A big release gets its own desk update about 30 minutes after it prints. The card and the voice say the same figure. | `js/deskUpdate.js, js/terminal/shockwaveCore.js` |
 | 2026-12-12 | Liquidity gate | Information only: it describes, and blocks or vetoes nothing. | `js/globalReadCore.js, js/netLiqMomentum.js` |
 | 2026-12-12 | Commodity rules | Dollar to metals and US 2-year to energy rules are shadow only, no vote. | `js/core/swingBook.js` |

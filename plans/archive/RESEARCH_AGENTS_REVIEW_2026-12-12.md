@@ -1,5 +1,8 @@
 # Research agents review and build, 2026-12-12 to 2026-12-13
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Owner's ask (2026-12-12): review the AI research agents around the research library (the hub, research.html), the round table (the
 research rooms), the daily research analysis and the desk's research, verify the flow idea → paper → questions → testable idea, and
 propose what takes the agents to the next level for the repo, Helix and the Desk Terminal. Then (2026-12-13): "Build them all".

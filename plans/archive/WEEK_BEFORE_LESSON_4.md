@@ -1,5 +1,8 @@
 # While waiting for Lesson 4 (week of 2026-10-07)
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 *Rule: do not build what the next lessons will teach. Get the evidence ready that they will examine. Lesson 01 §05
 already names what is coming: Lesson 4 = costs, capacity, multiple testing (cards 05, 11); Lesson 5 = point-in-time
 data (card 01); Lesson 6 = dependence and regimes (card 09); Lessons 11–16 = validation. Everything below is either a

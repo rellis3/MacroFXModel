@@ -47,7 +47,7 @@ feed goes in js/infoMap.js with its status.
 | Earnings and sector rotation calendar | TODO | |
 | CDS or sovereign spreads | TODO | Needs a source. |
 
-## 5a. Bloomberg gap review (2026-11-15, plans/BLOOMBERG_GAP_REVIEW.md)
+## 5a. Bloomberg gap review (2026-11-15, plans/archive/BLOOMBERG_GAP_REVIEW.md)
 | Item | Status | Notes |
 |---|---|---|
 | What is unusual right now (percentile rank across held series) | DONE (preview, Insight tab > Unusual now, 11364634) | Rank 1. 75 series from /api/drill-series ranked against their own history (1/5/20-day move, level where it is read by level), sky map, working per row, odds-by-chance line. Risk-flag history strip NOT built (the flags are served live only; the snapshot archive holds them point-in-time but there is no reader yet). |
@@ -149,7 +149,7 @@ Decisions needed from the owner are listed at the end of that document (new tab 
 | Round 2: leaks, repeats, labels, trade wording, currency/market clarity, desk read vs price, layout | DONE | 13 pages, tests in js/newsletterTermV2.test.mjs |
 | Round 2 content: teaching strips, backdrop table, yields made of, masthead strip, contribution bars, range lines, economist brief, question of the day, sources | DONE | all from existing routes and the desk run, no model call |
 
-## 10. Delivery audit 2026-11-16 (plans/DELIVERY_AUDIT_2026-11-16.md)
+## 10. Delivery audit 2026-11-16 (plans/archive/DELIVERY_AUDIT_2026-11-16.md)
 Read-only audit of what was reported shipped against what is live and what the desk login can see.
 | Item | Status | Notes |
 |---|---|---|
@@ -223,7 +223,7 @@ Owner-only preview, registry surface `widget.ov.sections`. With it off a desk lo
 ## Evening edition: look-back (2026-11-17)
 | Item | Status | Notes |
 |---|---|---|
-| Day in order (Asia / London / New York), speaker gap line, nearest headlines per burst | DONE (see plans/NEWSLETTER_EVENING_V2.md) | `js/eveningTimeline.js` |
+| Day in order (Asia / London / New York), speaker gap line, nearest headlines per burst | DONE (see plans/archive/NEWSLETTER_EVENING_V2.md) | `js/eveningTimeline.js` |
 | Day shape chart, session heat strip, morning against the day, into tomorrow | DONE | `js/eveningDay.js`, wired in `js/newsletterEvening.js` |
 | Durable news wire (a deploy emptied it: root cause of 'no headline captured') | DONE | `desk_news_day_<date>`, kv.js isCfKey, server.js `_nwDayPersist` |
 | Writer brief v2 (story in time order, cause only from the timeline) | DONE, ON (no env flag, owner 2026-11-17) | read the first live run; cost note in the plan |
@@ -236,7 +236,7 @@ Every family re-traced against the code on main; the corrections and additions a
 | Families re-traced to include what was built 13 to 17 Nov | DONE | risk flags (history strip), release surprises (history drawer), BIS bank credit (Insight strip), Fed path odds and the curve (replays), policy rates (ECB, BoE and BoJ futures paths), OI lab (replays, smile, drill), time machine (as-of clock, per-visual replays), currency strength (Monday 1D), COT (source note), central-bank statements (latest fix), terminal newsletter v2 |
 | New families | DONE | news-wire, evening-day-in-order, desk-alerts, desk-saved-state, build-and-ci-status |
 | Info map tab: reviewed date, "Added since" filter | DONE | `INFO_MAP_REVIEWED`, `NEW_SINCE` and an optional `added` date per family in `js/infoMap.js`; counts per status were already in the header |
-## Verification sweep (2026-11-17, plans/VERIFICATION_SWEEP_2026-11-17.md)
+## Verification sweep (2026-11-17, plans/archive/VERIFICATION_SWEEP_2026-11-17.md)
 | Item | Status | Notes |
 |---|---|---|
 | Sweep of 838 page states: 3 roles x 6 themes x 1440/768/390 over every tab and sub-pill (`scripts/sweep-matrix.mjs`) | DONE | deploy = main; desk login renders nothing hidden; command list has no owner-only entries |

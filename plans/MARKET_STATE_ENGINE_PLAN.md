@@ -1,6 +1,6 @@
 # Market State Engine: plan
 
-*2026-10-31. Follows `plans/REPO_REVIEW_2026-10-31.md` §7. Owner's brief: one central dashboard of key macro data that
+*2026-10-31. Follows `plans/archive/REPO_REVIEW_2026-10-31.md` §7. Owner's brief: one central dashboard of key macro data that
 determines the global market state, with analysis layers on top (vol, OI, COT, gamma, credit, banking, money flows)
 and backtests of edges underneath. "I want to learn how one thing impacts another." v1 is built and live on
 `state.html` / `GET /api/state`.*

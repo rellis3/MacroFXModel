@@ -1,5 +1,8 @@
 # Bot → NinjaTrader Automation: Build Proposal
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Oct 9, 2026 · Rich · status: **proposal, nothing built** · living copy: [Claude doc](https://claude.ai/code/artifact/fa4c4c81-f837-46d6-a539-5a341f4a50b2)
 
 ## Summary

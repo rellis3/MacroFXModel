@@ -1,5 +1,8 @@
 # Retrospective: the buy & hold comparisons (DAX IFO system, C.OG's Overnight Hold task)
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Written 2026-10-25, after both were re-run with honest timing and real costs and banked. Numbers are in
 `analysis/output/dax-ifo-lookahead/RESULTS.md` and `analysis/output/overnight-hold/RESULTS.md`; Evidence Book ids
 `dax-ifo-lookahead` (null), `overnight-hold-nq` and `overnight-hold-gold` (both underpowered).

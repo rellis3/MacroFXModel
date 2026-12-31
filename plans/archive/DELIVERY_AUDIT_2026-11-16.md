@@ -1,5 +1,8 @@
 # Delivery audit, 13 to 16 November 2026
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Hand-kept. Written 2026-11-16 about 14:00 UTC against origin/main `b925e89e`. Read-only: no behaviour code was changed.
 Why it exists: the owner thought the ghost walk was done overnight and it only landed today, so "reported as shipped" and "what the owner can actually see" need checking item by item.
 

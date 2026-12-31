@@ -18,7 +18,7 @@ seen; the re-runs below were not.)
 ## 1. Claim
 
 Each of the 11 entries is re-judged on its own original prereg, with only the defect the audit named fixed. Source of
-the objections: `js/evidenceAudit.js`, `plans/REPO_REVIEW_2026-10-31.md`,
+the objections: `js/evidenceAudit.js`, `plans/archive/REPO_REVIEW_2026-10-31.md`,
 `analysis/output/repo-review-2026-10-31/AUDIT_validated.md` and `VERDICT_AUDIT.csv`.
 
 ## 2. Why not already settled

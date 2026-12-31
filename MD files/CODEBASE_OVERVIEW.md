@@ -269,7 +269,7 @@ dashboard (walk-forward KPIs + Monte-Carlo) and navigated from `hub.html`.
 
 The docs sketch a combined-book base case of ~20–28% CAGR / ~-16% max DD (a
 design target, not verified). See `P1_MACRO_EQUITY.md`, `P2_P7_PORTFOLIO_STRATEGIES.md`,
-`P8_VIX_VOL_CARRY.md`, `STRATEGY_INDEX.md`, `plans/PROFITABILITY_IMPROVEMENTS.md`.
+`P8_VIX_VOL_CARRY.md`, `STRATEGY_INDEX.md`, `plans/archive/PROFITABILITY_IMPROVEMENTS.md`.
 
 ---
 
@@ -365,7 +365,7 @@ Docs
   `MD files/VOL_CALIBRATION_TRACKER.md`.
 - **Confluence/Fib system:** `asia fib.md` +
   `MD files/ZONE_TRADE_DECISION_FRAMEWORK.md`.
-- **Roadmap:** `FUTURE_BUILD.md` and `plans/PROFITABILITY_IMPROVEMENTS.md`.
+- **Roadmap:** `FUTURE_BUILD.md` and `plans/archive/PROFITABILITY_IMPROVEMENTS.md`.
 
 ---
 

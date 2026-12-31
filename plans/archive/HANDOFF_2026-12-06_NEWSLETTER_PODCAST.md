@@ -1,5 +1,8 @@
 # Handoff, 1-6 Dec 2026: nowcast fix, newsletter voice, podcast schedule, red CI on main
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 One session's work and what is still open. Branch `ccr-18d0983d-xd9ll7`, PR #1798.
 
 ## Done

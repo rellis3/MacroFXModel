@@ -1,5 +1,8 @@
 # Newsletter audit, issue of 24 October 2026
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 A pass over the figures, dates and claims in the magazine edition (V2). Nothing here changes a threshold or a calculation. Each item says what was found, what was done, and what still needs a human check.
 
 ## Found and fixed

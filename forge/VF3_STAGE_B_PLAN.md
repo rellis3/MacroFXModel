@@ -1,6 +1,6 @@
 # Vol Forecast V3, Stage B: baselines (registered 2026-10-10, before any Stage B number is computed)
 
-Follows `plans/VF3_STAGE_A_AUDIT.md`. These are owner decisions of 2026-10-10. Read-only research; no production change.
+Follows `plans/archive/VF3_STAGE_A_AUDIT.md`. These are owner decisions of 2026-10-10. Read-only research; no production change.
 
 **Retrospective, not prospective.** Every period scored here was explored before, including by FORECAST_PICK (whole 2020-08 → 2026-08 window). Results rank forecasts on history; they are not independent confirmation. Prospective confirmation is the forward record (the chosen ladder's scorecard and the planned shadow).
 

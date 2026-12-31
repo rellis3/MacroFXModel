@@ -1,5 +1,8 @@
 # Lessons track: checkpoint after Lesson 05 (locked 2026-10-19)
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 **Return here when Lesson 06 is released.**
 - **Git tag:** `lesson-track-L05` on commit `182206d6` (the Forecast Line Backtest with Lessons 04–05 folded in).
 - **Branching rule:** anything built after this point for the decision layer (the "decision lab") is a separate branch of work. It does **not** change this record, the page's rules A/B/C, or the build script's outputs.

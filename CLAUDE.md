@@ -32,6 +32,13 @@ pushed copies from scratchpad worktrees (rebased, so new ids), and nothing ever 
 - `git status -sb` should say `## main...origin/main` with no "ahead"/"behind". If it doesn't, check `git cherry origin/main main` before
   anything else: `-` lines are already on GitHub. Never reset over a `+` line until it is on GitHub.
 
+## Finding your way
+
+- `REPO_MAP.md` (root) lists every top folder, what it is for and when it last changed. It is generated: run
+  `node scripts/build_repo_map.mjs` after adding a folder or a plan, and give a new folder a line in the script's DESCRIPTIONS.
+- `plans/README.md` names the current plan for each area. `plans/archive/` is history: never take guidance from it.
+  When a plan is replaced, move the old one there with the banner and update its links.
+
 ## Owner decisions are written down the moment they are made
 
 On 2026-12-22 the owner chose Chatterbox for all podcasts. The session's handoff turned that into "unconfirmed", nothing was built, and

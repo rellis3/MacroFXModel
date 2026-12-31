@@ -1,5 +1,8 @@
 # Consensus column and ECB / BoE / BoJ rate probabilities: free options
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Researched 2026-11-16. Read-only: nothing was wired. The terminal is non-commercial and shared with a few friends, so the rule is
 free sources only. Every HTTP status below was tested from the research machine on 2026-11-16 (a home connection, not Railway);
 whether Railway's datacenter address is accepted is marked where it matters. UNVERIFIED means not tested.

@@ -1,5 +1,8 @@
 # Evening edition: from scoreboard to look-back (2026-11-17)
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Owner critique (2026-11-16, reading the 16 Nov evening PDF): "very matter of fact instead of a look back over the day, news, what happened".
 
 ## What was wrong

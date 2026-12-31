@@ -16,7 +16,7 @@ autocorrelation against synthetic signals only, as the template allows. No FRED 
 
 ## 1. The claim
 
-`plans/FEED_REVIEW_2026-10-22.md`: "61 of the 106 catalogued series are pulled and have no ledger entry. Among them: NFCI,
+`plans/archive/FEED_REVIEW_2026-10-22.md`: "61 of the 106 catalogued series are pulled and have no ledger entry. Among them: NFCI,
 T5YIFR, DFII5, T5YIE, WTREGEN, WRESBAL, EFFR, IORB, OVXCLS, the daily FRED FX series and most of the curve … the highest-return
 move is a range-first scan of the series we already hold." Recommended order item 1: "one harness scan … against
 next-5-session range, with the registry's FDR and a mirror placebo." `js/dataCatalogue.js` `untested()` lists 50 FRED ids

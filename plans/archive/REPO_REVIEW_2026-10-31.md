@@ -1,5 +1,8 @@
 # Repository review, 2026-10-31: what this repo is for, what is true, and how to rebuild it
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 *Owner's brief: "do actual deep-level analysis, not a high-level assumption"; review the code behind every verdict
 instead of trusting the write-up; work out how to bring the repo back to what it was meant to be.*
 

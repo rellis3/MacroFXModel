@@ -1,5 +1,8 @@
 # Vol Forecast V3: Stage A audit (inventory, dependencies, archive validity, faults, redundancy)
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Written 2026-10-10 for owner review.
 
 **Read-only throughout.** No production code, KV entry, job, parameter, endpoint or live behaviour was changed. The production archive was read only through its existing GET endpoints. **No forecast was scored, and no outcome was examined.** Stage B (baselines) waits on the decisions in §9.

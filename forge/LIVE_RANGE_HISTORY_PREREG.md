@@ -1,6 +1,6 @@
 # LIVE-RANGE-HISTORY: price and jumps at the Live Range page's moving lines
 
-*Pre-registered 2026-10-06, before any result was computed. Side study from `plans/LIVE_RANGE_HISTORY_BRIEF.md`.
+*Pre-registered 2026-10-06, before any result was computed. Side study from `plans/archive/LIVE_RANGE_HISTORY_BRIEF.md`.
 Research only: `live-range.html`, `js/intradayRange*.js`, `js/lineTouchReach.js` are not edited. No Vote Atlas input.
 Reads: `forge/INTRADAY_RANGE_PREREG.md`, `forge/LINE_TOUCH_REACH_PREREG.md`, `forge/PATH_MAP_SPEC.md` (its Amendment 2
 lesson is built in from the start), `forge/JUMPS_PREREG.md`.*

@@ -1,5 +1,8 @@
 # Desk Terminal consolidation plan (2026-11-18)
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Source: three read-only code audits of every tab, sub-tab, header widget and linked page (commit ef690de9). Facts below come from those audits; "not checked" items are listed at the end.
 
 ## The finding in one paragraph

@@ -1,5 +1,8 @@
 # Desk morning bias card: three calls instead of one (proposal)
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Owner, 2026-11-14: "list how bias analysis would work if the desk was a real person", then "yeah that's fine"
 to turning that routine into the desk's morning output. Frame from `.claude/skills/research-director/agendas/daily-bias.md`.
 Status: **proposal**, nothing built. Fields marked *(after Q1/Q2)* stay empty until those studies bank a usable number.

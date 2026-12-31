@@ -1,5 +1,8 @@
 # Bloomberg Terminal against the Desk Terminal: gap review
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Dated 2026-11-15. Hand-kept. Written for the owner. Read-only review of the repo (surface registry, Info map, data catalogue,
 build list, the News and Calendar code) set against what Bloomberg's analysis functions are described as doing.
 

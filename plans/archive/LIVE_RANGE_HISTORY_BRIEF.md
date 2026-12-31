@@ -1,5 +1,8 @@
 # Brief for a separate session: Live Range's moving lines across history
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 *Written 2026-10-06 by the lessons session (plans/LESSON_TARGET_REBUILD_PLAN.md), which stays on the course lessons.
 This is a self-contained side study. Paste the section below into a new session.*
 

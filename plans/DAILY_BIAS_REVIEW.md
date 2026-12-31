@@ -177,7 +177,7 @@ EURUSD 0.485). Every call is a move away from that.
   replaced by measured hit rates.
 - Proving 55% needs about 300 called days, so judge at 60 days for gross errors only.
 
-## 4. What changes on the desk card (`plans/DESK_MORNING_BIAS_CARD.md`)
+## 4. What changes on the desk card (`plans/archive/DESK_MORNING_BIAS_CARD.md`)
 
 - **Order on the card:** size and conditions → slow USD thesis → sparse validators → P(up) vs base → "no view" by
   default.

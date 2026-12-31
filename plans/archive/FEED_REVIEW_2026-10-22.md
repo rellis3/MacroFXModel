@@ -1,5 +1,8 @@
 # Feed review: are we missing any golden feeds?
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 *2026-10-22. Method: read `js/dataCatalogue.js` (106 series) and `js/dataFeeds.js` (156 entries), grepped the repo for each candidate
 before calling it missing, then probed every remaining candidate against the live source for reachability and the last observation
 date. Nothing here has been tested for predictive value. "Golden" means: free or keyless, fresh, and it explains a move this desk

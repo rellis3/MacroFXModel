@@ -1,5 +1,8 @@
 # Desk Bias Process: widening plan (drafted 2026-11-17)
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Status: PLAN ONLY. Nothing built. Code lives on the bias branches (`js/deskBiasProcess.js` is not on `claude/signal-bot-bias-analysis-bwr1qv`; check `origin/claude/one-desk-bias` / `bias-engine-backtest` and what the other session last pushed before editing).
 
 ## Problem

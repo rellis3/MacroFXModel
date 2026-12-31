@@ -1,5 +1,8 @@
 # Engine data map: global → country → asset
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 *2026-11-01. Owner: "creating that analysis engine of the global position, country position and then asset/stock
 position... what data we have and don't use, how can you use it, and what data exists in the world which we don't
 have which we could use. That's the key."*

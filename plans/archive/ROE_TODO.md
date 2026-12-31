@@ -1,5 +1,8 @@
 # ROE: what we need to do (kept up to date as we go)
 
+> **Archived 2026-12-31.** History, not current guidance: what it says may since have been built, changed or dropped. Standing decisions are in `plans/OWNER_DECISIONS.md`; the current file for each area is listed in `plans/README.md`.
+
+
 Last updated 2026-11-09 (after P3).
 
 ## Owner actions (only you can do these)

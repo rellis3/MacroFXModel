@@ -148,6 +148,6 @@ Lessons 11–16 are the validation module. When each lesson lands, its check rep
 
 **Forecast Line Backtest (2026-10-18):** `forecast-line-backtest.html` + `scripts/backtest/build_line_backtest.py`: the chosen lines point-in-time for every day 2020-08 → 2026-08 (34 instruments), rule trades checked on 1-minute bars after costs, equity, by-year, line calibration, day browser with each layer's output. The place each new lesson's check is added. First read (exploratory, not a new registration): rule A, the registered rich-day break adapted to the chosen lines, 0.2σ stop / 5R: +0.27R gross, +0.16R net over 2,057 trades on 11 instruments, 6 of 7 years positive; fade/continue references B/C gross ≈ 0, net negative.
 
-Side study handed off 2026-10-06: Live Range moving lines across history + jump-through risk (plans/LIVE_RANGE_HISTORY_BRIEF.md).
+Side study handed off 2026-10-06: Live Range moving lines across history + jump-through risk (plans/archive/LIVE_RANGE_HISTORY_BRIEF.md).
 Parallel work: layers 1, 4 and 5 (DATA_SPEC, PATH MAP, remaining travel) are being built in another session; check
 `git log -- plans/` before touching them.
