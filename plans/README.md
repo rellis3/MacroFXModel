@@ -36,4 +36,5 @@ Dated reviews and audits: `DELIVERY_AUDIT_2026-11-16`, `VERIFICATION_SWEEP_2026-
 Old handoffs and checkpoints: `HANDOFF_2026-12-06_NEWSLETTER_PODCAST`, `LESSON_TRACK_CHECKPOINT_L05`, `WEEK_BEFORE_LESSON_4`,
 `LIVE_RANGE_HISTORY_BRIEF`, `TERMINAL_CONSOLIDATION_PLAN`, `NEWSLETTER_EVENING_V2`.
 Proposals not taken forward: `DESK_MORNING_BIAS_CARD`, `BIAS_PROCESS_WIDENING_PLAN`, `NINJATRADER_AUTOMATION_PROPOSAL`,
-`CONSENSUS_AND_CB_PROBABILITIES_OPTIONS`, `ROE_TODO` (owner actions for the research engine, last updated 2026-11-09; not checked since).
+`CONSENSUS_AND_CB_PROBABILITIES_OPTIONS`, `ROE_TODO` (owner actions for the research engine, last updated 2026-11-09; checked 2026-12-31: done, the ROE runs every weekday at 08:15),
+`RULES_FILE_FULL_2026-12-31` (the 787-line `MD files/CLAUDE.md` before it was cut to the rules still in force).

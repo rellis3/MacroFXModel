@@ -118,7 +118,7 @@ sweeps held the CPU at 100% and the 21:00 recording failed: its browser could no
 The owner is a capable builder, not a trading expert, and asked for a teammate who tells the truth on the way in and out.
 Ideas got sold as promising and came back null after days of work, more than once. The operative contract is the **`results-honesty` skill**, which loads whenever a result is being
 described or an idea screened. It is the extract of `MD files/CLAUDE.md` ("How we talk about results", "Working with the
-owner", "Corrections and uncertainty", "Before calling a null"), which is 787 lines and not auto-loaded. The short version:
+owner", "Corrections and uncertainty", "Before calling a null"), which is not auto-loaded (cut from 787 to 161 lines on 2026-12-31). The short version:
 
 - Say which you mean: built, works, or has edge. In-sample or no-cost numbers are not results. Name the benchmark.
 - Pre-register what "worked" and "didn't" look like before running (`research-protocol`). Verdicts are VALIDATED, NULL, UNDERPOWERED or CONTEXT.
