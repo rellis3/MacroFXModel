@@ -3,15 +3,16 @@
 // the site map", and the same for the API "including what data it shares and how, like a YAML Swagger, so future analysis can see what's
 // available fast"). Nothing here is hand-kept: re-run it and both maps follow the code.
 //
-//   node scripts/build_site_maps.mjs          writes PAGE_MAP.md, API_MAP.md and docs/openapi.yaml
+//   node scripts/build_site_maps.mjs          writes PAGE_MAP.md, API_MAP.md, docs/openapi.yaml and js/siteMapData.json (the in-app pop-up's data)
 //   node scripts/build_site_maps.mjs --check  prints the counts only
 //
 // Sources, all read, none edited:
 //   routes      every app.get/post/... in server.js and the js/ route modules (path, method, file:line, the comment above it)
 //   layer       js/core/catalogue.js CATALOGUE, js/core/engines.js ENGINES, js/core/registry.js DATASETS (dataset name, shape, module, source)
-//   words       the dataset / engine name, else the API Map modal's description (js/siteApiMap.js), else the comment above the route
+//   words       the dataset / engine name, else the old API Map pop-up's description (archived), else the comment above the route
 //   readers     every '/api/...' string in the pages and js modules, matched to a route
-//   pages       root *.html: <title>, meta description, else the retired Site Map's line (plans/archive/SITE_MAP_2026-11-22.md), else the modal's;
+//   pages       root *.html: <title>, meta description, else the retired Site Map's line (plans/archive/SITE_MAP_2026-11-22.md), else the old
+//               pop-up's (plans/archive/SITE_API_MAP_POPUP_2026-12-31.js.txt);
 //               standing from js/pageVerdicts.js (GONE, and the menu's Null / Retired lists in js/commandHub.js); the menu each page is in;
 //               the information families (js/infoMap.js FAMILIES) and their Evidence Book verdicts (js/deskEvidence.js)
 //   terminal    the Desk Terminal's surfaces (js/terminal/tabRegistry.js SURFACES)
@@ -57,7 +58,8 @@ for (const [k, d] of Object.entries(DATASETS)) for (const [role, p] of Object.en
 
 // ---------- the API Map modal's words (hand-written in its day; used only as a description source) ----------
 const modal = new Map();
-for (const m of rd('js/siteApiMap.js').matchAll(/am-method[^>]*>(\w+)<\/span><span class="am-path">([^<]+)<\/span><span class="am-desc">([^<]*)</g)) modal.set(`${m[1]} ${m[2].trim()}`, one(m[3]));
+const POPUP_OLD = rd('plans/archive/SITE_API_MAP_POPUP_2026-12-31.js.txt') || rd('js/siteApiMap.js');   // the hand-kept pop-up's words, archived 2026-12-31
+for (const m of POPUP_OLD.matchAll(/am-method[^>]*>(\w+)<\/span><span class="am-path">([^<]+)<\/span><span class="am-desc">([^<]*)</g)) modal.set(`${m[1]} ${m[2].trim()}`, one(m[3]));
 
 // ---------- routes ----------
 const RX = /\b(?:app|router|r|api)\.(get|post|put|delete|patch|all)\(\s*(['"`])(\/api\/[^'"`]+)\2/g;
@@ -113,7 +115,7 @@ const standing = pageStandings(hubSrc);
 const menuOf = new Map(); { let menu = ''; for (const l of hubSrc.split('\n')) { const d = /id="chubDD(\w+)"/.exec(l); if (d) menu = d[1]; for (const m of l.matchAll(/data-href="([^"#?]+\.html)"/g)) if (!menuOf.has(m[1])) menuOf.set(m[1], menu); } }
 const oldSite = new Map(); for (const m of rd('plans/archive/SITE_MAP_2026-11-22.md').matchAll(/^\|\s*`?\[?([\w.\-]+\.html)\]?[^|]*\|\s*([^|]+?)\s*\|/gm)) if (!oldSite.has(m[1])) oldSite.set(m[1], one(m[2]));
 for (const m of rd('MD files/SITE_MAP.md').matchAll(/^\|\s*`?\[?([\w.\-]+\.html)\]?[^|]*\|\s*([^|]+?)\s*\|/gm)) if (!oldSite.has(m[1])) oldSite.set(m[1], one(m[2]));
-const modalPage = new Map(); for (const m of rd('js/siteApiMap.js').matchAll(/class="sm-item" href="([^"#?]+\.html)"[^>]*>\s*<span class="sm-item-name">([^<]*)<\/span>\s*<span class="sm-item-desc">([^<]*)</g)) if (!modalPage.has(m[1])) modalPage.set(m[1], { name: one(m[2]), desc: one(m[3]) });
+const modalPage = new Map(); for (const m of POPUP_OLD.matchAll(/class="sm-item" href="([^"#?]+\.html)"[^>]*>\s*<span class="sm-item-name">([^<]*)<\/span>\s*<span class="sm-item-desc">([^<]*)</g)) if (!modalPage.has(m[1])) modalPage.set(m[1], { name: one(m[2]), desc: one(m[3]) });
 const evById = new Map(DESK_EVIDENCE.map(e => [e.id, e]));
 const famOf = new Map(); for (const fam of FAMILIES) for (const p of fam.pages ?? []) { if (!famOf.has(p)) famOf.set(p, []); famOf.get(p).push(fam); }
 const lastChange = new Map(); {
@@ -228,6 +230,19 @@ const readerPages = r => r.readers.filter(x => x.endsWith('.html')), readerMods 
   o.push(`## Desk Terminal tabs and panels (${counts.surfaces})`, '', 'From `js/terminal/tabRegistry.js`. "Hidden" is why a desk login does not see it by default (trade, cost, internal, P&L, preview).', '', '| Id | Kind | Label | Group | Hidden |', '|---|---|---|---|---|');
   for (const s of SURFACES) o.push(`| \`${s.id}\` | ${s.kind} | ${md(one(s.label))} | ${md(s.group ?? '')} | ${s.hidden ?? ''} |`);
   writeFileSync(join(ROOT, 'PAGE_MAP.md'), o.join('\n') + '\n');
+}
+// js/siteMapData.json: what the in-app Site Map / API Map pop-up draws (js/siteApiMap.js fetches it on first open).
+{
+  const name = p => modalPage.get(p.f)?.name || p.title;
+  const data = {
+    generated: today, note: 'Generated by node scripts/build_site_maps.mjs; do not edit by hand.',
+    layers: LAYER_NAMES,
+    pages: pageRows.map(p => ({ f: p.f, name: cut(name(p), 70), desc: cut(p.desc, 220), state: p.state, menu: p.menu, note: cut(p.note, 90), now: p.successor || '' })),
+    gone: GONE,
+    routes: routeRows.map(r => ({ m: r.method, p: r.path, l: r.layer, w: cut(r.words, 170), by: r.readers.filter(x => x.endsWith('.html')).slice(0, 4), n: r.readers.length })),
+  };
+  const { generated, ...rest } = data;   // the date on a line of its own, so the nightly job can ignore a date-only change
+  writeFileSync(join(ROOT, 'js/siteMapData.json'), `{"generated":${JSON.stringify(generated)},\n${JSON.stringify(rest).slice(1)}\n`);
 }
 console.log(`PAGE_MAP.md: ${counts.pages} pages (${counts.live} live, ${counts.retired} retired, ${counts.noEdge} no edge, ${counts.orphan} in no menu), ${counts.surfaces} terminal surfaces`);
 console.log(`API_MAP.md + docs/openapi.yaml: ${counts.routes} routes (${counts.get} GET), ${counts.datasets} core datasets, ${counts.engines} engines`);
