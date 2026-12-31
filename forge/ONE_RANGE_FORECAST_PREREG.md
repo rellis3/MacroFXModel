@@ -1,7 +1,7 @@
 # ONE RANGE FORECAST: do the validated market-state flags still add on top of the shipped lines?
 
 *Pre-registered 2026-10-18, before any number in this file was computed. Build item 2 of
-`plans/DATA_AND_INTEGRATION_TRACKER.md`. It decides what the single daily range forecast contains, before four
+`plans/archive/DATA_AND_INTEGRATION_TRACKER.md`. It decides what the single daily range forecast contains, before four
 outputs (Daily Plan, Global Read, the 07:00 digest, the bot) are pointed at it.*
 
 ## Why

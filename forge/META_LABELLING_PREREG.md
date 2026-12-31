@@ -7,7 +7,7 @@
 | ID / ledger id | `meta-labelling` (one register row; one ledger id; 4 scored cells) |
 | Branch | `claude/signal-bot-bias-analysis-bwr1qv` |
 | Register row | `plans/RESEARCH_REGISTER.md` → `meta-labelling` (CLAIMED; maintained by the parent session) |
-| Source of the question | `plans/DAILY_BIAS_REVIEW.md` §5 test 5; `plans/BIAS_RESEARCH_SYNTHESIS.md` merged order 6–8; López de Prado, *Advances in Financial Machine Learning* ch. 3.6 (meta-labelling) |
+| Source of the question | `plans/DAILY_BIAS_REVIEW.md` §5 test 5; `plans/archive/BIAS_RESEARCH_SYNTHESIS.md` merged order 6–8; López de Prado, *Advances in Financial Machine Learning* ch. 3.6 (meta-labelling) |
 | Data | **Primary call:** the bias-learner's out-of-sample probabilities at the 21:00 horizon, `analysis/output/bias-learner/evidence/oos_predictions.parquet` (committed; rebuilt by `scripts/bias-learner/evidence.py` with the registered runner's own functions, BSS reproduces the banked +0.045%), 13 instruments, 2018-01-02 → 2026-08-20. **Outcomes:** local bid/ask M1 `data/m1_bidask/<key>_m1.parquet` and the NY-close daily bars, through the unchanged R machinery of `scripts/slow-bias-clock/run.py` (`read_bidask`, `load_daily_all`, `build_panel`, `M1Inst`, `r_entries`, `trade_R`) — the same E0 trade as `exit-on-fixed-entries` / `coherence-conviction`. **Calendar:** US tier-1 releases `analysis/output/post-release-drift-pooled/events.parquet` (scheduled; known in advance). Everything ends **2026-08-21** (lockbox): M1 cut before 2026-08-21 21:00 UTC and asserted; no price after 2026-08-21 is read. |
 | Seed | `20261115` (one for every script in this study) |
 | Uncertainty | date-block bootstrap, block 21 sessions, B = 2000 (clusters = dates; the 13 instruments on one date move together) |

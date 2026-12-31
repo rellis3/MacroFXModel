@@ -5,7 +5,7 @@ logic is the textbook dynamic-hedging playbook (ours), checked against the shape
 
 ## Why this is new (prior work checked)
 
-- ~20 fade/direction-at-line tests are null (`plans/DATA_AND_INTEGRATION_TRACKER.md` §4), but **none conditioned on
+- ~20 fade/direction-at-line tests are null (`plans/archive/DATA_AND_INTEGRATION_TRACKER.md` §4), but **none conditioned on
   the gamma regime**. G2 (real): long gamma = quieter next day. ONE_RANGE_FORECAST: the gamma sign adds nothing to the
   *size* of the day beyond the chosen lines. Size is not behaviour: this test asks about behaviour at the lines.
 - Walls/flips as levels: null (placebo). Here the levels are the forecast lines and the textbook zero gamma, scored

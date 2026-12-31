@@ -1,6 +1,6 @@
 # Step 0 — Forecast history table (spec, written before the build runs)
 
-Part of `plans/LESSON_TARGET_REBUILD_PLAN.md`. A data build, not a test: it has checks, not a pass rule for a
+Part of `plans/archive/LESSON_TARGET_REBUILD_PLAN.md`. A data build, not a test: it has checks, not a pass rule for a
 hypothesis. No Vote Atlas data is read; the line maths is the Vol Forecast v3 export calculation
 (`js/voteAtlasV4Lines.js` `v4Days` → `forecastSigma` → `buildLadder`, file name historical).
 

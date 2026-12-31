@@ -1,3 +1,5 @@
+> **Archived 2026-12-31: history, not current guidance.** The plans audit (`plans/PLANS_AUDIT_2026-12-31.md`) found this plan out of date as a whole, and the owner approved moving it here ("1,2 archive"). What is true now: `plans/OWNER_DECISIONS.md`, the code and the generated maps (`PAGE_MAP.md`, `API_MAP.md`, `MODULE_MAP.md`, `DATA_MAP.md`).
+
 # Vol term structure: handoff (2026-12-06)
 
 Read this first, then `plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` (§9, §29-§33) for the detail and numbers.

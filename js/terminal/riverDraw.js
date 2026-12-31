@@ -89,11 +89,11 @@ export function chosenWords(d) {
   const hName = { 3: '5-day rule', 5: '5-day rule', 20: '20-day rule' };
   // the 1-day bias engine's call is not named (2026-12-22, one bias on the site); the line is still chosen by the stored layers, which the forward test (prereg Q7) scores
   const parts = (ch.lean?.layers ?? []).filter(l => l.h !== 1).map(l => /LONG|SHORT/.test(l.view) && l.prob !== 0.5 ? `${hName[l.h] ?? `${l.h}-day`} ${l.view.replace('LEAN ', 'leans ').toLowerCase()} (right ${pctS(l.prob)} when tested)` : null).filter(Boolean);
-  const lean = Math.abs(ch.pUp - 0.5) < 0.005 ? 'The layers add no tested lean today, so the line is chosen for its shape alone: when the day moves and how far, not which way.'
+  const lean = Math.abs(ch.pUp - 0.5) < 0.005 ? 'The line is chosen for its shape alone: when the day moves and how far, not which way.'
     : `The bands are symmetric; only the gold line carries a tilt, a very slight one from the tested layers (it is the odds of the whole set of paths, not of this one line): ${pctS(Math.max(ch.pUp, 1 - ch.pUp))} of the tilted paths end ${ch.pUp > 0.5 ? 'above' : 'below'} the price it starts from, against 50% with no tilt${parts.length ? `, from ${parts.map(p => p.replace(/ (?:leans )?(?:long|short)\b/i, '')).join('; ')}` : ''}. The site's call for the market is the bias system's, not this tilt.`;
   const end = ch.pts.at(-1);
-  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths once the layers have leaned them; it ends at ${fmtPrice(end, d.price)}.${ch.passed ? ` US market holidays and half days are passed over for this line; the plain pick, ${ch.passed}, was one, and the record scored every evening keeps the plain pick.` : ''}`
-    + ` It is picked again as the day goes on, so another past day can take its place: read its shape, not its date. ${lean} Being scored every evening against a flat line and the untilted cloud.`;
+  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths${Math.abs(ch.pUp - 0.5) < 0.005 ? '' : ' once the layers have leaned them'}; it ends at ${fmtPrice(end, d.price)}.${ch.passed ? ` US market holidays and half days are passed over for this line; the plain pick, ${ch.passed}, was one, and the record scored every evening keeps the plain pick.` : ''}`
+    + ` It is picked again as the day goes on, so another past day can take its place: read its shape, not its date. ${lean} Being scored every evening against a flat line${Math.abs(ch.pUp - 0.5) < 0.005 ? '' : ' and the untilted cloud'}.`;
 }
 
 /**

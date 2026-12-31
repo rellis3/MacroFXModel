@@ -1,7 +1,7 @@
 // js/core/fred.js: CORE BRAIN, layer 0. THE ONE DOOR TO FRED: every FRED pull the server makes (the JSON observations API and the fredgraph CSV)
 // goes through fredFetch, a drop-in for fetch(url, init).
 //
-// WHY THIS FILE EXISTS (2026-12-04, plans/core_duplicate_reads.md: "host:api.stlouisfed.org, 10 separate readers"). Ten pieces of code pulled FRED
+// WHY THIS FILE EXISTS (2026-12-04, plans/archive/core_duplicate_reads.md: "host:api.stlouisfed.org, 10 separate readers"). Ten pieces of code pulled FRED
 // with their own fetch (server.js fetchFredSeries, _fetchFredDaily, _fredSeries, _fredCsv, the nowcast, the release actuals, the policy-uncertainty
 // board, refreshFredHistory and its dashboard leg; js/fredFetch.js, js/zscoreSpreadEngine.js, js/nasdaqDataSources.js, js/flowChainSources.js). Each
 // keeps its own URL, timeout, parse and error message (owner: "use data in the same way as previously, just coupled"): this file changes none of

@@ -20,7 +20,7 @@ output `analysis/output/mtf-structure/power_sim.json`).
 The owner (2026-11-15), `plans/DAILY_BIAS_REVIEW.md` §5 test 2 ("Multi-timeframe HMM structure, done properly": weekly,
 daily, 4h and 1h states; filtered probabilities only; state count chosen on held-out data; alignment patterns — all
 agree; HTF up with LTF pullback — against the base rate, a plain σ-chain and the bias-learner) and
-`plans/BIAS_RESEARCH_SYNTHESIS.md` **P1**: *"do W1/D1/H4 alignment states (EMA trend and confirmed swing structure), and
+`plans/archive/BIAS_RESEARCH_SYNTHESIS.md` **P1**: *"do W1/D1/H4 alignment states (EMA trend and confirmed swing structure), and
 HMM states aligned across timeframes with filtered labels, change the 24h–5-day direction against B0? Does timeframe
 conflict as 'no view' raise the accuracy of the days you keep? Benchmarks: named-state chain, bias learner, random
 abstention."* The synthesis's own expectation: *"Low for direction, real for abstention."* The desk habit behind it is the

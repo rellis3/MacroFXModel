@@ -1,5 +1,5 @@
 // js/commandHub.js — the shared 'Command Hub' top nav: dropdown menus (Live / Vol·FX·Gold /
-// Macro / Bots / Research / Learn / Null / Retired; see plans/NAV_REVIEW_2026-11-15.md), starred Favourites, and the
+// Macro / Bots / Research / Learn / Null / Retired; see plans/archive/NAV_REVIEW_2026-11-15.md), starred Favourites, and the
 // drag-to-reorder 'Edit Nav' modal (layout synced server-side via /api/nav-layout, so
 // it follows you across pages/devices).
 //
@@ -97,7 +97,7 @@
     <div class="chub-menu" id="chubFavMenu"></div>
   </div>
 
-  <!-- Live: The pages used every day. Star the ones you open most. (restructured 2026-11-15, plans/NAV_REVIEW_2026-11-15.md) -->
+  <!-- Live: The pages used every day. Star the ones you open most. (restructured 2026-11-15, plans/archive/NAV_REVIEW_2026-11-15.md) -->
   <div class="chub-dd" id="chubDDlive">
     <button class="chub-btn" style="color:#10b981;border-color:rgba(16,185,129,.35)" onclick="chubToggleDD(event,'chubDDlive')">Live ▾</button>
     <div class="chub-menu">
@@ -129,7 +129,7 @@
     </div>
   </div>
 
-  <!-- Vol · FX · Gold: Vol forecast tools, options/OI, FX and gold. (restructured 2026-11-15, plans/NAV_REVIEW_2026-11-15.md) -->
+  <!-- Vol · FX · Gold: Vol forecast tools, options/OI, FX and gold. (restructured 2026-11-15, plans/archive/NAV_REVIEW_2026-11-15.md) -->
   <div class="chub-dd" id="chubDDvol">
     <button class="chub-btn" style="color:#4f7df0;border-color:rgba(79,125,240,.35)" onclick="chubToggleDD(event,'chubDDvol')">Vol · FX · Gold ▾</button>
     <div class="chub-menu">
@@ -179,7 +179,7 @@
     </div>
   </div>
 
-  <!-- Macro: Rates, central banks, data releases, regime: the macro read. (restructured 2026-11-15, plans/NAV_REVIEW_2026-11-15.md) -->
+  <!-- Macro: Rates, central banks, data releases, regime: the macro read. (restructured 2026-11-15, plans/archive/NAV_REVIEW_2026-11-15.md) -->
   <div class="chub-dd" id="chubDDmacro">
     <button class="chub-btn" style="color:#06b6d4;border-color:rgba(6,182,212,.35)" onclick="chubToggleDD(event,'chubDDmacro')">Macro ▾</button>
     <div class="chub-menu">
@@ -223,7 +223,7 @@
     </div>
   </div>
 
-  <!-- Bots: Bot control, audit, performance, journals. (restructured 2026-11-15, plans/NAV_REVIEW_2026-11-15.md) -->
+  <!-- Bots: Bot control, audit, performance, journals. (restructured 2026-11-15, plans/archive/NAV_REVIEW_2026-11-15.md) -->
   <div class="chub-dd" id="chubDDbots">
     <button class="chub-btn" style="color:#14b8a6;border-color:rgba(20,184,166,.35)" onclick="chubToggleDD(event,'chubDDbots')">Bots ▾</button>
     <div class="chub-menu">
@@ -256,7 +256,7 @@
     </div>
   </div>
 
-  <!-- Research: Research hub, open studies, underpowered results and backtests with no banked verdict. (restructured 2026-11-15, plans/NAV_REVIEW_2026-11-15.md) -->
+  <!-- Research: Research hub, open studies, underpowered results and backtests with no banked verdict. (restructured 2026-11-15, plans/archive/NAV_REVIEW_2026-11-15.md) -->
   <div class="chub-dd" id="chubDDresearch">
     <button class="chub-btn" style="color:#f59e0b;border-color:rgba(245,158,11,.35)" onclick="chubToggleDD(event,'chubDDresearch')">Research ▾</button>
     <div class="chub-menu">
@@ -345,7 +345,7 @@
     </div>
   </div>
 
-  <!-- Learn: Theory Lab, library, COG hub, explainers. (restructured 2026-11-15, plans/NAV_REVIEW_2026-11-15.md) -->
+  <!-- Learn: Theory Lab, library, COG hub, explainers. (restructured 2026-11-15, plans/archive/NAV_REVIEW_2026-11-15.md) -->
   <div class="chub-dd" id="chubDDlearn">
     <button class="chub-btn" style="color:#a78bfa;border-color:rgba(167,139,250,.35)" onclick="chubToggleDD(event,'chubDDlearn')">Learn ▾</button>
     <div class="chub-menu">
@@ -379,7 +379,7 @@
     </div>
   </div>
 
-  <!-- Null: Tested and failed: null, falsified or no edge. Kept so nobody re-tests them. (restructured 2026-11-15, plans/NAV_REVIEW_2026-11-15.md) -->
+  <!-- Null: Tested and failed: null, falsified or no edge. Kept so nobody re-tests them. (restructured 2026-11-15, plans/archive/NAV_REVIEW_2026-11-15.md) -->
   <div class="chub-dd" id="chubDDnull">
     <button class="chub-btn" style="color:#ef4444;border-color:rgba(239,68,68,.35)" onclick="chubToggleDD(event,'chubDDnull')">∅ Null ▾</button>
     <div class="chub-menu">
@@ -412,7 +412,7 @@
     </div>
   </div>
 
-  <!-- Retired: Superseded by a newer page or version, moved, or abandoned. Nothing is deleted. (restructured 2026-11-15, plans/NAV_REVIEW_2026-11-15.md) -->
+  <!-- Retired: Superseded by a newer page or version, moved, or abandoned. Nothing is deleted. (restructured 2026-11-15, plans/archive/NAV_REVIEW_2026-11-15.md) -->
   <div class="chub-dd" id="chubDDretired">
     <button class="chub-btn" style="color:#6b7280;border-color:rgba(107,114,128,.35)" onclick="chubToggleDD(event,'chubDDretired')">🗃 Retired ▾</button>
     <div class="chub-menu">
@@ -616,7 +616,7 @@ window.chubHealthOpen = function () {
   // (added to the page since the layout was last saved) or unrecognised in
   // the saved map falls back to its hardcoded default category.
   function resolveLayout(saved){
-    // Restructure 2026-11-15 (plans/NAV_REVIEW_2026-11-15.md): the tabs became Live / Vol·FX·Gold / Macro /
+    // Restructure 2026-11-15 (plans/archive/NAV_REVIEW_2026-11-15.md): the tabs became Live / Vol·FX·Gold / Macro /
     // Bots / Research / Learn / Null / Retired. A layout saved before that (no _v, or an older _v) would put the
     // old 118-item Live tab straight back, so it is ignored once and the new defaults show. The next "Edit Nav"
     // save writes _v and from then on the owner's own placement wins again.

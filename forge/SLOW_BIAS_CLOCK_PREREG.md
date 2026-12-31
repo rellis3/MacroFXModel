@@ -15,7 +15,7 @@
 
 ## 1. The claim (required)
 
-`plans/BIAS_RESEARCH_SYNTHESIS.md` P2 and `plans/DAILY_BIAS_REVIEW.md` step 2: *"Slow bias clock: a vol-scaled blend of
+`plans/archive/BIAS_RESEARCH_SYNTHESIS.md` P2 and `plans/DAILY_BIAS_REVIEW.md` step 2: *"Slow bias clock: a vol-scaled blend of
 1/3/12-month trend per instrument (+ carry) as the daily bias, size cut when fast and slow disagree. Daily R vs the 4h
 rule and B0, and as a multi-market portfolio."* The synthesis calls time-series momentum "the best-documented edge; the
 banks' and CTAs' medium layer". The literature: Moskowitz, Ooi & Pedersen (2012) TSMOM, 58 futures 1985-2009, 12-month

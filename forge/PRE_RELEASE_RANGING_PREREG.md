@@ -17,7 +17,7 @@ event-day outcome. The synthetic `--selftest` was also run; it uses no market da
 
 ## 1. The claim (required)
 
-Source: `plans/BIAS_RESEARCH_SYNTHESIS.md` P5 — Max Cole's (Colez Trades) habit of going neutral before tier-1 US data,
+Source: `plans/archive/BIAS_RESEARCH_SYNTHESIS.md` P5 — Max Cole's (Colez Trades) habit of going neutral before tier-1 US data,
 and the desk folklore "it'll range until 13:30". Stated as a testable claim: **on a tier-1 US release day (CPI, NFP,
 PPI, FOMC), price ranges before the release** — less of the day's range is printed before the release, the pre-release
 range is narrower than on a comparable day, and the Asia high/low is broken less often before the release. A second

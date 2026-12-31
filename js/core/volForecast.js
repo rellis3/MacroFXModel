@@ -1,7 +1,7 @@
 // js/core/volForecast.js: CORE BRAIN, layer 1. Dataset: THE DAILY VOL FORECAST (per instrument: annual vol, percentile, the HL/OC/OH/OL range lines,
 // the news multiplier, the σ ladder's sigma and event tag, drift).
 //
-// WHY THIS FILE EXISTS (2026-12-04, plans/core_duplicate_reads.md family 5). The forecast (KV vol_forecast_latest, written by js/volForecastScheduler.js
+// WHY THIS FILE EXISTS (2026-12-04, plans/archive/core_duplicate_reads.md family 5). The forecast (KV vol_forecast_latest, written by js/volForecastScheduler.js
 // each session) is parsed by 15 separate pieces of code (daily read, trade plan, vol state, the HAR / stress / drawdown shadows, desk vol check, Helix
 // and the newsletter via their own routes ...). This file is the data layer's ONE read of it: the headline fields, values copied unchanged (no maths:
 // the forecaster is untouched), one shape, with the quant check in front. Readers move onto it one at a time, proven identical first.

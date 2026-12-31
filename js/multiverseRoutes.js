@@ -160,8 +160,11 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
   // ── the chosen path (phase 3): the layers' lean at their tested rates, the most typical real path in the tilted cloud ──────
   const OUTLOOK_KEY = { GOLD: 'XAUUSD', SILVER: 'XAGUSD', NQ: 'NAS100', SPX500: 'US500', DE30: 'DE40' };
   const outlooks = new Map();                                          // date -> { at, body }: the midnight outlook FOR that session (a weekend replay reads Friday's, never tonight's)
+  // OFF (owner, 2026-12-31, carrying out the 2026-12-14 "how far only, never which way"): the line is picked for its shape alone, so no
+  // outlook lean is laid on it. The lean code stays below for the record already stored (prereg A5 Q7a, amended A7); set LEAN_ON to bring it back.
+  const LEAN_ON = false;
   async function leanFor(inst, k, date) {
-    if (!getOutlook) return { ...M.leanFromOutlook(null), source: null };
+    if (!LEAN_ON || !getOutlook) return { ...M.leanFromOutlook(null), source: null };
     let o = outlooks.get(date);
     if (!o || now() - o.at > 10 * 60e3) { o = { at: now(), body: await getOutlook(date).catch(e => { noteErr('outlook', e); return null; }) }; outlooks.set(date, o); if (outlooks.size > 8) outlooks.delete(outlooks.keys().next().value); }
     const b = o.body?.data ?? o.body, a = b?.today && b.today !== date ? null : b?.assets?.[OUTLOOK_KEY[inst] ?? inst] ?? null;   // an outlook for another day is not used

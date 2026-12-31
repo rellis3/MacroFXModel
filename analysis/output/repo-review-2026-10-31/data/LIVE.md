@@ -7,7 +7,7 @@ where the cheapest depth gains are. No repo files were changed. The loader bugs 
 
 Sources reconciled: `js/dataFeeds.js` (≈50 hand feeds plus generated store rows), `js/dataCatalogue.js` (106 series),
 `plans/FEATURE_MANIFEST.json` (100 features, 9 gap), `plans/FEED_COVERAGE.md`, `plans/FEED_REVIEW_2026-10-22.md`,
-`plans/DATA_AND_INTEGRATION_TRACKER.md`, `plans/DATA_SPEC.md`, `.claude/skills/data-rules/references/sources.md`, and the
+`plans/archive/DATA_AND_INTEGRATION_TRACKER.md`, `plans/DATA_SPEC.md`, `.claude/skills/data-rules/references/sources.md`, and the
 code (`server.js`, `_worker.js`, `js/*Engine.js`, `js/intlYields.js`, `js/flowChainSources.js`, `js/vixCaptureRoutes.js`,
 `js/yieldShapeRegimeRoutes.js`, `analysis/features/build_features.py`, `scripts/`). Freshness comes from the production
 `/api/data-health` snapshot taken 2026-10-31 13:16 UTC (`../review/work_data/dh.json`).

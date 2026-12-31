@@ -120,7 +120,7 @@ audit, which reads prices, not sides). Owner: "Is that v1 vs v2 vs the 4 hour tr
 - **Head-to-head (descriptive):** V1 − h4-trend net R on market-days where both speak, and V1's net R split by
   agreeing / disagreeing with h4-trend, date-block bootstrap. Line part: the same WITH split by h4-trend (descriptive).
 - **V2 is not added:** its new inputs (futures policy path, data momentum, stance) have no point-in-time history
-  (`plans/BIAS_ENGINE_V2_SPEC.md` §7); a proxy replay would mostly be V1. V2 stays forward-only.
+  (`plans/archive/BIAS_ENGINE_V2_SPEC.md` §7); a proxy replay would mostly be V1. V2 stays forward-only.
 
 ### A2 — 2026-11-24 — PRE-RESULTS
 

@@ -1,3 +1,5 @@
+> **Archived 2026-12-31: history, not current guidance.** The plans audit (`plans/PLANS_AUDIT_2026-12-31.md`) found this plan out of date as a whole, and the owner approved moving it here ("1,2 archive"). What is true now: `plans/OWNER_DECISIONS.md`, the code and the generated maps (`PAGE_MAP.md`, `API_MAP.md`, `MODULE_MAP.md`, `DATA_MAP.md`).
+
 # Nav review and restructure — 2026-11-15
 
 Owner's request: review which pages are dead, restructure the command strip (`js/commandHub.js`) into Live / Vol (vol, FX,

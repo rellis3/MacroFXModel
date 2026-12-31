@@ -334,7 +334,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `backtestsystem_live_config` | config | Backtest system config |  |
 | `bank_credit_v1` | log | BIS bank-credit snapshot + release dates | within 5 days |
 | `bias_engine_index` | record | Bias engine: index of the write-once morning issues bias_engine_ (05:30-06:00 London, weekdays; js/biasEngine.js, plans/BIAS_ENGINE_SPEC.md) | within 1 day |
-| `bias_engine_v2_index` | record | Bias Engine V2 (shadow): index of the write-once records bias_engine_v2_ and snapshots bias_engine_v2_snap_ (05:30-06:00 London, weekdays; js/biasEngineV2.js, plans/BIAS_ENGINE_V2… | retired |
+| `bias_engine_v2_index` | record | Bias Engine V2 (shadow): index of the write-once records bias_engine_v2_ and snapshots bias_engine_v2_snap_ (05:30-06:00 London, weekdays; js/biasEngineV2.js, plans/archive/BIAS_E… | retired |
 | `bond_fut_m15_v1` | record | Bond futures, 15-minute bars (IBKR): US 2/5/10/30-year, Bund, Schatz, Gilt; in the place of the OANDA bond CFDs that stopped on 2026-12-04 | within 1 day |
 | `bond_fut_m5_v1` | record | Bond futures, 5-minute bars over the last 10 days (IBKR), same contracts as bond_fut_m15_v1 | within 1 day |
 | `bot_config` | config | Bot config |  |

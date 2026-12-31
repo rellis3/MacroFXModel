@@ -1,6 +1,6 @@
 # STEP B — The "how much" layer: stop and size rules (Lesson 03, Lesson 01 §06)
 
-*Written 2026-10-06, before the numbers below were computed. Part of `plans/LESSON_TARGET_REBUILD_PLAN.md` (END
+*Written 2026-10-06, before the numbers below were computed. Part of `plans/archive/LESSON_TARGET_REBUILD_PLAN.md` (END
 STATE, step B). Not a hypothesis test: these are decision rules, with their thresholds fixed here first and their
 numbers measured from data already built (the Step 0 table, out-of-sample sessions). No new forecasting.*
 

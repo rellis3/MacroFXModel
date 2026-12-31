@@ -7,7 +7,7 @@
 | ID / ledger id | `gold-line-target-stop` (gold, primary) and `gold-line-target-stop-wide` (17 other futures, replication) |
 | Branch | `jvphone` (pushed to main) |
 | Register row | `plans/RESEARCH_REGISTER.md` → `gold-line-target-stop` |
-| Source | `plans/GOLD_LINE_SYSTEM_HANDOFF.md` §6 (the next study). Owner 2026-11-27: "run it on gold, then see what happens across the others" |
+| Source | `plans/archive/GOLD_LINE_SYSTEM_HANDOFF.md` §6 (the next study). Owner 2026-11-27: "run it on gold, then see what happens across the others" |
 | Entry (fixed, D2) | the `gold-band-fade-stop` mechanism, unchanged: `sim_day` in `scripts/gold-band-fade-stop/run.py` (arm margin 0.10 × stop, fill on the retest, in the arming bar only if the bar closes back through, cancel at 1.2 × stop, chase P75 → P90, one trade at a time, each line once a day, flat at 22:00 London) |
 | Lines (fixed, D1/D4) | shadow calc N7_ALL, forecast HIGH = open × (1 + OH width), LOW = open × (1 − OL width), P75 and P90. Widths walk-forward (`hits_and_gap`, `scripts/gold-calc-upgrades/score.py`). Other instruments: the same N7_ALL build as `calc-upgrades-wide` (IV regressor only where an IV index exists, else dropped) |
 | Data | NT8 futures 1-minute, unadjusted, with exchange volume (`ladder.load_m1(sym,"F","unadj")`). GOLD = GC, primary. Replication: the other 17 contracts of `js/ladderV2QlikeParams.json`. OANDA XAU_USD = gold CFD check (non-VWAP targets only; no volume). Session 00:00–22:00 London, weekends out. Test 2020 → 2026-08-21; lockbox untouched |

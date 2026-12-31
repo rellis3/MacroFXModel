@@ -7,7 +7,7 @@
  * lookahead unless the study knows when the number became KNOWABLE. The ledger's macro
  * family (4 validated, 35 null) was built without that discipline, which means the nulls
  * are probably right and the validated ones are not yet trustworthy. Step 1 of
- * plans/QUANT_SYSTEM_BUILD_PLAN.md: nothing downstream is safe without this.
+ * plans/archive/QUANT_SYSTEM_BUILD_PLAN.md: nothing downstream is safe without this.
  *
  * THE RULE. `at(id, t)` returns the newest row whose `asof` is at or before `t`. Not the
  * newest row whose `date` is before `t` — the date is the period the value DESCRIBES, the

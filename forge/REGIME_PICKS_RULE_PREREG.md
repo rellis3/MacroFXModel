@@ -17,7 +17,7 @@ no market data was read to write this document beyond file schemas and coverage.
 
 ## 1. The claim (required)
 
-`plans/BIAS_RESEARCH_SYNTHESIS.md` **P3** ("Regime decides the rule", C.OG L3): *"the ATR-percentile regime, and an HMM
+`plans/archive/BIAS_RESEARCH_SYNTHESIS.md` **P3** ("Regime decides the rule", C.OG L3): *"the ATR-percentile regime, and an HMM
 vol state vs an explicit chain, picks fade / follow / break. Score each per regime."* The desk idea behind it (C.OG's
 lesson 3, and the general "trend days vs range days" habit): on a quiet, low-volatility regime the day's range is
 contained, so fading the expected-range line pays; on a high-volatility regime moves extend, so following the first

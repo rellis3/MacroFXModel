@@ -17,7 +17,7 @@ const linked = f => hub.includes(`data-href="${f}"`);
 
 const ORPHANS = new Set([
   'desk-reference.html', // 2026-12-06 owner: the Reference shelf is reached only from Access (desk-admin.html), kept off every menu on purpose
-  // 2026-11-15: every other orphan was given a tab in the nav restructure (plans/NAV_REVIEW_2026-11-15.md).
+  // 2026-11-15: every other orphan was given a tab in the nav restructure (plans/archive/NAV_REVIEW_2026-11-15.md).
 ]);
 
 test('every top-level page has a shortcut in the command strip (or is a listed, older orphan)', () => {
