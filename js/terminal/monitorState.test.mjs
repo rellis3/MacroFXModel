@@ -45,3 +45,8 @@ test('offline or a corrupt store: the starters still work', async () => {
   assert.equal(st.load('indices').ok, true); assert.equal(st.current.name, STARTERS[1].name);
   assert.equal(st.load('zzz').ok, false);
 });
+test('add takes the everyday name of a market: XAUUSD, nasdaq, EUR/JPY', async () => {
+  const st = createMonitorState({ api: { list: async () => ({ ok: true, lists: [] }), post: async () => ({ ok: true }) } });
+  assert.equal(st.add('XAUUSD').inst, 'GOLD'); assert.equal(st.add('nasdaq').inst, 'NQ'); assert.equal(st.add('EUR/JPY').inst, 'EURJPY');
+  assert.equal(st.add('gold').ok, false); assert.equal(st.add('zzz').ok, false);
+});
