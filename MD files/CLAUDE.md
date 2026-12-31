@@ -109,7 +109,8 @@ The owner is a capable builder, not a trading expert, and asked for a teammate w
   close-to-close. State the account size and the R definition beside the buttons. If R is a fixed % of equity, R
   and % Return are the same number: say so, or use a per-trade risk unit.
 - **Pages and links.** The site opens on `desk-terminal.html` (since 2026-12-23). A new page goes in a menu in
-  `js/commandHub.js` and the Site Map (`js/siteApiMap.js` + `MD files/SITE_MAP.md`). **Never use `hub.html`**, even
+  `js/commandHub.js` and the in-app Site Map (`js/siteApiMap.js`); give it a `<meta name="description">` so `PAGE_MAP.md`
+  describes it (that map is generated; never write one by hand). **Never use `hub.html`**, even
   when a request sounds like it: the owner has said so more than once. If it is unclear where a link goes, ask.
   Check an added link by opening the page.
 - **Desk Terminal: every surface is registered (owner, 2026-11-13).** Every tab, link out, widget, strip and panel of
