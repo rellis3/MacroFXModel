@@ -33,3 +33,16 @@ test('the share markets line ranks the countries by the week, and leaves out a s
   const w = world({ monitor: { sections: [{ rows: [r('AU200', 1.89), r('EU50', 1.66), r('HK33', 0.24), r('JP225', -0.65), r('UK100', 9, { stale: true })] }] }, now });
   assert.equal(w[0].k, 'Shares'); assert.match(w[0].text, /mostly rose: Australia \+1\.9%, the euro zone \+1\.7%, Hong Kong \+0\.2% and Japan −0\.7% \(closes to 29 Dec\)/); assert.doesNotMatch(w[0].text, /the UK/);
 });
+test('an old 2-year yield is stood in for by the rate futures, labelled; an old futures pull is not used', async () => {
+  const { futuresGap } = await import('./worldStoryCore.js');
+  const bank = w4 => ({ rungs: [{ month: '202712', rate: 4, local: 'x', weekBp: 0, w4Bp: w4 }] }), cbx = { asOf: '2026-12-29T17:30:00Z', banks: { USD: bank(-2), GBP: bank(-29) } };
+  assert.equal(futuresGap(cbx, 'GBP', 'USD', now).d20, -27); assert.equal(futuresGap({ ...cbx, asOf: '2026-12-20T17:30:00Z' }, 'GBP', 'USD', now), null); assert.equal(futuresGap(cbx, 'NZD', 'USD', now), null);
+  const old = { data: { ccys: { GBP: { gap: { ok: true, bp: -32, date: '2026-12-17', ageBd: 8, chg: { d5: { bp: 0 }, d20: { bp: 0 } } } } } } };
+  const p = why('GBP', { today: -0.6, week: 0, rr: old, cbx, now }); assert.match(p.text, /fallen 0\.27 points against the US one in four weeks \(rate futures to 29 Dec; its 2-year yield is not current\)/); assert.equal(p.fit, 'Rates point the same way as the move.');
+});
+test('a headline whose price is nowhere near the market is not offered as the news behind a move (31 Dec 2026)', async () => {
+  const { levelOff } = await import('./worldStoryCore.js'), live = { markets: { NZDUSD: { last: 0.533 }, EURUSD: { last: 1.057 }, USDJPY: { last: 162.5 } } };
+  assert.equal(levelOff('New Zealand Dollar softens below 0.6500 after China PMI data', 'NZD', live), true);
+  for (const [t, c] of [['Euro falls below 1.0600', 'EUR'], ['EUR/GBP slips to 0.8340', 'EUR'], ['Yen holds near 162.40', 'JPY'], ['Euro inflation slows to 1.75% in the year', 'EUR'], ['Kiwi slides', 'NZD']]) assert.equal(levelOff(t, c, live), false, t);
+  assert.equal(levelOff('Kiwi below 0.6500', 'NZD', null), false);
+});

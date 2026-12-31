@@ -19,7 +19,7 @@ test('the ladder draws every level once, highest first, with the price in its pl
 });
 test('the sheet carries every part, escapes the wire, and never tells the reader to trade', () => {
   const h = sheetHtml(S('EURUSD'), { foot: FOOT });
-  for (const w of ['How big a day', 'Releases today', 'CPI &lt;flash&gt;', 'Usual move in the half hour after: 0.2%, 4 times', 'Options price a day 24% bigger', 'one standard deviation of a day', 'Chosen forecast', 'already leans on option prices', 'No call today', 'In words', 'How far, never which way', 'EUR/USD']) assert.ok(h.includes(w), w);
+  for (const w of ['How big a day', 'Releases today', 'CPI &lt;flash&gt;', 'Usual move in the half hour after: 0.2%, 4 times', 'Options price a day 24% bigger', 'one standard deviation of a day', 'Chosen forecast', 'already leans on option prices', 'What has led it', 'In words', 'How far, never which way', 'EUR/USD']) assert.ok(h.includes(w), w);
   assert.ok(!/\b(buy|sell|entry|target|stop loss)\b/i.test(h.replace(/<[^>]+>/g, ' '))); assert.doesNotMatch(h, /undefined|NaN|—/);
 });
 test('a market the model was not fitted on: one plain reason, no chances chip, its name whole', () => {

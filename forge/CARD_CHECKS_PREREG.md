@@ -1,6 +1,6 @@
 # Lesson 01 validation cards 01, 09, 11 on the built system (week before Lesson 4)
 
-*Pre-registered 2026-10-07, before any of these was run. Part of `plans/WEEK_BEFORE_LESSON_4.md` items 5–7. These
+*Pre-registered 2026-10-07, before any of these was run. Part of `plans/archive/WEEK_BEFORE_LESSON_4.md` items 5–7. These
 are the checks Lesson 01 §05 describes. Lessons 5, 6 and 4 will take them to depth, and these results are the record
 those lessons will examine.*
 

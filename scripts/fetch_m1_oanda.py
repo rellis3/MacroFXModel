@@ -104,7 +104,7 @@ INSTRUMENTS = {
     "sugar":     {"oanda": "SUGAR_USD",  "class": "commodity", "desc": "Sugar"},
 
     # Additional FX pairs — widening the universe past the 26 majors/crosses
-    # already cached (see ContinuationBot/README.md's "widening past FX"
+    # already cached (see archive/ContinuationBot/README.md's "widening past FX"
     # finding: adding uncorrelated instruments only helps if they carry
     # edge, so these are here to TEST, not because they're assumed good).
     "usdsek":  {"oanda": "USD_SEK",      "class": "fx",        "desc": "USD/SEK"},

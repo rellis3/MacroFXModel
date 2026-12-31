@@ -1,3 +1,4 @@
+// js/ranges.js: Asia-session and Monday ranges from 5-minute bars, the fib levels projected from them and the confluences between them, for the Dashboard, the gold page and the level pages.
 import { S } from './state.js';
 import { FIB_LEVELS, CAP_DEFAULTS } from './config.js';
 import { barLondonHour, barLondonDay, getPipSize, getDigits, getConfluenceThreshold, getMergeFactor, filterTradingDays } from './utils.js';

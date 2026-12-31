@@ -43,6 +43,16 @@ export function callsRow(r) {
     since: r.started ? day(r.started) : 'not started', count: `${n1(m.recorded ?? 0, 'morning')} kept, ${scored} scored${fin(R.few) ? ` (${R.few} needed for a word, ${R.full} for a verdict)` : ''}`,
     result: res, word: null, state, short: `the calls: ${state}${fin(R.few) ? ` (${scored} of ${R.few} scored mornings)` : ''}`, go: 'hash:#overview/callrecord', goLabel: 'Are these calls any good?' };
 }
+/** The macro bias (js/core/macroBias.js): each morning's leans, frozen at 08:00 and marked by the calls record's own rules. r = /api/core/macro-bias/record. */
+export function biasRow(r) {
+  if (!r?.ok) return null;
+  const m = r.mornings ?? {}, d = r.horizons?.day, f = r.horizons?.five, R = r.rules ?? {}, scored = Math.max(d?.mornings ?? 0, f?.mornings ?? 0), w = [d?.verdict?.word, f?.verdict?.word];
+  const state = w.includes('losing') ? 'losing after costs' : w.includes('bad') ? 'lost money after costs' : w.every(x => x === 'good') ? 'made money after costs' : w.includes('few') ? 'too few to judge' : w.includes('null') ? 'no useful edge' : 'no verdict yet';
+  return { id: 'macrobias', kind: 'direction', name: 'The macro bias', tag: 'a guide, not a signal', what: 'Which way the macro facts leaned for 13 markets, written down at 08:00 London and marked as if each lean had been followed, after costs.',
+    since: r.started ? day(r.started) : 'starts 31 Dec', count: `${n1(m.recorded ?? 0, 'morning')} kept, ${scored} scored${fin(R.few) ? ` (${R.few} needed for a word, ${R.full} for a verdict)` : ''}`,
+    result: scored ? [d?.mornings ? `same day ${sg(d.mean)} of a usual day's move a lean` : '', f?.mornings ? `five sessions ${sg(f.mean)}` : ''].filter(Boolean).join(', ') + ', after costs' : 'nothing scored yet',
+    word: null, state, short: `the macro bias: ${state}${fin(R.few) ? ` (${scored} of ${R.few} scored mornings)` : ''}`, go: 'hash:#overview/today', goLabel: 'The macro bias, on Today' };
+}
 /** The same engine's own trades, before costs: history, not part of the count. r = the same answer's `history`. */
 export function engineRow(r) {
   const h = r?.history; if (!r?.ok || !h?.closed) return null;
@@ -140,7 +150,7 @@ export function pendingLines({ wk = null, dfc = null } = {}) {
  * liveCalls = how many markets carry a long or short call now (the bias system's live count, the one Today's book prints); null when it is not known.
  */
 export function build(inp = {}) {
-  const rows = [callsRow(inp.calls), engineRow(inp.calls), sizeRow(inp.pressure), rangeRow(inp.extra?.coverage), volRow(inp.vol, inp.volName), touchRow(inp.touch), releaseRow(inp.release), newsRow(inp.news), deskRow(inp.desk), analystRow(inp.analysts), bookRow(inp.book)].filter(Boolean);
+  const rows = [biasRow(inp.bias), callsRow(inp.calls), engineRow(inp.calls), sizeRow(inp.pressure), rangeRow(inp.extra?.coverage), volRow(inp.vol, inp.volName), touchRow(inp.touch), releaseRow(inp.release), newsRow(inp.news), deskRow(inp.desk), analystRow(inp.analysts), bookRow(inp.book)].filter(Boolean);
   return { ok: rows.length > 0, rows, lead: leadOf(rows, inp), pending: pendingLines(inp) };
 }
 /** The plain answer above the table: which records have passed a test set in advance, which have not, and whether there is a call today. A summary of the rows, never a new score. */
@@ -227,7 +237,8 @@ export function emptyBarHtml(where, shut) {
 // ── studies and reference (site map 2.21: "Arriving ... keep, folded, under studies and reference") ──
 /** The studies and records that are not a morning read. `here` ones are drawn in this fold; the others open where they are drawn today. */
 export const STUDIES = [
-  { id: 'evidence', title: 'Evidence week', says: 'What the Evidence Book banked in the last 7 and 30 days, validated first.', here: true, surface: 'panel.insight.evidence' },
+  { id: 'evidence', title: 'Evidence week', says: 'What the Evidence Book banked in the last 7 and 30 days, validated first.', here: true, from: 'Markets, Insight', surface: 'panel.insight.evidence' },
+  { id: 'skewhist', title: 'The SKEW index and the 2022 break', says: 'What the price of S&P crash protection has done since 2020, and what the test of it found.', here: true, from: 'Macro, Markets', surface: 'panel.macro.skewhist' },
   { id: 'season', title: 'Seasonality', says: 'How each market has moved by calendar month and weekday.', go: 'hash:#ana/market' },
   { id: 'rank', title: 'Currency ranking against what happened', says: 'The desk\'s morning order of the currencies against how they finished.', go: 'tab:charts' },
   { id: 'thesis', title: 'Morning thesis against the evening', says: 'What the morning said and what the day did. A description of the day.', go: 'tab:changed' },
@@ -236,6 +247,6 @@ export const STUDIES = [
 ];
 export function studiesHtml(isOn = () => true) {
   return STUDIES.filter(s => !s.surface || isOn(s.surface)).map(s => (s.here
-    ? `<details class="ct-acc mfold rb-here" data-rb-study="${E(s.id)}" data-surface="${E(s.surface)}"><summary><b>${E(s.title)}</b><span class="mf-pre">${E(s.says)} Arrived from Markets, Insight on 30 Dec.</span></summary><div class="ct-acc-body" data-rb-study-body="${E(s.id)}"><p class="muted">Opening\u2026</p></div></details>`
+    ? `<details class="ct-acc mfold rb-here" data-rb-study="${E(s.id)}" data-surface="${E(s.surface)}"><summary><b>${E(s.title)}</b><span class="mf-pre">${E(s.says)} Arrived from ${E(s.from)} on 30 Dec.</span></summary><div class="ct-acc-body" data-rb-study-body="${E(s.id)}"><p class="muted">Opening\u2026</p></div></details>`
     : `<div class="rb-st-row"><b>${E(s.title)}</b><span>${E(s.says)}</span><button type="button" class="btn" data-rb-go="${E(s.go)}">open \u203a</button></div>`)).join('');
 }

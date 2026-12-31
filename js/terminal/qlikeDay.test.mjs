@@ -45,7 +45,7 @@ test('the page\'s level list, the sheet and the Chart tab read the same prices, 
   assert.equal(withLive(old, { m, liveDate: DAY }, now).lines.ok, false);
   const r = forecastLines('EURUSD', [], null, now, {}, { card: { levels: lv }, runDate: DAY, move: m, showRecord: true, showVariant: false });
   assert.equal(r.qlike, true); assert.equal(r.standsIn, false); assert.ok(r.lines.length >= 4 && r.lines.every(l => /30 Dec /.test(l.title) && l.set === 'record'));
-  assert.match(r.note, /^Forecast lines for 30 Dec: the QLIKE lines, hung on the 00:00 London open and held all day\. The same prices as the Pair page/);
+  assert.match(r.note, /^Forecast lines for 30 Dec: the same ones as on the Pair page, measured from where the day started/);
   assert.ok(r.lines.some(l => Math.abs(l.price - lv.up.p90) < 1e-12));
   const x = forecastLines('EURUSD', [], null, now, {}, { card: { levels: lv }, runDate: DAY, move: m, showRecord: true, showVariant: true });
   assert.ok(x.lines.some(l => l.set === 'extra' && /close up p50|projected/.test(l.title))); assert.ok(!x.lines.some(l => /variant/.test(l.title)));

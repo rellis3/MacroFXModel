@@ -161,7 +161,7 @@ test('evidence chips: real entries, verdict words, UNTESTED for the per-market h
   for (const v of Object.values(VIEW_EVIDENCE)) for (const [id] of v.ids ?? []) assert.ok(DESK_EVIDENCE.some(e => e.id === id), `${id} is in the Evidence Book`);
   assert.match(chipsFor('hedges'), /UNTESTED/);
   assert.equal(chipsFor('signals'), '');   // the hedge-signals card was retired on 2026-11-06
-  assert.match(chipFor('fx-dollar-funding-exposure-hit'), /TESTED: NULL/);
+  assert.match(chipFor('fx-dollar-funding-exposure-hit'), /TESTED: NO BETTER THAN CHANCE/);
   assert.match(chipFor('rule-a-portfolio-budget'), /UNDERPOWERED/);
   assert.equal(chipFor('no-such-entry'), '');
   // 2026-11-20: hedge-method-comparison measures the variance a ratio removed OUT OF SAMPLE (12 sets); losses, tails and drawdowns of a per-market hedge stay untested, so UNTESTED stays

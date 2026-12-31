@@ -1,15 +1,16 @@
 // js/learnClasses.js: what a learner (the shared education login) gets of the narrated classes. Pure: no fetch, no env, no fs. Tests: js/learnClasses.test.mjs.
 //
-// Three sets of lessons, told apart by the start of the slug, and kept apart everywhere (owner 2026-12-26):
+// Four sets of lessons, told apart by the start of the slug, and kept apart everywhere (owner 2026-12-26):
 //   theory         the Theory Lab itself. Learners can have these.
 //   action         the owner's own "From Analysis to Action" lessons. Owner only, always.
+//   cog            the COG hub classes (cog/lessons/). Owner only, always: they teach from a paid course licensed to the owner.
 //   institutional  the Institutional Methods set. Owner only unless the server opens the set (HIDE_INSTITUTIONAL_METHODS=0).
 //
 // The theory classes were written for the owner: most have a "What our tests found" part, and some lines name the desk's own tools or results. The written
 // lessons hide the same material between DESK markers. learnerClass() cuts those parts out of the script, learnerTiming() out of the timings, and `skip` tells
 // the player (theory-lab/assets/class.js) which stretches of the recording to jump. The recording itself is one file and is not cut.
 
-export const classSet = slug => /^action-/.test(slug) ? 'action' : /^institutional-/.test(slug) ? 'institutional' : 'theory';
+export const classSet = slug => /^action-/.test(slug) ? 'action' : /^cog-/.test(slug) ? 'cog' : /^institutional-/.test(slug) ? 'institutional' : 'theory';
 export const learnerMay = (slug, { institutional = false } = {}) => { const s = classSet(slug); return s === 'theory' || (s === 'institutional' && institutional); };
 
 /** What a learner is asking for under /theory-lab/class/: { kind, slug }, or null for anything that is not one of the four plain kinds of file. */

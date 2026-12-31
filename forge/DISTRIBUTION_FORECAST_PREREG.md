@@ -1,6 +1,6 @@
 # Conditional distribution forecast for today's range, and for each remaining hour
 
-*Pre-registered 2026-10-17, before the model was fit. Step 4 of `plans/QUANT_SYSTEM_BUILD_PLAN.md`.
+*Pre-registered 2026-10-17, before the model was fit. Step 4 of `plans/archive/QUANT_SYSTEM_BUILD_PLAN.md`.
 Runs through the Part A harness of `forge/HARNESS_REGISTRY_PREREG.md`. Side by side with the production
 vol forecast; replaces nothing.*
 

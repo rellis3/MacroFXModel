@@ -36,7 +36,7 @@ test('next release: both legs of a pair, USD for indices, high impact only, past
   assert.equal(nextEventFor('NQ', ev, now).label, 'CPI');
   assert.equal(nextEventFor('GBPAUD', ev, now), null);
   assert.deepEqual(eventCcys('EURUSD'), ['EUR', 'USD']); assert.deepEqual(eventCcys('GOLD'), ['USD']); assert.deepEqual(eventCcys('DE30'), ['EUR']); assert.deepEqual(eventCcys('UK100'), ['GBP']);
-  assert.equal(inWords(now + 90 * 6e4, now), 'in 2h'); assert.equal(inWords(now + 10 * 6e4, now), 'in 10m');
+  assert.equal(inWords(now + 90 * 6e4, now), 'in 1h 30m'); assert.equal(inWords(now + (4 * 1440 + 17 * 60 + 40) * 6e4, now), 'in 4d 17h'); assert.equal(inWords(now + 10 * 6e4, now), 'in 10m');
 });
 test('the desk call is the book\'s own card (review 2026-11-27: USDCAD read "Two-way" while the book was B+ long)', () => {
   assert.deepEqual(deskCallOf({ rating: 'LONG', conviction: 'B+', size: 1 }), { word: 'Long', grade: 'B+', size: 1, sign: 1 });

@@ -18,7 +18,7 @@ test('the correlation line counts the pairs that moved and names the market most
 test('the world monitor keeps every section once, in two columns, and an empty live read prints a dash', () => {
   const s = (id, n) => ({ id, label: id, unit: 'pct', rows: Array.from({ length: n }, (_, i) => ({ id: i ? `${id}${i}` : 'NQ', label: id, ok: true, unit: 'pct', level: 1, d1: 0.1, w1: 0.1, ytd: 0.1, z: 0.1, asOf: '2026-12-28' })) });
   const secs = [s('a', 10), s('b', 12), s('c', 2), s('d', 6), s('e', 7)]; assert.deepEqual(halves(secs).flat().map(x => x.id), ['a', 'b', 'c', 'd', 'e']);
-  const html = worldMonitorHtml({ ok: true, sections: secs, sources: [] }); assert.equal((html.match(/<table/g) ?? []).length, 2); assert.match(html, /data-wm-live="NQ">–</);
+  const html = worldMonitorHtml({ ok: true, sections: secs, sources: [] }); assert.equal((html.match(/<table/g) ?? []).length, 2); assert.match(html, /data-wm-live="NQ"><span[^>]*>shut or no price</);
   assert.match(worldMonitorHtml({ ok: true, sections: secs, sources: [] }, { live: { NQ: { chgPct: -0.62 } } }), /-0\.62%|−0\.62%/);
 });
 test('All sections holds every Deep dive card once and is not itself one of the sections', () => {

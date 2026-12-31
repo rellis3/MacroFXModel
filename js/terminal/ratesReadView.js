@@ -10,6 +10,7 @@ import { esc } from './fxPerfView.js';
 import { bpWhole, bpExact } from './bpRound.js';
 import { waitReason } from './boeCurveNote.js';
 import { memFold } from './memFold.js';
+import { bondsToday } from './worldStoryCore.js';
 
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const MINUS = '−';
@@ -99,7 +100,12 @@ function movesHtml(env) {
   const far = Object.values(d.ccys ?? {}).flatMap(r => { const c = r.ccy === 'USD' ? r.y2?.chg : r.gap?.chg; return ['d5', 'd20'].filter(k => fin(c?.[k]?.bp) && isUnusual(c[k].z, env)).map(k => ({ r, k, c: c[k] })); });
   const farHtml = far.length ? `<p class="rr-quiet"><b>Past that line over a longer window:</b> ${far.map(x => `${esc(x.r.ccy)} ${x.r.ccy === 'USD' ? '2-year yield' : '2-year gap to USD'} ${sg(x.c.bp, 1)} bp over ${x.k === 'd5' ? 5 : 20} sessions to ${esc(dShort(x.c.toDate, yearOf(env)))} (z ${sg(x.c.z, 1)})`).join('; ')}.</p>` : '';
   const unHtml = un.length ? `<div class="rr-un"><span class="lbl">Priced paths, not ranked yet</span><ul class="rr-moves">${un.map(m => `<li class="rr-mord">${esc(pathWords(m.text))}</li>`).join('')}</ul></div>` : '';
-  return `<div class="rr-top"><span class="lbl">What moved in rates</span>${lead}${moves.length ? `<ol class="rr-moves">${moves.map(li).join('')}</ol>` : ''}${farHtml}${unHtml}</div>`;
+  const list = moves.length ? `<ol class="rr-moves">${moves.map(li).join('')}</ol>` : '';
+  // a quiet morning is one sentence, with the ranking and its arithmetic one press away (plain-words rule, 30 Dec 2026)
+  // the official yields stop at the last close: today's move comes from the bond futures, so it leads (31 Dec 2026: "nothing unusual" stood here on a day US yields rose 0.09 points)
+  const ut = bondsToday(globalThis.deskStoryInputs?.()?.bonds, 'USD'), td = ut?.side ? `<p class="rr-quiet"><b>US yields are ${ut.side > 0 ? 'up' : 'down'} about ${(Math.abs(ut.bp) / 100).toFixed(2)} points today.</b> That is a live estimate from bond futures. The figures below stop at the last close.</p>` : '';
+  if (moves.length && !any) return `<div class="rr-top"><span class="lbl">What moved in rates</span>${td}<p class="rr-quiet"><b>At the last close, nothing unusual in a day.</b> No two-year yield, and no gap to the US, moved more than it normally does.</p>${farHtml}<details class="muted" style="font-size:12.5px"><summary>The details: the largest moves, ranked</summary>${lead}${list}${unHtml}</details></div>`;
+  return `<div class="rr-top"><span class="lbl">What moved in rates</span>${lead}${list}${farHtml}${unHtml}</div>`;
 }
 
 /** The panel's inner HTML (a card). env = the /api/core/rates-read answer; null = still loading. */

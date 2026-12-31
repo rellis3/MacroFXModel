@@ -1,0 +1,10 @@
+EURUSD_F: gaps built 100s
+EURUSD_F next_hour_big_move: rows 361040 -> 344280 -> 294544  340s
+EURUSD_F next_hour_big_move add_volume: 0.009 [-0.068, 0.089] h1 -0.067 h2 0.102  1272s
+EURUSD_F next_hour_big_move add_clock: 0.436 [0.245, 0.632] h1 0.348 h2 0.545  1272s
+EURUSD_F next_hour_big_move volume_over_clock: -0.429 [-0.628, -0.238] h1 -0.417 h2 -0.445  1272s
+EURUSD_F expansion_2h: rows 361040 -> 344280 -> 294544  1310s
+EURUSD_F expansion_2h add_volume: -0.021 [-0.179, 0.113] h1 -0.098 h2 0.071  1925s
+EURUSD_F expansion_2h add_clock: 0.513 [0.239, 0.8] h1 0.442 h2 0.597  1925s
+EURUSD_F expansion_2h volume_over_clock: -0.536 [-0.821, -0.263] h1 -0.542 h2 -0.529  1925s
+EURUSD_F: done 1925s

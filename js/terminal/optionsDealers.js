@@ -158,8 +158,8 @@ export function hedgeFlowHtml(legsBook, D, { maxDte = Infinity, width = 760, isI
     + `<div class="od-tile"><div class="s">IF PRICE WERE ${px(Math.min(hi, D.spot + D.rm), D.spot)} NOW</div><div class="v" style="color:${up.flow >= 0 ? 'var(--up)' : 'var(--dn)'}">${amt(up.flow)}</div></div>`
     + `<div class="od-tile"><div class="s">IF PRICE WERE ${px(Math.max(lo, D.spot - D.rm), D.spot)} NOW</div><div class="v" style="color:${dn.flow >= 0 ? 'var(--up)' : 'var(--dn)'}">${amt(dn.flow)}</div></div>`
     + `<div class="od-tile"><div class="s">DEALERS, NOW</div><div class="v">${esc(gammaShort(gamma))}</div></div>`
-    + `<div class="od-tile"><div class="s" title="The headline flip of the site: every expiry together, re-priced at each level">GAMMA SIGN CHANGE, WHOLE BOOK</div><div class="v">${sw != null ? px(sw, D.spot) : 'none'}</div></div>`
-    + `<div class="od-tile"><div class="s" title="The prices at which this money schedule itself changes from buying to selling, or back. Not the gamma state's sign change.">THIS SCHEDULE TURNS AT</div><div class="v">${(F.turns ?? []).length ? esc((F.turns).slice(0, 2).map(t => px(t, D.spot)).join(' · ')) : 'none in range'}</div></div>`
+    + `<div class="od-tile"><div class="s" title="The headline flip of the site: every expiry together, re-priced at each level">GAMMA FLIP, WHOLE BOOK</div><div class="v">${sw != null ? px(sw, D.spot) : 'none'}</div></div>`
+    + `<div class="od-tile"><div class="s" title="The prices at which this money schedule itself changes from buying to selling, or back. Not the gamma flip.">THIS SCHEDULE TURNS AT</div><div class="v">${(F.turns ?? []).length ? esc((F.turns).slice(0, 2).map(t => px(t, D.spot)).join(' · ')) : 'none in range'}</div></div>`
     + `</div>`;
   return tiles
     + `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="What dealers must trade on the way to each price">${h}</svg>`

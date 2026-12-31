@@ -98,11 +98,11 @@ The one referred to in known-drift #8 is **`asia-range-backtest.html` →
 | `range-fib-backtest.html` | `rangeFibEngine.js` | none (inline, stripped) | Honest **baseline** — fib fade with NO confluence, to measure base edge | `/api/range-fib/*` | **CURRENT** (keep — it's the control) |
 | `zscore-backtest.html` | `zscoreSpreadEngine.js` | none (yield-spread z gate) | Different strategy — yield-spread mean reversion at fib extensions | `/api/zscore-backtest/*` | **CURRENT** (distinct system) |
 | `MD files/Range_Extension_Backtester_v5_2_ZSCORE.html` | — | — | Old manual export of a z-score range backtester | none | **STALE — archive candidate** |
-| `Zoo/asia_range_backtest.py` | — | inline (pre-module) | Old deviation-based Asia backtest (EURUSD only) | none | **STALE — archive candidate** |
+| `archive/Zoo/asia_range_backtest.py` | — | inline (pre-module) | Old deviation-based Asia backtest (EURUSD only) | none | **STALE — archive candidate** |
 
 **Cleanup verdict:** keep the four live `.html` backtests (they serve distinct
 purposes — full-confluence, analysis, baseline control, z-score system). Only two
-files are genuinely stale: the `MD files/…ZSCORE.html` export and `Zoo/asia_range_backtest.py`.
+files are genuinely stale: the `MD files/…ZSCORE.html` export and `archive/Zoo/asia_range_backtest.py`.
 
 > ⚠ **Correction to an earlier automated scan:** `confluence-core.js`,
 > `range-bias.js`, `structural-fibs.js` and `ranges.js` are **NOT dead code** —

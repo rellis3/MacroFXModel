@@ -1,5 +1,5 @@
 {
-  "_about": "Point-in-time feature registry. Step 1 of plans/QUANT_SYSTEM_BUILD_PLAN.md. A feature not listed here cannot be loaded (js/harness/features.mjs throws). Data files live in features/<id>.parquet on the laptop (git-ignored); this manifest is the contract and is committed. The builder (analysis/features/build_features.py) fills status/rows/firstAsof/lastAsof/builtAt and never edits the rest.",
+  "_about": "Point-in-time feature registry. Step 1 of plans/archive/QUANT_SYSTEM_BUILD_PLAN.md. A feature not listed here cannot be loaded (js/harness/features.mjs throws). Data files live in features/<id>.parquet on the laptop (git-ignored); this manifest is the contract and is committed. The builder (analysis/features/build_features.py) fills status/rows/firstAsof/lastAsof/builtAt and never edits the rest.",
   "_asofRules": {
     "close+1h": "daily market data; asof = that trading day 22:00 UTC (OANDA daily close 21:00 UTC + 1h). Assumes the close is read directly, not from a next-day mirror.",
     "vintage": "ALFRED realtime_start; asof = that date 23:59:59 UTC. Conservative by up to one trading day; a study that needs intraday precision joins the calendar's release_ts instead.",

@@ -9,7 +9,7 @@ The newsletter has two layouts built from the same data. The current layout is a
 | The magazine composition, charts, print CSS | `js/newsletterMag.js` |
 | Competing explanations and the daily lesson | `js/macroTheories.js` |
 | The layout flag and the Data Desk assembly | `js/newsletter.js` (the `v2` branch) |
-| The V2 entry point | `js/newsletterV2.js` |
+| The V2 entry point | retired 2026-12-31 (`archive/js/newsletterV2.js`); V3 builds on the same `layout: 'v2'` path in `js/newsletter.js` |
 | Atlas: builds both, Compare with V2 | `atlas.html` (`showNl`, `nlInput`) |
 | Print a saved issue to PDF | `analysis/newsletter_pdf.mjs` |
 

@@ -1,3 +1,4 @@
+// js/config.js: Shared constants for the Dashboard family of pages: the pair list, fib levels, cache lifetimes, compass and caps defaults, typical spreads and feature flags.
 export const PAIRS = [
   { symbol: 'EUR/USD',    code: 'eu',  shortCode: 'de',  name: 'EUR/USD' },
   { symbol: 'GBP/USD',    code: 'gu',  shortCode: 'gb',  name: 'GBP/USD' },

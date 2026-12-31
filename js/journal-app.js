@@ -1,3 +1,4 @@
+// js/journal-app.js: The trade journal page (journal.html): log, tag and review trade entries by pair, session and setup, kept in the browser and in KV (journal_store), with a Pine export.
 const JOURNAL_KEY = 'journal_store';
 const PAIRS_ALL   = ['EUR/USD','GBP/USD','USD/JPY','AUD/USD','XAU/USD','EUR/GBP','USD/CAD','USD/CHF','GBP/JPY','NAS100_USD','EUR/JPY','EUR/CHF','GBP/CHF','AUD/JPY','CAD/JPY','SPX500_USD','DE30_USD','UK100_GBP','US30_USD','US2000_USD'];
 

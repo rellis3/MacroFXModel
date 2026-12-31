@@ -42,8 +42,8 @@ export function fundsWords(c) {
   // the side is the sign of the net share of open interest, as the COT card reads it (the stored `side` is set only at an extreme)
   const side = +c?.share > 0 ? 'long' : +c?.share < 0 ? 'short' : c?.side ?? null; if (!c || !side) return null;
   const share = fin(+c.share) ? ` ${Math.abs(+c.share).toFixed(1)}% of open interest` : '';
-  return { side, crowded: c.crowd === 1 || c.crowd === -1, pct: fin(c.pct) ? c.pct : null, trend: c.trend > 0 ? 'up' : c.trend < 0 ? 'down' : null,
-    text: `net ${side}${share}${fin(c.pct) ? `, ${nth(c.pct)} percentile of 3 years` : ''}` };
+  return { side, share: fin(+c.share) ? +c.share : null, crowded: c.crowd === 1 || c.crowd === -1, pct: fin(c.pct) ? c.pct : null, trend: c.trend > 0 ? 'up' : c.trend < 0 ? 'down' : null,
+    text: `net ${side}${share}${fin(c.pct) ? `, ${c.pct <= 1 ? 'about the lowest in 3 years' : c.pct >= 99 ? 'about the highest in 3 years' : `${nth(c.pct)} percentile of 3 years`}` : ''}` };
 }
 /** A retail read: r = one OANDA position-book instrument ({ latest: [ms, price, % long, ...], change24h: { delta } }). */
 export function retailWords(r) {
@@ -84,6 +84,29 @@ export function leadLine(o) {
   return { parts, text: `${parts.map(p => p.text).join('. ')}.`, label: LABEL };
 }
 
+/**
+ * THE TAB'S ANSWER in plain words (owner, 2026-12-30/31): how far options expect it to go and how much is used, whether the crowd is stretched and what that can do, and where
+ * the biggest strikes sit. The same figures as leadLine, said once; the line itself is the fold under it. Same o. Returns [{ key, text }].
+ */
+export function plainLead(o) {
+  // distances are from the live price when there is one: the book is read once in the morning, and by the evening +0.67% was really +0.34% (31 Dec 2026)
+  const C = o.core ?? null, H0 = headline(C, o.now ?? Date.now()), sp = fin(o.live) && fin(H0.spot) && Math.abs(o.live / H0.spot - 1) < 0.1 ? o.live : H0.spot, re = x => (x && fin(sp) ? { ...x, pct: (x.price / sp - 1) * 100 } : x), H = { ...H0, spot: sp, put: re(H0.put), call: re(H0.call) }, d = dp(H.spot ?? 1), n = o.name ?? 'this market', out = [], em = C?.expectedMove, mn = C ? mainNow(C, o.now ?? Date.now()) : null;
+  const used = fin(o.used) ? (o.used >= 1 ? `Measured a different way, from today's high to its low, it has already covered more than a normal day (${Math.round(o.used * 100)}%).` : `Measured a different way, from today's high to its low, it has covered ${Math.round(o.used * 100)}% of a normal day.`) : '';
+  const far = fin(o.today?.opt) ? `Options price an average day of about ${o.today.opt.toFixed(2)}% either way for ${n} over the next month.` : fin(em?.pct) && fin(mn?.dte) && !mn.over ? `Options expect ${n} to move about ${em.pct.toFixed(1)}% either way over the next ${mn.dte} day${mn.dte === 1 ? '' : 's'}.` : '';
+  if (far || used) out.push({ key: 'far', text: [far, used].filter(Boolean).join(' ') });
+  const f = fundsWords(o.cot), s = skewWords(o.skew);
+  const crowd = f?.crowded ? `Big funds are heavily ${f.side} compared with the last three years. If price goes against them they may have to ${f.side === 'long' ? 'sell' : 'buy back'}, which can make that move faster. In our tests price was no more likely to turn, or to carry on, after a crowd like this.` : f ? `Big funds are net ${f.side}, but not to an extreme.` : '';
+  const dear = s?.side ? `Traders are paying more to protect against a ${s.side === 'puts' ? 'fall' : 'rise'} than a ${s.side === 'puts' ? 'rise' : 'fall'}.` : '';
+  if (crowd || dear) out.push({ key: 'crowd', text: [crowd, dear].filter(Boolean).join(' ') });
+  // a strike further off than options price to the main expiry is not worth a reader's morning: it stays in the figures
+  const near = x => !fin(x.pct) || !fin(em?.pct) || Math.abs(x.pct) <= em.pct, w = [H.put, H.call].filter(x => x && near(x)).sort((a, b) => a.price - b.price).map(x => `${x.itm ? '' : x === H.put ? 'the put wall at ' : 'the call wall at '}${px(x.price, d)} (${fin(x.pct) ? sgPct(x.pct) : '\u2013'})`);
+  // a smaller strike of the same expiry can sit much closer than the biggest: the day-ahead drawing shows it, so this line names it (gold, 31 Dec 2026: 3588.8 beside a price of 3585)
+  const nr = C && fin(H.spot) ? levelsOf(C, { now: o.now ?? Date.now() }).filter(l => l.headline === false && l.book === 'main' && /_wall$/.test(l.kind) && fin(l.price) && (l.kind === 'call_wall' ? l.price > H.spot : l.price < H.spot) && Math.abs(l.price / H.spot - 1) <= 0.01 && ![H.put, H.call].some(x => x && Math.abs(x.price / l.price - 1) < 2e-4)).sort((a, b) => Math.abs(a.price - H.spot) - Math.abs(b.price - H.spot))[0] : null;
+  const close = nr ? ` A smaller ${nr.kind === 'call_wall' ? 'call' : 'put'} wall sits closer, at ${px(nr.price, d)} (${sgPct((nr.price / H.spot - 1) * 100)}).` : '';
+  if (w.length || close) out.push({ key: 'walls', text: !w.length ? `${close.trim()} In our tests price behaved no differently there, so treat it as where the bets sit and not as a barrier.` : `The big option price${w.length === 1 ? ' in reach is' : 's in reach are'} ${w.join(' and ')}.${close} In our tests price behaved no differently at ${w.length > 1 || close ? 'them' : 'it'}, so treat ${w.length > 1 || close ? 'them' : 'it'} as where the bets sit and not as a barrier.` });
+  return out;
+}
+
 /** The next question and the tab that answers it. */
 export function handoffs({ name }) {
   return [
@@ -122,10 +145,19 @@ export function posHeadline(rows) {
   return x.length ? `Funds are at an extreme of their own three years in ${x.length} of ${rows.length} markets: ${x.map(r => `${r.name} (net ${r.funds.side})`).join(', ')}` : `Funds are at an extreme of their own three years in none of the ${rows.length} markets`;
 }
 
+/** The same rows in plain words (owner, 2026-12-30, the plain-words rule): who is crowded where, what a crowd usually means, and where small traders stand against them. */
+export function posPlain(rows) {
+  if (!rows?.length) return []; const x = rows.filter(r => r.funds?.crowded), and = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`), on = s => x.filter(r => r.funds.side === s).map(r => r.name);
+  if (!x.length) return ['No market is crowded: big funds are inside their usual range everywhere on this list.'];
+  const S = on('short'), L = on('long'), opp = x.filter(r => r.retail && fin(r.retail.long) && (r.funds.side === 'short' ? r.retail.long >= 55 : r.retail.long <= 45)).map(r => r.name);
+  return [`${[S.length ? `Big funds' bets against ${and(S)} are unusually large` : '', L.length ? `${S.length ? 'and so are their bets' : "Big funds' bets"} on ${and(L)}${S.length ? '' : ' are unusually large'}` : ''].filter(Boolean).join(', ')}, compared with their own last three years.${(z => (z.length ? ` The bet on ${and(z)} is small in size, though: ${z.length > 1 ? 'each is ' : ''}under 3% of open contracts.` : ''))(x.filter(r => fin(r.funds.share) && Math.abs(r.funds.share) < 3).map(r => r.name))}`,
+    `Why it matters: when most big funds are already on one side, few are left to join. If news goes against them they may all rush out together, which can make that move faster. It does not say which way price goes next: in our tests, price was no more likely to turn, or to carry on, after a crowd.${opp.length ? ` Small traders lean the other way in ${and(opp)}.` : ''}`];
+}
+
 // the first screen's two columns: the live chart, and The read beside it on a wide screen. Scoped to the Options tab.
 export const CSS = `.opt-stage{display:grid;gap:0 16px;grid-template-columns:minmax(0,1fr);align-items:start}.opt-stage>.opt-col{min-width:0}
 @media (min-width:1280px){.opt-stage{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.opt-stage .oprd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#options [data-opt-lead] .pp-line{margin:10px 0 12px}#options [data-opt-hand] .pp-hand{margin:12px 0 4px}
+#options [data-opt-say]{margin:12px 0 8px;max-width:110ch}#options [data-opt-say] p{margin:0 0 6px;font-size:16px;line-height:1.5;color:var(--tx)}#options [data-opt-say] .opt-say2{font-size:14.5px;color:var(--tx2)}#options [data-opt-lead] .pp-line{margin:10px 0 12px}#options [data-opt-hand] .pp-hand{margin:12px 0 4px}
 #opt-mkt-bar [data-opt-linked]{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}#opt-mkt-bar .opt-how>summary{cursor:pointer;color:var(--tx3);font-size:11.5px}#opt-mkt-bar .opt-how[open]{flex-basis:100%}
 @media (min-width:1100px){#opt-mkt-bar .omb-spot{max-width:350px}}`;
 if (typeof document !== 'undefined' && !document.getElementById('optionsLeadCss')) { const st = document.createElement('style'); st.id = 'optionsLeadCss'; st.textContent = CSS; document.head?.appendChild(st); }

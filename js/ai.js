@@ -1,3 +1,4 @@
+// js/ai.js: The Dashboard's AI analysis card (index.html): gathers the pair's macro, vol, ARMA, confluence and signal readings into one snapshot, asks the AI route for a read, caches it in KV and renders the card.
 import { S } from './state.js';
 import { AI_CACHE_PREFIX, TYPICAL_SPREADS, PAIRS } from './config.js';
 import { kvGet, kvSet, getPipSize, getDigits, filterTradingDays, toMyfxbSym } from './utils.js';

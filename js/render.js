@@ -1,3 +1,4 @@
+// js/render.js: Draws the Dashboard (index.html): the confluence list, the pivots and every card, from the state the other Dashboard modules compute.
 import { S } from './state.js';
 import { getDigits, getPipSize, getConfluenceThreshold, fred, fmt, filterTradingDays, toMyfxbSym } from './utils.js';
 import { TYPICAL_SPREADS, PAIRS } from './config.js';

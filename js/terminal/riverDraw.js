@@ -67,6 +67,15 @@ export function riverWords(d, asOf = null, now = Date.now()) {
   return `${weekend}${left}${band} It says how far, never which way.`;
 }
 
+/** THE TAB'S ANSWER in plain words (owner, 2026-12-31): how much day is left and where days like this one finished. close = the 5/25/50/75/95 marks. Size only. */
+export function riverPlain(d, now = Date.now(), { at = null } = {}) {
+  const c = d?.ok ? d.close : null; if (!c || c.length !== 5 || !c.every(fin)) return null;
+  const p = v => fmtPrice(v, d.price), hrs = Math.round((SLOTS - d.k) * SLOT_MIN / 60), half = (c[3] - c[1]) / 2 / d.price * 100;
+  if (!at && !d.lastSession && (d.k >= SLOTS || sessionOver(d, now))) return `${d.inst}: today is over.`;
+  const lead = d.lastSession ? 'Markets are closed; this is the last session, replayed.' : at ? `As it stood at ${at}.` : `About ${hrs} hour${hrs === 1 ? '' : 's'} of the day left.`;
+  return `${lead} Days like this one usually finish${d.lastSession || at ? 'ed' : ''} within about ${half.toFixed(2)}% of here: half of them between ${p(c[1])} and ${p(c[3])}, and nine in ten between ${p(c[0])} and ${p(c[4])}. A price outside those would make this an unusually big day.`;
+}
+
 /** The prices typed into the Levels box, in words: how many of the sessions reached each one from here. */
 export function levelWords(d) {
   const T = d?.ok ? d.touch ?? [] : []; if (!T.length) return '';
@@ -80,11 +89,11 @@ export function chosenWords(d) {
   const hName = { 3: '5-day rule', 5: '5-day rule', 20: '20-day rule' };
   // the 1-day bias engine's call is not named (2026-12-22, one bias on the site); the line is still chosen by the stored layers, which the forward test (prereg Q7) scores
   const parts = (ch.lean?.layers ?? []).filter(l => l.h !== 1).map(l => /LONG|SHORT/.test(l.view) && l.prob !== 0.5 ? `${hName[l.h] ?? `${l.h}-day`} ${l.view.replace('LEAN ', 'leans ').toLowerCase()} (right ${pctS(l.prob)} when tested)` : null).filter(Boolean);
-  const lean = Math.abs(ch.pUp - 0.5) < 0.005 ? 'The layers add no tested lean today, so the line is chosen for its shape alone: when the day moves and how far, not which way.'
+  const lean = Math.abs(ch.pUp - 0.5) < 0.005 ? 'The line is chosen for its shape alone: when the day moves and how far, not which way.'
     : `The bands are symmetric; only the gold line carries a tilt, a very slight one from the tested layers (it is the odds of the whole set of paths, not of this one line): ${pctS(Math.max(ch.pUp, 1 - ch.pUp))} of the tilted paths end ${ch.pUp > 0.5 ? 'above' : 'below'} the price it starts from, against 50% with no tilt${parts.length ? `, from ${parts.map(p => p.replace(/ (?:leans )?(?:long|short)\b/i, '')).join('; ')}` : ''}. The site's call for the market is the bias system's, not this tilt.`;
   const end = ch.pts.at(-1);
-  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths once the layers have leaned them; it ends at ${fmtPrice(end, d.price)}.${ch.passed ? ` US market holidays and half days are passed over for this line; the plain pick, ${ch.passed}, was one, and the record scored every evening keeps the plain pick.` : ''}`
-    + ` It is picked again as the day goes on, so another past day can take its place: read its shape, not its date. ${lean} Being scored every evening against a flat line and the untilted cloud.`;
+  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths${Math.abs(ch.pUp - 0.5) < 0.005 ? '' : ' once the layers have leaned them'}; it ends at ${fmtPrice(end, d.price)}.${ch.passed ? ` US market holidays and half days are passed over for this line; the plain pick, ${ch.passed}, was one, and the record scored every evening keeps the plain pick.` : ''}`
+    + ` It is picked again as the day goes on, so another past day can take its place: read its shape, not its date. ${lean} Being scored every evening against a flat line${Math.abs(ch.pUp - 0.5) < 0.005 ? '' : ' and the untilted cloud'}.`;
 }
 
 /**
@@ -250,6 +259,11 @@ const fmtR = r => `${r >= 0 ? '+' : '−'}${Math.abs(r).toFixed(Math.abs(r) < 10
 /** Plain words for the book river. */
 /** "7 Dec" from a trade's id ("2026-12-07-XAUUSD"): the day it was opened. */
 export const openedOn = l => { const m = /^(\d{4}-\d{2}-\d{2})-/.exec(String(l?.id ?? '')); return m ? new Date(`${m[1]}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
+/** The open-trades view in one plain line (2026-12-31): why a trade here can differ from today's call, and how far the lot could move today. */
+export function bookPlain(b) {
+  if (!b?.ok || !(b.q?.length === 5)) return null;
+  return `${b.total} trades opened on earlier days are still held, so one here can point the other way to today's call on the same market. On nine in ten days like this one, all of them together would end between ${fmtR(b.q[0])} and ${fmtR(b.q[4])} by 22:00 (R = one trade's full stop distance).`;
+}
 export function bookWords(b) {
   if (!b?.ok) return null;
   const [lo, , , , hi] = b.q, [ilo, , , , ihi] = b.independent.q, cm = b.comovement;

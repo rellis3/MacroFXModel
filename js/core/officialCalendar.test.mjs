@@ -33,6 +33,9 @@ assert.equal(by.abs.rows.length, 1); assert.equal(by.abs.error, 'down'); assert.
   const saved = {}, kv = { get: async k => saved[k] ?? null, put: async (k, v) => { saved[k] = v; } }, get = async u => (/statcan/.test(u) ? [{ date: '2027-01-08 00:00:01', title: 'Labour Force Survey' }] : Promise.reject(new Error('down')));
   OC._reset(); const a = await OC.officialCalendar({ kv, now, get }); const ca = r => r.rows.filter(x => x.country === 'CA').length; assert.equal(ca(a), 2); assert.ok(saved[OC.KV_KEY]);
   OC._reset(); const b = await OC.officialCalendar({ kv, now, get: async () => { throw new Error('down'); } }); assert.equal(ca(b), 2, 'after a restart the held dates are served at once');
+  // an office that refused with nothing held is asked again after ten minutes, not an hour, and the offices that answered are left alone
+  { OC._reset(); const asked = []; let up = false; const g = async u => { asked.push(u); return /statcan/.test(u) || up ? [{ date: '2027-01-08 00:00:01', title: 'Labour Force Survey' }] : Promise.reject(new Error('down')); };
+    await OC.officialCalendar({ kv: null, now, get: g }); const n = asked.length; up = true; await OC.officialCalendar({ kv: null, now: now + 5 * 6e4, get: g }); assert.equal(asked.length, n); await OC.officialCalendar({ kv: null, now: now + 11 * 6e4, get: g }); await new Promise(r => setTimeout(r, 20)); assert.ok(asked.length > n); assert.ok(!asked.slice(n).some(u => /statcan/.test(u))); }
   OC._reset(); const c = await OC.officialCalendar({ kv: { get: async () => null, put: async () => { throw new Error('KV 500'); } }, now, get }); assert.equal(ca(c), 2);
   OC._reset();
 }

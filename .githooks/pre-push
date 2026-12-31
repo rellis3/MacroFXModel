@@ -14,8 +14,9 @@
 # Enable in a clone: git config core.hooksPath .githooks   (shared by every worktree of that clone)
 
 to_main=0
+push_l=""; push_r=""
 while read -r _lref _lsha rref _rsha; do
-  [ "$rref" = "refs/heads/main" ] && to_main=1
+  if [ "$rref" = "refs/heads/main" ]; then to_main=1; push_l=$_lsha; push_r=$_rsha; fi
 done
 [ "$to_main" = 1 ] || exit 0
 
@@ -40,9 +41,9 @@ command -v node >/dev/null 2>&1 || { echo "[pre-push] node not found; guard test
 # server.js): those are the ones a change in ANOTHER file turns red. The fixed list alone missed
 # biasEngineV2.test.mjs (allowed-files list, deleted 2026-12-05 with V2) and dataFeeds.test.mjs (host registry), and main was red for a day.
 # ~30 files, ~40 s in parallel.
-NAMED="js/scoreDisplay.test.mjs js/infoMap.test.mjs js/deskSnapshot.test.mjs js/serviceFlags.test.mjs js/commandHub.test.mjs js/terminal/tabRegistry.test.mjs js/feedCoverage.test.mjs js/deskEvidence.test.mjs js/dataFeeds.test.mjs"
+NAMED="js/terminal/oneReason.test.mjs js/scoreDisplay.test.mjs js/infoMap.test.mjs js/deskSnapshot.test.mjs js/serviceFlags.test.mjs js/commandHub.test.mjs js/terminal/tabRegistry.test.mjs js/feedCoverage.test.mjs js/deskEvidence.test.mjs js/dataFeeds.test.mjs"
 # not guards, and they fail on this PC for local reasons only (CI passes them): a timing test and CRLF fixtures
-LOCAL_ONLY="js/paperCatalog.test.mjs js/systemExports.test.mjs"
+LOCAL_ONLY="js/paperCatalog.test.mjs js/systemExports.test.mjs js/aiRoutingLoad.test.mjs"  # aiRoutingLoad: a 50 ms timing check, misses on a busy laptop (2026-12-31)
 SCANNING=$(git ls-files '*.test.mjs' '*.test.js' | grep -v -E '(^|/)(node_modules|scratchpad|output|archive)/' \
   | xargs grep -l -E "readdirSync|ls-files|'server\.js'|\"server\.js\"" 2>/dev/null)
 TESTS=""
@@ -51,14 +52,48 @@ for t in $NAMED $SCANNING; do
   TESTS="$TESTS $t"
 done
 
+# 3. (2026-12-31) The tests of the files being pushed. CI was red for 20 hours on 29-30 Dec (24 runs, an email each)
+# and none of it was a hand-kept list: page wording changed and the tests that pin that wording, beside the changed
+# file or importing it, were never run before the push. So: every test beside a changed .js/.mjs, every test that
+# imports a changed module or reads a changed .html, and every changed test. Range = the commits being pushed;
+# the Claude hook and the manual one-liner pass "0", so they fall back to origin/main...HEAD plus the working tree.
+if git cat-file -e "$push_l^{commit}" 2>/dev/null && git cat-file -e "$push_r^{commit}" 2>/dev/null; then
+  CHANGED=$(git diff --name-only --diff-filter=ACMR "$push_r" "$push_l")
+else
+  CHANGED=$( { git diff --name-only --diff-filter=ACMR origin/main...HEAD 2>/dev/null; git diff --name-only --diff-filter=ACMR HEAD 2>/dev/null; } | sort -u)
+fi
+OWN=""; NAMES=""
+for f in $CHANGED; do
+  case "$f" in
+    *node_modules/*|*scratchpad/*|*/output/*|*archive/*) continue ;;
+    *.test.mjs|*.test.js) OWN="$OWN $f" ;;
+    *.mjs|*.js) b=${f%.*}; OWN="$OWN $b.test.mjs $b.test.js"; n=$(basename "$b"); NAMES="$NAMES|$n\\.m?js" ;;
+    *.html) n=$(basename "${f%.html}"); NAMES="$NAMES|$n\\.html" ;;
+  esac
+done
+USERS=""
+if [ -n "$NAMES" ]; then
+  USERS=$(git ls-files '*.test.mjs' '*.test.js' | grep -v -E '(^|/)(node_modules|scratchpad|output|archive)/' \
+    | xargs grep -l -E "[/'\"](${NAMES#|})['\"]" 2>/dev/null)
+fi
+EXTRA=0; SKIPPED=0
+for t in $OWN $USERS; do
+  [ -f "$t" ] || continue
+  case " $LOCAL_ONLY $TESTS " in *" $t "*) continue ;; esac
+  # at most 60 extra files (the changed files' own tests come first), so the run stays inside the Claude hook's timeout
+  if [ "$EXTRA" -ge 60 ]; then SKIPPED=$((SKIPPED + 1)); continue; fi
+  EXTRA=$((EXTRA + 1)); TESTS="$TESTS $t"
+done
+
 tmp=$(mktemp -d 2>/dev/null || echo "${TMPDIR:-/tmp}/prepush.$$")
 mkdir -p "$tmp"
 echo "[pre-push] guard tests before pushing to main ..."
-for t in $TESTS; do
-  [ -f "$t" ] || continue
-  ( node "$t" > "$tmp/$(echo "$t" | tr '/\\' '__').log" 2>&1; echo $? > "$tmp/$(echo "$t" | tr '/\\' '__').rc" ) &
-done
-wait
+set -- $TESTS
+[ -n "$GUARD_COUNT_ONLY" ] && { echo "$#"; exit 0; }
+echo "[pre-push] $# test files: the list guards plus $EXTRA for the files being pushed, 8 at a time"
+[ "$SKIPPED" -gt 0 ] && echo "[pre-push] $SKIPPED more tests touch these files and were not run here: a big batch, so run node scripts/run_tests.mjs once before pushing"
+# a queue, not batches: a slow test holds one slot, not the whole batch
+for t in $TESTS; do [ -f "$t" ] && echo "$t"; done | xargs -P 8 -I{} sh -c 'k=$(echo "{}" | tr "/\\\\" "__"); node "{}" > "$1/$k.log" 2>&1; echo $? > "$1/$k.rc"' _ "$tmp"
 
 fail=0
 for t in $TESTS; do
@@ -75,7 +110,7 @@ rm -rf "$tmp"
 
 if [ "$fail" = 1 ]; then
   echo ""
-  echo "[pre-push] main would go red in CI. Fix the list the test names (usually one line), or push with --no-verify to override."
+  echo "[pre-push] main would go red in CI. Fix the named test: a hand-kept list (one line) or a test pinned to wording you changed (update it with a dated comment). Never --no-verify."
   exit 1
 fi
 echo "[pre-push] guard tests passed"

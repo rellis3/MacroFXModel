@@ -177,7 +177,7 @@ EURUSD 0.485). Every call is a move away from that.
   replaced by measured hit rates.
 - Proving 55% needs about 300 called days, so judge at 60 days for gross errors only.
 
-## 4. What changes on the desk card (`plans/DESK_MORNING_BIAS_CARD.md`)
+## 4. What changes on the desk card (`plans/archive/DESK_MORNING_BIAS_CARD.md`)
 
 - **Order on the card:** size and conditions → slow USD thesis → sparse validators → P(up) vs base → "no view" by
   default.
@@ -220,7 +220,7 @@ open: 6–10, plus the follow-ups under "Where the nulls point".
    as the higher-timeframe bias (`plans/MACRO_DIRECTION_RESEARCH_PROPOSAL.md` H4, H7, H9, H3).
 10. **"Don't chase" as a rule:** pre-register the reversal after strong days and after surprises on fresh data.
 
-### Relation to `plans/BIAS_RESEARCH_SYNTHESIS.md` (a parallel session's review, same day)
+### Relation to `plans/archive/BIAS_RESEARCH_SYNTHESIS.md` (a parallel session's review, same day)
 
 That review reached the same conclusions: a slow, weeks-scale bias; range and size as the 24-hour job; "no view" as a
 normal answer. Its ranked plan maps onto the list above:

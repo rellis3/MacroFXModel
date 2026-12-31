@@ -5,6 +5,14 @@
 // should...); 3. no internal label (ids, file names, V3/E1/H3, p75); 4. faithful to the claim, never its result. Drafted 2026-12-21 from each claim and checked by code.
 // Banking a new entry? Add its line here (scripts/bank_result.mjs entries without one fall back to the cleaned claim). Editing a claim? Check its line still fits.
 export const EVIDENCE_PLAIN = {
+  "es-option-size-implied": "what traders pay for options on the S&P that expire the same day tells you how big the rest of the day's move will be",
+  "es-option-size-volume": "unusually busy trading in same-day options on the S&P means a bigger move for the rest of the day",
+  "es-option-size-putcall": "when puts outweigh calls in same-day options on the S&P, the rest of the day's move is a different size from usual",
+  "es-option-size-net": "when more same-day options on the S&P are taken up than let go, the rest of the day's move is bigger",
+  "es-option-size-pin": "when trading in same-day options on the S&P gathers close to the current price, the rest of the day stays quieter",
+  "es-option-size-vs-cloud": "the price of same-day options on the S&P forecasts the rest of the day's range better than looking at past days like this one",
+  "es-option-size-vs-line": "the price of same-day options on the S&P forecasts the rest of the day's range better than our own daily range forecast",
+  "es-option-size-adds-cloud": "adding the price of same-day options to a forecast built from similar past days makes it better at judging the rest of the S&P's day",
   "es-strike-bought": "when keen demand for options on the S&P piles up at one price, the index then heads towards that price, or away from it, over the next hour",
   "es-strike-sold": "when keen supply of options on the S&P piles up at one price, the index then heads away from that price, or towards it, over the next hour",
   "es-option-flow-close": "when option traders on the S&P lean hard one way for half an hour, the index carries on that way into the close",
@@ -504,6 +512,8 @@ export const EVIDENCE_PLAIN = {
   "gr-risk-tone-direction": "tightening corporate credit, a 20-day rise in the gap between corporate bond yields and Treasuries, moves the risk-on side of each currency pair up the next day",
   "gr-today-tape-direction": "the London session's move from 00:00 to 13:00, scaled to the usual size of move, continues from 13:00 to 21:00",
   "ema-regime-line-filter": "an intraday trend filter picks which trades at forecast lines pay: taking a trade only when fast, medium and slow averages line up on its side, or a fade only when price is stretched far from the 15-minute average",
+  "macro-lean-backtest-sameday": "taking the side the desk's morning macro lean points to in the dollar pairs, and closing the same evening, makes money after costs",
+  "macro-lean-backtest-5d": "taking the side the desk's morning macro lean points to in the dollar pairs, and holding for a trading week, makes money after costs",
   "bias-day-trade-fx": "a trade opened at 00:00 London on the desk's macro bias side and closed at 21:00 London makes money after real spreads on 27 FX pairs, beyond a random-side placebo with the same mix of directions",
   "bias-day-trade-gold": "the same 00:00-to-21:00 bias trade makes money after costs on gold",
   "bias-day-trade-idx": "the same 00:00-to-21:00 bias trade makes money after costs on the main US stock indices",

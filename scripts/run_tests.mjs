@@ -19,7 +19,8 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP_DIRS = new Set(['node_modules', '.git', 'scratchpad', 'output', 'archive']);
+// 2026-12-30: 'worktrees' = .claude/worktrees, a dozen old copies of this repo; the laptop run was testing every one of them
+const SKIP_DIRS = new Set(['node_modules', '.git', 'scratchpad', 'output', 'archive', 'worktrees']);
 const TIMEOUT_MS = 600_000;   // the two atlas walk tests take 3-4 min on a shared runner
 
 function walk(dir, out = []) {

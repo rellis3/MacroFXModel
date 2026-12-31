@@ -52,6 +52,25 @@ The process improves only from that record (versioned rule changes), never from 
 - **Invalidation:** the last confirmed D1 swing low (Bullish) or high (Bearish). If none is within 3σ_day, entry ± 1.5σ_day.
 - **Expression (FX):** the pairs where both legs' currency scores point the same way are marked "cleanest".
 
+### Size-only rule (owner, 2026-12-31)
+
+**Vol and range are size only. They never set a side.** The vol regime, the day's range lines and how much of the range is
+used, and any vol forecast, short-vs-long gap or big-move odds (vol-line-live's B%) say how big, never which way. They may
+lower conviction or move a call to NEUTRAL (stand aside); they may never be the reason to give a side or to swap BULLISH and
+BEARISH. A side comes from macro and structure (the call rules above), and an AI override that gives a new side must name a
+macro, structure, positioning, event or risk-regime field. No entry is taken on a vol read alone.
+
+Why: the vol research (book `plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md`, Evidence Book `vol-surface-volume-time`,
+`implied-term-dislocation`) found the surface a small, real refinement to size (+0.3 to +1.0% against the strong control) and
+no help with which way (book §38). The deterministic rules already met this: no rule takes a side from vol. The rule closes
+the AI step, whose override examples included "the day's range already used" with nothing to stop a side swap on it.
+
+Where it is enforced: rule 8 of both AI prompts (`process-ai-v2`, `process-recheck-v2`) and the reply check
+(`js/deskBiasProcess.js` `sideFromSizeOnly`, used by `validateAiReply` for the morning call and the rechecks): an override
+that gives a new side with a reason naming only size fields is refused, retried once, and then the system call stands.
+Records carry the prompt version, so `process-ai-v1` and `-v2` calls are scored apart from 2026-12-31. v1 is not run in
+parallel (it would double the paid model calls).
+
 ### The AI step (fixed contract)
 
 - **Input:** one JSON pack per market with exactly the layers above, the system call, the conviction, the invalidation,

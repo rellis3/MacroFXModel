@@ -47,6 +47,13 @@
   .vs .lab{color:var(--text3)}.vs .meter{margin:0}.vs .meter b{background:var(--text3);width:1px;left:50%}
   .vs h3{grid-column:1/-1;font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-top:6px}
   #heat{width:100%;display:block}
+  #atl{position:sticky;top:calc(var(--hdrH,58px) + 8px);z-index:10;border-color:var(--blue)}
+  @media (max-width:1100px){#atl{position:static}}
+  #atl .nm{font-size:16px;font-weight:700}
+  .chipN{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;background:var(--card2);color:var(--text);border:1px solid var(--text3)}
+  .mini{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--text2);font-variant-numeric:tabular-nums;margin:0 0 8px;padding:6px 8px;background:var(--card2);border-radius:8px}
+  .mini b{color:var(--text)}
+  tr.diff td{background:var(--warn-bg)}
 </style>
 </head>
 <body>
@@ -59,6 +66,7 @@
   <button class="btn" id="dNext" title="next stored session">&#9654;</button>
   <button class="btn" id="tf">1 min</button>
   <button class="btn" id="tr" aria-pressed="false">Trades: off</button>
+  <button class="btn" id="arw" aria-pressed="false" title="the base-rate arrow (through or rejected, whichever is commoner); not a call">Arrow: off</button>
   <span class="sp"></span>
   <span class="st" id="stamp"></span>
   <a class="btn" href="vol-line-odds.html">Replay study</a>
@@ -67,20 +75,24 @@
   <div class="grid">
     <div class="card" style="padding:10px">
       <div class="note" id="mkFlag" style="display:none;margin:0 0 8px;color:var(--l75)"></div>
+      <div class="mini" id="mini">Loading&hellip;</div>
       <div id="chart"><div id="tip"></div></div>
       <div class="legend">
         <span><i style="background:var(--lop)"></i>Open</span><span><i style="background:var(--l50)"></i>p50</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span>
         <span>solid = Close+ / Close&minus;, dotted = Proj H / Proj L (moves with the day's low / high)</span>
-        <span>Every touch shows the same two things, whichever side price came from:</span>
-        <span><b>T43%</b> or <b>R30%</b> = through (carries on) or rejected (turns back), whichever is more likely within 4 h. The arrow points the way price would go</span>
+        <span><b>Arrow off (default):</b> each touch is a circle, bigger = higher chance of a big next hour; <span style="color:var(--l75)">orange</span> = that chance is 10 points or more above the benchmark, <span style="color:var(--l50)">blue</span> = 10 or more below, grey = within 10; dim grey with <b>N49%</b> = neither most likely within 4 h. Size only.</span>
+        <span><i style="background:var(--warn);opacity:.4;height:9px"></i>approach band = &plusmn;0.1 &times; the day&rsquo;s usual move around the nearest line (a display choice, not a tested threshold)</span>
+        <span><b>Arrow on:</b> every touch shows the same two things, whichever side price came from:</span>
+        <span><b>T43%</b> or <b>R30%</b> = through (carries on) or rejected (turns back), whichever is more likely within 4 h. The arrow points the way price goes if that outcome happens (the commoner base rate, not a call)</span>
         <span><b>B55%&check;</b> = chance of a big next hour (&check; = a big hour followed)</span>
-        <span><i class="dot" style="background:var(--good)"></i>arrow came true</span><span><i class="dot" style="background:var(--bad)"></i>the other way happened</span><span><i class="dot" style="background:var(--text3)"></i>neither (no call)</span><span><i class="dot" style="background:var(--blue)"></i>waiting</span>
+        <span><i class="dot" style="background:var(--good)"></i>arrow came true</span><span><i class="dot" style="background:var(--bad)"></i>the other way happened</span><span><i class="dot" style="background:var(--text3)"></i>neither (not scored)</span><span><i class="dot" style="background:var(--blue)"></i>waiting</span>
         <span>Base rates, not an edge: about half of touches end neither within 4 h.</span>
         <span><i class="dot" style="background:var(--text3)"></i><b>not scored</b> = a touch before 02:05: tested from midnight on 10 Dec (book &sect;42), the odds there were too sure of themselves, so they are shown, not scored</span>
       </div>
       <div class="note" id="trNote" style="display:none;margin:8px 0 0"></div>
     </div>
     <div>
+      <div class="card" id="atl"><h2>At the line</h2><div class="note">Loading&hellip;</div></div>
       <div class="card" id="sel"><h2>Touch</h2><div class="p">Click a touch on the chart or in the list.</div></div>
       <div class="card" id="strip"><h2>Vol strip</h2><div class="note">Loading&hellip;</div></div>
       <div class="card" id="score"><h2>Scorecard</h2><div class="note">Loading&hellip;</div></div>
@@ -89,7 +101,7 @@
   <div class="card">
     <h2 id="heatH">Vol strip through the day</h2>
     <canvas id="heat" height="320"></canvas>
-    <div class="note">Each row is one horizon's vol, each column a 5-minute mark (00:00&ndash;22:00 London). Colour = where it sits in its own last 252 sessions: <span style="color:var(--blue)">blue = quiet</span> for that horizon, <span style="color:var(--l75)">orange = busy</span>, grey = middle. Gap rows: orange = the short horizon is running above the long one (vol arriving), blue = below (vol fading). Speed rows: orange = rising fast.</div>
+    <div class="note">Each row is one horizon's vol, each column a 5-minute mark (00:00&ndash;22:00 London). Colour = where it sits in its own last 252 sessions: <span style="color:var(--blue)">blue = quiet</span> for that horizon, <span style="color:var(--l75)">orange = busy</span>, grey = middle. Gap rows: orange = the short horizon is running above the long one, blue = below (a state, not a forecast). Speed rows: orange = rising fast; description only (speed adds only on NQ and GBPUSD; not a usable early warning, closed 30 Dec).</div>
   </div>
   <div class="card">
     <h2>2-hour checkpoints</h2>
@@ -97,7 +109,7 @@
     <div class="note" id="cpNote">Every 30 minutes from 07:00 to 20:00 London the checkpoint engine (BE1, book &sect;39 and &sect;45) gives the <b>chance that the next 2 hours are busy</b>: realised movement at least &radic;1.5 &asymp; 1.22&times; what those 2 hours usually carry on this day's forecast. Known when the bar before the checkpoint closes. Benchmark = the forecast, the range so far, how far price is from the open and the hour, nothing else. In the backtest it beat that benchmark by 8&ndash;26%, depending on the market. Size only, never direction. * = odds came late (not scored).</div>
   </div>
   <div class="card">
-    <h2>Every touch today</h2>
+    <h2>Every touch today <button class="btn" id="lsort" style="margin-left:8px;text-transform:none;letter-spacing:0">Sort: nearest line first</button></h2>
     <div class="tw" id="list"></div>
     <div class="note" id="listNote"></div>
   </div>
@@ -107,8 +119,8 @@
     <div class="p"><b>Usual move</b> = one standard deviation of the next hour on this day (the day's forecast &times; that hour's normal share of the day). <b>Big at</b> = the bar for a big hour. <b>What it did</b> = the hour's realised movement, how far it went up and down from the touch bar's close, and where it ended.</div>
     <div class="p"><b>Which way (base rates).</b> For each touch, the usual odds over the next 4 hours that price goes <b>through</b> (carries on the way it was travelling and reaches the next level first), is <b>rejected</b> (turns back and reaches the level it came from first), or <b>neither</b>. They use the line type, side, forecast, range so far and time of day, all frozen. Click a touch to see the two target lines (green = through, red = rejected) drawn for the 4 hours. The backtest found C.OG's vol layers did not improve which way once recent vol was known (book &sect;38), so these are what usually happens, not an edge; they are logged and tallied so you can see how often the most likely outcome came true. In the backtest, on return touches that ended one way or the other, the arrow was right about 60% of the time; always picking that market's commoner outcome was right about 57%.</div>
     <div class="p"><b>Trades (the toggle in the top bar).</b> Draws the 4-hour race as if it had been traded: <b>in at the line</b> the way the arrow points, the arrow's own target as the take-profit and the other target as the stop, <b>out</b> at whichever came first, or marked to the 4-hour close when neither did (those are the thin dashed lines). A square marks a decided exit with its R; a dot marks one that timed out. The tally under the chart adds the day up. It is <b>gross</b>: no spread, no commission, and the fill is assumed exactly at the line, which is the best case there is. It is drawn so the race can be inspected, <b>not because it is a strategy</b>: on 137,524 of these touches across 34 instruments every version lost once the real spread was paid (&minus;0.09 to &minus;0.19R a trade), the best model's top fifth still lost, and the arrow adds no direction over "always call breakout" (book &sect;44). One day's figure is far too small to read either way.</div>
-    <div class="p"><b>Return touches.</b> The touches above count when price reaches a line from the open's side. A return touch is the other direction: price has gone beyond a Close or Proj line by at least a tenth of the day's usual move and comes back to it from outside. These have their own frozen model, with the same inputs fitted on past return touches, because the first model's odds ran off by more than 3 points on half the markets. It beat the forecast-and-clock benchmark on all 40 markets (book &sect;53). The through / rejected odds have their own model too (book &sect;54): it also looks at how far away the next level is on each side, and it beat each line's plain past shares on all 40 markets. On 30 of the 40 its odds were off by more than 3 points on at least one outcome; the touch panel shows the typical miss. None of this says the line causes the move: price turned at fake lines just as often (gold, EURUSD and NQ tested). <b>Big means busy, not far.</b> Movement adds up the minute-by-minute swings, so a smooth one-way slide can travel a long way and still count as a normal hour.</div>
-    <div class="p"><b>Vol strip (C.OG's vol distribution).</b> Every 5 minutes the server places each horizon's vol (5 min, 30 min, 2 h, today, 1, 2 and 4 weeks, with the clock's normal pattern taken out) in its own last 252 sessions: 90% means busier than 9 in 10 of the past year at that horizon. The <b>gaps</b> compare a short horizon with a long one, and <b>speed</b> is how fast each is changing. This is the research chain behind book &sect;11&ndash;14 and the vol layers, recomputed live and checked number for number against it. It describes the state; on its own it is not a forecast of direction. The backtest found it adds to <i>how big</i> on some lines, not <i>which way</i> after recent vol (&sect;38); on top of recent vol it added nothing to which way on any market (&sect;38).</div>
+    <div class="p"><b>Return touches.</b> The touches above count when price reaches a line from the open's side. A return touch is the other direction: price has gone beyond a Close or Proj line by at least a tenth of the day's usual move and comes back to it from outside. These have their own frozen model, with the same inputs fitted on past return touches, because the first model's odds ran off by more than 3 points on half the markets. It beat the forecast-and-clock benchmark on all 40 markets (book &sect;53). The through / rejected odds have their own model too (book &sect;54): it also looks at how far away the next level is on each side, and it beat each line's plain past shares on all 40 markets (better-calibrated base rates, not a which-way edge). On 30 of the 40 its odds were off by more than 3 points on at least one outcome; the touch panel shows the typical miss. None of this says the line causes the move: price turned at fake lines just as often (gold, EURUSD and NQ tested). <b>Big means busy, not far.</b> Movement adds up the minute-by-minute swings, so a smooth one-way slide can travel a long way and still count as a normal hour.</div>
+    <div class="p"><b>Vol strip (C.OG's vol distribution).</b> Every 5 minutes the server places each horizon's vol (5 min, 30 min, 2 h, today, 1, 2 and 4 weeks, with the clock's normal pattern taken out) in its own last 252 sessions: 90% means busier than 9 in 10 of the past year at that horizon. The <b>gaps</b> compare a short horizon with a long one, and <b>speed</b> is how fast each is changing. This is the research chain behind book &sect;11&ndash;14 and the vol layers, recomputed live and checked number for number against it. It describes the state, never direction. Against the strong control (recent vol), the short-vs-long gaps are a small refinement to big-move odds (+0.3 to +1.0%; size only). Speed adds only on NQ and GBPUSD and is not a usable early warning; acceleration and the switch between states as a lead are closed (30 Dec; the state is what matters); volume time adds nothing (30 Dec). It added nothing to which way on any market (&sect;38). A size information layer, not an entry signal.</div>
     <div class="p"><b>Right or wrong.</b> A probability is not right or wrong on one touch: 30% means it should happen about 3 times in 10. Each touch is scored the honest way: was the engine's number nearer to what happened than the forecast-and-clock-alone number (the benchmark)? The scorecard adds them up: log-loss lift over the benchmark, and by odds band, what it said against what happened. Touches whose odds came late (profile warming up, a server restart) are shown with * and never counted.</div>
   </div>
 </div>
@@ -122,7 +134,11 @@ const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const pct = v => fin(v) ? Math.round(v * 100) + '%' : '–';
-let MK = new URLSearchParams(location.search).get('m') || 'GOLD', DAY = new URLSearchParams(location.search).get('d') || '', TF = 1, TR = false, D = null, SEL = null, chart, cs, lineSeries = [], bandSeries = [], priceLines = [], tradeSeries = [];
+let MK = new URLSearchParams(location.search).get('m') || 'GOLD', DAY = new URLSearchParams(location.search).get('d') || '', TF = 1, TR = false, D = null, SEL = null, chart, cs, lineSeries = [], bandSeries = [], priceLines = [], tradeSeries = [], apprSeries = [];
+// presentation only (owner, 31 Dec 2026): the base-rate arrow is off by default; the list sorts nearest line first
+let ARW = false, LSORT = 'near';
+// approach band half-width in day sigmas, and the B% vs benchmark gap that marks a row: display choices, not tested thresholds
+const APPR_K = 0.1, DIFF_CUT = 0.10;
 const MARKETS = ['GOLD','EURUSD','GBPUSD','NQ','SPX500','US30','US2000','UK100','DE30','USDJPY','AUDUSD','USDCAD','EURGBP','GBPJPY','AUDCAD','AUDCHF','AUDJPY','AUDNZD','CADCHF','CADJPY','CHFJPY','EURAUD','EURCAD','EURCHF','EURJPY','EURNZD','GBPAUD','GBPCAD','GBPCHF','GBPNZD','NZDCAD','NZDJPY','NZDUSD','USDCHF','SILVER','COPPER','WTI','BRENT','PLATINUM','PALLADIUM'];
 // book section 52: markets whose backtest odds missed by more than 3 points (passed, but shown with the warning)
 const HOT = { PLATINUM: 'Platinum odds run high. In the backtest, touches given about 27% were followed by a big hour 22% of the time, and 35% meant about 28%.', PALLADIUM: 'Palladium odds run high. In the backtest, touches given about 30% were followed by a big hour 25% of the time, and 43% meant about 37%.' };
@@ -168,9 +184,9 @@ function agg(bars){
 }
 
 function draw(){
-  for (const s of [...lineSeries, ...bandSeries, ...tradeSeries]) chart.removeSeries(s);
+  for (const s of [...lineSeries, ...bandSeries, ...tradeSeries, ...apprSeries]) chart.removeSeries(s);
   for (const l of priceLines) cs.removePriceLine(l);
-  lineSeries = []; bandSeries = []; priceLines = []; tradeSeries = [];
+  lineSeries = []; bandSeries = []; priceLines = []; tradeSeries = []; apprSeries = [];
   if (!D?.bars?.length) { cs.setData([]); return; }
   const o = D.day?.open ?? D.bars[0][1];
   PXD = o < 10 ? 5 : o < 1000 ? 3 : 1;
@@ -200,12 +216,25 @@ function draw(){
     shape: 'circle', color: css('--text3'), text: 'not scored', _t: r.m }));
   const mk = [...preMk, ...D.rows.slice().sort((a, b) => tOf(a) - tOf(b)).map(r => {
     const L = lean(r), t = tOf(r) - (tOf(r) % (TF * 60)), big = (fin(r.p) ? 'B' + pct(r.p) : 'B–') + (r.y === 1 ? '\u2713' : '') + (r.late ? '*' : '');
-    if (!L) return { time: t, position: trav(r) > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', color: css('--blue'), text: big };
-    return { time: t, position: L.up ? 'belowBar' : 'aboveBar', shape: L.up ? 'arrowUp' : 'arrowDown', color: leanCol(r, L),
+    // marker size follows B% (the size engine); neither-most-likely touches get a neutral marker
+    const size = fin(r.p) ? 0.7 + 1.6 * Math.min(1, r.p / 0.6) : 1, nm = wTop(r) === 2;
+    if (!ARW || !L || nm) return { time: t, position: trav(r) > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', size,
+      color: nm ? css('--text3') : diffCol(r), text: (nm ? `N${pct(r.pw[2])} ` : '') + big };
+    return { time: t, position: L.up ? 'belowBar' : 'aboveBar', shape: L.up ? 'arrowUp' : 'arrowDown', size, color: leanCol(r, L),
       text: `${L.k === 0 ? 'T' : 'R'}${pct(L.p)} ${big}` };
   })];
   if (TR) mk.push(...trades());
   cs.setMarkers(mk.sort((a, b) => a.time - b.time));
+  // approach band around the nearest line now: +-APPR_K x the day's usual move, over the last hour (display only)
+  const nn = nearNow();
+  if (nn && fin(D.day?.sig)) {
+    const k = APPR_K * D.day.sig * o, tb = D.bars[D.bars.length - 1][0], from = tb - 60 * 60;
+    const wc = css('--warn');
+    const s = chart.addBaselineSeries({ baseValue:{type:'price', price:nn.level - k}, topFillColor1:wc + '30', topFillColor2:wc + '30', topLineColor:wc + '00',
+      bottomFillColor1:wc + '00', bottomFillColor2:wc + '00', bottomLineColor:wc + '00', lineWidth:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
+    s.setData(agg(D.bars.filter(b => b[0] >= from)).map(b => ({time:b.time, value:nn.level + k})));
+    apprSeries.push(s);
+  }
   if (SEL) band(SEL);
 }
 
@@ -344,7 +373,7 @@ function lean(r){
   return { k, p: r.pw[k], up };
 }
 const leanCol = (r, L) => r.y240 == null || r.y240 < 0 ? css('--blue') : r.y240 === 2 ? css('--text3') : r.y240 === L.k ? css('--good') : css('--bad');
-const leanMark = r => { const L = lean(r); if (!L || r.y240 == null || r.y240 < 0) return ''; return r.y240 === 2 ? ' <span class="mut">(no call)</span>' : r.y240 === L.k ? ' <span class="up">&check;</span>' : ' <span class="dn">&cross;</span>'; };
+const leanMark = r => { const L = lean(r); if (!L || r.y240 == null || r.y240 < 0) return ''; return r.y240 === 2 ? ' <span class="mut">(not scored)</span>' : r.y240 === L.k ? ' <span class="up">&check;</span>' : ' <span class="dn">&cross;</span>'; };
 const leanTxt = r => { const L = lean(r); return L ? `${L.up ? '&uarr;' : '&darr;'} ${L.k === 0 ? 'through' : 'rejected'} ${pct(L.p)}` : '–'; };
 const readTxt = r => { const L = lean(r); return L ? `<div class="p">Price came from <b>${trav(r) > 0 ? 'below' : 'above'}</b>. ${r.pw[2] > L.p ? `Most likely <b>neither</b> within 4 h (${pct(r.pw[2])}); if it does move, more likely` : 'More likely'} <b>${L.k === 0 ? 'through' : 'rejected'} ${L.up ? '&uarr;' : '&darr;'}</b> (${pct(L.p)} against ${pct(r.pw[1 - L.k])}). A big next hour: <b>${pct(r.p)}</b>.</div>` : ''; };
 /** The last bar at or before London minute m. */
@@ -380,12 +409,109 @@ const wTop = r => Array.isArray(r.pw) && r.pw.every(fin) ? r.pw.indexOf(Math.max
 const wOdds = r => Array.isArray(r.pw) && r.pw.every(fin) ? r.pw.map(v => Math.round(v * 100)).join(' / ') : '\u2013';
 function focus(r){ const t = tOf(r); chart.timeScale().setVisibleRange({from: t - 120 * 60, to: t + 90 * 60}); }
 
+// ---- At the line (presentation only, owner 31 Dec 2026): every number below is in the payload or worked out from it ----
+/** B% clearly above / below the benchmark (DIFF_CUT, a display cut, not an edge) */
+const bDiff = r => fin(r.p) && fin(r.p_old) ? r.p - r.p_old : null;
+const diffCol = r => { const d = bDiff(r); return d == null ? css('--text2') : d >= DIFF_CUT ? css('--l75') : d <= -DIFF_CUT ? css('--l50') : css('--text2'); };
+const lastClose = () => D?.bars?.length ? D.bars[D.bars.length - 1][4] : null;
+const lastMin = () => D?.bars?.length ? Math.round((D.bars[D.bars.length - 1][0] - D.midnight / 1000) / 60) : null;
+/** The 13 lines as they stand at the latest bar: the same arithmetic draw() uses (Proj H/L from the high and low before the bar). */
+function linesNow(){
+  const o = D?.day?.open, W = D?.day?.widths;
+  if (!fin(o) || !W || !D.bars?.length) return [];
+  let lo = o, hi = o;
+  for (const b of D.bars.slice(0, -1)) { lo = Math.min(lo, b[3]); hi = Math.max(hi, b[2]); }
+  const out = [{key:'open', level:o}];
+  for (const q of ['p50','p75','p90']) {
+    const n = q.slice(1);
+    out.push({key:'C+' + n, level:o * (1 + W['cup_' + q])}, {key:'C-' + n, level:o * (1 - W['cdn_' + q])});
+    // a Proj line on the wrong side of the open is not a line the engine scores (volLineEngine.js), so it is not offered here
+    const ph = lo + o * W['hl_' + q], pl = hi - o * W['hl_' + q];
+    if (ph > o) out.push({key:'PH' + n, level:ph});
+    if (pl < o) out.push({key:'PL' + n, level:pl});
+  }
+  return out.filter(x => fin(x.level));
+}
+function nearNow(){
+  const c = lastClose(); if (!fin(c)) return null;
+  const L = linesNow(); if (!L.length) return null;
+  return L.map(x => ({...x, d: c - x.level})).sort((a, b) => Math.abs(a.d) - Math.abs(b.d))[0];
+}
+/** Range so far over the day's usual high-low (p50): the engine's own rng input, worked out from the bars. */
+function budgetNow(){
+  const o = D?.day?.open, w = D?.day?.widths?.hl_p50;
+  if (!fin(o) || !fin(w) || !(w > 0) || !D.bars?.length) return null;
+  let lo = o, hi = o;
+  for (const b of D.bars) { lo = Math.min(lo, b[3]); hi = Math.max(hi, b[2]); }
+  return ((hi - lo) / o) / w;
+}
+/** The same at a touch: range of the bars before the touch minute (volLineEngine.js rng; the bars payload does not carry the row's inputs). */
+function budgetAt(r){
+  if (fin(r.f?.rng)) return r.f.rng;
+  const o = D?.day?.open, w = D?.day?.widths?.hl_p50, t = tOf(r);
+  if (!fin(o) || !fin(w) || !(w > 0)) return null;
+  let lo = Infinity, hi = -Infinity;
+  for (const b of D.bars) { if (b[0] >= t) break; lo = Math.min(lo, b[3]); hi = Math.max(hi, b[2]); }
+  return hi > lo ? ((hi - lo) / o) / w : null;
+}
+/** a 0-1 percentile as '90th' */
+const ord = v => { if (!fin(v)) return '\u2013'; const n = Math.round(v * 100), t = n % 100; return n + (t >= 11 && t <= 13 ? 'th' : ['th','st','nd','rd'][n % 10] || 'th'); };
+const gapWord = v => !fin(v) ? '' : v >= 0.8 ? 'short running high vs long' : v <= 0.2 ? 'short running low vs long' : 'near its usual gap';
+const gapsTxt = v => GP.map(g => `${g} <b>${ord(v?.G?.[g])}</b>`).join(' &middot; ');
+const lastMark = () => { const M = D?.dist || []; return M[M.length - 1] || null; };
+function wwBars(r){
+  if (!Array.isArray(r.pw) || !r.pw.every(fin)) return '<div class="note">no through / rejected / neither odds for this touch</div>';
+  const top = wTop(r);
+  return WN.map((n, k) => `<div class="kv" style="grid-template-columns:70px 1fr 40px;align-items:center"><div${k === top ? ' style="color:var(--text);font-weight:700"' : ''}>${n}</div><div class="meter" style="margin:0;${k === 2 ? 'height:11px' : ''}"><i style="width:${r.pw[k] * 100}%;background:${k === 0 ? 'var(--good)' : k === 1 ? 'var(--bad)' : 'var(--text2)'}"></i></div><div${k === top ? ' style="font-weight:700"' : ''}>${pct(r.pw[k])}</div></div>`).join('')
+    + (top === 2 ? '<div style="margin-top:6px"><span class="chipN">Neither most likely</span></div>' : '');
+}
+function mini(){
+  const bu = budgetNow(), v = lastMark();
+  $('mini').innerHTML = !D?.bars?.length ? 'No bars yet.'
+    : `<span>Budget used <b>${pct(bu)}</b> <span class="mut">of the usual day's range (p50)</span></span>`
+      + `<span>Gaps, short vs long${v ? ' at ' + bHM(v.b) : ''}: ${v ? gapsTxt(v) : '<span class="mut">no vol strip yet</span>'}</span>`
+      + `<span class="mut">percentiles of 252 sessions &middot; state, not a forecast</span>`;
+}
+function atl(){
+  const el = $('atl'), nn = D ? nearNow() : null;
+  if (!nn) { el.innerHTML = '<h2>At the line</h2><div class="note">Waiting for bars and the day\u2019s lines.</div>'; return; }
+  const o = D.day.open, sg = D.day.sig, c = lastClose(), lm = lastMin(), bu = budgetNow(), v = lastMark();
+  const dS = fin(sg) && sg > 0 ? Math.abs(nn.d) / (sg * o) : null, inBand = fin(dS) && dS <= APPR_K;
+  const same = D.rows.filter(r => r.key === nn.key).sort((a, b) => b.m - a.m);
+  // "at the touch" = a scored touch of this line in the last 15 minutes; otherwise the odds do not exist yet
+  const cur = same.find(r => lm - r.m <= 15 && lm >= r.m) || null, prior = cur ? same.find(r => r !== cur) : same[0];
+  const nm = nn.key === 'open' ? 'Open' : (NM[nn.key] || nn.key);
+  const bBlock = cur ? `<div class="big">${pct(cur.p)} <span style="font-size:13px;font-weight:600;color:var(--text3)">big next hour</span></div>
+      <div class="meter"><i style="width:${fin(cur.p) ? cur.p * 100 : 0}%"></i>${fin(cur.p_old) ? `<b style="left:${cur.p_old * 100}%"></b>` : ''}</div>
+      <div class="note" style="margin-top:0">benchmark ${pct(cur.p_old)} (forecast + clock alone)${fin(bDiff(cur)) && Math.abs(bDiff(cur)) >= DIFF_CUT ? ` &middot; <b style="color:${diffCol(cur)}">${Math.round(bDiff(cur) * 100) > 0 ? '+' : ''}${Math.round(bDiff(cur) * 100)} pts vs benchmark</b>` : ''} &middot; touch at ${HM.format(new Date(cur.time))}, no. ${cur.n}${cur.ret ? ' (return touch)' : ''}</div>
+      <h2 style="margin-top:10px">Which way, next 4 hours (base rates, not a call)</h2>${wwBars(cur)}
+      <div class="bar" style="margin-top:8px"><button class="btn" id="atlOpen">open this touch</button></div>`
+    : `<div class="p" style="margin-top:6px"><b>Odds appear at the touch.</b> <span class="mut">B% and through / rejected / neither are only worked out when a bar reaches the line.</span></div>`
+      + (prior ? `<div class="note">Earlier today on this line: ${HM.format(new Date(prior.time))} &middot; B ${pct(prior.p)} (benchmark ${pct(prior.p_old)})${wTop(prior) === 2 ? ' &middot; neither most likely' : ''}</div>` : '');
+  el.innerHTML = `<h2>At the line &middot; ${HM.format(new Date(D.bars[D.bars.length - 1][0] * 1000))} London</h2>
+    <div><span class="nm">${nm}</span> at ${px(nn.level)}${inBand ? ' <span class="chip">in the approach band</span>' : ''}</div>
+    <div class="p">Price ${px(c)} is <b>${nn.d >= 0 ? 'above' : 'below'}</b> it</div>
+    <div class="kv">
+      <div>Distance</div><div>${px(Math.abs(nn.d))} (line ${nn.d >= 0 ? 'below' : 'above'} price) &middot; ${fin(dS) ? dS.toFixed(2) + ' &times; the day\u2019s usual move' : '–'}</div>
+      <div>Budget used</div><div>${pct(bu)} of the usual day\u2019s range</div>
+    </div>
+    <div class="meter"><i style="width:${fin(bu) ? Math.min(100, bu * 100) : 0}%;background:${fin(bu) && bu >= 1 ? 'var(--l75)' : 'var(--blue)'}"></i></div>
+    ${bBlock}
+    <h2 style="margin-top:10px">Gaps, short vs long${v ? ' &middot; ' + bHM(v.b) : ''}</h2>
+    ${v ? GP.map(g => `<div class="kv" style="grid-template-columns:62px 40px 1fr"><div>${g}</div><div>${ord(v.G?.[g])}</div><div class="mut">${gapWord(v.G?.[g])}</div></div>`).join('') : '<div class="note">no vol strip yet</div>'}
+    <div class="note">Size only. Gaps are a state, not a forecast; through / rejected / neither are base rates, not a call. Approach band = &plusmn;${APPR_K} &times; the day\u2019s usual move, a display choice.</div>`;
+  if (cur) $('atlOpen').onclick = () => { select(cur); focus(cur); };
+}
+
 function list(){
-  const S = D.rows.slice().sort((a, b) => tOf(b) - tOf(a));
+  const c = lastClose(), away = r => fin(c) && fin(r.level) ? Math.abs(c - r.level) : Infinity;
+  const S = D.rows.slice().sort(LSORT === 'near' ? (a, b) => away(a) - away(b) || tOf(b) - tOf(a) : (a, b) => tOf(b) - tOf(a));
   if (!S.length) { $('list').innerHTML = '<div class="note">No line touched yet (rows run 02:05&ndash;20:00 London).</div>'; return; }
-  $('list').innerHTML = `<table><thead><tr><th>London</th><th>Line</th><th>No.</th><th>Level</th><th>Odds</th><th>Benchmark</th><th>Usual &plusmn;</th><th>Big at</th><th>Hour did</th><th>Up / down</th><th>Outcome</th><th>Engine nearer?</th><th>4 h: through / rej / neither</th><th>Arrow</th><th>Went</th></tr></thead><tbody>${S.map(r => {
-    const h = r.hour || {}, nearer = r.y >= 0 && fin(r.p) && fin(r.p_old) ? Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old) : null;
-    return `<tr data-k="${keyOf(r)}"><td>${HM.format(new Date(r.time))}</td><td>${lineName(r)}</td><td>${r.n}</td><td>${px(r.level)}</td><td><b>${pct(r.p)}${r.late ? '*' : ''}</b></td><td class="mut">${pct(r.p_old)}</td><td>${px(h.usual)}</td><td>${px(h.bigAt)}</td><td>${fin(h.real) ? px(h.real) : '<span class="mut">–</span>'}</td><td>${fin(h.up) ? `<span class="up">${sx(h.up)}</span> / <span class="dn">${sx(-h.down)}</span>` : ''}</td><td>${r.y === 1 ? '<span class="up">big</span>' : r.y === 0 ? 'normal' : '<span class="mut">waiting</span>'}</td><td>${nearer == null ? '' : nearer ? '<span class="up">&check;</span>' : '<span class="dn">&cross;</span>'}</td><td class="mut">${wOdds(r)}</td><td>${leanTxt(r)}</td><td>${r.ret && !lean(r) ? '' : wOut(r) + leanMark(r)}</td></tr>`; }).join('')}</tbody></table>`;
+  const o = D.day?.open, sg = D.day?.sig, awayS = r => fin(o) && fin(sg) && sg > 0 && Number.isFinite(away(r)) ? (away(r) / (sg * o)).toFixed(2) : '–';
+  const gAt = r => { const v = markAt(r.m); return v ? GP.map(g => fin(v.G?.[g]) ? Math.round(v.G[g] * 100) : '–').join(' / ') : '–'; };
+  $('list').innerHTML = `<table><thead><tr><th>London</th><th>Line</th><th>No.</th><th>Level</th><th title="distance from the latest price, in day sigmas">Away now</th><th>Odds</th><th>Benchmark</th><th title="range so far over the usual day's range (p50), at the touch">Budget at touch</th><th title="${GP.join(' / ')} percentiles at the touch; state, not a forecast">Gaps at touch</th><th>Usual &plusmn;</th><th>Big at</th><th>Hour did</th><th>Up / down</th><th>Outcome</th><th>Engine nearer?</th><th>4 h: through / rej / neither</th><th>Arrow</th><th>Went</th></tr></thead><tbody>${S.map(r => {
+    const h = r.hour || {}, nearer = r.y >= 0 && fin(r.p) && fin(r.p_old) ? Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old) : null, dd = bDiff(r), hi = fin(dd) && Math.abs(dd) >= DIFF_CUT;
+    return `<tr data-k="${keyOf(r)}"${hi ? ` class="diff" title="B% ${Math.round(dd * 100) > 0 ? '+' : ''}${Math.round(dd * 100)} pts vs the benchmark (display cut 10 pts, not an edge)"` : ''}><td>${HM.format(new Date(r.time))}</td><td>${lineName(r)}</td><td>${r.n}</td><td>${px(r.level)}</td><td class="mut">${awayS(r)}</td><td><b style="color:${hi ? diffCol(r) : 'inherit'}">${pct(r.p)}${r.late ? '*' : ''}</b></td><td class="mut">${pct(r.p_old)}</td><td>${pct(budgetAt(r))}</td><td class="mut">${gAt(r)}</td><td>${px(h.usual)}</td><td>${px(h.bigAt)}</td><td>${fin(h.real) ? px(h.real) : '<span class="mut">–</span>'}</td><td>${fin(h.up) ? `<span class="up">${sx(h.up)}</span> / <span class="dn">${sx(-h.down)}</span>` : ''}</td><td>${r.y === 1 ? '<span class="up">big</span>' : r.y === 0 ? 'normal' : '<span class="mut">waiting</span>'}</td><td>${nearer == null ? '' : nearer ? '<span class="up">&check;</span>' : '<span class="dn">&cross;</span>'}</td><td class="mut">${wOdds(r)}</td><td>${leanTxt(r)}</td><td>${r.ret && !lean(r) ? '' : wOut(r) + leanMark(r)}</td></tr>`; }).join('')}</tbody></table>`;
   document.querySelectorAll('#list tbody tr').forEach(tr => tr.onclick = () => { const r = D.rows.find(x => keyOf(x) === tr.dataset.k); select(r); focus(r); });
   const say = (done, what) => done.length ? `Today, live ${what} with an outcome: ${done.length}. Engine said ${pct(done.reduce((a, r) => a + r.p, 0) / done.length)} on average (benchmark ${pct(done.reduce((a, r) => a + r.p_old, 0) / done.length)}); big hours followed ${pct(done.filter(r => r.y === 1).length / done.length)}; engine nearer on ${pct(done.filter(r => Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old)).length / done.length)}.` : '';
   const dn = D.rows.filter(r => !r.late && r.y >= 0 && fin(r.p) && fin(r.p_old));
@@ -434,12 +560,12 @@ async function load(keepView){
     // a new market or day: rescale the price axis (dragging it switches auto-scale off and the old market's prices would stay)
     if (FRESH) { chart.priceScale('right').applyOptions({autoScale:true}); if (!SEL) $('sel').innerHTML = SEL0; }
     FRESH = false;
-    draw(); list(); cpList(); strip(); if (SEL) select(SEL);
+    draw(); list(); cpList(); strip(); mini(); atl(); if (SEL) select(SEL);
     if (range) chart.timeScale().setVisibleRange(range); else chart.timeScale().fitContent();
     $('stamp').textContent = `${MK} · ${j.session} · ${j.bars.length} minutes · ${j.live ? 'live, refreshes every minute' : !DAY ? 'market closed: latest stored session' : 'stored session'}`;
   } catch(e){
     if (n !== LOADN) return;
-    if (FRESH) { D = null; SEL = null; draw(); cs.setMarkers([]); heat([]); for (const x of ['list', 'cpList', 'strip', 'listNote']) $(x).textContent = ''; $('sel').innerHTML = SEL0; }   // never leave the last market's chart under this one's name
+    if (FRESH) { D = null; SEL = null; draw(); cs.setMarkers([]); heat([]); for (const x of ['list', 'cpList', 'strip', 'listNote', 'mini']) $(x).textContent = ''; atl(); $('sel').innerHTML = SEL0; }   // never leave the last market's chart under this one's name
     $('stamp').innerHTML = '<span class="err">' + mk + ': ' + e.message + '</span>';
   }
   score();
@@ -464,8 +590,13 @@ $('tf').onclick = () => { TF = TF === 1 ? 5 : 1; $('tf').textContent = TF + ' mi
 $('tr').onclick = () => { TR = !TR; $('tr').textContent = 'Trades: ' + (TR ? 'on' : 'off'); $('tr').setAttribute('aria-pressed', String(TR));
   if (!TR) { $('trNote').style.display = 'none'; $('trNote').innerHTML = ''; }
   draw(); };
+$('arw').onclick = () => { ARW = !ARW; $('arw').textContent = 'Arrow: ' + (ARW ? 'on' : 'off'); $('arw').setAttribute('aria-pressed', String(ARW)); draw(); };
+$('lsort').onclick = () => { LSORT = LSORT === 'near' ? 'time' : 'near'; $('lsort').textContent = LSORT === 'near' ? 'Sort: nearest line first' : 'Sort: latest first'; if (D) list(); };
+// the sticky header wraps onto several lines (40 market tabs), so the At-the-line card sits below its real height
+const hdrH = () => document.documentElement.style.setProperty('--hdrH', document.querySelector('.hdr').offsetHeight + 'px');
+hdrH();
 initChart(); tabs(); if (DAY) $('day').value = DAY; load(false);
-window.addEventListener('resize', () => { if (D) heat(D.dist || []); });
+window.addEventListener('resize', () => { hdrH(); if (D) heat(D.dist || []); });
 setInterval(() => { if (!DAY || DAY === LDATE.format(new Date())) load(true); }, 60000);
 </script>
 </body>

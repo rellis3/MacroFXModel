@@ -4,7 +4,7 @@ Sources (all under %LOCALAPPDATA%/MacroFXModel, never in git, never on Railway b
 
   orderflow/      Databento GLBX 6E/6J trades + mbp-1 (.dbn.zst), 1-minute bars
                   (bars_1m/<root>/<year>.parquet), MANIFEST.json, logs   -> R2 orderflow/<same path>
-                  (layout as plans/DATA_AND_INTEGRATION_TRACKER.md row "CME FX futures order flow")
+                  (layout as plans/archive/DATA_AND_INTEGRATION_TRACKER.md row "CME FX futures order flow")
   orderflow_5m/, absorption_5m/, delta_line_1m/  derived research tables -> R2 orderflow/derived/<dir>/<file>
   nt8_live/       NT8 raw ticks / book / depth per contract per day       -> R2 nt8_live/<contract>/<file>
 

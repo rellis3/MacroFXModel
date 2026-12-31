@@ -23,6 +23,92 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'implied-term-dislocation', domain: 'volatility', verdict: 'underpowered', date: '2026-12-31', doc: 'forge/IMPLIED_TERM_DISLOCATION_PREREG.md', also: ['analysis/output/implied-term-dislocation/RESULTS.md'],
+    claim: 'The S&P options market\'s own short- vs longer-dated implied vol (VIX9D / VIX / VIX3M / VIX6M gaps) adds to next-day big-session odds beyond the daily strong control (forecast, realised vol 1/5/22 days, releases, weekday).',
+    result: 'Power step only; no implied-vol feature was read. On 1,484 out-of-sample S&P days (2017-10 to 2026-07; big session 21.0%) a planted signal passes the rule (add > 0, 95% range clear of 0, both halves > 0) 3% of the time at +0.3%, 8% at +0.6%, 20% at +1.0% and 38% at +2.0% with 3 random columns (6 columns: 0 / 4 / 4 / 14%); placebo false-pass 0% at both widths. 80% power is not reached even at +2.0%, so the effect size of interest (the intraday gaps\' +0.3 to +1.0%) cannot be detected on daily S&P. Owner 2026-12-31: banked UNDERPOWERED, no real run.',
+    use: 'Implied term structure is not a size input on the S&P desk. A page may say "untested: daily history too short to detect a small effect", never that implied gaps add or do not add. Reopen only with intraday implied, a much longer term-structure history, or a test declared large-effect-only up front.',
+    instruments: ['SPX500'],
+  },
+  {
+    id: 'macro-lean-backtest-sameday', domain: 'price', verdict: 'null', date: '2026-12-31', doc: 'forge/MACRO_LEAN_BACKTEST_PREREG.md', also: ['analysis/output/macro-lean-backtest/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD'],
+    claim: 'At 08:00 London, taking the side the site macro bias leans (rule macro-bias-1: rates, last data surprise, mood, oil or copper, one vote each) on seven dollar pairs and closing at 21:00 pays after the real spread',
+    result: 'NULL. 2018-07 to 2026-07, OANDA bid/ask M1, 10,127 calls on 2,067 mornings: net -0.079 of a usual day [-0.101, -0.055], opposite side -0.105, random sides 95th percentile -0.077; both halves negative; MDE 0.033 vs bar 0.05. At mid with no costs +0.014. Clear leans -0.090; no pair and no single vote made money. Figures are after an audit fixed publication times (first run -0.082, same verdict).',
+    use: 'The lean stays as an explanation of where the macro facts point. Never present it as a side to trade in the dollar pairs, and say it was tested. Gold, indices, oil and the rate-futures votes were not in this test; the forward record (macro-bias-forward) goes on.',
+  },
+
+  {
+    id: 'macro-lean-backtest-5d', domain: 'price', verdict: 'null', date: '2026-12-31', doc: 'forge/MACRO_LEAN_BACKTEST_PREREG.md', also: ['analysis/output/macro-lean-backtest/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD'],
+    claim: 'At 08:00 London, taking the side the site macro bias leans (rule macro-bias-1) on seven dollar pairs and holding five sessions pays after the real spread and financing',
+    result: 'NULL. 2018-07 to 2026-07, 10,174 calls on 2,074 mornings: net -0.060 of a usual five-day move [-0.099, -0.022], opposite side -0.075, random sides 95th percentile -0.050; halves -0.097 and -0.024. MDE 0.055 is just above the 0.05 bar, but the interval rules the bar out. At mid with no costs +0.005. Figures are after the audit corrections (first run -0.059, same verdict).',
+    use: 'The lean stays as an explanation of where the macro facts point. Never present it as a side to trade in the dollar pairs, and say it was tested. Gold, indices, oil and the rate-futures votes were not in this test; the forward record (macro-bias-forward) goes on.',
+  },
+
+  {
+    id: 'vol-surface-volume-time', domain: 'volatility', verdict: 'context', date: '2026-12-30', doc: 'forge/VOL_SURFACE_VOLUME_TIME_PREREG.md', also: ['analysis/output/vol-surface-volume-time/RESULTS.md'],
+    claim: 'C.OG\'s short-vs-long vol gaps, measured on a traded-volume clock instead of a minute clock, add to next-hour big-move odds beyond the strong control (recent realised vol 30 min / 2 h / day, releases, 15-min clock, forecast) and beat the same gaps on the clock (NT8 NQ, GC, 6E futures; 5-minute rows 07:00-20:00 London; size only).',
+    result: 'run by 2026-12-30 (pre-registered, A1-A3 amendments before each run; bug audit clean on the A3 rerun). Next hour, volume-time gaps over control: NQ +0.38% [0.10, 0.66], GOLD +0.30% [0.13, 0.46], EURUSD -0.05% [-0.14, 0.03]; volume over the clock twin -0.37 / -0.20 / -0.49% (worse on 3 of 3; ranges below 0 on NQ and EURUSD). Pass rule (add passes and beats the twin on 2 of 3) met on 0 of 3. 2-hour expansion: same picture. Power was adequate for an 8-column family (60% on 2 of 3 at +0.3%). Speed and acceleration not run (0-1% power in the A1 power run; owner closed them for this reading). The clock-time gaps were the comparison only and are not banked as a new result.',
+    use: 'Volume time brings no new information for the vol layer: keep the gaps in clock time (time-of-day adjusted). No new validated edge; never cite this as direction or as a trade.',
+    instruments: ['NQ', 'GOLD', 'EURUSD'],
+  },
+  {
+    id: 'es-option-size-implied', domain: 'volatility', verdict: 'context', date: '2026-12-30', doc: 'forge/ES_OPTION_MOVE_SIZE_PREREG.md', also: ['analysis/output/es-option-move-size/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'The price of same-day ES options, read at 10:30 to 14:30 New York, says how big the rest of the S&P day will be beyond recent and same-day volatility, the range so far and Fed days',
+    result: 'CONTEXT. +0.129 log range per one-sd surprise [+0.078, +0.173], 124 days, 29 Jun to 23 Dec 2026; beyond all 2,000 day shuffles; error on later days cut 7.0% [+1.8, +11.7]. Passed all five registered gates; demoted because the interval starts below the 0.10 bar. Audit clean.',
+    use: 'How far, never which way. Not on any screen. Whether it holds on new days is the forward record es-option-size-forward.',
+  },
+  {
+    id: 'es-option-size-volume', domain: 'volatility', verdict: 'null', date: '2026-12-30', doc: 'forge/ES_OPTION_MOVE_SIZE_PREREG.md', also: ['analysis/output/es-option-move-size/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'Unusually heavy same-day ES option trading so far today changes the size of the rest of the S&P day by 0.10 log per standard deviation, beyond what recent and same-day volatility, the range so far, Fed days and the option price already say',
+    result: 'NULL. +0.004 [-0.053, +0.055], 114 days, shuffle p 0.88. MDE 0.095 vs bar 0.10; 29 Jun to 23 Dec 2026. Audit clean.',
+    use: 'Do not size a day from this reading. A smaller effect is not ruled out.',
+  },
+  {
+    id: 'es-option-size-putcall', domain: 'volatility', verdict: 'null', date: '2026-12-30', doc: 'forge/ES_OPTION_MOVE_SIZE_PREREG.md', also: ['analysis/output/es-option-move-size/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'Puts outweighing calls in gamma, in the day\'s ES option trading so far changes the size of the rest of the S&P day by 0.10 log per standard deviation, beyond what recent and same-day volatility, the range so far, Fed days and the option price already say',
+    result: 'NULL. +0.026 [-0.017, +0.069], 124 days, shuffle p 0.21. MDE 0.075. Without the option price as a control it reads +0.071 [+0.025, +0.117]: the price already carries it vs bar 0.10; 29 Jun to 23 Dec 2026. Audit clean.',
+    use: 'Do not size a day from this reading. A smaller effect is not ruled out.',
+  },
+  {
+    id: 'es-option-size-net', domain: 'volatility', verdict: 'null', date: '2026-12-30', doc: 'forge/ES_OPTION_MOVE_SIZE_PREREG.md', also: ['analysis/output/es-option-move-size/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'More buying than selling of gamma in same-day ES options changes the size of the rest of the S&P day by 0.10 log per standard deviation, beyond what recent and same-day volatility, the range so far, Fed days and the option price already say',
+    result: 'NULL. +0.039 [-0.007, +0.080], 124 days, shuffle p 0.08 (needed 0.01). MDE 0.074 vs bar 0.10; 29 Jun to 23 Dec 2026. Audit clean.',
+    use: 'Do not size a day from this reading. A smaller effect is not ruled out.',
+  },
+  {
+    id: 'es-option-size-pin', domain: 'volatility', verdict: 'null', date: '2026-12-30', doc: 'forge/ES_OPTION_MOVE_SIZE_PREREG.md', also: ['analysis/output/es-option-move-size/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'Same-day ES option trading concentrated near the current price changes the size of the rest of the S&P day by 0.10 log per standard deviation, beyond what recent and same-day volatility, the range so far, Fed days and the option price already say',
+    result: 'NULL. -0.014 [-0.051, +0.031], 124 days, shuffle p 0.54. MDE 0.072 vs bar 0.10; 29 Jun to 23 Dec 2026. Audit clean.',
+    use: 'Do not size a day from this reading. A smaller effect is not ruled out.',
+  },
+  {
+    id: 'es-option-size-vs-cloud', domain: 'volatility', verdict: 'underpowered', date: '2026-12-30', doc: 'forge/ES_OPTION_SIZE_VS_SITE_PREREG.md', also: ['analysis/output/es-option-size-vs-site/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'The price of same-day ES options forecasts the rest of the S&P day\'s range with at least 10% less error than the Multiverse cloud',
+    result: 'UNDERPOWERED. +13.3% [98.33% CI -0.7, +25.8], 94 test days. MDE 18.2% vs bar 10%. 43% to 48% of the gain is two Fed days; without Fed days +8.4%, interval includes zero. Audit clean; the words are close calls.',
+    use: 'No screen uses it. Tested on new days by es-option-size-forward (first look at 130 days, about July 2027).',
+  },
+  {
+    id: 'es-option-size-vs-line', domain: 'volatility', verdict: 'underpowered', date: '2026-12-30', doc: 'forge/ES_OPTION_SIZE_VS_SITE_PREREG.md', also: ['analysis/output/es-option-size-vs-site/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'The price of same-day ES options forecasts the rest of the S&P day\'s range with at least 10% less error than the site\'s chosen daily line with the range used so far',
+    result: 'UNDERPOWERED. +12.0% [98.33% CI -1.9, +24.1], 94 test days. MDE 18.0% vs bar 10%. 43% to 48% of the gain is two Fed days; without Fed days +7.4%, interval includes zero. Described only: against the QLIKE line +11.8% [95% +0.3, +22.2], +6.2% without Fed days. Audit clean; the words are close calls.',
+    use: 'No screen uses it. Tested on new days by es-option-size-forward (first look at 130 days, about July 2027).',
+  },
+  {
+    id: 'es-option-size-adds-cloud', domain: 'volatility', verdict: 'underpowered', date: '2026-12-30', doc: 'forge/ES_OPTION_SIZE_VS_SITE_PREREG.md', also: ['analysis/output/es-option-size-vs-site/RESULTS.md'],
+    instruments: ['SPX500'],
+    claim: 'Adding the price of same-day ES options to the Multiverse cloud cuts its error on the rest of the S&P day\'s range by at least 10%',
+    result: 'UNDERPOWERED. +12.3% [98.33% CI -1.0, +24.0], 94 test days. MDE 17.0% vs bar 10%. 43% to 48% of the gain is two Fed days; without Fed days +7.9%, interval includes zero. Audit clean; the words are close calls.',
+    use: 'No screen uses it. Tested on new days by es-option-size-forward (first look at 130 days, about July 2027).',
+  },
+  {
     id: 'es-strike-bought', domain: 'positioning', verdict: 'null', date: '2026-12-30', doc: 'forge/ES_STRIKE_CONCENTRATION_PREREG.md', also: ['analysis/output/es-strike-concentration/RESULTS.md'],
     instruments: ['SPX500'],
     claim: 'When buying piles up at one same-day ES option strike (3 times its usual share, judged on the half hour before), the S&P moves towards or away from that strike over the next hour by 0.05 sigma',
@@ -1510,7 +1596,7 @@ export const DESK_EVIDENCE = [
     id: 'exhaustion-schedule', domain: 'volatility', verdict: 'null', date: '2026-10-04', doc: 'forge/EXHAUSTION_SCHEDULE_PREREG.md',
     claim: 'A planned, open-anchored "is the day done" schedule from the export calculation: for each London hour, the distance at which a running extreme is >= 80% likely to be the day\'s final one -- as a stand-aside level for continuation and as a fade level. 34 instruments, 2016-2026',
     result: 'DESIGN DEGENERATE -> NULL (analysis/surfaces/EXHAUSTION_SCHEDULE_RESULTS.md). The 80% schedule fitted to 0 sigma at every hour from ~16:00 London (any running extreme is >= 80% final by then) and to no level before 13:00; calibration "passed" (0.907 unseen) but only restates time of day; stand-aside untestable; fade not run. Post-hoc, both halves: P(a NEW running extreme is the day\'s final one) is ~0.15 07-11, ~0.31 14-17, ~0.35 17-20, ~0.64 20-24 London and FLAT across 0.5-2.5 sigma from the open within each band -- distance travelled adds almost nothing.',
-    use: 'There is no price-only distance-based exhaustion level at the export levels: a move that has travelled far is not more spent than one that has travelled a little at the same time of day. Exhaustion is a CLOCK effect: stop opening continuation trades late in the London day and bank them into the close; do not fade a new extreme because it is far from the open. Any exhaustion level with an edge needs information outside price (real order flow / absorption, fixes, expiries) -- see plans/ANALYSIS_2_ROADMAP.md Tier 1.',
+    use: 'There is no price-only distance-based exhaustion level at the export levels: a move that has travelled far is not more spent than one that has travelled a little at the same time of day. Exhaustion is a CLOCK effect: stop opening continuation trades late in the London day and bank them into the close; do not fade a new extreme because it is far from the open. Any exhaustion level with an edge needs information outside price (real order flow / absorption, fixes, expiries) -- see plans/archive/ANALYSIS_2_ROADMAP.md Tier 1.',
   },
   {
     id: 'breadth-tilt-semis', domain: 'price', verdict: 'null', date: '2026-10-16',
@@ -7340,6 +7426,18 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'implied-term-dislocation': { n: '1,484 test days (day bootstrap)', note: 'Planted-signal power 3/8/20/38% at +0.3/+0.6/+1.0/+2.0% (3 columns); 80% not reached at +2.0%: MDE above 2.0% vs an effect of interest of 0.3-1.0%' },
+  'macro-lean-backtest-sameday': { n: '2,067 mornings, 20-session blocks', note: 'MDE 0.033 vs bar 0.05: powered' },
+  'macro-lean-backtest-5d': { n: '2,074 overlapping mornings, 20-session blocks', note: 'MDE 0.055 vs bar 0.05; the interval top (-0.022) rules the bar out' },
+  'vol-surface-volume-time': { n: '1450-1464 test sessions a market (day-clustered bootstrap)', note: 'A1 power run: 8-column gaps family 30-81% power per market at +0.3% (60% on 2 of 3); MDE 0.30-0.40% under the full rule' },
+  'es-option-size-implied': { n: '124 days (620 checkpoints), whole-day bootstrap', note: 'MDE 0.085 log vs bar 0.10; interval clears zero, not the bar' },
+  'es-option-size-volume': { n: '114 days (570 checkpoints), whole-day bootstrap', note: 'MDE 0.095 log vs bar 0.10: powered, bar ruled out' },
+  'es-option-size-putcall': { n: '124 days (620 checkpoints), whole-day bootstrap', note: 'MDE 0.075 log vs bar 0.10: powered, bar ruled out' },
+  'es-option-size-net': { n: '124 days (620 checkpoints), whole-day bootstrap', note: 'MDE 0.074 log vs bar 0.10: powered, bar ruled out' },
+  'es-option-size-pin': { n: '124 days (620 checkpoints), whole-day bootstrap', note: 'MDE 0.072 log vs bar 0.10: powered, bar ruled out' },
+  'es-option-size-vs-cloud': { n: '94 test days (470 checkpoints), whole-day bootstrap', note: 'MDE 18.2% vs bar 10%; underpowered' },
+  'es-option-size-vs-line': { n: '94 test days (470 checkpoints), whole-day bootstrap', note: 'MDE 18.0% vs bar 10%; underpowered' },
+  'es-option-size-adds-cloud': { n: '94 test days (470 checkpoints), whole-day bootstrap', note: 'MDE 17.0% vs bar 10%; underpowered' },
   'es-strike-bought': { n: '107 days (310 events), whole-day bootstrap', note: 'MDE 0.034 sigma vs bar 0.05: powered, bar ruled out' },
   'es-strike-sold': { n: '111 days (425 events), whole-day bootstrap', note: 'MDE 0.029 sigma vs bar 0.05: powered, bar ruled out' },
   'es-option-flow-close': { n: '106 days (234 windows on 90 days), whole-day bootstrap', note: 'MDE 0.071 sigma vs bar 0.10: powered, bar ruled out' },

@@ -648,7 +648,7 @@ days. A large share of the vol (C), credit (F) and crowding (B) items would have
 
 ## 7. Sources read for this document
 
-`plans/DATA_ASSET_MAP.md`, `ENGINE_DATA_MAP.md`, `MARKET_STATE_ENGINE_PLAN.md`, `DATA_SPEC.md`, `RATES_NASDAQ_WORKLOG.md`,
+`plans/DATA_ASSET_MAP.md`, `archive/ENGINE_DATA_MAP.md`, `MARKET_STATE_ENGINE_PLAN.md`, `DATA_SPEC.md`, `RATES_NASDAQ_WORKLOG.md`,
 `FEATURE_MANIFEST.json`; `js/dataFeeds.js`, `dataArchive.js`, `agentRegistry.js` and its test, `quickTest.js`,
 `directionLedger.js`, `storeRegistry.js`, `serviceFlags.js`, `modelRouter.js`; `server.js` (`_QT_KEY` block at 7853,
 `_AI_JOBS` at 557, `_archiveDaily` at 43951, spread episodes at 8478, research-pod routes 6089-6330);

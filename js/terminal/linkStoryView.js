@@ -1,0 +1,56 @@
+// js/terminal/linkStoryView.js: draws js/terminal/linkStoryCore.js on the tabs that hold the evidence: [data-lnk="rates"] (Rates), [data-lnk="data"] (Macro, Economy),
+// [data-lnk="credit"] (Macro, Credit), [data-lnk="world"] and [data-lnk="assets"] (js/terminal/marketsPlain.js), [data-lnk="news"] (js/terminal/tabsPlain.js) and [data-ccy-story] (Currencies). Figures from the loader Today and Pair share (js/terminal/storyData.js).
+import { loadStory, storyInputs } from './storyData.js';
+import { bondsToday } from './worldStoryCore.js';
+import { EIGHT, sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, CSS } from './linkStoryCore.js';
+import { worldHtml, assetsHtml } from './marketsPlain.js';
+import { newsHtml, newsSay, readHtml } from './tabsPlain.js';
+import { economyLead } from './macroLeadCore.js';
+import { pairName } from './ccyLineView.js';
+import { CHAIN_LINKS } from '../macroChain.js';
+
+/* global E */
+if (typeof document !== 'undefined' && !globalThis.linkStory) {
+  if (!document.getElementById('lnk-css')) { const st = document.createElement('style'); st.id = 'lnk-css'; st.textContent = CSS; document.head.appendChild(st); }
+  const vis = e => !!e && e.offsetParent !== null, put = (b, t) => { if (b.lnkHtml !== t || (t && !b.firstChild)) { const op = [...b.querySelectorAll('details')].map(d => d.open); b.innerHTML = t; b.lnkHtml = t; b.querySelectorAll('details').forEach((d, n) => { if (op[n]) d.open = true; }); } b.dataset.done = '1'; }, hosts = () => [...document.querySelectorAll('[data-lnk],[data-ccy-story],[data-new-since],[data-deep-digest]')].filter(b => vis(b.parentElement));
+  // one market's own reason, for its Assets card: only a story told about that market itself. '' keeps the card's own headline line
+  const OWN = { COPPER: 'Copper', WTI: 'Oil', BRENT: 'Oil' }, whyHtml = (n, i) => { const c = i?.live?.markets?.[n]?.chgPct, t0 = i && OWN[n] ? newsSay(i)?.rows?.find(r => r.k === OWN[n])?.short : '', t = t0 && n === 'WTI' && Number.isFinite(c) ? t0.replace(/^Oil is (up|down) [\d.]+%/, `This oil is ${c > 0 ? 'up' : 'down'} ${Math.abs(c).toFixed(1)}%`) : t0; return t ? `<div class="nt-latest"><span class="muted">why, from today's headlines:</span><div style="font-size:13px">${t}</div></div>` : ''; };
+  let pick = null, mb = null, asked = false, wasOpen = null;
+  // the Deep dive's two slow reads (long-run value, option skew), asked for once an hour when its digest is on screen
+  const X = { at: 0, fv: null, skew: null }, extra = () => { if (Date.now() - X.at < 36e5) return; X.at = Date.now(); for (const [k, u] of [['fv', 'fair-value'], ['skew', 'options-skew']]) fetch(`/api/${u}`, { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(j => { if (j?.ok) { X[k] = j; paint(); } }).catch(() => {}); };
+  const board = () => { let e = null; try { e = typeof E === 'undefined' ? null : E?.['macro-engines-board']; } catch { e = null; } if (e?.cells) return e; if (!mb && !asked) { asked = true; fetch('/api/macro-engines-board', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(j => { mb = j; paint(); }).catch(() => {}); } return mb; };
+  function paint() {
+    const i = storyInputs(); if (!i) return;
+    for (const b of hosts()) try {
+      const k = b.dataset.lnk;
+      if (k === 'rates') put(b, meaningHtml(ratesMeaning(i)));
+      else if (k === 'data') { const m = board(); put(b, m ? meaningHtml(dataMeaning(i, economyLead({ mb: m, now: i.now }).rows)) : ''); }
+      else if (k === 'world') put(b, worldHtml(i.monitor, i.live?.open === false ? null : i.live?.markets, { story: newsSay(i)?.rows ?? [], news: i.news, now: i.now, bonds: i.bonds, today: i.today }));
+      else if (k === 'news') put(b, newsHtml(i));
+      else if (k === 'yields') { const u = i.live?.open === false ? null : bondsToday(i.bonds, 'USD'); put(b, u?.side ? `<p class="lnk-say" style="margin:0 0 10px"><b>US yields are ${u.side > 0 ? 'up' : 'down'} about ${(Math.abs(u.bp) / 100).toFixed(2)} points today</b> (a live estimate from bond futures). The figures below stop at the last close.</p>` : ''); }
+      else if (k === 'why') { const t = whyHtml(b.dataset.why, i); if (t) put(b, t); else b.dataset.done = '1'; }
+      else if (k === 'read') put(b, readHtml(i));
+      else if (k === 'assets') put(b, assetsHtml(i.live?.markets, newsSay(i)?.rows));
+      else if (k === 'credit') put(b, creditMeaningHtml(i, CHAIN_LINKS));
+      else if ('newSince' in b.dataset) { put(b, sinceHtml(sinceYesterday(i))); const r = b.parentElement; if (r?.id === 'changed' && r.firstElementChild !== b) r.prepend(b); }
+      else if (b.dataset.deepDigest) { extra(); const legs = (b.dataset.ddLegs || '').split(',').filter(Boolean); put(b, digestHtml(deepDigest({ ...i, inst: b.dataset.deepDigest, name: b.dataset.ddName, legs: legs.length === 2 && legs.every(c => c in i.today) ? legs : null, fv: X.fv, skew: X.skew }), b.dataset.ddName)); }
+      else {
+        // a currency opened from Today or a tile (window.openCurrency, js/terminal/ccyLineView.js) is the one told; then the reader's own press; then the one that has moved furthest
+        const op = globalThis.ccyLine?.pick?.() ?? null; if (op && op !== wasOpen) { wasOpen = op; pick = op; }
+        const far = Object.entries(i.today).sort((a, z) => Math.abs(z[1]) - Math.abs(a[1]))[0]?.[0] ?? 'USD';
+        const me = pick ?? far, others = EIGHT.filter(c => c !== me && Number.isFinite(i.today?.[c])).sort((a, z) => i.today[z] - i.today[a]).map(c => ccyStory(c, i));
+        put(b, ccyStoryHtml(ccyStory(me, i), { today: i.today, pairName, others }));
+      }
+    } catch (e) { console.warn('link story', e); b.dataset.done = '1'; }
+  }
+  function draw() { if (document.hidden || !hosts().length) return; paint(); loadStory().then(x => { if (x) paint(); }).catch(() => {}); }
+  const GO = { yields: ['macro', '#macro/rates'], rates: ['macro', '#macro/policy'], cal: ['cal'], pos: ['pos'] };
+  document.addEventListener('click', e => {
+    const t = s => e.target.closest?.(s), p = t('[data-ccy-story-pick]'), c = t('[data-lnk-ccy]'), q = t('[data-lnk-pair]'), g = t('[data-lnk-go]');
+    if (p) { pick = p.dataset.ccyStoryPick; paint(); } else if (c) { pick = c.dataset.lnkCcy; globalThis.openCurrency?.(c.dataset.lnkCcy); setTimeout(draw, 80); } else if (q) globalThis.openPairPage?.(q.dataset.lnkPair);
+    else if (g) { const to = GO[g.dataset.lnkGo]; if (to) { document.querySelector(`#tabs [data-t="${to[0]}"]`)?.click(); if (to[1]) location.hash = to[1]; } }
+  });
+  addEventListener('marketlive', draw); addEventListener('ccystrength', () => { if (!document.hidden && hosts().length) paint(); });
+  let tm = null; new MutationObserver(() => { if (tm) return; tm = setTimeout(() => { tm = null; if (hosts().some(b => !b.dataset.done) || (globalThis.ccyLine?.pick?.() ?? null) !== wasOpen) draw(); }, 180); }).observe(document.body, { childList: true, subtree: true });
+  globalThis.linkStory = { draw, whyHtml: n => whyHtml(n, OWN[n] ? storyInputs() : null), assetsHtml: () => { const i = storyInputs(); return assetsHtml(i?.live?.markets, i ? newsSay(i)?.rows : null); } }; draw();
+}

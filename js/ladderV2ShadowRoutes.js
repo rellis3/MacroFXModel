@@ -219,9 +219,18 @@ async function qlikeExportText(track = 'fut') {
 }
 
 // Today's per-line levels for every instrument (the vol-forecast-v3 charts overlay them); same stored board as the export.
-export async function qlikeTodayLevels(track = 'fut') {   // exported for the QLIKE level alerts (js/qlikeAlertRoutes.js), read only
-  const c = await qlikeBoard(track);
-  return { ok: true, track, session: c.session, levels: c.lv ?? {} };
+// day (2026-12-30): the board rolls to the next session at 22:00 London while the terminal's day runs to midnight, so for two hours every page lost today's lines and fell back to
+// the desk card's. With a day, that day's stored board is answered; with none stored (a weekend, a day before the store) the current one, whose session says which day it is.
+const qDays = new Map();
+const londonToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+async function storedDay(track, day) {
+  const k = `${track}|${day}`; if (qDays.has(k)) return qDays.get(k);
+  if (!r2Configured()) return null;
+  try { const st = await r2Get(`${Q_PREFIX}/${track}/${day}.json`); if (st?.session !== day || !st.lv) return null; if (qDays.size > 5) qDays.clear(); qDays.set(k, st); return st; } catch { return null; }
+}
+export async function qlikeTodayLevels(track = 'fut', day = null) {   // exported for the QLIKE level alerts (js/qlikeAlertRoutes.js), read only
+  const c = await qlikeBoard(track), old = day && /^\d{4}-\d{2}-\d{2}$/.test(day) && day !== c.session ? await storedDay(track, day) : null;
+  return { ok: true, track, session: old?.session ?? c.session, levels: old?.lv ?? c.lv ?? {} };
 }
 
 // ── PRE-OPEN shadow ladder (gold-calc-upgrades / calc-upgrades-wide; js/ladderPreopen.js) ───────────────────────
@@ -349,7 +358,7 @@ export function mountLadderV2Shadow(app) {
     try { res.json(await ovxLayerToday()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
   app.get('/api/vol-forecast/ladder-v2/qlike-today', async (req, res) => {
-    try { res.json(await qlikeTodayLevels(req.query.track === 'fut' ? 'fut' : 'cfd')); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    try { res.json(await qlikeTodayLevels(req.query.track === 'fut' ? 'fut' : 'cfd', req.query.day === 'today' ? londonToday() : null)); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
   app.get('/api/vol-forecast/ladder-v2/levels', async (req, res) => {
     try {

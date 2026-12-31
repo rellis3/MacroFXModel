@@ -5,7 +5,10 @@ import { densityGrid, priceRange, priceTicks, riverWords, chosenWords, levelWord
 import { doneBy } from './riverView.js';
 // 2026-12-29: typed levels in words, the tilt names its side, and the day a 60-session record completes
 assert.match(levelWords({ ok: true, price: 1.07, touch: [{ level: 1.065, p: 0.37 }] }), /^Your levels: 1\.06500 was reached before 22:00 in 37% of the sessions/); assert.equal(levelWords({ ok: true, touch: [] }), '');
-assert.match(chosenWords({ price: 1.07, chosen: { pts: [1.07, 1.071], pUp: 0.511, date: '2025-05-26', lean: { layers: [] } } }), /51\.1% of the tilted paths end above the price it starts from, against 50% with no tilt/);
+assert.match(chosenWords({ price: 1.07, chosen: { pts: [1.07, 1.071], pUp: 0.511, date: '2025-05-26', lean: { layers: [] } } }), /51\.1% of the tilted paths end above the price it starts from, against 50% with no tilt/);   // an old stored tilted line still reads right
+// 2026-12-31: the live line carries no tilt (how far only), and its words never speak of a lean
+{ const w = chosenWords({ price: 1.07, chosen: { pts: [1.07, 1.071], pUp: 0.5, date: '2025-05-26', lean: { layers: [] } } });
+  assert.match(w, /chosen for its shape alone: when the day moves and how far, not which way/); assert.doesNotMatch(w, /lean|tilt/i); }
 assert.equal(doneBy('2026-12-28', 5), '4 January 2027'); assert.equal(doneBy('2026-12-28', 0), null);
 
 const d = { ok: true, inst: 'EURUSD', k: 86, price: 1, open: 1, past: { C: [1], H: [1.01], L: [0.99] }, close: [0.98, 0.99, 1, 1.01, 1.02], library: { used: 100 },

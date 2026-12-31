@@ -1,6 +1,6 @@
 /**
  * MacroFX Decision-Zone Backtester — the honest, testable core of the
- * 20-document "MacroFXModel" spec (Chatgpt/*.md).
+ * 20-document "MacroFXModel" spec (archive/Chatgpt/*.md).
  *
  * WHAT THE 20 DOCS ACTUALLY CLAIM (and what this tests)
  *   The spec is a conceptual multi-engine architecture (volatility, Asia range,

@@ -26,12 +26,13 @@
 <div id="page">
   <div class="tl-crumb"><a href="../hub.html">COG Hub</a> / Course Notes / Quant &amp; Macro / Cross-Asset Synthesis, Part 1</div>
   <div class="tl-glosslink">🔎 <a href="../../theory-lab/glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
-  <div class="tl-kicker">Course Notes · Quant &amp; Macro · Lesson 6, part 1 of 2</div>
+  <div class="tl-kicker">Course Notes · Quant &amp; Macro · Lesson 6, part 1 of 2 · new edition: Lessons 9 and 11</div>
   <h1 class="tl-title">Cross-Asset Synthesis, Part 1: The Framework</h1>
-  <p class="tl-dek">Part 1 of 2. How a global macro fund reads rates, credit, currencies, equities and volatility as one story: the growth-and-inflation regime map, the data dashboard, the order in which markets react, and why stock-bond correlation is a variable. Part 2 tests the framework against three real episodes and asks where edge actually lives.</p>
+  <p class="tl-dek">Part 1 of 2. How a global macro fund reads rates, credit, currencies, equities and volatility as one story: the growth-and-inflation regime map, the data dashboard, the claim that markets react in order (and what testing it found), and why stock-bond correlation is a variable. Part 2 tests the framework against three real episodes and asks where edge actually lives.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — framework as taught, not a backtested strategy</span>
     <span>~27 min read</span>
+    <span>Updated 31 Dec 2026 against the course's December 2026 edition (Lesson 9, Macro Regimes, and the dashboard in Lesson 11)</span>
     <span>Difficulty: Intermediate</span>
     <span>Prereqs: <a href="qm-5-currency-flows.html">Quant &amp; Macro 5 (currency flows)</a> and the earlier lessons in this course</span>
   </div>
@@ -42,13 +43,19 @@
   <div class="tl-callout">
     <strong>Prefer pictures to prose?</strong> Try the <a href="qm-6-cross-asset-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
   </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch <a href="../../theory-lab/class.html?l=cog-macro-regimes">the Macro regimes: naming the season Class</a>: a teacher explains this lesson while the whiteboard draws it, about 17 minutes.
+  </div>
+  <!-- CLASS:END -->
 
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>One macro view can be expressed through rates, credit, currencies, equities, volatility or gold, each with a very different risk and reward. Choosing the expression, and watching what should confirm it, is the institutional habit. Looking at equities alone is watching one character of the film.</li>
-      <li>Growth (accelerating or decelerating) and inflation (rising or falling) make four regimes: Goldilocks, Reflation, Stagflation and Deflation. Each leans different asset classes. The money is in spotting the transition early, not in labelling the regime after the fact.</li>
-      <li>Markets that all tell the same story are <em>coherent</em>, and trends tend to persist. When they disagree, someone is wrong, the regime is changing, or the picture is genuinely uncertain. Divergences do not say what to do; they say <em>investigate</em>.</li>
+      <li>One macro view can be expressed through rates, credit, currencies, equities, volatility or gold, each with a very different risk and reward. Choosing the expression, and watching what should confirm it, is the institutional habit. Watching equities alone leaves most of the evidence unread.</li>
+      <li>Growth (accelerating or decelerating) and inflation (rising or falling) make four regimes: Goldilocks, Reflation, Stagflation and Deflation. The December 2026 edition adds two warnings. The fourth name is wrong for most of its examples (inflation fell, prices did not: that is <em>disinflation</em>). And the asset leans are averages over many cycles, not instructions.</li>
+      <li>Markets that all tell the same story are <em>coherent</em>. When they disagree, someone is wrong, the regime is changing, or the picture is genuinely uncertain. Divergences do not say what to do; they say <em>investigate</em>.</li>
+      <li>"Credit leads equities" and "bond volatility leads equity volatility" are taught as rules of thumb. Neither showed up when tested: each pair moves in the same window.</li>
       <li>Correlations are variables, not constants. The stock-bond correlation is negative when growth fears drive markets and positive when inflation fears do; 2022 was the year the assumption broke. In a liquidity crisis, correlations head towards 1.</li>
       <li><strong>This is part 1 of 2.</strong> It builds the framework and tests it with simulations. <a href="qm-6b-episodes-and-implementation.html">Part 2</a> works three real episodes (2022, Q4 2023, March 2023), shows how one view is expressed and sized across the capital structure, and gives the honest verdict: understanding the framework is not an edge, and none of it is proved here.</li>
     </ul>
@@ -56,7 +63,7 @@
 
   <figure class="tl-picture">
     <div class="tl-picture-label">The whole idea in one picture</div>
-    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five asset layers stepping down from rates, which price macro first, through credit, currencies and equities, to the volatility surface. Underneath, a bracket says that when the layers agree the market is coherent and conviction can be higher, and when they disagree you investigate. On the right, a growth-by-inflation grid shows Goldilocks, Reflation, Deflation and Stagflation.">
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five asset layers stepping down from rates, which the course places first, through credit, currencies and equities, to the volatility surface. Underneath, a bracket says that when the layers agree the market is coherent and conviction can be higher, and when they disagree you investigate. On the right, a growth-by-inflation grid shows Goldilocks, Reflation, Deflation and Stagflation.">
       <rect class="tlp-box blue" x="14" y="14" width="150" height="34" rx="6"/>
       <text class="tlp-text" x="24" y="36" font-size="13" font-weight="700">1 Rates, sovereigns</text>
       <rect class="tlp-box blue" x="34" y="56" width="150" height="34" rx="6"/>
@@ -67,8 +74,8 @@
       <text class="tlp-text" x="84" y="162" font-size="13" font-weight="700">4 Equities</text>
       <rect class="tlp-box blue" x="94" y="182" width="150" height="34" rx="6"/>
       <text class="tlp-text" x="104" y="204" font-size="13" font-weight="700">5 Volatility surface</text>
-      <text class="tlp-green" x="172" y="36" font-size="11" font-weight="700">first to price macro</text>
-      <text class="tlp-amber" x="232" y="162" font-size="11" font-weight="700">noisiest, last to price</text>
+      <text class="tlp-green" x="172" y="36" font-size="11" font-weight="700">first, as taught</text>
+      <text class="tlp-amber" x="232" y="162" font-size="11" font-weight="700">last, as taught</text>
       <text class="tlp-text3" x="14" y="234" font-size="11">order varies by episode: test it, do not assume it</text>
       <rect class="tlp-box green" x="330" y="20" width="120" height="86" rx="6" opacity=".55"/>
       <rect class="tlp-box amber" x="456" y="20" width="120" height="86" rx="6" opacity=".55"/>
@@ -84,9 +91,9 @@
       <text class="tlp-text2" x="516" y="168" text-anchor="middle" font-size="11">growth down, inflation up</text>
       <text class="tlp-text3" x="453" y="216" text-anchor="middle" font-size="11">inflation rising →</text>
       <text class="tlp-text3" x="322" y="62" font-size="11" text-anchor="end" transform="rotate(-90 322 62)">growth ↑</text>
-      <text class="tlp-text2" x="453" y="234" text-anchor="middle" font-size="12">agree = coherent = more conviction · disagree = investigate</text>
+      <text class="tlp-text2" x="453" y="234" text-anchor="middle" font-size="12">agree = one story · disagree = investigate</text>
     </svg>
-    <figcaption>Left: information tends to cascade down the capital structure, and the cleanest, most institution-driven markets move first. Right: two axes, growth and inflation, decide which asset classes lean which way. When the layers agree you have conviction; when they disagree, you have a question.</figcaption>
+    <figcaption>Left: the order the course teaches, from the cleanest, most institution-driven market down. Right: two axes, growth and inflation, decide which asset classes lean which way. When the layers disagree, you have a question. "Deflation" is the course's label; read it as disinflation (Section 02).</figcaption>
   </figure>
 
   <div class="tl-callout">
@@ -115,18 +122,17 @@
   <div class="tl-box intuition">
     <div class="tl-icon-badge blue">💡</div>
     <div class="tl-box-label">Plain-English intuition</div>
-    <h3>Why watching only equities is watching one character of a film</h3>
+    <h3>Five witnesses to one event</h3>
     <p>
       Think of the five layers as five witnesses to the same event. <strong>Government bond markets</strong> are cleaner, dominated by
-      institutions, and mathematically constrained (a bond's price is tied to its yield by arithmetic), so they tend to price macro news first.
+      institutions, and mathematically constrained (a bond's price is tied to its yield by arithmetic), so the course puts them first in line for macro news.
       <strong>Credit</strong> bridges company health and the macro picture; it is where cautious, downside-focused investors live.
       <strong>FX</strong> is policy divergence made tradeable. <strong>Equities</strong> have the broadest participation, so they are
-      noisy, narrative-driven and have retail flows, which is why they are often the <em>last</em> to price a macro shift.
+      noisy, narrative-driven and have retail flows, and the course puts them late in the line.
       <strong>Volatility</strong> is insurance pricing: how much people will pay to be protected.
     </p>
     <p>
-      If you only watch equities, the rates, credit and currency moves that already told the story hours-to-weeks earlier go unseen.
-      The point is not that equities are wrong. They are the witness who arrives last and talks loudest.
+      The useful part is not who speaks first. It is that five witnesses can contradict each other, and one cannot.
     </p>
   </div>
 
@@ -136,11 +142,11 @@
   </div>
 
   <h3>The capital structure as an information flow</h3>
-  <p>The course lays the layers out as a top-down information flow, from the market that is usually first to move down to the one that is usually last:</p>
+  <p>The course lays the layers out as a top-down information flow:</p>
   <div class="tl-table"><table>
     <thead><tr><th>Layer</th><th>What it tells you</th><th>Character</th></tr></thead>
     <tbody>
-      <tr><td>1 Rates / sovereign bonds</td><td>First to price macro shifts</td><td>Clean, institutional, mathematically constrained</td></tr>
+      <tr><td>1 Rates / sovereign bonds</td><td>Policy and growth expectations</td><td>Clean, institutional, mathematically constrained</td></tr>
       <tr><td>2 Credit (IG then HY)</td><td>Corporate health, risk appetite</td><td>Bridges fundamentals and macro</td></tr>
       <tr><td>3 FX</td><td>Policy divergence, global flows</td><td>Policy differences made tradeable</td></tr>
       <tr><td>4 Equity indices, then sectors, then single stocks</td><td>Broadest participation</td><td>Most noise, narrative-driven, retail flows</td></tr>
@@ -151,18 +157,20 @@
     <div class="tl-icon-badge amber">⚠️</div>
     <div class="tl-box-label">A discrepancy in the notes, left visible</div>
     <h3>The cascade order is not fixed</h3>
+    <p>
+      The course now gives the order three ways. This lesson's first section has Rates → Credit → FX → Equities. Its lead-lag section has Rates → FX → Credit → Equities. And Lesson 1 of the
+      December 2026 edition puts corporate credit <em>last</em>, with an example lag of about eight months behind policy, while Lessons 10 and 11 say credit typically leads equity.
+    </p>
     <p style="margin-bottom:0">
-      The course states the order two ways: Rates → Credit → FX → Equities in its first section and key takeaways, but Rates → FX → Credit → Equities in
-      its lead-lag section. The case studies in Part 2 show the order changes with the episode: late 2023 went rates, then credit, then FX, then equities;
-      March 2023 started in credit. Treat the cascade as a hypothesis about <em>who tends to move first</em> that you test, not as a rule.
+      Lesson 1 offers a way to square it: credit can be the last to feel policy and still be an early warning of a slowdown. That is a story, not a measurement. Treat every version as a hypothesis about <em>who tends to move first</em>. Section 04 shows what happened when two of them were tested.
     </p>
   </div>
 
   <h3>Coherence and incoherence</h3>
   <ul>
-    <li><strong>High coherence:</strong> every asset class prices the same scenario. Trends tend to persist, and trend-following tends to work.</li>
+    <li><strong>High coherence:</strong> every asset class prices the same scenario. The course says trends tend to persist here.</li>
     <li><strong>Low coherence:</strong> the stories conflict. Either someone is wrong (an opportunity), or markets are in transition (wait), or the uncertainty is genuine (reduce risk).</li>
-    <li>Coherence informs <em>conviction and size</em>, not just direction.</li>
+    <li>The course uses coherence to set <em>conviction and size</em>, not just direction.</li>
   </ul>
   <p>
     The course adds a quant note: coherence is measurable. A coherence score could track the stock-bond correlation against what the current regime
@@ -170,34 +178,39 @@
     into a single "regime uncertainty" reading. High- and low-coherence periods may suit trend-following and mean-reversion differently, which is testable.
   </p>
   <!-- DESK:START -->
-  <div class="tl-verdict untested">
-    <span class="tl-verdict-tag">Not tested here</span>
-    <span><strong>A cross-asset coherence score has not been tested on this desk.</strong> The idea that trend-following does better in high-coherence periods and mean-reversion in low-coherence ones is the course's, not a result.
-    <div class="tl-howtotest"><strong>How to test it:</strong> build the score from information available on each date only (rolling correlations against a pre-registered norm), split days into high and low terciles, and compare trend and mean-reversion returns after costs in each, on a period held out in advance. The honest outcome includes "no difference".</div></span>
+  <div class="tl-verdict underpowered" data-evidence="coherence-conviction" data-evidence-date="2026-11-15">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>Does agreement make a call better? (coherence-conviction)</strong> Days after equities, VIX, the US 2-year and the dollar had moved as one were compared with the rest: 30,571 entries on 2,385 dates, 2016 to 2026, of which 701 dates were coherent. The hit rate differed by −0.04 points [−2.1, +2.2] and the average result by +0.0014R [−0.037, +0.040]. Overall the verdict is underpowered, but a 5-point lift in hit rate is ruled out. Agreement describes the day; do not size up because of it.</span>
   </div>
   <!-- DESK:END -->
   <div class="tl-solid red">
     <strong>The reality check, in the course's own words:</strong> understanding the framework is not the same as having an edge. Markets are efficient at short horizons.
     The institutional edge is superior data infrastructure, systematic implementation, longer horizons and the capacity to hold through volatility.
-    This part builds the framework; Part 2 returns to why that matters.
   </div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
   <h2>The four-quadrant regime map</h2>
   <p>
     Growth and inflation are the two axes that matter most; Fed policy, earnings and credit conditions mostly flow from them.
-    <strong>Growth</strong> is accelerating or decelerating (ISM, employment, GDP). <strong>Inflation</strong> is rising or falling (CPI, PCE, breakevens).
-    Cross the two and you get four worlds.
+    <strong>Growth</strong> is accelerating or decelerating (read from ISM, employment, GDP). <strong>Inflation</strong> is rising or falling (read from CPI, PCE, breakevens).
+    Cross the two and you get four worlds. Note what defines them: <strong>economic data</strong>, not what stocks and bonds did last week.
   </p>
   <div class="tl-table"><table>
     <thead><tr><th>Regime</th><th>Growth / inflation</th><th>The world</th><th>Leans (as taught)</th><th>Examples given</th></tr></thead>
     <tbody>
       <tr><td><strong>Goldilocks</strong></td><td>↑ / ↓</td><td>Best of all worlds; central banks stay accommodative; risk assets thrive</td><td>Duration neutral; credit overweight; equities overweight (growth style); commodities selective; sell volatility</td><td>2017, mid-2019, late 2023</td></tr>
       <tr><td><strong>Reflation</strong></td><td>↑ / ↑</td><td>Economy running hot; central bank tightening bias; value and real assets outperform</td><td>Duration underweight; credit neutral; equities overweight (value style); commodities overweight; TIPS overweight</td><td>2021 reopening, 2004–2006</td></tr>
-      <tr><td><strong>Stagflation</strong></td><td>↓ / ↑</td><td>The worst outcome; central banks trapped; nowhere to hide except real assets and cash</td><td>Duration "complex"; credit underweight; equities underweight; defensives, gold and energy overweight; cash overweight</td><td>2022 (partial), the 1970s</td></tr>
-      <tr><td><strong>Deflation</strong></td><td>↓ / ↓</td><td>Risk-off; central banks ease aggressively; flight to quality dominates</td><td>Duration max overweight; credit IG only (no HY); equities underweight; quality factor overweight; safe-haven FX (JPY, CHF, USD); long volatility</td><td>2008, March 2020, 2015–16</td></tr>
+      <tr><td><strong>Stagflation</strong></td><td>↓ / ↑</td><td>The worst outcome; central banks trapped; nowhere to hide except real assets and cash</td><td><strong>No answer on duration</strong> (the course says "complex"); credit underweight; equities underweight; defensives, gold and energy overweight; cash overweight</td><td>2022 (partial), the 1970s</td></tr>
+      <tr><td><strong>Deflation</strong> / risk-off (read: disinflation)</td><td>↓ / ↓</td><td>Risk-off; central banks ease aggressively; flight to quality dominates</td><td>Duration max overweight; credit IG only (no HY); equities underweight; quality factor overweight; safe-haven FX (JPY, CHF, USD); long volatility</td><td>2008, March 2020, 2015–16</td></tr>
     </tbody>
   </table></div>
+
+  <h3>Three things the new edition says about its own map</h3>
+  <ol>
+    <li><strong>The stances are averages.</strong> They are where an allocator starts, over many cycles. No single cycle is the average, so the table is not a list of instructions.</li>
+    <li><strong>The fourth regime is misnamed.</strong> Deflation means prices fall. In most of the examples they did not: <em>inflation</em> fell. The proper word is <strong>disinflation</strong>. If prices rise 4% one year and 2% the next, that is disinflation, and everything still costs more. The course keeps the extreme label; read it as the mild case.</li>
+    <li><strong>Stagflation is the one cell with no duration answer.</strong> Long bonds tend to gain if the central bank cuts to rescue growth, and to lose if it raises to fight inflation. It is trapped between the two, so the map cannot say which.</li>
+  </ol>
 
   <div class="tl-chart interactive">
     <div class="tl-chart-label">Four-quadrant regime map: move the economy, watch the leans change</div>
@@ -241,7 +254,7 @@
     <div class="tl-readout">Regime: <b id="ca-q-regime">—</b> · weight on that regime: <b id="ca-q-weight">—</b> · style tilt: <b id="ca-q-style">—</b></div>
     <div class="tl-hint">Near the lines the map blends: the readout shows the dominant regime and how much of the weight it holds. At 50 and 3% every regime has a quarter.</div>
     <div class="tl-chart-caption">
-      The rule-based thresholds are the course's own examples (ISM above 50 means growth up; core CPI above 3% means inflation up). Weights are a smooth blend: growth-up probability \(p_g=\sigma\!\big((\text{ISM}-50)/1.5\big)\) and inflation-up probability \(p_\pi=\sigma\!\big((\text{CPI}-3)/0.5\big)\), with \(\sigma\) the logistic function; each regime's weight is the product (for example Goldilocks \(=p_g(1-p_\pi)\)). The bars are the weight-averaged leans from the table above (+1 long, −1 short, 0 neutral, selective, "complex" or not given). This is a teaching device, not the course's model and not a signal.
+      The rule-based thresholds are the course's own examples (ISM above 50 means growth up; core CPI above 3% means inflation up). They are a shortcut: a level of 3% is not the same as inflation <em>rising</em>, which is what the quadrant asks. Weights are a smooth blend: growth-up probability \(p_g=\sigma\!\big((\text{ISM}-50)/1.5\big)\) and inflation-up probability \(p_\pi=\sigma\!\big((\text{CPI}-3)/0.5\big)\), with \(\sigma\) the logistic function; each regime's weight is the product (for example Goldilocks \(=p_g(1-p_\pi)\)). The bars are the weight-averaged leans from the table above (+1 long, −1 short, 0 neutral, selective, "complex" or not given). This is a teaching device, not the course's model and not a signal.
     </div>
   </div>
   <script>
@@ -292,7 +305,7 @@
     <p>Two questions describe the weather of the economy: "is it speeding up or slowing down?" and "are prices rising or falling?" Two yes/no questions make four kinds of weather. In each kind of weather, some things do well, like ice cream on a hot day or umbrellas on a wet one. The trick is not naming today's weather; it is noticing the forecast changing.</p>
   </div>
 
-  <h3>Regime transitions: where the money is made</h3>
+  <h3>Regime transitions, as taught</h3>
   <p>The course's point is that the label matters less than the <em>move between labels</em>. For each transition it names leading indicators (what moves first) and confirmation (what should follow if the move is real):</p>
   <div class="tl-table"><table>
     <thead><tr><th>Transition</th><th>Leading indicators</th><th>Confirmation</th></tr></thead>
@@ -313,11 +326,12 @@
     The edge, if there is one, is <em>early transition detection</em> through forward-looking indicators and systematic monitoring, which is a much harder problem than naming the regime.
   </div>
   <!-- DESK:START -->
-  <div class="tl-verdict untested">
-    <span class="tl-verdict-tag">Not tested here</span>
-    <span><strong>Regime-conditional allocation (the "Leans" column) has not been tested on this desk.</strong> It is the course's framework, and a table of leans is not a backtest.
-    <div class="tl-howtotest"><strong>How to test it:</strong> classify each month from data published by then (vintage values, not later revisions), hold the table's leans for the next month, and compare against an equal-weight benchmark after costs, in-sample and out-of-sample, with the thresholds fixed beforehand. Repeat with a second classifier (a different threshold or a hidden-state model) and require the result to survive both.</div></span>
+  <div class="tl-verdict underpowered" data-evidence="growth-inflation-quadrant-usd" data-evidence-date="2026-11-15">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>Does the quadrant tilt what comes next?</strong> The map was rebuilt from the data as first published, 896 Fridays from 2009 to 2026, and scored on the following 1 to 8 weeks. The dollar, gold and the US indices all came back underpowered. At 4 weeks the dollar leaned the wrong way (−0.067σ [−0.202, +0.070]). US share indices were about zero (+0.018σ [−0.079, +0.114]), and leaned backwards after a quadrant change. Gold leaned the right way (+0.132σ [+0.005, +0.256]) but failed the correction for 21 cells and sat almost entirely in the second half. A large tilt is ruled out for the dollar and the indices.
+    The same study found that an older, friendlier table came mostly from data revisions nobody had at the time. So the quadrant is a description of the backdrop.</span>
   </div>
+  <p><strong>Two maps, same names.</strong> The desk's cross-asset panel also prints these four names, but works them out from <em>market prices</em> (curve, breakevens, high-yield spreads, VIX, commodities). The course works from <em>economic data</em>. The two can disagree on the same day without either being broken, so say which one you mean.</p>
   <!-- DESK:END -->
 
   <div class="tl-section-mark"><span>Section 03</span></div>
@@ -331,8 +345,8 @@
     <div class="tl-picture-label">Six tiers, from the plumbing to the real economy</div>
     <svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six stacked tiers: policy and liquidity, rates and curve, credit, FX, volatility, commodities. Each has a typical review cadence from weekly to daily, and a one-line description of what it shows.">
       <rect class="tlp-box purple" x="10" y="8" width="580" height="34" rx="6"/><text class="tlp-text" x="22" y="30" font-size="13" font-weight="700">1 Policy &amp; liquidity</text><text class="tlp-text2" x="230" y="30" font-size="12">balance sheet, reverse repo, TGA, conditions · weekly to monthly</text>
-      <rect class="tlp-box blue" x="10" y="48" width="580" height="34" rx="6"/><text class="tlp-text" x="22" y="70" font-size="13" font-weight="700">2 Rates &amp; curve</text><text class="tlp-text2" x="230" y="70" font-size="12">2Y, 10Y, 2s10s, real yield, breakeven, MOVE · first to price macro</text>
-      <rect class="tlp-box blue" x="10" y="88" width="580" height="34" rx="6"/><text class="tlp-text" x="22" y="110" font-size="13" font-weight="700">3 Credit &amp; risk appetite</text><text class="tlp-text2" x="230" y="110" font-size="12">IG, HY, CDX, EM spreads · often leads equities at turns</text>
+      <rect class="tlp-box blue" x="10" y="48" width="580" height="34" rx="6"/><text class="tlp-text" x="22" y="70" font-size="13" font-weight="700">2 Rates &amp; curve</text><text class="tlp-text2" x="230" y="70" font-size="12">2Y, 10Y, 2s10s, real yield, breakeven, MOVE · mostly daily</text>
+      <rect class="tlp-box blue" x="10" y="88" width="580" height="34" rx="6"/><text class="tlp-text" x="22" y="110" font-size="13" font-weight="700">3 Credit &amp; risk appetite</text><text class="tlp-text2" x="230" y="110" font-size="12">IG, HY, CDX, EM spreads · moves with equities</text>
       <rect class="tlp-box blue" x="10" y="128" width="580" height="34" rx="6"/><text class="tlp-text" x="22" y="150" font-size="13" font-weight="700">4 FX &amp; global flows</text><text class="tlp-text2" x="230" y="150" font-size="12">broad dollar, majors, basis swaps · the dollar is the key one</text>
       <rect class="tlp-box amber" x="10" y="168" width="580" height="34" rx="6"/><text class="tlp-text" x="22" y="190" font-size="13" font-weight="700">5 Volatility surface</text><text class="tlp-text2" x="230" y="190" font-size="12">VIX, term structure, VVIX, SKEW, MOVE · insurance prices</text>
       <rect class="tlp-box green" x="10" y="208" width="580" height="34" rx="6"/><text class="tlp-text" x="22" y="230" font-size="13" font-weight="700">6 Commodities &amp; real assets</text><text class="tlp-text2" x="230" y="230" font-size="12">oil, copper, gold, copper/gold, broad basket · demand &amp; inflation</text>
@@ -353,7 +367,7 @@
     </div>
     <div class="tl-eqbuild-step">
       <div class="tl-math">\[ \text{NL} \approx \text{Fed balance sheet} - \text{TGA} - \color{#10b981}{\text{RRP}} \]</div>
-      <p>Subtract the overnight reverse repo facility (<code>RRPONTSYD</code>, daily). A high balance means excess liquidity is parked idle; a falling balance means it is being deployed. Rising net liquidity tends to help risk assets; falling is a headwind.</p>
+      <p>Subtract the overnight reverse repo facility (<code>RRPONTSYD</code>, daily). A high balance means excess liquidity is parked idle; a falling balance means it is being deployed. The course calls rising net liquidity a tailwind for risk assets and falling a headwind.</p>
     </div>
   </div>
   <div class="tl-eq-break">
@@ -365,6 +379,12 @@
   <div class="tl-solid red">
     <strong>"Not mechanical."</strong> The course is explicit that net liquidity is <em>a condition, not a signal</em>. It tells you the wind direction, not when to buy.
   </div>
+  <!-- DESK:START -->
+  <div class="tl-verdict underpowered" data-evidence="net-liquidity-tailwind-spx" data-evidence-date="2026-10-21">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>net-liquidity-tailwind-spx:</strong> 786 Fridays, 2011 to 2026. The S&amp;P 500 returned 0.42 points more in the 4 weeks after a rising month than after a falling one [−0.47, +1.32]. Right sign, but it cannot be told from noise. The course's own "not a signal" is the right wording.</span>
+  </div>
+  <!-- DESK:END -->
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example (illustrative round numbers, not actual balances)</div>
@@ -392,9 +412,22 @@
     Step 5 is not a luxury. As the March 2023 case in Part 2 shows, some of the most important moves happen in days, and a weekly review is the wrong cadence for them.
   </p>
 
+  <h3>Four codes to fix before you wire anything</h3>
+  <p>The December 2026 edition lists 36 series, six per tier, and flags four of its own FRED codes as wrong or stale (checked by the course on 2 December 2026):</p>
+  <div class="tl-table"><table>
+    <thead><tr><th>Code</th><th>Listed as</th><th>What it really is</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td><code>TEDRATE</code></td><td>TED spread</td><td>Discontinued. It was built on dollar LIBOR, which FRED removed on 31 January 2022</td><td>Drop it. A SOFR-based funding spread asks a similar question</td></tr>
+      <tr><td><code>GOLDAMGBD228NLBM</code></td><td>Gold price</td><td>Withdrawn from FRED in 2022</td><td>Take gold from a futures or spot feed</td></tr>
+      <tr><td><code>DTWEXBGS</code></td><td>"DXY"</td><td>The Fed's <strong>broad</strong> trade-weighted dollar: a different basket on a different scale (125.4 on 24 December 2026)</td><td>Use it, but never with DXY levels such as 100 or 105</td></tr>
+      <tr><td><code>BAMLEMCBPIOAS</code></td><td>"EM Sovereign" spread</td><td>Emerging-market <strong>corporate</strong> bonds</td><td>Relabel it. It is not government risk</td></tr>
+    </tbody>
+  </table></div>
+  <p>The third one is easy to miss: a "DXY above 105 means strong dollar" rule fed the broad index at 125 fires every day, and nothing on screen looks broken.<!-- DESK:START --> This desk had that fault in its own code until 17 December 2026.<!-- DESK:END --> One more trap: FRED now serves only about three years of the ICE high-yield series (<code>BAMLH0A0HYM2</code>), so a long backtest needs another source.</p>
+
   <details class="tl-section-collapse">
     <summary><h2>Reference: the six tiers, series and codes</h2></summary>
-    <p>Codes are the course's; availability changes. FRED discontinued <code>TEDRATE</code> (LIBOR) and the LBMA gold series <code>GOLDAMGBD228NLBM</code>, so verify a series exists before wiring it into anything.</p>
+    <p>Codes are the course's, with the four corrections above applied. "What it shows" is the course's reading, not a tested signal.</p>
 
     <h3>Tier 1: policy and liquidity (weekly to monthly)</h3>
     <div class="tl-table"><table>
@@ -409,7 +442,7 @@
       </tbody>
     </table></div>
 
-    <h3>Tier 2: rates and curve (the first market to price macro shifts)</h3>
+    <h3>Tier 2: rates and curve</h3>
     <div class="tl-table"><table>
       <thead><tr><th>Series</th><th>Source / code</th><th>What it shows</th></tr></thead>
       <tbody>
@@ -418,20 +451,20 @@
         <tr><td>2s10s spread</td><td>FRED <code>T10Y2Y</code> (daily)</td><td>Curve shape; negative = inverted = recession signal; watch direction as much as level</td></tr>
         <tr><td>10Y real yield (TIPS)</td><td>FRED <code>DFII10</code> (daily)</td><td>Key driver for gold, growth stocks, long-duration assets</td></tr>
         <tr><td>10Y breakeven</td><td>FRED <code>T10YIE</code> (daily)</td><td>Rising = reflation or stagflation risk</td></tr>
-        <tr><td>MOVE index</td><td>Bloomberg <code>MOVE Index</code> (daily)</td><td>Bond-market VIX; elevated MOVE often precedes equity volatility spikes</td></tr>
+        <tr><td>MOVE index</td><td>Bloomberg <code>MOVE Index</code> (daily)</td><td>Treasury-market volatility, the bond version of the VIX; the two move together (Section 04)</td></tr>
       </tbody>
     </table></div>
 
-    <h3>Tier 3: credit and risk appetite (credit typically leads equity at turning points)</h3>
+    <h3>Tier 3: credit and risk appetite</h3>
     <div class="tl-table"><table>
       <thead><tr><th>Series</th><th>Source / code</th><th>What it shows</th></tr></thead>
       <tbody>
         <tr><td>IG credit spread</td><td>FRED <code>BAMLC0A0CM</code> (daily)</td><td>IG option-adjusted spread; quality risk appetite</td></tr>
-        <tr><td>HY credit spread</td><td>FRED <code>BAMLH0A0HYM2</code> (daily)</td><td>The key risk-appetite gauge; widening = risk-off, often leads equity</td></tr>
+        <tr><td>HY credit spread</td><td>FRED <code>BAMLH0A0HYM2</code> (daily)</td><td>The key risk-appetite gauge; widening = risk-off</td></tr>
         <tr><td>CDX IG</td><td>Bloomberg <code>CDX.NA.IG</code> (daily)</td><td>Tradeable IG index, more liquid than cash bonds</td></tr>
-        <tr><td>CDX HY</td><td>Bloomberg <code>CDX.NA.HY</code> (daily)</td><td>Correlated with equities but often leads at turning points</td></tr>
-        <tr><td>EM sovereign spread</td><td>FRED <code>BAMLEMCBPIOAS</code> (daily)</td><td>Global risk appetite and dollar-funding stress</td></tr>
-        <tr><td>TED spread</td><td>FRED <code>TEDRATE</code> (daily)</td><td>Interbank stress; less relevant after LIBOR, the concept still matters</td></tr>
+        <tr><td>CDX HY</td><td>Bloomberg <code>CDX.NA.HY</code> (daily)</td><td>Tradeable HY index; moves with equities</td></tr>
+        <tr><td>EM corporate spread (course label: "EM Sovereign")</td><td>FRED <code>BAMLEMCBPIOAS</code> (daily)</td><td>Global risk appetite and dollar-funding stress</td></tr>
+        <tr><td>TED spread</td><td>FRED <code>TEDRATE</code> (daily)</td><td><strong>Discontinued January 2022.</strong> Interbank stress; the concept still matters</td></tr>
       </tbody>
     </table></div>
 
@@ -439,12 +472,12 @@
     <div class="tl-table"><table>
       <thead><tr><th>Series</th><th>Source / code</th><th>What it shows</th></tr></thead>
       <tbody>
-        <tr><td>Broad dollar</td><td>FRED <code>DTWEXBGS</code> (daily)</td><td>Strong USD = headwind for EM, commodities, US multinational earnings</td></tr>
+        <tr><td>Broad dollar (course label: "DXY")</td><td>FRED <code>DTWEXBGS</code> (daily)</td><td>Strong USD = headwind for EM, commodities, US multinational earnings</td></tr>
         <tr><td>EUR/USD</td><td>FRED <code>DEXUSEU</code> (daily)</td><td>Fed vs ECB divergence; weak EUR = Europe struggling</td></tr>
         <tr><td>USD/JPY</td><td>FRED <code>DEXJPUS</code> (daily)</td><td>Carry barometer; JPY strength = risk-off or carry unwind; watch BoJ intervention</td></tr>
         <tr><td>AUD/USD</td><td>FRED <code>DEXUSAL</code> (daily)</td><td>Risk currency, China proxy; weakness = global growth or commodity-demand fears</td></tr>
         <tr><td>EUR/USD basis swap</td><td>Bloomberg <code>EUBS3 Curncy</code> (daily)</td><td>Widening = dollar funding stress; blowout = crisis (March 2020)</td></tr>
-        <tr><td>EM FX index</td><td>Bloomberg <code>FXJPEMCS</code> (daily)</td><td>EM FX weakness often leads broader risk-off</td></tr>
+        <tr><td>EM FX index</td><td>Bloomberg <code>FXJPEMCS</code> (daily)</td><td>The course: weakness can come before broader risk-off (not tested here)</td></tr>
       </tbody>
     </table></div>
 
@@ -456,7 +489,7 @@
         <tr><td>VIX term structure</td><td>CBOE <code>VIX</code>, <code>VIX3M</code>, <code>VIX6M</code> (daily)</td><td>Normal = contango; inverted (backwardation) = near-term fear</td></tr>
         <tr><td>VVIX</td><td>CBOE <code>VVIX</code> (daily)</td><td>Uncertainty about uncertainty; can spike before VIX</td></tr>
         <tr><td>Skew</td><td>CBOE <code>SKEW</code> (daily)</td><td>Tail-hedging demand; crash-fear indicator</td></tr>
-        <tr><td>MOVE index</td><td>Bloomberg (daily)</td><td>Often leads VIX at macro turning points (preceded March 2023)</td></tr>
+        <tr><td>MOVE index</td><td>Bloomberg (daily)</td><td>Rate volatility. Taught as leading VIX at turning points; tested in Section 04</td></tr>
         <tr><td>MOVE/VIX ratio</td><td>derived (daily)</td><td>High = bond uncertainty outpacing equity: a macro stress signal</td></tr>
       </tbody>
     </table></div>
@@ -467,7 +500,7 @@
       <tbody>
         <tr><td>WTI crude</td><td>FRED <code>DCOILWTICO</code> (daily)</td><td>Demand proxy and inflation input; rising = reflation, crashing = growth fear or glut</td></tr>
         <tr><td>Copper</td><td>FRED <code>PCOPPUSDM</code> (monthly; daily via futures)</td><td>"Dr. Copper": global manufacturing and China lead</td></tr>
-        <tr><td>Gold</td><td>FRED <code>GOLDAMGBD228NLBM</code> (daily)</td><td>Inverse real-yield proxy; fear hedge; inflation hedge in some regimes</td></tr>
+        <tr><td>Gold</td><td><code>GOLDAMGBD228NLBM</code> withdrawn 2022; use a futures or spot feed</td><td>Inverse real-yield proxy; fear hedge; inflation hedge in some regimes</td></tr>
         <tr><td>Copper/gold ratio</td><td>derived (daily)</td><td>Rising = growth optimism; falling = defensive</td></tr>
         <tr><td>Bloomberg Commodity Index</td><td>Bloomberg <code>BCOM</code> (daily)</td><td>Broad basket; trend reflects global growth and inflation</td></tr>
         <tr><td>Natural gas</td><td>FRED <code>DHHNGSP</code> (daily)</td><td>Seasonal and regional; European TTF matters for EU inflation</td></tr>
@@ -478,7 +511,7 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Lead-lag and divergences</h2>
   <p>
-    Because information flows through markets in sequence, a move in one layer can be an early warning for another. The course gives a playbook by scenario, and tells you what to do when the layers disagree.
+    The course reads the layers as a sequence, so that a move in one could warn you about another. It gives a playbook by scenario, and tells you what to do when the layers disagree.
   </p>
   <div class="tl-table"><table>
     <thead><tr><th>Scenario</th><th>What you would see</th><th>Versus its opposite</th></tr></thead>
@@ -492,7 +525,7 @@
   <h3>Reading divergences</h3>
   <p>When asset classes disagree, someone is wrong, or you are missing information. The course's three examples:</p>
   <div class="tl-takeaways">
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Equities rallying, credit widening.</strong> Credit sees risks equities ignore; historically credit is often right at turning points.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Equities rallying, credit widening.</strong> The course's reading is that credit sees risks equities ignore. A general lead was tested and not found (end of this section), so look for the reason rather than assuming credit is right.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Yields falling, equities flat.</strong> Bonds are pricing a growth fear equities have not acknowledged. Either bonds overreact or equities catch down.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>JPY strengthening, equities rallying.</strong> Haven flows against the risk narrative: possible intervention, a positioning unwind, or an early risk-off warning.</span></div>
   </div>
@@ -503,7 +536,7 @@
     <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top panel: a simulated equity index in blue and a simulated credit-health line (inverted spread) in amber move together for 240 days, then credit deteriorates while equities carry on. Bottom panel: the gap between their 20-day changes in standard-deviation units, with a movable threshold; days above the threshold are marked red.">
       <line x1="50" y1="150" x2="620" y2="150" style="stroke:var(--border)"/>
       <line id="ca-d-split" x1="518" y1="10" x2="518" y2="260" style="stroke:var(--text3);stroke-dasharray:3,3"/>
-      <text x="522" y="22" style="fill:var(--text3);font-size:10px;font-family:'DM Mono',monospace">credit starts to crack</text>
+      <text x="500" y="22" style="fill:var(--text3);font-size:10px;font-family:'DM Mono',monospace">credit starts to crack</text>
       <path id="ca-d-eq" d="" style="fill:none;stroke:var(--blue);stroke-width:2"/>
       <path id="ca-d-cr" d="" style="fill:none;stroke:var(--amber);stroke-width:2"/>
       <text x="56" y="22" style="fill:var(--blue);font-size:11px;font-family:'DM Mono',monospace">equity index</text>
@@ -705,12 +738,14 @@
     </p>
   </div>
 
-  <p><strong>Section summary (as given):</strong> information flows through markets in sequence; lead-lag reflects market structure (who participates and how fast they process); confirmation builds conviction (more asset classes agreeing, more confidence); divergences require investigation (mispricing, transition, or missing information).</p>
   <!-- DESK:START -->
-  <div class="tl-verdict untested">
-    <span class="tl-verdict-tag">Not tested here</span>
-    <span><strong>"Credit leads equities at turning points" has not been tested as a rule on this desk.</strong> The course's three episodes are three chosen cases, which cannot establish a lead on their own.
-    <div class="tl-howtotest"><strong>How to test it:</strong> take a daily credit-spread series and an equity index over a long sample, define turning points mechanically in advance (for example a 10% drawdown peak), measure the lag between the credit turn and the equity turn for every such event, and compare against the lags from randomly placed pseudo-events. Report the whole distribution of lags, including events where credit did not lead.</div></span>
+  <div class="tl-verdict null" data-evidence="credit-leads-equities" data-evidence-date="2026-10-19">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>Does credit lead equities? NULL (credit-leads-equities).</strong> On 22 years of Moody's investment-grade spreads, a widening was not followed by lower Nasdaq or S&amp;P returns, or by more volatility than persistence predicts, at 1, 5 or 20 sessions. Every interval in the twelve cells crossed zero and no correlation was larger than 0.07. Credit and equities move in the same window. <em>A code audit on 2026-10-31 reopened this one: it covers investment-grade spreads, and high-yield needs a longer history. So the lead is not shown, rather than disproved.</em></span>
+  </div>
+  <div class="tl-verdict null" data-evidence="move-leads-vix" data-evidence-date="2026-12-18">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>Does MOVE lead VIX? NULL (move-leads-vix).</strong> Daily closes from 2002 to 2026: 0 of 12 cells passed. The two rise and fall on the same day (correlation +0.24, and +0.34 in the later half), and the reverse direction, VIX before MOVE, was if anything the stronger one. Daily closes cannot settle what happens inside a day.</span>
   </div>
   <!-- DESK:END -->
 
@@ -765,7 +800,7 @@
       <line id="ca-c-l2" x1="335" y1="100" x2="620" y2="100" style="stroke:var(--red);stroke-dasharray:5,4;stroke-width:1.5"/>
       <path id="ca-c-line" d="" style="fill:none;stroke:var(--blue);stroke-width:2"/>
       <text x="56" y="34" style="fill:var(--green);font-size:11px;font-family:'DM Mono',monospace">days 1 to 250: growth news dominates</text>
-      <text x="330" y="34" style="fill:var(--red);font-size:11px;font-family:'DM Mono',monospace">days 251 to 500: inflation volatility set by slider</text>
+      <text x="330" y="34" style="fill:var(--red);font-size:11px;font-family:'DM Mono',monospace">days 251 to 500: set by slider</text>
       <text x="335" y="262" text-anchor="middle" style="fill:var(--text3);font-size:10px;font-family:'DM Mono',monospace">rolling correlation of daily stock and bond returns</text>
     </svg>
     <div class="tl-controls">
@@ -916,10 +951,11 @@
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Trade the capital structure, not single assets.</strong> One view has many expressions with different risk and reward; the cleanest one is most directly tied to the thesis.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Information flows in sequence, but the sequence is a hypothesis.</strong> Rates and credit often move first; know where you are in the cascade, and test the order rather than assuming it.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Regimes determine allocation.</strong> Growth × inflation gives four worlds; the opportunity is in detecting transitions early, not in naming the regime afterwards.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Information flows in sequence, but the sequence is a hypothesis.</strong> The course gives the order three different ways, and the two leads tested here (credit before equities, MOVE before VIX) were not found.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Regimes describe the backdrop.</strong> Growth × inflation gives four worlds, read from economic data. The leans are averages, the fourth name means disinflation, and stagflation has no duration answer.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Correlations are variables, not constants.</strong> Stock-bond correlation flips between growth-driven and inflation-driven regimes; diversification can fail when it is most needed.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Coherence builds conviction; divergence means investigate.</strong> Aligned markets raise confidence and size; disagreement is a question, not a signal.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Coherence describes; divergence means investigate.</strong> Aligned markets make a clearer story, not a proven better bet; disagreement is a question, not a signal.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Check the code, not just the label.</strong> Four of the dashboard's 36 entries were dead or mislabelled, and a mislabelled one never raises an error.</span></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -934,18 +970,24 @@
   <details class="tl-quiz">
     <summary>Q2. Equities are rallying but high-yield credit spreads are widening. What does the framework say, and what does it not say?</summary>
     <div class="tl-answer">
-      It says there is a divergence: credit may be seeing risk that equities ignore, and historically credit is often right at turning points, so it is a prompt to investigate.
-      It does <em>not</em> say sell equities. A divergence tells you to ask why they disagree and what would resolve it. Credit can also be wrong, and the course notes that either the bonds overreact or equities catch down. The October 2023 episode (in Part 2) is the mirror case: a sell-off in rates with credit <em>not</em> confirming a hard landing was informative, and credit was right to stay calm.
+      It says there is a divergence, so it is a prompt to investigate. The course adds that credit is often right at turning points; on 22 years of investment-grade spreads that lead was not found.
+      It does <em>not</em> say sell equities. A divergence tells you to ask why they disagree and what would resolve it. Credit can also be wrong, and the course notes that either the bonds overreact or equities catch down. The October 2023 episode (in Part 2) is the mirror case: a sell-off in rates with credit <em>not</em> confirming a hard landing was informative, and credit was right to stay calm that time. One episode does not make a rule.
     </div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. In the course's regime table, which regime has the "worst" outcome, and why is the label less important than the transition?</summary>
     <div class="tl-answer">
-      Stagflation (growth falling, inflation rising): central banks are trapped, and the only places to hide are real assets and cash. But the label is backward-looking. By the time you are confident of the regime, much of the move has happened. The money is in detecting the transition early, using forward-looking indicators (for example bear steepening and rising breakevens for the move to Reflation) and the confirmations that follow.
+      Stagflation (growth falling, inflation rising): central banks are trapped, and the only places to hide are real assets and cash. But the label is backward-looking. By the time you are confident of the regime, much of the move has happened. The course therefore watches for the change (for example bear steepening and rising breakevens for the move to Reflation), while admitting that is much harder than naming the regime.
     </div>
   </details>
   <details class="tl-quiz">
-    <summary>Q4. In the simple two-shock model, why does the stock-bond covariance change sign, and when?</summary>
+    <summary>Q4. Inflation falls from 5% to 2% while growth slows. Is that deflation? And why does the stagflation cell give no lean on long bonds?</summary>
+    <div class="tl-answer">
+      No. Prices are still rising, by 2% a year. Inflation fell, which is disinflation, and that is what most of the course's examples in this cell were. In stagflation the central bank is trapped: cutting helps growth and worsens inflation, raising does the reverse. Long bonds tend to gain in the first case and lose in the second, so the map declines to choose.
+    </div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. In the simple two-shock model, why does the stock-bond covariance change sign, and when?</summary>
     <div class="tl-answer">
       Growth shocks push stocks and bond prices in opposite directions (a negative contribution, \(-c\,\sigma_g^2\)); inflation shocks push both down together (a positive contribution, \(+bd\,\sigma_\pi^2\)). The sign of the sum depends on which kind of news is more volatile. It flips when \(\sigma_\pi/\sigma_g = \sqrt{c/(bd)}\), about 1.44 with the lesson's made-up sensitivities. The model is a teaching device: it shows that a changing mix of news can flip the correlation with no change in how stocks and bonds themselves behave.
     </div>
@@ -954,7 +996,8 @@
   <details class="tl-section-collapse">
     <summary><h2>Further reading</h2></summary>
     <ul class="tl-refs">
-      <li>Colez Trades, <em>Quant &amp; Macro course</em>, Lesson 6 (Cross-Asset Synthesis): the source of the framework, tables and case-study figures in this lesson.</li>
+      <li>Colez Trades, <em>Quant &amp; Macro course</em>, Lesson 6 (Cross-Asset Synthesis), and Lessons 9 and 11 of the December 2026 edition: the source of the framework and tables in this lesson.</li>
+      <li>FRED, series page for <a href="https://fred.stlouisfed.org/series/TEDRATE">TEDRATE</a> (discontinued) and the <a href="https://news.research.stlouisfed.org/2021/12/libor-series-discontinued/">notice of the series removed on 31 January 2022</a>.</li>
       <li>Jean-Philippe Bouchaud and Marc Potters, <em>Theory of Financial Risk and Derivative Pricing</em>, Cambridge University Press, 2nd ed. 2003: a clear treatment of correlations between assets, and of how unstable they are, from a physics viewpoint.</li>
       <li>Lieven Baele, Geert Bekaert and Koen Inghelbrecht, "The Determinants of Stock and Bond Return Comovements", <em>Review of Financial Studies</em>, 2010: studies what drives the stock-bond correlation, including inflation and growth news.</li>
       <li>John Y. Campbell, Adi Sunderam and Luis M. Viceira, "Inflation Bets or Deflation Hedges? The Changing Risks of Nominal Bonds", <em>Critical Finance Review</em>, 2017: why the sign of the stock-bond relationship changes with the inflation regime.</li>

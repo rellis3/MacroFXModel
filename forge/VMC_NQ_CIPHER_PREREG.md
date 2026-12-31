@@ -36,9 +36,9 @@ Nearest banked work, all on OANDA CFD data (tick-count volume):
   price.
 - `vumanchuLab/FINDINGS.md`: stretched WT reverts slightly (about 1–2pp over 1h on NQ); MTF agreement adds in FX but
   not NQ; VWAP plus WT co-divergence marks volatility, not direction.
-- `vmcResearch/` (Aug 2026): nothing leads; MTF confluence is non-monotone; GBM ceiling AUC 0.50; VWAP extension at
+- `archive/vmcResearch/` (Aug 2026): nothing leads; MTF confluence is non-monotone; GBM ceiling AUC 0.50; VWAP extension at
   confirmed pivots is real.
-- `vmcResearch/FUTURES_NQ.md` (today): on NQ futures, no component forecasts price (partial |corr| ≤ 0.025), and
+- `archive/vmcResearch/FUTURES_NQ.md` (today): on NQ futures, no component forecasts price (partial |corr| ≤ 0.025), and
   divergence is slightly negative.
 
 This is **not a re-run of those nulls**. These questions were never asked, or not on futures:

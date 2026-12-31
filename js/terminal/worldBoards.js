@@ -17,7 +17,7 @@ import { movedWhyHtml, wireMovedWhy } from './movedWhyView.js';
 import { panelHtml as eventMovesHtml, cellMap as eventMovesCells, pricedMap } from './eventMovesView.js';
 import { keepFolds } from './keepFolds.js';
 import { buildDecisionCards } from './decisionCardCore.js';
-import { panelHtml as decisionHtml, nextDecisions, CSS as DECISION_CSS } from './decisionCardView.js';
+import { panelHtml as decisionHtml, nextDecisions, bankPriced, CSS as DECISION_CSS } from './decisionCardView.js';
 
 export const REFRESH_MS = { world: 5 * 60_000, eco: 2 * 60_000, moved: 5 * 60_000 };
 const on = id => (typeof globalThis.deskSurfaceOn === 'function' ? globalThis.deskSurfaceOn(id) !== false : true);
@@ -37,16 +37,16 @@ function onTab(t, enter, leave) {
 export function mountWorld() {
   const sec = document.getElementById('world'); if (!sec || sec.dataset.wbMounted) return false;
   sec.dataset.wbMounted = '1';
-  sec.innerHTML = `<div class="sec"><h2>World monitor</h2><span class="lbl">equities, yields, the dollar, commodities and FX on one screen · every source with its as-of date</span></div><div id="wm-host"><div class="card muted">Loading the world monitor…</div></div>
-<div class="sfc" data-surface="panel.world.movedwhy"><div class="sec"><h2>What moved and why</h2><span class="lbl">the session's biggest movers by z, each with the releases, headlines and central-bank events matched to it by currency and time · coincidence in time, not proof</span></div><div id="mw-host"><div class="card muted">Loading what moved…</div></div></div>
-<div class="sec"><h2>FX performance</h2><span class="lbl">the majors, the crosses and the metals from daily closes · sortable · then currency against currency</span></div><div id="fxp-host" class="fxp-grid"><div class="card muted">Loading the FX table…</div></div>`;
+  sec.innerHTML = `<div data-lnk="world"></div><div class="sfc" data-surface="panel.world.movedwhy"><div class="sec"><h2>What moved and why</h2><span class="lbl">the day's most unusual moves, each with the releases, headlines and central-bank events matched to it by currency and time · coincidence in time, not proof</span></div><div id="mw-host"><div class="card muted">Loading what moved…</div></div></div>
+<div class="sec"><h2>World monitor</h2><span class="lbl">equities, yields, the dollar, commodities and FX on one screen · every source with its as-of date</span></div><div id="wm-host"><div class="card muted">Loading the world monitor…</div></div>
+<details class="tdy-n wb-fx" data-fold="world-fx"><summary>Currency tables: how every pair has done, and each currency against the others (finished daily closes)</summary><div id="fxp-host" class="fxp-grid" style="margin-top:10px"><div class="card muted">Loading the FX table…</div></div></details>`;
   const wm = sec.querySelector('#wm-host'), fx = mountFxPerf(sec.querySelector('#fxp-host')), mw = sec.querySelector('#mw-host');
   let timer = null, loaded = false;
   async function load() {
     const [w, f, m] = await Promise.all([on('panel.world.monitor') ? getJson('/api/world-monitor') : null, on('panel.world.fxperf') || on('panel.world.fxmatrix') ? getJson('/api/fx-performance') : null,
       on('panel.world.movedwhy') ? movedGet() : null]);
     if (w) wm.innerHTML = worldMonitorHtml(w, { live: globalThis.liveLayer?.payload?.()?.markets }); else wm.innerHTML = '';
-    if (m) mw.innerHTML = movedWhyHtml(m, { max: 4, dedupe: true, callOf: callOfLive, surface: 'panel.world.movedwhy' }); else mw.innerHTML = '';
+    if (m) keepFolds(mw, () => { mw.innerHTML = movedWhyHtml(m, { max: 4, dedupe: true, callOf: callOfLive, surface: 'panel.world.movedwhy' }); }); else mw.innerHTML = '';
     wireMovedWhy(mw);
     if (f) fx.set(f);
     loaded = true;
@@ -74,12 +74,12 @@ export function mountEco() {
     const dOn = on('panel.cal.decisions');
     // the grid is drawn as soon as its own data is in; it used to wait for the slowest of the four
     const cal = getJson('/api/core/event-calendar').then(x => { g.set(fromCore(x)); return x; });
-    const [d, m, cat, rx] = await Promise.all([cal, on('panel.cal.eventmoves') || dOn ? getJson('/api/event-moves') : null,
-      dOn ? getJson('/api/core/catalysts') : null, dOn ? getJson('/api/release-reactions?n=40') : null]);
+    const [d, m, cat, rx, cbp] = await Promise.all([cal, on('panel.cal.eventmoves') || dOn ? getJson('/api/event-moves') : null,
+      dOn ? getJson('/api/core/catalysts') : null, dOn ? getJson('/api/release-reactions?n=40') : null, dOn ? getJson('/api/core/cb-pricing') : null]);
     if (m?.ok && on('panel.cal.eventmoves')) { g.setMoves(eventMovesCells(m)); keepFolds(em, () => { em.innerHTML = eventMovesHtml(m); }); } else em.innerHTML = '';   // a missing route draws nothing
     // a rate decision has no implied-move row until it is days away: its cell carries what the market prices for it
     const priced = pricedMap(cat?.ok ? cat.data?.meetings : null, d?.data?.rows); if (priced.size) g.setMoves(new Map([...(m?.ok && on('panel.cal.eventmoves') ? eventMovesCells(m) : []), ...priced]));
-    dc.innerHTML = !dOn ? '' : !cat?.ok ? decisionHtml(null, Date.now(), { failed: true }) : decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() }), Date.now(), { next: nextDecisions(d?.data?.rows, Date.now(), 8).map(n => ({ ...n, priced: priced.get(n.key)?.text ?? null })) });
+    dc.innerHTML = !dOn ? '' : !cat?.ok ? decisionHtml(null, Date.now(), { failed: true }) : decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() }), Date.now(), { next: nextDecisions(d?.data?.rows, Date.now(), 8).map(n => ({ ...n, priced: priced.get(n.key)?.text ?? bankPriced(cbp, n) })) });
   };
   // a decision chip or the card's link opens Rates on the central banks (the home of what is priced)
   dc.addEventListener('click', e => { if (!e.target.closest?.('[data-dc-rates]')) return; e.preventDefault(); document.querySelector('#tabs [data-t="macro"]')?.click(); if (location.hash === '#macro/policy') dispatchEvent(new Event('hashchange')); else location.hash = '#macro/policy'; });

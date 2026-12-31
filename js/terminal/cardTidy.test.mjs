@@ -66,7 +66,7 @@ test('status strip, then and now, details', () => {
   const mm = { ...m, where: "near the high of the day's range", rangeUsed: 0.79, rangeUsedOf: { forecastDate: '2026-12-22', basis: 'hl_p50' } };
   const risk = { direction: 'neutral', score: -0.12 }, tape = { label: 'mixed', equity: { u: -1.15, word: 'down' } };
   const s = statusStripHtml({ card, m: mm, against: ['the day is +0.90u from the open'], nextEvent: '⏱ GBP PMI in 42m', tape, risk });
-  assert.match(s, /208\.64/); assert.match(s, /▲ \+0\.90u/); assert.match(s, /day against the call/); assert.match(s, /near the high of the day&#39;s range/);
+  assert.match(s, /208\.64/); assert.match(s, /0\.9× a usual day/); assert.match(s, /day against the call/); assert.match(s, /near the high of the day&#39;s range/);
   assert.match(s, /range used 79% of the forecast median day \(high-low\), forecast of 22 Dec/); assert.match(s, />risk neutral</);
   assert.doesNotMatch(s, /trend up|p50 span|mixed/, 'no day-type word, no p50-span figure, no tape label as the risk word');
   assert.doesNotMatch(statusStripHtml({ card, m, tape: { label: 'risk-on' } }), /risk-on|range used/, 'without the core there is no risk word and no figure from another definition');

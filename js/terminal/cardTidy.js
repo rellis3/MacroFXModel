@@ -200,13 +200,15 @@ export function ladderHtml(rows, m, { dist = null } = {}) {   // dist(price diff
 }
 
 /** Is this a level the day can head for? Not when it is only the day's own open, high or low, or an earlier day's forecast line. One of those merged with a real level (yesterday's
- *  close, a wall) still counts, and so does a level already traded today: that one is marked `traded`. */
+ *  close, a wall) still counts. */
 export const isLevel = r => !r.kinds.every(k => k === 'day' || k === 'open' || k === 'old');
 /** The nearest level above and below price, for "what changes the read": the one pair the Pair tile, the Monitor, the status strip and the morning sheet all show. */
 export function nearestLevels(rows, last) {
   if (!fin(last)) return { above: null, below: null };
-  const use = (rows ?? []).filter(isLevel);
-  return { above: [...use].reverse().find(r => r.price > last) ?? null, below: use.find(r => r.price < last) ?? null };
+  // 2026-12-30: a level the day has not traded yet comes first (Pair said 1.06047 "traded today" was the nearest above while the line over it and Today's table said 1.06494);
+  // only when every level on a side has traded is the nearest of those given, and it is marked `traded`
+  const use = (rows ?? []).filter(isLevel), first = xs => xs.find(r => !r.traded) ?? xs[0] ?? null;
+  return { above: first([...use].reverse().filter(r => r.price > last)), below: first(use.filter(r => r.price < last)) };
 }
 
 // ── the top of the page ──────────────────────────────────────────────────────────────────────────────────────────
@@ -214,7 +216,7 @@ export function nearestLevels(rows, last) {
  *  The risk word is the core's (js/core/riskState.js), never the live price tape's composite label (2026-12-22: one risk word on the site). */
 export function statusStripHtml(o) {
   const c = o.card, m = o.m, d = DIRN[c?.rating] ?? 0, parts = [];
-  if (m) parts.push(`<b class="mono">${px(m.last)}</b>`, `<b class="${m.nowU > 0.05 ? 'up' : m.nowU < -0.05 ? 'dn' : ''}">${fin(m.nowU) ? `${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${sg(m.nowU)}u` : `${sg(m.chgPct)}%`}</b><span class="muted" title="u = how far a usual day reaches from its open (the median day of today's forecast), so 1u is a normal day's reach in any market.">${fin(m.nowU) ? `from today's open (1u = a usual day's reach)${fin(m.chgPct) ? `, ${sg(m.chgPct)}%` : ''}` : "from today's open"}</span>`);
+  if (m) parts.push(`<b class="mono">${px(m.last)}</b>`, `<b class="${m.nowU > 0.05 ? 'up' : m.nowU < -0.05 ? 'dn' : ''}">${fin(m.nowU) ? `${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${fin(m.chgPct) ? `${sg(m.chgPct)}%` : `${Math.abs(m.nowU).toFixed(1)}×`}` : `${sg(m.chgPct)}%`}</b><span class="muted" title="A usual day's move is how far the median day of today's forecast reaches from its open.">${fin(m.nowU) ? `from today's open, ${Math.abs(m.nowU).toFixed(1)}× a usual day's move` : "from today's open"}</span>`);
   if (c?.call) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" title="${E(`The site's call: the kept bias system. ${c.callWhy ?? ''}`)}">${E(CALLW[c.call] ?? 'no view')}</span>${c.grade && d ? `<span class="chip${c.tag === 'V' ? ' gold' : ''}" title="${E(c.evidence?.text ?? '')}">${E(c.grade)}</span>` : ''}${c.watchOnly ? '<span class="chip" title="Tracked at zero risk: no input for this market has passed a test">watch only</span>' : ''}`);
   else if (c?.rating) parts.push(`<span class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(WORD[c.rating] ?? c.rating)}</span>`);
   if (o.against?.length) parts.push(`<span class="chip gold" title="${E(o.against.join('; '))}">⚠ day against the call</span>`);

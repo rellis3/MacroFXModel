@@ -1,0 +1,1758 @@
+{
+ "slug": "cog-open-interest-dealers-and-frameworks",
+ "hash": "091cc3dc",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 941.334,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.837,
+     "Welcome back."
+    ],
+    [
+     4.117,
+     11.221,
+     "In part 1 we found the biggest pile of calls on the map: 8,450 of them, at 1.1600."
+    ],
+    [
+     11.501,
+     14.68,
+     "People call it a wall, and they say price will stop there."
+    ]
+   ],
+   "end": 14.68
+  },
+  {
+   "start": 15.43,
+   "sents": [
+    [
+     15.43,
+     17.883,
+     "But why would a pile of paper stop a price?"
+    ],
+    [
+     18.163,
+     21.726,
+     "Nobody is standing at 1.1600 with a stop sign."
+    ],
+    [
+     22.006,
+     25.377,
+     "If there is a force, something has to be buying or selling."
+    ]
+   ],
+   "end": 25.377
+  },
+  {
+   "start": 26.127,
+   "sents": [
+    [
+     26.127,
+     28.452,
+     "The usual answer is: the dealers."
+    ],
+    [
+     28.732,
+     33.276,
+     "Banks and trading firms who hold options and keep adjusting their protection."
+    ],
+    [
+     33.556,
+     37.119,
+     "That is a real thing, and it follows a rule you can work out."
+    ]
+   ],
+   "end": 37.119
+  },
+  {
+   "start": 37.869,
+   "sents": [
+    [
+     37.869,
+     42.946,
+     "What I want to show you today is that the same rule can make that pile a wall or a trampoline."
+    ],
+    [
+     43.226,
+     45.722,
+     "And the number on the map can't tell you which."
+    ]
+   ],
+   "end": 45.722
+  },
+  {
+   "start": 47.022,
+   "sents": [
+    [
+     47.022,
+     49.241,
+     "Start with an ordinary bookmaker."
+    ],
+    [
+     49.521,
+     51.931,
+     "A good one doesn't care who wins the race."
+    ],
+    [
+     52.211,
+     57.374,
+     "If too much money comes in on one horse, they lay some of it off, and live on the small margin."
+    ]
+   ],
+   "end": 57.374
+  },
+  {
+   "start": 58.124,
+   "sents": [
+    [
+     58.124,
+     60.513,
+     "An options dealer thinks the same way."
+    ],
+    [
+     60.793,
+     63.673,
+     "A customer wants a call, so the dealer sells one."
+    ],
+    [
+     63.953,
+     66.513,
+     "Now the dealer loses if price goes up."
+    ],
+    [
+     66.793,
+     68.735,
+     "They never wanted that bet."
+    ]
+   ],
+   "end": 68.735
+  },
+  {
+   "start": 69.485,
+   "sents": [
+    [
+     69.485,
+     71.831,
+     "So they buy some of the future itself."
+    ],
+    [
+     72.111,
+     75.61,
+     "If price goes up, the future gains what the option loses."
+    ],
+    [
+     75.89,
+     78.13,
+     "That protection is called a hedge."
+    ]
+   ],
+   "end": 78.13
+  },
+  {
+   "start": 78.88,
+   "sents": [
+    [
+     78.88,
+     80.693,
+     "How much of the future?"
+    ],
+    [
+     80.973,
+     84.536,
+     "That is the whole question, and the answer has a name: delta."
+    ]
+   ],
+   "end": 84.536
+  },
+  {
+   "start": 85.836,
+   "sents": [
+    [
+     85.836,
+     89.783,
+     "Delta says how much of one future an option behaves like right now."
+    ],
+    [
+     90.063,
+     92.729,
+     "Zero means it barely moves with the price."
+    ],
+    [
+     93.009,
+     95.719,
+     "One means it moves exactly like the future."
+    ]
+   ],
+   "end": 95.719
+  },
+  {
+   "start": 96.469,
+   "sents": [
+    [
+     96.469,
+     101.738,
+     "Here is our 1.1600 call with 5 days left, using a simple pricing rule."
+    ],
+    [
+     102.018,
+     104.621,
+     "Far below the strike it is a long shot."
+    ],
+    [
+     104.901,
+     109.338,
+     "150 pips under, its delta is about 0.11."
+    ]
+   ],
+   "end": 109.338
+  },
+  {
+   "start": 110.088,
+   "sents": [
+    [
+     110.088,
+     113.608,
+     "Right at the strike, it could go either way, and delta is a half."
+    ],
+    [
+     113.888,
+     119.776,
+     "150 pips above, it is nearly certain to pay, and delta is about 0.89."
+    ]
+   ],
+   "end": 119.776
+  },
+  {
+   "start": 120.526,
+   "sents": [
+    [
+     120.526,
+     124.665,
+     "On the euro future, one pip is worth $12.50 a contract."
+    ],
+    [
+     124.945,
+     129.467,
+     "So what does a call with a delta of a half gain when price rises one pip?"
+    ]
+   ],
+   "end": 129.467,
+   "ask": {
+    "q": "One pip is $12.50 on one future. What does a 0.50-delta call gain per pip?",
+    "at": 129.467,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 137.217,
+   "sents": [
+    [
+     137.217,
+     139.628,
+     "Half of it, $6.25."
+    ],
+    [
+     139.908,
+     143.812,
+     "And so a dealer who sold that call buys half a future to stay level."
+    ]
+   ],
+   "end": 143.812
+  },
+  {
+   "start": 145.112,
+   "sents": [
+    [
+     145.112,
+     146.413,
+     "Now the catch."
+    ],
+    [
+     146.693,
+     148.485,
+     "Look at that curve again."
+    ],
+    [
+     148.765,
+     150.963,
+     "When price moves, delta moves."
+    ],
+    [
+     151.243,
+     154.848,
+     "So a hedge that was right this morning is wrong this afternoon."
+    ]
+   ],
+   "end": 154.848
+  },
+  {
+   "start": 155.598,
+   "sents": [
+    [
+     155.598,
+     158.563,
+     "How fast delta changes is called gamma."
+    ],
+    [
+     158.843,
+     162.79,
+     "If delta is your speed, gamma is how hard you are pressing the pedal."
+    ],
+    [
+     163.07,
+     167.891,
+     "A big gamma means a small move in price leaves the dealer with a lot of work to do."
+    ]
+   ],
+   "end": 167.891
+  },
+  {
+   "start": 168.641,
+   "sents": [
+    [
+     168.641,
+     171.265,
+     "Delta tells the dealer how much to hold."
+    ],
+    [
+     171.545,
+     174.959,
+     "Gamma tells the dealer how much to trade when price moves."
+    ],
+    [
+     175.239,
+     177.692,
+     "And trading is what might push a market."
+    ]
+   ],
+   "end": 177.692
+  },
+  {
+   "start": 178.442,
+   "sents": [
+    [
+     178.442,
+     182.218,
+     "Gamma is biggest at the strike, where the outcome is most in doubt."
+    ],
+    [
+     182.498,
+     187.255,
+     "Far away on either side, the answer is nearly settled, so there is little to adjust."
+    ]
+   ],
+   "end": 187.255
+  },
+  {
+   "start": 188.555,
+   "sents": [
+    [
+     188.555,
+     190.987,
+     "Let's follow a dealer who sold the call."
+    ],
+    [
+     191.267,
+     192.654,
+     "Price rises."
+    ],
+    [
+     192.934,
+     194.299,
+     "Delta goes up."
+    ],
+    [
+     194.579,
+     198.035,
+     "The hedge is now too small, so they buy more of the future."
+    ]
+   ],
+   "end": 198.035
+  },
+  {
+   "start": 198.785,
+   "sents": [
+    [
+     198.785,
+     200.108,
+     "Price falls."
+    ],
+    [
+     200.388,
+     202.052,
+     "Delta comes down."
+    ],
+    [
+     202.332,
+     204.657,
+     "They hold too much, so they sell some."
+    ]
+   ],
+   "end": 204.657
+  },
+  {
+   "start": 205.407,
+   "sents": [
+    [
+     205.407,
+     206.666,
+     "See the pattern?"
+    ],
+    [
+     206.946,
+     210.402,
+     "They buy when it is going up, and sell when it is going down."
+    ],
+    [
+     210.682,
+     213.626,
+     "They push the same way price is already moving."
+    ],
+    [
+     213.906,
+     216.231,
+     "On its own, that is an accelerator."
+    ]
+   ],
+   "end": 216.231
+  },
+  {
+   "start": 217.531,
+   "sents": [
+    [
+     217.531,
+     218.79,
+     "Now flip it."
+    ],
+    [
+     219.07,
+     222.313,
+     "This time a customer sold the call, and the dealer bought it."
+    ],
+    [
+     222.593,
+     228.054,
+     "The dealer gains when price rises, so to stay level they hold a short position in the future."
+    ]
+   ],
+   "end": 228.054
+  },
+  {
+   "start": 228.804,
+   "sents": [
+    [
+     228.804,
+     232.388,
+     "Price rises, delta goes up, and the short has to get bigger."
+    ],
+    [
+     232.668,
+     235.548,
+     "So what does this dealer do in a rally, buy or sell?"
+    ]
+   ],
+   "end": 235.548,
+   "ask": {
+    "q": "The dealer OWNS the calls and price rises. Do they buy or sell the future?",
+    "at": 235.548,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 244.298,
+   "sents": [
+    [
+     244.298,
+     245.343,
+     "They sell."
+    ],
+    [
+     245.623,
+     248.077,
+     "And when price falls, they buy some back."
+    ]
+   ],
+   "end": 248.077
+  },
+  {
+   "start": 248.827,
+   "sents": [
+    [
+     248.827,
+     251.024,
+     "Every trade is against the move."
+    ],
+    [
+     251.304,
+     252.669,
+     "That is a brake."
+    ],
+    [
+     252.949,
+     256.149,
+     "Same call, same strike, same delta, same size."
+    ],
+    [
+     256.429,
+     260.76,
+     "The only thing that changed is which side of the contract the dealer is on."
+    ]
+   ],
+   "end": 260.76
+  },
+  {
+   "start": 262.06,
+   "sents": [
+    [
+     262.06,
+     265.665,
+     "Let's put real sizes on it, with the pile from part 1."
+    ],
+    [
+     265.945,
+     271.172,
+     "8,450 calls, 5 days left, and a dealer who sold them all."
+    ]
+   ],
+   "end": 271.172
+  },
+  {
+   "start": 271.922,
+   "sents": [
+    [
+     271.922,
+     277.575,
+     "At 1.1550, 50 pips under the strike, delta is about 0.34."
+    ],
+    [
+     277.855,
+     282.229,
+     "So the hedge is 34% of 8,450."
+    ],
+    [
+     282.509,
+     285.581,
+     "About 2,890 futures."
+    ]
+   ],
+   "end": 285.581
+  },
+  {
+   "start": 286.331,
+   "sents": [
+    [
+     286.331,
+     288.485,
+     "Now price reaches the strike."
+    ],
+    [
+     288.765,
+     290.984,
+     "Before I draw the bar, think about it."
+    ],
+    [
+     291.264,
+     294.229,
+     "Is the dealer's buying finished at the strike, or not?"
+    ]
+   ],
+   "end": 294.229,
+   "ask": {
+    "q": "At the strike, is the seller's hedge finished? How many of the 8,450 do they hold?",
+    "at": 294.229,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 303.979,
+   "sents": [
+    [
+     303.979,
+     305.195,
+     "Not finished."
+    ],
+    [
+     305.475,
+     306.627,
+     "Half done."
+    ],
+    [
+     306.907,
+     311.857,
+     "Delta is 0.50, so they hold 4,225."
+    ],
+    [
+     312.137,
+     317.897,
+     "And this is where they trade the most: about 274 more futures for every 10 pips."
+    ]
+   ],
+   "end": 317.897
+  },
+  {
+   "start": 318.647,
+   "sents": [
+    [
+     318.647,
+     327.436,
+     "100 pips above the strike they hold about 6,690, and they are still buying roughly 190 for every 10 pips."
+    ],
+    [
+     327.716,
+     331.108,
+     "The buying goes straight through the strike and out the other side."
+    ]
+   ],
+   "end": 331.108
+  },
+  {
+   "start": 332.408,
+   "sents": [
+    [
+     332.408,
+     335.565,
+     "This matters, because you may meet an old explanation."
+    ],
+    [
+     335.845,
+     340.901,
+     "It says price stops at a wall because the dealers have finished hedging and the buying dries up."
+    ],
+    [
+     341.181,
+     343.357,
+     "Our sum just showed that isn't so."
+    ],
+    [
+     343.637,
+     345.323,
+     "They are only half way."
+    ]
+   ],
+   "end": 345.323
+  },
+  {
+   "start": 346.073,
+   "sents": [
+    [
+     346.073,
+     349.891,
+     "The course used to teach that version, and the author has withdrawn it."
+    ],
+    [
+     350.171,
+     351.366,
+     "I like that."
+    ],
+    [
+     351.646,
+     353.673,
+     "It is what you want from a teacher."
+    ]
+   ],
+   "end": 353.673
+  },
+  {
+   "start": 354.423,
+   "sents": [
+    [
+     354.423,
+     356.769,
+     "So where could real resistance come from?"
+    ],
+    [
+     357.049,
+     358.628,
+     "From the other dealer."
+    ],
+    [
+     358.908,
+     363.537,
+     "The one who owns the calls, and sells into the rise, all the way up and past the strike."
+    ]
+   ],
+   "end": 363.537
+  },
+  {
+   "start": 364.287,
+   "sents": [
+    [
+     364.287,
+     369.151,
+     "Then a wall needs one extra fact to be a wall: the dealers must own those options."
+    ],
+    [
+     369.431,
+     372.418,
+     "If they sold them, the same pile is a trampoline."
+    ]
+   ],
+   "end": 372.418
+  },
+  {
+   "start": 373.168,
+   "sents": [
+    [
+     373.168,
+     375.408,
+     "The put wall is the mirror image."
+    ],
+    [
+     375.688,
+     379.805,
+     "As price falls into it, dealers who own the puts buy, and that would be support."
+    ],
+    [
+     380.085,
+     383.008,
+     "Dealers who sold them sell, and push it on down."
+    ],
+    [
+     383.288,
+     388.493,
+     "So the tidy picture, a floor below and a ceiling above, needs dealers to own both piles."
+    ]
+   ],
+   "end": 388.493
+  },
+  {
+   "start": 389.793,
+   "sents": [
+    [
+     389.793,
+     392.524,
+     "Traders have short names for those two dealers."
+    ],
+    [
+     392.804,
+     395.257,
+     "Owning options is called long gamma."
+    ],
+    [
+     395.537,
+     397.991,
+     "Having sold them is called short gamma."
+    ]
+   ],
+   "end": 397.991
+  },
+  {
+   "start": 398.741,
+   "sents": [
+    [
+     398.741,
+     401.663,
+     "Long gamma dealers sell rises and buy dips."
+    ],
+    [
+     401.943,
+     404.674,
+     "If they are big enough, they calm a market down."
+    ]
+   ],
+   "end": 404.674
+  },
+  {
+   "start": 405.424,
+   "sents": [
+    [
+     405.424,
+     408.283,
+     "Short gamma dealers buy rises and sell dips."
+    ],
+    [
+     408.563,
+     411.165,
+     "They stretch a move, in either direction."
+    ]
+   ],
+   "end": 411.165
+  },
+  {
+   "start": 411.915,
+   "sents": [
+    [
+     411.915,
+     413.601,
+     "Notice the word if."
+    ],
+    [
+     413.881,
+     417.486,
+     "Dealer hedging is one stream of trading in a very big river."
+    ],
+    [
+     417.766,
+     420.923,
+     "These little sketches show the idea, not a measurement."
+    ]
+   ],
+   "end": 420.923
+  },
+  {
+   "start": 422.223,
+   "sents": [
+    [
+     422.223,
+     424.399,
+     "So which side are the dealers on?"
+    ],
+    [
+     424.679,
+     426.727,
+     "Go back to the map and look for it."
+    ],
+    [
+     427.007,
+     429.247,
+     "Calls, puts, strikes, contracts."
+    ],
+    [
+     429.527,
+     431.789,
+     "There is no column for who holds them."
+    ]
+   ],
+   "end": 431.789
+  },
+  {
+   "start": 432.539,
+   "sents": [
+    [
+     432.539,
+     435.803,
+     "Anyone who shows you dealer gamma has made an assumption."
+    ],
+    [
+     436.083,
+     442.355,
+     "Take our example grid, with price at 1.1420, and ask what dealers do if it rises 10 pips."
+    ]
+   ],
+   "end": 442.355
+  },
+  {
+   "start": 443.105,
+   "sents": [
+    [
+     443.105,
+     447.222,
+     "If they own everything, they sell about 840 futures."
+    ],
+    [
+     447.502,
+     448.483,
+     "A brake."
+    ]
+   ],
+   "end": 448.483
+  },
+  {
+   "start": 449.233,
+   "sents": [
+    [
+     449.233,
+     452.988,
+     "If they sold everything, they buy about 840."
+    ],
+    [
+     453.268,
+     454.697,
+     "An accelerator."
+    ]
+   ],
+   "end": 454.697
+  },
+  {
+   "start": 455.447,
+   "sents": [
+    [
+     455.447,
+     458.477,
+     "The best known method was built for American shares."
+    ],
+    [
+     458.757,
+     461.615,
+     "It assumes they own the calls and sold the puts."
+    ],
+    [
+     461.895,
+     464.711,
+     "On that, they buy about 180."
+    ],
+    [
+     464.991,
+     466.378,
+     "A mild push."
+    ]
+   ],
+   "end": 466.378
+  },
+  {
+   "start": 467.128,
+   "sents": [
+    [
+     467.128,
+     468.323,
+     "Same map."
+    ],
+    [
+     468.603,
+     469.947,
+     "Three answers."
+    ],
+    [
+     470.227,
+     475.368,
+     "And for currency futures, the course says, nobody publishes which one is nearer the truth."
+    ]
+   ],
+   "end": 475.368
+  },
+  {
+   "start": 476.668,
+   "sents": [
+    [
+     476.668,
+     479.996,
+     "You may also see a chart with a line on it called the gamma flip."
+    ],
+    [
+     480.276,
+     484.095,
+     "Below it dealers speed things up, above it they slow things down."
+    ]
+   ],
+   "end": 484.095
+  },
+  {
+   "start": 484.845,
+   "sents": [
+    [
+     484.845,
+     490.541,
+     "On our example, with the share market's assumption, that line comes out at 1.1489."
+    ]
+   ],
+   "end": 490.541
+  },
+  {
+   "start": 491.291,
+   "sents": [
+    [
+     491.291,
+     493.147,
+     "Now change the assumption."
+    ],
+    [
+     493.427,
+     495.731,
+     "Say the dealers sold every option."
+    ],
+    [
+     496.011,
+     497.76,
+     "Where does the line go?"
+    ]
+   ],
+   "end": 497.76,
+   "ask": {
+    "q": "If dealers sold every option, where is the flip level?",
+    "at": 497.76,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 506.51,
+   "sents": [
+    [
+     506.51,
+     507.769,
+     "It vanishes."
+    ],
+    [
+     508.049,
+     511.633,
+     "They are short gamma at every price, so there is nothing to flip."
+    ],
+    [
+     511.913,
+     515.454,
+     "Nothing on the map changed, only what we assumed about it."
+    ]
+   ],
+   "end": 515.454
+  },
+  {
+   "start": 516.204,
+   "sents": [
+    [
+     516.204,
+     519.404,
+     "So the level is only as good as the guess underneath it."
+    ],
+    [
+     519.684,
+     525.337,
+     "If somebody shows you a flip level and doesn't say what they assumed, that is the first question to ask."
+    ]
+   ],
+   "end": 525.337
+  },
+  {
+   "start": 526.637,
+   "sents": [
+    [
+     526.637,
+     529.325,
+     "Here is why this matters in real life."
+    ],
+    [
+     529.605,
+     538.736,
+     "In January 2021 the share price of GameStop went from about $17 to about $348 in under four weeks."
+    ]
+   ],
+   "end": 538.736
+  },
+  {
+   "start": 539.486,
+   "sents": [
+    [
+     539.486,
+     541.918,
+     "A popular story was a gamma squeeze."
+    ],
+    [
+     542.198,
+     547.809,
+     "People buy lots of calls, dealers are short those calls, so dealers must buy the shares, and up it goes."
+    ]
+   ],
+   "end": 547.809
+  },
+  {
+   "start": 548.559,
+   "sents": [
+    [
+     548.559,
+     554.596,
+     "The American regulator, the SEC, looked at who held what, which you and I can't do from a public count."
+    ],
+    [
+     554.876,
+     561.191,
+     "In its October 2021 report, its staff said they did not find evidence of a gamma squeeze."
+    ],
+    [
+     561.471,
+     564.969,
+     "Dealers, on balance, had been buying calls, not selling them."
+    ]
+   ],
+   "end": 564.969
+  },
+  {
+   "start": 565.719,
+   "sents": [
+    [
+     565.719,
+     570.157,
+     "Some academics have argued with that report since, so it isn't the last word."
+    ],
+    [
+     570.437,
+     572.634,
+     "But look at the shape of the argument."
+    ],
+    [
+     572.914,
+     578.119,
+     "Everything turned on who held the options, and that is exactly the column our map doesn't have."
+    ]
+   ],
+   "end": 578.119
+  },
+  {
+   "start": 579.419,
+   "sents": [
+    [
+     579.419,
+     581.147,
+     "One more piece, time."
+    ],
+    [
+     581.427,
+     584.307,
+     "You will hear that gamma explodes near expiry."
+    ],
+    [
+     584.587,
+     585.739,
+     "Half true."
+    ],
+    [
+     586.019,
+     589.177,
+     "Here is gamma across prices with 5 days left."
+    ],
+    [
+     589.457,
+     591.099,
+     "A low, wide hill."
+    ]
+   ],
+   "end": 591.099
+  },
+  {
+   "start": 591.849,
+   "sents": [
+    [
+     591.849,
+     594.111,
+     "And here it is with 1 day left."
+    ],
+    [
+     594.391,
+     597.079,
+     "At the strike, it is more than twice as tall."
+    ],
+    [
+     597.359,
+     601.604,
+     "From 30 days down to 1, the peak grows about five and a half times."
+    ]
+   ],
+   "end": 601.604
+  },
+  {
+   "start": 602.354,
+   "sents": [
+    [
+     602.354,
+     605.938,
+     "Now look out at the edges, 150 pips away."
+    ],
+    [
+     606.218,
+     609.034,
+     "A huge wall sits there, with one day to go."
+    ],
+    [
+     609.314,
+     612.237,
+     "Does it matter more than it did last week, or less?"
+    ]
+   ],
+   "end": 612.237,
+   "ask": {
+    "q": "Big wall 150 pips away, one day to expiry. Does it matter more than last week, or less?",
+    "at": 612.237,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 620.987,
+   "sents": [
+    [
+     620.987,
+     621.861,
+     "Less."
+    ],
+    [
+     622.141,
+     627.304,
+     "Its gamma has fallen from about 0.015 to about 0.002."
+    ],
+    [
+     627.584,
+     629.76,
+     "The hedging doesn't grow everywhere."
+    ],
+    [
+     630.04,
+     633.816,
+     "It gathers at whatever strike price is sitting on, and leaves the rest."
+    ]
+   ],
+   "end": 633.816
+  },
+  {
+   "start": 635.116,
+   "sents": [
+    [
+     635.116,
+     637.356,
+     "Now the course's five frameworks."
+    ],
+    [
+     637.636,
+     641.092,
+     "I'll give each one as a claim, with the thing it needs to be true."
+    ],
+    [
+     641.372,
+     643.228,
+     "The first is the range."
+    ],
+    [
+     643.508,
+     646.516,
+     "Price bounces between the put wall and the call wall."
+    ],
+    [
+     646.796,
+     649.484,
+     "It needs dealers to own the options at both."
+    ]
+   ],
+   "end": 649.484
+  },
+  {
+   "start": 650.234,
+   "sents": [
+    [
+     650.234,
+     652.111,
+     "The second is the magnet."
+    ],
+    [
+     652.391,
+     655.378,
+     "In the last two days, price drifts to max pain."
+    ],
+    [
+     655.658,
+     657.471,
+     "It needs a pull to exist."
+    ],
+    [
+     657.751,
+     662.125,
+     "The best known evidence for one is from American shares, on expiry day."
+    ]
+   ],
+   "end": 662.125
+  },
+  {
+   "start": 662.875,
+   "sents": [
+    [
+     662.875,
+     664.624,
+     "The third is the break."
+    ],
+    [
+     664.904,
+     667.571,
+     "Price goes through a wall, and dealers chase it."
+    ],
+    [
+     667.851,
+     670.069,
+     "That needs dealers to have sold them."
+    ]
+   ],
+   "end": 670.069
+  },
+  {
+   "start": 670.819,
+   "sents": [
+    [
+     670.819,
+     673.401,
+     "The fourth isn't a trade, it is a filter."
+    ],
+    [
+     673.681,
+     676.859,
+     "Only take your usual setups when a wall agrees."
+    ],
+    [
+     677.139,
+     681.619,
+     "And the fifth is the daily routine of drawing the map, which we did in part 1."
+    ]
+   ],
+   "end": 681.619
+  },
+  {
+   "start": 682.369,
+   "sents": [
+    [
+     682.369,
+     685.313,
+     "Now put the first and the third side by side."
+    ],
+    [
+     685.593,
+     689.903,
+     "One needs the dealers to own that wall, the other needs them to have sold it."
+    ],
+    [
+     690.183,
+     692.295,
+     "The same dealers can't do both."
+    ],
+    [
+     692.575,
+     698.591,
+     "If you switch from one story to the other after the wall breaks, you can never be wrong, and you never learn anything."
+    ]
+   ],
+   "end": 698.591
+  },
+  {
+   "start": 699.891,
+   "sents": [
+    [
+     699.891,
+     702.003,
+     "A claim needs a pass mark."
+    ],
+    [
+     702.283,
+     707.68,
+     "For a trade, it is the break-even win rate: what you risk, divided by risk plus reward."
+    ]
+   ],
+   "end": 707.68
+  },
+  {
+   "start": 708.43,
+   "sents": [
+    [
+     708.43,
+     713.166,
+     "In the course's range example you risk 30 pips to make 140."
+    ],
+    [
+     713.446,
+     715.174,
+     "What is the pass mark?"
+    ]
+   ],
+   "end": 715.174,
+   "ask": {
+    "q": "Risk 30 pips to make 140. What win rate breaks even?",
+    "at": 715.174,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 725.924,
+   "sents": [
+    [
+     725.924,
+     729.529,
+     "30 over 170, about 18%."
+    ],
+    [
+     729.809,
+     733.308,
+     "It has to work a bit more than one time in 6, before costs."
+    ],
+    [
+     733.588,
+     736.233,
+     "That sounds easy, and that is the danger."
+    ],
+    [
+     736.513,
+     738.753,
+     "A good ratio is not an edge."
+    ],
+    [
+     739.033,
+     740.761,
+     "You still have to count."
+    ]
+   ],
+   "end": 740.761
+  },
+  {
+   "start": 741.511,
+   "sents": [
+    [
+     741.511,
+     744.989,
+     "The magnet example risks 55 to make 65."
+    ],
+    [
+     745.269,
+     748.639,
+     "That needs about 46%, nearly a coin toss."
+    ]
+   ],
+   "end": 748.639
+  },
+  {
+   "start": 749.389,
+   "sents": [
+    [
+     749.389,
+     752.269,
+     "And the break example risks 30 to make 50."
+    ],
+    [
+     752.549,
+     754.384,
+     "About 38%."
+    ]
+   ],
+   "end": 754.384
+  },
+  {
+   "start": 755.684,
+   "sents": [
+    [
+     755.684,
+     757.945,
+     "The course does something useful here."
+    ],
+    [
+     758.225,
+     759.783,
+     "It gives you the test."
+    ],
+    [
+     760.063,
+     765.823,
+     "If dealers brake a market, the last days before expiry should be narrow, and finish near the big strike."
+    ],
+    [
+     766.103,
+     769.196,
+     "If they accelerate it, wide, and finish far away."
+    ]
+   ],
+   "end": 769.196
+  },
+  {
+   "start": 769.946,
+   "sents": [
+    [
+     769.946,
+     773.146,
+     "Its simulated example ran one path three ways."
+    ],
+    [
+     773.426,
+     776.05,
+     "With owners, a range of 89 pips."
+    ],
+    [
+     776.33,
+     779.423,
+     "With no dealers at all, 133."
+    ],
+    [
+     779.703,
+     782.114,
+     "With sellers, 227."
+    ]
+   ],
+   "end": 782.114
+  },
+  {
+   "start": 782.864,
+   "sents": [
+    [
+     782.864,
+     787.749,
+     "And if real expiries look no different from any other week, the big strike told you nothing."
+    ],
+    [
+     788.029,
+     791.4,
+     "That third answer is the one people forget to allow for."
+    ]
+   ],
+   "end": 791.4
+  },
+  {
+   "start": 792.7,
+   "sents": [
+    [
+     792.7,
+     794.812,
+     "So, what happens in real data?"
+    ],
+    [
+     795.092,
+     797.311,
+     "We tested this on our own desk."
+    ],
+    [
+     797.591,
+     799.02,
+     "First, walls."
+    ],
+    [
+     799.3,
+     804.804,
+     "When price touches a big strike, does it turn more often than at an ordinary made-up level nearby?"
+    ]
+   ],
+   "end": 804.804
+  },
+  {
+   "start": 805.554,
+   "sents": [
+    [
+     805.554,
+     806.407,
+     "No."
+    ],
+    [
+     806.687,
+     811.743,
+     "The difference was within about 2 percentage points either way, and could easily be zero."
+    ],
+    [
+     812.023,
+     816.162,
+     "We say null, which means no effect was found at the size that would matter."
+    ]
+   ],
+   "end": 816.162
+  },
+  {
+   "start": 816.912,
+   "sents": [
+    [
+     816.912,
+     819.067,
+     "Does a bigger pile hold better?"
+    ],
+    [
+     819.347,
+     826.621,
+     "Across about 30,000 first touches in nine markets, the smallest strikes held 48.5% of the time."
+    ],
+    [
+     826.901,
+     830.4,
+     "The largest held 48.5% of the time."
+    ]
+   ],
+   "end": 830.4
+  },
+  {
+   "start": 831.15,
+   "sents": [
+    [
+     831.15,
+     832.302,
+     "The magnet?"
+    ],
+    [
+     832.582,
+     840.795,
+     "In the last two hours before 1,180 expiries, the drift toward the biggest strike was one hundredth of a normal day's move."
+    ],
+    [
+     841.075,
+     841.971,
+     "Null."
+    ]
+   ],
+   "end": 841.971
+  },
+  {
+   "start": 842.721,
+   "sents": [
+    [
+     842.721,
+     849.804,
+     "And trading the brake or accelerator call on three currency pairs lost money after costs, over about 2,000 trades."
+    ],
+    [
+     850.084,
+     851.257,
+     "Null again."
+    ]
+   ],
+   "end": 851.257
+  },
+  {
+   "start": 852.557,
+   "sents": [
+    [
+     852.557,
+     854.093,
+     "Is anything left?"
+    ],
+    [
+     854.373,
+     856.272,
+     "One thing, and it is modest."
+    ],
+    [
+     856.552,
+     863.101,
+     "On the S&P 500, days with dealers estimated long gamma did have smaller ranges than expected."
+    ],
+    [
+     863.381,
+     866.411,
+     "That is about the size of the day, never the direction."
+    ]
+   ],
+   "end": 866.411
+  },
+  {
+   "start": 867.161,
+   "sents": [
+    [
+     867.161,
+     871.385,
+     "Even there, once we allowed for the price of options, most of it went away."
+    ],
+    [
+     871.665,
+     873.947,
+     "And on currencies we didn't find it."
+    ]
+   ],
+   "end": 873.947
+  },
+  {
+   "start": 874.697,
+   "sents": [
+    [
+     874.697,
+     876.831,
+     "Does that mean dealers don't hedge?"
+    ],
+    [
+     877.111,
+     878.455,
+     "No, they do."
+    ],
+    [
+     878.735,
+     883.791,
+     "It means a public count, with no names on it, wasn't enough to tell us what price does next."
+    ]
+   ],
+   "end": 883.791
+  },
+  {
+   "start": 884.541,
+   "sents": [
+    [
+     884.541,
+     891.389,
+     "So use the map to describe where contracts are, and be suspicious of anyone, including us, who turns it into a promise."
+    ],
+    [
+     891.669,
+     897.621,
+     "If you want to test it on your market, write down the framework, the setup, the three levels that morning, and the result."
+    ],
+    [
+     897.901,
+     900.546,
+     "30 rows will teach you more than I can."
+    ]
+   ],
+   "end": 900.546
+  },
+  {
+   "start": 901.846,
+   "sents": [
+    [
+     901.846,
+     902.955,
+     "To finish."
+    ],
+    [
+     903.235,
+     906.435,
+     "Delta is how much of a future an option acts like."
+    ],
+    [
+     906.715,
+     909.041,
+     "Gamma is how fast that changes."
+    ]
+   ],
+   "end": 909.041
+  },
+  {
+   "start": 909.791,
+   "sents": [
+    [
+     909.791,
+     912.671,
+     "At the strike the hedge is half done, not finished."
+    ]
+   ],
+   "end": 912.671
+  },
+  {
+   "start": 913.421,
+   "sents": [
+    [
+     913.421,
+     916.279,
+     "Dealers who own the options lean against price."
+    ],
+    [
+     916.559,
+     918.949,
+     "Dealers who sold them push it along."
+    ]
+   ],
+   "end": 918.949
+  },
+  {
+   "start": 919.699,
+   "sents": [
+    [
+     919.699,
+     923.837,
+     "The count can't tell you which, so every dealer gamma number carries a guess."
+    ],
+    [
+     924.117,
+     925.76,
+     "Ask what the guess is."
+    ]
+   ],
+   "end": 925.76
+  },
+  {
+   "start": 926.51,
+   "sents": [
+    [
+     926.51,
+     930.713,
+     "And when we counted, walls, bigger walls and max pain all came back null."
+    ],
+    [
+     930.993,
+     933.382,
+     "Know where the levels are, by all means."
+    ],
+    [
+     933.662,
+     937.225,
+     "Just don't expect them to hold for you because the pile is big."
+    ],
+    [
+     937.505,
+     938.934,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 938.934
+  }
+ ]
+}

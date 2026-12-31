@@ -1,7 +1,7 @@
 // node --test js/core/morningSheet.test.mjs: the morning sheet copies, never works out (js/core/morningSheet.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEANS, afterBigDay, sheetOf, withLive, answer, compose, chanceText, pcText, sizesOf, clockOf, eventsOf, callOf, leadOf, FOOT, EVIDENCE, BOARD_DEFAULT } from './morningSheet.js';
+import { clockSize, LEANS, afterBigDay, sheetOf, withLive, answer, compose, chanceText, pcText, sizesOf, clockOf, eventsOf, callOf, leadOf, FOOT, EVIDENCE, BOARD_DEFAULT } from './morningSheet.js';
 import { ccysOf, evCcy } from './marketCcys.js';
 import { levelCard } from '../terminal/levelEngineCore.js';
 import { londonOpenMs } from '../terminal/reachCore.js';
@@ -129,9 +129,9 @@ test('a source that has not answered is named, and the rest of the sheet still s
 test('events: the next one is the Pair tile\'s, a held usual move goes on its own release only, holidays are named', () => {
   const rows = [FOMC, { ms: Date.parse('2026-12-30T00:00:00Z'), ccy: 'EUR', event: 'Bank Holiday', impact: 'holiday', certainty: 'confirmed' }, { key: 'x', ms: AM + 36e5, ccy: 'EUR', event: 'CPI', impact: 'medium', certainty: 'expected' }];
   const e = eventsOf('EURUSD', rows, { key: 'US|fomc', times: 3.2, usual30Pct: 0.2, ordinary30Pct: 0.06, n: 40, size: 'words' }, AM);
-  assert.deepEqual(e.holidays, ['EUR']); assert.equal(e.today.length, 1); assert.equal(e.today[0].move.times, 3.2);
-  assert.equal(e.next.key, eventsAhead(rows.filter(r => r.certainty !== 'expected'), ['EUR', 'USD'], { now: AM, ccyOf: evCcy })[0].key);
-  assert.equal(eventsOf('EURUSD', rows, { key: 'other', times: 3 }, AM).today[0].move, null);
+  assert.deepEqual(e.holidays, ['EUR']); assert.deepEqual(e.today.map(x => x.sure), [false, true]); assert.equal(e.today.find(x => x.move).move.times, 3.2);
+  assert.equal(e.next.key, eventsAhead(rows, ['EUR', 'USD'], { now: AM, ccyOf: evCcy })[0].key);
+  assert.equal(eventsOf('EURUSD', rows, { key: 'other', times: 3 }, AM).today.find(x => x.move) ?? null, null);
 });
 test('the words never tell the reader to trade, and the foot names evidence that is on file', () => {
   const all = Object.keys(M).flatMap(k => { const s = S(k); return [...s.says, s.sizes.words, s.clock.line, s.lead?.words ?? '', ...s.flags]; }).concat(FOOT).join(' ');
@@ -155,4 +155,12 @@ test('after a big day the sheet says the forecast already allows for it, and sta
   const l = { sigma_used_pct: 0.38, hl: { p50: 0.51 }, features: { res1: 0.744 } };
   assert.equal(afterBigDay(l).times, 1.6); assert.match(afterBigDay(l).words, /already allow for it/); assert.match(afterBigDay(l).words, /nothing about direction/);
   assert.equal(afterBigDay({ ...l, features: { res1: 0.3 } }), null); assert.equal(afterBigDay(null), null); assert.equal(afterBigDay({ ...l, features: undefined }), null);
+});
+test('options against the forecast is the vol-clock dial\'s own comparison, for its own day only; no dial leaves the older one', () => {
+  const clock = { setup: { date: DATE }, tiles: [{ sym: 'EURUSD', ratio: 1.271, sigma: 0.32, tag: 'continue' }, { sym: 'NQ', ratio: 0.822, sigma: 1.61, tag: 'exhaust' }, { sym: 'GBPUSD', ratio: 1.01, sigma: 0.36, tag: 'fair' }] };
+  const e = S('EURUSD', { clock }).sizes.clock; assert.equal(e.ratio, 1.271); assert.equal(e.options.pct, 0.407); assert.equal(e.words, 'Options price a day 27% bigger than the forecast, more than usual for this market.');
+  assert.equal(S('NQ', { clock }).sizes.clock.words, 'Options price a day 18% smaller than the forecast, less than usual for this market.');
+  assert.equal(clockSize(clock, 'GBPUSD', DATE).words, 'Options price about the same size of day as the forecast, about normal for this market.');
+  assert.equal(S('EURUSD').sizes.clock, null); assert.equal(clockSize({ ...clock, setup: { date: '2026-12-29' } }, 'EURUSD', DATE), null); assert.equal(clockSize(clock, 'SPX500', DATE), null);
+  const late = clockSize({ ...clock, setup: { date: '2026-12-31' } }, 'EURUSD', DATE); assert.equal(late.next, '2026-12-31'); assert.match(late.words, /moved on to the next session/); assert.equal(late.options, undefined);
 });

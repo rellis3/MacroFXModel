@@ -1,0 +1,59 @@
+{
+  "id": "macro-lean-backtest",
+  "at": "2026-12-31T03:09:18.370Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "bar not found (no pass bar in results.json or the prereg §5/§6; UNDERPOWERED cannot be checked against a bar)",
+    "cells.1: MDE 0.0552 is above the bar 0.05, but the realised CI upper bound -0.0217 is below it, so the useful effect IS ruled out; power not flagged"
+  ],
+  "inputs": {
+    "prereg": "forge/MACRO_LEAN_BACKTEST_PREREG.md",
+    "preregRegistered": "2026-12-30",
+    "preregFirstCommit": {
+      "sha": "80be1bc5",
+      "date": "2026-12-30T20:21:17Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/macro-lean-backtest/results.json",
+    "resultsMd": "analysis/output/macro-lean-backtest/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-31T03:08:47Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261230,
+    "B": 2000,
+    "blocks": 2,
+    "bar": null,
+    "barSource": null,
+    "gateN": null,
+    "registeredMde": null,
+    "registeredMdeProse": null,
+    "controls": [
+      "placebo",
+      "controlPlanted",
+      "controlShifted",
+      "mirror",
+      "placeboMean",
+      "placebo95"
+    ],
+    "splits": [
+      "halves"
+    ],
+    "latestScoredDate": {
+      "key": "window.1",
+      "date": "2026-07-01"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

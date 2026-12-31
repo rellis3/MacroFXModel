@@ -15,10 +15,8 @@ import { ouFit, ouConvergence, empiricalSnapback } from './ou.js';
 import { combine } from './ensemble.js';
 import { regimeMultiplier } from './regimeWeights.js';
 import { runSSM, fuseOnce } from './ssm.js';
-import { fitLoadings, factorImpliedReturn, coherenceCheck } from './factorModel.js';
 import { confidenceEngine, agreementScore, scaleAgreementByIndependence, baseRateReality } from './confidence.js';
 import { runMVE, valuationText } from './index.js';
-import { augmentSignalScore, mveFactorScore } from './signalAdapter.js';
 import { buildContext, ffAlign, runLiveMVE, normalizeSym, FACTOR_SPEC, OANDA_SYMBOL, fetchPriceOnly, PUB_LAG_DAYS, shiftObsForward } from './liveAdapter.js';
 import { validateInstrument, oosMispricingSeries, poolConsistency, validateMechanicalAnchor, oosMispricingSeriesKalman, validateInstrumentWithRegimeSplit, costOverlay } from './validateInstrument.js';
 
@@ -182,20 +180,6 @@ console.log('\n── Kalman SSM ──');
   ok('SSM state σ small after filtering', ssm.last.sigma < 1.5, `σ=${ssm.last.sigma.toFixed(2)}`);
 }
 
-console.log('\n── factor model (Phase 6) ──');
-{
-  const r = rng(9);
-  const fA = [], fB = [], ret = [];
-  for (let i = 0; i < 300; i++) { const a = gauss(r), b = gauss(r); fA.push(a); fB.push(b); ret.push(0.8 * a - 0.4 * b + 0.05 * gauss(r)); }
-  const model = fitLoadings(ret, [{ name: 'A', series: fA }, { name: 'B', series: fB }]);
-  ok('loadings recover A≈0.8', Math.abs(model.loadings.A - 0.8) < 0.05, `A=${model.loadings.A}`);
-  ok('loadings recover B≈−0.4', Math.abs(model.loadings.B + 0.4) < 0.05, `B=${model.loadings.B}`);
-  const implied = factorImpliedReturn(model, { A: 1, B: 0 });
-  ok('factor-implied return follows loading sign', implied > 0, `=${implied.toFixed(3)}`);
-  const coh = coherenceCheck([{ name: 'X', standaloneGap: 2, factorImplied: 1 }, { name: 'Y', standaloneGap: 2, factorImplied: -1 }]);
-  ok('coherence flags agree/disagree', coh[0].agree === true && coh[1].agree === false);
-}
-
 console.log('\n── confidence engine ──');
 {
   const hi = confidenceEngine({ agreement: 0.9, fit: 0.8, reversion: 0.7 }).confidence;
@@ -239,12 +223,6 @@ console.log('\n── end-to-end runMVE ──');
   ok('produces convergence block', v.convergence != null && v.convergence.pRevert > 0);
   ok('confidence ∈ (0,1)', v.confidence > 0 && v.confidence < 1, `c=${v.confidence.toFixed(2)}`);
   ok('narrative mentions instrument + σ', /EUR\/USD/.test(valuationText(v)) && /σ/.test(valuationText(v)));
-  // signal adapter: for a RICH read, the short score must exceed the long score
-  // (directional property; absolute nudge depends on base vs valuation confidence).
-  const augShort = augmentSignalScore(60, v, 'short');
-  const augLong  = augmentSignalScore(60, v, 'long');
-  ok('adapter favours short over long when rich', augShort.score > augLong.score, `short=${augShort.score} long=${augLong.score}`);
-  ok('mveFactorScore aligned≥0.5, opposed≤0.5', mveFactorScore(v, 'short') >= 0.5 && mveFactorScore(v, 'long') <= 0.5);
 }
 
 console.log('\n── live adapter (pure builder, no network) ──');

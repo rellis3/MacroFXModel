@@ -1,0 +1,2286 @@
+{
+ "slug": "cog-what-moves-markets",
+ "title": "What moves markets, and in what order",
+ "lesson": "../cog/lessons/qm-2-what-moves-markets.html",
+ "minutes": 17,
+ "blurb": "Five markets, from the central bank down to company debt, why each price is an input to the next, why only the surprise moves them, and one inflation morning minute by minute. C.OG's course framework, with what our own tests found.",
+ "sources": [
+  "cog/lessons/qm-2-what-moves-markets.html",
+  "js/deskEvidence.js: surprise-size-pooled-fx, rate-surprise-eurusd, rates-pivot-lead, credit-leads-equities",
+  "SIFMA Capital Markets Fact Book 2026 (world bond and share market size, as quoted by the course)",
+  "FRED DGS2, SP500, DEXUSEU (September 2022, November 2022, March 2023)",
+  "US Bureau of Labor Statistics, CPI releases of 13 September and 10 November 2022"
+ ],
+ "scenes": [
+  {
+   "title": "One number, five markets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It's half past eight in the morning in New York. A government office publishes one number. Within minutes, bonds, currencies and shares all over the world have a new price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one number, five markets",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "govt",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "one number",
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "scroll",
+       "x": 330,
+       "y": 75,
+       "s": 0.62,
+       "label": "bonds",
+       "tone": "blue"
+      },
+      {
+       "icon": "f",
+       "name": "globe",
+       "x": 520,
+       "y": 75,
+       "s": 0.62,
+       "label": "currencies",
+       "tone": "green"
+      },
+      {
+       "icon": "s",
+       "name": "up",
+       "x": 330,
+       "y": 205,
+       "s": 0.62,
+       "label": "shares",
+       "tone": "amber"
+      },
+      {
+       "icon": "d",
+       "name": "cash",
+       "x": 520,
+       "y": 205,
+       "s": 0.62,
+       "label": "company debt",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Who moves first? Who follows? And why did a bad number send the price up last month, and down today?",
+     "do": [
+      {
+       "arrow": [
+        "g",
+        "b"
+       ]
+      },
+      {
+       "arrow": [
+        "g",
+        "s"
+       ]
+      },
+      {
+       "box": "q",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 75,
+       "text": "who moves first, and why?",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This class follows C.OG's course on what moves markets. By the end you'll have a map with five levels, and one question to ask before you use it.",
+     "speak": "This class follows Cog's course on what moves markets. By the end you'll have a map with five levels, and one question to ask before you use it.",
+     "do": [
+      {
+       "pulse": "q"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A staircase of water",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture water running down a staircase. Pour a bucket on the top step, and the second step gets wet, then the third, and so on to the bottom.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a staircase of water",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "st",
+       "points": [
+        [
+         40,
+         95
+        ],
+        [
+         190,
+         95
+        ],
+        [
+         190,
+         165
+        ],
+        [
+         335,
+         165
+        ],
+        [
+         335,
+         235
+        ],
+        [
+         480,
+         235
+        ],
+        [
+         480,
+         305
+        ],
+        [
+         625,
+         305
+        ],
+        [
+         625,
+         375
+        ],
+        [
+         775,
+         375
+        ]
+       ],
+       "width": 4,
+       "tone": "blue"
+      },
+      {
+       "icon": "u",
+       "name": "barrel",
+       "x": 640,
+       "y": 75,
+       "s": 0.7,
+       "label": "the bucket",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The course sees markets like that. At the top is the central bank and its interest rate. One step down, government bonds. Then currencies.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 115,
+       "y": 75,
+       "text": "1. policy rate",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 265,
+       "y": 145,
+       "text": "2. bonds",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "n3",
+       "x": 410,
+       "y": 215,
+       "text": "3. currencies",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then shares. And at the bottom, the debt of companies, which traders call credit.",
+     "do": [
+      {
+       "note": "n4",
+       "x": 552,
+       "y": 285,
+       "text": "4. shares",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "note": "n5",
+       "x": 700,
+       "y": 355,
+       "text": "5. credit",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The rule that comes with it is simple. Before you act on any step, look at the steps above it. Let's walk down, one at a time, and see why they're in this order.",
+     "do": [
+      {
+       "box": "r",
+       "x": 50,
+       "y": 330,
+       "w": 400,
+       "h": 85,
+       "text": "look up before you step",
+       "size": 22,
+       "sub": "check the steps above",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Level one: the policy rate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The top step is the policy rate. It's the interest rate a central bank sets for very short loans between banks. In America, the central bank is the Federal Reserve, the Fed for short.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "level one: the policy rate",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 60,
+       "y": 85,
+       "s": 1.1,
+       "label": "the Fed",
+       "tone": "red"
+      },
+      {
+       "box": "p",
+       "x": 270,
+       "y": 95,
+       "w": 200,
+       "h": 95,
+       "text": "policy rate",
+       "size": 22,
+       "sub": "4%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's different from every other price on our map. No market finds it. A committee meets about eight times a year, and decides.",
+     "do": [
+      {
+       "icon": "c",
+       "name": "crowd",
+       "x": 560,
+       "y": 85,
+       "s": 1.0,
+       "label": "a committee decides"
+      },
+      {
+       "arrow": [
+        "c",
+        "p"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Every other lender starts from that number. Why would a bank lend to you for less than it can earn, safely, at the central bank?",
+     "do": [
+      {
+       "box": "l",
+       "x": 110,
+       "y": 270,
+       "w": 580,
+       "h": 75,
+       "text": "everyone else lends above this",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because the rate itself only changes on meeting days, traders spend the days in between guessing the next one. That guess lives on the second step.",
+     "do": [
+      {
+       "note": "gs",
+       "x": 400,
+       "y": 390,
+       "text": "between meetings, everybody guesses",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Level two: bonds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A government bond is a loan to a government. You hand over money now, and it pays you a fixed amount every year. Say you pay 1,000 dollars and get 40 a year.",
+     "speak": "A government bond is a loan to a government. You hand over money now, and it pays you a fixed amount every year. Say you pay 1000 dollars and get 40 a year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "level two: bonds",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "govt",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "government",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 220,
+       "y": 85,
+       "w": 240,
+       "h": 90,
+       "text": "pay $1,000",
+       "size": 22,
+       "sub": "get $40 a year",
+       "tone": "blue"
+      },
+      {
+       "box": "y",
+       "x": 510,
+       "y": 85,
+       "w": 230,
+       "h": 90,
+       "text": "yield",
+       "size": 22,
+       "sub": "4%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The yield is what you earn as a share of what you paid. 40 divided by 1,000 is 4%.",
+     "speak": "The yield is what you earn as a share of what you paid. 40 divided by 1000 is 4 percent.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 215,
+       "size": 30,
+       "parts": [
+        [
+         "40 ÷ 1,000 = ",
+         null
+        ],
+        [
+         "4%",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the price of that bond falls to 800. The 40 dollars doesn't change. What's the yield for someone who buys it today?",
+     "ask": {
+      "q": "The bond still pays $40 a year. Its price drops to $800. What is the yield now?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 265,
+       "size": 30,
+       "parts": [
+        [
+         "40 ÷ 800 = ",
+         null
+        ],
+        [
+         "?",
+         "r",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's 5%. So when a bond's price falls, its yield rises. Always opposite, like the two ends of a see-saw.",
+     "speak": "It's 5 percent. So when a bond's price falls, its yield rises. Always opposite, like the two ends of a see-saw.",
+     "do": [
+      {
+       "hide": "q2"
+      },
+      {
+       "eq": "q3",
+       "x": 400,
+       "y": 265,
+       "size": 30,
+       "parts": [
+        [
+         "40 ÷ 800 = ",
+         null
+        ],
+        [
+         "5%",
+         "r",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "ss",
+       "x": 400,
+       "y": 310,
+       "text": "price down, yield up",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And what sets the yield? Mostly the average policy rate people expect over the life of the bond, plus a little extra for tying their money up. That extra is called the term premium. So level two is built out of level one.",
+     "do": [
+      {
+       "box": "yy",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 65,
+       "text": "yield = expected policy rate + term premium",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Level three: currencies",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Level three. Imagine two savings accounts that are just as safe. One pays 2% and the other pays 5%. Where does the money want to go?",
+     "speak": "Level three. Imagine two savings accounts that are just as safe. One pays 2 percent and the other pays 5 percent. Where does the money want to go?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "level three: currencies",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "piggy",
+       "x": 90,
+       "y": 80,
+       "s": 0.9,
+       "label": "pays 2%",
+       "tone": "red"
+      },
+      {
+       "icon": "b",
+       "name": "piggy",
+       "x": 590,
+       "y": 80,
+       "s": 0.9,
+       "label": "pays 5%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Towards the 5%, of course. But if those accounts are in two different countries, you have to buy the other country's money first. That buying pushes its currency up.",
+     "speak": "Towards the 5 percent, of course. But if those accounts are in two different countries, you have to buy the other country's money first. That buying pushes its currency up.",
+     "do": [
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "money moves",
+       "tone": "green"
+      },
+      {
+       "box": "cu",
+       "x": 190,
+       "y": 225,
+       "w": 420,
+       "h": 80,
+       "text": "you must buy the other currency",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So exchange rates lean on the gap between two countries' bond yields. You can't work out the gap until you know the yields. That's why currencies sit one step below bonds.",
+     "do": [
+      {
+       "box": "gp",
+       "x": 190,
+       "y": 330,
+       "w": 420,
+       "h": 85,
+       "text": "5% − 2% = 3%",
+       "size": 26,
+       "sub": "the gap that pulls",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "I said lean on, not obey. Trade, fear and politics push currencies around too. And we'll see later what happened when we tried to predict them from yields.",
+     "do": [
+      {
+       "pulse": "gp"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Level four: shares",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Level four is shares. A share is a slice of a company, so it's worth a slice of the profits still to come.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "level four: shares",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 60,
+       "y": 80,
+       "s": 1.0,
+       "label": "a company",
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 220,
+       "y": 95,
+       "w": 240,
+       "h": 85,
+       "text": "profit",
+       "size": 22,
+       "sub": "$100 a year",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "f",
+        "p"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take the simplest company in the world. It makes 100 dollars a year, for ever, and never grows. Safe bonds pay 4%. How much would you pay for it?",
+     "speak": "Take the simplest company in the world. It makes 100 dollars a year, for ever, and never grows. Safe bonds pay 4 percent. How much would you pay for it?",
+     "do": [
+      {
+       "box": "r",
+       "x": 510,
+       "y": 95,
+       "w": 230,
+       "h": 85,
+       "text": "bonds pay",
+       "size": 22,
+       "sub": "4%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "You'd want at least 4% as well. And 100 is 4% of 2,500. So about 2,500 dollars.",
+     "speak": "You'd want at least 4 percent as well. And 100 is 4 percent of 2500. So about 2500 dollars.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 235,
+       "size": 32,
+       "parts": [
+        [
+         "$100 ÷ 4% = ",
+         null
+        ],
+        [
+         "$2,500",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now bonds go up to 5%. The company hasn't changed at all. What's it worth?",
+     "speak": "Now bonds go up to 5 percent. The company hasn't changed at all. What's it worth?",
+     "ask": {
+      "q": "The company still makes $100 a year. Bonds now pay 5%. What is it worth?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "sub": "r",
+       "text": "5%"
+      },
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 300,
+       "size": 32,
+       "parts": [
+        [
+         "$100 ÷ 5% = ",
+         null
+        ],
+        [
+         "?",
+         "r",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "2,000 dollars. It has lost 20% of its value, and nothing went wrong at the company. The step above it moved. Real companies are messier than this, but that's the pull.",
+     "speak": "2000 dollars. It has lost 20 percent of its value, and nothing went wrong at the company. The step above it moved. Real companies are messier than this, but that's the pull.",
+     "do": [
+      {
+       "hide": "q2"
+      },
+      {
+       "eq": "q3",
+       "x": 400,
+       "y": 300,
+       "size": 32,
+       "parts": [
+        [
+         "$100 ÷ 5% = ",
+         null
+        ],
+        [
+         "$2,000",
+         "r",
+         "red"
+        ]
+       ]
+      },
+      {
+       "box": "m",
+       "x": 160,
+       "y": 345,
+       "w": 480,
+       "h": 70,
+       "text": "down 20%, same company",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Level five: company debt",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The bottom step. Companies borrow by selling bonds too. But a company can go bust, and a big government that prints its own money almost never fails to pay.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "level five: company debt",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "govt",
+       "x": 90,
+       "y": 80,
+       "s": 0.9,
+       "label": "government",
+       "tone": "blue"
+      },
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 620,
+       "y": 80,
+       "s": 0.9,
+       "label": "company",
+       "tone": "purple"
+      },
+      {
+       "note": "v",
+       "x": 400,
+       "y": 125,
+       "text": "who would you rather lend to?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So lenders ask a company for more. They start with the government yield, and add a bit extra for the risk. That extra is called the credit spread.",
+     "do": [
+      {
+       "box": "y",
+       "x": 80,
+       "y": 235,
+       "w": 190,
+       "h": 90,
+       "text": "government",
+       "size": 22,
+       "sub": "4%",
+       "tone": "blue"
+      },
+      {
+       "box": "s",
+       "x": 330,
+       "y": 235,
+       "w": 140,
+       "h": 90,
+       "text": "spread",
+       "size": 22,
+       "sub": "3%",
+       "tone": "red"
+      },
+      {
+       "box": "tt",
+       "x": 530,
+       "y": 235,
+       "w": 190,
+       "h": 90,
+       "text": "company pays",
+       "size": 22,
+       "sub": "7%",
+       "tone": "purple"
+      },
+      {
+       "note": "pl",
+       "x": 300,
+       "y": 280,
+       "text": "+",
+       "size": 30
+      },
+      {
+       "note": "eqs",
+       "x": 500,
+       "y": 280,
+       "text": "=",
+       "size": 30
+      }
+     ]
+    },
+    {
+     "say": "If the government yield goes to 5%, this company pays 8%, even if nobody has changed their mind about it.",
+     "speak": "If the government yield goes to 5 percent, this company pays 8 percent, even if nobody has changed their mind about it.",
+     "do": [
+      {
+       "sub": "y",
+       "text": "5%"
+      },
+      {
+       "sub": "tt",
+       "text": "8%"
+      }
+     ]
+    },
+    {
+     "say": "And if lenders get scared, the spread itself grows. That happens fast in a crisis. So company debt gets hit from two sides, its own risk, and every step above it.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 380,
+       "text": "two ways to get hurt: rates, and fear",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It isn't about size",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "People often think the list runs from the biggest market to the smallest. It doesn't. In 2025 the world had about 161 trillion dollars of bonds, and about 158 trillion dollars of shares. That's close to a tie.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it isn't about size",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "ch",
+       "x": 60,
+       "y": 75,
+       "w": 330,
+       "h": 250,
+       "title": "trillions of dollars, 2025",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        190
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "ch",
+       "data": [
+        [
+         1,
+         160.7,
+         "161",
+         "blue"
+        ],
+        [
+         2,
+         157.8,
+         "158",
+         "amber"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x1",
+       "chart": "ch",
+       "at": [
+        1,
+        0
+       ],
+       "text": "bonds",
+       "size": 18,
+       "dy": 14
+      },
+      {
+       "note": "x2",
+       "chart": "ch",
+       "at": [
+        2,
+        0
+       ],
+       "text": "shares",
+       "size": 18,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "The order comes from arithmetic. Each price is an ingredient in the next one. Try it the other way round. Can you work out the Fed's rate from one company's credit spread? You can't.",
+     "do": [
+      {
+       "box": "i1",
+       "x": 430,
+       "y": 85,
+       "w": 310,
+       "h": 60,
+       "text": "rate → yield",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "i2",
+       "x": 430,
+       "y": 160,
+       "w": 310,
+       "h": 60,
+       "text": "yield → share price",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "i3",
+       "x": 430,
+       "y": 250,
+       "w": 310,
+       "h": 60,
+       "text": "spread → Fed rate?",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "cross": "i3"
+      }
+     ]
+    },
+    {
+     "say": "It's like bread. You need flour to make dough, and dough to make a loaf. Nobody starts with toast and works back to the wheat.",
+     "do": [
+      {
+       "note": "br",
+       "x": 400,
+       "y": 355,
+       "text": "flour → dough → loaf",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And one company's share isn't a sixth step. It's level four, plus that company's own news.",
+     "do": [
+      {
+       "note": "one",
+       "x": 400,
+       "y": 405,
+       "text": "one share = level four + its own news",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The price already knows",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, what makes the water move? You might say news. That's almost right. Think about a weather forecast that says rain tomorrow. By tonight the shop has sold its umbrellas.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the price already knows",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "u",
+       "name": "umbrella",
+       "x": 80,
+       "y": 80,
+       "s": 1.0,
+       "label": "forecast: rain",
+       "tone": "blue"
+      },
+      {
+       "icon": "s",
+       "name": "house",
+       "x": 345,
+       "y": 80,
+       "s": 1.0,
+       "label": "shop sells out",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "u",
+        "s"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The next morning it rains. Do people rush to the shop? No. They already knew. Now imagine it snows. That's when things change.",
+     "do": [
+      {
+       "icon": "i",
+       "name": "ice",
+       "x": 610,
+       "y": 80,
+       "s": 1.0,
+       "label": "snow!",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Markets work the same way. Before a big number, dozens of economists publish their guess. The middle of those guesses is called the consensus. Traders have already bought and sold on it.",
+     "do": [
+      {
+       "box": "cn",
+       "x": 60,
+       "y": 240,
+       "w": 305,
+       "h": 85,
+       "text": "consensus",
+       "size": 22,
+       "sub": "what everyone expects",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So it's in the price before you see it. The only thing that's new is the difference. The actual number, minus the expected one. That's the surprise.",
+     "do": [
+      {
+       "box": "su",
+       "x": 435,
+       "y": 240,
+       "w": 305,
+       "h": 85,
+       "text": "surprise",
+       "size": 22,
+       "sub": "actual − expected",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "cn",
+        "su"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A bad number everyone expected can do nothing at all. A good number that falls short of the forecast can do a lot.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 380,
+       "text": "only the surprise is news",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which one is the shock?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's practise. CPI is the consumer price index, the usual measure of inflation. Here are two months.",
+     "speak": "Let's practise. C P I is the consumer price index, the usual measure of inflation. Here are two months.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "which one is the shock?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 85,
+       "w": 325,
+       "h": 120,
+       "text": "month A",
+       "size": 22,
+       "sub": "rose 0.4%, expected 0.4%",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 415,
+       "y": 85,
+       "w": 325,
+       "h": 120,
+       "text": "month B",
+       "size": 22,
+       "sub": "rose 0.2%, expected 0.1%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Which month should have moved the market more? Look at both numbers before you answer.",
+     "ask": {
+      "q": "Month A: 0.4% against 0.4% expected. Month B: 0.2% against 0.1% expected. Which moves the market more?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 250,
+       "text": "which one is news?",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Month B. In month A, 0.4 minus 0.4 is zero. Nothing new. In month B, 0.2 minus 0.1 is a surprise of 0.1, even though the number itself is half the size.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "eq": "ea",
+       "x": 222,
+       "y": 245,
+       "size": 28,
+       "parts": [
+        [
+         "0.4 − 0.4 = ",
+         null
+        ],
+        [
+         "0",
+         "r",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "eb",
+       "x": 577,
+       "y": 245,
+       "size": 28,
+       "parts": [
+        [
+         "0.2 − 0.1 = ",
+         null
+        ],
+        [
+         "+0.1",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "How do you say priced in with numbers? Suppose traders see an 80% chance of a quarter point cut. Then 0.8 times 0.25, which is 0.20 of a point, is already in the price.",
+     "speak": "How do you say priced in with numbers? Suppose traders see an 80 percent chance of a quarter point cut. Then 0.8 times 0.25, which is 0.20 of a point, is already in the price.",
+     "do": [
+      {
+       "box": "p",
+       "x": 110,
+       "y": 295,
+       "w": 580,
+       "h": 60,
+       "text": "80% × 0.25 = 0.20 already priced",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If that chance drops to 35%, only 0.09 is left in there. The Fed hasn't done a thing. But the price has to move, because the expectation did.",
+     "speak": "If that chance drops to 35 percent, only 0.09 is left in there. The Fed hasn't done a thing. But the price has to move, because the expectation did.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 110,
+       "y": 370,
+       "w": 580,
+       "h": 60,
+       "text": "35% × 0.25 = 0.09 left in the price",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One inflation morning, part one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's run the whole map. This is the course's own example, with made-up numbers. The consensus is that prices rose 0.3% last month. At 8:30 the number comes out. It's 0.5%.",
+     "speak": "Now let's run the whole map. This is the course's own example, with made-up numbers. The consensus is that prices rose 0.3 percent last month. At half past eight the number comes out. It's 0.5 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one inflation morning, part one",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "k",
+       "name": "clock",
+       "x": 50,
+       "y": 80,
+       "s": 0.7,
+       "label": "8:30"
+      },
+      {
+       "box": "n",
+       "x": 160,
+       "y": 80,
+       "w": 270,
+       "h": 80,
+       "text": "expected 0.3%",
+       "size": 22,
+       "sub": "actual 0.5%",
+       "tone": "red"
+      },
+      {
+       "note": "sp",
+       "x": 590,
+       "y": 120,
+       "text": "surprise: +0.2",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Within a second, level one reacts. The Fed hasn't met, but the chance of a rate cut falls from about 80% to about 35%. Why? If prices are rising faster, the Fed is less likely to make borrowing cheaper.",
+     "speak": "Within a second, level one reacts. The Fed hasn't met, but the chance of a rate cut falls from about 80 percent to about 35 percent. Why? If prices are rising faster, the Fed is less likely to make borrowing cheaper.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 35,
+       "y": 195,
+       "w": 205,
+       "h": 95,
+       "text": "chance of a cut",
+       "size": 20,
+       "sub": "80% → 35%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A minute later, level two. The two year bond yield is up 0.12 of a point. The ten year yield is up 0.07. The short one moves more, because it's mostly a bet on the next few meetings.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 297,
+       "y": 195,
+       "w": 205,
+       "h": 95,
+       "text": "2-year yield",
+       "size": 20,
+       "sub": "up 0.12",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "l1",
+        "l2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Another minute, and level three. American yields just got better, so the dollar gains. It's up 0.6% against the yen, and 0.4% against the euro.",
+     "speak": "Another minute, and level three. American yields just got better, so the dollar gains. It's up 0.6 percent against the yen, and 0.4 percent against the euro.",
+     "do": [
+      {
+       "box": "l3",
+       "x": 559,
+       "y": 195,
+       "w": 205,
+       "h": 95,
+       "text": "dollar against yen",
+       "size": 20,
+       "sub": "up 0.6%",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "l2",
+        "l3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Two minutes in, three steps are wet. And notice that each move only makes sense because of the one before it.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 350,
+       "text": "each move explains the next",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One inflation morning, part two",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "By 8:35, level four. Futures on the share index, which are contracts that trade before the market opens, are down 1.1%. Higher yields, lower share prices. That's our 2,500 dollar company again.",
+     "speak": "By 8 35, level four. Futures on the share index, which are contracts that trade before the market opens, are down 1.1 percent. Higher yields, lower share prices. That's our 2500 dollar company again.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one inflation morning, part two",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "k",
+       "name": "clock",
+       "x": 50,
+       "y": 80,
+       "s": 0.7,
+       "label": "8:35"
+      },
+      {
+       "box": "l4",
+       "x": 180,
+       "y": 80,
+       "w": 250,
+       "h": 90,
+       "text": "share futures",
+       "size": 22,
+       "sub": "down 1.1%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At 9:30 the stock market opens. Two groups of companies. Fast growing technology firms, and banks. Which group do you think falls further?",
+     "speak": "At half past nine the stock market opens. Two groups of companies. Fast growing technology firms, and banks. Which group do you think falls further?",
+     "ask": {
+      "q": "Yields just jumped. Which falls further, fast growing technology firms or banks?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "icon": "gr",
+       "name": "rocket",
+       "x": 480,
+       "y": 75,
+       "s": 0.75,
+       "label": "growth firms",
+       "tone": "purple"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 630,
+       "y": 75,
+       "s": 0.75,
+       "label": "banks",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The growth firms. In this example they drop 2%, and the banks are flat. A growth company's profits are mostly far in the future, so a higher discount hurts them more. And banks can earn more on loans when rates are higher.",
+     "speak": "The growth firms. In this example they drop 2 percent, and the banks are flat. A growth company's profits are mostly far in the future, so a higher discount hurts them more. And banks can earn more on loans when rates are higher.",
+     "do": [
+      {
+       "note": "gn",
+       "x": 518,
+       "y": 205,
+       "text": "−2%",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "note": "bn",
+       "x": 668,
+       "y": 205,
+       "text": "flat",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "By the close, level five. The spread on risky company debt is wider by 0.06 of a point. It's the last and smallest move of the day.",
+     "do": [
+      {
+       "box": "l5",
+       "x": 180,
+       "y": 235,
+       "w": 250,
+       "h": 90,
+       "text": "risky company debt",
+       "size": 22,
+       "sub": "spread up 0.06",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "l4",
+        "l5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then comes the slow part. Over the next weeks, analysts sit down and cut their forecasts for companies with a lot of debt. So the first reaction takes minutes, but the full effect takes months. Don't mix the two up.",
+     "do": [
+      {
+       "box": "sl",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 70,
+       "text": "first reaction: minutes. full effect: months.",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same surprise, opposite answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's what catches people out. A strong jobs report comes in, much better than expected. Is that good for shares?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same surprise, opposite answer",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "j",
+       "name": "crowd",
+       "x": 345,
+       "y": 75,
+       "s": 1.0,
+       "tone": "amber"
+      },
+      {
+       "note": "jn",
+       "x": 570,
+       "y": 120,
+       "text": "a strong jobs report",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It depends on what everyone is worried about. Suppose the big worry is inflation. Then lots of jobs means more spending, more price rises, and higher rates for longer. Shares can fall.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 230,
+       "w": 320,
+       "h": 95,
+       "text": "worry: inflation",
+       "size": 22,
+       "sub": "shares can fall",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "j",
+        "a"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now suppose the worry is a recession, which means the economy shrinking. Then lots of jobs means we're going to be all right. The same report, and shares can rise.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 230,
+       "w": 320,
+       "h": 95,
+       "text": "worry: recession",
+       "size": 22,
+       "sub": "shares can rise",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "j",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So there are two parts to reading a number. How big was the surprise? And which fear is in charge right now? The second one is why good news can be bad news.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 380,
+       "text": "surprise size, and the fear in charge",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 13 September 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Time for a real one. In September 2022, inflation was the only thing anybody talked about. The core number, which leaves out food and energy, was expected to be 0.3% for the month.",
+     "speak": "Time for a real one. In September 2022, inflation was the only thing anybody talked about. The core number, which leaves out food and energy, was expected to be 0.3 percent for the month.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "13 September 2022",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "the worry: inflation",
+       "tone": "red"
+      },
+      {
+       "box": "e",
+       "x": 270,
+       "y": 85,
+       "w": 220,
+       "h": 85,
+       "text": "expected",
+       "size": 22,
+       "sub": "0.3%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It came in at 0.6%. Double the forecast.",
+     "speak": "It came in at 0.6 percent. Double the forecast.",
+     "do": [
+      {
+       "box": "a",
+       "x": 520,
+       "y": 85,
+       "w": 220,
+       "h": 85,
+       "text": "actual",
+       "size": 22,
+       "sub": "0.6%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The two year yield went from 3.58% to 3.75% that day. The euro slipped from about 1.013 dollars to 1.000. The levels moved just as the map says, yields up and the dollar up.",
+     "speak": "The two year yield went from 3.58 percent to 3.75 percent that day. The euro slipped from about 1.013 dollars to 1.000. The levels moved just as the map says, yields up and the dollar up.",
+     "do": [
+      {
+       "box": "y",
+       "x": 60,
+       "y": 235,
+       "w": 325,
+       "h": 75,
+       "text": "2-year yield",
+       "size": 21,
+       "sub": "3.58% → 3.75%",
+       "tone": "blue"
+      },
+      {
+       "box": "x",
+       "x": 415,
+       "y": 235,
+       "w": 325,
+       "h": 75,
+       "text": "euro",
+       "size": 21,
+       "sub": "1.013 → 1.000",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And shares? The S&P 500 fell 4.3%, its worst day in over two years. Ask yourself what fell that day. Not the profits of 500 companies, not in one morning. What changed was the rate people expected.",
+     "speak": "And shares? The S and P 500 fell 4.3 percent, its worst day in over two years. Ask yourself what fell that day. Not the profits of 500 companies, not in one morning. What changed was the rate people expected.",
+     "do": [
+      {
+       "box": "s",
+       "x": 160,
+       "y": 335,
+       "w": 480,
+       "h": 85,
+       "text": "S&P 500: −4.3%",
+       "size": 24,
+       "sub": "worst day since June 2020",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "And the mirror image",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two months later, the same test in the other direction. The tenth of November 2022. The core number was expected at 0.5%. It came in at 0.3%.",
+     "speak": "Two months later, the same test in the other direction. The tenth of November 2022. The core number was expected at 0.5 percent. It came in at 0.3 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "10 November 2022",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "e",
+       "x": 60,
+       "y": 80,
+       "w": 330,
+       "h": 80,
+       "text": "expected 0.5%",
+       "size": 22,
+       "sub": "actual 0.3%",
+       "tone": "green"
+      },
+      {
+       "chart": "ch",
+       "x": 420,
+       "y": 75,
+       "w": 330,
+       "h": 300,
+       "title": "S&P 500 on the day, percent",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        -7,
+        8
+       ],
+       "zero": true
+      }
+     ]
+    },
+    {
+     "say": "Think it through before I tell you. Prices rose more slowly than feared. What does each step do? Yields, the dollar, shares.",
+     "ask": {
+      "q": "Inflation came in below forecast. Which way for yields, the dollar and shares?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 225,
+       "y": 260,
+       "text": "yields?\ndollar?\nshares?",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Yields fell. The two year went from 4.61% to 4.34%. The dollar fell, so the euro rose about 1.4%.",
+     "speak": "Yields fell. The two year went from 4.61 percent to 4.34 percent. The dollar fell, so the euro rose about 1.4 percent.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "y",
+       "x": 60,
+       "y": 185,
+       "w": 330,
+       "h": 80,
+       "text": "2-year yield",
+       "size": 21,
+       "sub": "4.61% → 4.34%",
+       "tone": "blue"
+      },
+      {
+       "box": "x",
+       "x": 60,
+       "y": 290,
+       "w": 330,
+       "h": 80,
+       "text": "euro",
+       "size": 21,
+       "sub": "up 1.4%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the S&P 500 jumped 5.5%, its best day since April 2020.",
+     "speak": "And the S and P 500 jumped 5.5 percent, its best day since April 2020.",
+     "do": [
+      {
+       "bars": "b",
+       "chart": "ch",
+       "data": [
+        [
+         1,
+         -4.3,
+         "−4.3%",
+         "red"
+        ],
+        [
+         2,
+         5.5,
+         "+5.5%",
+         "green"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x1",
+       "chart": "ch",
+       "at": [
+        1,
+        1
+       ],
+       "text": "13 Sep",
+       "size": 17
+      },
+      {
+       "note": "x2",
+       "chart": "ch",
+       "at": [
+        2,
+        -1
+       ],
+       "text": "10 Nov",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "Same country, same statistic, two months apart. A miss of three tenths up, and a miss of two tenths down. The number itself was still high in November. What moved the market was that it was lower than people had braced for.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 405,
+       "text": "it was still high. it was lower than feared.",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which numbers matter?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Hundreds of numbers come out every month. You can't watch them all. The course sorts them into three tiers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "which numbers matter?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "h",
+       "x": 400,
+       "y": 85,
+       "text": "three tiers of news",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Tier one can move every step within minutes. Central bank decisions, the American jobs report, and American CPI. Know the time, and know the consensus.",
+     "speak": "Tier one can move every step within minutes. Central bank decisions, the American jobs report, and American C P I. Know the time, and know the consensus.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 110,
+       "w": 680,
+       "h": 85,
+       "text": "tier 1: central banks, US jobs, US CPI",
+       "size": 22,
+       "sub": "know the time and the forecast",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Tier two matters when it touches the current worry. Things like retail sales, business surveys, weekly jobless claims, and the government's own bond auctions.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 110,
+       "y": 215,
+       "w": 580,
+       "h": 85,
+       "text": "tier 2: sales, surveys, claims, auctions",
+       "size": 22,
+       "sub": "matters when it feeds the worry",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Tier three is background. Housing, regional surveys, trade figures. Useful for the big picture, but they rarely move a price on their own.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 170,
+       "y": 320,
+       "w": 460,
+       "h": 85,
+       "text": "tier 3: housing, regions, trade",
+       "size": 22,
+       "sub": "background",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Water can come from below",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the most useful part, and it's where the map bends. Sometimes the shock doesn't start at the top.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "water can come from below",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "st",
+       "points": [
+        [
+         60,
+         120
+        ],
+        [
+         200,
+         120
+        ],
+        [
+         200,
+         190
+        ],
+        [
+         340,
+         190
+        ],
+        [
+         340,
+         260
+        ],
+        [
+         480,
+         260
+        ],
+        [
+         480,
+         330
+        ],
+        [
+         620,
+         330
+        ],
+        [
+         620,
+         395
+        ],
+        [
+         745,
+         395
+        ]
+       ],
+       "width": 4,
+       "tone": "blue"
+      },
+      {
+       "note": "fd",
+       "x": 130,
+       "y": 100,
+       "text": "the Fed",
+       "size": 19
+      },
+      {
+       "note": "bk",
+       "x": 685,
+       "y": 375,
+       "text": "a bank",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In March 2023, an American bank called Silicon Valley Bank was hit by a run. That means its customers all tried to take their money out at once. In two days, it was gone.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 645,
+       "y": 235,
+       "s": 0.8,
+       "label": "10 March 2023",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This time the shock wasn't a Fed decision. Yet the two year yield fell from 5.05% to 4.03% in three trading days. That's an enormous move for a bond.",
+     "speak": "This time the shock wasn't a Fed decision. Yet the two year yield fell from 5.05 percent to 4.03 percent in three trading days. That's an enormous move for a bond.",
+     "do": [
+      {
+       "box": "y",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 95,
+       "text": "2-year yield",
+       "size": 24,
+       "sub": "5.05% → 4.03%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Why? Traders decided the Fed would now have to stop raising rates. The shock began at the bottom, and ran up the stairs.",
+     "do": [
+      {
+       "chip": "up",
+       "x": 600,
+       "y": 290,
+       "text": "shock",
+       "tone": "red"
+      },
+      {
+       "move": "up",
+       "x": 250,
+       "y": 150
+      }
+     ]
+    },
+    {
+     "say": "So don't start with, what did the Fed do? Start with, where did this begin? Then follow the arrows from there, up or down.",
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 310,
+       "w": 360,
+       "h": 85,
+       "text": "first question:",
+       "size": 22,
+       "sub": "where did this start?",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our own testing found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A good map is not the same as a crystal ball. So we tested it. First, the part that held up. We took more than 5,800 releases in eight economies.",
+     "speak": "A good map is not the same as a crystal ball. So we tested it. First, the part that held up. We took more than 5800 releases in eight economies.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our own testing found",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "m",
+       "name": "key",
+       "x": 60,
+       "y": 80,
+       "s": 0.7,
+       "tone": "amber"
+      },
+      {
+       "note": "mm",
+       "x": 290,
+       "y": 115,
+       "text": "a map, not a crystal ball",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A big surprise made the first half hour about 10% wider than a small one did, in that country's currency. Two hours later more than half of that had gone. And it's the size of the move, not the direction.",
+     "speak": "A big surprise made the first half hour about 10 percent wider than a small one did, in that country's currency. Two hours later more than half of that had gone. And it's the size of the move, not the direction.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 165,
+       "w": 330,
+       "h": 95,
+       "text": "bigger surprise",
+       "size": 21,
+       "sub": "wider first half hour",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Next, can you chase it? With euro dollar and 526 big American releases, the whole reaction sat in the first fifteen minutes. After that we found nothing worth trading, though the sample was too small to rule out a small effect.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 165,
+       "w": 330,
+       "h": 95,
+       "text": "chase it later?",
+       "size": 21,
+       "sub": "nothing we could use",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then the order itself. Do yields turn a few hours before the Nasdaq? We checked about 2,000 turns in the two year yield. After an upward signal, the index rose 54.1% of the time. Pick any moment at random, and it rose 54.1% of the time. No head start at all.",
+     "speak": "Then the order itself. Do yields turn a few hours before the Nasdaq? We checked about 2000 turns in the two year yield. After an upward signal, the index rose 54.1 percent of the time. Pick any moment at random, and it rose 54.1 percent of the time. No head start at all.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 285,
+       "w": 330,
+       "h": 95,
+       "text": "yields turn first?",
+       "size": 21,
+       "sub": "54.1% against 54.1%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And does company debt warn you before shares fall? On 22 years of data, they moved together, in the same window. So use the map to understand a move, and to check your idea makes sense. We couldn't use it to get in early.",
+     "do": [
+      {
+       "box": "e",
+       "x": 410,
+       "y": 285,
+       "w": 330,
+       "h": 95,
+       "text": "credit warns first?",
+       "size": 21,
+       "sub": "they move together",
+       "tone": "red"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 415,
+       "text": "explains the move, gives no head start",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put it on one board. Five steps. Policy rate, bond yield, exchange rate, share price, company debt. Each one is an ingredient in the next.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 58,
+       "text": "1. each price feeds the next",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Only the surprise moves them. Actual minus expected.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 147,
+       "w": 680,
+       "h": 58,
+       "text": "2. actual − expected",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The fear in charge decides which way the surprise is read.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 219,
+       "w": 680,
+       "h": 58,
+       "text": "3. ask which fear is in charge",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And a shock can come in from any step, so ask where it started.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 60,
+       "y": 291,
+       "w": 680,
+       "h": 58,
+       "text": "4. where did this start?",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One last try. Tomorrow you read this headline. Stocks fall after strong retail sales. What three things do you check before you believe it?",
+     "ask": {
+      "q": "Headline: stocks fall after strong retail sales. What three things do you check?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 395,
+       "text": "\"stocks fall after strong retail sales\"",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "What was the forecast? Did yields actually move? And what is the market afraid of this month? If yields didn't move, the headline is probably just a story. Next time, we look at that fear itself, and what happens when it takes over.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "a",
+       "x": 400,
+       "y": 395,
+       "text": "the forecast, the yields, the fear",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

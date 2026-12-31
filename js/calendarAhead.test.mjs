@@ -1,7 +1,7 @@
 // Tests for js/calendarAhead.js.   node --test js/calendarAhead.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { impactIndex, rateRow, forwardEvents, cbDecisions, storeCalendarRows, calendarHoles } from './calendarAhead.js';
+import { impactIndex, rateRow, forwardEvents, cbDecisions, storeCalendarRows, calendarHoles, withCore } from './calendarAhead.js';
 
 // ForexFactory's names and ratings as the surprise store keeps them (EUR prints filed under EU, member state in the title)
 const ff = [
@@ -92,4 +92,20 @@ test('calendar-events fill: store rows between the CSV end and the live week, an
   assert.equal(held.length, 3, 'every stored instant counts as held, whatever its rank');
   assert.deepEqual(calendarHoles(T('2026-07-03T00:00:00Z'), T('2026-10-31T00:00:00Z'), held), [{ from: '2026-07-03', to: '2026-10-14' }, { from: '2026-10-16', to: '2026-10-30' }]);
   assert.deepEqual(calendarHoles(T('2026-10-13T00:00:00Z'), T('2026-10-17T00:00:00Z'), held), [], 'a few quiet days are not a hole');
+});
+
+test('the feed takes the one calendar\u2019s name and rating for the same print, gains a confirmed top release it lacks, and never a worked-out date', () => {
+  const now = Date.parse('2026-12-31T02:00:00Z'), t = d => Date.parse(d), hi = (country, event, d, o = {}) => ({ country, event, ms: t(d), impact: 'high', status: 'upcoming', certainty: 'confirmed', kind: 'release', ...o });
+  const feed = [{ country: 'EU', event: 'CPI y/y', ms: t('2027-01-06T10:00:00Z'), impact: 'low' }, { country: 'EU', event: 'Core CPI y/y', ms: t('2027-01-06T10:00:00Z'), impact: 'low' }, { country: 'US', event: 'Nonfarm Payrolls', ms: t('2027-01-08T13:30:00Z'), impact: 'high', prev: '-6K' }];
+  const core = [hi('EU', 'CPI Flash Estimate y/y', '2027-01-06T10:00:00Z'), hi('EU', 'Core CPI Flash Estimate y/y', '2027-01-06T10:00:00Z'), hi('US', 'Nonfarm Payrolls', '2027-01-08T13:30:00Z'), hi('CH', 'CPI m/m', '2027-01-04T07:30:00Z', { certainty: 'expected' }), hi('US', 'CPI y/y', '2027-01-13T13:30:00Z')];
+  const r = withCore(feed, core, { now }); assert.deepEqual(r.map(e => `${e.country} ${e.event} ${e.impact}`), ['EU CPI Flash Estimate y/y high', 'EU Core CPI Flash Estimate y/y high', 'US Nonfarm Payrolls high', 'US CPI y/y high']);
+  assert.equal(feed[0].impact, 'low'); assert.deepEqual(withCore(feed, [], { now }).length, 3);
+});
+
+test('Australia: headline releases are rated when the store has no ForexFactory name for them, and the month\'s inflation row stands alone (2026-12-31)', () => {
+  const now = Date.parse('2026-12-31T07:00:00Z'), row = (event, at, previous, consensus = '') => ({ ms: Date.parse(at), country: 'Australia', event, released: false, raw: { previous, consensus } });
+  const jan = '2027-01-06T00:30:00Z', out = forwardEvents([row('CPI', jan, '1.3%'), row('CPI', jan, '3.9%'), row('Monthly CPI Indicator', jan, '4.90%', '4.50%'), row('CPI Index Number', jan, '103.64'), row('Employment Change', '2027-01-21T00:30:00Z', '17.9K'), row('Full Employment Change', '2027-01-21T00:30:00Z', '-41.8K')], {}, { now });
+  assert.deepEqual(out.map(e => [e.event, e.impact, e.prev]), [['Monthly CPI Indicator', 'high', '4.90%'], ['Employment Change', 'high', '17.9K']]);
+  assert.ok(forwardEvents([row('CPI', '2027-01-27T00:30:00Z', '3.9%'), row('Monthly CPI Indicator', '2027-01-27T00:30:00Z', '4.5%')], {}, { now }).some(e => /^CPI/.test(e.event)), 'a quarterly release keeps its own rows');
+  assert.equal(forwardEvents([row('Unemployment Rate', jan, '4.8%')], impactIndex([{ country: 'AU', event: 'Unemployment Rate', impact: 'Medium', ms: 1 }]), { now })[0].impact, 'medium', 'the store\'s own rating wins');
 });

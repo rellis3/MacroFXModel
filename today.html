@@ -2121,7 +2121,7 @@ function pairImpactLine(e, name) {
 let brief = null;        // /api/daily-brief
 let _briefDraw = null;   // redraws the morning brief (it can land before the calls)
 let biasEnv = null;      // /api/core/bias-call: THE site's one call per market (the kept bias system), read live (2026-12-23)
-let deskCall = null;     // /api/desk-run?summary=1: the morning desk call, the one lean the cards show (plans/ONE_DESK_BIAS.md)
+let deskCall = null;     // /api/desk-run?summary=1: the morning desk call, the one lean the cards show (plans/archive/ONE_DESK_BIAS.md)
 let session = null;      // /api/vol-forecast/session (live range used, bias)
 let forecast = null;     // /api/vol-forecast (oc/vov extras)
 let analogml = null;     // /api/analogml/motif-state — live N-touches-of-a-level structural motif diagnostic per pair (research, not a validated signal — see AnalogML/README.md). Replaces the retired k-NN shape-match diagnostic (banked null 2026-08-12).
@@ -8240,7 +8240,7 @@ function directionFor(r) {
   });
 }
 
-// ── The desk call (plans/ONE_DESK_BIAS.md) ─────────────────────────────────
+// ── The desk call (plans/archive/ONE_DESK_BIAS.md) ─────────────────────────────────
 // One lean per market for the day: the morning desk run's rating, fixed once it is
 // issued. The old direction tag (directionFor) still runs and is still scored on its own
 // ledger (ledgerCallFor, the morning snapshot), but it no longer sets the card's lean:

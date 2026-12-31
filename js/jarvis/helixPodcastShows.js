@@ -201,6 +201,30 @@ export function paperOrder(papers) {
   return (Array.isArray(papers) ? papers : []).filter(paperUsable)
     .sort((a, b) => (String(a.readFrom) === 'abstract') - (String(b.readFrom) === 'abstract') || (Number(b.citations) || 0) - (Number(a.citations) || 0)).map(p => String(p.id));
 }
+/**
+ * Where a paper came from, for the episode description (owner, 2026-12-31: "include a link to the paper in the descriptions, or at least where it came from and
+ * the title/SSRN number"). Only what the library record holds: nothing is looked up and nothing is invented. { by, where, ids: [], url, text }.
+ */
+export function paperSource(paper) {
+  const p = paper ?? {}, doi = /^10\.\d{4,9}\/[^\s"<>]{1,120}$/.test(String(p.doi ?? '')) ? String(p.doi) : null;
+  const ssrn = /^\d{4,9}$/.test(String(p.ssrn ?? '')) ? String(p.ssrn) : (doi?.match(/^10\.2139\/ssrn\.(\d{4,9})$/i)?.[1] ?? null);
+  const arxiv = /^(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Za-z]{2})?\/\d{7})(?:v\d+)?$/.test(String(p.arxiv ?? '')) ? String(p.arxiv) : null;
+  const own = doi && !/^10\.(?:2139\/ssrn|48550\/arxiv)\./i.test(doi) ? doi : null;   // a journal's own DOI, said beside the SSRN or arXiv number
+  const ids = [ssrn ? `SSRN ${ssrn}` : null, arxiv ? `arXiv ${arxiv}` : null, own ? `DOI ${own}` : null].filter(Boolean);
+  let url = ssrn ? `https://papers.ssrn.com/sol3/papers.cfm?abstract_id=${ssrn}` : arxiv ? `https://arxiv.org/abs/${arxiv}` : doi ? `https://doi.org/${doi}` : null;
+  if (!url) { try { const u = new URL(String(p.url ?? '')); if (u.protocol === 'https:' && !u.username && !u.password && u.href.length <= 160 && !/\s/.test(u.href)) url = u.href; } catch { /* no link held */ } }
+  const names = (p.authors ?? []).map(a => clip(a, 40)).filter(Boolean), by = names.length ? `${names.slice(0, 3).join(', ')}${names.length > 3 ? ' and others' : ''}` : '';
+  let host = null; try { host = url ? new URL(url).hostname.replace(/^www\./, '') : null; } catch { host = null; }
+  const where = clip(p.venue, 80) || (ssrn ? 'SSRN' : arxiv ? 'arXiv' : host && host !== 'doi.org' ? host : '');
+  const head = [by ? `${by}${fin(+p.year) ? ` (${p.year})` : ''}` : (fin(+p.year) ? String(p.year) : ''), where].filter(Boolean).join(', ');
+  const text = [head, ids.join(', '), url].filter(Boolean).join('. ').replace(/\.\. /g, '. ');
+  return { by, where, ids, url, text };
+}
+/** The Paper Teardown description: the title, the show line, then the source, inside the 600 characters the episode list keeps (the title gives way, never the link). */
+export function teardownDesc(paper) {
+  const src = paperSource(paper).text, tail = `What it claims, how it was tested, and whether it holds up.${src ? ` Source: ${src}` : ''}`, yr = fin(+paper?.year) ? ` (${paper.year})` : '';
+  return `Paper Teardown: "${clip(paper?.title, Math.max(40, Math.min(160, 600 - tail.length - yr.length - 22)))}"${yr}. ${tail}`;
+}
 export function teardownPack({ paper, ourTests = [], nowMs }) {
   const p = packer(), n = paper?.notes ?? {}, src = `paper library (KV research_pod_papers: ${clip(paper?.id, 80)})`;
   const authors = (paper?.authors ?? []).slice(0, 3).map(a => clip(a, 60)).filter(Boolean);
@@ -228,7 +252,7 @@ export function teardownPack({ paper, ourTests = [], nowMs }) {
   if (!(ourTests ?? []).length) p.push('verdict', 'ev-none', 'The desk has not tested anything close to this paper yet.', 'js/deskEvidence.js');
   return finish('teardown', nowMs, p, {
     topic: { id: String(paper?.id ?? ''), title: clip(paper?.title, 160) }, allow: TEARDOWN_ALLOW, episodeTitle: `Paper Teardown: ${clip(paper?.title, 90)}`,
-    desc: `Paper Teardown: "${clip(paper?.title, 160)}"${fin(+paper?.year) ? ` (${paper.year})` : ''}. What it claims, how it was tested, and whether it holds up.`,
+    desc: teardownDesc(paper),
     brief: [
       'SHOW: Paper Teardown. Take one research paper apart, fairly. Sophie sets it up and asks what a listener would ask; Tom explains the method and the result in plain words; Graham is the referee.',
       'Order: why anyone would care (a hook from the claim), what it claims, the mechanism, how they tested it (the data, the period, the method), what they found, then "Does it hold up?": out of sample or not, costs or not, the weak spots, and what the desk has tested nearby.',

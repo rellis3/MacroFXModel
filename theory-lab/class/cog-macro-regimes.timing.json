@@ -1,0 +1,1891 @@
+{
+ "slug": "cog-macro-regimes",
+ "hash": "2e711944",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1026.892,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.603,
+     "Welcome."
+    ],
+    [
+     3.883,
+     6.592,
+     "Before you choose a coat, you look out of the window."
+    ],
+    [
+     6.872,
+     10.797,
+     "You ask what season it is, and that tells you roughly what to expect."
+    ],
+    [
+     11.077,
+     14.085,
+     "It does not tell you whether it will rain at three o'clock."
+    ]
+   ],
+   "end": 14.085
+  },
+  {
+   "start": 14.835,
+   "sents": [
+    [
+     14.835,
+     17.801,
+     "A macro regime is a season for the economy."
+    ],
+    [
+     18.081,
+     21.835,
+     "Macro just means the big picture, the whole economy at once."
+    ],
+    [
+     22.115,
+     26.787,
+     "In this class we learn how to name the season, and what the name can and cannot tell you."
+    ]
+   ],
+   "end": 26.787
+  },
+  {
+   "start": 27.537,
+   "sents": [
+    [
+     27.537,
+     33.489,
+     "The ideas come from C.OG's macro course, in its December 2026 edition."
+    ],
+    [
+     33.769,
+     36.308,
+     "Where the course says something, I will say so."
+    ],
+    [
+     36.588,
+     41.196,
+     "Where this site tested it, I will tell you what we found, including when we found nothing."
+    ]
+   ],
+   "end": 41.196
+  },
+  {
+   "start": 42.496,
+   "sents": [
+    [
+     42.496,
+     44.885,
+     "The whole map comes from two questions."
+    ],
+    [
+     45.165,
+     48.088,
+     "First, is growth speeding up or slowing down?"
+    ],
+    [
+     48.368,
+     52.165,
+     "Growth means how fast the economy is making and selling things."
+    ]
+   ],
+   "end": 52.165
+  },
+  {
+   "start": 52.915,
+   "sents": [
+    [
+     52.915,
+     55.753,
+     "Second, is inflation rising or falling?"
+    ],
+    [
+     56.033,
+     58.913,
+     "Inflation is how fast prices are climbing."
+    ]
+   ],
+   "end": 58.913
+  },
+  {
+   "start": 59.663,
+   "sents": [
+    [
+     59.663,
+     62.073,
+     "Two questions with two answers each."
+    ],
+    [
+     62.353,
+     64.465,
+     "How many combinations is that?"
+    ],
+    [
+     64.745,
+     66.025,
+     "Take a second."
+    ]
+   ],
+   "end": 66.025,
+   "ask": {
+    "q": "Two questions, two answers each. How many boxes?",
+    "at": 66.025,
+    "wait": 5.0
+   }
+  },
+  {
+   "start": 71.775,
+   "sents": [
+    [
+     71.775,
+     72.735,
+     "Four."
+    ],
+    [
+     73.015,
+     77.239,
+     "So the map has four boxes, and every month of history lands in one of them."
+    ],
+    [
+     77.519,
+     81.551,
+     "Simple maps are useful, as long as you remember they leave things out."
+    ],
+    [
+     81.831,
+     84.754,
+     "A map of the underground does not show the hills."
+    ]
+   ],
+   "end": 84.754
+  },
+  {
+   "start": 86.054,
+   "sents": [
+    [
+     86.054,
+     88.401,
+     "One trap before we fill the boxes."
+    ],
+    [
+     88.681,
+     91.39,
+     "The questions are about direction, not level."
+    ],
+    [
+     91.67,
+     98.411,
+     "Let me show you with a business survey called the ISM, where anything over 50 means more firms are growing than shrinking."
+    ]
+   ],
+   "end": 98.411
+  },
+  {
+   "start": 99.161,
+   "sents": [
+    [
+     99.161,
+     102.788,
+     "Say the score slides from 60 to 55 in six months."
+    ],
+    [
+     103.068,
+     105.031,
+     "These are example numbers."
+    ],
+    [
+     105.311,
+     107.871,
+     "Is growth speeding up or slowing down?"
+    ]
+   ],
+   "end": 107.871,
+   "ask": {
+    "q": "The score fell from 60 to 55, and 50 is the growth line. Speeding up or slowing down?",
+    "at": 107.871,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 114.621,
+   "sents": [
+    [
+     114.621,
+     115.965,
+     "Slowing down."
+    ],
+    [
+     116.245,
+     120.106,
+     "The economy is still growing, because 55 is above 50."
+    ],
+    [
+     120.386,
+     124.567,
+     "But it is growing less briskly than before, and that is what the map asks."
+    ]
+   ],
+   "end": 124.567
+  },
+  {
+   "start": 125.317,
+   "sents": [
+    [
+     125.317,
+     129.093,
+     "It is like a car going from sixty miles an hour to fifty-five."
+    ],
+    [
+     129.373,
+     131.101,
+     "You are still moving forward."
+    ],
+    [
+     131.381,
+     133.813,
+     "You have also taken your foot off the pedal."
+    ]
+   ],
+   "end": 133.813
+  },
+  {
+   "start": 135.113,
+   "sents": [
+    [
+     135.113,
+     136.841,
+     "Now fill the boxes."
+    ],
+    [
+     137.121,
+     140.919,
+     "Growth speeding up and inflation falling is called Goldilocks."
+    ],
+    [
+     141.199,
+     143.289,
+     "Not too hot, not too cold."
+    ]
+   ],
+   "end": 143.289
+  },
+  {
+   "start": 144.039,
+   "sents": [
+    [
+     144.039,
+     147.623,
+     "Growth speeding up and inflation rising is Reflation."
+    ],
+    [
+     147.903,
+     150.911,
+     "The economy is running hot, and prices follow."
+    ]
+   ],
+   "end": 150.911
+  },
+  {
+   "start": 151.661,
+   "sents": [
+    [
+     151.661,
+     155.075,
+     "Growth slowing and inflation rising is Stagflation."
+    ],
+    [
+     155.355,
+     158.725,
+     "That word is stagnation and inflation squashed together."
+    ],
+    [
+     159.005,
+     160.947,
+     "It is the uncomfortable one."
+    ]
+   ],
+   "end": 160.947
+  },
+  {
+   "start": 161.697,
+   "sents": [
+    [
+     161.697,
+     166.881,
+     "And growth slowing with inflation falling is what the course calls Deflation, or risk-off."
+    ],
+    [
+     167.161,
+     170.915,
+     "Hold on to that name, because it is wrong, and the course says so itself."
+    ]
+   ],
+   "end": 170.915
+  },
+  {
+   "start": 172.215,
+   "sents": [
+    [
+     172.215,
+     173.495,
+     "Here is why."
+    ],
+    [
+     173.775,
+     176.037,
+     "Deflation means prices fall."
+    ],
+    [
+     176.317,
+     179.453,
+     "But inflation can fall while prices keep going up."
+    ],
+    [
+     179.733,
+     182.122,
+     "Let's do it with a real shopping basket."
+    ]
+   ],
+   "end": 182.122
+  },
+  {
+   "start": 182.872,
+   "sents": [
+    [
+     182.872,
+     187.544,
+     "Say your basket cost $100 in June 2021."
+    ],
+    [
+     187.824,
+     191.493,
+     "Over the next year US prices rose 9.1%."
+    ],
+    [
+     191.773,
+     195.4,
+     "So the basket cost $109.10."
+    ]
+   ],
+   "end": 195.4
+  },
+  {
+   "start": 196.15,
+   "sents": [
+    [
+     196.15,
+     200.097,
+     "In the following year, inflation came down to 3.0%."
+    ],
+    [
+     200.377,
+     202.766,
+     "That is a huge fall in inflation."
+    ],
+    [
+     203.046,
+     205.137,
+     "So did the basket get cheaper?"
+    ],
+    [
+     205.417,
+     206.59,
+     "Work it out."
+    ]
+   ],
+   "end": 206.59,
+   "ask": {
+    "q": "Inflation fell from 9.1% to 3.0%. Did the $109.10 basket get cheaper?",
+    "at": 206.59,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 214.34,
+   "sents": [
+    [
+     214.34,
+     215.193,
+     "No."
+    ],
+    [
+     215.473,
+     223.153,
+     "Take $109.10 and add 3.0%, and you get about $112.40."
+    ],
+    [
+     223.433,
+     227.209,
+     "Inflation fell by two thirds, and the basket still went up."
+    ]
+   ],
+   "end": 227.209
+  },
+  {
+   "start": 227.959,
+   "sents": [
+    [
+     227.959,
+     232.695,
+     "When inflation falls but prices keep rising, the proper word is disinflation."
+    ],
+    [
+     232.975,
+     235.301,
+     "Prices climb the stairs more slowly."
+    ],
+    [
+     235.581,
+     237.437,
+     "They do not come back down."
+    ]
+   ],
+   "end": 237.437
+  },
+  {
+   "start": 238.737,
+   "sents": [
+    [
+     238.737,
+     242.534,
+     "Real deflation, where the general price level falls, is rare."
+    ],
+    [
+     242.814,
+     245.886,
+     "It happened in the US in 2009."
+    ],
+    [
+     246.166,
+     250.71,
+     "In July of that year, prices were 2.1% lower than a year before."
+    ]
+   ],
+   "end": 250.71
+  },
+  {
+   "start": 251.46,
+   "sents": [
+    [
+     251.46,
+     257.583,
+     "But look at the examples usually put in this box, such as 2015 and 2016."
+    ],
+    [
+     257.863,
+     260.423,
+     "Growth cooled and inflation was low."
+    ],
+    [
+     260.703,
+     263.071,
+     "Prices in general were not falling."
+    ],
+    [
+     263.351,
+     265.399,
+     "So cross out the old label."
+    ]
+   ],
+   "end": 265.399
+  },
+  {
+   "start": 266.149,
+   "sents": [
+    [
+     266.149,
+     269.349,
+     "When you see deflation on this map, read disinflation."
+    ],
+    [
+     269.629,
+     272.637,
+     "It is a small fix, but it stops a big mistake."
+    ],
+    [
+     272.917,
+     276.821,
+     "A chart of falling inflation is not a chart of falling prices."
+    ]
+   ],
+   "end": 276.821
+  },
+  {
+   "start": 278.121,
+   "sents": [
+    [
+     278.121,
+     280.126,
+     "What do people do with the map?"
+    ],
+    [
+     280.406,
+     283.734,
+     "They ask which assets have tended to do well in each box."
+    ],
+    [
+     284.014,
+     287.15,
+     "In Goldilocks, that has been shares and riskier bonds."
+    ],
+    [
+     287.43,
+     290.971,
+     "Companies grow, and nobody is worried about rate rises."
+    ]
+   ],
+   "end": 290.971
+  },
+  {
+   "start": 291.721,
+   "sents": [
+    [
+     291.721,
+     295.647,
+     "In Reflation, it has been things you can touch, like oil and metals."
+    ],
+    [
+     295.927,
+     301.367,
+     "In the disinflation box, it has been government bonds, because falling rates push their prices up."
+    ]
+   ],
+   "end": 301.367
+  },
+  {
+   "start": 302.117,
+   "sents": [
+    [
+     302.117,
+     306.511,
+     "In Stagflation, it has been cash and real assets such as gold and energy."
+    ],
+    [
+     306.791,
+     310.461,
+     "Shares suffer from weak growth, and bonds suffer from inflation."
+    ]
+   ],
+   "end": 310.461
+  },
+  {
+   "start": 311.211,
+   "sents": [
+    [
+     311.211,
+     314.325,
+     "The course calls these the places an allocator starts."
+    ],
+    [
+     314.605,
+     318.851,
+     "An allocator is someone who divides a big pot of money between assets."
+    ],
+    [
+     319.131,
+     321.264,
+     "Start is the important word."
+    ]
+   ],
+   "end": 321.264
+  },
+  {
+   "start": 322.564,
+   "sents": [
+    [
+     322.564,
+     325.039,
+     "Here is why these lists are not orders."
+    ],
+    [
+     325.319,
+     328.284,
+     "Suppose one box has come round five times."
+    ],
+    [
+     328.564,
+     330.463,
+     "These numbers are made up."
+    ],
+    [
+     330.743,
+     333.068,
+     "Four times, shares went up nicely."
+    ],
+    [
+     333.348,
+     335.588,
+     "Once, they fell 25%."
+    ]
+   ],
+   "end": 335.588
+  },
+  {
+   "start": 336.338,
+   "sents": [
+    [
+     336.338,
+     337.575,
+     "Add them up."
+    ],
+    [
+     337.855,
+     341.589,
+     "20 plus 15 plus 12 plus 18 is 65."
+    ],
+    [
+     341.869,
+     344.45,
+     "Take away 25, and you have 40."
+    ],
+    [
+     344.73,
+     347.823,
+     "Divide by five, and the average is 8%."
+    ]
+   ],
+   "end": 347.823
+  },
+  {
+   "start": 348.573,
+   "sents": [
+    [
+     348.573,
+     350.237,
+     "The average is true."
+    ],
+    [
+     350.517,
+     352.736,
+     "But nobody lived through the average."
+    ],
+    [
+     353.016,
+     357.539,
+     "If you followed it in the fourth case, you lost a quarter of your money in the good season."
+    ]
+   ],
+   "end": 357.539
+  },
+  {
+   "start": 358.289,
+   "sents": [
+    [
+     358.289,
+     361.211,
+     "So the leans are averages over many cycles."
+    ],
+    [
+     361.491,
+     363.731,
+     "They are not instructions for this one."
+    ]
+   ],
+   "end": 363.731
+  },
+  {
+   "start": 365.031,
+   "sents": [
+    [
+     365.031,
+     366.802,
+     "Seasons do not last."
+    ],
+    [
+     367.082,
+     372.821,
+     "The course puts a lot of weight on the change from one box to the next, and it lists warnings for each step."
+    ]
+   ],
+   "end": 372.821
+  },
+  {
+   "start": 373.571,
+   "sents": [
+    [
+     373.571,
+     376.216,
+     "Take Goldilocks turning into Reflation."
+    ],
+    [
+     376.496,
+     383.643,
+     "The course's warnings are wages rising faster, raw materials getting dearer, and investors expecting more inflation."
+    ]
+   ],
+   "end": 383.643
+  },
+  {
+   "start": 384.393,
+   "sents": [
+    [
+     384.393,
+     386.675,
+     "Those are sensible things to watch."
+    ],
+    [
+     386.955,
+     389.281,
+     "Notice what they have in common, though."
+    ],
+    [
+     389.561,
+     392.206,
+     "Each one is the season already changing."
+    ],
+    [
+     392.486,
+     396.347,
+     "They are the first leaves falling, not a calendar that tells you the date."
+    ]
+   ],
+   "end": 396.347
+  },
+  {
+   "start": 397.097,
+   "sents": [
+    [
+     397.097,
+     402.345,
+     "The course does not show how often those warnings were false, and this site has not tested the list."
+    ],
+    [
+     402.625,
+     404.993,
+     "Treat it as a checklist for noticing."
+    ]
+   ],
+   "end": 404.993
+  },
+  {
+   "start": 406.293,
+   "sents": [
+    [
+     406.293,
+     408.107,
+     "Look at bonds for a moment."
+    ],
+    [
+     408.387,
+     411.437,
+     "A long bond is a long promise of fixed payments."
+    ],
+    [
+     411.717,
+     414.768,
+     "When interest rates fall, that promise is worth more."
+    ],
+    [
+     415.048,
+     417.16,
+     "When they rise, it is worth less."
+    ],
+    [
+     417.44,
+     420.213,
+     "Traders call this sensitivity duration."
+    ]
+   ],
+   "end": 420.213
+  },
+  {
+   "start": 420.963,
+   "sents": [
+    [
+     420.963,
+     424.313,
+     "In three boxes the map gives you a lean on duration."
+    ],
+    [
+     424.593,
+     427.259,
+     "In stagflation, the course refuses to."
+    ],
+    [
+     427.539,
+     429.225,
+     "It just says complex."
+    ],
+    [
+     429.505,
+     430.977,
+     "Why would that be?"
+    ],
+    [
+     431.257,
+     433.582,
+     "Think about the central bank's problem."
+    ]
+   ],
+   "end": 433.582,
+   "ask": {
+    "q": "Growth is falling and prices are rising. Should the central bank cut or raise?",
+    "at": 433.582,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 441.332,
+   "sents": [
+    [
+     441.332,
+     442.612,
+     "It is trapped."
+    ],
+    [
+     442.892,
+     446.241,
+     "If it cuts rates to help growth, inflation gets worse."
+    ],
+    [
+     446.521,
+     450.127,
+     "If it raises rates to fight inflation, growth gets worse."
+    ]
+   ],
+   "end": 450.127
+  },
+  {
+   "start": 450.877,
+   "sents": [
+    [
+     450.877,
+     454.013,
+     "Bonds would gain from the cut and lose from the raise."
+    ],
+    [
+     454.293,
+     457.237,
+     "Nobody can tell you in advance which one comes."
+    ],
+    [
+     457.517,
+     461.015,
+     "So the honest answer is that the map has no answer here."
+    ]
+   ],
+   "end": 461.015
+  },
+  {
+   "start": 462.315,
+   "sents": [
+    [
+     462.315,
+     464.022,
+     "Now a real season."
+    ],
+    [
+     464.302,
+     468.654,
+     "In 2022 inflation was high and growth was slowing."
+    ],
+    [
+     468.934,
+     473.563,
+     "US consumer prices were rising 9.1% a year by June."
+    ],
+    [
+     473.843,
+     476.595,
+     "The course files it as partly stagflation."
+    ]
+   ],
+   "end": 476.595
+  },
+  {
+   "start": 477.345,
+   "sents": [
+    [
+     477.345,
+     479.564,
+     "The Fed chose to fight inflation."
+    ],
+    [
+     479.844,
+     482.063,
+     "It raised rates seven times."
+    ],
+    [
+     482.343,
+     487.655,
+     "So the ten-year US yield went from about 1.6% to about 3.9%."
+    ]
+   ],
+   "end": 487.655
+  },
+  {
+   "start": 488.405,
+   "sents": [
+    [
+     488.405,
+     493.418,
+     "Bond prices fell hard, and the S&P 500 fell 19% as well."
+    ],
+    [
+     493.698,
+     495.959,
+     "The usual cushion did not work."
+    ],
+    [
+     496.239,
+     498.565,
+     "When shares fell, bonds fell with them."
+    ]
+   ],
+   "end": 498.565
+  },
+  {
+   "start": 499.315,
+   "sents": [
+    [
+     499.315,
+     504.563,
+     "That is the season where a map with one honest blank beats a map with four confident answers."
+    ],
+    [
+     504.843,
+     507.723,
+     "Notice too that I told you this story afterwards."
+    ],
+    [
+     508.003,
+     511.224,
+     "Living through it, people argued about the box all year."
+    ]
+   ],
+   "end": 511.224
+  },
+  {
+   "start": 512.524,
+   "sents": [
+    [
+     512.524,
+     515.02,
+     "A year later came a friendlier season."
+    ],
+    [
+     515.3,
+     520.996,
+     "In October 2023 the ten-year US yield touched 4.98%."
+    ],
+    [
+     521.276,
+     524.796,
+     "Shares were falling, and plenty of people expected a recession."
+    ]
+   ],
+   "end": 524.796
+  },
+  {
+   "start": 525.546,
+   "sents": [
+    [
+     525.546,
+     527.231,
+     "Then the news changed."
+    ],
+    [
+     527.511,
+     532.397,
+     "Inflation was around 3% and still easing, and the economy kept growing."
+    ],
+    [
+     532.677,
+     537.199,
+     "In December the Fed's own projections showed three rate cuts for the next year."
+    ]
+   ],
+   "end": 537.199
+  },
+  {
+   "start": 537.949,
+   "sents": [
+    [
+     537.949,
+     540.445,
+     "Growth holding up, inflation cooling."
+    ],
+    [
+     540.725,
+     542.304,
+     "Which box is that?"
+    ]
+   ],
+   "end": 542.304,
+   "ask": {
+    "q": "Growth is holding up and inflation is cooling. Which box?",
+    "at": 542.304,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 549.054,
+   "sents": [
+    [
+     549.054,
+     550.27,
+     "Goldilocks."
+    ],
+    [
+     550.55,
+     554.838,
+     "The ten-year yield fell to 3.88% by the end of the year."
+    ],
+    [
+     555.118,
+     560.451,
+     "The S&P 500 rose about 16% from its low in late October."
+    ]
+   ],
+   "end": 560.451
+  },
+  {
+   "start": 561.201,
+   "sents": [
+    [
+     561.201,
+     566.748,
+     "Shares and bonds rose together, just as they had fallen together in 2022."
+    ],
+    [
+     567.028,
+     568.628,
+     "The box fitted well."
+    ],
+    [
+     568.908,
+     572.343,
+     "But again, we are choosing a tidy example after the event."
+    ]
+   ],
+   "end": 572.343
+  },
+  {
+   "start": 573.643,
+   "sents": [
+    [
+     573.643,
+     576.224,
+     "How would you name the season without arguing?"
+    ],
+    [
+     576.504,
+     578.381,
+     "Write a rule before you look."
+    ],
+    [
+     578.661,
+     582.267,
+     "Here is the shape of the course's rule, with example numbers."
+    ]
+   ],
+   "end": 582.267
+  },
+  {
+   "start": 583.017,
+   "sents": [
+    [
+     583.017,
+     586.579,
+     "For growth, take the average survey score over the last three months."
+    ],
+    [
+     586.859,
+     589.398,
+     "Subtract the average over the last twelve."
+    ],
+    [
+     589.678,
+     592.238,
+     "Say that is 52 minus 55."
+    ]
+   ],
+   "end": 592.238,
+   "ask": {
+    "q": "52 minus 55. Positive or negative, and what does it say about growth?",
+    "at": 592.238,
+    "wait": 5.0
+   }
+  },
+  {
+   "start": 597.988,
+   "sents": [
+    [
+     597.988,
+     599.289,
+     "Minus three."
+    ],
+    [
+     599.569,
+     603.281,
+     "Recent months are weaker than the past year, so growth is slowing."
+    ]
+   ],
+   "end": 603.281
+  },
+  {
+   "start": 604.031,
+   "sents": [
+    [
+     604.031,
+     608.49,
+     "For inflation, take today's yearly rate and subtract the rate three months ago."
+    ],
+    [
+     608.77,
+     612.29,
+     "Say 3.1% now against 3.4% then."
+    ],
+    [
+     612.57,
+     615.877,
+     "That is −0.3, so inflation is falling."
+    ]
+   ],
+   "end": 615.877
+  },
+  {
+   "start": 616.627,
+   "sents": [
+    [
+     616.627,
+     619.101,
+     "Growth slowing and inflation falling."
+    ],
+    [
+     619.381,
+     621.515,
+     "That is the disinflation box."
+    ],
+    [
+     621.795,
+     625.912,
+     "No opinion was needed, and somebody else would get the same answer."
+    ]
+   ],
+   "end": 625.912
+  },
+  {
+   "start": 627.212,
+   "sents": [
+    [
+     627.212,
+     629.879,
+     "Rules have a weakness, and it is worth seeing."
+    ],
+    [
+     630.159,
+     633.615,
+     "Suppose the inflation score wobbles just around zero."
+    ],
+    [
+     633.895,
+     639.633,
+     "One month it is −0.1, the next it is +0.1, then −0.1 again."
+    ],
+    [
+     639.913,
+     641.876,
+     "These are example numbers."
+    ]
+   ],
+   "end": 641.876
+  },
+  {
+   "start": 642.626,
+   "sents": [
+    [
+     642.626,
+     645.506,
+     "A strict rule changes the season every month."
+    ],
+    [
+     645.786,
+     648.922,
+     "Goldilocks, Reflation, Goldilocks, Reflation."
+    ],
+    [
+     649.202,
+     651.975,
+     "Has the economy really changed four times?"
+    ]
+   ],
+   "end": 651.975,
+   "ask": {
+    "q": "The score hops across zero every month. Has the season really changed four times?",
+    "at": 651.975,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 658.725,
+   "sents": [
+    [
+     658.725,
+     660.069,
+     "Of course not."
+    ],
+    [
+     660.349,
+     661.971,
+     "That is just wobble."
+    ],
+    [
+     662.251,
+     666.965,
+     "So put a band around zero, and only change the name when the score leaves the band."
+    ]
+   ],
+   "end": 666.965
+  },
+  {
+   "start": 667.715,
+   "sents": [
+    [
+     667.715,
+     671.086,
+     "Now say month five comes in at +0.5."
+    ],
+    [
+     671.366,
+     675.505,
+     "That is outside the band, so the name changes once, and it means something."
+    ]
+   ],
+   "end": 675.505
+  },
+  {
+   "start": 676.255,
+   "sents": [
+    [
+     676.255,
+     678.687,
+     "The price is that you are a little late."
+    ],
+    [
+     678.967,
+     681.463,
+     "You always pay for calm with some delay."
+    ],
+    [
+     681.743,
+     685.007,
+     "Choose the width of the band before you look, never after."
+    ]
+   ],
+   "end": 685.007
+  },
+  {
+   "start": 686.307,
+   "sents": [
+    [
+     686.307,
+     688.952,
+     "Here is a trap that catches careful people."
+    ],
+    [
+     689.232,
+     694.288,
+     "The course builds its boxes from economic data, such as surveys, jobs and prices."
+    ],
+    [
+     694.568,
+     697.725,
+     "Those arrive monthly, late, and are often revised."
+    ]
+   ],
+   "end": 697.725
+  },
+  {
+   "start": 698.475,
+   "sents": [
+    [
+     698.475,
+     702.763,
+     "Other tools, including one on this site, guess the box from market prices."
+    ],
+    [
+     703.043,
+     706.307,
+     "They use bond yields, credit spreads and volatility."
+    ],
+    [
+     706.587,
+     708.635,
+     "Those arrive every second."
+    ]
+   ],
+   "end": 708.635
+  },
+  {
+   "start": 709.385,
+   "sents": [
+    [
+     709.385,
+     711.497,
+     "Both print the word Goldilocks."
+    ],
+    [
+     711.777,
+     715.105,
+     "They can disagree on the same day, and neither is broken."
+    ],
+    [
+     715.385,
+     717.369,
+     "One describes the economy."
+    ],
+    [
+     717.649,
+     720.444,
+     "The other describes what investors think of it."
+    ]
+   ],
+   "end": 720.444
+  },
+  {
+   "start": 721.194,
+   "sents": [
+    [
+     721.194,
+     724.65,
+     "So whenever someone tells you the regime, ask one question."
+    ],
+    [
+     724.93,
+     726.231,
+     "Built from what?"
+    ]
+   ],
+   "end": 726.231
+  },
+  {
+   "start": 727.531,
+   "sents": [
+    [
+     727.531,
+     730.027,
+     "That question matters for data too."
+    ],
+    [
+     730.307,
+     733.593,
+     "The course has a dashboard of 36 numbers to watch."
+    ],
+    [
+     733.873,
+     738.374,
+     "In the new edition it checked its own codes, and four were wrong or out of date."
+    ],
+    [
+     738.654,
+     740.553,
+     "Good for them for saying so."
+    ]
+   ],
+   "end": 740.553
+  },
+  {
+   "start": 741.303,
+   "sents": [
+    [
+     741.303,
+     742.988,
+     "Two had simply stopped."
+    ],
+    [
+     743.268,
+     748.025,
+     "One measured bank stress using LIBOR, a borrowing rate that no longer exists."
+    ],
+    [
+     748.305,
+     751.719,
+     "The other was a gold price that the data site withdrew."
+    ]
+   ],
+   "end": 751.719
+  },
+  {
+   "start": 752.469,
+   "sents": [
+    [
+     752.469,
+     757.183,
+     "One was labelled government debt in emerging markets, but it tracks company debt."
+    ]
+   ],
+   "end": 757.183
+  },
+  {
+   "start": 757.933,
+   "sents": [
+    [
+     757.933,
+     763.821,
+     "And one was labelled DXY, the famous dollar index, but it is a different dollar index altogether."
+    ],
+    [
+     764.101,
+     766.768,
+     "That one is sneaky, so let's look closer."
+    ]
+   ],
+   "end": 766.768
+  },
+  {
+   "start": 768.068,
+   "sents": [
+    [
+     768.068,
+     771.481,
+     "DXY measures the dollar against six currencies."
+    ],
+    [
+     771.761,
+     776.092,
+     "The Fed's broad index uses many more, and it runs on a different scale."
+    ],
+    [
+     776.372,
+     781.492,
+     "In December 2026 it stood at about 125."
+    ]
+   ],
+   "end": 781.492
+  },
+  {
+   "start": 782.242,
+   "sents": [
+    [
+     782.242,
+     787.597,
+     "Now suppose your rule says that DXY above 105 means a strong dollar."
+    ],
+    [
+     787.877,
+     790.543,
+     "You feed it the broad index by mistake."
+    ],
+    [
+     790.823,
+     792.103,
+     "What happens?"
+    ]
+   ],
+   "end": 792.103,
+   "ask": {
+    "q": "The rule fires above 105. The index has stayed above 110 since 2020. What happens?",
+    "at": 792.103,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 798.853,
+   "sents": [
+    [
+     798.853,
+     800.965,
+     "It fires every single day."
+    ],
+    [
+     801.245,
+     805.0,
+     "The alarm is always red, and nothing on the screen looks broken."
+    ],
+    [
+     805.28,
+     809.589,
+     "This site made exactly that mistake once, so it is an easy one to make."
+    ]
+   ],
+   "end": 809.589
+  },
+  {
+   "start": 810.339,
+   "sents": [
+    [
+     810.339,
+     812.985,
+     "A check that is always on tells you nothing."
+    ],
+    [
+     813.265,
+     817.126,
+     "When a dial never moves, suspect the wiring before you believe it."
+    ]
+   ],
+   "end": 817.126
+  },
+  {
+   "start": 818.426,
+   "sents": [
+    [
+     818.426,
+     820.687,
+     "The course also teaches an order."
+    ],
+    [
+     820.967,
+     824.146,
+     "One market moves first, then the next, like dominoes."
+    ],
+    [
+     824.426,
+     827.029,
+     "If that were true, the first one would be a gift."
+    ],
+    [
+     827.309,
+     829.207,
+     "You could watch it and wait."
+    ]
+   ],
+   "end": 829.207
+  },
+  {
+   "start": 829.957,
+   "sents": [
+    [
+     829.957,
+     832.773,
+     "One version says credit moves before shares."
+    ],
+    [
+     833.053,
+     836.915,
+     "Credit here means the extra interest that companies pay to borrow."
+    ],
+    [
+     837.195,
+     842.208,
+     "This site tested it over 22 years, looking one to twenty trading days ahead."
+    ]
+   ],
+   "end": 842.208
+  },
+  {
+   "start": 842.958,
+   "sents": [
+    [
+     842.958,
+     844.345,
+     "Verdict: null."
+    ],
+    [
+     844.625,
+     847.163,
+     "Null means we looked and did not find it."
+    ],
+    [
+     847.443,
+     849.342,
+     "They move in the same window."
+    ],
+    [
+     849.622,
+     855.766,
+     "A later review said riskier bonds need a longer history, so read it as not shown, rather than disproved."
+    ]
+   ],
+   "end": 855.766
+  },
+  {
+   "start": 856.516,
+   "sents": [
+    [
+     856.516,
+     860.697,
+     "Another version says bond volatility moves before share volatility."
+    ],
+    [
+     860.977,
+     866.204,
+     "On daily data from 2002 to 2026, that was null too."
+    ],
+    [
+     866.484,
+     868.447,
+     "Both jump on the same day."
+    ]
+   ],
+   "end": 868.447
+  },
+  {
+   "start": 869.747,
+   "sents": [
+    [
+     869.747,
+     871.795,
+     "The course has another idea."
+    ],
+    [
+     872.075,
+     877.813,
+     "When shares, bonds, currencies and volatility all tell the same story, it calls that coherence."
+    ],
+    [
+     878.093,
+     881.357,
+     "Think of four witnesses who describe the same accident."
+    ]
+   ],
+   "end": 881.357
+  },
+  {
+   "start": 882.107,
+   "sents": [
+    [
+     882.107,
+     885.009,
+     "It sounds as if you should be surer when they agree."
+    ],
+    [
+     885.289,
+     887.123,
+     "But are they four witnesses?"
+    ],
+    [
+     887.403,
+     890.454,
+     "What if all four read the same newspaper that morning?"
+    ]
+   ],
+   "end": 890.454,
+   "ask": {
+    "q": "If all four witnesses read the same newspaper, do you have four pieces of evidence?",
+    "at": 890.454,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 898.204,
+   "sents": [
+    [
+     898.204,
+     901.852,
+     "Then you have closer to one piece of evidence, heard four times."
+    ],
+    [
+     902.132,
+     905.417,
+     "This site checked, on about 700 agreeing days."
+    ],
+    [
+     905.697,
+     909.473,
+     "The next day's calls were right about as often as on any other day."
+    ]
+   ],
+   "end": 909.473
+  },
+  {
+   "start": 910.223,
+   "sents": [
+    [
+     910.223,
+     914.746,
+     "Officially that test is underpowered, but it did rule out a large improvement."
+    ],
+    [
+     915.026,
+     917.415,
+     "So agreement describes the day well."
+    ],
+    [
+     917.695,
+     920.255,
+     "It is not a reason to feel twice as sure."
+    ]
+   ],
+   "end": 920.255
+  },
+  {
+   "start": 921.555,
+   "sents": [
+    [
+     921.555,
+     923.817,
+     "Last test, and the most important."
+    ],
+    [
+     924.097,
+     930.027,
+     "If you name the box correctly today, does it tell you where the dollar, gold or shares go over the next few weeks?"
+    ]
+   ],
+   "end": 930.027
+  },
+  {
+   "start": 930.777,
+   "sents": [
+    [
+     930.777,
+     934.617,
+     "This site rebuilt the map using only the data known on each day."
+    ],
+    [
+     934.897,
+     936.177,
+     "That matters."
+    ],
+    [
+     936.457,
+     942.943,
+     "Economic figures get revised later, and a test that uses the revised ones is cheating without meaning to."
+    ]
+   ],
+   "end": 942.943
+  },
+  {
+   "start": 943.693,
+   "sents": [
+    [
+     943.693,
+     945.698,
+     "The verdict is underpowered."
+    ],
+    [
+     945.978,
+     947.941,
+     "That is not the same as null."
+    ],
+    [
+     948.221,
+     951.975,
+     "It means the test was too small to tell a modest effect from luck."
+    ],
+    [
+     952.255,
+     957.055,
+     "For the dollar, a big effect was ruled out, and the small estimate pointed the wrong way."
+    ]
+   ],
+   "end": 957.055
+  },
+  {
+   "start": 957.805,
+   "sents": [
+    [
+     957.805,
+     960.771,
+     "So use the box as a description of where we are."
+    ],
+    [
+     961.051,
+     964.187,
+     "It helps you explain the news, and ask better questions."
+    ],
+    [
+     964.467,
+     966.941,
+     "It has not earned the right to be a forecast."
+    ],
+    [
+     967.221,
+     969.333,
+     "That may feel like a let-down."
+    ],
+    [
+     969.613,
+     975.16,
+     "I think it is a relief, because you can stop hunting for a signal in it and use it for what it does well."
+    ]
+   ],
+   "end": 975.16
+  },
+  {
+   "start": 976.46,
+   "sents": [
+    [
+     976.46,
+     977.761,
+     "Let's pack up."
+    ],
+    [
+     978.041,
+     980.345,
+     "Two questions make four boxes."
+    ],
+    [
+     980.625,
+     984.935,
+     "Is growth speeding up or slowing, and is inflation rising or falling."
+    ],
+    [
+     985.215,
+     986.964,
+     "Direction, not level."
+    ]
+   ],
+   "end": 986.964
+  },
+  {
+   "start": 987.714,
+   "sents": [
+    [
+     987.714,
+     990.21,
+     "Read deflation as disinflation."
+    ],
+    [
+     990.49,
+     998.042,
+     "Our basket went from $109.10 to $112.40 while inflation was falling."
+    ]
+   ],
+   "end": 998.042
+  },
+  {
+   "start": 998.792,
+   "sents": [
+    [
+     998.792,
+     1004.531,
+     "The lists of what does well are averages, not instructions, and stagflation has no answer for bonds."
+    ]
+   ],
+   "end": 1004.531
+  },
+  {
+   "start": 1005.281,
+   "sents": [
+    [
+     1005.281,
+     1010.038,
+     "And ask what a regime was built from, because a wrong dial can stay red for years."
+    ]
+   ],
+   "end": 1010.038
+  },
+  {
+   "start": 1010.788,
+   "sents": [
+    [
+     1010.788,
+     1012.729,
+     "Here is something to try."
+    ],
+    [
+     1013.009,
+     1017.681,
+     "Next time you read that inflation is falling, say out loud what prices are doing."
+    ],
+    [
+     1017.961,
+     1021.865,
+     "If you can say it without mixing them up, this class has done its job."
+    ],
+    [
+     1022.145,
+     1024.492,
+     "Well done, and see you in the next one."
+    ]
+   ],
+   "end": 1024.492
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 # Pre-registration — does distance to the textbook zero gamma change NQ's next-day range, beyond the gamma sign?
 
 **Written 2026-10-18, before any outcome was computed.** Committed before the run. Build item 3 of
-`plans/DATA_AND_INTEGRATION_TRACKER.md`; prompted by C.OG's 2026-10-18 ES chart (`education/cog-snippets.md` §2).
+`plans/archive/DATA_AND_INTEGRATION_TRACKER.md`; prompted by C.OG's 2026-10-18 ES chart (`education/cog-snippets.md` §2).
 
 ## What is already known (so this is not a re-run)
 

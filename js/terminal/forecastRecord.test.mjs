@@ -40,8 +40,8 @@ test('the best-per-line set is a named variant beside the record; an earlier run
 });
 test('near lines on a squeezed scale are one tag; lines off the scale are said', () => {
   const F = forecastLines('DE30', bars, qb, now, {}, { card, runDate: '2026-12-17', pxTol: 6 });
-  assert.equal(F.lines.length, 1); assert.match(F.lines[0].title, /high p90 to low p90 · 6 lines/);
-  assert.equal(groupTitle([{ label: 'high p50' }, { label: 'close up p75' }]), 'high p50 · close up p75');
+  assert.equal(F.lines.length, 1); assert.match(F.lines[0].title, /far high to far low · 6 lines/);
+  assert.equal(groupTitle([{ label: 'high p50' }, { label: 'close up p75' }]), 'usual high · close up p75');
   const xs = [{ price: 102, title: 'high p50' }, { price: 98, title: 'low p50' }];
   assert.match(outOfView(xs, 99, 101, 100), /No line is in view.*nearest: high p50|No line is in view.*nearest: low p50/); assert.match(outOfView(xs, 99, 103, 100), /1 of 2 lines/); assert.equal(outOfView(xs, 97, 103), '');
 });

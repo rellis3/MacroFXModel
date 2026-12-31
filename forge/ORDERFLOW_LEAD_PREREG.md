@@ -15,7 +15,7 @@
 
 ## 1. The claim
 
-From the owner (2026-11-01): the running buy/sell delta on the NQ order-flow card might act as a lead line that shows where price may go. Order-flow books and vendor videos make the same claim: aggressive buying or selling shows up in flow before it shows up in price. The plan-of-record item is `plans/QUANT_SYSTEM_BUILD_PLAN.md` row 6, "Order-flow imbalance, intraday", registered here now that NT8 history is usable.
+From the owner (2026-11-01): the running buy/sell delta on the NQ order-flow card might act as a lead line that shows where price may go. Order-flow books and vendor videos make the same claim: aggressive buying or selling shows up in flow before it shows up in price. The plan-of-record item is `plans/archive/QUANT_SYSTEM_BUILD_PLAN.md` row 6, "Order-flow imbalance, intraday", registered here now that NT8 history is usable.
 
 ## 2. Why it is not already settled
 

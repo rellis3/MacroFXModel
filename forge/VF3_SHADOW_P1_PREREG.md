@@ -2,7 +2,7 @@
 
 **Approval:** Stage C Rank 1 (owner, 2026-10-10).
 
-**Inherits:** targets, displays and challengers from `forge/VF3_STAGE_C_PREREG.md` P1; record format and integrity rules from `plans/SESSION_AWARE_FORECAST_SPEC.md` v2, with the Stage A corrections.
+**Inherits:** targets, displays and challengers from `forge/VF3_STAGE_C_PREREG.md` P1; record format and integrity rules from `plans/archive/SESSION_AWARE_FORECAST_SPEC.md` v2, with the Stage A corrections.
 
 **Why:** reliable time-aware probabilities are a required input to the level-interaction engine (`plans/LEVEL_ENGINE_ROADMAP.md`).
 

@@ -1,6 +1,6 @@
 # Report back to C.OG: the vol layer from your 29 Nov message (draft for Rich to send, 2026-12-07)
 
-Source: `plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` §0.2-§35, handoff `plans/VOL_TERM_STRUCTURE_HANDOFF.md`.
+Source: `plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` §0.2-§35, handoff `plans/archive/VOL_TERM_STRUCTURE_HANDOFF.md`.
 His words: `education/cog-snippets.md` §15 (3 Dec) and §16 (29 Nov). Everything below is our results, not his method.
 
 ---

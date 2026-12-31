@@ -18,7 +18,7 @@ computed. The power table (§5) is filled by a PRE-RESULTS amendment from a simu
 
 ## 1. The claim (required)
 
-`plans/BIAS_RESEARCH_SYNTHESIS.md` **P4**: *"Positioning and flow inputs, t → t+1: VRP, OANDA retail book,
+`plans/archive/BIAS_RESEARCH_SYNTHESIS.md` **P4**: *"Positioning and flow inputs, t → t+1: VRP, OANDA retail book,
 risk-reversal change, month-end flow estimate. Each alone, then added to the bias learner. New information, not public
 price/macro."* `plans/DAILY_BIAS_REVIEW.md` tests 6/7 (risk reversals and skew as a slow direction prior; the bank
 "fast overlay": positioning, risk reversals, month-end/fix flows).

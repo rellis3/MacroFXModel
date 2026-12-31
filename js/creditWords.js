@@ -22,3 +22,10 @@ export function creditWords(cb) {
     tone: cb.state === 'stress' || (level === 'wide' && dir === 'widening') ? 'dn' : level === 'wide' || dir === 'widening' ? 'gold' : 'up',
     line: `US high yield pays ${hy.oas}bp over Treasuries${hy.asOf ? ` (close of ${dayMon(hy.asOf)})` : ''}: ${level} (${pcts})${dir ? `, ${dir} (${move})` : ''}` };
 }
+/** The riskiest companies beside high yield as a whole (issue C07-060, 2026-12-31), so a calm average is not read as calm everywhere. Same rows of the same board; '' without both. */
+export function creditTail(cb) {
+  const row = id => (cb?.rows ?? []).find(r => r.id === id), hy = row(HY_ID), c = row('BAMLH0A3HYC');
+  if (!fin(hy?.oas) || !fin(c?.oas) || !fin(hy.pctile1y) || !fin(c.pctile1y)) return '';
+  const gap = c.pctile1y - hy.pctile1y;
+  return `The riskiest US companies (rated CCC) pay ${(+c.oas).toLocaleString('en-GB')}bp over Treasuries, the ${ordinal(c.pctile1y)} percentile of a year, against the ${ordinal(hy.pctile1y)} for high yield as a whole: ${gap >= 15 ? 'the strain is in the weakest companies more than the rest' : gap <= -15 ? 'the weakest companies are less stretched than the rest' : 'the weakest are about as stretched as the rest'}.`;
+}

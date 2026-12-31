@@ -1,3 +1,4 @@
+// js/main.js: The Dashboard's entry point (index.html): loads each pair's prices and data, runs the ranges, fibs, confluences, macro, vol and signal modules, and drives the redraw.
 import { S } from './state.js';
 import { PAIRS, CACHE_DURATION, FEATURE_FLAGS, TYPICAL_SPREADS } from './config.js';
 import { kvGet, kvSet, loadCached, cleanupStaleSessionCaches, fetchAPI, updateStatus, updatePill, londonSessionDay, getDigits, getPipSize, toOandaSym, classifySpread } from './utils.js';

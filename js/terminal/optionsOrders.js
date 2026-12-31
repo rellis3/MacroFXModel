@@ -43,12 +43,12 @@ export const planKind = m => {
 
 /** "CALL WALL 1" -> "call gamma wall 1": the plan's own level names (the OI Profile's), in the words the live gamma chart uses for the same lines (js/optionLevels.js, 2026-12-29). */
 const lvlName = s => { const t = String(s ?? 'level').toLowerCase().trim(), w = /^(call|put) wall(?: (\d))?$/.exec(t);
-  if (w) return `${w[1]} gamma wall${w[2] ? ` ${w[2]}` : ''}`;
-  if (t === 'zero gamma') return 'flip, re-priced (expiries within 3 days)';
+  if (w) return `${w[1]} wall${w[2] ? ` ${w[2]}` : ''} by gamma`;
+  if (t === 'zero gamma') return 'gamma flip (expiries within 3 days)';
   if (t === 'gamma peak') return profileLineName('gamma_peak').short.toLowerCase();
   return t.replace(/\bexp move\b/, 'one-day move').replace(/\bgex\b/, 'GEX'); };
 /** Why a side has no order, in the page's names; a wall a hair past the plan's reach is said to be just past it ("1.5σ away, beyond reach (1.5σ)" read as a contradiction). */
-export const skipWords = s => { const m = /^(.*?) is ([\d.]+)σ away, beyond reach \(([\d.]+)σ\)$/.exec(String(s ?? '')); if (!m) return String(s ?? '').replace(/^no (call|put) wall/, 'no $1 gamma wall');
+export const skipWords = s => { const m = /^(.*?) is ([\d.]+)σ away, beyond reach \(([\d.]+)σ\)$/.exec(String(s ?? '')); if (!m) return String(s ?? '').replace(/^no (call|put) wall/, 'no $1 wall by gamma');
   return `${lvlName(m[1])} is ${+m[2] <= +m[3] ? 'just over ' : ''}${m[2]}σ away, past the plan's ${m[3]}σ reach`; };
 /** The sentence that says which book the plan's walls come from and what the numbers 1 and 2 mean (site review 2026-12-28:
  *  "CALL WALL 1 3599.7" was the ENTRY printed beside the wall's name, and nothing said these are not the main-expiry walls). */

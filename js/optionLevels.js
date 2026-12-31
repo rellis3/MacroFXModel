@@ -9,14 +9,14 @@
  * Every level says two things: WHAT it is and WHICH BOOK (which expiries) it was read from.
  *
  *   the site's headline levels
- *     Gamma sign change · whole book    every CME-listed expiry together, re-priced: the price the site's gamma state turns at (js/gammaState.js switchPrice)
+ *     Gamma flip · whole book           every CME-listed expiry together, re-priced: the price the site's gamma state turns at (js/gammaState.js switchPrice)
  *     Call wall / Put wall · main expiry  the nearest strike each side of the capture price among the main expiry's listed walls, by open interest
  *     Max pain · main expiry
  *   the same things from a smaller book, named with it
  *     ... · today's expiry (or the nearest one)
- *     Flip, strike by strike            each strike's net gamma worked out once at today's price; where that changes sign between two strikes
- *     Flip, re-priced                   one expiry's (or a few expiries') whole net gamma added up again at each price; where the total changes sign
- *     Call gamma wall 1 / 2             the OI Profile's walls: most call (put) GAMMA above (below) the price in one group of expiries, not most open interest
+ *     Gamma flip, simple count          each strike's net gamma worked out once at today's price; where that changes sign between two strikes
+ *     Gamma flip · (its expiries)       one expiry's (or a few expiries') whole net gamma added up again at each price; where the total changes sign
+ *     Call wall 1 / 2 · ..., by gamma    the OI Profile's walls: most call (put) GAMMA above (below) the price in one group of expiries, not most open interest
  *
  * Pure: no fetch. The one clock is `now` in levelsOf, which drops a level once its expiry has stopped trading (js/optionExpiry.js). Nothing stored or scored is renamed or moved: this is display. Tested in js/optionLevels.test.mjs.
  */
@@ -24,20 +24,20 @@ import { bookExpiry, isExpired, dteOf, londonDate } from './optionExpiry.js';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 
 export const KIND = {
-  gamma_switch: { name: 'Gamma sign change', how: 'Every CME-listed expiry together, re-priced at each level: the price at which the site\'s estimate turns between long and short gamma. This is the site\'s headline flip.' },
+  gamma_switch: { name: 'Gamma flip', how: 'Every CME-listed expiry together, re-priced at each level: the price at which the site\'s estimate turns between long and short gamma. This is the site\'s headline flip.' },
   call_wall: { name: 'Call wall', how: 'A strike with large open interest in calls.' },
   put_wall: { name: 'Put wall', how: 'A strike with large open interest in puts.' },
   max_pain: { name: 'Max pain', how: 'The price at which the fewest contracts of that expiry pay out. Not a target.' },
-  gamma_flip: { name: 'Flip, strike by strike', how: 'Each strike\'s net gamma is worked out once, at today\'s price; the line is where that changes sign between two neighbouring strikes, nearest the price.' },
-  gex_flip: { name: 'Flip, re-priced', how: 'The expiry\'s whole net gamma is added up again as if the price stood at each level; the line is where that total changes sign, nearest the price.' },
+  gamma_flip: { name: 'Gamma flip, simple count', how: 'Each strike\'s net gamma is worked out once, at today\'s price; the line is where that changes sign between two neighbouring strikes, nearest the price.' },
+  gex_flip: { name: 'Gamma flip', how: 'The expiry\'s whole net gamma is added up again as if the price stood at each level; the line is where that total changes sign, nearest the price.' },
   hvl: { name: 'Largest gamma strike', how: 'The strike with the most gamma near the price in that expiry.' },
   oi_volume: { name: 'Busiest strike', how: 'A strike with heavy option volume in the last session.' },
   oi_cluster: { name: 'OI cluster', how: 'Two or more neighbouring strikes with heavy open interest, at their middle.' },
 };
 /** The one sentence that ranks the flips, wherever more than one can be on screen. */
-export const FLIP_RANK = 'The site\'s headline flip is the gamma sign change of the whole book (every expiry together), the price the gamma state turns at. '
-  + 'Every other flip on the site is one expiry\'s or a few expiries\', and carries that book in its name: "strike by strike" works each strike out once at today\'s price, '
-  + '"re-priced" adds the whole net gamma up again at each price.';
+export const FLIP_RANK = 'The gamma flip is the price where dealers\' estimated gamma changes sign. The site\'s headline one is the whole book\'s (every expiry together), the price the gamma state turns at. '
+  + 'Every other flip on the site is one expiry\'s or a few expiries\', and carries that book in its name. "Simple count" works each strike out once at today\'s price; '
+  + 'the others add the whole net gamma up again at each price.';
 
 /** Which expiries a level was read from, in words. book: 'whole' | 'main' | 'day' | 'near3' | 'd0_1' | 'd2_7' | 'd8_45' | 'd46p' | 'all'. */
 export function bookWords(book, { code = null, dte = null } = {}) {
@@ -100,9 +100,9 @@ export const groupId = GROUP;
 export function profileLineName(type, { rank = null, group = null, hidden = false, main = null } = {}) {
   const g = /^d\d/.test(String(group ?? '')) ? group : GROUP(group), gw = bookWords(g), mw = main ? bookWords('main', main) : 'main expiry', r = rank ? ` ${rank}` : '';
   const T = {
-    call_wall: [`Call gamma wall${r}`, gw], put_wall: [`Put gamma wall${r}`, gw], gamma_peak: ['Largest gamma strike', gw],
+    call_wall: [`Call wall${r}`, gw ? `${gw}, by gamma` : 'by gamma'], put_wall: [`Put wall${r}`, gw ? `${gw}, by gamma` : 'by gamma'], gamma_peak: ['Largest gamma strike', gw],
     long_gamma_node: ['Long-gamma strike', gw], short_gamma_node: ['Short-gamma strike', gw],
-    zero_gamma: ['Flip, re-priced', bookWords('near3')], gex_flip: hidden ? ['Flip, strike by strike', gw] : ['Flip, re-priced', mw], max_pain: ['Max pain', hidden ? gw : mw],
+    zero_gamma: ['Gamma flip', bookWords('near3')], gex_flip: hidden ? ['Gamma flip, simple count', gw] : ['Gamma flip', mw], max_pain: ['Max pain', hidden ? gw : mw],
     vanna_flip: ['Vanna flip', mw], charm_flip: ['Charm flip', mw], oi_volume: ['Busiest strike', bookWords('all')],
     // the Profile draws the forecast's one-day size, except when the main expiry has two days or fewer left: then it is the options' own price for that expiry
     exp_hi: main && main.dte <= 2 ? ['Implied move, up', mw] : ['One day\'s size, up', 'forecast'], exp_lo: main && main.dte <= 2 ? ['Implied move, down', mw] : ['One day\'s size, down', 'forecast'],

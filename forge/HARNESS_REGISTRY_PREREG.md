@@ -1,7 +1,7 @@
 # Unified study harness, and deflating the registry it will re-score
 
 *Pre-registered 2026-10-17, before the harness exists and before any registry entry has been re-scored.
-Step 2 of `plans/QUANT_SYSTEM_BUILD_PLAN.md`. Part A is a specification; Part B is a test with a prediction
+Step 2 of `plans/archive/QUANT_SYSTEM_BUILD_PLAN.md`. Part A is a specification; Part B is a test with a prediction
 stated in advance.*
 
 ## Part A — the harness (specification, not a test)

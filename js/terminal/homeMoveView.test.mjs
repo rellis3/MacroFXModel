@@ -31,7 +31,7 @@ test('direction is a count with its interval, for the home currency, and nothing
 test('little history gives no figure, and a top release never measured is said', () => {
   assert.equal(MIN, MIN_N); const thin = { ...nfp, n: 6, all: { ...nfp.all, n: 6 } };
   assert.equal(headText(thin), 'EUR/USD: only 6 past releases measured, too few to give a usual move'); assert.doesNotMatch(homeMoveHtml(thin, 'k'), /%/);
-  assert.match(homeMoveHtml(null, 'k', rows[3]), /never measured this one/); assert.equal(homeMoveHtml(null, 'k', rows[4]), ''); assert.equal(homeMoveHtml(null, 'k', row('CA', 'x', { impact: 'low' })), '');
+  assert.equal(homeMoveHtml(null, 'k', rows[3]), ''); assert.equal(homeMoveHtml(null, 'k', rows[4]), ''); assert.equal(homeMoveHtml(null, 'k', row('CA', 'x', { impact: 'low' })), '');
 });
 test('the sheet prints one line a minute and pair, and none once the release is out', () => {
   const e = (key, o = {}) => ({ key, ms: 1, name: key, home: nfp, past: false, ...o }), L = sheetLines([e('Payrolls'), e('Jobless rate'), e('Later', { ms: 2 }), e('Gone', { ms: 0, past: true })]);

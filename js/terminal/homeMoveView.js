@@ -1,6 +1,7 @@
 // js/terminal/homeMoveView.js: how much a release usually moves its home currency (2026-12-30), from data.homeMoves of the one calendar (js/core/releaseBook.js homeMovesFor).
 // One line on the calendar row that opens to the split by above / in line / below forecast, and a shorter one on the morning sheet. Size first, in one neutral colour; which way it
 // went is a count with its interval. Under MIN releases it says "too few" and prints no figure (the release study's own minimum, js/releaseImpact.js MIN_N).
+import { sayOnce } from './releasePlain.js';
 export const MIN = 10;
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fin = v => typeof v === 'number' && Number.isFinite(v), pct = bp => (bp / 100).toFixed(bp >= 100 ? 1 : 2) + '%', pr = p => `${p.slice(0, 3)}/${p.slice(3)}`, p100 = x => Math.round(x * 100);
@@ -16,6 +17,8 @@ export function headText(h) {
   if (few(h.all)) return `${pr(h.pair)}: only ${h.n} past release${h.n === 1 ? '' : 's'} measured, too few to give a usual move`;
   return `${pr(h.pair)} usually ${pct(h.all.m30[0])} in 30 minutes${hasClose(h.all) ? `, ${pct(h.all.close[0])} by 21:00` : ''}`;
 }
+/** The calendar row's own line, in words: "Usually moves EUR/USD about 0.18% in the half hour after it, against 0.05% on an ordinary day". */
+export const rowText = h => (few(h.all) ? headText(h) : `Usually moves ${pr(h.pair)} about ${pct(h.all.m30[0])} in the half hour after it${fin(h.ord30) ? `, against ${pct(h.ord30)} on an ordinary day${h.all.m30[0] <= h.ord30 * 1.25 ? ', so no more than usual' : ''}` : ''}`);
 /** What the same hours do on a day without it, so a big evening figure is not read as the release's own. */
 export const ordText = h => (fin(h.ord30) ? `· ordinary day ${pct(h.ord30)}${hasClose(h.all) && fin(h.ordClose) ? ` and ${pct(h.ordClose)}` : ''} ` : '') + `· ${h.n} releases`;
 /** The direction as counts. '' when neither side has MIN prints. */
@@ -39,8 +42,6 @@ export function splitHtml(h) {
 ${wayText(h) ? `<p>${E(wayText(h))}</p>` : ''}${h.with?.length ? `<p>Usually out at the same minute: ${E(h.with.join(', '))}. The move belongs to all of them together.</p>` : ''}
 <p class="muted">The figure is the middle move, the bar the middle half of them. Counted from just before ${noSides(h) ? 'it came out' : 'the number'}, so not a move anyone could have joined. ${h.n} releases, ${E(mon(h.first))} to ${E(mon(h.last))}; newer ones are not in it yet.</p>`;
 }
-/** A top release with a number that the study never measured (Canada's rate decision and unemployment rate, the Swiss rate decision): said, not left blank. */
-export const NOT_HELD = 'Its usual move is not held: the release study never measured this one', notHeld = r => r.impact === 'high' && ['release', 'decision'].includes(r.kind) && !r.numberless;
 /** The sheet's lines by event key: one line a minute and pair (three US numbers at 13:30 share one move), so the same figure is not printed three times. */
 export function sheetLines(events) {
   const out = new Map(), by = new Map();
@@ -51,10 +52,11 @@ export function sheetLines(events) {
 const opened = new Set();
 /** The calendar row's line. key: the row's key, kept so an opened one stays open when the list is drawn again. */
 export function homeMoveHtml(h, key = '', row = null) {
-  if (!h) return row && notHeld(row) ? `<small class="hm-one muted">${NOT_HELD}</small>` : ''; if (few(h.all)) return `<small class="hm-one muted">${E(headText(h))}</small>`;
-  return `<details class="hm" data-hm="${E(key)}"${opened.has(key) ? ' open' : ''}><summary title="How much this release has usually moved its home currency">${E(headText(h))} <span class="muted">${E(ordText(h))}</span></summary><div class="hm-body" data-noexport>${splitHtml(h)}<p class="hm-go"><a href="#" data-hm-pair="${E(h.pair)}" title="Its levels, the size of its day and what is due, on the Pair page">Open ${E(pr(h.pair))} on the Pair page \u203a</a></p></div></details>`;
+  if (!h) return ''; if (few(h.all)) return `<small class="hm-one muted">${E(headText(h))}</small>`;
+  return `<details class="hm" data-hm="${E(key)}"${opened.has(key) ? ' open' : ''}><summary title="How much this release has usually moved its home currency">${E(rowText(h))}</summary><div class="hm-body" data-noexport><p class="muted">${E(headText(h))} ${E(ordText(h))}</p>${splitHtml(h)}<p class="hm-go"><a href="#" data-hm-pair="${E(h.pair)}" title="Its levels, the size of its day and what is due, on the Pair page">Open ${E(pr(h.pair))} on the Pair page \u203a</a></p></div></details>`;
 }
 if (typeof document !== 'undefined' && !globalThis.deskHomeMove) {
+  globalThis.deskReleaseSay = sayOnce;
   globalThis.deskHomeMove = (H, row) => (H ? homeMoveHtml(homeOf(H, row.key), row.key, row) : '');
   document.addEventListener('click', e => { const a = e.target.closest?.('[data-hm-pair]'); if (!a) return; e.preventDefault(); globalThis.openPairPage?.(a.dataset.hmPair); });
   document.addEventListener('toggle', e => { const d = e.target; if (d?.matches?.('details.hm')) opened[d.open ? 'add' : 'delete'](d.dataset.hm); }, true);

@@ -1,0 +1,2572 @@
+{
+ "slug": "cog-currencies-dollar-and-carry",
+ "title": "Currencies, the dollar and carry",
+ "lesson": "../cog/lessons/qm-5-currency-flows.html",
+ "minutes": 16,
+ "blurb": "Reading a currency pair the right way round, why the dollar is strong for two opposite reasons, the carry trade worked to the cent, and what happened on 5 August 2024.",
+ "sources": [
+  "../cog/lessons/qm-5-currency-flows.html",
+  "education/QUANT_MACRO_COURSE_2026.md: Lessons 6 and 7 (December 2026 edition)",
+  "Federal Reserve: swap line announcements, 15 and 19 March 2020; Bank of Japan: Statement on Monetary Policy, 31 July 2024; US Bureau of Labor Statistics: Employment Situation, July 2024",
+  "js/deskEvidence.js: basis-stress-usd, yields-to-fx-direction, g10-carry-book-a0"
+ ],
+ "scenes": [
+  {
+   "title": "Holiday money",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You land in Tokyo, change your dollars, and get more yen than you did last year. Is that good news about the dollar, or bad news about the yen?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "holiday money",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "y",
+       "name": "person",
+       "x": 85,
+       "y": 85,
+       "s": 1,
+       "label": "you",
+       "tone": "blue"
+      },
+      {
+       "icon": "c1",
+       "name": "coin",
+       "x": 330,
+       "y": 90,
+       "s": 0.9,
+       "label": "dollars",
+       "tone": "green",
+       "sym": "$"
+      },
+      {
+       "icon": "c2",
+       "name": "coin",
+       "x": 590,
+       "y": 90,
+       "s": 0.9,
+       "label": "yen",
+       "tone": "red",
+       "sym": "¥"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ],
+       "tone": "amber",
+       "label": "more yen this year"
+      }
+     ]
+    },
+    {
+     "say": "It's impossible to say. A currency has no price of its own. It only has a price in some other currency, so there are always two stories in one number.",
+     "do": [
+      {
+       "box": "a",
+       "x": 150,
+       "y": 245,
+       "w": 220,
+       "h": 70,
+       "text": "dollar stronger?",
+       "size": 23,
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 430,
+       "y": 245,
+       "w": 220,
+       "h": 70,
+       "text": "yen weaker?",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In this class we'll learn to read that number the right way round, find out why the dollar can be strong for opposite reasons, and then do the sum behind one of the oldest trades in the world. The one that pays you slowly, and takes it back all at once.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 375,
+       "text": "one number, always two stories",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The price is a fraction",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every currency price is written as a pair. EUR/USD at 1.10 means one euro costs 1.10 dollars.",
+     "speak": "Every currency price is written as a pair. euro dollar at 1.10 means one euro costs 1.10 dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "read the first name first",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 60,
+       "y": 85,
+       "w": 300,
+       "h": 80,
+       "text": "EUR/USD = 1.10",
+       "size": 27,
+       "tone": "amber"
+      },
+      {
+       "box": "q",
+       "x": 440,
+       "y": 85,
+       "w": 300,
+       "h": 80,
+       "text": "1 euro",
+       "size": 26,
+       "tone": "blue",
+       "sub": "costs 1.10 dollars"
+      },
+      {
+       "arrow": [
+        "p",
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The first name is the thing being priced. It's called the base. The second name is the money you pay with, the quote. Same as apples at two dollars. Nobody thinks the dollar went up when apples get dearer.",
+     "do": [
+      {
+       "note": "b1",
+       "x": 145,
+       "y": 190,
+       "text": "base",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "b2",
+       "x": 265,
+       "y": 190,
+       "text": "quote",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now USD/JPY at 150. The dollar comes first this time. So one dollar costs 150 yen.",
+     "speak": "Now dollar yen at 150. The dollar comes first this time. So one dollar costs 150 yen.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 60,
+       "y": 235,
+       "w": 300,
+       "h": 80,
+       "text": "USD/JPY = 150",
+       "size": 27,
+       "tone": "amber"
+      },
+      {
+       "box": "q2",
+       "x": 440,
+       "y": 235,
+       "w": 300,
+       "h": 80,
+       "text": "1 dollar",
+       "size": 26,
+       "tone": "green",
+       "sub": "costs 150 yen"
+      },
+      {
+       "arrow": [
+        "p2",
+        "q2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the rule is short. If the number goes up, the first name got stronger.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 380,
+       "text": "number up = the FIRST name is stronger",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same news, two charts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use it. The dollar rises against everything today. It's a strong dollar day, all over the world. What does the EUR/USD chart do, and what does the USD/JPY chart do? Pause and picture both.",
+     "speak": "Let's use it. The dollar rises against everything today. It's a strong dollar day, all over the world. What does the euro dollar chart do, and what does the dollar yen chart do? Pause and picture both.",
+     "ask": {
+      "q": "The dollar gets stronger against everything. Which way do EUR/USD and USD/JPY go?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the dollar rises everywhere",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "u",
+       "name": "up",
+       "x": 360,
+       "y": 75,
+       "s": 0.9,
+       "label": "the dollar",
+       "tone": "green"
+      },
+      {
+       "box": "a",
+       "x": 80,
+       "y": 230,
+       "w": 280,
+       "h": 70,
+       "text": "EUR/USD",
+       "size": 27,
+       "tone": "amber",
+       "sub": "?"
+      },
+      {
+       "box": "b",
+       "x": 440,
+       "y": 230,
+       "w": 280,
+       "h": 70,
+       "text": "USD/JPY",
+       "size": 27,
+       "tone": "amber",
+       "sub": "?"
+      }
+     ]
+    },
+    {
+     "say": "They go opposite ways. The dollar is the second name in EUR/USD, so that chart falls. It's the first name in USD/JPY, so that chart rises.",
+     "speak": "They go opposite ways. The dollar is the second name in euro dollar, so that chart falls. It's the first name in dollar yen, so that chart rises.",
+     "do": [
+      {
+       "hide": "a"
+      },
+      {
+       "hide": "b"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 205,
+       "w": 310,
+       "h": 165,
+       "title": "EUR/USD",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        5
+       ]
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         0.3,
+         3.8
+        ],
+        [
+         1.3,
+         3.1
+        ],
+        [
+         2.3,
+         2.2
+        ],
+        [
+         3.6,
+         1
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "chart": "d",
+       "x": 430,
+       "y": 205,
+       "w": 310,
+       "h": 165,
+       "title": "USD/JPY",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        5
+       ]
+      },
+      {
+       "series": "r",
+       "chart": "d",
+       "pts": [
+        [
+         0.3,
+         1
+        ],
+        [
+         1.3,
+         1.9
+        ],
+        [
+         2.3,
+         2.8
+        ],
+        [
+         3.6,
+         3.8
+        ]
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two pictures, one piece of news. A beginner sees a red chart and a green chart and thinks something complicated is going on. You'll look for the dollar first, and see one thing.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 407,
+       "text": "find the dollar first",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The percentage trap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A small trap, but it catches professionals. USD/JPY falls from 150 to 135. How far did the dollar fall?",
+     "speak": "A small trap, but it catches professionals. dollar yen falls from 150 to 135. How far did the dollar fall?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "10% down is not 10% up",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 100,
+       "size": 44,
+       "parts": [
+        [
+         "150",
+         "a",
+         "amber"
+        ],
+        [
+         " → ",
+         "m"
+        ],
+        [
+         "135",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "15 over 150. The dollar fell 10%.",
+     "speak": "15 over 150. The dollar fell 10 percent.",
+     "do": [
+      {
+       "box": "d",
+       "x": 70,
+       "y": 150,
+       "w": 300,
+       "h": 90,
+       "text": "the dollar: −10%",
+       "size": 26,
+       "tone": "red",
+       "sub": "15 ÷ 150"
+      }
+     ]
+    },
+    {
+     "say": "So the yen rose 10%, yes? No. Turn the fraction over. A yen used to buy one 150th of a dollar, and now it buys one 135th. 150 divided by 135 is 1.111.",
+     "speak": "So the yen rose 10 percent, yes? No. Turn the fraction over. A yen used to buy one 150th of a dollar, and now it buys one 135th. 150 divided by 135 is 1.111.",
+     "do": [
+      {
+       "box": "y",
+       "x": 430,
+       "y": 150,
+       "w": 300,
+       "h": 90,
+       "text": "the yen: +11.1%",
+       "size": 26,
+       "tone": "green",
+       "sub": "150 ÷ 135"
+      }
+     ]
+    },
+    {
+     "say": "The yen rose 11.1%. It's the same move, seen from the other side. A shop that cuts its price by half has to double it to get back, and nobody calls that a mystery. So when two people quote different numbers for the same day, ask which currency each of them is standing in.",
+     "speak": "The yen rose 11.1 percent. It's the same move, seen from the other side. A shop that cuts its price by half has to double it to get back, and nobody calls that a mystery. So when two people quote different numbers for the same day, ask which currency each of them is standing in.",
+     "do": [
+      {
+       "icon": "s",
+       "name": "scales",
+       "x": 345,
+       "y": 265,
+       "s": 1,
+       "tone": "purple"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 400,
+       "text": "one move, two honest percentages",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which clock are you on?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, why does a currency move at all? It depends how long you're watching. In the course's framework the drivers change with the clock.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "which clock are you on?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "k",
+       "name": "clock",
+       "x": 355,
+       "y": 65,
+       "s": 0.9,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Within a day, it's orders and headlines. Mostly noise. Over days to weeks, it's changing expectations about interest rates, mood, and who's already crowded in.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 190,
+       "w": 165,
+       "h": 110,
+       "text": "today",
+       "size": 23,
+       "tone": "red",
+       "sub": "orders, news"
+      },
+      {
+       "box": "b",
+       "x": 222,
+       "y": 190,
+       "w": 165,
+       "h": 110,
+       "text": "weeks",
+       "size": 23,
+       "tone": "amber",
+       "sub": "mood, crowding"
+      }
+     ]
+    },
+    {
+     "say": "Over weeks to months, it's the gap in interest rates and growth between two countries. The course rates this as the clearest window. And over years, it's slow things like trade balances and whether a country is simply expensive.",
+     "do": [
+      {
+       "box": "c",
+       "x": 404,
+       "y": 190,
+       "w": 175,
+       "h": 110,
+       "text": "months",
+       "size": 23,
+       "tone": "green",
+       "sub": "rate gap, growth"
+      },
+      {
+       "box": "d",
+       "x": 596,
+       "y": 190,
+       "w": 165,
+       "h": 110,
+       "text": "years",
+       "size": 23,
+       "tone": "blue",
+       "sub": "trade, value"
+      },
+      {
+       "pulse": "c"
+      }
+     ]
+    },
+    {
+     "say": "So the classic mistake is using the wrong clock. Somebody explains a twenty-minute drop with the trade balance. That's like blaming a sneeze on the climate.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 370,
+       "text": "match the reason to the clock",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The rate gap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's look at the middle clock. Money likes to be paid. If American bonds pay 4.5% and German ones pay 2.5%, there's a two-point reward for holding dollars.",
+     "speak": "Let's look at the middle clock. Money likes to be paid. If American bonds pay 4.5 percent and German ones pay 2.5 percent, there's a two-point reward for holding dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the gap that pulls money",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 350,
+       "h": 320,
+       "title": "2-year yields, example, %",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        5.8
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         0.9,
+         "Germany"
+        ],
+        [
+         2.1,
+         "America"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         0.9,
+         2.5,
+         "2.5",
+         "amber"
+        ],
+        [
+         2.1,
+         4.5,
+         "4.5",
+         "blue"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "box": "g",
+       "x": 460,
+       "y": 85,
+       "w": 280,
+       "h": 80,
+       "text": "gap = 2 points",
+       "size": 26,
+       "tone": "green",
+       "sub": "a reason to hold dollars"
+      }
+     ]
+    },
+    {
+     "say": "But careful. Everyone can see that gap, so it's already in the price. What moves the currency is the gap changing in a way people didn't expect.",
+     "do": [
+      {
+       "box": "n",
+       "x": 460,
+       "y": 205,
+       "w": 280,
+       "h": 80,
+       "text": "what moves it:",
+       "size": 22,
+       "tone": "amber",
+       "sub": "a CHANGE in the gap"
+      }
+     ]
+    },
+    {
+     "say": "And even then it's a tendency. The course gives four historical episodes for its rule of thumb about the gap and the euro. When we went back and checked, the rule got the direction right in two of the four.",
+     "do": [
+      {
+       "chip": "x1",
+       "x": 520,
+       "y": 330,
+       "text": "2 right",
+       "tone": "green"
+      },
+      {
+       "chip": "x2",
+       "x": 680,
+       "y": 330,
+       "text": "2 wrong",
+       "tone": "red"
+      },
+      {
+       "note": "e",
+       "x": 600,
+       "y": 378,
+       "text": "a tendency, not a machine",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A cast of characters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Currencies also have habits. Learn them as you'd learn the characters in a play, because they come on stage in the scenes that follow.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "a cast of characters",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The yen and the Swiss franc are the ones people run to when they're frightened. Their interest rates are usually low, so they're also the ones people borrow. Remember that pair of facts, because together they cause trouble later.",
+     "do": [
+      {
+       "icon": "sh",
+       "name": "shield",
+       "x": 75,
+       "y": 75,
+       "s": 0.9,
+       "label": "yen, franc",
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 210,
+       "y": 85,
+       "w": 240,
+       "h": 80,
+       "text": "run to in fear",
+       "size": 22,
+       "tone": "blue",
+       "sub": "also cheap to borrow"
+      }
+     ]
+    },
+    {
+     "say": "The Australian dollar is the opposite. Australia sells iron ore and coal, much of it to China, so its money does well when the world is busy and badly when it's nervous. Many emerging-market currencies behave that way too, only more so.",
+     "do": [
+      {
+       "icon": "sp",
+       "name": "ship",
+       "x": 75,
+       "y": 235,
+       "s": 0.9,
+       "label": "Aussie dollar",
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 210,
+       "y": 245,
+       "w": 240,
+       "h": 80,
+       "text": "liked in good times",
+       "size": 22,
+       "tone": "amber",
+       "sub": "dropped in fear"
+      }
+     ]
+    },
+    {
+     "say": "And the American dollar plays two parts. It's the money the world borrows in and trades in, so it can be wanted in good times and in terrible ones. These are habits, not laws. But they're why the dollar gets a scene to itself.",
+     "do": [
+      {
+       "icon": "d",
+       "name": "coin",
+       "x": 560,
+       "y": 120,
+       "s": 1.4,
+       "label": "the dollar",
+       "tone": "green",
+       "sym": "$"
+      },
+      {
+       "note": "tw",
+       "x": 630,
+       "y": 300,
+       "text": "two parts to play",
+       "size": 23,
+       "tone": "green"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 400,
+       "text": "habits, not laws",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The dollar smile",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now for the strangest fact about the dollar. It tends to be strong when America is doing brilliantly, and strong again when the whole world is terrified.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the dollar smile",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 65,
+       "w": 680,
+       "h": 270,
+       "title": "how strong is the dollar? (a sketch, not a measurement)",
+       "xd": [
+        -1.25,
+        1.25
+       ],
+       "yd": [
+        -1,
+        1.7
+       ]
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         -1.0,
+         1.0
+        ],
+        [
+         -0.9,
+         0.6960000000000003
+        ],
+        [
+         -0.8,
+         0.42400000000000027
+        ],
+        [
+         -0.7,
+         0.18399999999999994
+        ],
+        [
+         -0.6,
+         -0.02400000000000002
+        ],
+        [
+         -0.5,
+         -0.19999999999999996
+        ],
+        [
+         -0.4,
+         -0.3439999999999999
+        ],
+        [
+         -0.3,
+         -0.45599999999999996
+        ],
+        [
+         -0.2,
+         -0.5359999999999999
+        ],
+        [
+         -0.1,
+         -0.584
+        ],
+        [
+         0.0,
+         -0.6
+        ],
+        [
+         0.1,
+         -0.584
+        ],
+        [
+         0.2,
+         -0.5359999999999999
+        ],
+        [
+         0.3,
+         -0.45599999999999996
+        ],
+        [
+         0.4,
+         -0.3439999999999999
+        ],
+        [
+         0.5,
+         -0.19999999999999996
+        ],
+        [
+         0.6,
+         -0.02400000000000002
+        ],
+        [
+         0.7,
+         0.18399999999999994
+        ],
+        [
+         0.8,
+         0.42400000000000027
+        ],
+        [
+         0.9,
+         0.6960000000000003
+        ],
+        [
+         1.0,
+         1.0
+        ]
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In between, when everyone is growing nicely, it's usually weak. Draw that and you get a smile.",
+     "do": [
+      {
+       "dot": "m",
+       "chart": "c",
+       "at": [
+        0,
+        -0.6
+       ],
+       "text": "the middle: weak",
+       "tone": "amber",
+       "dx": 0,
+       "dy": -20,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "The left side is America winning. High growth, high interest rates, money pouring in. The right side is fear. Money running home.",
+     "do": [
+      {
+       "dot": "l",
+       "chart": "c",
+       "at": [
+        -0.85,
+        0.5560000000000002
+       ],
+       "text": "left: America wins",
+       "tone": "blue",
+       "dx": 16,
+       "dy": -2,
+       "anchor": "start"
+      },
+      {
+       "dot": "r",
+       "chart": "c",
+       "at": [
+        0.85,
+        0.5560000000000002
+       ],
+       "text": "right: fear",
+       "tone": "red",
+       "dx": -16,
+       "dy": -2,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "It's a way of thinking. There are no numbers on that curve, and nobody can tell you exactly where you're standing on it. But it asks the right question. Not, is the dollar strong? Why is it strong?",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 380,
+       "text": "not \"is it strong?\" but \"why is it strong?\"",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The left side: 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two real years will make it stick. First, 2022. Inflation was high, and the Fed raised its rate by four and a quarter points in a single year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "left side: 2022",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "govt",
+       "x": 80,
+       "y": 80,
+       "s": 1,
+       "label": "the Fed: +4.25",
+       "tone": "blue"
+      },
+      {
+       "icon": "u",
+       "name": "up",
+       "x": 330,
+       "y": 80,
+       "s": 1,
+       "label": "the dollar",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "g",
+        "u"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Holding dollars suddenly paid. The dollar index, which measures it against a basket of six big currencies, climbed to about 114 in late September.",
+     "do": [
+      {
+       "box": "d",
+       "x": 520,
+       "y": 85,
+       "w": 230,
+       "h": 90,
+       "text": "about 114",
+       "size": 28,
+       "tone": "green",
+       "sub": "dollar index, Sept"
+      }
+     ]
+    },
+    {
+     "say": "Now look at the yen, because it's the clue. The yen is supposed to be a place to hide. In 2022 it fell hard, because Japan kept its rate near zero. A dollar cost about 115 yen in January and about 150 in October.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 240,
+       "w": 430,
+       "h": 165,
+       "title": "yen per dollar, 2022, rounded",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        205
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         0.8,
+         "January"
+        ],
+        [
+         2.2,
+         "October"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         0.8,
+         115,
+         "115",
+         "amber"
+        ],
+        [
+         2.2,
+         150,
+         "150",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "So this wasn't fear. It was pay. When the havens don't join in, you're probably on the left.",
+     "do": [
+      {
+       "box": "e",
+       "x": 520,
+       "y": 265,
+       "w": 230,
+       "h": 100,
+       "text": "yen falling?",
+       "size": 23,
+       "tone": "amber",
+       "sub": "it's about pay"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The right side: March 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Second, March 2020. The pandemic arrives. The Fed cuts its rate to about zero, so there's no pay at all in holding dollars. And yet the dollar index jumps from the mid-90s to about 103 in a couple of weeks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "right side: March 2020",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 360,
+       "h": 300,
+       "title": "dollar index, rounded",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        130
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         0.9,
+         "early March"
+        ],
+        [
+         2.1,
+         "20 March"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         0.9,
+         95,
+         "~95",
+         "blue"
+        ],
+        [
+         2.1,
+         103,
+         "~103",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Why? Because companies all over the world owe dollars. When business stops, they need cash to pay those debts, and they all need it on the same day. So they sell whatever they can. Shares, bonds, even gold.",
+     "do": [
+      {
+       "icon": "w",
+       "name": "globe",
+       "x": 480,
+       "y": 75,
+       "s": 1,
+       "label": "everyone owes $",
+       "tone": "amber"
+      },
+      {
+       "icon": "f",
+       "name": "fire",
+       "x": 650,
+       "y": 75,
+       "s": 0.9,
+       "label": "all at once",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "What ended it wasn't a rate rise. It was supply. On the 15th and the 19th of March the Fed opened the taps, lending dollars to other central banks. Those are called swap lines. The dollar peaked around the 20th.",
+     "speak": "What ended it wasn't a rate rise. It was supply. On the fifteenth and the nineteenth of March the Fed opened the taps, lending dollars to other central banks. Those are called swap lines. The dollar peaked around the twentieth.",
+     "do": [
+      {
+       "box": "s",
+       "x": 460,
+       "y": 225,
+       "w": 290,
+       "h": 80,
+       "text": "Fed swap lines",
+       "size": 25,
+       "tone": "green",
+       "sub": "15 and 19 March"
+      },
+      {
+       "note": "n",
+       "x": 605,
+       "y": 335,
+       "text": "more dollars,\nless panic",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Same strong dollar as 2022. Completely different reason, and a completely different ending.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 412,
+       "text": "same strength, different reason, different ending",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What ends each side",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That's the practical use of the smile. If you know which side you're on, you know what to watch for.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "what would end it?",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On the left, watch the gap. It ends when America slows down, or everyone else catches up.",
+     "do": [
+      {
+       "box": "a",
+       "x": 50,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "LEFT",
+       "size": 26,
+       "tone": "blue",
+       "sub": "America wins"
+      },
+      {
+       "box": "a2",
+       "x": 50,
+       "y": 240,
+       "w": 220,
+       "h": 90,
+       "text": "the rate gap\ncloses",
+       "size": 23,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "a",
+        "a2"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In the middle, one of the two ends takes over. A boom somewhere, or a scare.",
+     "do": [
+      {
+       "box": "b",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "MIDDLE",
+       "size": 26,
+       "tone": "amber",
+       "sub": "all growing"
+      },
+      {
+       "box": "b2",
+       "x": 290,
+       "y": 240,
+       "w": 220,
+       "h": 90,
+       "text": "either end\ntakes over",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "b",
+        "b2"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On the right, watch the plumbing. It ends when central banks supply enough dollars. And it can turn quickly, because if America itself is weak by then, there's nothing left holding the dollar up.",
+     "do": [
+      {
+       "box": "c",
+       "x": 530,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "RIGHT",
+       "size": 26,
+       "tone": "red",
+       "sub": "fear"
+      },
+      {
+       "box": "c2",
+       "x": 530,
+       "y": 240,
+       "w": 220,
+       "h": 90,
+       "text": "dollars are\nsupplied",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c",
+        "c2"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One warning. The hiding places don't always work. In early March 2020 the yen jumped, as you'd expect. Then the scramble for dollars got so bad that it gave the whole move back.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 390,
+       "text": "even havens can lose to a dollar scramble",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which side is this?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Here's a made-up week. The dollar is up 2%. The yen and the Swiss franc are up against everything except the dollar. Shares are down 8%. American yields are falling.",
+     "speak": "Your turn. Here's a made-up week. The dollar is up 2 percent. The yen and the Swiss franc are up against everything except the dollar. Shares are down 8 percent. American yields are falling.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "which side of the smile?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chip": "a",
+       "x": 165,
+       "y": 100,
+       "text": "dollar +2%",
+       "tone": "green"
+      },
+      {
+       "chip": "b",
+       "x": 400,
+       "y": 100,
+       "text": "yen and franc firm",
+       "tone": "blue"
+      },
+      {
+       "chip": "c",
+       "x": 640,
+       "y": 100,
+       "text": "shares −8%",
+       "tone": "red"
+      },
+      {
+       "chip": "d",
+       "x": 400,
+       "y": 150,
+       "text": "US yields falling",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Left, middle or right? Pause, and say which clue decided it.",
+     "ask": {
+      "q": "Dollar up, yen and franc firm, shares down 8%, US yields falling. Which side of the smile?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 235,
+       "text": "left · middle · right ?",
+       "size": 32,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It's the right side. The dollar's strength on its own tells you nothing, because it's strong on both ends. The deciding clues are the yields and the havens. On the left, yields would be rising and the yen would be sinking.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "r",
+       "x": 250,
+       "y": 200,
+       "w": 300,
+       "h": 80,
+       "text": "the RIGHT side",
+       "size": 27,
+       "tone": "red",
+       "sub": "fear, not pay"
+      },
+      {
+       "pulse": "b"
+      },
+      {
+       "pulse": "d"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 335,
+       "text": "on the left, yields rise and the yen sinks",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The carry trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now for that old trade. Suppose a bank will lend you money at almost nothing, and another bank down the road pays 10% on savings. You'd be tempted, wouldn't you?",
+     "speak": "Now for that old trade. Suppose a bank will lend you money at almost nothing, and another bank down the road pays 10 percent on savings. You'd be tempted, wouldn't you?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "borrow cheap, save dear",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "bank",
+       "x": 90,
+       "y": 85,
+       "s": 1.1,
+       "label": "lends at 0.1%",
+       "tone": "red"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 590,
+       "y": 85,
+       "s": 1.1,
+       "label": "pays 10%",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "tone": "amber",
+       "label": "carry the money across"
+      }
+     ]
+    },
+    {
+     "say": "That's a carry trade. You borrow a currency with a low interest rate, change it into one with a high rate, and collect the difference. The course's example borrows Japanese yen at 0.1% and holds Mexican pesos at 10%.",
+     "speak": "That's a carry trade. You borrow a currency with a low interest rate, change it into one with a high rate, and collect the difference. The course's example borrows Japanese yen at 0.1 percent and holds Mexican pesos at 10 percent.",
+     "do": [
+      {
+       "box": "y",
+       "x": 70,
+       "y": 255,
+       "w": 240,
+       "h": 80,
+       "text": "owe yen",
+       "size": 25,
+       "tone": "red",
+       "sub": "the funding currency"
+      },
+      {
+       "box": "p",
+       "x": 490,
+       "y": 255,
+       "w": 240,
+       "h": 80,
+       "text": "hold pesos",
+       "size": 25,
+       "tone": "green",
+       "sub": "the target currency"
+      }
+     ]
+    },
+    {
+     "say": "The difference is 9.9% a year. If nothing happens, that's what you earn. And that phrase, if nothing happens, is doing a great deal of work.",
+     "speak": "The difference is 9.9 percent a year. If nothing happens, that's what you earn. And that phrase, if nothing happens, is doing a great deal of work.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 295,
+       "size": 34,
+       "parts": [
+        [
+         "9.9%",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "\"if nothing happens\"",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The sum behind it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do the whole year with $100. You borrow $100 worth of yen. With interest you'll owe 100.10.",
+     "speak": "Let's do the whole year with 100 dollars. You borrow 100 dollars worth of yen. With interest you'll owe 100.10.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "one year of carry, on $100",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 75,
+       "w": 320,
+       "h": 70,
+       "text": "owe: 100.10",
+       "size": 26,
+       "tone": "red",
+       "sub": "100 × 1.001"
+      }
+     ]
+    },
+    {
+     "say": "You change it into pesos and earn 10%. So at the end you hold 110. If the exchange rate hasn't moved, you keep 9.90.",
+     "speak": "You change it into pesos and earn 10 percent. So at the end you hold 110. If the exchange rate hasn't moved, you keep 9.90.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 75,
+       "w": 320,
+       "h": 70,
+       "text": "hold: 110.00",
+       "size": 26,
+       "tone": "green",
+       "sub": "100 × 1.10"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 195,
+       "size": 36,
+       "parts": [
+        [
+         "110.00",
+         "a",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "100.10",
+         "b",
+         "red"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "9.90",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's the question that matters. How far can the peso fall before that whole year of income is gone? Is it 9.9%? Less? More? Pause and try it.",
+     "speak": "Here's the question that matters. How far can the peso fall before that whole year of income is gone? Is it 9.9 percent? Less? More? Pause and try it.",
+     "ask": {
+      "q": "You hold 110 and owe 100.10. How far can the peso fall before the year's income is gone?",
+      "wait": 11
+     },
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 270,
+       "text": "how far can the peso fall?",
+       "size": 27,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "You need 110, after the fall, to still be worth 100.10. 100.10 divided by 110 is 0.91. So the peso can fall 9.0%. A bit less than you'd think, because the interest you earned is in pesos, and it shrinks as well.",
+     "speak": "You need 110, after the fall, to still be worth 100.10. 100.10 divided by 110 is 0.91. So the peso can fall 9.0 percent. A bit less than you'd think, because the interest you earned is in pesos, and it shrinks as well.",
+     "do": [
+      {
+       "hide": "h"
+      },
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 260,
+       "size": 36,
+       "parts": [
+        [
+         "100.10",
+         "a",
+         "red"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "110",
+         "b",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "0.91",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "box": "r",
+       "x": 210,
+       "y": 300,
+       "w": 380,
+       "h": 80,
+       "text": "a 9.0% fall wipes out the year",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "pulse": "r"
+      }
+     ]
+    },
+    {
+     "say": "Nine percent is not a freak event. Currencies like the peso have done that in a matter of days.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 415,
+       "text": "a year to earn, days to lose",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Adding borrowed money",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "9.9% a year sounds good. It's rarely enough for people. So they borrow more. Put up $100 of your own as a deposit, then borrow $500 worth of yen and run the whole trade on that. That's five times leverage.",
+     "speak": "9.9 percent a year sounds good. It's rarely enough for people. So they borrow more. Put up 100 dollars of your own as a deposit, then borrow 500 dollars worth of yen and run the whole trade on that. That's five times leverage.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "five times leverage",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "o",
+       "x": 60,
+       "y": 85,
+       "w": 140,
+       "h": 70,
+       "text": "deposit: $100",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "l",
+       "x": 215,
+       "y": 85,
+       "w": 525,
+       "h": 70,
+       "text": "borrowed and invested: $500",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now the good year pays five times 9.9. That's 49.5% on your own money. You'd feel like a genius.",
+     "speak": "Now the good year pays five times 9.9. That's 49.5 percent on your own money. You'd feel like a genius.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 185,
+       "w": 680,
+       "h": 215,
+       "title": "on your own money, one year, %",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        -72,
+        78
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ]
+       ],
+       "xt": [
+        [
+         0.9,
+         "peso flat"
+        ],
+        [
+         2,
+         "peso −9%"
+        ],
+        [
+         3.1,
+         "peso −15%"
+        ]
+       ],
+       "zero": true
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         0.9,
+         49.5,
+         "+49.5",
+         "green"
+        ]
+       ],
+       "bw": 110
+      }
+     ]
+    },
+    {
+     "say": "The break-even hasn't moved, though. A 9.0% fall still wipes the year out. And a 15% fall? 110 becomes 93.50, and you owe 100.10. That's a loss of 6.6, times five. 33% of your money, gone.",
+     "speak": "The break-even hasn't moved, though. A 9.0 percent fall still wipes the year out. And a 15 percent fall? 110 becomes 93.50, and you owe 100.10. That's a loss of 6.6, times five. 33 percent of your money, gone.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         0,
+         "0",
+         "amber"
+        ]
+       ],
+       "bw": 110
+      },
+      {
+       "bars": "b3",
+       "chart": "c",
+       "data": [
+        [
+         3.1,
+         -33,
+         "−33",
+         "red"
+        ]
+       ],
+       "bw": 110
+      }
+     ]
+    },
+    {
+     "say": "And that's if you're allowed to wait until the end of the year. With borrowed money, somebody else decides when you've had enough.",
+     "do": [
+      {
+       "pulse": "b3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it falls so fast",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So why do these trades collapse instead of fading away? Because everyone is standing on the same side of the boat.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "why it unwinds in a rush",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "c",
+       "name": "crowd",
+       "x": 340,
+       "y": 70,
+       "s": 1.2,
+       "label": "all owe yen",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Say the yen rises a little. Everyone who owes yen now owes more. The most stretched ones have to close, and closing means buying yen.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 235,
+       "w": 190,
+       "h": 80,
+       "text": "yen rises",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 305,
+       "y": 235,
+       "w": 190,
+       "h": 80,
+       "text": "losses",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "box": "d",
+       "x": 550,
+       "y": 235,
+       "w": 190,
+       "h": 80,
+       "text": "forced to\nbuy yen",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "arrow": [
+        "b",
+        "d"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And buying yen pushes the yen up. Which hurts the next person. Round it goes.",
+     "do": [
+      {
+       "line": "lp",
+       "points": [
+        [
+         645,
+         322
+        ],
+        [
+         645,
+         375
+        ],
+        [
+         155,
+         375
+        ],
+        [
+         155,
+         322
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "line": "lt",
+       "points": [
+        [
+         146,
+         334
+        ],
+        [
+         155,
+         322
+        ],
+        [
+         164,
+         334
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 350,
+       "text": "which lifts the yen again",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The interest drips in, one day at a time. The loss arrives through a door that everybody is trying to use at once.",
+     "do": [
+      {
+       "pulse": "c"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 418,
+       "text": "slow in, all out at once",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "5 August 2024",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's one you can look up. By early July 2024 a dollar cost about 162 yen, the most since 1986. Japan's rate was near zero and America's was above 5%. Borrowing yen had worked for years.",
+     "speak": "Here's one you can look up. By early July 2024 a dollar cost about 162 yen, the most since 1986. Japan's rate was near zero and America's was above 5 percent. Borrowing yen had worked for years.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "5 August 2024",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 65,
+       "w": 440,
+       "h": 340,
+       "title": "yen per dollar, rounded",
+       "xd": [
+        -0.4,
+        5.4
+       ],
+       "yd": [
+        134,
+        170
+       ],
+       "yt": [
+        [
+         140,
+         "140"
+        ],
+        [
+         150,
+         "150"
+        ],
+        [
+         160,
+         "160"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "early July"
+        ],
+        [
+         2.8,
+         "31 Jul"
+        ],
+        [
+         4.7,
+         "5 Aug"
+        ]
+       ]
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        0,
+        162
+       ],
+       "text": "162",
+       "tone": "amber",
+       "dx": 12,
+       "dy": -6,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "On the 31st of July the Bank of Japan raised its rate to about 0.25%. Tiny. But the gap was meant to stay put, and it had just moved.",
+     "speak": "On the thirty-first of July the Bank of Japan raised its rate to about 0.25 percent. Tiny. But the gap was meant to stay put, and it had just moved.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         162
+        ],
+        [
+         1.4,
+         157
+        ],
+        [
+         2.8,
+         150
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "b1",
+       "x": 515,
+       "y": 75,
+       "w": 245,
+       "h": 75,
+       "text": "31 July",
+       "size": 22,
+       "tone": "amber",
+       "sub": "Japan raises rates"
+      }
+     ]
+    },
+    {
+     "say": "Two days later, American jobs came in at 114,000, far weaker than expected. Now people expected American rates to fall. The gap was closing from both ends.",
+     "speak": "Two days later, American jobs came in at 114000, far weaker than expected. Now people expected American rates to fall. The gap was closing from both ends.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         2.8,
+         150
+        ],
+        [
+         3.6,
+         146.5
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "b2",
+       "x": 515,
+       "y": 165,
+       "w": 245,
+       "h": 75,
+       "text": "2 August",
+       "size": 22,
+       "tone": "amber",
+       "sub": "weak US jobs"
+      }
+     ]
+    },
+    {
+     "say": "On Monday the 5th the dollar went below 142 yen. Japan's main share index fell 12.4% in one day, its worst since 1987.",
+     "speak": "On Monday the fifth the dollar went below 142 yen. Japan's main share index fell 12.4 percent in one day, its worst since 1987.",
+     "do": [
+      {
+       "series": "s3",
+       "chart": "c",
+       "pts": [
+        [
+         3.6,
+         146.5
+        ],
+        [
+         4.7,
+         141.7
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        4.7,
+        141.7
+       ],
+       "text": "under 142",
+       "tone": "red",
+       "dx": -14,
+       "dy": 14,
+       "anchor": "end"
+      },
+      {
+       "box": "b3",
+       "x": 515,
+       "y": 255,
+       "w": 245,
+       "h": 75,
+       "text": "5 August",
+       "size": 22,
+       "tone": "red",
+       "sub": "Nikkei −12.4%"
+      }
+     ]
+    },
+    {
+     "say": "Do the sum. If you owed yen, 162 over 142 is 1.14. Your debt had grown by about 14% in dollars. The reward for a whole year was about 5%. How much of that week was carry and how much was other borrowed money is still argued about. The shape isn't.",
+     "speak": "Do the sum. If you owed yen, 162 over 142 is 1.14. Your debt had grown by about 14 percent in dollars. The reward for a whole year was about 5 percent. How much of that week was carry and how much was other borrowed money is still argued about. The shape isn't.",
+     "do": [
+      {
+       "note": "e",
+       "x": 637,
+       "y": 375,
+       "text": "debt +14%\na year's pay: ~5%",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The umbrella shop",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last idea, and it's the one that tells you when dollars are running short. Picture a shop that lends umbrellas. On a normal day it costs almost nothing. When the sky goes black, everybody wants one, and the shop adds a surcharge.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the dollar surcharge",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "u",
+       "name": "umbrella",
+       "x": 90,
+       "y": 80,
+       "s": 1.1,
+       "label": "dollars to borrow",
+       "tone": "blue"
+      },
+      {
+       "icon": "r",
+       "name": "crowd",
+       "x": 330,
+       "y": 80,
+       "s": 1.1,
+       "label": "everyone wants one",
+       "tone": "amber"
+      },
+      {
+       "icon": "c",
+       "name": "coin",
+       "x": 590,
+       "y": 85,
+       "s": 1,
+       "label": "a surcharge",
+       "tone": "red",
+       "sym": "+"
+      }
+     ]
+    },
+    {
+     "say": "Dollars work the same way. A company in Europe can borrow euros and swap them for dollars for a while. The extra it pays, beyond normal interest rates, is called the cross-currency basis. It's written as a negative number, so a more negative basis means dollars are scarcer.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 255,
+       "w": 300,
+       "h": 80,
+       "text": "basis: −20 bp",
+       "size": 25,
+       "tone": "green",
+       "sub": "an ordinary day"
+      }
+     ]
+    },
+    {
+     "say": "In March 2020, by the course's account, it went from about minus 20 basis points to beyond minus 100, in days. On $100 million borrowed for a year, 100 basis points is an extra million dollars. For the same dollars.",
+     "speak": "In March 2020, by the course's account, it went from about minus 20 basis points to beyond minus 100, in days. On 100 million dollars borrowed for a year, 100 basis points is an extra million dollars. For the same dollars.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 440,
+       "y": 255,
+       "w": 300,
+       "h": 80,
+       "text": "basis: −100 bp",
+       "size": 25,
+       "tone": "red",
+       "sub": "March 2020"
+      },
+      {
+       "arrow": [
+        "b",
+        "b2"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "s",
+       "x": 400,
+       "y": 365,
+       "text": "$100 million × 1% = $1 million extra",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then the swap lines opened, and it came back. So it's a fine gauge of whether the pipes are blocked right now.",
+     "do": [
+      {
+       "pulse": "b"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 412,
+       "text": "a gauge of now",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What testing found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A gauge of now. Not a forecast of next week. We checked, along with some other favourites. Does a jump in the basis come before a stronger dollar? On 1,830 days, for the euro and the pound, it came back null. An audit has since reopened that one for a better design.",
+     "speak": "A gauge of now. Not a forecast of next week. We checked, along with some other favourites. Does a jump in the basis come before a stronger dollar? On 1830 days, for the euro and the pound, it came back null. An audit has since reopened that one for a better design.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "what testing found",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 70,
+       "w": 480,
+       "h": 74,
+       "text": "basis jumps, then dollar up?",
+       "size": 22,
+       "sub": "1,830 days"
+      },
+      {
+       "chip": "a2",
+       "x": 655,
+       "y": 107,
+       "text": "null",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Do interest rate moves tell you where a currency goes next? They move together on the same day, very clearly. But as a forecast, 3 out of 378 tests passed, when luck alone would give you about 19.",
+     "do": [
+      {
+       "box": "b",
+       "x": 50,
+       "y": 165,
+       "w": 480,
+       "h": 74,
+       "text": "yields today, currency tomorrow?",
+       "size": 22,
+       "sub": "3 of 378, luck gives about 19"
+      },
+      {
+       "chip": "b2",
+       "x": 655,
+       "y": 202,
+       "text": "null",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And carry itself? We ran a basket of ten currencies from 2005 to 2026, owning the three that pay most against the three that pay least. It earned 2.5% a year.",
+     "speak": "And carry itself? We ran a basket of ten currencies from 2005 to 2026, owning the three that pay most against the three that pay least. It earned 2.5 percent a year.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 260,
+       "w": 480,
+       "h": 74,
+       "text": "does carry pay?",
+       "size": 22,
+       "sub": "+2.5% a year, before the caveats"
+      }
+     ]
+    },
+    {
+     "say": "But at its worst it was down 33%, with a fall of 23% in three months of 2008, and random baskets did about as well often enough that we can't rule out luck. The verdict is underpowered. With the overnight charges a small trader pays, it made nothing.",
+     "speak": "But at its worst it was down 33 percent, with a fall of 23 percent in three months of 2008, and random baskets did about as well often enough that we can't rule out luck. The verdict is underpowered. With the overnight charges a small trader pays, it made nothing.",
+     "do": [
+      {
+       "sub": "c",
+       "text": "worst fall 33% · could be luck"
+      },
+      {
+       "chip": "c2",
+       "x": 655,
+       "y": 297,
+       "text": "underpowered",
+       "tone": "amber"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 390,
+       "text": "small steady gains, and one very large hole",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's gather it up. A currency price is a fraction. If the number rises, the first name got stronger. So find the dollar first.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "recap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 70,
+       "y": 68,
+       "w": 660,
+       "h": 64,
+       "text": "number up = the first name is stronger",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Match the reason to the clock. Then ask why the dollar is strong, not whether. Pay on the left, fear on the right, and each one ends differently.",
+     "do": [
+      {
+       "box": "b",
+       "x": 70,
+       "y": 144,
+       "w": 660,
+       "h": 64,
+       "text": "why is the dollar strong: pay, or fear?",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Carry pays slowly. In our example, 9.9% for the year, and a 9.0% fall takes it all back.",
+     "speak": "Carry pays slowly. In our example, 9.9 percent for the year, and a 9.0 percent fall takes it all back.",
+     "do": [
+      {
+       "box": "c",
+       "x": 70,
+       "y": 220,
+       "w": 660,
+       "h": 64,
+       "text": "carry: +9.9% earned, −9.0% wipes it out",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the basis is a gauge of how scarce dollars are today. Useful, and not a crystal ball.",
+     "do": [
+      {
+       "box": "d",
+       "x": 70,
+       "y": 296,
+       "w": 660,
+       "h": 64,
+       "text": "the basis: a gauge of now, not next week",
+       "size": 23,
+       "tone": "purple"
+      },
+      {
+       "pulse": "d"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a carry calculator, a smile you can slide along, and practice questions. Thanks for watching.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: carry calculator, the smile, practice",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

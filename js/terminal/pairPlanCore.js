@@ -9,7 +9,9 @@
 // IT WORKS NOTHING OUT. Every figure is one the page already holds: the site's call, core range used and its median day (the QLIKE lines' median), the page's one list of
 // levels, the calendar. Room left is the median day minus today's high-to-low, in the market's own unit. It names no entry, stop or target and no direction of its own.
 // Pure: no fetch, no DOM (followLinked takes the window it is given). Tested in js/terminal/pairPlanCore.test.mjs.
-import { distText, px, whenText, inText } from './pairLead.js';
+import { distText, px, whenText, inText, leanText } from './pairLead.js';
+import { plainLines } from './fxMorningCore.js';
+import { nearestLevels } from './cardTidy.js';
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -17,9 +19,8 @@ export const LABEL = 'A description of what this page already shows. Not a teste
 
 /** The next forecast line on each side that today's range has not traded yet. rows: the page's one level list (cardTidy.js mergedLevels). */
 export function untouched(rows, last) {
-  const lines = (rows ?? []).filter(r => r.kinds?.includes('line') && !r.kinds.includes('old') && !r.traded && fin(r.price)), pick = xs => xs[0] ?? null;
-  if (!fin(last)) return { above: null, below: null };
-  return { above: pick(lines.filter(r => r.price > last).sort((a, b) => a.price - b.price)), below: pick(lines.filter(r => r.price < last).sort((a, b) => b.price - a.price)) };
+  const n = nearestLevels([...(rows ?? [])].filter(r => fin(r.price)).sort((a, b) => b.price - a.price), last), keep = r => (r && !r.traded ? r : null);
+  return { above: keep(n.above), below: keep(n.below) };
 }
 /** Room left in the median day: the median high-to-low range (a % of the open) minus today's range so far. null when a figure is missing. */
 export function roomLeft(m, medianPct) {
@@ -35,13 +36,16 @@ const CALL = { LONG: 'The site\'s call is LONG', SHORT: 'The site\'s call is SHO
 export function planLine(o) {
   const { inst, card: c, m, now } = o, parts = [];
   const call = c?.call ?? (/LONG|BULL/i.test(c?.rating ?? '') ? 'LONG' : /SHORT|BEAR/i.test(c?.rating ?? '') ? 'SHORT' : c ? 'FLAT' : null);
-  parts.push({ key: 'call', tone: call === 'LONG' ? 'up' : call === 'SHORT' ? 'dn' : '', text: call ? `${CALL[call] ?? 'No call today'}${(call === 'LONG' || call === 'SHORT') && c?.tag !== 'V' ? ' (untested inputs)' : ''}` : 'No card for this market today' });
+  // 2026-12-30: with no call, the line opens on the macro bias (js/core/macroBias.js) instead of saying there is none
+  const lean = call === 'LONG' || call === 'SHORT' ? null : leanText(o.bias);
+  if (lean) parts.push({ key: 'call', tone: lean.tone, text: lean.text });
+  else parts.push({ key: 'call', tone: call === 'LONG' ? 'up' : call === 'SHORT' ? 'dn' : '', text: call ? `${CALL[call] ?? 'No call today'}${(call === 'LONG' || call === 'SHORT') && c?.tag !== 'V' ? ' (untested inputs)' : ''}` : 'No card for this market today' });
   const r = roomLeft(m, o.medianPct);
-  parts.push({ key: 'room', tone: r && r.share >= 1 ? 'gold' : '', text: !r ? 'Room left: needs a live price and today\'s lines' : r.share >= 1 ? `The median day is used up: ${Math.round(r.share * 100)}% of it (${distText(inst, r.used)}) has traded` : `${Math.round(r.share * 100)}% of the median day used, about ${distText(inst, r.left)} of it left` });
-  const u = untouched(o.rows, m?.last), one = (x, w) => (x ? `${w} ${px(x.price)} (${String(x.labels?.find((l, i) => x.kinds[i] === 'line') ?? x.labels?.[0] ?? '').replace(/^QLIKE /, '')}, ${distText(inst, x.price - m.last)} away)` : `none ${w}`);
-  parts.push({ key: 'line', tone: '', text: !fin(m?.last) ? 'Next untouched line: needs a live price' : !u.above && !u.below ? (o.lineWhy ? `No forecast lines: ${o.lineWhy}` : 'Every forecast line has traded today') : `Next untouched line: ${one(u.above, 'above')}; ${one(u.below, 'below')}` });
+  parts.push({ key: 'room', tone: r && r.share >= 1 ? 'gold' : '', text: !r ? 'Room left: needs a live price and today\'s lines' : r.share >= 1 ? `The median day is used up: ${Math.round(r.share * 100)}% of it (${distText(inst, r.used)}) has traded` : `${Math.round(r.share * 100)}% of a normal day's range has traded. Half of all days go further than a normal day, so this is not a limit` });
+  const u = untouched(o.rows, m?.last), one = (x, w) => (x ? `${w} ${px(x.price)} (${plainLines(x.labels?.find((l, i) => x.kinds[i] === 'line') ?? x.labels?.[0] ?? '')}, ${distText(inst, x.price - m.last)} away)` : `none ${w}`);
+  parts.push({ key: 'line', tone: '', text: !fin(m?.last) ? 'Next level not traded yet: needs a live price' : !u.above && !u.below ? (o.lineWhy ? `No forecast lines: ${o.lineWhy}` : 'Every level on the list has traded today') : `Next level not traded yet: ${one(u.above, 'above')}; ${one(u.below, 'below')}` });
   const e = (o.events ?? [])[0];
-  parts.push({ key: 'event', tone: e && /high/i.test(e.impact ?? '') ? 'gold' : '', text: e ? `Next release: ${e.cc} ${String(e.label ?? e.event ?? e.title ?? '')}, ${whenText(e.ms)} London, ${inText(e.ms, now)}` : 'No medium or high-impact release in the next 7 days' });
+  parts.push({ key: 'event', tone: e && /high/i.test(e.impact ?? '') ? 'gold' : '', text: e ? `Next release: ${e.cc} ${String(e.label ?? e.event ?? e.title ?? '')}, ${whenText(e.ms)} London${e.certainty === 'expected' ? ' (expected date)' : ''}, ${inText(e.ms, now)}` : 'No medium or high-impact release in the next 7 days' });
   return { parts, text: `${parts.map(p => p.text).join('. ')}.`, label: LABEL, linesDate: o.linesDate ?? null };
 }
 export function planHtml(p) {
@@ -52,7 +56,7 @@ export function planHtml(p) {
 /** "Due and just printed": the fold's closed line. events: eventsAhead; printed: { any: boolean } for the last 24 hours, or null while it is not known. */
 export function dueLine({ events = [], printed = null, ccys = [], now }) {
   const [a, b] = events, name = e => `${e.cc} ${String(e.label ?? e.event ?? e.title ?? '')}`;
-  const due = a ? `Due: ${name(a)}, ${whenText(a.ms)} (${/high/i.test(a.impact ?? '') ? 'high' : 'medium'} impact, ${inText(a.ms, now)})${b ? `, then ${name(b)}, ${whenText(b.ms)}` : ''}` : 'Due: nothing of medium or high impact in the next 7 days';
+  const due = a ? `Due: ${name(a)}, ${whenText(a.ms)} (${a.certainty === 'expected' ? 'expected date, ' : ''}${/high/i.test(a.impact ?? '') ? 'high' : 'medium'} impact, ${inText(a.ms, now)})${b ? `, then ${name(b)}, ${whenText(b.ms)}` : ''}` : 'Due: nothing of medium or high impact in the next 7 days';
   const was = printed == null ? '' : printed.any ? 'Printed in the last 24 hours: a high-impact release, shown below' : `Printed in the last 24 hours: no high-impact release for ${ccys.filter(Boolean).join(' or ') || 'this market'}`;
   return [due, was].filter(Boolean).join(' · ');
 }

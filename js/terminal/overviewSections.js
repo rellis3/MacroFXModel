@@ -192,7 +192,8 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
   };
   win.addEventListener?.('hashchange', onHash);
 
-  if (win.MutationObserver) { mo = new win.MutationObserver(later); mo.observe(sec, { childList: true, subtree: true }); }
+  // a rewrite of the Overview, or a block that joins it late (At a glance), is sorted before the browser paints it (an observer runs first), so its hidden blocks never flash up and push the page about (2026-12-30)
+  if (win.MutationObserver) { mo = new win.MutationObserver(recs => { if ((recs ?? []).some(r => r.target === sec && r.addedNodes?.length)) apply(); later(); }); mo.observe(sec, { childList: true, subtree: true }); }
 
   /** The hook for other places (the command line, links): a section id (today, currencies...) or one block (panel.ov.priceread or priceread). */
   win.openOverviewSection = id => {
@@ -207,7 +208,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
     return ok;
   };
   win.deskOverviewSections = { show: choose, sections: () => OV_SUBS.map(s => s.id), surface: SURFACE, current: () => current, hash: () => hashFor(current) };
-  apply();
+  apply(); setCls(sec, 'ovs-wait', false);   // the sections decide what shows from here on
   onHash();   // opened on a #overview/... address
   return {
     destroy() {

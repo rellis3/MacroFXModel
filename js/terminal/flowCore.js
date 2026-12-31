@@ -1,4 +1,4 @@
-// js/terminal/flowCore.js: the pure half of the terminal's FLOW features (plans/TERMINAL_FLOW_REVIEW.md, items F7 to F10, the slim "What drives this", dense mode).
+// js/terminal/flowCore.js: the pure half of the terminal's FLOW features (plans/archive/TERMINAL_FLOW_REVIEW.md, items F7 to F10, the slim "What drives this", dense mode).
 // No DOM, no fetch. js/terminal/flowView.js is the DOM half, js/terminal/analyticsSplit.js the Analytics tab's pills. Tested by flowCore.test.mjs.
 //
 //   F7  the Overview "at a glance" block: what the market is doing now in one screen (regime, stress lights, strength, the most unusual reading, the next release, the ruling)

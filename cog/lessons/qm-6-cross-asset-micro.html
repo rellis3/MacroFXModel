@@ -15,22 +15,22 @@
     <div class="sl-toptitle">Cross-Asset Synthesis, Part 1 — Visual Guide</div>
     <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">13</span></div>
   </div>
-  <div class="sl-fullnote">Prefer the full tables, the equation build-ups and a 4-question self-test?<a href="qm-6-cross-asset.html">Read the complete lesson →</a></div>
+  <div class="sl-fullnote">Prefer the full tables, the equation build-ups and a 5-question self-test?<a href="qm-6-cross-asset.html">Read the complete lesson →</a></div>
   <div class="sl-progress" id="sl-progress"></div>
 
   <div class="sl-viewport" id="sl-viewport">
 
     <section class="sl-slide active" data-slide="1">
-      <div class="sl-kicker">Quant &amp; Macro 6 of 6 · Part 1 of 2 · Course Notes</div>
+      <div class="sl-kicker">Quant &amp; Macro 6 of 6 · Part 1 of 2 · Course Notes · updated for the December 2026 edition</div>
       <h1 class="sl-h1">Cross-Asset Synthesis, Part 1: <em>The Framework</em></h1>
-      <p class="sl-lede">Rates, credit, currencies, equities and volatility all react to the same macro story, at different speeds and with different amounts of noise. This first of two parts is the course framework for reading them together: regimes, the data dashboard, lead-lag and correlation. Part 2 tests it against three real episodes. It is a framework as taught, not a backtested strategy.</p>
+      <p class="sl-lede">Rates, credit, currencies, equities and volatility all react to the same macro story, with different amounts of noise. This first of two parts is the course framework for reading them together: regimes, the data dashboard, lead-lag and correlation. Part 2 tests it against three real episodes. It is a framework as taught, not a backtested strategy.</p>
     </section>
 
     <section class="sl-slide sl-vark" data-slide="2">
       <div class="sl-kicker">The whole idea</div>
       <figure class="tl-picture">
     <div class="tl-picture-label">The whole idea in one picture</div>
-    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five asset layers stepping down from rates, which price macro first, through credit, currencies and equities, to the volatility surface. Underneath, a bracket says that when the layers agree the market is coherent and conviction can be higher, and when they disagree you investigate. On the right, a growth-by-inflation grid shows Goldilocks, Reflation, Deflation and Stagflation.">
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five asset layers stepping down from rates, which the course places first, through credit, currencies and equities, to the volatility surface. Underneath, a bracket says that when the layers agree the market is coherent and conviction can be higher, and when they disagree you investigate. On the right, a growth-by-inflation grid shows Goldilocks, Reflation, Deflation and Stagflation.">
       <rect class="tlp-box blue" x="14" y="14" width="150" height="34" rx="6"/>
       <text class="tlp-text" x="24" y="36" font-size="13" font-weight="700">1 Rates, sovereigns</text>
       <rect class="tlp-box blue" x="34" y="56" width="150" height="34" rx="6"/>
@@ -41,8 +41,8 @@
       <text class="tlp-text" x="84" y="162" font-size="13" font-weight="700">4 Equities</text>
       <rect class="tlp-box blue" x="94" y="182" width="150" height="34" rx="6"/>
       <text class="tlp-text" x="104" y="204" font-size="13" font-weight="700">5 Volatility surface</text>
-      <text class="tlp-green" x="172" y="36" font-size="11" font-weight="700">first to price macro</text>
-      <text class="tlp-amber" x="232" y="162" font-size="11" font-weight="700">noisiest, last to price</text>
+      <text class="tlp-green" x="172" y="36" font-size="11" font-weight="700">first, as taught</text>
+      <text class="tlp-amber" x="232" y="162" font-size="11" font-weight="700">last, as taught</text>
       <text class="tlp-text3" x="14" y="234" font-size="11">order varies by episode: test it, do not assume it</text>
       <rect class="tlp-box green" x="330" y="20" width="120" height="86" rx="6" opacity=".55"/>
       <rect class="tlp-box amber" x="456" y="20" width="120" height="86" rx="6" opacity=".55"/>
@@ -58,9 +58,9 @@
       <text class="tlp-text2" x="516" y="168" text-anchor="middle" font-size="11">growth down, inflation up</text>
       <text class="tlp-text3" x="453" y="216" text-anchor="middle" font-size="11">inflation rising →</text>
       <text class="tlp-text3" x="322" y="62" font-size="11" text-anchor="end" transform="rotate(-90 322 62)">growth ↑</text>
-      <text class="tlp-text2" x="453" y="234" text-anchor="middle" font-size="12">agree = coherent = more conviction · disagree = investigate</text>
+      <text class="tlp-text2" x="453" y="234" text-anchor="middle" font-size="12">agree = one story · disagree = investigate</text>
     </svg>
-    <figcaption>Left: information tends to cascade down the capital structure, and the cleanest, most institution-driven markets move first. Right: two axes, growth and inflation, decide which asset classes lean which way. When the layers agree you have conviction; when they disagree, you have a question.</figcaption>
+    <figcaption>Left: the order the course teaches, from the cleanest, most institution-driven market down. Right: two axes, growth and inflation, decide which asset classes lean which way. When the layers disagree, you have a question.</figcaption>
   </figure>
     </section>
 
@@ -75,7 +75,7 @@
         <div class="sl-icard"><div class="sl-icard-badge">🚫</div><div><h4>What invalidates it?</h4><p>Inflation re-accelerating.</p></div></div>
         <div class="sl-icard"><div class="sl-icard-badge">⏱</div><div><h4>What is the horizon?</h4><p>Weeks, months or quarters.</p></div></div>
       </div>
-      <div class="sl-quote">Watching only equities is watching one character of a film. Equities are noisy, narrative-driven and often the last to price a macro shift; the rates, credit and FX moves that told the story earlier go unseen.</div>
+      <div class="sl-quote">Think of five witnesses to one event. The useful part is not who speaks first. It is that five can contradict each other, and one cannot.</div>
     </section>
 
     <section class="sl-slide" data-slide="4">
@@ -86,8 +86,8 @@
           <span class="sl-ctag green">High coherence</span>
           <ul>
             <li>Every asset class prices the same scenario</li>
-            <li>Trends tend to persist; trend-following tends to work</li>
-            <li>More conviction, bigger size is defensible</li>
+            <li>The course says trends tend to persist here</li>
+            <li>It describes the day. It is not a reason to size up</li>
           </ul>
         </div>
         <div class="sl-ccard red">
@@ -100,14 +100,17 @@
       </div>
       <div class="sl-callout amber">
         <div class="sl-callout-label">Where this needs qualifying</div>
-        <p>The course states the cascade order two ways (Rates, Credit, FX, Equities, and Rates, FX, Credit, Equities), and its own case studies differ: late 2023 went rates, credit, FX, equities; March 2023 started in credit. The order is a hypothesis to test, not a rule. Understanding this is not an edge: markets are efficient at short horizons.</p>
+        <p>The course now gives the order three ways: credit second, credit third, and (Lesson 1 of the December 2026 edition) credit last of all. The order is a hypothesis to test, not a rule. Understanding this is not an edge: markets are efficient at short horizons.</p>
       </div>
+      <!-- DESK:START -->
+      <div class="sl-stamp underpowered" data-evidence="coherence-conviction" data-evidence-date="2026-11-15"><span class="sl-stamp-tag">Desk test: too small to tell</span><span><strong>coherence-conviction:</strong> calls made the day after rates, the dollar, equities and VIX had moved as one were no better: hit rate −0.04 points [−2.1, +2.2]. A 5-point lift is ruled out.</span></div>
+      <!-- DESK:END -->
     </section>
 
     <section class="sl-slide" data-slide="5">
       <div class="sl-kicker">Section 3</div>
       <h2 class="sl-h2">The four-quadrant regime map</h2>
-      <p class="sl-sub">Growth (ISM above or below 50) crossed with inflation (core CPI above or below 3%): the course's own example thresholds. Move the dot.</p>
+      <p class="sl-sub">Growth (ISM above or below 50) crossed with inflation (core CPI above or below 3%): the course's own shortcut thresholds. Move the dot.</p>
       <div class="sl-card">
         <div class="sl-card-label"><i></i>Try it</div>
         <div class="sl-svgwrap">
@@ -129,12 +132,15 @@
         <input type="range" class="sl-slider" id="ca-q-cpi" min="0" max="6" step="0.1" value="2.5">
         <div class="sl-verdict" id="ca-q-out">—</div>
       </div>
-      <p class="sl-p">Near the lines the map blends regimes smoothly (a teaching device, not the course's model). The leans come from the course's table: Goldilocks favours credit, growth equities and short volatility; Reflation favours commodities, value and TIPS; Stagflation favours gold, energy and cash; Deflation favours duration, quality and long volatility.</p>
+      <p class="sl-p">Near the lines the map blends smoothly (a teaching device). The leans are averages over many cycles, not instructions. Two notes from the new edition: <strong>"Deflation" is misnamed</strong> (in most examples inflation fell and prices did not, which is <em>disinflation</em>), and <strong>stagflation is the one cell with no answer on long bonds</strong>, because the central bank is trapped.</p>
+      <!-- DESK:START -->
+      <div class="sl-stamp underpowered" data-evidence="growth-inflation-quadrant-usd" data-evidence-date="2026-11-15"><span class="sl-stamp-tag">Desk test: too small to tell</span><span><strong>Does the quadrant tilt the next 1 to 8 weeks?</strong> 896 Fridays of as-first-published data: the dollar leaned the wrong way (−0.067σ [−0.202, +0.070] at 4 weeks) and share indices were about zero. It describes the backdrop.</span></div>
+      <!-- DESK:END -->
     </section>
 
     <section class="sl-slide" data-slide="6">
       <div class="sl-kicker">Section 4</div>
-      <h2 class="sl-h2">Transitions are where the money is made</h2>
+      <h2 class="sl-h2">Transitions: what the course watches</h2>
       <p class="sl-sub">Naming the regime is backward-looking; by the time you are confident, much of the move has happened.</p>
       <div class="sl-card">
         <div class="sl-card-label"><i></i>Try it · what to watch for each transition</div>
@@ -159,7 +165,7 @@
       </div>
       <div class="sl-callout amber">
         <div class="sl-callout-label">Where this needs qualifying</div>
-        <p>Rule-based thresholds are interpretable but arbitrary; Hidden Markov Models are elegant but can overfit; clustering is another route. Robustness means testing across methods. Early transition detection is the hard, valuable part.</p>
+        <p>Rule-based thresholds are interpretable but arbitrary; Hidden Markov Models are elegant but can overfit; clustering is another route. Robustness means testing across methods. Catching the change early is the hard part.</p>
       </div>
     </section>
 
@@ -169,13 +175,17 @@
       <p class="sl-sub">Built for weeks to months, not daily trading. The full series list is in the lesson's collapsible reference.</p>
       <div class="sl-icard-grid">
         <div class="sl-icard"><div class="sl-icard-badge">1</div><div><h4>Policy &amp; liquidity</h4><p>Balance sheet, reverse repo, TGA, financial conditions, lending standards.</p></div></div>
-        <div class="sl-icard"><div class="sl-icard-badge">2</div><div><h4>Rates &amp; curve</h4><p>2Y, 10Y, 2s10s, real yield, breakeven, MOVE. First to price macro.</p></div></div>
-        <div class="sl-icard"><div class="sl-icard-badge">3</div><div><h4>Credit</h4><p>IG, HY, CDX, EM spreads. Often leads equity at turning points.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">2</div><div><h4>Rates &amp; curve</h4><p>2Y, 10Y, 2s10s, real yield, breakeven, MOVE.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">3</div><div><h4>Credit</h4><p>IG, HY, CDX, EM spreads. Moves with equities.</p></div></div>
         <div class="sl-icard"><div class="sl-icard-badge">4</div><div><h4>FX &amp; flows</h4><p>Broad dollar, majors, basis swaps. The dollar is the key one.</p></div></div>
         <div class="sl-icard"><div class="sl-icard-badge">5</div><div><h4>Volatility</h4><p>VIX and term structure, VVIX, SKEW, MOVE, MOVE/VIX ratio.</p></div></div>
         <div class="sl-icard"><div class="sl-icard-badge">6</div><div><h4>Commodities</h4><p>Oil, copper, gold, copper/gold, broad basket.</p></div></div>
       </div>
-      <div class="sl-quote">Net liquidity ≈ Fed balance sheet − TGA − reverse repo. Rising tends to help risk assets. The course is explicit that it is a condition, not a signal.</div>
+      <div class="sl-quote">Net liquidity ≈ Fed balance sheet − TGA − reverse repo. The course is explicit that it is a condition, not a signal.</div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Four codes to fix first</div>
+        <p><strong>TEDRATE</strong> is dead (it was built on LIBOR). <strong>GOLDAMGBD228NLBM</strong> was withdrawn in 2022. <strong>DTWEXBGS</strong> is the Fed's broad dollar, not DXY: it read 125.4 on 24 December 2026. <strong>BAMLEMCBPIOAS</strong> is emerging-market <em>corporate</em> debt, not sovereign.</p>
+      </div>
     </section>
 
     <section class="sl-slide" data-slide="8">
@@ -199,6 +209,10 @@
         <div class="sl-verdict" id="ca-l-out">—</div>
       </div>
       <p class="sl-p">The tool is the cross-correlation ρ(k) = corr(X<sub>t</sub>, Y<sub>t+k</sub>): scan k, find the peak. The course also names Granger causality, VAR models and rolling-window stability tests. Its critical finding: leads are strongest at regime turning points and weakest in stable trends, so cherry-picked episodes flatter them.</p>
+      <!-- DESK:START -->
+      <div class="sl-stamp null" data-evidence="credit-leads-equities" data-evidence-date="2026-10-19"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Credit before equities:</strong> 22 years of investment-grade spreads, 1 to 20 sessions, twelve cells, every interval across zero. They move in the same window. A code audit reopened it because high-yield needs a longer history, so: not shown.</span></div>
+      <div class="sl-stamp null" data-evidence="move-leads-vix" data-evidence-date="2026-12-18"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>MOVE before VIX:</strong> daily closes 2002 to 2026, 0 of 12 cells passed. They rise and fall on the same day (+0.24).</span></div>
+      <!-- DESK:END -->
     </section>
 
     <section class="sl-slide" data-slide="9">
@@ -222,7 +236,7 @@
         <input type="range" class="sl-slider" id="ca-d-thr-in" min="0.5" max="3" step="0.25" value="1.5">
         <div class="sl-verdict" id="ca-d-out">—</div>
       </div>
-      <p class="sl-p">The course's examples: equities rallying while credit widens (credit is often right at turning points); yields falling while equities stay flat (bonds see a growth fear); JPY strengthening while equities rally (haven flows against the risk narrative). The threshold trades early detection against false alarms, and there is no free setting.</p>
+      <p class="sl-p">The course's examples: equities rallying while credit widens (ask why; do not assume credit is right); yields falling while equities stay flat (bonds see a growth fear); JPY strengthening while equities rally (haven flows against the risk narrative). The threshold trades early detection against false alarms, and there is no free setting.</p>
     </section>
 
     <section class="sl-slide" data-slide="10">
@@ -283,10 +297,10 @@
       <div class="sl-quiz-q" data-q="2">
         <div class="sl-quiz-num">Question 2</div>
         <h4>Equities rally while high-yield spreads widen. The framework says:</h4>
-        <button class="sl-quiz-opt" data-correct="true">There is a divergence: investigate, since credit is often right at turning points</button>
+        <button class="sl-quiz-opt" data-correct="true">There is a divergence: find out why the two disagree</button>
         <button class="sl-quiz-opt">Sell equities immediately</button>
         <button class="sl-quiz-opt">Ignore credit, because equities are the broadest market</button>
-        <div class="sl-quiz-explain">A divergence does not say what to do; it says to find out why the layers disagree and what would resolve it.</div>
+        <div class="sl-quiz-explain">A divergence does not say what to do; it says to find out why the layers disagree and what would resolve it. A general credit lead was tested and not found.</div>
       </div>
 
       <div class="sl-quiz-q" data-q="3">
@@ -307,6 +321,15 @@
         <div class="sl-quiz-explain">A peak at a positive k is evidence that X leads Y by about k periods. A peak at k = 0 means they just move together. A lead that exists in one sample and vanishes in the next is not a lead, so test it across windows.</div>
       </div>
 
+      <div class="sl-quiz-q" data-q="5">
+        <div class="sl-quiz-num">Question 5</div>
+        <h4>Inflation falls from 5% to 2% while growth slows. What is that called?</h4>
+        <button class="sl-quiz-opt" data-correct="true">Disinflation: prices still rise, only more slowly</button>
+        <button class="sl-quiz-opt">Deflation: prices are falling</button>
+        <button class="sl-quiz-opt">Stagflation: growth is slowing</button>
+        <div class="sl-quiz-explain">Prices are still up 2% on the year. The course labels this quadrant Deflation after its extreme case, and says so.</div>
+      </div>
+
     </section>
 
     <section class="sl-slide" data-slide="13">
@@ -314,10 +337,10 @@
       <h2 class="sl-h2">What to carry forward</h2>
       <div class="sl-recap">
         <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Trade the capital structure, not single assets: one view, many expressions, different risk and reward. The cleanest is most directly tied to the thesis.</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Information tends to flow rates, credit, FX, equities, but the order changes by episode. Treat it as a hypothesis to test.</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Growth × inflation gives four regimes; the opportunity is in detecting transitions early, not labelling the regime after the fact.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>The order of moves is a hypothesis. The two leads tested here, credit before equities and MOVE before VIX, were not found.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Growth × inflation, read from economic data, gives four regimes. The leans are averages, "Deflation" mostly means disinflation, and stagflation has no answer on long bonds.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Correlations are variables. Stock-bond correlation flips between growth-driven and inflation-driven regimes; in a liquidity crisis, everything heads towards 1.</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Coherence builds conviction; divergence means investigate. Credit often leads at turning points, and crisis signals need real-time alerts.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Coherence describes; divergence means investigate. Check each data code before you trust the panel.</p></div>
       </div>
       <div class="sl-callout green">
         <div class="sl-callout-label">What this now lets you do</div>

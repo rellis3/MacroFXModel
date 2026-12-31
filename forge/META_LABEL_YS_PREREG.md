@@ -1,6 +1,6 @@
 # STEP C — Meta-labelling the yield-spread book with the forecast's state (Lesson 03 §01)
 
-*Pre-registered 2026-10-06, before any model was fitted. Part of `plans/LESSON_TARGET_REBUILD_PLAN.md` (END STATE,
+*Pre-registered 2026-10-06, before any model was fitted. Part of `plans/archive/LESSON_TARGET_REBUILD_PLAN.md` (END STATE,
 step C). Replaces 3b (stopped: forge/META_LABEL_PREREG.md Amendment 3). No Vote Atlas input.*
 
 ## The lesson's definition, applied as written

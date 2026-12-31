@@ -82,8 +82,8 @@ test('html is escaped', () => {
 test('the entry and the wall are two named prices, the walls carry their book, and the panel opens on the picked market', () => {
   const o = { side: 'buy', type: 'stop', entry: 3613.89, stop: 3600.3, target: 3636.63, level: 'CALL WALL 1', levelPrice: 3611.63, targetName: 'CALL WALL 2', rr: 1.7, distSigma: 0.4 };
   const h = orderHtml(o, 3596.9);
-  assert.match(h, /BUY stop<\/b> entry <b>3613\.9<\/b>, just beyond call gamma wall 1 at <b>3611\.6<\/b> <span class="muted">\(entry 0\.47% from spot, 0\.4σ\)/); assert.match(h, /target call gamma wall 2 3636\.6/);
-  assert.match(orderHtml({ ...o, type: 'limit', entry: 3611.63 }, 3596.9), /entry <b>3611\.6<\/b>, at call gamma wall 1 <span class="muted">\(entry/);
+  assert.match(h, /BUY stop<\/b> entry <b>3613\.9<\/b>, just beyond call wall 1 by gamma at <b>3611\.6<\/b> <span class="muted">\(entry 0\.47% from spot, 0\.4σ\)/); assert.match(h, /target call wall 2 by gamma 3636\.6/);
+  assert.match(orderHtml({ ...o, type: 'limit', entry: 3611.63 }, 3596.9), /entry <b>3611\.6<\/b>, at call wall 1 by gamma <span class="muted">\(entry/);
   const plan = { ok: true, date: '2026-12-28', markets: [{ pair: 'XAU_USD', spot: 3596.9, regime: 'BREAKOUT', book: '0–1 DTE', plan: { orders: [o] } }, { pair: 'EUR_USD', spot: 1.0669, regime: 'PIN', book: '8–45 DTE', plan: { orders: [] } }] };
   const one = ordersHtml(plan, { only: m => m.pair === 'XAU_USD', onlyName: 'Gold' });
   assert.match(one, /Showing Gold only\./); assert.match(one, /data-ord-all="1"[^>]*>Show all 2 markets/); assert.doesNotMatch(one, /EUR_USD/);
@@ -104,5 +104,5 @@ test('the scored plan is the stored one, the live redraw is named and kept apart
   assert.match(ordersHtml({ ok: true, markets: live, record: { missed: 'no snapshot before the 08:00 London entry window', markets: [] } }), /No plan is being scored today/);
   assert.match(ordersHtml({ ok: true, markets: live, record: { date: 'd', markets: [] } }), /not written yet/); assert.match(ordersHtml({ ok: true, markets: live }), /could not be read here/);
   assert.match(ordersHtml({ ok: true, markets: live }, { withheldFor: () => 'only 41 contracts are open' }), /withheld on this tab \(only 41 contracts are open\)/);
-  assert.equal(skipWords('CALL WALL 1 is 1.5σ away, beyond reach (1.5σ)'), "call gamma wall 1 is just over 1.5σ away, past the plan's 1.5σ reach"); assert.doesNotMatch(skipWords('PUT WALL 1 is 2.1σ away, beyond reach (1.5σ)'), /just over/);
+  assert.equal(skipWords('CALL WALL 1 is 1.5σ away, beyond reach (1.5σ)'), "call wall 1 by gamma is just over 1.5σ away, past the plan's 1.5σ reach"); assert.doesNotMatch(skipWords('PUT WALL 1 is 2.1σ away, beyond reach (1.5σ)'), /just over/);
 });

@@ -5,7 +5,7 @@ how we reached that and it be a good indication of what happens", "it needs to w
 assets, equities), and "yes" to fitting it into the Desk Terminal.
 
 Background:
-- **Research:** `plans/BIAS_RESEARCH_SYNTHESIS.md` and `analysis/output/bias-research/`.
+- **Research:** `plans/archive/BIAS_RESEARCH_SYNTHESIS.md` and `analysis/output/bias-research/`.
 - **The look to match:** FundaBias ("XAUUSD · Bearish 7/10 · quote · Key drivers").
 
 ## What it is (and is not)

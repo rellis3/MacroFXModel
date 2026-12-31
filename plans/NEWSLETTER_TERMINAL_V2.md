@@ -31,7 +31,7 @@ The terminal edition is now a real written newsletter, the same kind as the dail
 - **How it is drawn.** Inline SVG strings inside one self-contained HTML file: a gauge, score rings, horizontal bars, a forecast ladder, a world map (paths computed with d3 on Atlas). No scripts, no fetched fonts or images, so it reads the same forwarded or printed.
 - **Size of the 16 Nov 2026 issue** (fetched from the live archive): 298 KB, 7 pages, 4,775 words of prose, 25 SVG graphics.
 - **The pictogram** (js/newsletterPicto.js, 2026-11-04) is the desk brief on one landscape A4 page in a hand-drawn style: cream paper, wobbly inked boxes, two handwriting fonts, watercolour washes, cartoon icons. 303 words, 22 SVGs, 257 KB. It is a different look from the terminal on purpose.
-- **Sibling editions** built from the same click: the daily and weekly (about 10,400 words on 16 Nov), the desk magazine (7,500), the desk brief, the evening edition. The audit (plans/NEWSLETTER_AUDIT_2026-10-24.md) and magazine plan (plans/NEWSLETTER_MAGAZINE.md) cover those.
+- **Sibling editions** built from the same click: the daily and weekly (about 10,400 words on 16 Nov), the desk magazine (7,500), the desk brief, the evening edition. The audit (plans/archive/NEWSLETTER_AUDIT_2026-10-24.md) and magazine plan (plans/NEWSLETTER_MAGAZINE.md) cover those.
 
 ## 2. Findings: the five biggest weaknesses
 

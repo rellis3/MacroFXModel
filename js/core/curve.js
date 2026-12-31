@@ -1,7 +1,7 @@
 // js/core/curve.js: CORE BRAIN, layer 1. Dataset: YIELD-CURVE SHAPE (per currency: the short and long rates, the 10y-minus-short-leg slope (a 2s10s only for USD: the short leg is Bank Rate, call money or 3-month interbank elsewhere), its z
 // against the currency's own history, the score, inverted or not).
 //
-// WHY THIS FILE EXISTS (2026-12-04, plans/core_duplicate_reads.md batch E: new layer-1 datasets so the routes above have a slot to read from).
+// WHY THIS FILE EXISTS (2026-12-04, plans/archive/core_duplicate_reads.md batch E: new layer-1 datasets so the routes above have a slot to read from).
 // The curve store (KV yield_curve_v1, written by server.js _buildYieldCurveScores from monthly FRED/OECD series) is served by /api/yield-curve and
 // read by the yield-curve page, the atlas, world economies and the data map. This file is the data layer's read of it: values copied unchanged
 // (no maths), one shape, with the quant check in front. The engine that writes the store is not touched.

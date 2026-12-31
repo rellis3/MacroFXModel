@@ -5,8 +5,8 @@ const sc = o => Object.entries(o).map(([ccy, score]) => ({ ccy, score })).sort((
 const strength = (o, lead = {}) => ({ ok: true, horizons: { TODAY: { available: true, words: 'today, since 00:00 London', scores: sc(o), lead }, '1W': { available: false } } });
 const mk = names => ({ markets: Object.fromEntries(names.map(n => [n, { used: 0.5, usedPct: 50, medianPct: 0.4, basis: 'qlike', wasUsed: 0.4 }])) });
 
-test('the words: one typical move is strong or weak, 0.4 firm or soft, less is flat', () => {
-  assert.equal(wordOf(2.3), 'strong'); assert.equal(wordOf(-1), 'weak'); assert.equal(wordOf(0.5), 'firm'); assert.equal(wordOf(-0.4), 'soft'); assert.equal(wordOf(0.39), 'flat'); assert.equal(wordOf(null), null);
+test('the words: one typical move is strong or weak, 0.5 firm or soft, less is flat', () => {
+  assert.equal(wordOf(2.3), 'strong'); assert.equal(wordOf(-1), 'weak'); assert.equal(wordOf(0.5), 'firm'); assert.equal(wordOf(-0.5), 'soft'); assert.equal(wordOf(0.4), 'flat'); assert.equal(wordOf(null), null);
 });
 test('a pair is found whichever way round the site lists it', () => {
   const names = new Set(['EURUSD', 'USDJPY']);
@@ -44,12 +44,12 @@ test('the sheet gives the nearest level each side that has not traded, in pips, 
   const sheet = { price: 1.0612, open: 1.06, median: { pct: 0.5, dist: '53 pips' }, rows: [
     { side: 'above', traded: true, price: 1.0615, dist: 0.0003, labels: ['yesterday\'s low'] }, { side: 'above', traded: false, price: 1.064, dist: 0.0028, labels: ['chosen forecast high p50', 'week open'], p: 0.41 },
     { side: 'below', traded: false, price: 1.058, dist: -0.0032, labels: ['yesterday\'s close'], p: null }], events: { today: [{ ms: Date.parse('2026-12-30T19:00:00Z'), ccy: 'USD', name: 'FOMC Meeting Minutes', impact: 'high', past: false }] } };
-  const s = sheetOf(sheet); assert.equal(s.above.price, 1.064); assert.equal(s.above.label, 'forecast high p50'); assert.equal(s.above.more, 1); assert.equal(Math.round(s.above.pips), 28); assert.equal(s.below.price, 1.058); assert.equal(s.unit, 'pips');
+  const s = sheetOf(sheet); assert.equal(s.above.price, 1.064); assert.equal(s.above.label, 'usual high'); assert.equal(s.above.more, 1); assert.equal(Math.round(s.above.pips), 28); assert.equal(s.below.price, 1.058); assert.equal(s.unit, 'pips');
   const v = build({ strength: strength({ USD: 1.5, EUR: -1 }), used: { markets: { EURUSD: { used: 0.9, usedPct: 90, medianPct: 0.5, basis: 'qlike' } } }, sheets: { EURUSD: sheet }, cot: { reportDate: '2026-12-21', instruments: { EURUSD: { sym: 'EUR', crowd: -1, pct: 4 } } } });
   const p = v.pairs[0]; assert.equal(Math.round(p.leftPips), 5); assert.deepEqual(p.crowd, { side: 'short', sym: 'EUR', pct: 4 });
-  assert.equal(p.so, 'Lower today; most of its median day used (90%); speculators are crowded short EUR; USD FOMC Meeting Minutes at 19:00.');
+  assert.equal(p.so, 'Lower today; most of a normal day\'s range is used; speculators are crowded short EUR; USD FOMC Meeting Minutes at 19:00.');
   const h = html(v); assert.match(h, /1\.0640/); assert.match(h, /41%/); assert.match(h, /crowded short EUR/); assert.match(h, /<b>19:00<\/b> USD FOMC Meeting Minutes/);
-  assert.equal(soToday({ other: true, usedPct: 30 }), 'Most of its median day still ahead (30% used).');
+  assert.equal(soToday({ other: true, usedPct: 30 }), 'A small range so far.');
 });
 // 2026-12-30, site map 2.1 hand-off: Today's currency chip keeps its press (list the pairs) and gains a "why" that opens Currencies on that currency
 test('each currency chip lists its pairs when pressed and carries a separate "why" button for the Currencies tab', () => {

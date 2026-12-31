@@ -28,7 +28,7 @@ test a multi-sleeve book), `fx-factor-book-v2` (underpowered: G10 trend −0.16 
 memory `project_trend_following_status` (18-market trend ~0.3 OOS on a different engine), memory `project_factor_blend`
 (trend + yield-spread, corr 0.06; the yield leg was later shown to be GS2 lookahead, `harness-registry-deflation`),
 `post-fomc-usd-drift` (validated as a base rate; the hold-spec harness in `MD files/POST_FOMC_DRIFT_TEST.md` failed its
-OOS bar), `vix-inversion` (validated: wider week on inversion — range, not direction). `MD files/P8_VIX_VOL_CARRY.md`
+OOS bar), `vix-inversion` (validated: wider week on inversion — range, not direction). `archive/docs/P8_VIX_VOL_CARRY.md`
 designed a VIX vol-carry book and was never run.
 
 None of these scores a **combined book**. This is not a re-run of any single null. Every sleeve here has prior art on

@@ -114,6 +114,7 @@ def index():
         rows.append({'slug': c['slug'], 'title': c['title'], 'minutes': max(1, mins) if mins else mins, 'blurb': c.get('blurb', ''), 'lesson': c['lesson']})
     json.dump({'classes': rows}, open(os.path.join(CDIR, 'index.json'), 'w', encoding='utf-8', newline='\n'), indent=1, ensure_ascii=False)
     sync_links(rows)
+    sync_cog_links(rows)
 
 
 # Each lesson with a class carries a "Watch the class" callout right after its Visual Guide callout, between
@@ -124,10 +125,10 @@ CLASS_BLOCK = re.compile(r'[ \t]*<!-- CLASS:START -->.*?<!-- CLASS:END -->\r?\n?
 MICRO_CALLOUT = re.compile(r'<div class="tl-callout">\s*<strong>Prefer pictures to prose\?</strong>.*?</div>\r?\n?', re.S)
 
 
-def callout(c, nl):
+def callout(c, nl, up='../', name='Class'):
     mins = f', about {c["minutes"]} minutes' if c.get('minutes') else ''
     return (f'  <!-- CLASS:START -->{nl}  <div class="tl-callout tl-class-callout">{nl}'
-            f'    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l={c["slug"]}">Class</a>: '
+            f'    <strong>Rather be talked through it?</strong> Watch {"the " if name == "Class" else ""}<a href="{up}class.html?l={c["slug"]}">{name}</a>: '
             f'a teacher explains this lesson while the whiteboard draws it{mins}.{nl}  </div>{nl}  <!-- CLASS:END -->{nl}')
 
 
@@ -148,6 +149,26 @@ def sync_links(rows):
         if s != raw:
             open(p, 'w', encoding='utf-8', newline='').write(s)
             print(f'{slug}: class link {"added/updated" if slug in have else "removed"}')
+
+
+# COG hub classes (slug cog-*, owner only: js/learnClasses.js) teach a page in cog/lessons/, which may have more than one class and no Visual Guide.
+# Their links go after the Visual Guide callout, or before the page's first <h2> when it has none.
+def sync_cog_links(rows):
+    by = {}
+    for r in rows:
+        if r['slug'].startswith('cog-'):
+            by.setdefault(os.path.basename(r['lesson']), []).append(r)
+    for p in glob.glob(os.path.join(ROOT, 'cog', 'lessons', '*.html')):
+        raw = open(p, encoding='utf-8', newline='').read()
+        nl = '\r\n' if '\r\n' in raw else '\n'
+        s = CLASS_BLOCK.sub('', raw)
+        for r in reversed(by.get(os.path.basename(p), [])):
+            m = MICRO_CALLOUT.search(s)
+            at = m.end() if m else s.rindex('\n', 0, s.index('<h2')) + 1
+            s = s[:at] + callout(r, nl, '../../theory-lab/', f'the {r["title"]} Class') + s[at:]
+        if s != raw:
+            open(p, 'w', encoding='utf-8', newline='').write(s)
+            print(f'cog/{os.path.basename(p)}: class links synced')
 
 
 def main():

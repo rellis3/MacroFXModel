@@ -1,6 +1,6 @@
 # STEP D — Parameter stability + the sealed holdout (Lesson 01 cards 07 and 03)
 
-*Pre-registered 2026-10-07, before any perturbation was run. Part of `plans/LESSON_TARGET_REBUILD_PLAN.md`.*
+*Pre-registered 2026-10-07, before any perturbation was run. Part of `plans/archive/LESSON_TARGET_REBUILD_PLAN.md`.*
 
 ## 1. Parameter stability of the chosen forecast (card 07)
 

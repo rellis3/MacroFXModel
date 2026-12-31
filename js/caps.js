@@ -1,3 +1,4 @@
+// js/caps.js: Loads, edits and saves the Dashboard's caps settings (confluence thresholds and limits, /api/config/caps), with the settings modal that changes them.
 import { S } from './state.js';
 import { CAP_DEFAULTS, KALMAN5M_DEFAULTS } from './config.js';
 import { normaliseCaps } from './capsConfig.js';

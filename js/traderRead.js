@@ -21,7 +21,7 @@ import { buildIdea } from './macroIdea.js';
 import { CHAIN_NODES, CHAIN_WINDOW_DAYS, scaledFloor } from './macroChain.js';
 
 const num = x => Number.isFinite(x);
-export const WIN_LABEL = { live: 'Live', 1: 'Today', 5: 'This week', 20: 'This month' };
+export const WIN_LABEL = { live: 'Live', 1: 'Last close', 5: 'This week', 20: 'This month' };
 
 /** A node's move over the window in noise-band units (1 = exactly its floor), or null when it has no data. */
 export function zOf(vals, key, win = CHAIN_WINDOW_DAYS) {
@@ -82,8 +82,8 @@ export function followThrough(vals = {}, win = 1) {
   if (!lead) { verdict = 'none'; line = 'No stock data for this window.'; }
   else if (Math.abs(lead.z) < FT_MIN_LEAD) { verdict = 'quiet'; line = `${lead.label} moved ${lead.text}, inside ${FT_MIN_LEAD}x its noise band: no big stock move to test.`; }
   else if (!others.length) { verdict = 'none'; line = `No FX or rates market printed on the same day as the stock move${leadDay ? ` (${leadDay})` : ''}, so there is nothing to compare with.`; }
-  else if (moved.length >= 2) { verdict = 'followed'; line = `${lead.label} moved ${lead.text} and ${moved.length} of ${others.length} FX and rates markets moved past their noise band with it: the market is treating it as macro.${offTxt}`; }
-  else if (moved.length === 1) { verdict = 'partial'; line = `${lead.label} moved ${lead.text}; only ${moved[0].label} followed past its noise band. Half a macro story.${offTxt}`; }
+  else if (moved.length >= 2) { verdict = 'followed'; line = `${lead.label} moved ${lead.text} and ${moved.length} of ${others.length} currency and rate markets made a clear move with it: the whole market is reacting, not only shares.${offTxt}`; }
+  else if (moved.length === 1) { verdict = 'partial'; line = `${lead.label} moved ${lead.text}; only ${moved[0].label} made a clear move with it. Only half the market is reacting.${offTxt}`; }
   else { verdict = 'contained'; line = `${lead.label} moved ${lead.text} and no FX or rates market moved past its noise band with it. On the rule of thumb this check comes from (untested here) that reads as positioning rather than a macro story.${offTxt}`; }
   return { win, rows, lead, moved: moved.length, of: others.length, verdict, line, day: leadDay || null };   // day: the session the one-day figures are for
 }
@@ -109,8 +109,8 @@ export function twoClocks(valsShort = {}, winShort = 1, valsLong = {}, winLong =
   rows.sort((a, b) => rank[a.state] - rank[b.state] || Math.min(Math.abs(b.zs), Math.abs(b.zl)) - Math.min(Math.abs(a.zs), Math.abs(a.zl)));
   const opposed = rows.filter(r => r.state === 'opposed');
   const line = opposed.length
-    ? `${opposed.map(r => r.label).join(', ')} ${opposed.length === 1 ? 'is' : 'are'} being pushed one way ${winShort === 'live' ? 'since the close' : `over ${winShort} day${winShort === 1 ? '' : 's'}`} and the other way over ${winLong} days. Two clocks pulling apart usually means no edge until one wins.`
-    : 'No market is moving against its own monthly trend past its noise band today.';
+    ? `${opposed.map(r => r.label).join(', ')} ${opposed.length === 1 ? 'is' : 'are'} being pushed one way ${winShort === 'live' ? 'since the close' : `over ${winShort} day${winShort === 1 ? '' : 's'}`} and the other way over ${winLong} days. Short and long moves that disagree make a market harder to read.`
+    : 'No market is clearly moving against its own month today.';
   const offRows = rows.filter(r => r.state === 'offday');
   const offLine = offRows.length ? ` ${offRows.map(r => r.label).join(', ')} did not print on ${day}, so ${offRows.length === 1 ? 'it is' : 'they are'} left out.` : '';
   return { rows, opposed: opposed.length, line: line + offLine, offDay: offRows.length };
@@ -132,7 +132,7 @@ export function crowdedExposed(cot = null, vals = {}, win = 1) {
   const crowded = rows.filter(r => r.crowd !== 0), pressed = crowded.filter(r => r.against);
   const line = !Object.keys(inst).length ? 'The weekly CFTC report is not loaded.'
     : !crowded.length ? 'Nothing is crowded in the weekly CFTC report, so a shock has no big position to push around: expect less follow-through in FX.'
-    : pressed.length ? `${pressed.map(r => r.key).join(', ')}: crowded and moving against the crowd past its noise band. That is who has to act if it continues; it says nothing about which way it goes next.`
+    : pressed.length ? `${pressed.map(r => r.key).join(', ')}: crowded, and clearly moving against the crowd. That is who has to act if it continues; it says nothing about which way it goes next.`
     : `${crowded.map(r => r.key).join(', ')} ${crowded.length === 1 ? 'is' : 'are'} crowded, and none is moving hard against the crowd yet.`;
   return { reportDate: cot?.reportDate ?? null, rows, crowded: crowded.length, pressed: pressed.length, line };
 }

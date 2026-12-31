@@ -94,7 +94,7 @@ stock-bond correlation turned positive in 2021–23, which removes the hedging l
 
 | Paper | Claim | Status in the repo |
 |---|---|---|
-| Cont, Kukanov & Stoikov (2014), *The Price Impact of Order Book Events* | order-flow imbalance explains same-interval price changes (R² ~65%), more so when depth is thin | never scored. Needs L1 order-book data (Databento CME is named in `plans/ANALYSIS_2_ROADMAP.md` and `EXHAUSTION_FRAMEWORK.md` H8). The paper's result is **contemporaneous**, so a direction test must show that lagged OFI predicts. `failed-auction-volume` (NT8, laptop) is the nearest registered study |
+| Cont, Kukanov & Stoikov (2014), *The Price Impact of Order Book Events* | order-flow imbalance explains same-interval price changes (R² ~65%), more so when depth is thin | never scored. Needs L1 order-book data (Databento CME is named in `plans/archive/ANALYSIS_2_ROADMAP.md` and `EXHAUSTION_FRAMEWORK.md` H8). The paper's result is **contemporaneous**, so a direction test must show that lagged OFI predicts. `failed-auction-volume` (NT8, laptop) is the nearest registered study |
 | Cont, Cucuringu & Zhang (2023), cross-impact of order-flow imbalance | lagged cross-asset OFI improves short-term forecasts, decaying within minutes | never scored; the same data need |
 | Rossi (2013), exchange-rate forecasting review | a survey: beating the random walk on FX is rare and fragile | not a testable claim; the repo's FX direction nulls are consistent with it |
 | FX sign/magnitude decomposition (e.g. Anatolyev & Gospodinov 2010) | modelling P(up) and the size separately improves direction forecasts | not run as such. The magnitude half is the repo's validated vol stack; the direction half has no validated input to feed it |

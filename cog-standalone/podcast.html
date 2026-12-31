@@ -104,6 +104,7 @@ main:focus { outline: none; }
 .hero h2 a { color: inherit; text-decoration: none; } .hero h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .meta { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--tx3); font-size: 13.5px; }
 .desc { color: var(--tx2); max-width: 65ch; }
+.desc a { overflow-wrap: anywhere; }
 .clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .hero .stack { margin-top: 16px; }
@@ -405,6 +406,14 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
   // text always goes in as text; only this file's own drawings go in as markup
   const el = (tag, attrs = {}, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'text') n.textContent = v; else if (k === 'svg') n.innerHTML = v; else if (k === 'on') n.addEventListener('click', v); else if (v != null && v !== false) n.setAttribute(k, v === true ? '' : v); } for (const c of [].concat(kids)) if (c) n.append(c); return n; };
   const link = (href, attrs, kids) => el('a', { href, 'data-go': true, ...attrs }, kids);
+  // A description can end with where its subject came from ("... Source: authors, journal, SSRN number, link"). Lists show the part before it; the episode page
+  // shows all of it with the https link made clickable (opens in a new tab; built as elements, never as HTML).
+  const lead = d => String(d ?? '').split(' Source: ')[0];
+  const descNode = (d, attrs) => {
+    const p = el('p', attrs), parts = String(d ?? '').split(/(https:\/\/[^\s<>"']+)/);
+    parts.forEach((t, i) => { if (!t) return; if (i % 2) { const cut = t.match(/[.,;:)]+$/)?.[0] ?? '', u = cut ? t.slice(0, -cut.length) : t; p.append(el('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: u.replace(/^https:\/\/(www\.)?/, '') }), cut); } else p.append(t); });
+    return p;
+  };
   // ?v= is the audio's version (new when an episode is replaced), so a phone never plays its cached old copy (2026-12-28)
   const mp3Url = (id, v) => `/api/podcast/${encodeURIComponent(id)}.mp3${v ? `?v=${encodeURIComponent(v)}` : ''}`;
   const epPath = id => `/podcast?ep=${encodeURIComponent(id)}`;
@@ -743,7 +752,7 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
   const DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
   function row(ep) {
     const sh = el('button', { type: 'button', class: 'ib share', 'aria-label': `Share ${short(ep)}`, svg: SHARE, on: () => share(ep.title, epLink(ep.id)) }); sh.firstChild.style.width = '19px';
-    return el('li', { class: 'row', 'data-id': ep.id }, [link(epPath(ep.id), { tabindex: '-1', 'aria-hidden': 'true' }, art(ep)), el('div', { class: 'bd' }, [link(epPath(ep.id), { class: 't', text: short(ep) }), ep.desc ? el('span', { class: 's', text: ep.desc }) : null, meta(ep), progress(ep)]), sh, playBtn(ep)]);
+    return el('li', { class: 'row', 'data-id': ep.id }, [link(epPath(ep.id), { tabindex: '-1', 'aria-hidden': 'true' }, art(ep)), el('div', { class: 'bd' }, [link(epPath(ep.id), { class: 't', text: short(ep) }), ep.desc ? el('span', { class: 's', text: lead(ep.desc) }) : null, meta(ep), progress(ep)]), sh, playBtn(ep)]);
   }
 
   // ── the views ──
@@ -752,7 +761,7 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
       if (!episodes.length) return [head('h1', 'The first episode is on its way'), el('p', { class: 'lead', text: 'Nothing here yet. Press Subscribe and your podcast app will fetch it the moment it is out.' })];
       const top = episodes[0], started = episodes.filter(e => e !== top && savedPos(e.id)).slice(0, 4), seen = new Set([top.part]);
       const others = episodes.filter(e => !seen.has(e.part) && e.part !== 'podcast-daily' && seen.add(e.part)).slice(0, 8);
-      const out = [el('section', { class: 'hero' }, [el('div', { class: 'pic' }, art(top)), el('div', {}, [el('span', { class: 'lbl', text: 'Latest episode' }), el('h2', {}, link(epPath(top.id), { text: short(top) })), meta(top), top.desc ? el('p', { class: 'desc clamp', style: 'margin-top:10px', text: top.desc }) : null, stack(castOf(top)),
+      const out = [el('section', { class: 'hero' }, [el('div', { class: 'pic' }, art(top)), el('div', {}, [el('span', { class: 'lbl', text: 'Latest episode' }), el('h2', {}, link(epPath(top.id), { text: short(top) })), meta(top), top.desc ? el('p', { class: 'desc clamp', style: 'margin-top:10px', text: lead(top.desc) }) : null, stack(castOf(top)),
         el('div', { class: 'acts' }, [playBtn(top, { wide: true }), link(epPath(top.id), { class: 'btn', text: 'Chapters and details' })])])])];
       if (started.length) out.push(el('section', { class: 'block' }, [head('h2', 'Continue listening'), el('ul', { class: 'cards' }, started.map(card))]));
       if (others.length) out.push(el('section', { class: 'block' }, [head('h2', 'Latest from the other shows', '/podcast#episodes', 'All episodes'), el('ul', { class: 'cards' }, others.map(card))]));
@@ -808,7 +817,7 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
       const cast = castOf(ep), sh = showOf(ep.part), aud = ep.audience || sh?.for, same = episodes.filter(e => e.part === ep.part), i = same.indexOf(ep), newer = same[i - 1], older = same[i + 1];
       const shAt = () => (current && current.id === ep.id ? audio.currentTime : 0);
       return [link(`/podcast#episodes/${ep.part}`, { class: 'back', text: `‹ All ${labelOf(ep.part)} episodes` }),
-        el('article', { class: 'hero' }, [el('div', { class: 'pic' }, art(ep)), el('div', {}, [meta(ep), el('h1', { text: short(ep) }), ep.desc || sh ? el('p', { class: 'desc', text: ep.desc || sh.line }) : null, aud ? el('p', { class: 'note', style: 'margin-top:8px', text: `For: ${aud}` }) : null,
+        el('article', { class: 'hero' }, [el('div', { class: 'pic' }, art(ep)), el('div', {}, [meta(ep), el('h1', { text: short(ep) }), ep.desc || sh ? descNode(ep.desc || sh.line, { class: 'desc' }) : null, aud ? el('p', { class: 'note', style: 'margin-top:8px', text: `For: ${aud}` }) : null,
           el('div', { class: 'acts' }, [playBtn(ep, { wide: true }), el('button', { type: 'button', class: 'btn', svg: `${SHARE}<span>Share</span>`, on: () => share(ep.title, epLink(ep.id)) }),
             el('button', { type: 'button', class: 'btn', text: 'Share from here', id: 'here', hidden: true, title: 'The link starts at the point you have reached', on: () => share(ep.title, epLink(ep.id, shAt())) }),
             el('a', { class: 'btn', href: `${mp3Url(ep.id, ep.v)}${ep.v ? '&' : '?'}download=1`, download: `${ep.id}.mp3`, svg: `${DOWN}<span>Download</span>` }), el('button', { type: 'button', class: 'rate only-phone', style: 'height:42px', 'data-rate': true })])])]),

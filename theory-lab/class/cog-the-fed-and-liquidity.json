@@ -1,0 +1,3026 @@
+{
+ "slug": "cog-the-fed-and-liquidity",
+ "title": "The Fed and liquidity, with the sums",
+ "lesson": "../cog/lessons/qm-3-central-bank-policy.html",
+ "minutes": 17,
+ "blurb": "How the Fed holds its rate in a range by making offers, the futures odds worked by hand, what the dots really are, and the five moves that separate the balance sheet headline from the cash in the banks.",
+ "sources": [
+  "../cog/lessons/qm-3-central-bank-policy.html",
+  "education/QUANT_MACRO_COURSE_2026.md: Lessons 2 and 3 (December 2026 edition)",
+  "Federal Reserve: FOMC statements and implementation notes 2019-2024; Summary of Economic Projections, March 2021; H.4.1",
+  "js/deskEvidence.js: net-liquidity-tailwind-spx"
+ ],
+ "scenes": [
+  {
+   "title": "Two questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of money the way you think of water in a house. Two things matter: what the water costs, and how much of it is in the pipes.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the water in the pipes",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "hs",
+       "name": "house",
+       "x": 90,
+       "y": 90,
+       "s": 1.2,
+       "label": "the economy",
+       "tone": "blue"
+      },
+      {
+       "icon": "mt",
+       "name": "coin",
+       "x": 430,
+       "y": 95,
+       "s": 0.9,
+       "label": "the price",
+       "tone": "amber",
+       "sym": "%"
+      },
+      {
+       "icon": "pp",
+       "name": "barrel",
+       "x": 640,
+       "y": 95,
+       "s": 0.9,
+       "label": "the amount",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The Federal Reserve, America's central bank, has a hand on both. The price is its interest rate. The amount is what people mean by liquidity, which is simply cash that can be spent or lent today.",
+     "do": [
+      {
+       "box": "a",
+       "x": 375,
+       "y": 250,
+       "w": 200,
+       "h": 64,
+       "text": "interest rate",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 595,
+       "y": 250,
+       "w": 180,
+       "h": 64,
+       "text": "liquidity",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Most people only watch the first one. In this class we'll do both, and we'll do the sums by hand. You need nothing but arithmetic.",
+     "do": [
+      {
+       "box": "c",
+       "x": 100,
+       "y": 350,
+       "w": 600,
+       "h": 64,
+       "text": "the price, the amount, and the sums",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who decides",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, who is in the room. Nineteen people take part in a Fed rate meeting, and twelve of them vote. They meet eight times a year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "who is in the room",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 70,
+       "y": 75,
+       "s": 1.2,
+       "label": "19 in the room",
+       "tone": "blue"
+      },
+      {
+       "box": "v",
+       "x": 240,
+       "y": 95,
+       "w": 230,
+       "h": 85,
+       "text": "12 vote",
+       "size": 26,
+       "sub": "8 meetings a year"
+      }
+     ]
+    },
+    {
+     "say": "They have two jobs: keep prices stable, which they define as 2% inflation, and keep people in work. Someone more worried about prices is called a hawk. Someone more worried about jobs is called a dove.",
+     "speak": "They have two jobs: keep prices stable, which they define as 2 percent inflation, and keep people in work. Someone more worried about prices is called a hawk. Someone more worried about jobs is called a dove.",
+     "do": [
+      {
+       "box": "h",
+       "x": 120,
+       "y": 280,
+       "w": 250,
+       "h": 90,
+       "text": "HAWK",
+       "size": 26,
+       "tone": "red",
+       "sub": "worry: prices"
+      },
+      {
+       "box": "d",
+       "x": 430,
+       "y": 280,
+       "w": 250,
+       "h": 90,
+       "text": "DOVE",
+       "size": 26,
+       "tone": "blue",
+       "sub": "worry: jobs"
+      }
+     ]
+    },
+    {
+     "say": "And here's the habit to build from day one. Markets have usually guessed the decision already, so what moves them is the difference between what happens and what was expected. Hold on to that, because it comes back three times today.",
+     "do": [
+      {
+       "box": "e",
+       "x": 500,
+       "y": 90,
+       "w": 240,
+       "h": 95,
+       "text": "news =\nactual − expected",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "pulse": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A range, not a number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The Fed doesn't announce one interest rate. It announces a range. For example, from July 2023 to September 2024 the range was 5.25% to 5.50%.",
+     "speak": "The Fed doesn't announce one interest rate. It announces a range. For example, from July 2023 to September 2024 the range was 5.25 percent to 5.50 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "a range, not a number",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 440,
+       "h": 330,
+       "title": "overnight rate, %",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        5.2,
+        5.55
+       ],
+       "yt": [
+        [
+         5.25,
+         "5.25"
+        ],
+        [
+         5.5,
+         "5.50"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "gap": "g",
+       "chart": "c",
+       "top": [
+        [
+         0,
+         5.5
+        ],
+        [
+         10,
+         5.5
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         5.25
+        ],
+        [
+         10,
+         5.25
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The rate it is steering is the one banks and a few others charge each other to borrow cash overnight. It's called the effective Fed funds rate, or EFFR. It is an average of real deals, made by people who don't work for the Fed.",
+     "speak": "The rate it is steering is the one banks and a few others charge each other to borrow cash overnight. It's called the effective Fed funds rate, or E F F R. It is an average of real deals, made by people who don't work for the Fed.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 585,
+       "y": 80,
+       "w": 130,
+       "h": 60,
+       "text": "lender",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 585,
+       "y": 270,
+       "w": 130,
+       "h": 60,
+       "text": "borrower",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "ov",
+       "x": 600,
+       "y": 205,
+       "text": "cash,\novernight",
+       "size": 18,
+       "tone": "amber",
+       "anchor": "end"
+      },
+      {
+       "note": "ef",
+       "x": 645,
+       "y": 375,
+       "text": "EFFR =\nthe average deal",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So there's a puzzle. Nobody is forced to lend inside that range. How does the Fed get thousands of strangers to land there, day after day? The answer is lovely, because it isn't a rule. It's an offer.",
+     "do": [
+      {
+       "note": "q",
+       "x": 295,
+       "y": 235,
+       "text": "why would anyone\nland in here?",
+       "size": 24,
+       "tone": "purple"
+      },
+      {
+       "pulse": "g"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The offer that holds it up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suppose you run a bank, and you have spare cash tonight. You can leave it in your account at the Fed, take no risk at all, and earn 5.40%. That payment is called interest on reserve balances. Everybody says IORB.",
+     "speak": "Suppose you run a bank, and you have spare cash tonight. You can leave it in your account at the Fed, take no risk at all, and earn 5.40 percent. That payment is called interest on reserve balances. Everybody says I O R B.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the offer: IORB",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 70,
+       "y": 80,
+       "s": 1.1,
+       "label": "your bank",
+       "tone": "blue",
+       "sym": "$"
+      },
+      {
+       "icon": "fd",
+       "name": "govt",
+       "x": 590,
+       "y": 80,
+       "s": 1.1,
+       "label": "the Fed",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "bk",
+        "fd"
+       ],
+       "tone": "green",
+       "label": "park cash: earn 5.40%"
+      }
+     ]
+    },
+    {
+     "say": "Now a stranger rings and offers you 5% for the same cash. Would you lend it? Pause and decide.",
+     "speak": "Now a stranger rings and offers you 5 percent for the same cash. Would you lend it? Pause and decide.",
+     "ask": {
+      "q": "The Fed pays you 5.40% for doing nothing. A stranger offers 5%. Do you lend?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "icon": "ps",
+       "name": "person",
+       "x": 85,
+       "y": 280,
+       "s": 0.8,
+       "label": "a stranger",
+       "tone": "red"
+      },
+      {
+       "note": "of",
+       "x": 240,
+       "y": 320,
+       "text": "\"I'll pay 5.00%\"",
+       "size": 22,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Of course not. Why take a worse price and more risk? You'd say no, and so would every other bank. So the offer does the work. No bank lends for much less than the Fed already pays.",
+     "do": [
+      {
+       "cross": "ps"
+      },
+      {
+       "box": "r",
+       "x": 490,
+       "y": 270,
+       "w": 260,
+       "h": 80,
+       "text": "no deal much\nbelow 5.40%",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Think of it as a magnet. The market rate gets pulled up towards it.",
+     "do": [
+      {
+       "note": "m",
+       "x": 620,
+       "y": 390,
+       "text": "IORB is the magnet",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The floor underneath",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a gap in that plan. Not everyone with cash is a bank. Money market funds hold trillions of dollars, and they are not allowed to earn IORB.",
+     "speak": "There's a gap in that plan. Not everyone with cash is a bank. Money market funds hold trillions of dollars, and they are not allowed to earn I O R B.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the floor: ON RRP",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "mf",
+       "x": 60,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "money funds",
+       "size": 22,
+       "tone": "purple",
+       "sub": "cannot earn IORB"
+      }
+     ]
+    },
+    {
+     "say": "So the Fed makes them their own offer, a touch lower. They can park cash with the Fed overnight and earn 5.30%. This one is called the overnight reverse repo facility, or ON RRP. For them it is the floor: why lend to anybody else for less?",
+     "speak": "So the Fed makes them their own offer, a touch lower. They can park cash with the Fed overnight and earn 5.30 percent. This one is called the overnight reverse repo facility, or O N R R P. For them it is the floor: why lend to anybody else for less?",
+     "do": [
+      {
+       "box": "rr",
+       "x": 60,
+       "y": 270,
+       "w": 220,
+       "h": 80,
+       "text": "ON RRP",
+       "size": 24,
+       "tone": "blue",
+       "sub": "5.30% overnight"
+      },
+      {
+       "arrow": [
+        "mf",
+        "rr"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Put the two together and you have a corridor. Up here, a backstop at 5.50%, where banks can borrow from the Fed. The magnet at 5.40%. The floor at 5.30%.",
+     "speak": "Put the two together and you have a corridor. Up here, a backstop at 5.50 percent, where banks can borrow from the Fed. The magnet at 5.40 percent. The floor at 5.30 percent.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 330,
+       "y": 70,
+       "w": 430,
+       "h": 340,
+       "title": "overnight rate, %",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        5.22,
+        5.55
+       ],
+       "yt": [
+        [
+         5.3,
+         "5.30"
+        ],
+        [
+         5.4,
+         "5.40"
+        ],
+        [
+         5.5,
+         "5.50"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         5.5
+        ],
+        [
+         10,
+         5.5
+        ]
+       ],
+       "tone": "red",
+       "label": "backstop",
+       "lat": [
+        5,
+        5.5
+       ]
+      },
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         5.4
+        ],
+        [
+         10,
+         5.4
+        ]
+       ],
+       "tone": "amber",
+       "label": "IORB: the magnet",
+       "lat": [
+        5,
+        5.4
+       ]
+      },
+      {
+       "series": "s3",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         5.3
+        ],
+        [
+         10,
+         5.3
+        ]
+       ],
+       "tone": "blue",
+       "label": "ON RRP: the floor",
+       "lat": [
+        5,
+        5.3
+       ],
+       "ldy": 16
+      }
+     ]
+    },
+    {
+     "say": "And where did the market actually trade? At 5.33% on most days. Trapped between two offers, without a single order being given.",
+     "speak": "And where did the market actually trade? At 5.33 percent on most days. Trapped between two offers, without a single order being given.",
+     "do": [
+      {
+       "dot": "m1",
+       "chart": "c",
+       "at": [
+        1,
+        5.33
+       ],
+       "tone": "green"
+      },
+      {
+       "dot": "m2",
+       "chart": "c",
+       "at": [
+        4.5,
+        5.33
+       ],
+       "tone": "green"
+      },
+      {
+       "dot": "m3",
+       "chart": "c",
+       "at": [
+        8.4,
+        5.33
+       ],
+       "text": "5.33",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading the market's guess",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That's the price of money today. Now, what does the market expect next? There's a contract that tells you, called a Fed funds future.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the market's guess",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "cl",
+       "name": "clock",
+       "x": 100,
+       "y": 80,
+       "s": 1,
+       "label": "today",
+       "tone": "blue"
+      },
+      {
+       "icon": "gl",
+       "name": "scroll",
+       "x": 600,
+       "y": 80,
+       "s": 1,
+       "label": "Fed funds future",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "cl",
+        "gl"
+       ],
+       "tone": "amber",
+       "label": "what next?"
+      }
+     ]
+    },
+    {
+     "say": "Its price is written backwards. Take 100, subtract the price, and you have the interest rate it expects. A price of 96.08 means a rate of 3.92%.",
+     "speak": "Its price is written backwards. Take 100, subtract the price, and you have the interest rate it expects. A price of 96.08 means a rate of 3.92 percent.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 260,
+       "size": 38,
+       "parts": [
+        [
+         "100",
+         "a"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "96.08",
+         "p",
+         "amber"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "3.92%",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 310,
+       "text": "100 − price = expected rate",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "But read the small print. The contract pays out on the average rate over the whole month, not the rate after the meeting. That one word, average, is where most people go wrong.",
+     "do": [
+      {
+       "box": "w",
+       "x": 180,
+       "y": 350,
+       "w": 440,
+       "h": 64,
+       "text": "the AVERAGE over the month",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A meeting in mid-month",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's an everyday version. You average 60 miles an hour over a journey. You did the first stretch at 50. Then the last stretch must have been well above 60.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "average speed",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "s1",
+       "x": 80,
+       "y": 80,
+       "w": 384,
+       "h": 64,
+       "text": "first stretch: 50",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 470,
+       "y": 80,
+       "w": 250,
+       "h": 64,
+       "text": "last stretch: ?",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "line": "rd",
+       "points": [
+        [
+         80,
+         168
+        ],
+        [
+         720,
+         168
+        ]
+       ],
+       "width": 4
+      },
+      {
+       "note": "av",
+       "x": 400,
+       "y": 192,
+       "text": "average for the trip: 60",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A Fed month works the same way. Our example month has 30 days, and the new rate, whatever it is, starts on the 19th. So 18 days are at the old rate, and only 12 days are at the new one.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 80,
+       "y": 250,
+       "w": 384,
+       "h": 84,
+       "text": "18 days: old rate",
+       "size": 22,
+       "tone": "blue",
+       "sub": "3.88%"
+      },
+      {
+       "box": "d2",
+       "x": 470,
+       "y": 250,
+       "w": 250,
+       "h": 84,
+       "text": "12 days: new rate",
+       "size": 22,
+       "tone": "amber",
+       "sub": "?"
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 360,
+       "text": "30-day month, new rate from the 19th",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The old rate is 3.88%, and the contract says the whole month averages 3.92%. That looks like a tiny change. It isn't, because only 12 days are doing all the work.",
+     "speak": "The old rate is 3.88 percent, and the contract says the whole month averages 3.92 percent. That looks like a tiny change. It isn't, because only 12 days are doing all the work.",
+     "do": [
+      {
+       "pulse": "d2"
+      },
+      {
+       "note": "av2",
+       "x": 400,
+       "y": 402,
+       "text": "the month must average 3.92%",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The sum, by hand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do it. Step one, what must the whole month add up to? 30 days at 3.92 is 117.60.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the sum, by hand",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 70,
+       "w": 440,
+       "h": 56,
+       "text": "30 × 3.92 = 117.60",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "l1",
+       "x": 520,
+       "y": 98,
+       "text": "the whole month",
+       "size": 20,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Step two, take off the days we already know. 18 days at 3.88 is 69.84. That leaves 47.76 for the last 12 days.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 138,
+       "w": 440,
+       "h": 56,
+       "text": "18 × 3.88 = 69.84",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "l2",
+       "x": 520,
+       "y": 166,
+       "text": "the known days",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 206,
+       "w": 440,
+       "h": 56,
+       "text": "117.60 − 69.84 = 47.76",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "l3",
+       "x": 520,
+       "y": 234,
+       "text": "left for 12 days",
+       "size": 20,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Step three, share it out. 47.76 divided by 12 is 3.98%. So the market expects 3.98% after the meeting, against 3.88% now. A rise of a tenth of a point.",
+     "speak": "Step three, share it out. 47.76 divided by 12 is 3.98 percent. So the market expects 3.98 percent after the meeting, against 3.88 percent now. A rise of a tenth of a point.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 60,
+       "y": 274,
+       "w": 440,
+       "h": 56,
+       "text": "47.76 ÷ 12 = 3.98%",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "l4",
+       "x": 520,
+       "y": 302,
+       "text": "the new rate priced in",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The Fed normally moves a quarter of a point at a time. So what chance of a quarter-point rise is the market pricing? Pause and work it out.",
+     "ask": {
+      "q": "Expected rise: 0.10 of a point. A full move is 0.25. What chance is priced?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 385,
+       "text": "expected rise 0.10 · a full move 0.25",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "0.10 divided by 0.25 is 40%. That's how the probability you see quoted on the news gets made. Now you can check it yourself.",
+     "speak": "0.10 divided by 0.25 is 40 percent. That's how the probability you see quoted on the news gets made. Now you can check it yourself.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "r5",
+       "x": 60,
+       "y": 350,
+       "w": 440,
+       "h": 66,
+       "text": "0.10 ÷ 0.25 = 40%",
+       "size": 28,
+       "tone": "purple"
+      },
+      {
+       "note": "l5",
+       "x": 520,
+       "y": 383,
+       "text": "chance of a rise",
+       "size": 20,
+       "tone": "purple",
+       "anchor": "start"
+      },
+      {
+       "pulse": "r5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two cautions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suppose you'd skipped the weighting. You'd have seen a rise of 0.04, divided it by 0.25, and announced a 16% chance. Same contract, same price, and an answer less than half the size.",
+     "speak": "Suppose you'd skipped the weighting. You'd have seen a rise of 0.04, divided it by 0.25, and announced a 16 percent chance. Same contract, same price, and an answer less than half the size.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "two cautions",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 320,
+       "h": 280,
+       "title": "chance of a rise",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        56
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50%"
+        ]
+       ],
+       "xt": [
+        [
+         0.8,
+         "unweighted"
+        ],
+        [
+         2.2,
+         "weighted"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         0.8,
+         16,
+         "16%",
+         "red"
+        ],
+        [
+         2.2,
+         40,
+         "40%",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "So, first caution. That 40% assumes only two things can happen, no change or one quarter point. If a half-point move is possible, many different mixes would give you the same price.",
+     "speak": "So, first caution. That 40 percent assumes only two things can happen, no change or one quarter point. If a half-point move is possible, many different mixes would give you the same price.",
+     "do": [
+      {
+       "box": "a",
+       "x": 420,
+       "y": 80,
+       "w": 330,
+       "h": 95,
+       "text": "1 · only two outcomes?",
+       "size": 22,
+       "tone": "amber",
+       "sub": "0 or 0.25, nothing else"
+      }
+     ]
+    },
+    {
+     "say": "Second caution. If the meeting is near the end of the month, only a few days carry the new rate, so a hair's difference in the price swings the answer wildly. Then the next month's contract is the cleaner one to read.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 220,
+       "w": 330,
+       "h": 95,
+       "text": "2 · a late meeting?",
+       "size": 22,
+       "tone": "amber",
+       "sub": "read next month instead"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 400,
+       "text": "a good number, with two honest limits",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the dots are",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So that's the market's view. The Fed publishes its own, four times a year, in a chart called the dot plot. Each person in the room puts down one dot per year: where they think the rate should be.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the dot plot",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 440,
+       "h": 340,
+       "title": "example dots, year-end rate, %",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        2,
+        5
+       ],
+       "yt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "year 1"
+        ],
+        [
+         2,
+         "year 2"
+        ],
+        [
+         3,
+         "year 3"
+        ]
+       ]
+      },
+      {
+       "dot": "d10",
+       "chart": "c",
+       "at": [
+        1,
+        3.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d11",
+       "chart": "c",
+       "at": [
+        1,
+        3.625
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d12",
+       "chart": "c",
+       "at": [
+        1,
+        3.875
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d13",
+       "chart": "c",
+       "at": [
+        1,
+        4.125
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d14",
+       "chart": "c",
+       "at": [
+        1,
+        4.375
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d20",
+       "chart": "c",
+       "at": [
+        2,
+        2.875
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d21",
+       "chart": "c",
+       "at": [
+        2,
+        3.125
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d22",
+       "chart": "c",
+       "at": [
+        2,
+        3.375
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d23",
+       "chart": "c",
+       "at": [
+        2,
+        3.625
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d24",
+       "chart": "c",
+       "at": [
+        2,
+        3.875
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d30",
+       "chart": "c",
+       "at": [
+        3,
+        2.625
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d31",
+       "chart": "c",
+       "at": [
+        3,
+        2.875
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d32",
+       "chart": "c",
+       "at": [
+        3,
+        3.125
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d33",
+       "chart": "c",
+       "at": [
+        3,
+        3.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d34",
+       "chart": "c",
+       "at": [
+        3,
+        3.75
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take the middle dot each year and you have the median, the number the headlines use. But look at the spread as well. When the dots bunch together, the room agrees. When they scatter, it doesn't, and the middle one deserves less of your trust.",
+     "do": [
+      {
+       "series": "m",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         3.875
+        ],
+        [
+         2,
+         3.375
+        ],
+        [
+         3,
+         3.125
+        ]
+       ],
+       "tone": "amber",
+       "label": "median",
+       "lat": [
+        3.55,
+        3.14
+       ],
+       "ldy": 1
+      }
+     ]
+    },
+    {
+     "say": "Now the bit people miss. A dot is not a promise. It isn't even a forecast. It says: if the economy goes the way I expect, this is where I'd want the rate. Change the if, and the dot moves.",
+     "do": [
+      {
+       "box": "i",
+       "x": 530,
+       "y": 80,
+       "w": 235,
+       "h": 80,
+       "text": "IF the economy\ngoes my way...",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "box": "t2",
+       "x": 530,
+       "y": 210,
+       "w": 235,
+       "h": 64,
+       "text": "...THEN this rate",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "i",
+        "t2"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It's like telling a friend you'll be there by six if the traffic is kind. Nobody calls you a liar at half past.",
+     "do": [
+      {
+       "icon": "ck",
+       "name": "clock",
+       "x": 605,
+       "y": 300,
+       "s": 0.8,
+       "label": "\"by six, if...\"",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How wrong they can be",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "And sometimes the traffic is dreadful. In March 2021 the median dots said rates would stay near zero to the end of 2023.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "March 2021 dots",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 310,
+       "title": "Fed rate at year-end, %",
+       "xd": [
+        2020.7,
+        2023.6
+       ],
+       "yd": [
+        0,
+        7
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         2021,
+         "2021"
+        ],
+        [
+         2022,
+         "2022"
+        ],
+        [
+         2023,
+         "2023"
+        ]
+       ]
+      },
+      {
+       "series": "d",
+       "chart": "c",
+       "pts": [
+        [
+         2021,
+         0.125
+        ],
+        [
+         2022,
+         0.125
+        ],
+        [
+         2023,
+         0.125
+        ]
+       ],
+       "tone": "blue",
+       "label": "what the dots said",
+       "lat": [
+        2022.4,
+        0.125
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "Here is what happened. By the end of 2022 the range was 4.25% to 4.50%. By the end of 2023 it was a full point higher again.",
+     "speak": "Here is what happened. By the end of 2022 the range was 4.25 percent to 4.50 percent. By the end of 2023 it was a full point higher again.",
+     "do": [
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         2021,
+         0.125
+        ],
+        [
+         2022,
+         4.375
+        ],
+        [
+         2023,
+         5.375
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "dot": "x",
+       "chart": "c",
+       "at": [
+        2022,
+        4.375
+       ],
+       "text": "4.25 to 4.50",
+       "tone": "red",
+       "dx": 14,
+       "dy": 16,
+       "anchor": "start"
+      },
+      {
+       "dot": "y",
+       "chart": "c",
+       "at": [
+        2023,
+        5.375
+       ],
+       "text": "5.25 to 5.50",
+       "tone": "red",
+       "dx": 0,
+       "dy": 22,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "The people writing the dots were not fools. Inflation did something they didn't expect, so the if changed. That's why you read the dots as a statement about today's thinking, never as a timetable.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 415,
+       "text": "today's thinking, not a timetable",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two views, one gap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now put the two together. In our example, the rate today is 4.375%. The median dot for year-end says 3.875%. That's two quarter-point cuts.",
+     "speak": "Now put the two together. In our example, the rate today is 4.375 percent. The median dot for year-end says 3.875 percent. That's two quarter-point cuts.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the Fed's view and the market's",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 420,
+       "h": 330,
+       "title": "rate, %",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        3.6,
+        4.6
+       ],
+       "yt": [
+        [
+         3.875,
+         "3.875"
+        ],
+        [
+         4.125,
+         "4.125"
+        ],
+        [
+         4.375,
+         "4.375"
+        ]
+       ],
+       "pl": 66
+      },
+      {
+       "series": "n",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4.375
+        ],
+        [
+         3,
+         4.375
+        ]
+       ],
+       "label": "today",
+       "lat": [
+        1.6,
+        4.375
+       ]
+      },
+      {
+       "series": "f",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         3.875
+        ],
+        [
+         3,
+         3.875
+        ]
+       ],
+       "tone": "blue",
+       "label": "the dots: 2 cuts",
+       "lat": [
+        1.6,
+        3.875
+       ],
+       "ldy": 16
+      }
+     ]
+    },
+    {
+     "say": "The market is pricing 4.125%. One cut. So the Fed is a quarter point gentler than traders expected.",
+     "speak": "The market is pricing 4.125 percent. One cut. So the Fed is a quarter point gentler than traders expected.",
+     "do": [
+      {
+       "series": "m",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4.125
+        ],
+        [
+         3,
+         4.125
+        ]
+       ],
+       "tone": "amber",
+       "label": "the market: 1 cut",
+       "lat": [
+        1.6,
+        4.125
+       ]
+      },
+      {
+       "gap": "g",
+       "chart": "c",
+       "top": [
+        [
+         0,
+         4.125
+        ],
+        [
+         3,
+         4.125
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         3.875
+        ],
+        [
+         3,
+         3.875
+        ]
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That gap is the news. If the dots had also said one cut, then the very same chart, on the very same day, would have been a shrug. It isn't the level that matters. It's the distance from what was priced.",
+     "do": [
+      {
+       "box": "b",
+       "x": 510,
+       "y": 130,
+       "w": 245,
+       "h": 100,
+       "text": "gap = −0.25",
+       "size": 26,
+       "tone": "green",
+       "sub": "gentler than priced"
+      },
+      {
+       "box": "b2",
+       "x": 510,
+       "y": 280,
+       "w": 245,
+       "h": 80,
+       "text": "no gap, no news",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the Fed owns and owes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That's the price of money. Now for the pipes. The Fed has a balance sheet, a list of what it owns and what it owes. It grew from about $900 billion before the 2008 crisis to nearly $9 trillion in 2022. We'll use round example numbers, in trillions of dollars.",
+     "speak": "That's the price of money. Now for the pipes. The Fed has a balance sheet, a list of what it owns and what it owes. It grew from about 900 billion dollars before the 2008 crisis to nearly 9 trillion dollars in 2022. We'll use round example numbers, in trillions of dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the balance sheet, $ trillion",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "as",
+       "x": 60,
+       "y": 75,
+       "w": 230,
+       "h": 320,
+       "text": "OWNS\n8.0",
+       "size": 26,
+       "sub": "mostly bonds"
+      }
+     ]
+    },
+    {
+     "say": "It owns 8 trillion, mostly government and mortgage bonds. It owes 8 trillion too, and what it owes is the interesting side, because that's where the cash is sitting.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 330,
+       "y": 75,
+       "w": 220,
+       "h": 110,
+       "text": "reserves 3.0",
+       "size": 22,
+       "tone": "green",
+       "sub": "banks' cash"
+      },
+      {
+       "box": "l2",
+       "x": 330,
+       "y": 195,
+       "w": 220,
+       "h": 64,
+       "text": "RRP 1.8",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "l3",
+       "x": 330,
+       "y": 269,
+       "w": 220,
+       "h": 50,
+       "text": "TGA 0.6",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "l4",
+       "x": 330,
+       "y": 329,
+       "w": 220,
+       "h": 66,
+       "text": "notes, other 2.6",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Reserves are the banks' own cash at the Fed. The RRP we've met, that's money funds parking overnight. And the TGA is the government's current account. Taxes go in, spending comes out.",
+     "speak": "Reserves are the banks' own cash at the Fed. The R R P we've met, that's money funds parking overnight. And the T G A is the government's current account. Taxes go in, spending comes out.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 570,
+       "y": 130,
+       "text": "inside the pipes",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "note": "n2",
+       "x": 570,
+       "y": 227,
+       "text": "parked by funds",
+       "size": 20,
+       "tone": "purple",
+       "anchor": "start"
+      },
+      {
+       "note": "n3",
+       "x": 570,
+       "y": 294,
+       "text": "the government's",
+       "size": 20,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Only the first box is in the pipes. The other two are buckets standing beside the sink.",
+     "do": [
+      {
+       "pulse": "l1"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 424,
+       "text": "one pipe, two buckets",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Money made, money unmade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Move one. The Fed buys half a trillion of bonds. It pays by typing new reserves into the banks' accounts. This is quantitative easing, QE. The total rises, and so do reserves.",
+     "speak": "Move one. The Fed buys half a trillion of bonds. It pays by typing new reserves into the banks' accounts. This is quantitative easing, Q E. The total rises, and so do reserves.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "buying and shrinking",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 84,
+       "text": "1 · the Fed buys bonds: QE",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "chip": "a1",
+       "x": 250,
+       "y": 190,
+       "text": "total 8.0 → 8.5",
+       "tone": "green"
+      },
+      {
+       "chip": "a2",
+       "x": 540,
+       "y": 190,
+       "text": "reserves 3.0 → 3.5",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Move two runs the film backwards. Bonds reach the end of their life and the Fed doesn't replace them. The banks' cash pays the bill. That's quantitative tightening, QT. The total falls, and reserves fall with it.",
+     "speak": "Move two runs the film backwards. Bonds reach the end of their life and the Fed doesn't replace them. The banks' cash pays the bill. That's quantitative tightening, Q T. The total falls, and reserves fall with it.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 60,
+       "y": 232,
+       "w": 680,
+       "h": 84,
+       "text": "2 · bonds run off, banks pay: QT",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "chip": "b1",
+       "x": 250,
+       "y": 347,
+       "text": "total 8.0 → 7.5",
+       "tone": "red"
+      },
+      {
+       "chip": "b2",
+       "x": 540,
+       "y": 347,
+       "text": "reserves 3.0 → 2.5",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "If those were the only moves, you could watch the headline total and go home. They aren't.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 407,
+       "text": "headline and cash agree, so far",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The same shrink, no pain",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Move three. Bonds run off again, half a trillion, same as before. But this time it's the money funds who pay, with cash they had sitting in the RRP. What happens to the banks' reserves? Pause and decide.",
+     "speak": "Move three. Bonds run off again, half a trillion, same as before. But this time it's the money funds who pay, with cash they had sitting in the R R P. What happens to the banks' reserves? Pause and decide.",
+     "ask": {
+      "q": "QT again, but the money funds pay from the RRP. What happens to bank reserves?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "who pays the bill?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "fd",
+       "x": 60,
+       "y": 80,
+       "w": 190,
+       "h": 90,
+       "text": "bonds\nrun off",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "rr",
+       "x": 330,
+       "y": 80,
+       "w": 170,
+       "h": 90,
+       "text": "RRP",
+       "size": 24,
+       "tone": "purple",
+       "sub": "1.8"
+      },
+      {
+       "box": "rs",
+       "x": 570,
+       "y": 80,
+       "w": 170,
+       "h": 90,
+       "text": "reserves",
+       "size": 24,
+       "tone": "green",
+       "sub": "3.0"
+      },
+      {
+       "arrow": [
+        "rr",
+        "fd"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Nothing at all. The RRP drops from 1.8 to 1.3. Reserves stay at 3. The headline shrinks by half a trillion, and the banks don't feel a thing.",
+     "speak": "Nothing at all. The R R P drops from 1.8 to 1.3. Reserves stay at 3. The headline shrinks by half a trillion, and the banks don't feel a thing.",
+     "do": [
+      {
+       "count": "rr",
+       "from": 1.8,
+       "to": 1.3,
+       "dp": 1,
+       "pre": "",
+       "suf": ""
+      },
+      {
+       "pulse": "rs"
+      },
+      {
+       "chip": "c1",
+       "x": 155,
+       "y": 210,
+       "text": "total 8.0 → 7.5",
+       "tone": "red"
+      },
+      {
+       "chip": "c2",
+       "x": 655,
+       "y": 210,
+       "text": "no change",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This is not a classroom trick. For much of 2023 the Fed was shrinking its bonds, while the RRP drained and reserves held up. People shouting that QT was about to break something were watching the wrong box.",
+     "speak": "This is not a classroom trick. For much of 2023 the Fed was shrinking its bonds, while the R R P drained and reserves held up. People shouting that Q T was about to break something were watching the wrong box.",
+     "do": [
+      {
+       "icon": "i",
+       "name": "thermo",
+       "x": 130,
+       "y": 280,
+       "s": 1.1,
+       "tone": "amber"
+      },
+      {
+       "box": "e",
+       "x": 290,
+       "y": 285,
+       "w": 440,
+       "h": 90,
+       "text": "ask who paid,\nnot just how much",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The headline sits still",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Moves four and five are sneakier still, because the headline doesn't move at all. Move four. The government collects taxes and saves 0.4 in its account.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "same total, different cash",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "rs",
+       "x": 60,
+       "y": 75,
+       "w": 200,
+       "h": 90,
+       "text": "reserves",
+       "size": 24,
+       "tone": "green",
+       "sub": "3.0"
+      },
+      {
+       "box": "tg",
+       "x": 540,
+       "y": 75,
+       "w": 200,
+       "h": 90,
+       "text": "TGA",
+       "size": 24,
+       "tone": "red",
+       "sub": "0.6"
+      },
+      {
+       "arrow": [
+        "rs",
+        "tg"
+       ],
+       "tone": "red",
+       "label": "taxes: 0.4"
+      }
+     ]
+    },
+    {
+     "say": "That money left somebody's bank account to get there. So reserves drop to 2.6. The balance sheet still says 8.",
+     "do": [
+      {
+       "count": "rs",
+       "from": 3.0,
+       "to": 2.6,
+       "dp": 1,
+       "pre": "",
+       "suf": ""
+      },
+      {
+       "count": "tg",
+       "from": 0.6,
+       "to": 1.0,
+       "dp": 1,
+       "pre": "",
+       "suf": ""
+      },
+      {
+       "chip": "c1",
+       "x": 400,
+       "y": 200,
+       "text": "total: 8.0, no change"
+      }
+     ]
+    },
+    {
+     "say": "Start again. Move five. Money funds take 0.4 out of the RRP and put it to work. It lands in banks, so reserves rise to 3.4. And the balance sheet? Still 8.",
+     "speak": "Start again. Move five. Money funds take 0.4 out of the R R P and put it to work. It lands in banks, so reserves rise to 3.4. And the balance sheet? Still 8.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 250,
+       "w": 200,
+       "h": 90,
+       "text": "reserves",
+       "size": 24,
+       "tone": "green",
+       "sub": "3.0"
+      },
+      {
+       "box": "r3",
+       "x": 540,
+       "y": 250,
+       "w": 200,
+       "h": 90,
+       "text": "RRP",
+       "size": 24,
+       "tone": "purple",
+       "sub": "1.8"
+      },
+      {
+       "arrow": [
+        "r3",
+        "r2"
+       ],
+       "tone": "green",
+       "label": "funds move 0.4"
+      },
+      {
+       "count": "r2",
+       "from": 3.0,
+       "to": 3.4,
+       "dp": 1,
+       "pre": "",
+       "suf": ""
+      },
+      {
+       "count": "r3",
+       "from": 1.8,
+       "to": 1.4,
+       "dp": 1,
+       "pre": "",
+       "suf": ""
+      },
+      {
+       "chip": "c2",
+       "x": 400,
+       "y": 375,
+       "text": "total: 8.0, no change"
+      }
+     ]
+    },
+    {
+     "say": "So one headline, and two opposite days in the pipes.",
+     "do": [
+      {
+       "pulse": "rs"
+      },
+      {
+       "pulse": "r2"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 424,
+       "text": "one headline, two opposite days",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Net liquidity",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is why people use a number called net liquidity. Start with the total, then take off the two buckets, the TGA and the RRP. 8 minus 0.6 minus 1.8 is 5.6.",
+     "speak": "This is why people use a number called net liquidity. Start with the total, then take off the two buckets, the T G A and the R R P. 8 minus 0.6 minus 1.8 is 5.6.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "net liquidity",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 82,
+       "size": 34,
+       "parts": [
+        [
+         "8.0",
+         "a"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "0.6",
+         "b",
+         "red"
+        ],
+        [
+         " − ",
+         "n"
+        ],
+        [
+         "1.8",
+         "c",
+         "purple"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "5.6",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 118,
+       "text": "total − TGA − RRP",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Let's run all five moves through it. The change in the total is in blue. The change in reserves is in green.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 140,
+       "w": 700,
+       "h": 240,
+       "title": "change, $ trillion",
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        -0.78,
+        0.78
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "zero": true
+      },
+      {
+       "bars": "t1",
+       "chart": "c",
+       "data": [
+        [
+         0.8,
+         0.5,
+         "+0.5",
+         "blue"
+        ],
+        [
+         1.8,
+         -0.5,
+         "−0.5",
+         "blue"
+        ],
+        [
+         2.8,
+         -0.5,
+         "−0.5",
+         "blue"
+        ],
+        [
+         3.8,
+         0,
+         "0",
+         "blue"
+        ],
+        [
+         4.8,
+         0,
+         "0",
+         "blue"
+        ]
+       ],
+       "bw": 34,
+       "size": 16
+      },
+      {
+       "bars": "t2",
+       "chart": "c",
+       "data": [
+        [
+         1.2,
+         0.5,
+         "+0.5",
+         "green"
+        ],
+        [
+         2.2,
+         -0.5,
+         "−0.5",
+         "green"
+        ],
+        [
+         3.2,
+         0,
+         "0",
+         "green"
+        ],
+        [
+         4.2,
+         -0.4,
+         "−0.4",
+         "green"
+        ],
+        [
+         5.2,
+         0.4,
+         "+0.4",
+         "green"
+        ]
+       ],
+       "bw": 34,
+       "size": 16
+      }
+     ]
+    },
+    {
+     "say": "In three of the five, blue and green disagree. The headline tells you one thing and the pipes say another.",
+     "do": [
+      {
+       "pulse": "t1"
+      },
+      {
+       "pulse": "t2"
+      },
+      {
+       "note": "x",
+       "x": 400,
+       "y": 410,
+       "text": "three times out of five, blue and green disagree",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And net liquidity? In every one of the five it moves by exactly the green number. That's its whole job. It's the banks' cash, worked out from the other side of the page. The Fed publishes the ingredients every Thursday, so anyone can keep the tally.",
+     "do": [
+      {
+       "hide": "x"
+      },
+      {
+       "note": "x2",
+       "x": 400,
+       "y": 410,
+       "text": "net liquidity = green, five times out of five",
+       "size": 23,
+       "tone": "green"
+      },
+      {
+       "pulse": "t2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "17 September 2019",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real day when both halves of this class met. By the autumn of 2019 the Fed had been shrinking its balance sheet for nearly two years. Bank reserves were down to roughly $1.4 trillion.",
+     "speak": "Now a real day when both halves of this class met. By the autumn of 2019 the Fed had been shrinking its balance sheet for nearly two years. Bank reserves were down to roughly 1.4 trillion dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "17 September 2019",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "barrel",
+       "x": 60,
+       "y": 75,
+       "s": 1,
+       "label": "reserves\n~$1.4tn",
+       "tone": "green"
+      },
+      {
+       "icon": "g",
+       "name": "govt",
+       "x": 250,
+       "y": 75,
+       "s": 1,
+       "label": "the TGA",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In the middle of September, company taxes were due and a big batch of new government bonds had to be paid for. Cash poured out of the banks and into the government's account. That's move four, on a bad day.",
+     "do": [
+      {
+       "arrow": [
+        "b",
+        "g"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "tx",
+       "x": 205,
+       "y": 240,
+       "text": "taxes and new bonds",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On the 17th, the rate the Fed steers printed at 2.30%. The top of its range was 2.25%. It went straight through the ceiling.",
+     "speak": "On the 17th, the rate the Fed steers printed at 2.30 percent. The top of its range was 2.25 percent. It went straight through the ceiling.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 400,
+       "y": 70,
+       "w": 360,
+       "h": 300,
+       "title": "EFFR, %",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        1.9,
+        2.4
+       ],
+       "yt": [
+        [
+         2,
+         "2.00"
+        ],
+        [
+         2.25,
+         "2.25"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "gap": "z",
+       "chart": "c",
+       "top": [
+        [
+         0,
+         2.25
+        ],
+        [
+         10,
+         2.25
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         2
+        ],
+        [
+         10,
+         2
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d",
+       "chart": "c",
+       "at": [
+        6,
+        2.3
+       ],
+       "text": "2.30%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Why didn't the magnet hold it? Because IORB pulls lenders up. It doesn't cap desperate borrowers. When cash is scarce, people pay whatever it takes.",
+     "speak": "Why didn't the magnet hold it? Because I O R B pulls lenders up. It doesn't cap desperate borrowers. When cash is scarce, people pay whatever it takes.",
+     "do": [
+      {
+       "box": "w",
+       "x": 60,
+       "y": 280,
+       "w": 300,
+       "h": 90,
+       "text": "a magnet,\nnot a lid",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The Fed put cash back in that same morning, and by October it was buying again. And notice, it learned where the limit was by hitting it.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 412,
+       "text": "the limit was found by hitting it",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Does it move shares?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So here's the tempting idea. If net liquidity is rising, the pipes are filling, so shares should go up. We tested it, and you should know what came back.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "what our test found",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "p",
+       "name": "barrel",
+       "x": 70,
+       "y": 80,
+       "s": 0.9,
+       "label": "filling?",
+       "tone": "green"
+      },
+      {
+       "icon": "u",
+       "name": "up",
+       "x": 250,
+       "y": 80,
+       "s": 0.9,
+       "label": "shares?",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "p",
+        "u"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "We took 786 Fridays from 2011 to 2026, using only numbers that had been published by each date. After liquidity had been rising, the S&P 500 gained 1.09% on average over the next four weeks. After it had been falling, 0.67%.",
+     "speak": "We took 786 Fridays from 2011 to 2026, using only numbers that had been published by each date. After liquidity had been rising, the S and P 500 gained 1.09 percent on average over the next four weeks. After it had been falling, 0.67 percent.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 400,
+       "y": 70,
+       "w": 350,
+       "h": 290,
+       "title": "next 4 weeks, average %",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        1.4
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0.9,
+         "rising"
+        ],
+        [
+         2.1,
+         "falling"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         0.9,
+         1.09,
+         "+1.09",
+         "green"
+        ],
+        [
+         2.1,
+         0.67,
+         "+0.67",
+         "red"
+        ]
+       ],
+       "bw": 56
+      }
+     ]
+    },
+    {
+     "say": "Right direction. But the wobble around that gap runs from about minus half a point to plus 1.3. Zero is comfortably inside. So the honest verdict is: too small to tell.",
+     "do": [
+      {
+       "box": "v",
+       "x": 60,
+       "y": 235,
+       "w": 300,
+       "h": 100,
+       "text": "gap +0.42",
+       "size": 26,
+       "tone": "amber",
+       "sub": "range −0.47 to +1.32"
+      },
+      {
+       "note": "v2",
+       "x": 210,
+       "y": 360,
+       "text": "verdict: underpowered",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The course lands in the same place. It treats liquidity as a condition, not a signal. Know which way the water is flowing. Don't bet the house on it.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 412,
+       "text": "a condition, not a signal",
+       "size": 25
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two central banks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One last step, because the Fed isn't alone. The European Central Bank, the ECB, sets its own rate. And a currency pair is a comparison, so it cares about the gap between them.",
+     "speak": "One last step, because the Fed isn't alone. The European Central Bank, the E C B, sets its own rate. And a currency pair is a comparison, so it cares about the gap between them.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the gap between two banks",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "f",
+       "x": 50,
+       "y": 75,
+       "w": 180,
+       "h": 64,
+       "text": "Fed",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "e",
+       "x": 50,
+       "y": 155,
+       "w": 180,
+       "h": 64,
+       "text": "ECB",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a check. Suppose both banks raise rates by half a point on the same day, and everyone expected it. What should that do to the euro against the dollar? Pause and decide.",
+     "ask": {
+      "q": "Both raise by 0.50, and both were fully expected. What happens to the euro against the dollar?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "chip": "c1",
+       "x": 140,
+       "y": 255,
+       "text": "both +0.50"
+      },
+      {
+       "chip": "c2",
+       "x": 140,
+       "y": 300,
+       "text": "both expected"
+      }
+     ]
+    },
+    {
+     "say": "Nothing much. The gap hasn't changed, and neither has anybody's mind. Two rate rises, and no news.",
+     "do": [
+      {
+       "note": "z",
+       "x": 140,
+       "y": 350,
+       "text": "same gap, no news",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "2022 was the other kind of year. At the end of March the Fed was one point above the ECB. By the end of September it was two and a half points above, because the Fed moved first and faster.",
+     "speak": "2022 was the other kind of year. At the end of March the Fed was one point above the E C B. By the end of September it was two and a half points above, because the Fed moved first and faster.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 265,
+       "y": 70,
+       "w": 490,
+       "h": 315,
+       "title": "policy rates, end of quarter, %",
+       "xd": [
+        0,
+        4.6
+       ],
+       "yd": [
+        -1,
+        5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         0.6,
+         "Mar"
+        ],
+        [
+         1.7,
+         "Jun"
+        ],
+        [
+         2.8,
+         "Sep"
+        ],
+        [
+         3.9,
+         "Dec"
+        ]
+       ],
+       "zero": true
+      },
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0.6,
+         0.5
+        ],
+        [
+         1.7,
+         1.75
+        ],
+        [
+         2.8,
+         3.25
+        ],
+        [
+         3.9,
+         4.5
+        ]
+       ],
+       "tone": "blue",
+       "label": "Fed",
+       "lat": [
+        2.2,
+        2.9
+       ]
+      },
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         0.6,
+         -0.5
+        ],
+        [
+         1.7,
+         -0.5
+        ],
+        [
+         2.8,
+         0.75
+        ],
+        [
+         3.9,
+         2.0
+        ]
+       ],
+       "tone": "amber",
+       "label": "ECB",
+       "lat": [
+        3.6,
+        0.95
+       ],
+       "ldy": 8
+      },
+      {
+       "gap": "g",
+       "chart": "c",
+       "top": [
+        [
+         0.6,
+         0.5
+        ],
+        [
+         1.7,
+         1.75
+        ],
+        [
+         2.8,
+         3.25
+        ],
+        [
+         3.9,
+         4.5
+        ]
+       ],
+       "bot": [
+        [
+         0.6,
+         -0.5
+        ],
+        [
+         1.7,
+         -0.5
+        ],
+        [
+         2.8,
+         0.75
+        ],
+        [
+         3.9,
+         2.0
+        ]
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The euro slid all the way to one dollar, for the first time in twenty years. That's policy divergence: two banks walking apart, faster than people expected. And when the gap stopped growing, late that year, so did the euro's fall.",
+     "do": [
+      {
+       "note": "p",
+       "x": 400,
+       "y": 418,
+       "text": "July 2022: 1 euro = 1 dollar",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's gather it up. The Fed holds its rate in a range by making offers. IORB is the magnet for banks, and ON RRP is the floor for everyone else.",
+     "speak": "Let's gather it up. The Fed holds its rate in a range by making offers. I O R B is the magnet for banks, and O N R R P is the floor for everyone else.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "recap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 70,
+       "y": 68,
+       "w": 660,
+       "h": 64,
+       "text": "offers, not orders: IORB and ON RRP",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A futures price gives you the market's guess, but it's an average, so weight the days. And the dots are the Fed's own guess, with an if attached.",
+     "do": [
+      {
+       "box": "b",
+       "x": 70,
+       "y": 144,
+       "w": 660,
+       "h": 64,
+       "text": "weight the days · dots come with an \"if\"",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The size of the balance sheet and the cash in the banks are two different things. Ask who paid.",
+     "do": [
+      {
+       "box": "c",
+       "x": 70,
+       "y": 220,
+       "w": 660,
+       "h": 64,
+       "text": "headline total is not cash in the pipes",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Rising liquidity is a condition, not a signal. And through all of it, the news is the gap: what happened, against what was already expected.",
+     "do": [
+      {
+       "box": "d",
+       "x": 70,
+       "y": 296,
+       "w": 660,
+       "h": 64,
+       "text": "news = actual − expected",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "pulse": "d"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the calculators, the whole five-move table, and practice sums to try. Thanks for watching.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: calculators, the five moves, practice sums",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

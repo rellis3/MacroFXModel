@@ -91,7 +91,7 @@ futures roll, a restart with positions open, the same signal delivered twice.
 | Kill switch | `SignalCopier/signal_copier.py` | a dashboard flag that stops new entries | does not cancel resting orders or close positions |
 | Drawdown throttle | `pylego/drawdown_throttle.py` | cuts size in a drawdown | per bot |
 | Forward records | `js/forwardTrackEngine.js`, `js/paperRecordCore.js` | live expectancy after the research was finished | each has its own format |
-| Futures risk rails and go-live gates | `plans/NINJATRADER_AUTOMATION_PROPOSAL.md` | broker-side bracket, loss limits, kill switch, four gates | a proposal, one account |
+| Futures risk rails and go-live gates | `plans/archive/NINJATRADER_AUTOMATION_PROPOSAL.md` | broker-side bracket, loss limits, kill switch, four gates | a proposal, one account |
 
 The Signal Copier is live and trades: nothing here changes it without the owner's explicit go.
 

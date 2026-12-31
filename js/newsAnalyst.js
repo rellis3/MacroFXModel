@@ -113,6 +113,18 @@ export function validateRead(obj, batch) {
   return Object.keys(out).length ? { ok: true, value: out } : { ok: false, errors: ['no usable item'] };
 }
 
+/**
+ * What the market expects each central bank to do over the next 12 months, for the reader's prompt (the core's cb-pricing banks).
+ * Without it a read of "inflation stalled" said it "pushes back rate-cut expectations" on 30 Dec 2026, when rises were priced.
+ * A bank with no price is left out; under 10 bp either way is "little change". '' when nothing is priced.
+ */
+export function pricedLines(banks) {
+  return Object.entries(banks ?? {}).filter(([, b]) => Number.isFinite(b?.m12?.bp)).map(([ccy, b]) => {
+    const bp = b.m12.bp, size = (Math.abs(bp) / 100).toFixed(2);
+    return `${b.bank ?? ccy} (${ccy}): ${Math.abs(bp) < 10 ? 'little change expected' : `${bp > 0 ? 'rate RISES' : 'rate CUTS'} expected, about ${size} points`}`;
+  }).join('\n');
+}
+
 /** The headlines a reader (terminal, session update, morning desk) wants: since `sinceMs`, at or above `tier`, newest first. */
 export function pick(wire, { sinceMs = 0, tier = 2, ccy = null, limit = 40 } = {}) {
   return (wire ?? []).filter(h => h.ms >= sinceMs && (h.read?.tier ?? h.tier) <= tier && (!ccy || h.touches.includes(ccy) || h.read?.impact?.[ccy])).slice(0, limit);

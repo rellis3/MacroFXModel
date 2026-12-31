@@ -7,7 +7,7 @@
  "sources": [
   "lessons/anomaly-detection-isolation-autoencoders.html",
   "js/deskEvidence.js: no entry (searched isolation / autoencoder / anomaly)",
-  "repo search: no Isolation Forest or autoencoder code; MD files/to do.md lists an autoencoder 'market weirdness' dial as an untried idea"
+  "repo search: no Isolation Forest or autoencoder code; archive/docs/to do.md lists an autoencoder 'market weirdness' dial as an untried idea"
  ],
  "scenes": [
   {

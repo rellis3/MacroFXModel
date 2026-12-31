@@ -2,6 +2,7 @@
 // One card per central-bank decision in the next ten days: what is priced, consensus, what would surprise, the size the options price and past decisions
 // gave, and the tested lean (the Fed only). Decisions of the last 36 hours get an AFTERWARDS card: the print against consensus and each market's first half
 // hour against its usual. Neutral colours for size; nothing here says which way to trade. Pure (HTML strings); tested in decisionCard.test.mjs.
+import { meetingRead } from '../core/catalysts.js';
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const pc = v => (fin(v) ? `${v.toFixed(2)}%` : '–');
@@ -61,9 +62,13 @@ export function nextDecisions(rows, now, n = 3) {
   const seen = new Set();
   return (rows ?? []).filter(r => r.kind === 'decision' && r.ms > now).sort((a, b) => a.ms - b.ms).filter(r => !seen.has(r.ccy) && seen.add(r.ccy)).slice(0, n).map(r => ({ ms: r.ms, bank: BANK_OF[r.ccy] ?? r.ccy, ccy: r.ccy, key: r.key }));
 }
+/** What the core prices for a bank's meeting the catalyst list does not reach yet (it stops about a month out): the meeting of the same day on /api/core/cb-pricing, the Rates tab's own figure. */
+export function bankPriced(cbp, n) {
+  const day = new Date(n.ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), m = cbp?.data?.banks?.[n.ccy]?.meetings?.find(x => Math.abs(Date.parse(x.date) - Date.parse(day)) <= 864e5); return meetingRead(m, n.ccy)?.priced ?? null;
+}
 const RATES_LINK = '<a href="#macro/policy" data-dc-rates title="Rates, Rates and central banks: every bank meeting by meeting">priced paths on Rates \u203a</a>';
 export function nextChipsHtml(next, now) {
-  const days = ms => Math.max(0, Math.round((ms - now) / 864e5));
+  const dn = ms => Date.parse(new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' })), days = ms => Math.max(0, Math.round((dn(ms) - dn(now)) / 864e5));   // calendar days, as the Rates page counts them
   return `<div class="card dc-next" data-surface="panel.cal.decisions"><div class="ch"><span class="lbl">Central-bank decisions</span><span class="muted">none in the next 10 days · the next meeting of each bank that has published one</span><span class="r">${RATES_LINK}</span></div>
 <div class="dc-nx">${next.map(n => `<a class="dc-nxc" href="#macro/policy" data-dc-rates title="Open Rates on the central banks. Priced from rate futures and swaps: a price, not a forecast"><b>${E(n.bank)}</b> <span class="mono">${E(dayOf(n.ms))}</span> <span class="muted">in ${days(n.ms)} day${days(n.ms) === 1 ? '' : 's'}</span>${n.priced ? `<span class="dc-nxp">${E(n.priced)}</span>` : ''}</a>`).join('')}</div>${next.some(n => !n.priced) ? '<p class="muted" style="font-size:12px;margin:8px 0 0">A chip with no pricing line: the calendar holds no priced figure for that meeting yet. Every bank\'s priced path, meeting by meeting, is on Rates.</p>' : ''}</div>`;
 }

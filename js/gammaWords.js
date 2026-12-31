@@ -51,7 +51,7 @@ export function gammaTimes(g) {
 export function gammaSwitch(g) {
   if (!fin(g?.switchPrice) || !fin(g?.price) || !g.price) return '';
   const d = (g.switchPrice / g.price - 1) * 100;
-  return `the sign changes at ${gammaPx(g.switchPrice, g.price)} (${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2)}%${Math.abs(d) < 0.1 ? ', so close that the sign can change on a small move' : ''})`;
+  return `the gamma flip is at ${gammaPx(g.switchPrice, g.price)} (${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2)}%${Math.abs(d) < 0.1 ? ', so close that a small move can cross it' : ''})`;
 }
 export const gammaMoved = g => (g?.changedSinceCapture ? `It read ${g.atCapture} gamma at the capture price; the price has crossed the switch since.` : '');
 export const gammaCode = g => (g?.state === 'long' ? 'PIN' : g?.state === 'short' ? 'BREAKOUT' : null);   // the old machine codes, for readers that still branch on them; never printed

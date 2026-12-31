@@ -56,7 +56,7 @@ export const COLUMNS = [
   { id: 'last', label: 'Last', help: 'The latest OANDA mid price, from the same live read as the move beside it (/api/market-live); the hourly bars where that read does not hold the market.', align: 'r' },
   { id: 'day', label: 'Since 00:00 London', help: 'Today\'s move from the 00:00 London open, in % and in u (the day\'s usual move from the open for that market): the same figure as the asset cards and the price tape (/api/market-live).', align: 'r' },
   { id: 'chg', label: 'Past 24h', help: 'Change against the close 24 hours before the latest bar (a different start from the column before it, so the two can have opposite signs). While a market is shut it is the last day of trading.', align: 'r' },
-  { id: 'used', label: 'Range used', help: 'The site\'s one definition (the core, /api/core/range-used): today\'s high minus low since 00:00 London, divided by the forecast\'s fitted median daily high-low range for that market and day (100% = the forecast median day). The same number as the asset cards. While a market is shut: the last finished session. Only for markets the forecast covers.', align: 'r' },
+  { id: 'used', label: 'Range used', help: 'The site\'s one definition (the core, /api/core/range-used): today\'s high minus low since 00:00 London, divided by the normal daily high-low range the QLIKE lines give for that market and day (the older fitted line where they do not cover it; 100% = a normal day). The same number as the asset cards. While a market is shut: the last finished session. Only for markets the forecast covers.', align: 'r' },
   { id: 'iv', label: 'IV / σ', help: 'The options-implied daily sigma divided by the forecast sigma. Above the band: options price more movement than the lines assume; below: less. How much, not which way. Only the markets with an implied-vol number.', align: 'r' },
   { id: 'call', label: 'The call', help: 'The site\'s one call for this market: the kept bias system (swing book and asset bias), with its evidence grade (validated rule, or untested lean with no measured edge). A dash when there is no card for it. Direction is context only (null in the Evidence Book), never a signal.', align: 'l' },
   { id: 'entry', trade: true, label: 'To entry', help: 'How far price is from the card\'s entry zone, in u (the day\'s usual move from the open: half the p50 range). "in zone" when price is inside it. Only markets with a sized card.', align: 'r' },
@@ -126,7 +126,7 @@ export function nextEventFor(inst, events, now, level = 'high') {
     if (!Number.isFinite(ms) || ms < now - 5 * 60000 || !impactOk(e, level)) continue;
     const ccy = CCY_OF[String(e.country ?? '').toUpperCase()];
     if (!ccy || !want.has(ccy)) continue;
-    if (!best || ms < best.ms) best = { ms, ccy, label: String(e.event ?? '').slice(0, 60) };
+    if (!best || ms < best.ms) best = { ms, ccy, label: `${String(e.event ?? '').slice(0, 60)}${e.certainty === 'expected' ? ' (expected date)' : ''}` };
   }
   return best;
 }
@@ -134,8 +134,8 @@ export function inWords(ms, now) {
   const m = Math.round((ms - now) / 60000);
   if (m < 0) return 'now';
   if (m < 60) return `in ${m}m`;
-  if (m < 48 * 60) return `in ${Math.round(m / 60)}h`;
-  return `in ${Math.round(m / 1440)}d`;
+  if (m < 1440) return `in ${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+  return `in ${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h`;   // as the Pair tile says it (it read "in 5d" here and "in 4d 17h" there)
 }
 
 const SIGN = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };

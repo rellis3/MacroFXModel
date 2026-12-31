@@ -15,6 +15,8 @@ import { attachOiPractice } from './oiPracticeView.js';
 import { attachOiFlow } from './oiFlowView.js';
 import { attachOiDock } from './oiDock.js';
 import * as B from './oiBot.js';
+import { linkedMarket } from './pairPlanCore.js';
+import { idOf } from './optionsView.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -34,7 +36,7 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
   const cfg = K.loadCfg(ls), save = () => K.saveCfg(ls, cfg);
 
   const seg = (id, opts, cur, label) => `<span class="or-seg" data-seg="${id}" role="group" aria-label="${esc(label)}">${opts.map(([v, lab, title]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(cur) === String(v)}"${title ? ` title="${esc(title)}"` : ''}>${esc(lab)}</button>`).join('')}</span>`;
-  sec.innerHTML = `<div class="or-bar" role="toolbar" aria-label="OI Replay tools">
+  sec.innerHTML = `<p class="lnk-say" data-or-say>Did the big option strikes matter? Pick a market and a past day, and see whether price stopped at them or went straight through.</p><p class="muted" style="margin:0 0 10px">When we tested it, price held at these strikes no more often than at made-up prices beside them. This page is for looking at past days, not for picking a side.</p><div class="or-bar" role="toolbar" aria-label="OI Replay tools">
 <label class="or-l" for="or-pair">Market</label><select id="or-pair"></select>
 <span id="or-tf"></span><span id="or-src"></span><span id="or-span"></span>
 <span class="or-sep"></span><span id="or-mode"></span>
@@ -103,7 +105,7 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
 <div class="or-row"><span class="or-k">Zones</span>${seg('zones', K.ZONE_STEPS.map(z => [z, z ? `${z} dm` : 'off']), cfg.zones, 'Merge nearby lines')}<span class="muted">lines closer than this share of a day-move are drawn as one band</span></div>
 <div class="or-row"><span class="or-k">Show</span>${seg('labels', [['top', 'top labels'], ['all', 'all labels'], ['off', 'no labels']], cfg.labels, 'Labels on the chart')}
 ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.capLine, 'capture time')}${chip('opt', 'sessions', cfg.sessions, 'sessions')}${chip('opt', 'drift', cfg.drift, 'day-to-day drift', 'A dotted step where a headline level (call wall, put wall, flip, max pain, largest gamma strike) moved from one day to the next')}${chip('opt', 'ghostDraw', cfg.ghostDraw, 'ghost lines', 'Draw the comparison lines: each shown line moved by a quarter and a half of a day-move')}</div>
-<div class="or-row"><span class="or-k">Regime</span>${chip('opt', 'regime.on', r.on, 'gamma regime strip', 'A strip under each day: did price open above the flip (long gamma), below it (short gamma), or inside the neutral band')}${seg('regime.flip', [['gamma', 'strike by strike'], ['gex', 're-priced']], r.flip, 'Which flip')}${seg('regime.book', [['main', 'main book'], ['day', 'day book'], ['range', 'DTE range']], r.book, 'Which book')}<label class="or-rng">neutral ± <input type="number" class="or-num" id="or-band" min="0" step="0.05" value="${r.band}"> dm</label></div>
+<div class="or-row"><span class="or-k">Regime</span>${chip('opt', 'regime.on', r.on, 'gamma regime strip', 'A strip under each day: did price open above the flip (long gamma), below it (short gamma), or inside the neutral band')}${seg('regime.flip', [['gamma', 'simple count'], ['gex', 'full count']], r.flip, 'Which flip')}${seg('regime.book', [['main', 'main book'], ['day', 'day book'], ['range', 'DTE range']], r.book, 'Which book')}<label class="or-rng">neutral ± <input type="number" class="or-num" id="or-band" min="0" step="0.05" value="${r.band}"> dm</label></div>
 <div class="or-row"><span class="or-k">Expiries</span>${seg('dte', [[',', 'all'], ['0,1', '0–1 d'], ['0,3', '0–3 d'], ['0,7', '0–7 d'], ['2,7', '2–7 d'], ['8,45', '8–45 d'], ['46,', '46+ d']], dteKey, 'Days to expiry')}<span class="muted">rebuilds each day's gamma book from those expiries only; max pain, the GEX, vanna and charm flips, volume and the implied-move edges stay on the main expiry</span></div>
 <div class="or-row"><span class="or-k">Walls named by</span>${seg('wallSide', [['price', 'price side', 'As the live Profile: call walls above the capture price, put walls below it'], ['book', 'calls / puts', 'The biggest call gamma and the biggest put gamma wherever they sit']], cfg.wallSide, 'Wall naming')}</div>`;
   }
@@ -331,7 +333,7 @@ ${d ? jump(d.act, 'Capture', 'The moment the book landed: the lines count from h
     const d = selDay();
     if (!d) { sideEl.innerHTML = '<p class="muted">No day selected.</p>'; return; }
     const T = clockT(), at = K.dayAt(d, T), price = replay() ? at.last : d.close, oi = d.oi;
-    const reg = d.reg && T >= d.act ? `<span class="or-tag or-bd-${K.REGIME_TONE[d.reg.label]}" title="Where this day's open sat against the main expiry's flip, strike by strike. A label for the replay day, not the dealer gamma state on the Options read (that is the whole book, now).">open vs the main-expiry flip: ${esc(d.reg.label === 'neutral' ? 'near it' : d.reg.label === 'long γ' ? 'above' : 'below')}</span>` : '';
+    const reg = d.reg && T >= d.act ? `<span class="or-tag or-bd-${K.REGIME_TONE[d.reg.label]}" title="Where this day's open sat against the main expiry's gamma flip, simple count. A label for the replay day, not the dealer gamma state on the Options read (that is the whole book, now).">open vs the main-expiry flip: ${esc(d.reg.label === 'neutral' ? 'near it' : d.reg.label === 'long γ' ? 'above' : 'below')}</span>` : '';
     const head = `<div class="or-h"><span class="or-k">Selected day</span>${reg}</div>
 <div class="or-date">${blind ? 'Blind day' : esc(K.dayLabel(d.date))}</div>
 <div class="muted or-sub">${esc(K.nameOf(meta.pair))}${!oi ? ' · no capture for this day' : T < d.act ? ' · the book has not landed yet' : ` · one-day move ${fmt(d.dm)} (${esc(K.dayMoveWords(oi, blind ? null : d.oiKey) || oi.dayMoveSource)}) · ${d.carried ? `capture carried from ${blind ? 'an earlier day' : esc(d.carried.slice(5))}` : `capture ${K.hhmm(d.capT)}`}${oi.strongBook ? ` · strongest book ${esc(K.SOURCES.find(s => s.id === oi.strongBook)?.label.replace(' book', '') ?? oi.strongBook)}` : ''}`}</div>
@@ -354,7 +356,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(blind ? K.noCodes(d.s
         return `${mark}<tr class="${r.off ? 'off' : ''}" data-line="${esc(r.key)}" title="${esc(`${r.label} · ${K.srcLabel(r.line)}${r.strength != null ? ` · strength ${r.strength}` : ''}${r.line.expect ? ` · ${r.line.expect}` : ''} · click to hide or show`)}"><td><i class="or-ln or-${r.dash}" style="border-top-color:${tv(r.tone)}"></i>${esc(r.label)}${bookTag(r.line)}</td><td class="num">${fmt(r.cp)}</td><td class="num">${r.away == null ? '' : `${r.away >= 0 ? '+' : ''}${r.away.toFixed(2)}`}</td><td class="num ${ocls}">${r.touchT != null ? `${K.hhmm(r.touchT)}${olab ? ` <span class="or-out">${olab}</span>` : ''}` : '–'}</td></tr>`;
       };
       body = `<div class="or-tblwrap"><table class="or-tbl"><colgroup><col><col class="or-c-px"><col class="or-c-aw"><col class="or-c-rx"></colgroup><thead><tr><th>Level</th><th class="num">Price</th><th class="num" title="Distance from the price, in day-moves (that day's expected one-day move)">Away</th><th class="num" title="The first candle after the capture that traded through the level, and what came next: reacted = a quarter of a day-move back the way price came, through = a quarter of a day-move on, neither = not settled by the day end">First reached</th></tr></thead><tbody>${lv.map(tr).join('')}</tbody></table></div>
-<p class="muted or-note" data-or-walls>Wall 1 and wall 2 are the two strikes with the most call gamma above the capture price (the most put gamma below it) in the expiry group named beside them. Lines marked "main" are the main expiry's, the book the Options tab's headline walls and max pain use, where the walls are chosen by open interest instead (Layers, Books, OI WALLS export draws those). "0–1d" adds today's and tomorrow's expiry together, so its max pain can differ from today's alone. The flip "next 3 days" is read from whatever expires within three days, so it can jump when a day's expiry leaves the book. The site's headline flip, the whole-book gamma sign change, is not kept day by day and is not drawn here.</p>`;
+<p class="muted or-note" data-or-walls>Wall 1 and wall 2 are the two strikes with the most call gamma above the capture price (the most put gamma below it) in the expiry group named beside them. Lines marked "main" are the main expiry's, the book the Options tab's headline walls and max pain use, where the walls are chosen by open interest instead (Layers, Books, OI WALLS export draws those). "0–1d" adds today's and tomorrow's expiry together, so its max pain can differ from today's alone. The flip "next 3 days" is read from whatever expires within three days, so it can jump when a day's expiry leaves the book. The site's headline flip, the whole book's gamma flip, is not kept day by day and is not drawn here.</p>`;
     }
     const prof = `<div class="or-h"><span class="or-k">Book by strike</span></div>${seg('profile', K.PROFILE_MODES, cfg.profile, 'Book by strike')}
 <p class="muted or-note">${cfg.profile === 'oi' ? 'Bars at the right of the chart: open interest at each strike, puts to the left and calls to the right, as on the Terrain.' : cfg.profile === 'gex' ? 'Bars at the right of the chart: net dealer gamma at each strike, long (positive) to the right and short (negative) to the left.' : cfg.profile === 'chg' ? 'Bars at the right of the chart: the change in open interest over yesterday\'s session, puts left and calls right. A hollow bar fell.' : 'The strike bars are off.'}${oi && cfg.profile !== 'off' && !(cfg.profile === 'chg' ? oi.positioning : oi.strikes)?.length ? ' This capture has none to draw.' : ''}</p>`;
@@ -618,10 +620,14 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(blind ? K.noCodes(d.s
   } });
 
   // ── the page ──
+  // the market the walk is on (a pair pressed on Today, Currencies or Pair) is the one this tab opens on; the reader's own pick here then stands until the linked market changes (2026-12-31)
+  let linkWas = null;
+  const linkedPair = pairs => { const m = linkedMarket(win); if (!m || m === linkWas) return null; linkWas = m; return pairs.find(k => idOf(k) === m) ?? null; };
   async function init() {
     try { list = await getJson('/api/oi-replay?list=1'); if (!list?.ok) list = null; } catch { list = null; }
     const pairs = list?.pairs?.length ? list.pairs : FALLBACK_PAIRS, cm = new Set(list?.commodities || []);
     if (!pairs.includes(cfg.pair)) cfg.pair = pairs[0];
+    { const p = linkedPair(pairs); if (p) cfg.pair = p; }
     $('#or-pair').innerHTML = [['FX, gold and indices', pairs.filter(k => !cm.has(k))], ['Commodities', pairs.filter(k => cm.has(k))]].filter(([, ks]) => ks.length)
       .map(([lab, ks]) => `<optgroup label="${esc(lab)}">${ks.map(k => `<option value="${esc(k)}"${k === cfg.pair ? ' selected' : ''}>${esc(K.nameOf(k))}</option>`).join('')}</optgroup>`).join('');
     if (!list?.futRoots?.[cfg.pair]) cfg.source = 'oanda';
@@ -633,7 +639,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(blind ? K.noCodes(d.s
   let inited = false;
   function enter() {
     if (open) return; open = true;
-    if (!inited) { inited = true; init(); } else { sizeOverlay(); redraw(); flow?.sync(); }
+    if (!inited) { inited = true; init(); } else { const p = linkedPair([...sec.querySelectorAll('#or-pair option')].map(x => x.value)); if (p && p !== cfg.pair) { cfg.pair = p; save(); meta = null; hidden.clear(); selDate = null; $('#or-pair').value = p; if (!list?.futRoots?.[p]) cfg.source = 'oanda'; paintBar(); load(); } sizeOverlay(); redraw(); flow?.sync(); }
     if (!raf) raf = win.requestAnimationFrame(loop);
   }
   function leave() { open = false; stop(); if (replay()) paintPlay(); if (raf) { win.cancelAnimationFrame?.(raf); raf = 0; } tipEl.hidden = true; }

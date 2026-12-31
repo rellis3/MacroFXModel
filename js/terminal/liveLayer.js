@@ -17,6 +17,7 @@ import { ccyStrength } from '../marketLive.js';
 import { distText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
 import { ccysOf, evCcy } from '../core/marketCcys.js';   // which currencies a market answers to (moved to the core 2026-12-29)
+import { plainLines } from './fxMorningCore.js';
 import './callOfRecord.js';   // the one call per market and the one evidence row (sets globalThis.callOfRecord)
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -38,13 +39,15 @@ export function sparkSvg(path, open, w = 120, h = 26) {
   return `<svg class="lv-spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="today so far">${fin(open) ? `<line x1="0" x2="${w}" y1="${Y(open).toFixed(1)}" y2="${Y(open).toFixed(1)}" stroke="var(--line2)" stroke-dasharray="3 3"/>` : ''}<path d="${d}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v.at(-1)).toFixed(1)}" r="2.4" fill="${c}"/></svg>`;
 }
 
+/** Range used in plain words (2026-12-31); its definition and the forecast's date stay in the hover. */
+export const usedPlain = u => (u >= 1.5 ? `has swung ${u.toFixed(1)} times a normal day's range` : `has covered ${Math.round(u * 100)}% of a normal day's range`);
 /** An asset card's "now" block from one market of /api/market-live. */
 export function assetHtml(m, at, { compact = false } = {}) {
   if (!m) return '';
   const pos = fin(m.pos) ? Math.round(m.pos * 100) : null;
-  const move = fin(m.nowU) ? `<b class="${cls(m.nowU)}">${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${sg(m.nowU)}u</b>` : `<b class="${cls(m.chgPct)}">${sg(m.chgPct, 2)}%</b>`;
-  return `<div class="lv-row"><span class="lv-tag" title="Live: where this market is now against the day's open (updated ${E(hhmm(at))} London). u = the day's p50 distance, so a move reads alike across markets.">NOW</span>${move}<span class="muted mono">${fin(m.nowU) ? `${sg(m.chgPct)}% · ` : ''}${px(m.last)}</span>${sparkSvg(m.path, m.open)}</div>
-<div class="lv-row lv-sub">${pos != null ? `<span class="lv-rng" title="Where price sits in today's range: ${E(px(m.lo))} to ${E(px(m.hi))}"><i style="left:${pos}%"></i></span><span class="muted">${pos}% of the day's range${fin(m.highU) && fin(m.lowU) ? ` (${sg(m.lowU)}u to ${sg(m.highU)}u)` : ''}</span>` : ''}${fin(m.rangeUsed) ? `<span class="muted" data-ru title="${E(USED_TITLE)}">${E(usedText(m, { date: !compact }))}</span>` : ''}${(m.touched ?? []).length ? `<span class="lv-touch">lines hit: ${E(m.touched.join(', '))}</span>` : ''}</div>${compact ? '' : shapeHtml(m)}`;
+  const move = fin(m.nowU) ? `<b class="${cls(m.nowU)}">${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${sg(m.chgPct, 2)}%</b> <span class="muted">${Math.abs(m.nowU) < 0.05 ? 'at its open' : `${Math.abs(m.nowU).toFixed(1)}× a usual day's move`}</span>` : `<b class="${cls(m.chgPct)}">${sg(m.chgPct, 2)}%</b>`;
+  return `<div class="lv-row"><span class="lv-tag" title="Live: where this market is now against the day's open (updated ${E(hhmm(at))} London). A usual day's move is how far today's forecast says the middle day goes from its open.">NOW</span>${move}<span class="muted mono">${px(m.last)}</span>${sparkSvg(m.path, m.open)}</div>
+<div class="lv-row lv-sub">${pos != null ? `<span class="lv-rng" title="Where price sits in today's range: ${E(px(m.lo))} to ${E(px(m.hi))}"><i style="left:${pos}%"></i></span><span class="muted">${pos}% up the day's range</span>` : ''}${fin(m.rangeUsed) ? `<span class="muted" data-ru title="${E(USED_TITLE)}">${E(usedPlain(m.rangeUsed))}</span>` : ''}${(m.touched ?? []).length ? `<span class="lv-touch">lines reached: ${E(plainLines(m.touched.join(', ')))}</span>` : ''}</div>${compact ? '' : shapeHtml(m)}`;
 }
 
 const SESS = [['asia', 'Asia'], ['london', 'London'], ['ny', 'New York']];
@@ -59,6 +62,8 @@ export function shapeHtml(m) {
 
 const DIRN = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
 export { ccysOf, evCcy };
+// one set of forecast lines (owner 2026-12-30): a list of levels here is drawn from today's QLIKE lines, as on Pair, Today and the chart
+const onLines = (n, c) => globalThis.deskQlike?.cardOf?.(n, c ?? null)?.card ?? c;
 /** Why the day is against the book's call (the current card), or [] : the move since the open at least 0.75u against it. */
 export function againstCall(rating, m) {
   const d = DIRN[rating] ?? 0; if (!d) return [];
@@ -120,7 +125,7 @@ export function bookTapeHtml(rows, { at = null, open = true, now = Date.now(), t
   const tr = r => {
     const u = used(r.m), d = DIRN[r.rating] ?? 0;
     const move = fin(r.m?.nowU) ? `<b class="${cls(r.m.nowU * d)}" title="since the open, in u (the day's p50 distance); coloured by whether it is with the call">${sg(r.m.nowU)}u</b>` : '<span class="muted">–</span>';
-    const hit = (r.m?.touched ?? []).slice(-2).join(', ');
+    const hit = plainLines((r.m?.touched ?? []).slice(-2).join(', '));
     const nx = r.next ? `${E(r.next.country)} ${E(r.next.event)} <span class="muted">in ${E(r.next.ms - now >= 864e5 ? `${Math.floor((r.next.ms - now) / 864e5)}d ${Math.round(((r.next.ms - now) % 864e5) / 3600e3)}h` : mins(r.next.ms - now))}</span>` : '<span class="muted" title="No high-impact release for this market\'s currencies in the next 48 hours">none in 48h</span>';
     return `<tr class="click" tabindex="0" data-lv-open="${E(r.n)}"><td class="mono"><b>${E(r.n)}</b></td><td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(word(r.rating))}${r.grade && d ? `<span class="muted" title="the call's evidence grade: a validated rule firing on its side, or an untested lean with no measured edge"> (${E(r.grade)})</span>` : ''}${r.conviction && d ? `<span class="muted">, ${E(r.conviction)} conviction</span>` : ''}${trade && fin(r.size) ? ` <span class="muted" title="size">· ${E(r.size)}</span>` : ''}${r.upd ? ` <span class="chip gold" title="${E(`changed at the ${r.upd.label ?? 'session update'}${r.upd.was ? ` (the morning card was ${word(r.upd.was)})` : ''}. ${r.upd.why ?? ''}`)}">updated</span>` : ''}</td>
 <td class="n mono">${move}${r.against.length ? ' <span class="chip dn" title="' + E(r.against.join('; ')) + '">against</span>' : ''}</td>
@@ -330,13 +335,13 @@ export function patch(doc = document) {
   });
   doc.querySelectorAll('[data-lv-thennow]').forEach(el => {
     const n = el.dataset.lvThennow, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
-    set(el, CT.thenNowHtml({ card: c, m, against: againstCall(card?.rating, m), tape: LIVE?.tape, risk: LIVE?.risk, rows: CT.mergedLevels(c, m), change: globalThis.deskViewChangeHtml?.(card) ?? '', part: el.dataset.part || undefined }));
+    set(el, CT.thenNowHtml({ card: c, m, against: againstCall(card?.rating, m), tape: LIVE?.tape, risk: LIVE?.risk, rows: CT.mergedLevels(onLines(n, c), m), change: globalThis.deskViewChangeHtml?.(card) ?? '', part: el.dataset.part || undefined }));
   });
   doc.querySelectorAll('[data-lv-ladder]').forEach(el => {
     const n = el.dataset.lvLadder, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
     if (!card && !m) return;
     const wasOpen = [...el.querySelectorAll('details')].map(d => d.open);   // a price update redraws the ladder: a fold the reader opened stays open
-    set(el, CT.ladderBox(CT.mergedLevels(c, m, optionLevels(n)), m, { dist: d => distText(n, d) }));
+    set(el, CT.ladderBox(CT.mergedLevels(onLines(n, c), m, optionLevels(n)), m, { dist: d => distText(n, d) }));
     el.querySelectorAll('details').forEach((d, i) => { if (wasOpen[i] != null && d.open !== wasOpen[i]) d.open = wasOpen[i]; });
   });
   doc.querySelectorAll('[data-lv-ccy]').forEach(el => set(el, ccyHtml(ccy[el.dataset.lvCcy], csT?.available ? csAt : at)));

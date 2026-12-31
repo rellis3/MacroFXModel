@@ -73,7 +73,8 @@ assert.equal(JSON.stringify(store.get(k)), snap);
   assert.ok(snap && snap.legs.length === 2 && snap.cloud.fine.length === 99 && snap.clock.fine.length === 99, 'the 12:00 book snapshot is stored');
 }
 
-// 8. the chosen path: the cloud carries one line through the paths, leaned by the outlook at its tested rate; snapshots store it before the outcome
+// 8. the chosen path: the cloud carries one line through the paths, picked for its shape alone (owner, 2026-12-31: how far only, never which
+// way), so even a 56% 1-day long outlook lays no lean on it; snapshots store it before the outcome
 {
   const r5 = new Map(), st5 = new Map(store);
   const outlookBody = { data: { today: '2026-12-10', assets: { EURUSD: { asset: 'EURUSD', horizons: { h1: { view: 'LONG', prob: 0.56 }, h5: { view: 'LEAN SHORT', prob: 0.5 }, h20: { view: 'NEUTRAL', prob: 0.5 } } } } } };
@@ -81,9 +82,8 @@ assert.equal(JSON.stringify(store.get(k)), snap);
     getBars: async () => recent, now: () => NOW, log: { log() {} }, localDir: null, getOutlook: async date => (date === '2026-12-10' ? outlookBody : null) });
   const c = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r5.get('/api/multiverse/cloud')({ query: { inst: 'EURUSD', paths: '40' } }, res)).catch(reject); });
   assert.equal(c.ok, true, c.error); assert.ok(c.chosen, 'the cloud carries the chosen line');
-  assert.equal(c.chosen.pts.length, 88 - c.k); assert.equal(c.chosen.lean.source, 'macro-outlook');
-  assert.ok(c.chosen.pUp > 0.5 && c.chosen.pUp < 0.56, 'a 56% 1-day long, over the rest of the day only, leans up less than 56%');
-  assert.ok(Math.abs(c.chosen.pUpCloud - c.chosen.pUp) < 1e-6, 'the cloud is tilted to the lean');
+  assert.equal(c.chosen.pts.length, 88 - c.k); assert.equal(c.chosen.lean.source, null, 'no outlook lean is laid on the line');
+  assert.ok(Math.abs(c.chosen.pUp - 0.5) < 1e-12, 'the line carries no tilt: how far only, never which way');
   const off = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r5.get('/api/multiverse/cloud')({ query: { inst: 'EURUSD', paths: '40', chosen: '0' } }, res)).catch(reject); });
   assert.equal(off.chosen, null, 'chosen=0 leaves it off');
 }

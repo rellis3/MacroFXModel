@@ -17,6 +17,9 @@
 import { ordinal } from './ordinal.js';
 import { boardClosed } from '../marketCalendars.js';
 import * as CB from './chainBoard.js';
+import * as CPL from './chainPlain.js';
+import { checkItems } from './newsCheck.js';
+import { ruledOutLinks } from './todayPlain.js';
 import { setLiveFrozen } from '../macroChain.js';
 import { whatChanged, publishedBiases } from './whatChanged.js';
 import * as PV from './pairView.js';
@@ -56,6 +59,7 @@ import * as OLV from './optionsLevels.js';
 import * as OEX from './optionsExport.js';
 import * as OAH from './optionsAhead.js';
 import * as OIN from './optionsIntraday.js';
+import { attachTape } from './optionTapeView.js';
 import * as OOR from './optionsOrders.js';
 import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { deriveBook, gammaField } from '../gammaLiveChart.js';
@@ -85,9 +89,11 @@ import './liveFigures.js';   // globalThis.deskLiveText: a sentence whose figure
 import * as CT from './cardTidy.js';   // the tidy full view (owner 2026-11-24): status strip, then and now, one level ladder, accordions
 import { sparkSvg, ccysOf, evCcy, againstCall } from './liveLayer.js';
 import * as HD from './humanDrivers.js';
+import { plainLines } from './fxMorningCore.js';
 import * as PL from './pairLead.js';   // the Pair page's first screen (2026-12-29)
 import { memFold, setPreview } from './memFold.js';
 import * as OLC from './optionsLeadCore.js';   // the line the Options tab opens on, its hand-offs, the one CFTC age (site map step 7, 2026-12-30)
+import './cotWeek.js';   // adding or cutting: what speculators did in the newest CFTC week
 import './posLineView.js';                      // the Positioning tab's joined line: funds, retail and options skew per market
 import { foldMap } from './memFold.js';
 import * as PP from './pairPlanCore.js';   // the line the Pair page's first screen ends in, the linked-market chip, the hand-offs (site map step 2, 2026-12-30)
@@ -109,8 +115,8 @@ import * as RYV from './realYieldsView.js';   // the real-yield layer beside the
 import * as FYV from './fedPathYieldsView.js';
 import * as BOEV from './boePathView.js';
 import * as MacroSubs from './macroSubtabs.js';
-import { foldLines as macroFoldLines, releasesSay } from './macroFoldLines.js';   // the one-line answer on each folded Macro board (page order, 2026-12-29)
-import { describeCurve } from '../curveBoardCore.js';
+import { foldLines as macroFoldLines, releasesSay, gapWithFx } from './macroFoldLines.js';   // the one-line answer on each folded Macro board (page order, 2026-12-29)
+import { describeCurve, plainCurve } from '../curveBoardCore.js';
 import { describe as describeCredit } from '../creditLiquidityCore.js';
 import { sayHtml as creditSayHtml } from './creditLiquidityView.js';
 import * as CbSummary from './cbSummaryCore.js';
@@ -134,7 +140,7 @@ import { ownerLink, ownerOnly } from './links.js';
 import { installReplayLink } from './replayLink.js';
 import * as MMV from './macroModelsView.js';
 import './chinaEmView.js';   // the China and emerging markets card under the Overview's EM gauges (sets globalThis.chinaEmHtml)
-import { creditWords } from '../creditWords.js';
+import { creditWords, creditTail } from '../creditWords.js';
 import { glowLine as bvGlowLine } from './boardViz.js';
 import { plumbingChainHtml, PLUMBING_CSS, headlineWordsHtml } from './plumbingView.js';   // Macro > Credit: the five-step plumbing read (2026-12-18)   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 
@@ -168,7 +174,7 @@ globalThis.ttMacroModels = { tot: MMV.totHtml, fci: MMV.fciHtml, taylor: MMV.tay
 const T = {
   tab: null, cache: {},
   chain: { inputs: null, loading: null, live: null, liveErr: null, liveTimer: null, read: {}, nodeSel: null, linkSel: null, showQuiet: true,
-    win: (() => { try { const r = localStorage.getItem('deskTerminalChainWin'); return r === 'live' ? 'live' : [1, 5, 20].includes(Number(r)) ? Number(r) : 20; } catch { return 20; } })() },
+    win: (() => { try { const r = localStorage.getItem('deskTerminalChainWin'); return r === 'live' ? 'live' : [1, 5, 20].includes(Number(r)) ? Number(r) : 'live'; } catch { return 'live'; } })() },   // opens on now (2026-12-31): a month's "oil has fallen" led the page on a day oil was up 4%
   pair: null, pairChart: null,
 };
 /** one promise per URL for the life of the page (the boards change daily at most; the chain-live feed is fetched fresh) */
@@ -192,11 +198,11 @@ function renderToday() {
   if (!root.dataset.built) {
     root.dataset.built = '1';
     root.innerHTML = `<div data-cof-due></div><div class="card glow" id="tt-chain">${loading('the chain')}</div>
-${sec('Global Read', 'every engine weighted by its evidence · coincident description, not a forecast')}<div id="tt-gr">${loading('the Global Read')}</div>
-${sec('Day Read', 'expected day size per market · failed its forward tests')}<div class="card" id="tt-day">${loading('the Day Read')}</div>
-<div class="tt-grid2" style="margin-top:14px"><div><div class="sec tt-sec" style="margin-top:0"><h2>Desk watch</h2><span class="lbl">conditions checked every 15 min</span></div><div class="card" id="tt-watch">${loading('the watch')}</div></div>
-<div><div class="sec tt-sec" style="margin-top:0"><h2>Precedent</h2><span class="lbl">what followed days like today, 20 sessions on</span></div><div class="card" id="tt-prec">${loading('the precedent study')}</div></div></div>
-${sec('Timeline', '20 sessions back, 20 ahead')}<div id="tt-tl">${loading('the timeline')}</div>
+${sec('Desk watch', 'conditions checked every 15 min')}<div class="card" id="tt-watch">${loading('the watch')}</div>
+${memFold({ id: 'chain.globalread', title: 'Global Read', preview: 'every engine weighted by its evidence, market by market · a description, not a forecast', attrs: 'style="margin-top:14px"', body: `<div id="tt-gr">${loading('the Global Read')}</div>` })}
+${memFold({ id: 'chain.dayread', title: 'Day Read', preview: 'expected day size per market · it failed its forward tests, so the size of day is the one on Today', body: `<div class="card" id="tt-day">${loading('the Day Read')}</div>` })}
+${memFold({ id: 'chain.precedent', title: 'Precedent', preview: 'what followed days like today, 20 sessions on', body: `<div class="card" id="tt-prec">${loading('the precedent study')}</div>` })}
+${memFold({ id: 'chain.timeline', title: 'Timeline', preview: '20 sessions back, 20 ahead', body: `<div id="tt-tl">${loading('the timeline')}</div>` })}
 ${sec('The week ahead', 'high-impact releases still to come, with how the last prints of the same release landed')}<div class="card" id="tt-week">${loading('the calendar')}</div>
 ${ownerOnly(`<p class="tt-note">The 20-day Market Outlook and the per-currency drill are on ${ownerLink('today.html', 'the older Today page')}; the per-pair drill is on the Pair tab here.</p>`)}`;
     if (!root.dataset.wired) {   // the tab can be rebuilt (the time machine moving): its listeners are attached once
@@ -259,6 +265,7 @@ function chainNow() {
 function drawChain() {
   const box = el('tt-chain'); if (!box || !T.chain.inputs) return;
   const C = T.chain, win = C.win, now = chainNow(), { links, sum } = now;
+  if (!NS.items && !C.newsAsked) { C.newsAsked = true; newsFeed().then(() => { if (T.tab === 'today' || el('tt-chain')) drawChain(); }).catch(() => {}); }   // the reasons (a copper tax, fighting) come from the day's headlines
   const pills = `<div class="tt-pills" role="group" aria-label="window">${CB.WINDOWS.map(w => `<button data-act="win" data-w="${w}" aria-pressed="${w === win}">${w === 'live' ? (C.live?.frozen ? 'Last session' : 'Live') : `${w}D`}</button>`).join('')}</div>`;
   const liveLine = win === 'live' ? `<div class="tt-note" style="margin-top:0">${C.live?.frozen ? `<span class="chip gold mkt-chip">market closed</span> The last session: ${h(new Date(C.live.window.from).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }))} to ${h(new Date(C.live.window.to).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }))} London (the close before the last one to the last close), because the FX week is shut. Those are the last prints, not a forecast. It goes live by itself at the reopen. Yields, the real yield, the Bund gap and the dollar are implied; a chip with no live price keeps its last print (dashed) and its links are not judged.` : C.live ? `Live since the last daily close (${h(new Date(C.live.refAt).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }))} London), refreshed every minute; last ${h(hm(Date.parse(C.live.asOf)))}. Yields, the real yield, the Bund gap and the dollar are implied; a chip with no live price keeps its last print (dashed) and its links are not judged.` : C.liveErr ? `Live feed: ${h(C.liveErr)}` : 'Fetching live prices…'}</div>` : '';
   // the Fed path against the yields (js/fedPathYieldsCore.js): one rule-built line for this window; nothing on Live (no per-meeting strip intraday)
@@ -266,18 +273,25 @@ function drawChain() {
   const fedLine = fw?.available && fw.sentence ? `<div class="tt-note" style="margin-top:0"><b>Fed path → 2Y</b> (priced, not a forecast): ${h(fw.sentence)} <span class="muted">${(() => { const a = Date.parse(fw.agoAsOf ?? ''), b = Date.parse(String(T.chain.fed.asOf ?? '').slice(0, 10)), n = Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 864e5) : fw.span; return `Measured between the futures archive's own snapshots${fw.agoAsOf ? ` of ${h(fw.agoAsOf)} and ${h(String(T.chain.fed.asOf ?? '').slice(0, 10))}` : ''} (${n} calendar day${n === 1 ? '' : 's'}; a snapshot is taken every day, weekends too)`; })()}, not the ${win === 1 ? 'one session' : `${win} sessions`} the chips use, so the 2Y move in this line can differ from the 2Y chip. Detail: Macro tab.</span></div>` : '';
   const watch = T.cache['/api/desk-watch'] && T._watch ? T._watch : null;
   const brokenNow = watch ? watch.states.filter(t => t.id.startsWith('chain-') && t.firing).length : null;
-  box.innerHTML = `<div class="tt-head"><span class="lbl">The chain, today: what usually moves with what</span><h2 style="flex-basis:100%">Energy → inflation → yields → real yields → the dollar → gold, commodity FX and bitcoin; fear → the yen and credit</h2><span class="r" style="margin-left:0">${pills}</span></div>
-<div class="tt-sum">${h(sum.headline)}${sum.unmeasured ? ` <span style="color:var(--gold)">${sum.unmeasured} of the ${links.length} links ${sum.unmeasured === 1 ? 'has' : 'have'} no data for this window${win === 5 || win === 1 ? ' (a series with no print inside it, or a print too old to judge on)' : ''}: not quiet, not judged.</span>` : ''}</div>
-${(() => { const u = win === 'live' || !sum.judged ? null : ((C.usual ??= {})[win] ??= CB.usualBreaks(T.chain.inputs, win)); return u ? `<div class="tt-note" style="margin-top:0">${h(u.text(sum.broken))}</div>` : ''; })()}
+  const usual = win === 'live' || !sum.judged ? null : ((C.usual ??= {})[win] ??= CB.usualBreaks(T.chain.inputs, win));
+  // PLAIN WORDS FIRST (owner, 2026-12-30/31; js/terminal/chainPlain.js): what is working together, what is not and why, then the diagram; every figure and note is the fold under it
+  const keep = [...box.querySelectorAll('details[data-keep][open]')].map(d => d.dataset.keep); if (box.querySelector('[data-keep="chain-more"]')) C.moreOpen = keep.includes('chain-more');
+  if (!document.getElementById('cpl-css')) { const st = document.createElement('style'); st.id = 'cpl-css'; st.textContent = CPL.CSS; document.head.appendChild(st); }
+  box.innerHTML = `<div class="tt-head"><span class="lbl">How the markets are working together</span><span class="r">${pills}</span></div>
+${CPL.storyHtml(CPL.chainStory(links, win, usual, win === 'live' || +win === 1 ? NS.items && { apart: win === 'live' ? ruledOutLinks(globalThis.deskStoryInputs?.()) : [], tariff: NS.items.some(x => Date.now() - x.ms < 864e5 && /\bcopper\b/i.test(x.title) && /\btariffs?\b/i.test(x.title)), war: NS.items.some(x => Date.now() - x.ms < 864e5 && (x.read?.tier ?? x.tier ?? 9) <= 2 && /\b(strikes?|attacks?|houthis?|iran|war|missiles?)\b/i.test(x.title)) } : null))}
+<div class="cg-wrap" id="tt-cg">${CB.chainSvg(links, { win, nodeSel: C.nodeSel, linkSel: C.linkSel, showQuiet: C.showQuiet })}</div>
+<div class="cg-legend"><span><i class="hold"></i>working the usual way</span><span><i class="broke"></i>the wrong way round</span><span><i class="quiet"></i>not moved enough to judge · <u data-act="quiet" role="button" tabindex="0">${C.showQuiet ? 'hide' : 'show'}</u></span><span>press a market or a line for the why</span></div>
+${C.linkSel ? linkCard(links.find(l => l.id === C.linkSel)) : ''}${C.nodeSel ? nodeCard(C.nodeSel, links) : ''}
+<details class="tdy-n" data-keep="chain-more"${C.moreOpen ? ' open' : ''}><summary>The details: every link with its figures, how often links break, and the written read</summary><div class="tt-sum">${h(sum.headline)}${sum.unmeasured ? ` <span style="color:var(--gold)">${sum.unmeasured} of the ${links.length} links ${sum.unmeasured === 1 ? 'has' : 'have'} no data for this window${win === 5 || win === 1 ? ' (a series with no print inside it, or a print too old to judge on)' : ''}: not quiet, not judged.</span>` : ''}</div>
+${(() => { const u = usual; return u ? `<div class="tt-note" style="margin-top:0">${h(u.text(sum.broken))}</div>` : ''; })()}
 <div class="tt-counts"><span class="vchip hold">${sum.holding} holding</span><span class="vchip broke">${sum.broken} broken</span><span class="vchip" title="Both ends have data and at least one is inside its noise floor">${sum.quiet} quiet</span>${sum.unmeasured ? `<span class="vchip" title="A series this link needs has no data for this window, or its last print is too old to judge on: these are not counted as quiet">${sum.unmeasured} no data</span>` : ''}${sum.notlive ? `<span class="vchip">${sum.notlive} not live</span>` : ''}${sum.assumed ? `<span class="vchip" title="Live, the real yield is the 10Y's implied move with breakevens held flat, so its links are not judged">${sum.assumed} assumed</span>` : ''}${brokenNow != null && win === 20 ? `<span class="chip" title="The desk watch judges the 20-day chain every 15 minutes and alerts on a break">watch: ${brokenNow} broken</span>` : ''}<span class="chip">${CB.winWord(win)}</span></div>
 ${liveLine}${fedLine}
-<div class="cg-wrap" id="tt-cg">${CB.chainSvg(links, { win, nodeSel: C.nodeSel, linkSel: C.linkSel, showQuiet: C.showQuiet })}</div>
-<div class="cg-legend"><span><i class="hold"></i>holding · flows the textbook way</span><span><i class="broke"></i>broken · both moved, the wrong way round</span><span><i class="quiet"></i>quiet · an end inside its noise floor, not judged · <u data-act="quiet" role="button" tabindex="0">${C.showQuiet ? 'hide' : 'show'}</u></span><span><i class="up"></i><i class="dn" style="margin-left:-4px"></i>chip ring = which way that thing moved · gold ring = the end of a broken link</span><span>hover for what it is · tap a chip or a link for the why · scrolls sideways on a phone</span></div>
-${C.linkSel ? linkCard(links.find(l => l.id === C.linkSel)) : ''}${C.nodeSel ? nodeCard(C.nodeSel, links) : ''}
+<div class="cg-legend"><span><i class="up"></i><i class="dn" style="margin-left:-4px"></i>chip ring = which way that thing moved · gold ring = the end of a broken link</span></div>
 ${chainReadHtml(links, now.vals)}
 ${linksList(links)}
 ${CSV.breakingHtml(C.stats, h)}
-<p class="tt-note">The arrows are the textbook's order, drawn by hand. Our own lead and lag test finds nearly every link moves on the same day, so an arrow is not proof that one market moved the other; tap a link for its measured correlation. It does not predict: yields → FX forward coupling is a banked null here, and none of these links is a validated forward signal. 5D and 20D count sessions (trading days) on a daily series, and each link compares both ends over the same dates. Floors are set for 20 sessions and scaled by √(sessions/20) on shorter windows (an assumption, not a test).</p>`;
+<p class="tt-note">The arrows are the textbook's order, drawn by hand. Our own lead and lag test finds nearly every link moves on the same day, so an arrow is not proof that one market moved the other; tap a link for its measured correlation. It does not predict: yields → FX forward coupling is a banked null here, and none of these links is a validated forward signal. 5D and 20D count sessions (trading days) on a daily series, and each link compares both ends over the same dates. Floors are set for 20 sessions and scaled by √(sessions/20) on shorter windows (an assumption, not a test).</p></details>`;
+  for (const k of keep) box.querySelector(`details[data-keep="${k}"]`)?.setAttribute('open', '');
 }
 
 function endTxt(e) { return e?.delta == null ? '—' : e.text; }
@@ -377,7 +391,7 @@ async function writeRead(force = false) {
   const rg = await J('/api/macro-regime-fx'), watch = T._watch;
   const setups = watch?.states ? watch.states.filter(t => t.claimId && t.firing).map(t => `  LIVE: ${String(t.label).replace(/^Setup watch · /, '')}`).join('\n') || null : null;
   await loadFedPath();
-  const snapshot = CB.chainSnapshot({ links: now.links, vals: now.vals, win: w, policy: rg?.policy ?? null, events: D.ev ?? [], setups, fedPath: fedPathChainLine(T.chain.fed, w) });
+  const snapshot = CB.chainSnapshot({ links: now.links, vals: now.vals, win: w, policy: rg?.policy ?? null, events: D.nx ?? D.ev ?? [], setups, fedPath: fedPathChainLine(T.chain.fed, w) });
   const r = await fetch(`/api/chain-read${force ? '?force=1' : ''}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ snapshot }) }).then(x => x.json()).catch(e => ({ ok: false, error: e.message }));
   C.read[w] = r?.ok ? { state: 'ready', data: r } : { state: 'error', data: cur.data, err: r?.error ?? 'no read' };
   if (C.win === w) drawChain();
@@ -517,7 +531,7 @@ function drawTimeline() {
   const logLines = (a, b) => { const L = logIn(a, b), seen = new Set(), u = L.filter(e => !seen.has(e.id) && seen.add(e.id)); return u.length ? `<div><span class="lbl">watch</span> ${u.slice(0, 4).map(e => h(nr(String(e.label).replace(/^Chain link broken: /, 'broke: ').replace(/^Setup watch · /, '')))).join(' · ')}${u.length > 4 ? ` · and ${u.length - 4} more` : ''}</div>` : ''; };
   const G10 = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 'NZ']);
   // D.ev is the one calendar (core event-calendar): a week back to four weeks ahead, one copy of each release
-  const ahead = CB.weekAheadRows(D.ev ?? [], [], { now, days: 28, countries: G10 }).rows;
+  const ahead = CB.weekAheadRows(D.nx ?? D.ev ?? [], [], { now, days: 28, countries: G10 }).rows;
   const evIn = (a, b) => { const seen = new Set(); return ahead.filter(e => e.ms > now + a * dd && e.ms <= now + b * dd).sort((x, y) => x.ms - y.ms).filter(e => { const k = `${e.country}|${e.event}|${Math.round(e.ms / 36e5)}`; return !seen.has(k) && seen.add(k); }); };
   const evLines = L => (L.length ? L.slice(0, 5).map(e => `<div><span class="mono">${h(dayName(e.ms))} ${h(hm(e.ms))}</span> ${h(e.country)} ${h(e.event)}</div>`).join('') + (L.length > 5 ? `<div class="muted">+${L.length - 5} more</div>` : '') : '<div class="muted">No high-impact release on the calendar yet.</div>');
   const chainNowN = (w?.states ?? []).filter(t => t.id.startsWith('chain-') && t.firing), firing = (w?.states ?? []).filter(t => t.firing && !t.id.startsWith('chain-'));
@@ -534,14 +548,14 @@ function drawWeek(es) {
   const box = el('tt-week'); if (!box) return;
   const now = Date.now(), hist = es?.series ?? {}, C = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 'NZ', 'CN']);
   // one copy per release; a forward row counts only with ForexFactory's own rating (chainBoard.weekAheadRows)
-  const wk = CB.weekAheadRows(D.ev ?? [], [], { now, days: 7, countries: C });
+  const wk = CB.weekAheadRows(D.nx ?? D.ev ?? [], [], { now, days: 9, countries: C });
   // 2026-12-30: rows dated today were dropped here and the card said "No high-impact release left this week" with the Fed minutes due at 19:00 the same evening.
   // weekAheadRows keeps only what is still to come, so every row it returns belongs on the card; today's sit first under "Today".
   const rows = wk.rows, ldn = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), today = ldn(now);
   const droppedNote = '';
-  if (!rows.length) { box.innerHTML = `<div class="muted">No high-impact release on the calendar in the next 7 days.${h(droppedNote)}</div>`; drawTimeline(); return; }
+  if (!rows.length) { box.innerHTML = `<div class="muted">No high-impact release on the calendar in the next nine days.${h(droppedNote)}</div>`; drawTimeline(); return; }
   const byDay = {}; for (const e of rows) (byDay[ldn(e.ms) === today ? `Today, ${dayName(e.ms)}` : dayName(e.ms)] ??= []).push(e);
-  const past = e => { const p = hist[`${String(e.country).toUpperCase()}|${String(e.event).trim().toLowerCase()}`] ?? []; if (!p.length) return '<span class="muted" style="font-size:11px" title="This card reads the store of past prints against consensus, and a release with no number (minutes, a speech) has none. What the market did after its past issues is on the Calendar tab.">no number to beat or miss; past moves are on the Calendar tab</span>';
+  const past = e => { const p = hist[`${String(e.country).toUpperCase()}|${String(e.event0 ?? e.event).trim().toLowerCase()}`] ?? []; if (!p.length) return '<span class="muted" style="font-size:11px" title="This card reads the store of past prints against consensus, and a release with no number (minutes, a speech) has none. What the market did after its past issues is on the Calendar tab.">no number to beat or miss; past moves are on the Calendar tab</span>';
     return `<span class="mono" title="${h(p.map(x => `${String(x.time ?? '').slice(0, 10)}: ${x.actual} vs ${x.estimate ?? '—'}`).join(' · '))}">${p.slice(0, 6).map(x => (x.beat === 'above' ? '<b class="up">▲</b>' : x.beat === 'below' ? '<b class="dn">▼</b>' : '<span class="muted">=</span>')).join(' ')}</span>`; };
   box.innerHTML = Object.entries(byDay).map(([d, es2]) => `<div class="lbl" style="margin:10px 0 2px">${h(d)}</div>${es2.map(e => `<div class="tt-row"><span class="mono" style="min-width:44px">${h(hm(e.ms))}</span><b style="min-width:26px">${h(e.country)}</b><span style="flex:1;min-width:140px">${h(e.event)}${e.estimate ? ` <span class="muted">est ${h(e.estimate)}</span>` : ''}</span>${past(e)}</div>`).join('')}`).join('')
     + `<p class="tt-note">▲ above forecast · ▼ below · = in line, newest first. A run of beats or misses is the context that makes the next one readable; it is not a forecast of it.${h(droppedNote)}</p>`;
@@ -592,7 +606,7 @@ const CARD_LOAD = {
   pos: (n, c, legs, mine) => { pairPos(n); },
   ac: (n, c, legs, mine) => { J('/api/autocorrelation').then(d => { const b = mine() && el('tt-p-ac'); if (b) b.innerHTML = ACV.pairCard(d, n); }); },
   ll: (n, c, legs, mine) => { J('/api/lead-lag').then(d => { const b = mine() && el('tt-p-ll'); if (b) b.innerHTML = LLV.pairCard(d, n); }); },
-  opt: (n, c, legs, mine) => { Promise.all([J('/api/oi-today'), J('/api/options-history'), J('/api/core/oi')]).then(([oi, hist, core]) => { const b = mine() && el('tt-p-opt'); if (!b) return; b.innerHTML = OPV.pairCard(n, { oi, hist, core }); b.querySelector('[data-goto-options]')?.addEventListener('click', e => { e.preventDefault(); document.querySelector('#tabs [data-t="options"]')?.click(); }); }); },
+  opt: (n, c, legs, mine) => { Promise.all([J('/api/oi-today'), J('/api/options-history'), J('/api/core/oi'), J('/api/options-skew')]).then(([oi, hist, core, skew]) => { const b = mine() && el('tt-p-opt'); if (!b) return; b.innerHTML = OPV.pairCard(n, { oi, hist, core, skew }); b.querySelector('[data-goto-options]')?.addEventListener('click', e => { e.preventDefault(); document.querySelector('#tabs [data-t="options"]')?.click(); }); }); },
   news: (n, c, legs, mine) => { newsFeed().then(() => { const b = mine() && el('tt-p-news'); if (!b) return; drawPairNews(b, n, c); }); },
   carry: (n, c, legs, mine) => { Promise.all([J('/api/carry-vol'), J('/api/options-skew')]).then(([cv, sk]) => mine() && pairCarry(n, cv, sk)); },
   hours: (n, c, legs, mine) => { Promise.all([J('/api/session-heat'), J(`/api/desk-season?inst=${n}`)]).then(([sh, ss]) => mine() && pairHours(n, sh, ss)); },
@@ -640,7 +654,7 @@ const PAIR_CALL_LS = 'desk.pair.call.v1', PAIR_LEAD = ['rates', 'opt'];
 function pairCallFold(n, c) {
   // a card with no desk commentary has nowhere else to say what would change it, and an older card carries its morning rows: both keep the call rows
   const rows = c.call && c.commentary ? '' : `<div data-lv-thennow="${h(n)}" data-part="call">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: '', part: 'call' })}</div>`;
-  return `<details class="acall" id="tt-p-call"${(lsGet(PAIR_CALL_LS) ?? (DIR[c.rating] ? 'open' : 'shut')) === 'open' ? ' open' : ''}><summary title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${c.call === 'FLAT' ? `<span class="chip" data-call="FLAT" title="${h(`The site's call: the kept bias system (swing book and asset bias). ${c.callWhy ?? ''}`)}">flat · no call</span>` : `${rateChipC(c)}${gradeChip(c)}`}${globalThis.deskUpdChip?.(n) ?? ''}<span class="muted" style="font-size:12px">reasons, commentary and what would change it</span></summary>
+  return `<details class="acall" id="tt-p-call"${(lsGet(PAIR_CALL_LS) ?? (DIR[c.rating] ? 'open' : 'shut')) === 'open' ? ' open' : ''}><summary title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${c.call === 'FLAT' ? `<span class="chip" data-call="FLAT" title="${h(`The site's call: the kept bias system (swing book and asset bias). ${c.callWhy ?? ''}`)}">flat · no call</span>` : `${rateChipC(c)}${gradeChip(c)}`}${globalThis.deskUpdChip?.(n) ?? ''}<span class="muted" style="font-size:12px">${c.call === 'FLAT' ? 'a separate rule from the macro lean above: it speaks only when its own score is strong enough. Reasons and what would change it' : 'reasons, commentary and what would change it'}</span></summary>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${readHtml(c)}${keptScoreHtml(c)}</div>
 ${callLinesHtml(c, true)}${commentaryHtml(c, true, n)}${rows}${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
 ${(() => {
@@ -652,10 +666,10 @@ ${(() => {
 // What drives this follows the rates and options cards (2026-12-29), folded with the analysts' one-line sum on the closed line
 function pairDrivesFold(n) {
   const body = whatDrivesHtml(n); if (!body) return '';
-  let pre = ''; try { const x = HD.directional(cardDrivers(D.run, n, { cap: 12 })), pts = (x.analysts ?? []).reduce((a, b) => a + (b.points?.length ?? 0), 0); pre = `${pts} point${pts === 1 ? '' : 's'} from the analysts${globalThis.deskRunAt?.() ? `, ${h(globalThis.deskRunAt())}` : ''}: ${h(HD.summaryLine(x.analysts, nice(n)))}`; } catch { /* the closed line stays bare */ }
+  let pre = ''; try { const x = HD.directional(cardDrivers(D.run, n, { cap: 12 })), pts = (x.analysts ?? []).reduce((a, b) => a + (b.points?.length ?? 0), 0); pre = `${pts} point${pts === 1 ? '' : 's'} from the site's AI analysts${globalThis.deskRunAt?.() ? `, ${h(globalThis.deskRunAt())}` : ''}. Read them for the reasons: their up or down marks have been right about half the time, and the count is in Record.`; } catch { /* the closed line stays bare */ }
   // 2026-12-30 (site map 2.8): "The desk's view" (the group analysts before the Head of Desk) is the first block inside this panel, not a fold of its own
   let desk = ''; try { const dv = globalThis.deskViewHtml?.(n) ?? ''; if (dv) desk = `<div class="pp-desk"><span class="lbl">The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk${globalThis.deskRunAt?.() ? `, written ${h(globalThis.deskRunAt())}` : ''}</span></span>${dv}</div>`; } catch { /* the panel keeps the analysts' points */ }
-  return memFold({ id: 'pair.drives', title: 'What drives this', preview: pre, body: desk + body, attrs: 'id="tt-p-drives" style="margin-top:14px"' });
+  return memFold({ id: 'pair.drives', title: 'What the morning analysts said', preview: pre, body: desk + body, attrs: 'id="tt-p-drives" style="margin-top:14px"' });
 }
 // ── the first screen (2026-12-29): price, range used, the nearest levels, the call and the desk's read, the next release, what pushes the score. Every figure is one the page
 // already holds; it is drawn again with each live read, in place.
@@ -673,15 +687,15 @@ function paintPairLinked(root, n) {
 function drawPairLead() {
   const n = T.pair, root = el('pair'), box = root?.querySelector('[data-pl-lead]'); if (!box || box.dataset.plLead !== n) return;
   const L = globalThis.liveLayer, live = L?.payload?.() ?? null, m = L?.move?.(n) ?? null, c = D.cards?.[n] ?? null, now = Date.now(), ccys = marketCcys(n);
-  const q = pairCard(n, c), qc = q.card;
-  const shown = tradeOpen() ? qc : noPlan(qc), at = L?.at?.() ?? null, ev = PL.eventsAhead(D.ev, ccys, { now, ccyOf: evCcy }), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
+  const q = pairCard(n, c), qc = q.card, mb = globalThis.pairStoryUi?.bias?.(n) ?? null;
+  const shown = tradeOpen() ? qc : noPlan(qc), at = L?.at?.() ?? null, ev = PL.eventsAhead(D.cal ?? D.ev, ccys, { now, ccyOf: evCcy }), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
   const rows = CT.mergedLevels(shown, m, optionLevels(n));
   // the median day is core range used's own (the QLIKE lines' median): room left is read back from the share it reports, so the line and the tile cannot disagree
-  const medianPct = m && m.rangeUsed > 0 && m.open > 0 && m.hi > m.lo ? ((m.hi - m.lo) / m.open * 100) / m.rangeUsed : qc?.levels?.medianPct ?? null;
-  set(root.querySelector('[data-pp-plan]'), PP.planHtml(PP.planLine({ inst: n, name: nice(n), card: c, m, medianPct, rows, events: ev, now, linesDate: qc?.levels?.date ?? null, lineWhy: qc?.levels ? '' : q.why })));
+  const medianPct = q.qlike && qc?.levels?.medianPct > 0 ? qc.levels.medianPct : m && m.rangeUsed > 0 && m.open > 0 && m.hi > m.lo ? ((m.hi - m.lo) / m.open * 100) / m.rangeUsed : qc?.levels?.medianPct ?? null;
+  set(root.querySelector('[data-pp-plan]'), PP.planHtml(PP.planLine({ inst: n, name: nice(n), card: c, bias: mb, m, medianPct, rows, events: ev, now, linesDate: qc?.levels?.date ?? null, lineWhy: qc?.levels ? '' : q.why })));
   paintPairLinked(root, n);
   T.pairDue = { ev, ccys }; setPreview('pair.events', h(PP.dueLine({ events: ev, printed: T.pairPrinted?.n === n ? T.pairPrinted : null, ccys, now })), root);
-  set(box, PL.leadHtml({ inst: n, m, card: c, now, rows, biases: D.ccy, ccys, runAt: globalThis.deskRunAt?.() ?? '', events: ev, readAt: at ? `${hm(at)} London` : '', against: againstCall(c?.rating, m),
+  set(box, PL.leadHtml({ inst: n, m, card: c, bias: mb, now, rows, biases: D.ccy, ccys, runAt: globalThis.deskRunAt?.() ?? '', events: ev, readAt: at ? `${hm(at)} London` : '', against: againstCall(c?.rating, m),
     spark: m ? sparkSvg(m.path, m.open, 160, 30) : '', callHtml: c ? `${callChipHtml(c)}${gradeChip(c)}${globalThis.deskUpdChip?.(n) ?? ''}` : '<span class="chip">no card today</span>',
     drives: '<a href="#" class="pl-s" data-pl-goto="pair.drives">the analysts\' reasons ↓</a>' }));
   const sh = E?.['session-heat'];
@@ -691,6 +705,8 @@ function drawPairLead() {
   for (const e of root.querySelectorAll('[data-mv]')) { const q = L?.move?.(e.dataset.mv); const t = Number.isFinite(q?.nowU) ? `${sg(q.nowU, 1)}u` : ''; if (e.textContent !== t) e.textContent = t; }
 }
 addEventListener('marketlive', () => { if (T.tab === 'pair') { try { drawPairLead(); } catch (e) { console.warn('pair lead', e); } } });
+addEventListener('macrobias', () => { if (T.tab === 'pair') { try { drawPairLead(); } catch (e) { console.warn('pair lead', e); } } });
+addEventListener('sheetheld', () => { if (T.tab === 'options') { try { T.optDrawLead?.(); } catch (e) { console.warn('options lead', e); } } });
 addEventListener('qlikeday', () => { if (T.tab === 'pair') { try { drawPairLead(); } catch (e) { console.warn('pair lead', e); } } });
 // the pinned strip repeats the tiles, so it comes in only when they have scrolled away
 function watchPairLead(root) {
@@ -722,12 +738,16 @@ async function renderPair() {
 <div data-lv-pstrip="${h(n)}"></div>
 <div class="card glow"><div class="pl-head"><h2>${h(nice(n))}</h2><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span><span data-pp-linked></span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}</div><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
 <div data-pair-story="${h(n)}" data-pst-name="${h(nice(n))}" data-pst-legs="${h((legs ?? []).join(','))}"><p class="muted" style="margin:0 0 12px">Reading what is moving ${h(nice(n))}…</p></div>
-<div data-pl-lead="${h(n)}"></div><div data-pp-plan></div>
-<div class="pp-stage"><div class="pp-col"><div class="sfc" data-surface="panel.pair.sheet"><div class="ms" data-ms-sheet="${h(n)}"><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div></div>
+${legs?.length === 2 && legs.every(c => /^(USD|EUR|GBP|JPY|CAD|AUD|NZD|CHF)$/.test(c)) ? `<div class="sfc" data-surface="panel.pair.economy"><div data-pair-economy="${h(n)}"><p class="muted" style="margin:12px 0 0">The two economies side by side: still loading…</p></div></div>` : ''}
+<div data-pl-lead="${h(n)}"></div>
+<div class="pp-stage"><div class="pp-col"><div class="sfc" data-surface="panel.pair.sheet"><div class="ms" data-ms-sheet="${h(n)}"><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div>
+${memFold({ id: 'pair.odds', title: 'What usually happens from here, and days like today', preview: 'past odds: how far, never which way', attrs: 'style="margin-top:12px"', body: `<div class="sfc" data-surface="panel.pair.fromhere"><div data-from-here="${h(n)}"><p class="muted" style="margin:12px 0 0">Gathering what usually happens from here…</p></div></div>
+<div class="sfc" data-surface="panel.pair.dayslike"><div data-days-like="${h(n)}"><p class="muted" style="margin:12px 0 0">Counting the days that began like today…</p></div></div>` })}</div>
 <div class="pp-col"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
 <div class="pl-row" data-pl-row></div>
 ${memFold({ id: 'pair.events', title: 'Due and just printed', body: `${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}<div data-pl-events></div><div class="sfc" data-surface="panel.pair.surprises"><div id="tt-p-sp" style="margin-top:10px" hidden></div></div><p class="tt-note" style="margin:8px 0 0"><a href="#cal" data-pp-go="cal">The whole calendar ›</a></p>`, attrs: 'style="margin-top:12px"' })}
+${memFold({ id: 'pair.sotoday', title: 'Today in one line', preview: 'the lean, the range used, the next levels and the next release, as chips', cls: 'mf-small', body: '<div data-pp-plan></div>' })}
 ${memFold({ id: 'pair.engine', title: 'Level engine', preview: `the chance of any price on ${h(nice(n))} today or this week, and which of two prices comes first · how far, never which way`, cls: 'mf-small', body: '<div class="sfc" data-surface="panel.insight.reach"><div class="in-panel" data-pp-engine><p class="muted" style="margin:0">Opening the Level engine…</p></div></div>' })}
 ${memFold({ id: 'pair.headline', title: 'Latest headline', preview: 'what the news reader made of the newest headline on this market: a reading of the words, not what price has done', cls: 'mf-small', body: '<div class="pl-news" data-pl-news></div><p class="tt-note" style="margin:6px 0 0">The reading of a headline has been right about as often as chance. Every headline, with its time, is on the News tab.</p>' })}
 ${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'which forecast lines these are, and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and today's forecast lines, each tagged with its date. They are the QLIKE lines: the open, and how far the day's high and low usually reach from it (p50, p75, p90), each line from the method that scored best for that line. They are hung on the 00:00 London open and held all day, and they are the same prices as the Morning sheet beside the chart and the Chart tab. A market the QLIKE lines do not cover keeps the desk card's own lines, and the note under the chart says so${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}
@@ -836,7 +856,7 @@ async function pairChart(n, c) {
     const lineCard = () => pairCard(n, c);
     const dayLines = () => {
       const q = lineCard(), L = q.card?.levels, old = q.qlike ? null : globalThis.deskOldLines?.(c, n) ?? null, w = q.qlike ? `${lineDay(L.date)} ` : old ? `${old.day} ` : '', lv = [], k = (a, b) => (old ? b : a);
-      if (L) { lv.push({ price: L.open, kind: k('daily_open', 'vbIdle'), label: `${w}open` }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: k('pdl', 'vbIdle'), label: `${w}high ${q}` }); lv.push({ price: L.down?.[q], kind: k('pdh', 'vbIdle'), label: `${w}low ${q}` }); } }
+      if (L) { lv.push({ price: L.open, kind: k('daily_open', 'vbIdle'), label: `${w}open` }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: k('pdl', 'vbIdle'), label: plainLines(`${w}high ${q}`) }); lv.push({ price: L.down?.[q], kind: k('pdh', 'vbIdle'), label: plainLines(`${w}low ${q}`) }); } }
       const o = old ? globalThis.liveLayer?.move?.(n)?.open : null; if (Number.isFinite(o)) lv.push({ price: o, kind: 'daily_open', label: 'today\'s open' });
       return lv;
     };
@@ -907,14 +927,16 @@ async function renderDeep() {
   const opts = Object.entries(GROUPS).map(([g, gl]) => { const xs = list.filter(x => groupOf(x) === g); return xs.length ? `<optgroup label="${h(gl)}">${xs.map(x => `<option value="${x}"${x === n ? ' selected' : ''}>${h(nice(x))}</option>`).join('')}</optgroup>` : ''; }).join('');
   root.innerHTML = `<div class="tt-pick"><label class="lbl" for="dd-sel">Market</label><select id="dd-sel">${opts}</select><button type="button" class="btn" id="dd-pair">&larr; ${h(nice(n))} page</button><span class="muted" style="margin-left:auto">the reference cards for one market, one section at a time or all of them</span></div>
 <h2 style="margin:10px 0 8px;font:700 22px var(--sans)">${h(nice(n))} <span class="muted" style="font-weight:500;font-size:15px">deep dive</span></h2>
+<div data-deep-digest="${h(n)}" data-dd-name="${h(nice(n))}" data-dd-legs="${h((PV.legsOf(n) ?? []).join(','))}"></div>
 <div class="tt-pills" role="tablist" aria-label="Deep dive sections" style="display:flex;flex-wrap:wrap;gap:8px">${[...DEEP_SECTIONS, DEEP_ALL].map(x => `<button type="button" class="btn" role="tab" data-dsec="${x.key}" aria-selected="${x.key === sec.key}" aria-pressed="${x.key === sec.key}">${h(x.label)}</button>`).join('')}</div>
-<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(sec.cards)}</div>`;
+<div class="tt-grid2 tt-own dd-cols" style="margin-top:14px">${deepCardsHtml(sec.cards)}</div>`;
   root.querySelector('#dd-sel').onchange = e => openDeep(e.target.value, sec.key);
   root.querySelector('#dd-pair').onclick = () => openPair(n);
   root.querySelectorAll('[data-dsec]').forEach(b => (b.onclick = () => openDeep(n, b.dataset.dsec)));
   wire(root);
   loadCards(n, c, legs, sec.cards);
 }
+addEventListener('marketlive', () => { const sp = el('opt-spot'), v = T.optMkt ? globalThis.liveLayer?.last?.(T.optMkt) : null; if (sp && sp.offsetParent && Number.isFinite(v)) sp.textContent = ORD.px(v); });   // the Options bar's big figure is the live price
 addEventListener('marketlive', () => fillOptionQuotes(document));   // the quoted option levels follow the live price
 globalThis.openDeepPage = openDeep;
 globalThis.deskPairMarket = () => T.pair ?? null;   // the market chosen on Pair / Deep dive: the Chart and River tabs open on it
@@ -928,7 +950,7 @@ function pairGR(n, g) {
   const drv = (k.range?.drivers ?? []).map(d => `${h(d.why)} ×${d.mult}`).join(' · ') || 'no conditioner active';
   box.innerHTML = `<div class="ch"><span class="lbl">Global Read · the pair drill</span><span class="r">${stanceChip(k.plan?.stance)}</span></div>
 <div style="font-size:13px"><b>${h(londonHours(k.plan?.lines ?? ''))}</b></div>
-<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div><div class="tt-tile" title="The median high-to-low range of the chosen range line: half of days are smaller, half larger. It is NOT the ruler behind 'Range used' and the Morning sheet: those use the fitted volatility model's median day. The two are separate forecasts of the same day and can be far apart, most of all on the Nasdaq."><div class="lbl">Median day, chosen range line</div><div class="v">${k.range?.expectedHl ?? '—'}%</div><div class="s">${k.range?.mult === 1 ? 'unchanged by today\'s conditions' : `its own ${k.range?.hlP50 ?? '—'}% × ${k.range?.mult ?? '—'} for today's conditions`}${(() => { const ml = globalThis.liveLayer?.move?.(n), md = ml && ml.rangeUsed > 0 && ml.hi > ml.lo && ml.open > 0 ? (ml.hi - ml.lo) / ml.open * 100 / ml.rangeUsed : null; return `. Not the ruler for "range used": that is the fitted model's median day${md && ml.rangeUsed >= 0.2 ? `, about ${md.toPrecision(2)}%` : ''}`; })()}</div></div></div>
+<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Beyond p75</div><div class="v">${pctTxt(k.range?.pAbove75)}</div><div class="s">25% is a normal day</div></div>${(() => { const ml = globalThis.liveLayer?.move?.(n), ql = pairCard(n, D.cards?.[n]), md = ql.qlike && ql.card?.levels?.medianPct > 0 ? ql.card.levels.medianPct : ml && ml.rangeUsed > 0 && ml.hi > ml.lo && ml.open > 0 ? (ml.hi - ml.lo) / ml.open * 100 / ml.rangeUsed : null; return `<div class="tt-tile" title="The site's one size of day: half of days travel less than this from high to low, half more. Range used is measured against it.${k.range?.hlP50 ? ` The Global Read is scored on its own older range line, ${k.range.hlP50}% for today; that figure is kept for its record only.` : ''}"><div class="lbl">Median day, high to low</div><div class="v">${md ? `${md.toFixed(2)}%` : '–'}</div><div class="s">${md ? 'the size of day used everywhere on the site' : 'needs a live price and today\'s forecast'}</div></div>`; })()}</div>
 <div class="muted">${drv}</div>
 <p class="tt-note">${h(k.behaviour?.label ?? '')}${k.behaviour?.why ? ` — ${h(k.behaviour.why)}` : ''}${g?.meta?.asOf ? ` · worked out ${h(new Date(g.meta.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London` : ''}. The fast-start rule in the text is a rule to watch for; this card does not check it for today.</p>`;
 }
@@ -957,8 +979,8 @@ function pairRates(n, g) {
   const row10 = `<b data-rg10l="${h(n)}" title="10-year government yields, ${h(a)} minus ${h(b)}, on the newest day both sides published (/api/core/rate-gap, from the series of /api/global-yields)">10-year gap${g10?.ok && g10.date ? `, as of ${h(dMon(g10.date))}` : ''}</b><span class="mono" data-rg10="${h(n)}">${g10?.ok ? `${sg(g10.bp, 1)} bp` : `<span class="muted" style="font-family:var(--sans)">${h(g10 ? `no daily ${g10.miss.join('/')} 10-year yield on this site` : 'not loaded')}</span>`}</span>`;
   const zs = ca?.spreadZ != null || cb?.spreadZ != null;
   box.innerHTML = `<div class="lbl">Rates · ${a} minus ${b}</div>
-<div class="tt-kv" style="margin-top:8px">${row('Policy', gap.policy, 'pp', 'policy rates from each bank (/api/policy-rates)')}${RRV?.pairRowsHtml?.(RRV.data(), a, b) ?? '<b>2-year gap</b><span class="muted">not loaded</span>'}${row10}${row(`10-year minus inflation${gap.real != null && cpiMon ? `, ${h(new Date(`${cpiMon}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }))} (monthly)` : ''}`, gap.real, 'pp', '10Y yield minus CPI y/y, monthly (/api/real-yield): backward-looking, not the TIPS / index-linked real yield', miss(D.ry, 'latestReal', '10Y minus CPI in the feed (it covers USD, EUR and CHF)'))}${zs ? `<b title="The LEVEL of each currency's short-rate gap to the US against its own past levels (Global Read, monthly series for some legs). The z on the row above is for the CHANGE.">Level of the gap against its past, z</b><span class="mono">${a} ${a === 'USD' ? 'is the base' : sg(ca?.spreadZ)} · ${b} ${b === 'USD' ? 'is the base' : sg(cb?.spreadZ)}</span>` : ''}</div>
-<div class="tt-kv" style="margin-top:10px">${[a, b].map(x => `<b>${x}</b><span>${pol(x) ? `policy ${typeof polTxt === 'function' ? polTxt(x) : pct(pol(x).rate)}` : ''}${D.sc?.cbSentiment?.[x] ? ` · ${h(D.sc.cbSentiment[x].regime.toLowerCase())} (${D.sc.cbSentiment[x].score})` : ''}${D.ry?.byCcy?.[x]?.latestReal != null ? ` · <span title="the 10-year yield less CPI year on year, monthly: not the TIPS real yield">10y minus inflation ${D.ry.byCcy[x].latestReal}%</span>` : ''}</span>`).join('')}</div>
+<div class="tt-kv" style="margin-top:8px">${row('Policy', gap.policy, 'pp', 'policy rates from each bank (/api/policy-rates)')}${RRV?.pairRowsHtml?.(RRV.data(), a, b) ?? '<b>2-year gap</b><span class="muted">not loaded</span>'}${row10}${row(`10-year minus inflation${gap.real != null && cpiMon ? `, ${h(new Date(`${cpiMon}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }))} (monthly)` : ''}`, gap.real, 'pp', '10Y yield minus CPI y/y, monthly (/api/real-yield): backward-looking, not the TIPS / index-linked real yield', miss(D.ry, 'latestReal', '10Y minus CPI in the feed (it covers USD, EUR and CHF)'))}${zs ? `<b title="In standard deviations of its own past (z). The LEVEL of each currency's short-rate gap to the US against its own past levels (Global Read, monthly series for some legs). The z on the row above is for the CHANGE.">The gap against its own past</b><span class="mono">${a} ${a === 'USD' ? 'is the base' : sg(ca?.spreadZ)} · ${b} ${b === 'USD' ? 'is the base' : sg(cb?.spreadZ)}</span>` : ''}</div>
+<div class="tt-kv" style="margin-top:10px">${[a, b].map(x => `<b>${x}</b><span>${pol(x) ? `policy ${typeof polTxt === 'function' ? polTxt(x) : pct(pol(x).rate)}` : ''}${D.sc?.cbSentiment?.[x] ? ` · <span title="tone score ${h(D.sc.cbSentiment[x].score)}">its statements lean ${({ hawkish: 'towards higher rates', dovish: 'towards lower rates' })[D.sc.cbSentiment[x].regime.toLowerCase()] ?? h(D.sc.cbSentiment[x].regime.toLowerCase())}</span>` : ''}${D.ry?.byCcy?.[x]?.latestReal != null ? ` · <span title="the 10-year yield less CPI year on year, monthly: not the TIPS real yield">10y minus inflation ${D.ry.byCcy[x].latestReal}%</span>` : ''}</span>`).join('')}</div>
 <div class="sfc" data-surface="panel.pair.rategap"><div class="rg" data-rg="${h(n)}"></div></div>
 ${memFold({ id: 'pair.ratesnote', cls: 'mf-small', title: 'How to read the rates', preview: 'context: rate gaps were tested here as a guide to direction and did not work', body: `<p class="tt-note" style="margin:0">Two different z figures: on the change row, z compares that change with the gap's own usual change over the same number of days (which is not zero, so a small rise can carry a small minus z)${zs ? '; on the level row it compares where the gap stands with its own past levels' : ''}. ${a === 'EUR' || b === 'EUR' ? 'The euro 2-year is the ECB\'s curve of AAA euro-area bonds; the 10-year is the German Bund. ' : ''}${a === 'USD' || b === 'USD' ? fedWords() : ''}Rate gaps were tested here as a guide to direction and did not work, so this is context.</p>` })}`;
   // the gap and the price on one dated chart (js/terminal/rateGapView.js, /api/core/rate-gap)
@@ -979,16 +1001,23 @@ async function pairPos(n) {
   if (T.pair !== n || !el('tt-p-pos')) return;
   const key = { EURUSD: 'EUR', GBPUSD: 'GBP', USDJPY: 'JPY', AUDUSD: 'AUD', USDCAD: 'CAD', USDCHF: 'CHF', NZDUSD: 'NZD', GOLD: 'GOLD', NQ: 'NQ', SPX500: 'SPX' }[n], S = hist?.series?.[key];
   box.innerHTML = `<div class="lbl">Positioning</div>
-${ct ? `<div class="tt-row"><b>COT speculators</b><span class="chip ${ct.side === 'long' ? 'up' : ct.side === 'short' ? 'dn' : ''}">${h(ct.label ?? ct.zone ?? '–')}</span><span class="mono" title="Where the net share stands among the last three years of reports (156 weeks): 0 = the most short of them, 100 = the most long">${ordinal(ct.pct ?? '–')} percentile of 3 years · share ${sg(ct.share, 1)}%</span><span class="muted" style="flex-basis:100%">${h(ct.line ?? '')} <span class="chip" style="font-size:9px">${h(ct.verdict ?? '')}</span> · positions as of ${h(ct.reportDate ?? '')}, ${ct.reportDate && D.cot?.reportDate && ct.reportDate < D.cot.reportDate ? `older than the newest report held (${h(D.cot.reportDate)})` : 'the newest report held'}</span></div>${S ? `<div>${spk(S.specShare.map(Number), 300, 40, 'var(--pur2)')}<div class="muted" style="font-size:11px">speculators' net share, ${h(S.dates[0])} → ${h(S.dates.at(-1))}${['USDJPY', 'USDCAD', 'USDCHF'].includes(n) ? ` (in ${n} terms: above zero is net long the dollar against the ${key})` : ''}</div></div>` : ''}` : '<div class="muted">No COT row for this market.</div>'}
+${ct ? `<div class="tt-row"><b>COT speculators</b><span class="chip ${ct.side === 'long' ? 'up' : ct.side === 'short' ? 'dn' : ''}">${h(ct.label ?? ct.zone ?? '–')}</span><span class="mono" title="Where the net share stands among the last three years of reports (156 weeks): 0 = the most short of them, 100 = the most long">${ordinal(ct.pct ?? '–')} percentile of 3 years · share ${sg(ct.share, 1)}%</span><span class="muted" style="flex-basis:100%">${ct.sym ? `<span data-cotweek="${h(ct.sym)}" data-rep="${h(ct.reportDate ?? '')}" data-long="1"></span> ` : ''}${h(ct.line ?? '')} <span class="chip" style="font-size:9px">${h(ct.verdict ?? '')}</span> · positions as of ${h(ct.reportDate ?? '')}, ${ct.reportDate && D.cot?.reportDate && ct.reportDate < D.cot.reportDate ? `older than the newest report held (${h(D.cot.reportDate)})` : 'the newest report held'}</span></div>${S ? `<div>${spk(S.specShare.map(Number), 300, 40, 'var(--pur2)')}<div class="muted" style="font-size:11px">speculators' net share, ${h(S.dates[0])} → ${h(S.dates.at(-1))}${['USDJPY', 'USDCAD', 'USDCHF'].includes(n) ? ` (in ${n} terms: above zero is net long the dollar against the ${key})` : ''}</div></div>` : ''}` : '<div class="muted">No COT row for this market.</div>'}
 ${cr ? `<div class="tt-row"><b>Retail (OANDA)</b><span style="flex:1;min-width:120px"><span class="gauge" style="display:flex"><i style="width:${cr.long}%;background:var(--up)"></i><i style="width:${100 - cr.long}%;background:var(--dn)"></i></span></span><span class="mono">${cr.long.toFixed(0)}% long${cr.d24 != null ? ` <span class="${dirCls(cr.d24)}" title="change in the share long over the last 24 hours, percentage points">${sg(cr.d24, 1)}pp in 24 h</span>` : ''}</span>${globalThis.dataAge?.bookChip(cr.at) ?? ''}</div>` : `<div class="muted">${D.retail?.instruments ? 'No retail book for this market.' : 'The retail book did not load.'}</div>`}
 <p class="tt-note">Context, not a signal: the COT positioning factor tested null for direction here.</p>`;
+  globalThis.fillCotWeek?.(box);
+}
+/** What options charge for the pair's movement against what it has been doing: one sentence on size (issue B04-131, 2026-12-31). */
+function carryVolSay(s, r) {
+  const a = s?.atm, v = r?.vol; if (!(a > 0) || !(v > 0)) return '';
+  const q = a / v;
+  return `<p style="margin:8px 0 0">Options price movement of ${a.toFixed(1)}% a year; the pair has been moving at ${(+v).toFixed(1)}%. ${q > 1.15 ? 'They charge for more movement than it has been making.' : q < 0.87 ? 'They charge for less movement than it has been making.' : 'The two are about the same.'} That is about size, not direction.</p>`;
 }
 function pairCarry(n, cv, sk) {
   const box = el('tt-p-carry'); if (!box) return;
   // the skew board keys its rows by its own ids (NQ, ES, WTI ...), so the Nasdaq and the S&P were told "no options row" while the board held one (2026-12-30)
   const SK_ID = { NQ: 'NQ', NAS100: 'NQ', SPX500: 'ES', US500: 'ES', WTI: 'WTI', GOLD: 'GOLD', XAUUSD: 'GOLD' }[n];
   const r = cv?.ok ? PV.rowFor(cv.rows, n) : null, s = sk?.ok ? PV.rowFor(sk.rows, n) ?? (SK_ID ? (sk.rows ?? []).find(x => x.id === SK_ID) ?? null : null) : null;
-  box.innerHTML = `<div class="lbl">Carry against vol</div>${r ? `<div class="tt-kv" style="margin-top:8px"><b>Carry</b><span class="mono ${dirCls(r.carry)}">${sg(r.carry)}% a year (${h(r.base)} ${cv.rates?.[r.base] ?? '?'}% − ${h(r.quote)} ${cv.rates?.[r.quote] ?? '?'}%)</span><b title="How much the pair has actually moved: the last 20 daily moves, scaled to a year">Realised vol, 20 days</b><span class="mono">${r.vol}% a year</span><b>Carry / vol</b><span class="mono">${r.ratio} · the side that receives it is ${h(r.side)}</span></div>` : `<p class="muted">${h(cv?.ok ? `${nice(n)} pays no interest difference, so it is not on the carry board.` : cv?.error ?? 'No carry board.')}</p>`}
+  box.innerHTML = `<div class="lbl">Carry against vol</div>${r ? `<div class="tt-kv" style="margin-top:8px"><b>Carry</b><span class="mono ${dirCls(r.carry)}">${sg(r.carry)}% a year (${h(r.base)} ${cv.rates?.[r.base] ?? '?'}% − ${h(r.quote)} ${cv.rates?.[r.quote] ?? '?'}%)</span><b title="How much the pair has actually moved: the last 20 daily moves, scaled to a year">Realised vol, 20 days</b><span class="mono">${r.vol}% a year</span><b>Carry / vol</b><span class="mono">${r.ratio} · the side that receives it is ${h(r.side)}</span></div>${carryVolSay(s, r)}` : `<p class="muted">${h(cv?.ok ? `${nice(n)} pays no interest difference, so it is not on the carry board.` : cv?.error ?? 'No carry board.')}</p>`}
 <div class="lbl" style="margin-top:14px">Options skew${s && sk?.asOf ? ` <span class="muted" style="text-transform:none;letter-spacing:0">CME options${s.data === 'delayed' ? ', delayed' : ''}, read ${h(new Date(sk.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London</span>` : ''}</div>${s ? `<div class="tt-kv" style="margin-top:8px">${['1w', '1m', '3m'].map(t => `<b>RR ${t}</b><span class="mono ${dirCls(s.tenors?.[t]?.rr25 != null ? s.tenors[t].rr25 * (s.sign ?? 1) : null)}">${s.tenors?.[t]?.rr25 != null ? sg(s.tenors[t].rr25 * (s.sign ?? 1)) : '–'}</span>`).join('')}<b>ATM ${h(s.tenor ?? '1m')}</b><span class="mono">${s.atm != null ? s.atm.toFixed(1) : '–'}</span><b>Reading</b><span>${h(s.reading ?? s.lean ?? s.label ?? '')}</span></div>` : `<p class="muted">${h(sk?.ok ? 'No options row for this market.' : sk?.error ?? 'No options pull.')}</p>`}
 ${n === 'GOLD' && s ? '<p class="tt-note">ATM is the price of a one-month option on the CME gold future at the money. The gold vol in the analysts\' text is the GVZ index, on the gold ETF and over many strikes, so it reads higher.</p>' : ''}<p class="tt-note">Risk reversals shown for the pair as traded: call vol minus put vol, so positive (green) = calls on the pair dearer, negative (red) = puts dearer, as on every panel of the site. RR = risk reversal, ATM = the vol of an at-the-money option.</p>`;
 }
@@ -1043,15 +1072,15 @@ async function renderChanged() {
   const biasRows = CCYS.map(c => { const a = numOrNull(prevB[c]), b = numOrNull(D.ccy?.[c]?.bias); return `<b>${c}</b><span style="background:var(--bg3);border-radius:4px;position:relative" title="previous ${a ?? 'no ruling (no data)'}">${a == null ? '' : bar(a, 'rgba(var(--flatrgb),.6)')}</span><span style="background:var(--bg3);border-radius:4px" title="now ${b ?? 'no ruling (no data)'}">${b == null ? '' : bar(b, b > 0 ? 'var(--up)' : b < 0 ? 'var(--dn)' : 'var(--flat)')}</span>`; }).join('');
   // one assignment for the whole tab (2026-12-30): the page skips an innerHTML identical to the last (js/terminal/stableRender.js), so with the two lower panels
   // appended afterwards every return to the tab left the old ones in place and added another pair stuck on "Loading"
-  const main = `<div class="card glow"><div class="tt-head"><span class="lbl">What changed</span><h2 style="flex-basis:100%">Since the previous book${r.prevDate ? ` (${h(r.prevDate)})` : ''}</h2></div>
-<div class="tt-counts"><span class="chip gold">${r.summary.book} in the book</span><span class="chip">${r.summary.stress} stress tiles</span><span class="chip pur">${r.summary.chain} chain links</span><span class="chip">book ${h(r.curDate ?? '–')}</span>${prevStress ? `<span class="chip" title="World stress is compared with the last saved stress snapshot before today; the book with the previous book.">world stress vs ${h(prevStress.date)}${r.prevDate && prevStress.date !== r.prevDate ? ' (latest stress snapshot, not the previous book\'s day)' : ''}</span>` : ''}</div>
+  const main = `<div class="card glow"><div class="tt-head"><span class="lbl">What changed</span><h2 style="flex-basis:100%">Since yesterday's morning run${r.prevDate ? ` (${h(r.prevDate)})` : ''}</h2></div>
+<div class="tt-counts"><span class="chip gold">${r.summary.book} in the desk's view</span><span class="chip">${r.summary.stress} stress tiles</span><span class="chip pur">${r.summary.chain} chain links</span><span class="chip">run of ${h(r.curDate ?? '–')}</span>${prevStress ? `<span class="chip" title="World stress is compared with the last saved stress snapshot before today; the book with the previous book.">world stress vs ${h(prevStress.date)}${r.prevDate && prevStress.date !== r.prevDate ? ' (latest stress snapshot, not the previous book\'s day)' : ''}</span>` : ''}</div>
 ${!prevDate ? '<p class="muted">There is no earlier book to compare with.</p>' : !prevRun?.ok ? `<p class="muted">Could not load the ${h(prevDate)} book: ${h(prevRun?.error ?? '')}</p>` : ''}
 ${r.items.length ? (() => { const one = x => `<div class="tt-chg${x.kind === 'card' ? ' tt-click' : ''}"${x.kind === 'card' ? ` data-pair="${h(x.key)}" tabindex="0"` : x.kind === 'bias' ? ` data-ccy="${h(x.key)}" tabindex="0"` : ''}><span class="chip ${x.kind === 'chain' ? 'pur' : x.kind === 'stress' ? (x.dir > 0 ? 'dn' : 'up') : x.dir > 0 ? 'up' : x.dir < 0 ? 'dn' : 'gold'}">${KIND[x.kind] ?? x.kind}</span><span class="t"><b>${h(x.title)}</b></span><span class="tt-wbar" title="weight ${x.weight}"><i style="width:${(x.weight / maxW) * 100}%"></i></span><span class="d">${h(x.detail ?? '')}</span></div>`; return r.items.slice(0, 15).map(one).join('') + (r.items.length > 15 ? `<details><summary>${r.items.length - 15} smaller changes</summary>${r.items.slice(15).map(one).join('')}</details>` : ''); })() : prevRun?.ok ? '<p class="muted">Nothing moved between the two books.</p>' : '<p class="muted">World stress and the chain links have not changed; the calls and currency reads could not be compared without the previous book.</p>'}
-<p class="tt-note">Ranked by how much it matters to the book: a call that appeared, went or turned comes first (less when its score hardly moved), then a currency bias by how far it moved (more if it changed sides), then world-stress tiles that changed colour${prevStress ? '' : ' (the first comparison appears once a snapshot from an earlier day exists: the server keeps the first look of each day)'}, then chain links that broke or came back in the desk watch since the previous book (more when they end on a market with a call). A reading order, not a model. The coloured chip is the kind of change; on a call it is green when the score rose and red when it fell (not the side of the call), and the bar is the item's weight in this reading order. Chain rows are judged on 20-session moves.</p></div>
-<div class="tt-grid2" style="margin-top:14px"><div class="card"><div class="ch"><span class="lbl">Currency read · previous → now</span><span class="r muted">the desk run's commentary, untested; the calls are on the cards</span></div><div class="tt-bias">${biasRows}</div><div class="muted" style="margin-top:6px">left: ${h(r.prevDate ?? '–')} · right: ${h(r.curDate ?? '–')} · −2 … +2</div><div style="margin-top:6px;font-size:12.5px">${(() => { const ch = CCYS.filter(c => numOrNull(prevB[c]) !== numOrNull(D.ccy?.[c]?.bias)), f = v => (v == null ? 'no ruling' : sg(v, 0)), now = CCYS.filter(c => numOrNull(D.ccy?.[c]?.bias)).map(c => `${c} ${f(numOrNull(D.ccy[c].bias))}`).join(', ');
+<details><summary>How this list is ordered</summary><p class="tt-note">Ranked by how much it matters to the book: a call that appeared, went or turned comes first (less when its score hardly moved), then a currency bias by how far it moved (more if it changed sides), then world-stress tiles that changed colour${prevStress ? '' : ' (the first comparison appears once a snapshot from an earlier day exists: the server keeps the first look of each day)'}, then chain links that broke or came back in the desk watch since the previous book (more when they end on a market with a call). A reading order, not a model. The coloured chip is the kind of change; on a call it is green when the score rose and red when it fell (not the side of the call), and the bar is the item's weight in this reading order. Chain rows are judged on 20-session moves.</p></details></div>
+${memFold({ id: 'changed.twobooks', title: 'The desk run\'s currency read, and the stress tiles', preview: 'the last two morning runs side by side; the stress tiles are the same as the strip at the top', attrs: 'style="margin-top:14px"', body: `<div class="tt-grid2"><div class="card"><div class="ch"><span class="lbl">Currency read · previous → now</span><span class="r muted">the desk run's commentary, untested; the calls are on the cards</span></div><div class="tt-bias">${biasRows}</div><div class="muted" style="margin-top:6px">left: ${h(r.prevDate ?? '–')} · right: ${h(r.curDate ?? '–')} · −2 … +2</div><div style="margin-top:6px;font-size:12.5px">${(() => { const ch = CCYS.filter(c => numOrNull(prevB[c]) !== numOrNull(D.ccy?.[c]?.bias)), f = v => (v == null ? 'no ruling' : sg(v, 0)), now = CCYS.filter(c => numOrNull(D.ccy?.[c]?.bias)).map(c => `${c} ${f(numOrNull(D.ccy[c].bias))}`).join(', ');
     return !prevRun?.ok ? '' : ch.length ? `<b>Changed:</b> ${ch.map(c => `${c} ${f(numOrNull(prevB[c]))} → ${f(numOrNull(D.ccy?.[c]?.bias))}`).join(', ')}.` : `<b>Unchanged between the two books.</b> ${now ? `Both read ${h(now)}; the rest 0.` : 'Every currency reads 0 in both.'}`; })()}</div></div>
-<div class="card"><div class="ch"><span class="lbl">World stress now</span>${curStress ? `<span class="r chip ${curStress.overall === 'stress' ? 'dn' : curStress.overall === 'watch' ? 'gold' : 'up'}">${h(curStress.overall)}</span>` : ''}</div>${(curStress?.tiles ?? []).map(t => { const p = prevStress?.tiles?.find(x => x.id === t.id); return `<div class="tt-row"><span class="chip ${t.level === 'stress' ? 'dn' : t.level === 'watch' ? 'gold' : 'up'}">${h(t.level)}</span><b>${h(t.label)}</b>${p && p.level !== t.level ? `<span class="chip pur">was ${h(p.level)}</span>` : ''}<span class="w">${h(t.detail)}${t.asOf && !String(t.detail).includes(t.asOf) ? ` · print of ${h(t.asOf)}` : ''}</span></div>`; }).join('') || '<div class="muted">No world-stress board.</div>'}</div></div>`;
-  root.innerHTML = main + `<div class="sfc" data-surface="panel.changed.thesis">${sec('Morning thesis vs evening reality', 'the book\'s claims laid against the day after the evening score · description, not a scored cell')}<div class="card" id="tt-tr">${loading('the thesis against reality')}</div></div><div class="sfc" data-surface="panel.changed.paper">${(c => globalThis.biasLead?.foldHtml(c, { hint: 'the paper trades on the watcher\'s alerts' }) ?? c)(`<div class="card" id="tt-pp" style="margin-top:10px">${loading('the paper trades')}</div>`)}</div>`;
+<div class="card"><div class="ch"><span class="lbl">World stress now</span>${curStress ? `<span class="r chip ${curStress.overall === 'stress' ? 'dn' : curStress.overall === 'watch' ? 'gold' : 'up'}">${h(curStress.overall)}</span>` : ''}</div>${(curStress?.tiles ?? []).map(t => { const p = prevStress?.tiles?.find(x => x.id === t.id); return `<div class="tt-row"><span class="chip ${t.level === 'stress' ? 'dn' : t.level === 'watch' ? 'gold' : 'up'}">${h(t.level)}</span><b>${h(t.label)}</b>${p && p.level !== t.level ? `<span class="chip pur">was ${h(p.level)}</span>` : ''}<span class="w">${h(t.detail)}${t.asOf && !String(t.detail).includes(t.asOf) ? ` · print of ${h(t.asOf)}` : ''}</span></div>`; }).join('') || '<div class="muted">No world-stress board.</div>'}</div></div>` })}`;
+  root.innerHTML = '<div data-new-since></div>' + main + `<div class="sfc" data-surface="panel.changed.thesis">${memFold({ id: 'changed.thesis', title: 'Morning thesis vs evening reality', preview: 'the desk run\'s claims laid against the day after the evening score · a record, not today\'s news', attrs: 'style="margin-top:14px"', body: `<div class="card" id="tt-tr">${loading('the thesis against reality')}</div>` })}</div><div class="sfc" data-surface="panel.changed.paper">${(c => globalThis.biasLead?.foldHtml(c, { hint: 'the paper trades on the watcher\'s alerts' }) ?? c)(`<div class="card" id="tt-pp" style="margin-top:10px">${loading('the paper trades')}</div>`)}</div>`;
   wire(root);
   root.querySelectorAll('[data-pair]').forEach(x => { x.onclick = () => openPair(x.dataset.pair); x.onkeydown = e => { if (e.key === 'Enter') openPair(x.dataset.pair); }; });
   if (globalThis.deskSurfaceOn('panel.changed.thesis')) drawThesisReality(el('tt-tr'));
@@ -1112,9 +1141,9 @@ async function drawThesisReality(box, date = null, auto = false) {
   const [r, sc, ruEnv] = await Promise.all([getJson(`/api/thesis-reality${date ? `?date=${date}` : ''}`), date && !auto ? null : getJson('/api/desk-score'), getJson('/api/core/range-used').catch(() => null)]);
   const t = r?.tally, d = r?.day;
   // WHY THIS RANGE FIGURE IS NOT THE SITE'S 50% (2026-12-29: "32% · calibrated ≈ 50%" here, 52% on Markets, the reason only on Record). This record scores the
-  // forecaster's older median line (hl_median), which runs wide; the site's range figures use the fitted median (the core's range-used check counts both). Both are said where either is printed.
+  // forecaster's older median line (hl_median), which runs wide; the site's range figures use the QLIKE lines' normal range since 2026-12-30, the fitted median only where they do not cover a market (the core's range-used check counts both). Both are said where either is printed.
   const ruChk = (ruEnv?.data ?? ruEnv)?.check, fitPct = Number.isFinite(ruChk?.fitted?.share) ? `${Math.round(ruChk.fitted.share * 100)}%` : null;
-  const rangeWhy = `This is the forecaster's older median line, which runs wide${Number.isFinite(ruChk?.older?.share) ? ` (the core counts it exceeded on ${Math.round(ruChk.older.share * 100)}% of its market-days)` : ''}. The site's figure is the fitted median line${fitPct ? `: exceeded on ${fitPct} of ${Number(ruChk.fitted.n).toLocaleString('en-GB')} market-days (target 50%)` : ' (target 50%)'}, the one on Markets, Assets.`;
+  const rangeWhy = `This is the forecaster's older median line, which runs wide${Number.isFinite(ruChk?.older?.share) ? ` (the core counts it exceeded on ${Math.round(ruChk.older.share * 100)}% of its market-days)` : ''}. The site's figures use the QLIKE lines since 30 Dec 2026. Before that they used the fitted median line${fitPct ? `: exceeded on ${fitPct} of ${Number(ruChk.fitted.n).toLocaleString('en-GB')} market-days (target 50%)` : ' (target 50%)'}.`;
   // 25 December and 1 January have no session: the newest day is never one of them by default (site review, 2026-12-27: the panel opened on Christmas Day as a wall of
   // dashes, called "a counted day"). Picked by hand it still opens, and says the markets were closed.
   const shutDay = d ? boardClosed(d.date) : null;
@@ -1173,14 +1202,15 @@ async function renderOptions() {
     // 2026-12-30, site map step 7 (owner: "Yes to all six", change 4): the bar and one "So, today" line answer the tab's question for the market the reader arrived with;
     // the first screen is the live gamma chart (first, owner 2026-12-17) beside The read, then The day ahead (moved up from Path & time), then where the next question is answered.
     // Zones near price sits under the chart it describes, the fear gauge beside The read on the indices, Option walls arrives from Macro in Levels. Nothing left the tab.
-    root.innerHTML = `<div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:0"><span class="omb-spot"><b id="opt-spot">–</b><i id="opt-asof">book –</i></span><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span data-opt-linked></span><span class="omb-r">${OG.pillsHtml(OG.DEFAULT_GROUP)}</span><span id="opt-today" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;min-height:22px"></span><span id="opt-mkt-cov" class="muted" style="flex:1 1 420px;font-size:11.5px"></span><details class="opt-how" style="flex:0 1 auto;font-size:12.5px"><summary style="text-transform:none;letter-spacing:0;font-family:var(--sans)"><b style="font-size:12px">What the options market is positioned for</b> <span class="muted">· how to read this tab</span></summary><p style="margin:6px 0 0">Price shows two dimensions: up and down. Options add a third, the <b>path</b>: every contract has a strike and an expiry, so the book shows at what price, by what date, the market is protected or speculating. Read it as positioning, one lens among several: every reading below carries what the Evidence Book found when it was tested. Dealer gamma and Calls against puts list every market; Level orders opens on this market with the rest one click away.</p><p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:8px 0 0"></p></details></div>
-<div data-opt-lead></div>
+    root.innerHTML = `<div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:0"><span class="omb-spot"><b id="opt-spot">–</b><i id="opt-asof">book –</i></span><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span data-opt-linked></span><span class="omb-r">${OG.pillsHtml(OG.DEFAULT_GROUP)}</span><span id="opt-mkt-cov" class="muted" style="flex:1 1 420px;font-size:11.5px"></span><details class="opt-how" style="flex:0 1 auto;font-size:12.5px"><summary style="text-transform:none;letter-spacing:0;font-family:var(--sans)"><b style="font-size:12px">What the options market is positioned for</b> <span class="muted">· how to read this tab</span></summary><p style="margin:6px 0 0">Price shows two dimensions: up and down. Options add a third, the <b>path</b>: every contract has a strike and an expiry, so the book shows at what price, by what date, the market is protected or speculating. Read it as positioning, one lens among several: every reading below carries what the Evidence Book found when it was tested. Dealer gamma and Calls against puts list every market; Level orders opens on this market with the rest one click away.</p><p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:8px 0 0"></p></details></div>
+<div data-opt-say></div><details class="tdy-n" data-keep="opt-figs"><summary>The figures behind this</summary><span id="opt-today" style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:8px 0"></span><div data-opt-lead></div></details>
 ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p><div class="opt-stage"><div class="opt-col">
 <div class="sfc" data-surface="panel.opt.gammalive">${sec('Live gamma chart', 'live price over the prices where option dealers are estimated long or short gamma')}${gammaLiveHtml()}</div>
 <div class="sfc" data-surface="panel.opt.zones">${optFold('zones', 'Zones near price', 'the biggest gamma zones above and below spot', `<div class="card" id="opt-zones">${loading('the zones')}</div>`)}</div></div><div class="opt-col">
 <div class="sfc" data-surface="panel.opt.read">${sec('The read', 'six questions in order: how far, which levels, long or short gamma, calmer or nervier, is positioning building, which side is dearer')}<div id="opt-read">${loading('the read')}</div></div>
 <div class="sfc" data-surface="panel.opt.vix">${optFold('vix', 'Fear gauge', 'the VIX and its term structure', `<div id="opt-vix">${loading('the VIX')}</div>`)}</div></div></div>
 <div class="sfc" data-surface="panel.opt.ahead">${sec('The day ahead', 'where the simulated paths put price next, with the levels on top')}<div class="card" id="opt-ahead">${loading('the day ahead')}</div></div><div data-opt-hand></div>
+<div class="sfc" data-surface="panel.opt.tape">${sec('Order flow, minute by minute', 'S&amp;P 500 options expiring that day')}<div class="card" id="opt-tape"></div></div>
 <div class="sfc" data-surface="panel.opt.srzones">${sec('S/R zones', 'the desk-note ladder of support and resistance zones')}<div class="card" id="opt-srzones">${loading('the S/R zones')}</div></div>
 <div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div><div class="sfc" data-surface="panel.macro.walls" data-opt-guest="levels">${optFold('walls', 'Option walls in expected moves', 'how far the biggest call and put walls sit from the price, in each market\'s own expected daily move', `<div id="opt-walls">${loading('the option walls')}</div>`)}</div>
 <div class="sfc" data-surface="panel.opt.orders"><details class="tt-fold"><summary style="cursor:pointer;list-style:none">${sec('Level orders (textbook) \u25B8', 'folded 2026-12-30: its levels tested no better than chance. Shadow, not live: the textbook orders on the OI levels. Press to open')}</summary><div class="card" id="opt-orders">${loading('the textbook plan')}</div></details></div>
@@ -1304,14 +1334,19 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   // "So, today" (js/terminal/optionsLeadCore.js): how far, the dealers' state, the headline wall each side and the crowd, from figures this tab already prints
   const drawLead = id => {
     const box = root.querySelector('[data-opt-lead]'), hand = root.querySelector('[data-opt-hand]'); if (!box) return;
-    const C = coreOf(id), v = (typeof E !== 'undefined' ? E?.['vol-clock']?.tiles : null)?.find(x => x.sym === id), m = globalThis.liveLayer?.move?.(id) ?? null, book = T.optBook?.instruments ?? null;
-    const p = OLC.leadLine({ name: nameOf(id), core: C, used: Number.isFinite(m?.rangeUsed) ? m.rangeUsed : null, today: Number.isFinite(v?.ratio) && Number.isFinite(v?.sigma) ? { opt: v.ratio * v.sigma, fc: v.sigma } : null,
-      cot: T.optCot?.instruments?.[id] ?? null, cotDate: T.optCot?.reportDate ?? null, retail: book?.[OLC.retailKey(id, book ?? {})] ?? null, skew: (sk?.rows ?? []).find(r => (OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair)) === id) ?? null });
+    const C = coreOf(id), m = globalThis.liveLayer?.move?.(id) ?? null, book = T.optBook?.instruments ?? null;
+    // 2026-12-30: the options' day is the Morning sheet's own figure, so this line and the Pair page print one number (they read 0.41% and 0.44%); the size of day is the QLIKE median the share used is measured against
+    const osz = globalThis.morningSheet?.want?.(id)?.sizes, oday = osz?.clock?.options?.pct ?? osz?.implied?.pct;
+    const inp = { name: nameOf(id), live: globalThis.liveLayer?.payload?.()?.markets?.[id]?.last ?? null, core: C, used: Number.isFinite(m?.rangeUsed) ? m.rangeUsed : null, today: Number.isFinite(oday) ? { opt: oday } : null,
+      cot: T.optCot?.instruments?.[id] ?? null, cotDate: T.optCot?.reportDate ?? null, retail: book?.[OLC.retailKey(id, book ?? {})] ?? null, skew: (sk?.rows ?? []).find(r => (OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair)) === id) ?? null }, p = OLC.leadLine(inp), sayBox = root.querySelector('[data-opt-say]');
+    // plain words first (owner, 2026-12-31): the same figures said once; the line of figures and the bar's readings are the fold under it
+    if (sayBox) { const st = OLC.plainLead(inp).map((x, i) => `<p class="${i ? 'opt-say2' : 'lnk-say'}" data-say="${x.key}">${h(x.text)}</p>`).join(''); if (sayBox.innerHTML !== st) sayBox.innerHTML = st; }
     const t = PP.planHtml(p); if (box.innerHTML !== t) box.innerHTML = t;
     { const had = !!T.optLeadHasSize; T.optLeadHasSize = !!t; if (had !== T.optLeadHasSize) drawToday(id); }
     if (hand) { const ht = PP.handoffHtml(OLC.handoffs({ name: nameOf(id) })); if (hand.innerHTML !== ht) hand.innerHTML = ht; hand.style.display = T.optSection === 'read' ? '' : 'none'; }
     paintLinked();
   };
+  T.optDrawLead = () => drawLead(T.optMkt);
   const drawBookPanels = id => {
     const sym = Object.keys(store ?? {}).find(k => store[k]?.spot > 0 && OPV.idOf(k) === id) ?? null;
     let D = null, peaks = [], ripple = null;
@@ -1445,11 +1480,11 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const name = nameOf(id);
     // the context bar: the spot the book was read against, and when the book was saved
     const C = coreOf(id);
-    const sp = el('opt-spot'); if (sp) sp.textContent = Number.isFinite(C?.spot) ? ORD.px(C.spot) : '–';
+    const sp = el('opt-spot'); const live = globalThis.liveLayer?.last?.(id) ?? null; if (sp) sp.textContent = Number.isFinite(live) ? ORD.px(live) : Number.isFinite(C?.spot) ? ORD.px(C.spot) : '–';
     // two times, each named (site review 2026-12-28: a price sat over "BOOK 2026-12-28 06:45" as if the price were the book's): when this price was read, and when the option book was captured
     const ldn = (ms, o) => (Number.isFinite(ms) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...o }).format(ms) : null);
     const readAt = ldn(C?.gamma?.priceAt ?? C?.basisAt, { hour: '2-digit', minute: '2-digit' }), capAt = ldn(Date.parse(C?.savedAt ?? ''), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const ao = el('opt-asof'); if (ao) { ao.textContent = [readAt ? `price the distances use, read ${readAt} London` : null, capAt ? `option book captured ${capAt}` : 'option book: no capture time'].filter(Boolean).join(' · '); ao.title = 'The price is the one the gamma state and the distances on this tab are worked out at, read again every five minutes while this tab is open; the live chart below carries the latest traded price. The option book is the CME open interest as captured that morning.'; }
+    const ao = el('opt-asof'); if (ao) { ao.textContent = [readAt ? (Number.isFinite(live) ? `live price · distances measured from ${ORD.px(C.spot)}, read ${readAt} London` : `price the distances use, read ${readAt} London`) : null, capAt ? `option book captured ${capAt}` : 'option book: no capture time'].filter(Boolean).join(' · '); ao.title = 'The big figure is the live price. The gamma state and the distances on this tab are worked out from the price and time named beside it. The option book is the CME open interest as captured that morning.'; }
     drawToday(id); drawLead(id);
     // the read: six questions, each carrying its Evidence Book verdict
     const rd = el('opt-read');
@@ -1519,6 +1554,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     root.querySelectorAll('[data-optgrp]').forEach(b => { const on = b.dataset.optgrp === g; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
     // a panel is drawn only when its SECTION is open and its MARKET CLASS allows it (js/terminal/optionsSections.js shows)
     for (const id of OG.ALL_PANELS) { const p = root.querySelector(`.sfc[data-surface="${id}"]`); if (p) p.style.display = OSE.shows(T.optSection, id, x => OG.shows(g, x)) ? '' : 'none'; }
+    { const tb = el('opt-tape'); if (tb) { let ls = null; try { ls = localStorage; } catch { /* private window */ } T.optTape ??= attachTape({ host: tb, store: ls, getJson }); T.optTape.show(T.optSection === 'flow'); } }
     root.querySelectorAll('[data-opt-guest]').forEach(p => { p.style.display = OSE.guestsOf(T.optSection).includes(p.dataset.surface) ? '' : 'none'; });
     { const hd = root.querySelector('[data-opt-hand]'); if (hd) hd.style.display = T.optSection === 'read' ? '' : 'none'; }
     root.querySelectorAll('[data-optsec]').forEach(b => { const on = b.dataset.optsec === T.optSection; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
@@ -1606,7 +1642,7 @@ function newsFeed(force = false) {
   if (!force && NS.items && Date.now() - NS.at < NEWS_EVERY_MS - 5_000) return Promise.resolve(NS.items);
   return (NS.loading ??= getJson('/api/desk-news?hours=72&tier=3').then(r => {
     // the read cut to the currencies each title names, the markets capped at the book + 3, near-identical stories folded (newsView.tidyHeadline / dedupeNews)
-    if (r?.ok) { NS.items = newsTidyAll(r.items ?? []); NS.at = Date.now(); NS.updatedAt = r.updatedAt ?? null; NS.err = null; } else NS.err = r?.error ?? 'not available';
+    if (r?.ok) { NS.raw = r.items ?? []; NS.items = newsTidyAll(NS.raw); globalThis.deskStoryLoad?.(); NS.at = Date.now(); NS.updatedAt = r.updatedAt ?? null; NS.err = null; } else NS.err = r?.error ?? 'not available';
     newsPrinted();
     return NS.items ?? [];
   }).finally(() => { NS.loading = null; }));
@@ -1618,7 +1654,10 @@ function newsPrinted() {
   getJson('/api/calendar-feed').then(c => { NS.printed = c?.printed?.rows ?? null; if (T.tab === 'news') drawNews(); globalThis.repaintWireCard?.(); }).catch(() => {});
 }
 // the stance ("supports / against your card") is worked out against the cards on the page: the kept bias system's calls (js/terminal/callOfRecord.js)
-const newsTidyAll = items => { const bk = liveBook(); return NV.dedupeNews((items ?? []).map(x => NV.tidyHeadline(x, Object.keys(D?.cards ?? {}).length ? bk : null))); };
+// the checks need the day's prices and strengths; when those arrive after the headlines, or are read again, the headlines are checked again and what shows them is redrawn (2026-12-31:
+// headlines that came first were never checked at all)
+globalThis.deskStoryLoaded = () => { if (NS.raw) { NS.items = newsTidyAll(NS.raw); if (T.tab === 'news') drawNews(); } globalThis.repaintWireCard?.(); };
+const newsTidyAll = items => { const bk = liveBook(); return checkItems(NV.dedupeNews((items ?? []).map(x => NV.tidyHeadline(x, Object.keys(D?.cards ?? {}).length ? bk : null))), globalThis.deskStoryInputs?.() ?? null); };
 const liveBook = () => Object.fromEntries(Object.entries(D?.cards ?? {}).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0 && (x.call || x.size > 0)).map(([k, x]) => [k, x.rating]));   // the kept system's long and short calls (no size)
 function drawPairNews(box, n, c) {
   const live = c && (DIR[c.rating] ?? 0) !== 0 && (c.call || c.size > 0) ? c.rating : null;
@@ -1636,7 +1675,7 @@ async function renderNews() {
   if (!root.dataset.built) {
     root.dataset.built = '1';
     root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">News</span><h2 style="flex-basis:100%">The wire</h2><span class="r"><span class="muted" id="nt-upd"></span><button class="btn" data-newsrec style="padding:3px 8px" title="How often the market moved the way the direction read implied, beside the same count at unrelated times">Track record</button></span></div>
-<div id="nt-top"></div><div id="nt-f"></div><div id="nt-n" class="muted" style="margin-bottom:4px"></div><div id="nt-list">${loading('the wire')}</div><div id="nt-saved" data-surface="panel.news.saved"></div>
+<div data-lnk="news"></div><div id="nt-top"></div><div id="nt-f"></div><div id="nt-n" class="muted" style="margin-bottom:4px"></div><div id="nt-list">${loading('the wire')}</div><div id="nt-saved" data-surface="panel.news.saved"></div>
 <p class="tt-note">Headlines from the last 72 hours. The top stories are the ones rated market-moving in the last 24 hours; under them, one card a story with its newest headline, then the headlines on their own. A chip names a currency or market the headline is about, and a market chip opens its Pair page. No up or down arrow is drawn: on this wire's own record the direction read was right as often as chance (Track record keeps the count). The sending settings (Telegram feeds, shared channel) moved to More, Data status. Context, never a signal.</p></div>`;
     root.querySelector('[data-newsrec]').onclick = () => globalThis.newsRecord?.();
     // the sending settings moved to More, Data status (site map 2.18, 30 Dec 2026): the same two windows, opened from there (js/terminal/dataStatusView.js)
@@ -1735,7 +1774,8 @@ globalThis.mountAnalyse = box => AAV.mount(box).catch(e => console.warn('analyse
 globalThis.openNewsTab = openNews;
 // the Assets cards' one-line latest headline (desk-terminal.html assetCard reads it; D.news is tier 1-2, 24 h)
 // nowU = the day's move from the open: with it the line says when price has gone the other way (2026-12-30: the wrapper dropped it, so no card ever said it)
-globalThis.newsLatestLine = (items, inst, rating, nowU) => NV.latestLine(items, inst, rating, nowU ?? null);
+globalThis.newsChecked = items => checkItems(items ?? [], globalThis.deskStoryInputs?.() ?? { live: globalThis.liveLayer?.payload?.() ?? null });
+globalThis.newsLatestLine = (items, inst, rating, nowU) => NV.latestLine(globalThis.newsChecked(items), inst, rating, nowU ?? null);
 // the ONE RULE for an earlier day's forecast lines (js/terminal/forecastRecord.js), for the asset cards, their pop-up chart and the sparklines: null = today's, else the day they are of
 globalThis.deskOldLines = (card, inst) => { const was = oldForecast(card?.levels, globalThis.liveLayer?.move?.(inst) ?? null); return was ? { was, day: lineDay(card.levels.date), note: oldLinesNote(card.levels.date) } : null; };
 // the Overview wire card (desk-terminal.html wireCard): the same tidied read, and the book line worked out from the arrows and the cards
@@ -1774,7 +1814,7 @@ globalThis.plumbingChainHtml = pl => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
   return plumbingChainHtml(pl);
 };
-globalThis.creditWords = creditWords; globalThis.bvGlowLine = bvGlowLine;
+globalThis.creditWords = creditWords; globalThis.creditTail = creditTail; globalThis.gapWithFx = gapWithFx; globalThis.bvGlowLine = bvGlowLine;
 globalThis.headlineWordsHtml = (which, inputs) => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
   return headlineWordsHtml(which, inputs);
@@ -1782,7 +1822,7 @@ globalThis.headlineWordsHtml = (which, inputs) => {
 globalThis.macroSubs = MacroSubs;
 globalThis.macroFoldLines = macroFoldLines;
 // the sentences that lead a section, each one its own board's words: the board leaves its copy out when the section prints it (extra.sayAbove)
-globalThis.macroSay = { curve: cb => { try { return cb?.ok ? describeCurve(cb) : null; } catch { return null; } }, releases: releasesSay, creditHtml: (cl, cb) => { try { const s = cl?.ok ? describeCredit(cl, cb?.ok ? cb : null) : null; return s ? creditSayHtml(s) : ''; } catch { return ''; } } };
+globalThis.macroSay = { curve: cb => { try { return cb?.ok ? describeCurve(cb) : null; } catch { return null; } }, curvePlain: cb => { try { return plainCurve(cb); } catch { return null; } }, releases: releasesSay, creditHtml: (cl, cb) => { try { const s = cl?.ok ? describeCredit(cl, cb?.ok ? cb : null) : null; return s ? creditSayHtml(s) : ''; } catch { return ''; } } };
 globalThis.cbSummary = CbSummary;
 globalThis.bpWhole = bpWhole;
 globalThis.boeCurveAgeText = curveAgeText;

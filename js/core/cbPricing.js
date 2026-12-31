@@ -38,7 +38,7 @@ export const STALE_BASE_STEP_BP = 35;   // 2026-12-22: the ECB read +58.9bp "pri
 export const DATASET = 'cb-pricing', VERSION = 'core-cbp-1';
 export const FUTURES_KV = 'cb_rate_futures_v1';
 /** Layer 0 -> core: the one read of the laptop's short-rate futures pull (KV cb_rate_futures_v1), parsed and unwrapped exactly as every
- *  reader did it before (2026-12-04, plans/core_duplicate_reads.md family 1). A failed read is null, as before. */
+ *  reader did it before (2026-12-04, plans/archive/core_duplicate_reads.md family 1). A failed read is null, as before. */
 export async function readFutures(kv) {
   const raw = await kv.get(FUTURES_KV).catch(() => null), p = raw ? JSON.parse(raw) : null;
   return p?.data ?? p;

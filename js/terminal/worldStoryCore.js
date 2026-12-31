@@ -6,17 +6,21 @@
 // WHAT IT DOES NOT DO. It does not say one thing caused another. For each currency it sets the facts beside the move and says which ones point the same way, which point the other
 // way, and, when none does, that nothing on the site explains the move. No call, no forecast.
 // Pure: no DOM, no fetch. Tested in worldStoryCore.test.mjs.
+import { ccyPath, shapeOf, fits } from '../core/reasonFit.js';
 import { leadCcy } from './movedWhyCore.js';
 import { lastSurprise, nextRelease, CCYS8 } from '../core/ccyLine.js';
+import { repriced } from './ratesRepricedCore.js';
+import { causeScore } from '../officialNews.js';
+import { STRONG, FIRM } from './fxMorningCore.js';   // one rule for strong, firm, flat, soft and weak
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DAY = 864e5, MOVE = 0.4, GAP_BP = 3, MONTH_BP = 5;
+const DAY = 864e5, MOVE = FIRM, GAP_BP = 3, MONTH_BP = 5;
 const dm = d => { const t = Date.parse(`${String(d ?? '').slice(0, 10)}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
 const ldn = (ms, o) => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', ...o });
 const hm = ms => ldn(ms, { hour: '2-digit', minute: '2-digit' }), dayL = ms => ldn(ms, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 const pts = bp => `${(Math.abs(bp) / 100).toFixed(2)} points`;
-const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')}${xs.slice(0, -1).some(x => /,/.test(x)) ? ',' : ''} and ${xs.at(-1)}`);
 export const pc = p => { const n = Math.round(Math.abs(p) * 100); return `${n === 8 || n === 11 || n === 18 || (n >= 80 && n < 90) ? 'an' : 'a'} ${n}% chance`; };
 const cap = s => { const t = String(s ?? ''); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 export const NAME = { USD: 'Dollar', EUR: 'Euro', GBP: 'Pound', JPY: 'Yen', CHF: 'Swiss franc', CAD: 'Canadian dollar', AUD: 'Australian dollar', NZD: 'New Zealand dollar', NOK: 'Norwegian krone', SEK: 'Swedish krona' };
@@ -26,7 +30,7 @@ const srcOf = h => cap(String((Array.isArray(h.sources) && h.sources.length ? h.
 
 /** The day's headlines worth quoting: tier 1 first, then the newest, never two led by the same subject, at most `max`. A headline is quoted, never paraphrased. */
 export function pickHeadlines(items, { now = Date.now(), max = 3, hours = 24 } = {}) {
-  const xs = (items ?? []).filter(h => h?.title && fin(h.ms) && now - h.ms < hours * 36e5 && h.ms <= now + 6e4 && tierOf(h) <= 2).sort((a, b) => (tierOf(a) === 1 ? 0 : 1) - (tierOf(b) === 1 ? 0 : 1) || b.ms - a.ms);
+  const xs = (items ?? []).filter(h => h?.title && fin(h.ms) && now - h.ms < hours * 36e5 && h.ms <= now + 6e4 && tierOf(h) <= 2).sort((a, b) => (tierOf(a) === 1 ? 0 : 1) - (tierOf(b) === 1 ? 0 : 1) || Math.sign(causeScore(b.title)) - Math.sign(causeScore(a.title)) || b.ms - a.ms);
   // two headlines sharing two or more of their longer words are the same story told twice ("traders await Fed Minutes")
   const words = t => new Set(String(t).toLowerCase().match(/[a-z]{4,}/g) ?? []), told = [];
   const seen = new Set(), out = [];
@@ -37,7 +41,7 @@ export function pickHeadlines(items, { now = Date.now(), max = 3, hours = 24 } =
 /** The world in a few lines. Each: { k, text, go } (go = the tab that holds the evidence). */
 /** The countries' main share indices, as the World monitor lists them (closes; owner, 2026-12-30: "should we include a few other countries' indices?"). */
 export const COUNTRIES = [['SPX500', 'the US'], ['EU50', 'the euro zone'], ['UK100', 'the UK'], ['JP225', 'Japan'], ['HK33', 'Hong Kong'], ['AU200', 'Australia']];
-export function world({ rates, priced, risk, stress, yields, live, monitor, news, cal, now = Date.now() } = {}) {
+export function world({ rates, priced, risk, stress, yields, live, monitor, news, official, cal, now = Date.now() } = {}) {
   const out = [], s = rates?.summary, P = (priced?.rows ?? []).filter(r => r.market?.next || r.market?.m12);
   if (fin(s?.hiking) && fin(s?.cutting)) {
     const n = s.banks ?? null, dir = s.hiking > s.cutting * 1.5 ? 'Interest rates are rising around the world' : s.cutting > s.hiking * 1.5 ? 'Interest rates are falling around the world' : 'Central banks are split';
@@ -60,56 +64,111 @@ export function world({ rates, priced, risk, stress, yields, live, monitor, news
   }
   const H = pickHeadlines(news, { now });
   if (H.length) out.push({ k: 'Headlines', go: 'news', heads: H, text: H.map(h => `\u201C${h.title}\u201D (${h.src ? `${h.src}, ` : ''}${dayL(h.ms) === dayL(now) ? '' : `${dayL(h.ms)} `}${hm(h.ms)})`).join(' ') });
+  // what the authorities said themselves (js/officialNews.js), one line a source, newest first: quoted, or the figure read from the release
+  const off = [], seenSrc = new Set(); for (const x of official?.items ?? []) { if (seenSrc.has(x.src) || now - x.ms > 6 * DAY || off.length >= 3) continue; seenSrc.add(x.src); off.push({ title: x.say ?? x.title, src: x.who, ms: x.ms, link: x.link, day: true }); }
+  if (off.length) out.push({ k: 'From the source', go: 'news', heads: off, text: off.map(h => `${h.src}: ${h.title} (${dayL(h.ms)})`).join('. ') });
   const due = (cal ?? []).filter(r => fin(r.ms) && r.ms > now && r.kind !== 'holiday' && r.tier === 1).sort((a, b) => a.ms - b.ms)[0];
   if (due) out.push({ k: 'Next', go: 'cal', text: `${dayL(due.ms) === dayL(now) ? 'Today' : dayL(due.ms)} at ${hm(due.ms)} London: ${due.ccy} ${due.event}.${due.certainty === 'expected' ? ' The date is not confirmed.' : ''}` });
   return out;
 }
 
 /**
+ * THE STAND-IN FOR AN OLD 2-YEAR YIELD (2026-12-30). The UK, Swiss and Australian 2-year yields the site can get for free run days to weeks late, so the page could not say anything
+ * about rates there. The rate futures it already holds for those banks (/api/cb-expectations, the Rates tab's "what repriced") are a day old. This is the move in the rate each
+ * country's futures expect about a year out, less the same move for the other country: { d5, d20, to } in bp, or null when either is missing or the pull is over four days old.
+ * A different measure from a 2-year yield, and said so on screen.
+ */
+export function futuresGap(cbx, a, b, now = Date.now()) {
+  const at = Date.parse(cbx?.asOf ?? ''); if (!Number.isFinite(at) || now - at > 4 * 864e5) return null;
+  const R = repriced(cbx, now), x = R[a], y = R[b]; if (!x || !y || !fin(x.w4) || !fin(y.w4)) return null;
+  return { d20: x.w4 - y.w4, d5: fin(x.w1) && fin(y.w1) ? x.w1 - y.w1 : null, to: String(cbx.asOf).slice(0, 10) };
+}
+/**
+ * TODAY'S move in yields, from the bond futures (/api/bond-futures `today`, js/bondFutures.js): one country's own (b null), or a less b. A pair of two-year futures where both exist
+ * (Germany, the US), else the ten-years (UK). { bp, tenor, at, side } or null. Under 2bp counts for neither side.
+ */
+const FUT = { USD: { 2: 'ZT', 10: 'ZN' }, EUR: { 2: 'FGBS', 10: 'FGBL' }, GBP: { 10: 'R' } }, WHO = { USD: 'US', EUR: 'German', GBP: 'UK' };
+export function bondsToday(bonds, a, b = null) {
+  const m = bonds?.today, t = [2, 10].find(x => m?.[FUT[a]?.[x]] && (!b || m[FUT[b]?.[x]])); if (!t) return null;
+  const x = m[FUT[a][t]], y = b ? m[FUT[b][t]] : null, bp = x.bp - (y?.bp ?? 0); if (!fin(bp)) return null;
+  return { bp, tenor: t, at: Math.min(x.at, y?.at ?? x.at), side: Math.abs(bp) >= 2 ? Math.sign(bp) : 0, text: `${WHO[a]} ${t}-year yields ${Math.abs(bp) >= 2 ? `have ${bp > 0 ? 'risen' : 'fallen'} about ${pts(bp)}${b ? ` against ${WHO[b]} ones` : ''} today` : `have barely moved${b ? ` against ${WHO[b]} ones` : ''} today`} (bond futures, ${hm(Math.min(x.at, y?.at ?? x.at))})` };
+}
+/**
  * Why one currency is where it is. inputs: today / week = strength scores, rr = core rates-read, priced = /api/priced-vs-desk, sz = core surprise-z, cot = core cot, news, cal.
  * out: { ccy, move, facts [{ k, text, side }], fit, text }. side: +1 the fact usually goes with a stronger currency, -1 a weaker one, 0 neither. fit says which facts point the way the
  * currency has moved: a side-by-side reading, not a proof.
  */
-export function why(ccy, { today, week, rr, priced, sz, cot, live, news, cal, now = Date.now() } = {}) {
-  const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= 1 ? 'strong' : v > 0 ? 'firm' : v <= -1 ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
+/** The month's change in the gap to US yields, set beside each country's own change. When they give different answers the month's figure turns on which day it starts from (27 Nov or 1 Dec 2026,
+ *  with a jump in US yields between), so a page does not offer it as the reason. */
+export function unsureMonth(R, US) {
+  const g = R?.gap?.chg?.d20?.bp, a = R?.y2?.chg?.d20?.bp, u = US?.y2?.chg?.d20?.bp; if (![g, a, u].every(fin)) return false;
+  const s = v => (Math.abs(v) >= MONTH_BP ? Math.sign(v) : 0); return s(g) !== s(a - u) && Math.abs(g - (a - u)) >= 8;
+}
+/** A headline that prints a price nowhere near the market ("New Zealand Dollar softens below 0.6500" with NZD/USD at 0.533, 31 Dec 2026) is not offered as the news behind a move. Only a number
+ *  on the scale of the currency's own dollar rate is judged; one about another pair, or with no live price, is left alone. */
+export function levelOff(title, ccy, live) {
+  const M = live?.markets ?? {}, p = M[`${ccy}USD`]?.last ?? M[`USD${ccy}`]?.last, pair = /\b([A-Z]{3})\/([A-Z]{3})\b/.exec(String(title)); if (!fin(p) || (pair && !pair.slice(1).includes('USD'))) return false;
+  return (String(title).match(/\b\d{1,3}\.\d{2,5}\b(?!\s?%)/g) ?? []).map(Number).some(n => n > p / 2 && n < p * 2 && Math.abs(n / p - 1) > 0.03);
+}
+export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, risk, bonds, prints, h4, dollar, now = Date.now() } = {}) {
+  const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= STRONG ? 'strong' : v > 0 ? 'firm' : v <= -STRONG ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
   const dir = sg(today) || sg(week), move = t === 'flat' && w === 'flat' ? 'Little moved today or this week' : t === 'flat' ? `Flat today, ${w} over the week` : w === 'flat' ? `${cap(t)} today, flat over the week` : sg(today) === sg(week) ? `${cap(t)} today and ${w === t ? 'all week' : `${w} over the week`}` : `${cap(t)} today, but ${w} over the week`;
   const facts = [], R = rr?.data?.ccys?.[ccy], P = (priced?.rows ?? []).find(r => r.ccy === ccy)?.market;
   // rates: the 2-year gap to the US over five sessions and over about a month (the dollar: its own 2-year yield). When the two disagree the fact counts for neither side
   const g = R?.gap, y = R?.y2, usd = ccy === 'USD', C5 = usd ? y?.chg?.d5?.bp : g?.chg?.d5?.bp, C20 = usd ? y?.chg?.d20?.bp : g?.chg?.d20?.bp, age = usd ? y?.ageBd : g?.ageBd;
-  if (usd ? !fin(C5) && !fin(C20) : !g?.ok || !fin(g.bp)) facts.push({ k: 'rates', side: 0, text: usd ? 'no fresh US 2-year yield is held' : `no 2-year yield is held for it` });
-  else if (fin(age) && age > 4) facts.push({ k: 'rates', side: 0, text: `the newest 2-year yield held is from ${dm(usd ? y.level?.date ?? y.date : g.date)}, too old to explain this week` });
+  const stale = !usd && (!g?.ok || !fin(g.bp) || (fin(age) && age > 4)), fg = stale ? futuresGap(cbx, ccy, 'USD', now) : null;
+  if (fg) { const s = Math.abs(fg.d20) >= MONTH_BP ? Math.sign(fg.d20) : 0; facts.push({ k: 'rates', side: s, futures: true, span: 'month', bp: fg.d20, text: s ? `the rate markets expect a year from now has ${s > 0 ? 'risen' : 'fallen'} ${pts(fg.d20)} against the US one in four weeks (rate futures to ${dm(fg.to)}; its 2-year yield is not current)` : `the rate markets expect a year from now has moved in step with the US one (rate futures to ${dm(fg.to)}; its 2-year yield is not current)` }); }
+  else if (usd ? !fin(C5) && !fin(C20) : !g?.ok || !fin(g.bp)) facts.push({ k: 'rates', side: 0, none: true, text: usd ? 'no fresh US 2-year yield is held' : `no 2-year yield is held for it` });
+  else if (fin(age) && age > 4) facts.push({ k: 'rates', side: 0, none: true, text: `the newest 2-year yield held is from ${dm(usd ? y.level?.date ?? y.date : g.date)}, too old to explain this week` });
   else {
     const s5 = fin(C5) && Math.abs(C5) >= GAP_BP ? Math.sign(C5) : 0, s20 = fin(C20) && Math.abs(C20) >= MONTH_BP ? Math.sign(C20) : 0, who = usd ? 'US 2-year yields' : 'its 2-year yield', vs = usd ? '' : ' on the US one', up = usd ? ['risen', 'fallen', 'rose', 'fell', 'have', 'have'] : ['gained', 'lost', 'gained', 'lost', 'has', 'has'];
     const mo = s20 ? `${who} ${up[4]} ${s20 > 0 ? up[0] : up[1]} ${pts(C20)}${vs} in about a month` : '', wkT = s5 ? `${who} ${s5 > 0 ? up[2] : up[3]} ${pts(C5)}${vs} in five sessions` : '';
-    facts.push({ k: 'rates', side: s5 && s20 && s5 !== s20 ? 0 : s20 || s5, mixed: !!(s5 && s20 && s5 !== s20), text: s5 && s20 ? (s5 === s20 ? mo : `${mo}, though it ${s5 > 0 ? up[2] : up[3]} ${pts(C5)} back in the last five sessions`) : mo || wkT || (usd ? 'US 2-year yields have barely moved in a month' : 'its yields have moved in step with US ones') });
+    facts.push({ k: 'rates', side: s5 && s20 && s5 !== s20 ? 0 : s20 || s5, mixed: !!(s5 && s20 && s5 !== s20), month: s20, d5: C5, bp: s20 ? C20 : C5, span: s20 ? 'month' : 'week', text: s5 && s20 ? (s5 === s20 ? mo : `${mo}, though it ${s5 > 0 ? up[2] : up[3]} ${pts(C5)} back in the last five sessions`) : mo || wkT || (usd ? 'US 2-year yields have barely moved in a month' : 'its yields have moved in step with US ones') });
   }
+  // today's own move in yields, where a bond future is held (US, Germany, UK)
+  const bt = bondsToday(bonds, ccy, usd ? null : 'USD'); if (bt) facts.push({ k: 'bonds', side: bt.side, bp: bt.bp, text: bt.text });
+  // does each of today's movers fit the currency's own move, in time and against most currencies? (js/core/reasonFit.js). For the pages only: `facts` is what the frozen macro bias counts
+  // US yields are the dollar's reason, never another currency's: "US yields are up" explained every currency that fell, so it explained none (31 Dec 2026)
   // what the country sells: a fact beside the move, never a proof
   const EX = { CAD: ['BRENT', 'oil', 'Canada sells oil'], AUD: ['COPPER', 'metals', 'Australia sells metals'] }[ccy], ex = EX && live?.markets?.[EX[0]]?.chgPct;
-  if (fin(ex) && Math.abs(ex) >= 1) facts.push({ k: EX[1], side: Math.sign(ex), text: `${EX[2]}, and ${EX[0] === 'BRENT' ? 'Brent' : 'copper'} is ${ex > 0 ? 'up' : 'down'} ${Math.abs(ex).toFixed(1)}% today` });
-  if (P?.next?.date && fin(P.next.prob)) { const p = Math.round(Math.abs(P.next.prob) * 100); facts.push({ k: 'bank', side: 0, text: p < 15 ? `no change is expected from ${BANK[ccy]} on ${dm(P.next.date)}` : `markets see ${pc(P.next.prob)} that ${BANK[ccy]} ${P.next.prob > 0 ? 'raises' : 'cuts'} on ${dm(P.next.date)}` }); }
+  if (fin(ex) && Math.abs(ex) >= 1) facts.push({ k: EX[1], side: Math.sign(ex), ...(EX[0] === 'COPPER' && ex > 0 && (news ?? []).some(h => now - h.ms < DAY && /\bcopper\b/i.test(h.title) && /\btariffs?\b/i.test(h.title)) ? { tariff: true } : {}), text: `${EX[2]}, and ${EX[0] === 'BRENT' ? 'Brent' : 'copper'} is ${ex > 0 ? 'up' : 'down'} ${Math.abs(ex).toFixed(1)}% today` });
+  // the mood: the currencies that usually rise when markets are calm, and the two that usually rise when they are not. The word is the core risk state's own
+  const rd = String(risk?.data?.direction ?? ''), mood = rd.endsWith('-on') ? 1 : rd.endsWith('-off') ? -1 : 0, MS = { AUD: 1, NZD: 1, JPY: -1, CHF: -1 }[ccy];
+  if (mood && MS) facts.push({ k: 'mood', side: mood * MS, text: `the mood in markets is ${risk.data.direction}, which usually goes with a ${mood * MS > 0 ? 'stronger' : 'weaker'} ${NAME[ccy].replace('Yen', 'yen')}` });
+  if (P?.next?.date && fin(P.next.prob)) { const p = Math.round(Math.abs(P.next.prob) * 100); facts.push({ k: 'bank', side: 0, prob: P.next.prob, date: P.next.date, text: p < 15 ? `no change is expected from ${BANK[ccy]} on ${dm(P.next.date)}` : `markets see ${pc(P.next.prob)} that ${BANK[ccy]} ${P.next.prob > 0 ? 'raises' : 'cuts'} on ${dm(P.next.date)}` }); }
   // data: the newest print with a forecast, when it is under a week old
   const L = sz ? lastSurprise(sz.data?.releases, ccy) : null;
-  if (L && now - L.ms < 7 * DAY && L.ms <= now) { const s = L.beat === 'inline' || !fin(L.z) || Math.abs(L.z) < 0.5 ? 0 : Math.sign(L.z); facts.push({ k: 'data', side: s, text: s ? `the last data ${s > 0 ? 'beat' : 'missed'} forecasts (${String(L.event).toLowerCase().replace(/\b(gdp|cpi|ppi|pmi|pce|ism)\b/g, x => x.toUpperCase())}, ${dayL(L.ms)})` : 'the last data came in about as forecast' }); }
+  if (L && now - L.ms < 7 * DAY && L.ms <= now) { const s = L.beat === 'inline' || !fin(L.z) || Math.abs(L.z) < 0.5 ? 0 : Math.sign(L.z); facts.push({ k: 'data', side: s, today: dayL(L.ms) === dayL(now), text: s ? `the last data ${s > 0 ? 'beat' : 'missed'} forecasts (${String(L.event).toLowerCase().replace(/\b(gdp|cpi|ppi|pmi|pce|ism)\b/g, x => x.toUpperCase())}, ${dayL(L.ms)})` : 'the last data came in about as forecast' }); }
   const C = cot?.data?.markets?.[ccy]; if (fin(C?.pct) && (C.pct <= 10 || C.pct >= 90)) facts.push({ k: 'positioning', side: 0, text: `speculators are already ${C.pct <= 10 ? 'heavily short' : 'heavily long'} (${dm(C.reportDate)})` });
-  const h = (news ?? []).filter(x => x?.title && fin(x.ms) && dayL(x.ms) === dayL(now) && x.ms <= now + 6e4 && tierOf(x) <= 2 && leadCcy(x.title) === ccy).sort((a, b) => tierOf(a) - tierOf(b) || b.ms - a.ms)[0] ?? null;
-  const head = h ? { title: cleanTitle(h.title), src: srcOf(h), ms: h.ms } : null;
-  const same = facts.filter(f => dir && f.side === dir).map(f => f.k), opp = facts.filter(f => dir && f.side === -dir).map(f => f.k), mixed = facts.some(f => f.mixed), KN = { data: 'the data' };
+  // the authority's own word, when it is under a week old: the intervention figure, else the newest policy item
+  const mine = (official?.items ?? []).filter(x => x.ccy === ccy && now - x.ms < 7 * DAY && (x.kind === 'intervention' || x.kind === 'policy')), ofi = mine.find(x => x.kind === 'intervention') ?? mine[0] ?? null;
+  if (ofi) facts.push({ k: 'official', side: 0, text: ofi.say ? `${ofi.say} (${ofi.who.replace(/^The /, 'the ')}, ${dayL(ofi.ms)})` : `${ofi.who} published \u201C${ofi.title}\u201D on ${dayL(ofi.ms)}` });
+  const hs = (news ?? []).filter(x => x?.title && fin(x.ms) && dayL(x.ms) === dayL(now) && x.ms <= now + 6e4 && tierOf(x) <= 2 && leadCcy(x.title) === ccy && !levelOff(x.title, ccy, live)).sort((a, b) => tierOf(a) - tierOf(b) || causeScore(b.title) - causeScore(a.title) || b.ms - a.ms);
+  // every headline of the day about it, best first: the sentence quotes the first one that gives a cause and fits the move, not only the first one (31 Dec 2026: the dollar's was passed over)
+  const heads = hs.map(h => ({ title: cleanTitle(h.title), src: srcOf(h), ms: h.ms })), head = heads[0] ?? null;
+  const same = facts.filter(f => dir && f.side === dir).map(f => f.k), opp = facts.filter(f => dir && f.side === -dir).map(f => f.k), mixed = facts.some(f => f.mixed), KN = { data: 'the data', mood: 'the mood', bonds: "today's bond market" };
   const nm = ks => list(ks.map(k => KN[k] ?? k)), pt = ks => (ks.length > 1 || ks[0] === 'rates' || ks[0] === 'metals' ? 'point' : 'points');
   const both = mixed && dir ? 'Rates point both ways. ' : '';
   const fit = !dir ? '' : both + (same.length && !opp.length ? `${cap(nm(same))} ${pt(same)} the same way as the move.` : same.length ? `${cap(nm(same))} ${pt(same)} the same way as the move; ${nm(opp)} ${pt(opp)} the other.` : opp.length ? `${cap(nm(opp))} ${pt(opp)} the other way: ${head ? 'the headline is the only lead' : 'the site holds no reason for this move'}.` : head ? (both ? 'The headline is the other lead.' : 'No figure here explains it; the headline is the only lead.') : both ? 'Nothing else here explains the move.' : 'Nothing on the site explains this move.');
   const nx = Array.isArray(cal) ? nextRelease(cal, ccy, now) : null, next = nx ? `Next: ${nx.event}, ${dayL(nx.ms) === dayL(now) ? `today ${hm(nx.ms)}` : dayL(nx.ms)}.` : '';
-  return { ccy, move, dir, facts, fit, head, next, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
+  const M = live?.markets ?? {}, sd = m => (fin(m?.chgPct) ? Math.sign(m.chgPct) : 0), shape = sg(today) ? shapeOf(ccy, M, sg(today)) : null, own = bt ? bondsToday(bonds, ccy) : null;
+  // its own two-year or ten-year yields: either one going with the currency is enough
+  const yf = own?.side ? [2, 10].map(t => bonds.today[FUT[ccy]?.[t]]).filter(r => r && Math.sign(r.bp) === own.side).map(r => fits(shape, r, own.side)) : [];
+  const fitOf = { shares: fits(shape, M.SPX500, sd(M.SPX500)), oil: fits(shape, M.BRENT, sd(M.BRENT)), oilimp: fits(shape, M.BRENT, sd(M.BRENT)), metals: fits(shape, M.COPPER, sd(M.COPPER)), bonds: yf.includes(true) ? true : yf.includes(false) ? false : null, data: L && shape ? shape.broad && L.ms <= shape.till && L.ms >= shape.since - 36e5 : null };
+  return { ccy, move, dir, facts, fit, head, heads, havens: ['JPY', 'CHF'].map(c => ccyPath(c, M)?.s.at(-1)[1] ?? null), next, shape, fitOf, ownYields: own?.side ?? null, unsureRates: unsureMonth(R, rr?.data?.ccys?.USD), prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
 }
 export const whys = (scores, week, inputs) => Object.fromEntries((scores ?? CCYS8.map(c => ({ ccy: c }))).map(s => [s.ccy, why(s.ccy, { ...inputs, today: s.score, week: week?.[s.ccy] })]));
 
 const GO = { rates: 'Rates', risk: 'Risk & markets', yields: 'Curve & yields', news: 'News', cal: 'Calendar', world: 'World' };
 export function worldHtml(rows, { at = '' } = {}) {
   if (!rows?.length) return '';
-  return `<div class="card fxm wst"><div class="fxm-h"><span class="lbl">What is happening in the world</span><span class="r muted">${esc(at)}</span></div>${rows.map(r => `<div class="wst-r"><span class="wst-k">${esc(r.k)}</span><span class="wst-t">${r.heads ? r.heads.map(h => `${h.link && /^https?:/.test(h.link) ? `<a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a>` : `<b>${esc(h.title)}</b>`} <span class="muted">${esc([h.src, hm(h.ms)].filter(Boolean).join(', '))}</span>`).join('<br>') : esc(r.text)}</span><button type="button" class="fxm-why wst-go" data-ws-go="${esc(r.go)}" title="Opens ${esc(GO[r.go] ?? '')}, where these figures live">${esc(GO[r.go] ?? 'more')} \u203A</button></div>`).join('')}</div>`;
+  return `<div class="card fxm wst"><div class="fxm-h"><span class="lbl">What is happening in the world</span><span class="r muted">${esc(at)}</span></div>${rows.map(r => `<div class="wst-r"><span class="wst-k">${esc(r.k)}</span><span class="wst-t">${r.heads ? r.heads.map(h => `${h.link && /^https?:/.test(h.link) ? `<a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a>` : `<b>${esc(h.title)}</b>`} <span class="muted">${esc([h.src, h.day ? dayL(h.ms) : hm(h.ms)].filter(Boolean).join(', '))}</span>`).join('<br>') : esc(r.text)}</span><button type="button" class="fxm-why wst-go" data-ws-go="${esc(r.go)}" title="Opens ${esc(GO[r.go] ?? '')}, where these figures live">${esc(GO[r.go] ?? 'more')} \u203A</button></div>`).join('')}</div>`;
 }
 /** One currency's explanation, under its strength. */
-export const whyHtml = x => (!x ? '' : `<span class="fxm-x"><b>${esc(x.move)}.</b> ${esc(x.text)}${x.fit ? ` <b class="fxm-fit">${esc(x.fit)}</b>` : ''}${x.head ? ` <span class="muted">\u201C${esc(x.head.title)}\u201D (${esc([x.head.src, hm(x.head.ms)].filter(Boolean).join(', '))})</span>` : ''}${x.next ? ` <span class="muted">${esc(x.next)}</span>` : ''}</span>`);
+export const whyHtml = x => (!x ? '' : `<span class="fxm-x"><b>${esc(x.move)}.</b> <span class="fxm-tx">${esc(x.text)}</span>${x.fit ? ` <b class="fxm-fit">${esc(x.fit)}</b>` : ''}${x.head ? ` <span class="muted">\u201C${esc(x.head.title)}\u201D (${esc([x.head.src, hm(x.head.ms)].filter(Boolean).join(', '))})</span>` : ''}${x.next ? ` <span class="muted">${esc(x.next)}</span>` : ''}</span>`);
 export const CSS = `
+/* on a phone each currency gives its answer first: three lines of the facts, then what they say; the whole of it is behind "why" (2026-12-30) */
+@media (max-width: 700px) { .fxm-tx { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } }
 .wst { margin-bottom: 14px; }
 .wst-r { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--tx); }
 .wst-r:first-of-type { margin-top: 10px; }

@@ -103,7 +103,7 @@ await ok('recheck pack: the morning keys plus the recheck context; the morning v
   assert.equal(validateAiReply({ decision: 'ACCEPT', dir: 'BEARISH', conviction: 3, reason: 'Macro side and structure h4 agree.', invalidation: null }, pack).ok, true);
   assert.equal(validateAiReply({ decision: 'ACCEPT', dir: 'NEUTRAL', conviction: 1, reason: 'Macro side.', invalidation: null }, pack).ok, false);
   assert.equal(validateAiReply({ decision: 'OVERRIDE', dir: 'NEUTRAL', conviction: 1, reason: 'The range usedOfP50 is already high.', invalidation: null }, pack).ok, true);
-  assert.match(RECHECK_SYSTEM_PROMPT, /process-recheck-v1/);
+  assert.match(RECHECK_SYSTEM_PROMPT, /process-recheck-v2/);
 });
 
 // stored records for the replay and scoring tests

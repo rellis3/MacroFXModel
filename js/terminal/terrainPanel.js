@@ -109,7 +109,7 @@ export async function mountTerrain(root, J, state = {}, { idOf = k => k, nameOf 
     const useSmile = SMILE_SYMS.includes(sym), smile = useSmile ? (SMILE[sym] ?? (loadSmile(sym, draw), { state: 'loading' })) : null;
     const desk = liveOn() ? DESK_OF_SYM[sym] ?? null : null;
     const r = drawTerrain(cv, { e: store[sym], sym, maxDte: state.maxDte, smile, smileCover: useSmile, px: pxFor(sym), fmtBig, showTip, hideTip, spotLabel: desk ? 'SNAPSHOT SPOT' : undefined,
-      legMap: liveLegs(store[sym], sym), primaryTag: primaryTag(store[sym]), flipName: 'FLIP, RE-PRICED' });
+      legMap: liveLegs(store[sym], sym), primaryTag: primaryTag(store[sym]), flipName: 'GAMMA FLIP' });
     const paintLeg = () => { leg.innerHTML = (r.legend || '') + (state.liveNote ? `<div style="margin-top:6px"><span style="color:${LIVE_COLOUR}">&#9632;</span> ${esc(state.liveNote)}</div>` : ''); };
     state.liveNote = ''; paintLeg();
     if (!state.liveCtl || state.liveCv !== cv) {

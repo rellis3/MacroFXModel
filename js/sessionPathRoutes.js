@@ -14,7 +14,8 @@
  */
 import { loadM1ForPair } from './volBacktestM1Engine.js';
 import { sessionPathWalk } from './sessionPathEngine.js';
-import { buildSessionPathBook, matchSessionPath } from './sessionPathReport.js';
+import { nightlyWalk } from './nightlyWalk.js';
+import { matchSessionPath } from './sessionPathReport.js';
 import { ladderPathChain } from './ladderPathStats.js';
 import { putJSON, getJSON, listKeys } from './r2Store.js';
 import { assetClassFor } from './forecastAnalyserStore.js';
@@ -46,10 +47,9 @@ async function runOne(instrument, { onLog = () => {} } = {}) {
   }
   const assetClass = assetClassFor(pair);
   onLog(`${sym}: ${packed.n.toLocaleString()} M1 bars, assetClass ${assetClass} — walking session paths…`);
-  const { rows, coverage } = sessionPathWalk(packed, { instrument: sym, assetClass });
-  onLog(`${sym}: ${rows.length.toLocaleString()} rows, coverage ${coverage?.from}→${coverage?.to}`);
+  const { nRows, coverage, book } = await nightlyWalk('path', packed, { instrument: sym, assetClass });   // off the server's thread (js/nightlyWalkWorker.js)
+  onLog(`${sym}: ${nRows.toLocaleString()} rows, coverage ${coverage?.from}→${coverage?.to}`);
 
-  const book = buildSessionPathBook(rows);
   if (!book) throw new Error(`${sym}: not enough history to build a session-path book`);
 
   const result = { instrument: sym, assetClass, coverage, generatedAt: new Date().toISOString(), book };

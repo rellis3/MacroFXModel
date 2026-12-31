@@ -11,13 +11,13 @@ SHARING THE LINES. The account allows about 100 live quotes across every program
 
 One process per session. Task Scheduler starts it every 15 minutes: a start finds the fresh heartbeat and leaves at once, so a crash or a Gateway
 restart costs at most 15 minutes. Exit 0 = session done, outside the session, or already running; 2 = Gateway closed or lost; 3 = nothing expires today or no quotes.
-Local: %LOCALAPPDATA%/MacroFX/fop_minute/ES/<date>.jsonl. R2: fop_minute/ES/<date>.json (the whole day, rewritten every 15 minutes).
+Local: %LOCALAPPDATA%/MacroFX/fop_minute/ES/<date>.jsonl. R2: fop_minute/ES/<date>.json (the whole day, rewritten every minute since 2026-12-31, for the terminal's Order flow panel).
 Read it back: GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=minute. Analysis only: no bot reads it.
 
     python minute.py              (run_minute.bat does this)
     python minute.py --test 3     three minutes now, whatever the time, kept local: checks the Gateway answers
 """
-import base64, gzip, json, os, sys, time
+import base64, gzip, json, os, sys, threading, time
 from datetime import datetime, timezone
 
 import capture as C                       # its connection settings, R2 client, number cleaning; also sets below-normal priority
@@ -30,7 +30,7 @@ OUT = C.LOCAL.parent / 'fop_minute'
 FIELDS = ['option', 'bid', 'ask', 'last', 'volume', 'open_interest', 'iv', 'gamma', 'buy_est', 'sell_est', 'unknown']
 
 
-def write_day(day_file, day):
+def write_day(day_file, day, quiet=False):
     s3 = C.r2_client()
     if not s3 or not day_file.exists():
         C.log('R2: no credentials, the day is kept locally' if not s3 else 'nothing to upload'); return
@@ -39,7 +39,8 @@ def write_day(day_file, day):
             'rows': base64.b64encode(gzip.compress(json.dumps(lines, separators=(',', ':')).encode(), 9)).decode()}
     try:
         s3.put_object(Bucket=os.environ.get('R2_BUCKET', 'r2-storage'), Key=f'fop_minute/{ROOT}/{day}.json', Body=json.dumps(body).encode(), ContentType='application/json')
-        C.log(f'R2: {len(lines)} minute(s) uploaded')
+        if not quiet or len(lines) % 15 == 0:
+            C.log(f'R2: {len(lines)} minute(s) uploaded')
     except Exception as e:                # the file is whole on disk; the next upload carries everything
         C.log('R2 upload failed, will try again:', e)
 
@@ -56,7 +57,7 @@ def main():
     day_file = OUT / ROOT / (f'{iso}_test.jsonl' if test else f'{iso}.jsonl')
     day_file.parent.mkdir(parents=True, exist_ok=True)
     C.MINUTE_LOCK.write_text(str(os.getpid()))
-    ib = C.IB()
+    ib, up = C.IB(), None
     try:
         try:
             ib.connect('127.0.0.1', int(os.environ.get('IB_PORT', 4002)), clientId=932, timeout=20)
@@ -74,7 +75,7 @@ def main():
             C.log('no S&P option expires today'); return 3
         C.log(f'{ch.tradingClass} expiring {day} on {fut.localSymbol}')
         ft = ib.reqMktData(fut, '', False, False)
-        live, bad, strikes, done, saved, last_up = {}, set(), [], 0, 0, time.time()
+        live, bad, strikes, done, saved = {}, set(), [], 0, 0
 
         def on_tick(ts):
             for t in ts:
@@ -116,13 +117,15 @@ def main():
                                          'rows': rows}, separators=(',', ':')) + '\n')
             if test or done % 15 == 0:
                 C.log(f'{done} min, {saved} saved, {len(rows)} contracts, {fut.localSymbol} {fpx}, traded this minute {sum(sum(r[8:]) for r in rows):.0f}')
-            if not test and time.time() - last_up > 900:
-                write_day(day_file, iso); last_up = time.time()
+            if not test and not (up and up.is_alive()):      # every minute, off the quote loop: a slow upload must not hold up the next minute
+                up = threading.Thread(target=write_day, args=(day_file, iso, True), daemon=True); up.start()
         return 0 if saved else 3
     finally:
         ib.disconnect()
         C.MINUTE_LOCK.unlink(missing_ok=True)
         if not test:
+            if up:
+                up.join(60)                  # an older upload must not land after the last one
             write_day(day_file, iso)
 
 

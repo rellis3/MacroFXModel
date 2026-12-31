@@ -60,7 +60,7 @@ export function stfvPairCard(d, inst) {
   const st = r.stability;
   // 2026-12-29: the verdict comes first and the figures sit in a fold with no colour: a green "-473p" printed larger than the sentence that says the model did no better than chance
   return `${head}
-<p style="margin:4px 0 8px"><b>${esc(d.label)}.</b> ${esc(d.note)}</p>
+<p style="margin:4px 0 8px">${esc(d.note)}</p>
 <details><summary>The model's figures for ${esc(r.date ? `the close of ${String(r.date).slice(5)}` : 'the last close')}, for reference</summary>
 <div class="tt-tiles" style="margin-top:8px"><div class="tt-tile"><div class="lbl">Fair value${r.date ? ` · close of ${esc(String(r.date).slice(5))}` : ''}</div><div class="v mono">${px(r.fair)}</div><div class="s">against that day's close ${px(r.price)}, not the live price · 95% ${px(r.band95?.[0])} – ${px(r.band95?.[1])}</div></div>
 <div class="tt-tile"><div class="lbl">Price minus model</div><div class="v mono" style="font-size:15px">${sg(r.gapPips, 0)}p</div><div class="s">${sg(r.gapPct)}% · z ${sg(r.z)}</div></div>

@@ -139,7 +139,7 @@ export function sessionMove(rawBars, session, unit, { last = null } = {}) {
   let level = null;
   if (session.mode === 'today') level = fin(last) ? +last : null;
   else { const d = bars.find(b => b.date === session.date); level = d ? d.close : null; }
-  if (level == null) return { ok: false, why: session.mode === 'today' ? 'no price yet this session' : `no close dated ${session.date}` };
+  if (level == null) return { ok: false, why: session.mode === 'today' ? 'no price yet today, or its market is shut' : `no close dated ${session.date}` };
   const move = chg(prev.close, level, unit), { sd, n } = dailySd(bars, session.date, unit);
   return { ok: true, move, z: sd ? move / sd : null, sd, n, level, prev: prev.close, prevDate: prev.date };
 }

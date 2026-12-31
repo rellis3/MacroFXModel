@@ -51,7 +51,7 @@ export const VIEW_EVIDENCE = {
 };
 
 const CLS = { validated: 'up', null: 'dn', underpowered: 'gold', context: '' };
-const WORD = { validated: 'VALIDATED', null: 'TESTED: NULL', underpowered: 'UNDERPOWERED', context: 'BASE RATE' };
+const WORD = { validated: 'VALIDATED', null: 'TESTED: NO BETTER THAN CHANCE', underpowered: 'UNDERPOWERED', context: 'BASE RATE' };
 
 /** One chip for an entry id: the verdict word (plus what the code audit made of it when it did not clear it), the claim
  *  and the citable tag in the tooltip. '' for an unknown id. */

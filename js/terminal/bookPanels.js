@@ -151,6 +151,7 @@ async function drawRankReality(el) {
   const days = (await Promise.all(dates.map(d => (d === idx?.day?.date ? Promise.resolve({ ok: true, day: idx.day }) : once(`tr|${d}`, () => getJson(`/api/thesis-reality?date=${d}`)))))).filter(r => r?.ok && r.day).map(r => r.day);
   const latest = days.at(-1), t = rankRows(latest), hist = rankHistory(days, { w: 5 }), last = hist.rolling.at(-1);
   const pct = v => (v == null ? '–' : `${Math.round(v * 100)}%`), sg = v => (v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(2)}`);
+  globalThis.bookSay?.(hist);
   el.innerHTML = `<div class="grid g2" style="align-items:start"><div class="card"><div class="ch"><span class="lbl">Ranking vs realised · ${h(t?.date ?? '–')}</span><span class="r muted">latest scored day</span></div>${rankTableHtml(t)}</div>
 <div class="card"><div class="ch"><span class="lbl">History</span><span class="r muted">n = ${hist.days} scored day${hist.days === 1 ? '' : 's'}${hist.rhoN < hist.days ? ` (${hist.rhoN} with a rank correlation; the mean is over those)` : ''} · last scored ${h(latest?.date ?? '–')}</span></div>
 ${rankVerdictHtml(hist, latest?.date)}

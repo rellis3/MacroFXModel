@@ -402,6 +402,7 @@ export const CATALOGUE = {
   "/api/nasdaq-liquidity/status/:jobId": 0,
   "/api/nasdaq-macro-lead/summary": 3,
   "/api/nav-layout": 0,
+  "/api/official-news": 1,
   "/api/news-channel/preview": 0,
   "/api/news-exhaustion/status/:jobId": 0,
   "/api/news-outcome/backfill": 0,

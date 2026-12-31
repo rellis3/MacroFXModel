@@ -1,3 +1,4 @@
+// js/structural-fibs.js: Structural fib levels (0.382 to 0.886) between the swing high and low of the last 30 days of 30-minute bars, for the Dashboard's confluences.
 import { S } from './state.js';
 import { getPipSize } from './utils.js';
 

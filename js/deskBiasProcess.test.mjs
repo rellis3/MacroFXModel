@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   emaSlopeSign, lastSwings, structureLayer, structureSide, eventLayer, volRegime, regimeLayer, regimeSupports, macroLayer, positioningLayer, rangeLayer,
   systemCall, invalidationOf, cleanestPairs, expressionOf, buildLayers, buildPack, historyFor, validateAiReply, runProcessAi, finishCard, dayRecord,
-  PACK_KEYS, LAYER_KEYS, AI_SYSTEM_PROMPT, AI_PROMPT_VERSION, AI_TEMPERATURE, londonMs, parseReplyJson,
+  PACK_KEYS, LAYER_KEYS, AI_SYSTEM_PROMPT, AI_PROMPT_VERSION, AI_TEMPERATURE, londonMs, parseReplyJson, sideFromSizeOnly,
 } from './deskBiasProcess.js';
 
 let passed = 0;
@@ -231,6 +231,22 @@ await ok('validator: ACCEPT must keep the call; invented levels, foreign numbers
   assert.ok(ov.ok); assert.equal(ov.value.conviction, null);
   assert.ok(!validateAiReply({ decision: 'OVERRIDE', dir: 'NEUTRAL', conviction: 1, reason: 'Range used.', invalidation: pack0.invalidation.level }, pack0).ok);   // neutral + level
   assert.ok(!validateAiReply({ decision: 'OVERRIDE', dir: sys0.dir, conviction: sys0.conviction, reason: 'Macro agrees.', invalidation: null }, pack0).ok);     // no change
+});
+
+await ok('rule 8 (owner 2026-12-31): vol and range are size only; they may stand aside or lower conviction, never give a side', () => {
+  assert.match(AI_SYSTEM_PROMPT, /8\. Vol and range are size only/); assert.equal(AI_PROMPT_VERSION, 'process-ai-v2');
+  const other = sys0.dir === 'BEARISH' ? 'BULLISH' : 'BEARISH';
+  // a side swapped (or chosen from NEUTRAL) on size fields alone is refused
+  for (const reason of ['The range is already used (range.usedOfP50) so the move is done.', 'The vol regime is high (regime.vol), so expect a reversal.', 'Sigma is stretched and the daily range is spent.'])
+    assert.match(validateAiReply({ decision: 'OVERRIDE', dir: other, conviction: 2, reason, invalidation: null }, pack0).errors.join(), /rule 8/, reason);
+  // standing aside or lowering conviction on size is allowed
+  assert.ok(validateAiReply({ decision: 'OVERRIDE', dir: 'NEUTRAL', conviction: 1, reason: 'The range is already used (range.usedOfP50).', invalidation: null }, pack0).ok);
+  if (sys0.dir !== 'NEUTRAL' && sys0.conviction > 1) assert.ok(validateAiReply({ decision: 'OVERRIDE', dir: sys0.dir, conviction: sys0.conviction - 1, reason: 'The range is already used (range.usedOfP50).', invalidation: null }, pack0).ok);
+  // a side swap with a direction field in the reason is not blocked by rule 8
+  assert.ok(!sideFromSizeOnly('COT is crowded against the call (positioning.crowdedSide) and the range is used.', sys0.dir, other));
+  assert.ok(!sideFromSizeOnly('Weekly structure is against the call (structure.w1).', sys0.dir, other));
+  assert.ok(sideFromSizeOnly('The day\'s range is used.', 'NEUTRAL', 'BULLISH'));
+  assert.ok(!sideFromSizeOnly('reaction.moveSigma is against the call.', sys0.dir, other));   // the signed release move is direction
 });
 
 await ok('AI accept: one call, the fixed prompt, lowest temperature; the published call is the AI\'s', async () => {

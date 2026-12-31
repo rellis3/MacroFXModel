@@ -48,16 +48,16 @@ test('range coverage: a shortfall is said plainly and carries no validated chip 
   assert.equal(V.coverageVerdict(s(74, 600, -0.6), 75), 'The 75% line kept about what it promised.'); assert.match(V.coverageVerdict(s(82, 600, 4), 75), /7 points more/);
 });
 test('every board is in exactly one feed, and the surface ids are the ones the registry and sections know', async () => {
-  const { MACRO_SUBS } = await import('./macroSubtabs.js'), blocks = MACRO_SUBS.flatMap(s => s.blocks);
-  for (const id of ALL) assert.ok(blocks.includes(id), `${id} is not in a Macro section`);
+  const { MACRO_SUBS, MOVED_OUT } = await import('./macroSubtabs.js'), blocks = MACRO_SUBS.flatMap(s => s.blocks);
+  for (const id of ALL) assert.ok(blocks.includes(id) || MOVED_OUT[id], `${id} is not in a Macro section`);
   assert.equal(new Set(ALL).size, ALL.length);
   assert.equal(V.feedOf('panel.macro.walls'), 'markets-extra'); assert.equal(V.feedOf('panel.macro.nope'), null);
 });
 test('wording: the Evidence Book verdicts sit beside the boards that touch them, and no board turns a description into a direction', () => {
-  assert.match(V.boardById('panel.macro.trendbasket', E), /NULL/);                       // trend following on FX: null
-  assert.match(V.boardById('panel.macro.skewhist', E), /NULL/);                          // skew-fade: null
-  assert.match(V.boardById('panel.macro.walls', E), /NULL/);                             // wall-placebo: null
-  assert.match(V.boardById('panel.macro.pathdiff', E), /NULL|UNDERPOWERED/);
+  assert.match(V.boardById('panel.macro.trendbasket', E), /NO BETTER THAN CHANCE/);                       // trend following on FX: null
+  assert.match(V.boardById('panel.macro.skewhist', E), /NO BETTER THAN CHANCE/);                          // skew-fade: null
+  assert.match(V.boardById('panel.macro.walls', E), /NO BETTER THAN CHANCE/);                             // wall-placebo: null
+  assert.match(V.boardById('panel.macro.pathdiff', E), /NO BETTER THAN CHANCE|UNDERPOWERED/);
   assert.match(V.boardById('panel.macro.connected', E), /UNTESTED/); assert.match(V.boardById('panel.macro.jgb', E), /UNTESTED/);
   const text = ALL.map(id => V.boardById(id, E)).join(' ').replace(/<[^>]+>/g, ' ');
   for (const bad of [/\bbuy\b/i, /\bsell\b(?! signal)/i, /go long/i, /go short/i, /\bstop\b.*\btarget\b/i, /entry\b/i, /will (rise|fall|rally|drop)/i]) assert.ok(!bad.test(text.replace(/dear is not a sell[^.]*\./gi, '')), `a board uses trade wording: ${bad}`);

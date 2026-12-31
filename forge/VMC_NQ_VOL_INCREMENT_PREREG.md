@@ -57,7 +57,7 @@ on 2023 → 2026-08-20 against the simple baseline plus recent range:
   - year by year;
   - without the top 1%.
 
-The NQ futures dataset itself (`vmcResearch/FUTURES_NQ.md`, the futures IC check) also spans it. What was learned
+The NQ futures dataset itself (`archive/vmcResearch/FUTURES_NQ.md`, the futures IC check) also spans it. What was learned
 there shaped this study's choices: the |wt1| < 20 definition, the blocks in §3.4, and the expectation that WTL is the
 likeliest block. The **richer baseline and the model comparisons below have not been run on any period.**
 

@@ -36,7 +36,8 @@
   <p class="tl-dek">Who moves first and who inherits the lag: the chain from central banks down to credit, and how interest-rate gaps pull capital across borders, power the carry trade and set up its violent unwind. Part 1 of 2 of Lesson 2.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — framework as taught, not a backtested strategy</span>
-    <span>~18 min read</span>
+    <span>~23 min read</span>
+    <span>Updated against the course's December 2026 edition</span>
     <span>Prereqs: <a href="qm-1-repositioning.html">Lesson 1, Repositioning Your Approach</a></span>
   </div>
 
@@ -46,6 +47,11 @@
   <div class="tl-callout">
     <strong>Prefer pictures to prose?</strong> Try the <a href="qm-2-what-moves-markets-micro.html">Visual Guide</a> — the same ground as this part, broken into short interactive slides.
   </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch <a href="../../theory-lab/class.html?l=cog-what-moves-markets">the What moves markets, and in what order Class</a>: a teacher explains this lesson while the whiteboard draws it, about 17 minutes.
+  </div>
+  <!-- CLASS:END -->
 
   <div class="tl-callout">
     <strong>A note on the numbers.</strong> The correlations, percentages and market moves quoted from the course are <em>exemplar data</em> showing typical historical ranges, as the course material itself says. Actual values vary by period, regime and measurement method. The mechanisms are well established; treat exact figures as illustrative until checked against current data. Where this page adds its own arithmetic, it says so.
@@ -54,7 +60,8 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>Policy shifts cascade through markets in a predictable order: central banks, then government bonds (hours to days), G10 currencies (days to weeks), equities (weeks to months) and corporate credit (months to quarters). Each step down adds lag and noise, and most retail trading sits at the bottom two rungs.</li>
+      <li>Policy shifts cascade through markets in a predictable order: central banks, then government bonds (hours to days), G10 currencies (days to weeks), equities (weeks to months) and corporate credit (months to quarters). The order is not about size: each level's price is an input to the next one.</li>
+      <li><strong>Markets move on the surprise, not the news.</strong> The forecast is already in the price, so only the gap moves it. And shocks can enter from below: the first question on any day is where this one started, not what the Fed did.</li>
       <li>Interest rates are the price of money and capital chases the best risk-adjusted return. That is why a rate gap pulls on a currency, and why the carry trade that harvests the gap earns small steady returns and then loses years of them in days when it unwinds. A 10% yen rally against a 4.9% carry is about two years of carry gone.</li>
       <li>Part 2 picks up from here: risk-on and risk-off regimes, central-bank liquidity, the institutional flow calendar and positioning data.</li>
     </ul>
@@ -112,9 +119,29 @@
   <div class="tl-section-mark"><span>Section 02</span></div>
   <h2>The capital-flow hierarchy: who moves first</h2>
   <p>
-    The course ranks five asset classes by how early they feel a policy change and how clean the information is there. The ranking is the lesson: <strong>before any position, check the levels above you.</strong>
+    The course ranks five asset classes by how early they feel a policy change and how clean the information is there. The working rule is: <strong>before any position, check the levels above you.</strong>
   </p>
 
+  <h3>Why this order: each price is an input to the next</h3>
+  <p>
+    It is tempting to think the list runs from biggest to smallest. It does not. The course quotes about $160.7 trillion of bonds and $157.8 trillion of listed shares in the world in 2025 (SIFMA), close to a tie. The order comes from arithmetic. You need the price above to work out the price below:
+  </p>
+  <div class="tl-chain">
+    <div class="tl-chain-link shock"><b>1 · Policy rate</b>Set by a committee</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>2 · Bond yield</b>Average policy rate expected, plus extra for waiting (term premium)</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>3 · Exchange rate</b>Leans on the gap between two countries' yields</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>4 · Share price</b>Future profits, discounted at a yield</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>5 · Corporate bond</b>Government yield plus a spread for default risk</div>
+  </div>
+  <p>
+    Try it backwards and it fails: a company's borrowing spread does not tell you what the Fed's rate is. A single stock is not a sixth level either. It is level 4 plus one company's own news.
+  </p>
+
+  <h3>How fast each level catches up</h3>
   <div class="tl-eqbuild">
     <div class="tl-eqbuild-label">Watch the formula build</div>
     <div class="tl-eqbuild-title">A teaching model of the cascade: how much of the repricing has happened by day t</div>
@@ -206,10 +233,9 @@
 
   <h3>What the hierarchy implies, quantitatively</h3>
   <ul>
-    <li><strong>Lead-lag.</strong> The course says bond yields tend to lead equity returns by 3 to 6 months in rate-driven regimes (its exemplar is the 2022 hiking cycle), and that rate differentials lead FX moves by 2 to 8 weeks on average.</li>
+    <li><strong>Lead-lag.</strong> The course's earlier edition says bond yields tend to lead equity returns by 3 to 6 months in rate-driven regimes (its exemplar is the 2022 hiking cycle), and that rate differentials lead FX moves by 2 to 8 weeks on average.</li>
     <li><strong>Regimes.</strong> During regime changes macro factors can explain the majority of cross-asset variance; in normal conditions idiosyncratic factors dominate more.</li>
-    <li><strong>Signal-to-noise.</strong> The signal-to-noise ratio at the bond and rates level is materially higher than at the equity level for medium-term moves.</li>
-    <li><strong>Crowding.</strong> The lower the level, the more participants, the more crowded the information and the smaller the edge.</li>
+    <li><strong>Noise and crowding.</strong> The lower the level, the more participants, the more crowded the information and the smaller the edge, on the course's account.</li>
   </ul>
 
   <div class="tl-box example">
@@ -236,32 +262,97 @@
     <strong>Do this (as taught):</strong> before any position, check the levels above you. Trading equities, look at bond yields, curve slope and credit spreads first. Trading FX, look at rate expectations through Fed Funds futures, 2-year differentials and forward guidance. Trading anything, ask what the Fed, ECB or BoJ is doing and how it flows through to your asset class.
   </div>
 
+  <h3>Where the map bends</h3>
+  <p>The December 2026 edition adds three cautions of its own, and they are the most useful part of the map.</p>
+  <div class="tl-icard-grid">
+    <div class="tl-icard"><h4>⬆️ A shock can enter from below</h4><p>In March 2020 it was a virus, in March 2023 a run on Silicon Valley Bank. Neither began at the Fed. The Fed was the one reacting.</p></div>
+    <div class="tl-icard"><h4>🐤 The last to feel policy can still warn</h4><p>Lenders watch for trouble closely, so the course treats credit as a possible early warning of a slowdown even though policy reaches it last.</p></div>
+    <div class="tl-icard"><h4>🔁 Markets push back on the Fed</h4><p>Falling shares and wider spreads tighten financial conditions, and a committee that watches those conditions may change course.</p></div>
+    <div class="tl-icard"><h4>❓ So start with one question</h4><p>Where did this start? Then follow the arrows from there, up or down.</p></div>
+  </div>
+
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="rates-pivot-lead" data-evidence-date="2026-09-25">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
     <span><strong>The intraday version of "rates lead equities" found no lead.</strong> 2,010 de-clustered confirmed 2-year pivots against the Nasdaq at 1, 2 and 4 hours, well powered: signed return −0.005% against control. A confirmed rates low was followed by an up-move 54.1% of the time, and the base rate was also 54.1%. Rates and equities moved in the same bar, not in sequence. This tests hours, not the course's 3 to 6 months.</span>
   </div>
-  <div class="tl-verdict untested">
-    <span class="tl-verdict-tag">Not tested here</span>
-    <span><strong>The months-long version: "bond yields lead equity returns by 3 to 6 months" and "rate differentials lead FX by 2 to 8 weeks".</strong> Taught as an average in rate-driven regimes; no registered test of those horizons has been run.
-    <div class="tl-howtotest"><strong>How to test it:</strong> monthly changes in the 2-year yield (US, and US minus Germany for EUR/USD) against forward 1, 3 and 6 month returns, first-published yields only, sign fixed in advance, 2022 held out as its own subperiod. Gate: beat a shuffled-date placebo in both halves, with 2022 not carrying the result.</div></span>
+  <div class="tl-verdict null" data-evidence="driver-noise-threshold" data-evidence-date="2026-12-25">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>The months-long version: a big yield move tells you the next 2 to 12 months.</strong> 11 assets including the Nasdaq, S&amp;P 500, gold and seven dollar pairs; drivers were the 2-year yield (or yield gap), the dollar and risk; judged on 2012 to 2026. Null at all four horizons. It rules out a large effect in every driver, not a small one or one confined to a single asset. The course's narrower claim, a 3 to 6 month lead only in rate-driven regimes, has not been tested on its own.</span>
+  </div>
+  <div class="tl-verdict null" data-evidence="g10-2y-gap-l20h20" data-evidence-date="2026-11-28">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>"Rate differentials lead FX by 2 to 8 weeks".</strong> Ranking G10 currencies by the 20-day change in the 2-year yield gap said nothing about the next 20 trading days: average rank correlation −0.017, interval −0.044 to +0.015, 5,401 days.</span>
+  </div>
+  <div class="tl-verdict null" data-evidence="credit-leads-equities" data-evidence-date="2026-10-19">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>"Credit warns first."</strong> On 22 years of corporate spreads, a widening was not followed by weaker or wilder US shares over the next 1 to 20 sessions. Credit and equities moved in the same window. Read credit as confirmation, not as a head start.</span>
   </div>
   <!-- DESK:END -->
 
   <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>Markets move on the surprise</h2>
+  <p>
+    Before a number comes out, economists publish forecasts, and traders have already bought and sold on them. That average forecast is the <strong>consensus</strong>, and it is in the price before you see the release. So a "bad" number that everyone expected can do nothing, and a "good" one that missed the forecast can do a lot. What moves the market is <strong>actual minus expected</strong>.
+  </p>
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example · the course's made-up numbers, New York time</div>
+    <h3>One CPI morning, level by level</h3>
+    <p>Prices were expected to rise 0.3% in the month. They rose 0.5%. The surprise is \(0.5 - 0.3 = +0.2\) points. Watch it run down the map:</p>
+    <div class="tl-table"><table>
+      <tr><th>Time</th><th>Level</th><th>What moves</th></tr>
+      <tr><td>8:30:00</td><td>The surprise</td><td>0.5% against 0.3% expected</td></tr>
+      <tr><td>8:30:01</td><td>1 · Policy expectations</td><td>Priced chance of a rate cut falls from about 80% to about 35%</td></tr>
+      <tr><td>8:31</td><td>2 · Bonds</td><td>2-year yield +12 bps, 10-year +7 bps</td></tr>
+      <tr><td>8:32</td><td>3 · Currencies</td><td>Dollar +0.6% against the yen, +0.4% against the euro</td></tr>
+      <tr><td>8:35</td><td>4 · Equity futures</td><td>Index futures −1.1%</td></tr>
+      <tr><td>9:30</td><td>4 · Inside equities</td><td>Growth stocks −2%, banks flat</td></tr>
+      <tr><td>Close</td><td>5 · Credit</td><td>High-yield spreads +6 bps</td></tr>
+      <tr><td>Next weeks</td><td>The slow part</td><td>Analysts cut forecasts for companies with a lot of debt</td></tr>
+    </table></div>
+    <p>Two details are worth stopping on. The 2-year moved more than the 10-year, because it is mostly a bet on the next few meetings. And all five levels moved within one day. The lags in Section 02 describe how long the <em>full</em> effect takes to work through, not how long the first reaction takes.</p>
+  </div>
+  <div class="tl-solid amber">
+    <strong>The same surprise can mean opposite things.</strong> When inflation is the worry, a strong jobs report says "higher rates" and shares can fall. When recession is the worry, the same report says "we are fine" and shares can rise. Know which fear is in charge before you read the number.
+  </div>
+  <div class="tl-story">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>13 September 2022: three tenths of a percent</h3>
+    <p style="margin-bottom:0">US core inflation for August came in at 0.6% for the month against 0.3% expected. The 2-year yield closed at 3.75%, up from 3.58%. The euro went from about 1.013 to 1.000 dollars, and the S&amp;P 500 closed 4.3% lower, its worst day since June 2020. A 0.6% rise is a small number. A miss of that size, that year, was not. (Yields, euro and S&amp;P: FRED daily data; consensus: press reports of the day.)</p>
+  </div>
+  <h3>Which releases can do this</h3>
+  <div class="tl-table"><table>
+    <tr><th>Tier</th><th>Releases</th><th>How to treat them</th></tr>
+    <tr><td><strong>1</strong></td><td>Central-bank decisions, US jobs report, US CPI</td><td>Can move every level within minutes. Know the time and the consensus.</td></tr>
+    <tr><td><strong>2</strong></td><td>PCE, GDP, retail sales, PMIs, JOLTS, jobless claims, Treasury auctions</td><td>Matter when the current worry makes them matter.</td></tr>
+    <tr><td><strong>3</strong></td><td>Housing, regional surveys, confidence, trade</td><td>Background.</td></tr>
+  </table></div>
+  <!-- DESK:START -->
+  <div class="tl-verdict validated" data-evidence="surprise-size-pooled-fx" data-evidence-date="2026-11-28">
+    <span class="tl-verdict-tag">Desk test: held up</span>
+    <span><strong>A bigger surprise makes a bigger first half hour.</strong> 5,847 releases, eight economies, 2016 to 2025: a two-sigma surprise made the home currency pair's first 30 minutes about 9.9% wider than a half-sigma one. By two hours the extra was a few percent, and over the rest of the session nothing. That is the size of the move, not its direction.</span>
+  </div>
+  <div class="tl-verdict underpowered" data-evidence="rate-surprise-eurusd" data-evidence-date="2026-10-21">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>Can you follow the surprise after the first few minutes?</strong> 526 Fed, core CPI and payroll releases, 2010 to 2026: EUR/USD's whole response sat in the first 15 minutes. After that none of eight versions passed, and every rule lost money after the spread. The test could not have seen a small effect.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Interest rates and capital flows</h2>
   <p>
     Interest rates are <strong>the price of money</strong>, and money flows to the highest risk-adjusted return. The core intuition: $1M earns 5% in country A and 1% in country B, so it flows to A. Multiply that by thousands of investors and the flow is what moves a currency. It explains the majority of medium-term FX and cross-border allocation moves in the course's account.
   </p>
 
   <div class="tl-stat-row">
-    <div class="tl-stat blue"><div class="tl-stat-num">$7.5T</div><div class="tl-stat-label">daily FX turnover</div><div class="tl-stat-sub">largest market; about 30× US stock turnover (course)</div></div>
+    <div class="tl-stat blue"><div class="tl-stat-num">$9.5T</div><div class="tl-stat-label">daily FX turnover</div><div class="tl-stat-sub">BIS survey, April 2025</div></div>
     <div class="tl-stat purple"><div class="tl-stat-num">0.7–0.9</div><div class="tl-stat-label">USD/JPY vs the rate gap</div><div class="tl-stat-sub">exemplar; regime-dependent</div></div>
     <div class="tl-stat amber"><div class="tl-stat-num">2Y</div><div class="tl-stat-label">the key maturity</div><div class="tl-stat-sub">the market's best guess at future policy</div></div>
     <div class="tl-stat green"><div class="tl-stat-num">6–18 mo</div><div class="tl-stat-label">rate cycle to full equity impact</div><div class="tl-stat-sub">historical average lag (course)</div></div>
   </div>
   <p>
-    The course's caveats on 0.7 to 0.9: above 0.85 in the 2021 to 2024 hiking cycle, a long-term average nearer 0.6 to 0.75, and weaker in risk-off, when the yen rallies as a safe haven regardless of the rate gap. The $7.5 trillion is the BIS 2022 survey figure; later surveys are higher.
+    The course's caveats on 0.7 to 0.9: above 0.85 in the 2021 to 2024 hiking cycle, a long-term average nearer 0.6 to 0.75, and weaker in risk-off, when the yen rallies as a safe haven regardless of the rate gap. The $9.5 trillion is the final BIS figure for April 2025, up from $7.5 trillion in April 2022. The course quotes $9.6 trillion, the figure from the first BIS release.
   </p>
 
   <h3>The carry trade</h3>
@@ -428,36 +519,35 @@
     <div class="tl-box-label">Case study — the 2022 rate shock</div>
     <h3>The hierarchy transmitting in real time</h3>
     <p>
-      The Fed pivoted hawkish in late 2021 and then ran its fastest hiking cycle in 40 years. The course walks the cascade down its levels. The figures are the course's, rounded, and are one cycle, not a statistical result.
+      The Fed turned hawkish in late 2021 and then ran its fastest hiking cycle in 40 years. An earlier version of this page repeated a tidy clock from the course's first edition (bonds in weeks 1 to 4, currencies in months 1 to 3, credit last, in months 9 to 18). The daily data and the December 2026 edition both say otherwise, so here is the real one.
     </p>
-    <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A timeline over 18 months showing the 2022 cascade. Bonds repriced in weeks one to four, with the 2-year yield going from 0.25 percent to 1.5 percent. The dollar index rose about 15 percent and EUR/USD fell from 1.15 to parity in months one to three. The Nasdaq fell about 35 percent in months three to nine. High-yield spreads widened by about 250 basis points in months nine to eighteen.">
-      <line x1="60" y1="24" x2="60" y2="170" style="stroke:var(--border2)"/>
-      <line x1="150" y1="24" x2="150" y2="170" style="stroke:var(--border);stroke-dasharray:3,3"/>
-      <line x1="330" y1="24" x2="330" y2="170" style="stroke:var(--border);stroke-dasharray:3,3"/>
-      <line x1="600" y1="24" x2="600" y2="170" style="stroke:var(--border);stroke-dasharray:3,3"/>
-      <text x="60" y="190" text-anchor="middle" font-size="10" style="fill:var(--text3);font-family:'DM Mono',monospace">0</text>
-      <text x="150" y="190" text-anchor="middle" font-size="10" style="fill:var(--text3);font-family:'DM Mono',monospace">3 mo</text>
-      <text x="330" y="190" text-anchor="middle" font-size="10" style="fill:var(--text3);font-family:'DM Mono',monospace">9 mo</text>
-      <text x="600" y="190" text-anchor="middle" font-size="10" style="fill:var(--text3);font-family:'DM Mono',monospace">18 mo</text>
-      <text x="330" y="210" text-anchor="middle" font-size="11" style="fill:var(--text3)">months after the hawkish pivot</text>
-      <rect x="60" y="30" width="30" height="24" rx="3" style="fill:var(--green)"/>
-      <text x="98" y="46" font-size="12" style="fill:var(--text)">Bonds, weeks 1–4: 2Y yield 0.25% → 1.5%</text>
-      <rect x="90" y="64" width="60" height="24" rx="3" style="fill:var(--blue)"/>
-      <text x="158" y="80" font-size="12" style="fill:var(--text)">FX, months 1–3: DXY +15%, EUR/USD 1.15 → parity</text>
-      <rect x="150" y="98" width="180" height="24" rx="3" style="fill:var(--amber)"/>
-      <text x="158" y="114" font-size="12" style="fill:var(--bg)">Equities, months 3–9: Nasdaq −35%</text>
-      <rect x="330" y="132" width="270" height="24" rx="3" style="fill:var(--red)"/>
-      <text x="338" y="148" font-size="12" style="fill:var(--bg)">Credit, months 9–18: HY spreads +250 bps</text>
+    <svg viewBox="0 0 640 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A timeline from September 2021 to December 2022. The 2-year Treasury yield rose from 0.25 percent in late September 2021 to 1.58 percent in mid February 2022, before the first Fed hike on 16 March 2022. EUR/USD fell from 1.16 in early November 2021 to below 1.00 in August 2022. The Nasdaq fell 33 percent from its 19 November 2021 peak by mid June 2022. High-yield spreads went from about 300 to over 500 basis points by June 2022. The bars overlap: only bonds clearly started first.">
+      <line class="tlp-line" x1="60" y1="176" x2="600" y2="176"/>
+      <line class="tlp-line red dash" x1="294" y1="22" x2="294" y2="176"/>
+      <text class="tlp-red" x="294" y="15" text-anchor="middle" font-size="11" font-weight="700">first hike, 16 Mar 2022</text>
+      <rect class="tlp-box blue" x="85" y="28" width="173" height="26" rx="4"/>
+      <text class="tlp-text" x="302" y="45" font-size="12">Bonds: 2Y yield 0.25% → 1.58%</text>
+      <rect class="tlp-box green" x="132" y="64" width="349" height="26" rx="4"/>
+      <text class="tlp-text" x="489" y="81" font-size="12">EUR/USD 1.16 → 1.00</text>
+      <rect class="tlp-box amber" x="154" y="100" width="248" height="26" rx="4"/>
+      <text class="tlp-text" x="410" y="117" font-size="12">Equities: Nasdaq −33%</text>
+      <rect class="tlp-box purple" x="204" y="136" width="198" height="26" rx="4"/>
+      <text class="tlp-text" x="410" y="153" font-size="12">Credit: ~300 → 500+ bps</text>
+      <text class="tlp-text3" x="60" y="194" text-anchor="middle" font-size="11">Sep 21</text>
+      <text class="tlp-text3" x="204" y="194" text-anchor="middle" font-size="11">Jan 22</text>
+      <text class="tlp-text3" x="384" y="194" text-anchor="middle" font-size="11">Jun 22</text>
+      <text class="tlp-text3" x="600" y="194" text-anchor="middle" font-size="11">Dec 22</text>
+      <text class="tlp-text3" x="330" y="222" text-anchor="middle" font-size="11">yields, EUR/USD and Nasdaq: FRED daily data · credit: the course's rounded figures</text>
     </svg>
     <p style="margin-bottom:0">
-      <em>The course's lesson:</em> those watching Level 2 (bonds) exited growth stocks 3 to 6 months before the bottom fell out, while those watching headlines bought the dip all the way down. That is hindsight on one cycle, the best case for the framework. It is also the case the framework was shaped by.
+      <strong>What holds up:</strong> bonds did go first. The 2-year yield had moved more than a full point before the Fed raised rates once. <strong>What does not:</strong> the neat queue behind it. The euro, shares and credit all repriced through the same months of 2022, and credit was not last. Even in the course's best case, the map gives you a first mover, not a timetable. It is also one cycle, seen in hindsight.
     </p>
   </div>
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="yields-to-fx-direction" data-evidence-date="2026-08-23">
+  <div class="tl-verdict null" data-evidence="yields-to-fx-direction" data-evidence-date="2026-11-28">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>A yield move does not tell you where the pair or index goes next.</strong> The forward coupling is null on this desk's data; the relationship is real only in the same bar. Rates and FX move together; one does not lead the other on the horizons tested. The course's "differentials lead FX by 2 to 8 weeks" is a longer horizon than the daily test covers.</span>
+    <span><strong>A yield move does not tell you where the pair or index goes next.</strong> Rates and FX move together in the same bar (USD/JPY against the 10-year yield, +0.50). Looking forward, 8 of 378 currency tests passed where luck alone would give about 19.</span>
   </div>
   <div class="tl-verdict context" data-evidence="yen-into-yields" data-evidence-date="2026-09-18">
     <span class="tl-verdict-tag">Desk data: base rate</span>
@@ -469,16 +559,17 @@
   </div>
   <!-- DESK:END -->
 
-  <div class="tl-section-mark"><span>Section 04</span></div>
+  <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The hierarchy is not optional.</strong> Central banks, bonds, FX, equities, credit: information degrades at each level, so check the levels above before any position.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The order is arithmetic.</strong> Central banks, bonds, FX, equities, credit: each price is an input to the next, so check the levels above before any position. Then ask where today's shock started, because it can enter from below.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Trade the gap, not the headline.</strong> The consensus is already in the price. Only actual minus expected is news, and the same surprise can mean opposite things in different regimes.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Rates drive the cross-border flow.</strong> Differentials explain most of the medium-term FX moves in the course's account; the 2-year yield is the one to watch. A carry trade earns a little steadily and gives it back in a rush: a 10% yen rally against a 4.9% carry is about two years of carry.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The figures are exemplars.</strong> The lead-lags, the 0.7 to 0.9 USD/JPY link, the 6 to 18 month cycle lag and the 80/20 carry split are typical ranges from the course, not constants, and the cascade percentages are this page's own teaching model.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The figures are exemplars.</strong> The lead-lags, the 0.7 to 0.9 USD/JPY link, the 6 to 18 month cycle lag, the 80/20 carry split and the CPI morning are the course's examples, not constants, and the cascade percentages are this page's own teaching model.</span></div>
     <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The mechanisms are real; the trades are not shown.</strong> A framework tells you what to look at. Whether rates lead equities and whether yields predict the next FX move are separate questions, and the course states them as lessons, not as measured results.<!-- DESK:START --> On this desk's data each of those came back null; see the verdict boxes above.<!-- DESK:END --></span></div>
   </div>
 
-  <div class="tl-section-mark"><span>Section 05</span></div>
+  <div class="tl-section-mark"><span>Section 06</span></div>
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why does the course say to check the levels above your asset before taking a position?</summary>
@@ -505,10 +596,18 @@
     </div>
   </details>
 
+  <details class="tl-quiz">
+    <summary>Q5. CPI rises 0.4% in a month when 0.4% was expected. The month before it rose 0.2% when 0.1% was expected. Which release should have moved the market more, and why?</summary>
+    <div class="tl-answer">
+      The second, smaller number. Its surprise was \(0.2 - 0.1 = +0.1\) points, while the 0.4% print matched the forecast, so its surprise was zero and there was nothing new to price. The size of a release is not its news. Only the gap against consensus is, and even then the market's current worry decides which way the gap is read.
+    </div>
+  </details>
+
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Bank for International Settlements, <em>Triennial Central Bank Survey of foreign exchange and OTC derivatives turnover</em> — the source of the $7.5 trillion daily FX turnover figure (April 2022 survey); later surveys give higher numbers.</li>
+    <li>Bank for International Settlements, <em>Triennial Central Bank Survey of foreign exchange and OTC derivatives turnover</em> — the source of the daily FX turnover figures ($7.5 trillion in April 2022; $9.5 trillion in April 2025, first published as $9.6 trillion).</li>
+    <li>SIFMA, <em>Capital Markets Fact Book 2026</em> — the size of world bond and share markets quoted in the hierarchy section.</li>
     <li>Markus K. Brunnermeier, Stefan Nagel and Lasse H. Pedersen, <em>"Carry Trades and Currency Crashes"</em>, NBER Macroeconomics Annual 2008 — why high-yield currencies tend to crash when funding liquidity dries up, the academic version of the steamroller.</li>
     <li>Hanno Lustig, Nikolai Roussanov and Adrien Verdelhan, <em>"Common Risk Factors in Currency Markets"</em>, Review of Financial Studies, 2011 — carry returns as compensation for a common risk factor.</li>
   </ul>

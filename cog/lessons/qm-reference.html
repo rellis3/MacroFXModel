@@ -32,7 +32,8 @@
   <p class="tl-dek">The lookup page for the six Quant &amp; Macro lessons: every formula in one place, the data sources and tools the course names, the daily scans as taught, the course's own key takeaways, and the topics it flagged for later.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — a lookup page, not a lesson and not a backtested strategy</span>
-    <span>~5 min read</span>
+    <span>~7 min read</span>
+    <span>Updated 31 Dec 2026 against the course's December 2026 edition</span>
     <span>Prereqs: <a href="quant-macro-lessons.html">the six Quant &amp; Macro lessons</a></span>
   </div>
 
@@ -40,30 +41,39 @@
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
       <li><strong>Appendix A</strong> collects the formulas used across the lessons (bond price, duration, breakeven, carry, correlation and the rest) so you can check one without re-reading a lesson.</li>
-      <li><strong>Appendix B</strong> lists the data sources and tools the course names, so you know where each series the lessons rely on comes from.</li>
+      <li><strong>Appendix B</strong> lists the data sources and tools the course names, so you know where each series the lessons rely on comes from, and flags the FRED codes the new edition found wrong or stale.</li>
       <li><strong>Appendix C</strong> is the daily scan routine as taught: what a macro trader looks at each morning, in order.</li>
       <li><strong>Key Takeaways</strong> and <strong>Appendix D</strong> (topics flagged for future investigation) close the course.</li>
     </ul>
   </div>
 
   <div class="tl-callout">
-    <strong>A note on the numbers in this file.</strong> The specific correlations, percentages and figures throughout these lessons are <em>exemplar data</em> representing typical historical ranges, as the lesson material itself states. Actual values vary by time period, market regime and measurement methodology. The relationships and mechanisms described are well-established; treat exact figures as illustrative until verified against current data.
+    <strong>A note on the numbers in this file.</strong> The specific correlations, percentages and figures throughout these lessons are <em>exemplar data</em> representing typical historical ranges, as the lesson material itself states. Actual values vary by time period, market regime and measurement methodology. The mechanisms are standard textbook ones; whether they forecast anything is a separate question. Treat exact figures as illustrative until verified against current data.
   </div>
 
   <div class="tl-section-mark"><span>Section 01</span></div>
   <h2>Appendix A — Master reference: formulas from the course</h2>
+  <p>"L" numbers are the lesson pages on this site. Rows marked <strong>new</strong> were added or tightened in the December 2026 edition.</p>
   <div class="tl-table"><table>
     <tr><th>Formula</th><th>Context</th></tr>
     <tr><td><code>SNR = Signal Power / Noise Power</code></td><td>L1 — noise vs signal by horizon</td></tr>
+    <tr><td><code>Edge ÷ noise over T years = (annual edge ÷ annual volatility) × √T</code></td><td>L1, <strong>new</strong> — four times the time, twice the clarity. Example: 8% edge, 16% volatility gives 0.5 after one year and 1.0 after four</td></tr>
     <tr><td><code>Yield ≈ Coupon / Price</code></td><td>L4 — simplified bond yield</td></tr>
-    <tr><td><code>Price change ≈ −Duration × Yield change</code></td><td>L4 — rate sensitivity</td></tr>
-    <tr><td><code>Breakeven Inflation = Nominal Yield − TIPS Yield</code></td><td>L4 — market inflation expectation</td></tr>
+    <tr><td><code>Price change ≈ −Duration × Yield change</code></td><td>L4 — rate sensitivity. "Duration" here means <em>modified</em> duration</td></tr>
+    <tr><td><code>Modified duration = Macaulay duration / (1 + y/2)</code></td><td>L4, <strong>new</strong> — for bonds that pay twice a year. Example: 8.34 at a 4% yield gives 8.34 / 1.02 = 8.18</td></tr>
+    <tr><td><code>DV01 = Modified duration × position value × 0.0001</code></td><td>L4, <strong>new</strong> — money gained or lost per basis point. Example: 8 × $1,000,000 × 0.0001 = $800</td></tr>
+    <tr><td><code>Breakeven Inflation = Nominal Yield − TIPS Yield</code></td><td>L4 — market inflation expectation, plus a risk premium</td></tr>
     <tr><td><code>Net Liquidity ≈ Fed Balance Sheet − TGA − RRP</code></td><td>L3/L6 — liquidity available to markets</td></tr>
     <tr><td><code>Carry Return = Rate Differential − Hedging Cost</code></td><td>L5 — carry mechanics</td></tr>
     <tr><td><code>Forward Premium ≈ Interest Rate Differential</code></td><td>L5 — covered interest parity</td></tr>
-    <tr><td><code>Implied FF rate = 100 − futures price</code></td><td>L3 — Fed funds futures</td></tr>
+    <tr><td><code>Hedged foreign yield = Foreign yield − (foreign short rate − home short rate)</code></td><td><a href="macro-deep-dives.html">Deep Dives</a> §2.7, <strong>new</strong> — so hedged buyers compare curve slopes. Example (2 Sep 2025): 4.27 − (4.33 − 2.00) = 1.94%</td></tr>
+    <tr><td><code>Percentile = weeks below today's reading / weeks in the window</code></td><td><a href="macro-deep-dives.html">Deep Dives</a> §2.2, <strong>new</strong> — always state the window. 3 of 104 is the 3rd percentile; 36 of 156 is the 23rd</td></tr>
+    <tr><td><code>Implied FF rate = 100 − futures price</code></td><td>L3 — Fed funds futures. The contract settles on the <strong>month's average</strong> rate</td></tr>
+    <tr><td><code>Month average = (days before × old rate + days after × new rate) / days in month</code></td><td>L3, <strong>new</strong> — weight by days before reading a probability. Example: old rate 4.33, decision halfway through a 30-day month, price 95.72. The average is 4.28, so the new rate priced is 4.23: a 0.10 cut, which is a 40% chance of 0.25</td></tr>
     <tr><td>EWMA correlation with λ ≈ 0.94</td><td>L6 — correlation-regime monitoring</td></tr>
     <tr><td><code>Position Size = Target Risk / (Instrument Vol × Correlation to View)</code></td><td>L6 — vol-adjusted sizing</td></tr>
+    <tr><td><code>Risk reversal = 25Δ call vol − 25Δ put vol</code></td><td><a href="cross-asset-options-diagnostic.html">Options</a>, <strong>new</strong> — which side of the smile is dearer</td></tr>
+    <tr><td><code>Butterfly = average of the 25Δ call and put vols − at-the-money vol</code></td><td><a href="cross-asset-options-diagnostic.html">Options</a>, <strong>new</strong> — how dear both wings are</td></tr>
   </table></div>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
@@ -80,7 +90,7 @@
     <tr><td>Fed funds futures / OIS</td><td>Rate expectations pricing</td></tr>
     <tr><td>CFTC COT report</td><td>Futures positioning by trader type (Fridays)</td></tr>
     <tr><td>CDX IG / CDX HY</td><td>Tradeable credit indices; real-time risk sentiment</td></tr>
-    <tr><td>HY OAS</td><td>Credit-spread fear gauge</td></tr>
+    <tr><td>HY OAS</td><td>Credit-spread fear gauge. FRED <code>BAMLH0A0HYM2</code> now serves only about three years of history</td></tr>
     <tr><td>MOVE index</td><td>Treasury volatility ("bond VIX")</td></tr>
     <tr><td>VIX + VIX term structure (VIX1/VIX2)</td><td>Equity vol; contango vs backwardation</td></tr>
     <tr><td>10Y TIPS yield (e.g. FRED DFII10)</td><td>Real yields</td></tr>
@@ -89,6 +99,15 @@
     <tr><td>Dot plot / SEP</td><td>FOMC projections (Mar/Jun/Sep/Dec)</td></tr>
     <tr><td>Fed speech calendar; WSJ (Timiraos)</td><td>Fedspeak &amp; trial balloons</td></tr>
     <tr><td>Put/call ratio, short interest, fund flows</td><td>Positioning/sentiment</td></tr>
+  </table></div>
+  <h3>Four codes the new edition corrects</h3>
+  <p>The course checked its own dashboard on 2 December 2026 and found four of its FRED codes wrong or stale. <a href="qm-6-cross-asset.html">Lesson 6, part 1</a> has the full dashboard.</p>
+  <div class="tl-table"><table>
+    <tr><th>Code</th><th>Was listed as</th><th>Correction</th></tr>
+    <tr><td><code>TEDRATE</code></td><td>TED spread</td><td>Discontinued with dollar LIBOR. Use a SOFR-based funding spread</td></tr>
+    <tr><td><code>GOLDAMGBD228NLBM</code></td><td>Gold</td><td>Withdrawn from FRED in 2022. Use a futures or spot feed</td></tr>
+    <tr><td><code>DTWEXBGS</code></td><td>DXY</td><td>This is the Fed's broad dollar index, near 125 in December 2026. Never use it with DXY levels such as 100 or 105</td></tr>
+    <tr><td><code>BAMLEMCBPIOAS</code></td><td>EM sovereign spread</td><td>This is emerging-market <em>corporate</em> debt</td></tr>
   </table></div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
@@ -102,12 +121,12 @@
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Systematic validation decouples time from capital.</strong> Hypothesis → in-sample → out-of-sample → walk-forward → small live size fails most ideas before any money is at risk; ad-hoc/intuition-based trading fails ideas with capital already deployed — the "double negative" of lost time and lost capital (Lesson 1).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Check the levels above you before any position.</strong> Policy cascades central banks → government bonds → currencies → equities → credit, with information degrading and lag increasing at each step down; most retail activity happens at the noisiest, most crowded bottom rungs (Lesson 2).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Fed communication is precise, not vague — but it's conditional, not a commitment.</strong> Statement word-diffs, press-conference tone, and dot-plot shifts telegraph policy before it happens; the dot plot itself has a documented poor track record and should never be read as a promise (Lesson 3).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bond math is mechanical and it leads the other asset classes.</strong> Price and yield move inversely by definition; duration converts yield moves into price moves; an inverted yield curve has preceded every US recession in 50+ years (6–24 month variable lead); credit spreads and real yields (TIPS) often explain equity/gold/FX moves before the equity tape does (Lesson 4).</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Check the levels above you before any position.</strong> The course orders markets central banks → government bonds → currencies → equities → credit. Use it as a checklist of what could be driving your market, not as a timetable: the desk's tests found no usable delay between the steps (Lesson 2).</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Fed communication is precise, not vague — but it's conditional, not a commitment.</strong> Statement word-diffs, press-conference tone, and dot-plot shifts are clues to what comes next; the dot plot is a set of individual projections and should never be read as a promise (Lesson 3).</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bond math is mechanical.</strong> Price and yield move inversely by definition; duration converts yield moves into price moves; inversions came before the US recessions of the last 50 years, but the other way round it is weaker: of ten inversions, six were followed by a recession within 24 months. Credit spreads and real yields help describe equity, gold and FX moves; a lead over equities was tested and not found (Lesson 4).</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Rate differentials drive FX medium-term, but risk sentiment overrides in stress.</strong> Haven flows (JPY, CHF, USD) and carry-trade unwinds can swamp the rate-differential logic entirely — a sharp JPY rally on a "risk-off" day is a mechanical unwind signal to read, not a rate-based forecast to fight (Lesson 5).</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Understanding the cross-asset framework is not the same as having an edge.</strong> The lesson material's own verdict: markets are efficient at short horizons, and daily discretionary macro trading is documented to be extremely difficult even for professionals — the institutional edge is data infrastructure, systematic implementation, longer time horizons, and the discipline to test before trading, not discretionary daily macro calls (Lesson 6).</span></div>
-    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">✓</span><span><strong>These are course notes, not a validated trading system.</strong> The specific correlations, percentages and figures throughout are exemplar data representing typical historical ranges, as the lesson material itself states — the mechanisms are well-established, but exact numbers should be treated as illustrative until verified against current data, and none of this framework has been backtested or proven out-of-sample on this platform.</span></div>
+    <div class="tl-takeaway blue"><span class="tl-takeaway-icon">✓</span><span><strong>These are course notes, not a validated trading system.</strong> The specific correlations, percentages and figures throughout are exemplar data representing typical historical ranges, as the lesson material itself states — exact numbers should be treated as illustrative until verified against current data. Several of the course's claims have now been tested on this platform; none came back validated, and each lesson's boxes say which.</span></div>
   </div>
 
   <details class="tl-section-collapse">

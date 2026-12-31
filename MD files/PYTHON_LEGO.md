@@ -145,7 +145,7 @@ order (by drift risk × reuse, from `LEGO_MODULES.md §2` Python table):
    range query. Symptom it exists to kill: a trade chart drawn 3h from the
    trade, and session/hour analytics filed a whole bucket late.
 2. **`risk_guard.py`** — daily/monthly DD lockout (4 copies + an unwired
-   `safety/risk_gate.py`). ✅ built (#546). Batch 5 (sizing & risk integrity):
+   `archive/safety/risk_gate.py`). ✅ built (#546). Batch 5 (sizing & risk integrity):
    now also wired into the **volatility_bot + range_line_bot** loops (ddlimit
    3% / monthlydd 5% defaults in both bot configs; gates NEW entries only —
    trailing/EOD/barrier exits always run; balance fed per tick, so the moving

@@ -126,7 +126,7 @@ Three components. None rewrites a strategy.
 
 ### 3.1 The Risk Gate (the heart of Layer A)
 
-A single module (`safety/risk_gate.py`) that **every** order placement calls
+A single module (`archive/safety/risk_gate.py`) that **every** order placement calls
 before `mt5.order_send`. It is the one place that can say no.
 
 Pre-trade checks (in order, fail-closed):
@@ -197,7 +197,7 @@ from MT5 + gate state — **read-only except the two controls**:
 
 | Step | What | Risk | Effort |
 |---|---|---|---|
-| A1 | `safety/risk_gate.py` skeleton + **global kill switch** wired into all 3 bots | none (paper) | small |
+| A1 | `archive/safety/risk_gate.py` skeleton + **global kill switch** wired into all 3 bots | none (paper) | small |
 | A2 | Account-level daily-loss + max-DD lockout (reads account equity across magics) | none (paper) | small |
 | A3 | Idempotency (client order id dedup) + startup account-wide reconciliation | none | small |
 | A4 | Total-exposure + crude correlation/net-risk cap | none (paper) | medium |

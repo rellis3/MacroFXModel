@@ -1,3 +1,4 @@
+// js/compass.js: The Dashboard's compass: each pair's macro, vol and pivot inputs turned into z-scored regime readings and chart paths, cached in KV.
 import { S } from './state.js';
 import { COMPASS_CONFIG, COMPASS_TTL, COMPASS_CACHE_VERSION } from './config.js';
 import { kvGet, kvSet, getDigits, getPipSize, filterTradingDays } from './utils.js';

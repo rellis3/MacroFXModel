@@ -11,7 +11,7 @@
 import { statFetch, URLS } from './officialStats.js';
 import { fromWall, wall } from '../releaseCadence.js';
 
-export const KV_KEY = 'official_calendar_v1', REFRESH_MS = 12 * 36e5, RETRY_MS = 60 * 60e3, AHEAD_DAYS = 60;
+export const KV_KEY = 'official_calendar_v1', REFRESH_MS = 12 * 36e5, RETRY_MS = 60 * 60e3, SOON_MS = 10 * 60e3, SOON_N = 6, AHEAD_DAYS = 60;
 const DAY = 864e5, fin = Number.isFinite;
 const ent = s => String(s).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -101,24 +101,27 @@ export const SWISS_PAST = [...['2024-09-03', '2024-10-03', '2024-11-01', '2024-1
   .map(([event, impact, d, hh, mm]) => { const [y, m, day] = d.split('-').map(Number); return { country: 'CH', event, impact, ms: fromWall({ y, m, d: day, hh, mm }, 'CH'), actual: null, src: 'past dates' }; });
 
 // ── the reader: last good rows at once, a refresh behind them ───────────────
-const _mem = { loaded: false, bySource: {}, tried: 0, p: null };
+const _mem = { loaded: false, bySource: {}, tried: 0, soon: 0, p: null };
+const dueNow = (h, now) => !h?.at || !!h.error || now - h.at > REFRESH_MS;
 
 export async function refresh({ kv = null, now = Date.now(), get = statFetch, held = {} } = {}) {
-  const by = { ...held };
-  await Promise.all(SOURCES.map(async s => {
-    try { const rows = rowsOf(s, await s.read(get, now), now, 130); if (!rows.length) throw new Error('no release found in the schedule'); by[s.id] = { at: now, rows, error: null }; }   // held 130 days so a failure does not empty it
+  const by = { ...held }; let got = 0;
+  await Promise.all(SOURCES.filter(s => dueNow(held[s.id], now)).map(async s => {
+    try { const rows = rowsOf(s, await s.read(get, now), now, 130); if (!rows.length) throw new Error('no release found in the schedule'); by[s.id] = { at: now, rows, error: null }; got++; }   // held 130 days so a failure does not empty it
     catch (e) { by[s.id] = { at: held[s.id]?.at ?? null, rows: held[s.id]?.rows ?? [], error: String(e?.message ?? e).slice(0, 160) }; }
   }));
-  if (kv) try { await kv.put(KV_KEY, JSON.stringify({ savedAt: now, bySource: by })); } catch (e) { console.warn('[official calendar] save:', e.message); }   // a failed save never costs the dates
+  if (kv && got) try { await kv.put(KV_KEY, JSON.stringify({ savedAt: now, bySource: by })); } catch (e) { console.warn('[official calendar] save:', e.message); }   // a failed save never costs the dates
   return by;
 }
 /** { rows, sources }: what is held now. The first call with nothing held waits for the schedules; later ones never wait. */
 export async function officialCalendar({ kv = null, now = Date.now(), ...io } = {}) {
   if (!_mem.loaded) { _mem.loaded = true; try { const raw = kv ? await kv.get(KV_KEY) : null, j = raw ? JSON.parse(raw) : null; _mem.bySource = (j?.data ?? j)?.bySource ?? {}; } catch { /* nothing held */ } }
-  const due = SOURCES.some(s => { const h = _mem.bySource[s.id]; return !h?.at || h.error || now - h.at > REFRESH_MS; });
-  if (due && !_mem.p && now - _mem.tried > RETRY_MS) { _mem.tried = now; _mem.p = refresh({ kv, now, held: _mem.bySource, ...io }).then(by => { _mem.bySource = by; }).finally(() => { _mem.p = null; }); }
+  const due = SOURCES.some(s => dueNow(_mem.bySource[s.id], now));
+  // an office with nothing held is a release missing from the page: it is asked again every ten minutes for the first hour, then hourly like the rest
+  const bare = _mem.soon < SOON_N && SOURCES.some(s => !_mem.bySource[s.id]?.rows?.length);
+  if (due && !_mem.p && now - _mem.tried > (bare ? SOON_MS : RETRY_MS)) { _mem.tried = now; _mem.soon++; _mem.p = refresh({ kv, now, held: _mem.bySource, ...io }).then(by => { _mem.bySource = by; }).finally(() => { _mem.p = null; }); }
   if (_mem.p && !Object.values(_mem.bySource).some(s => s.rows?.length)) await _mem.p;
   return { rows: SOURCES.flatMap(s => (_mem.bySource[s.id]?.rows ?? []).filter(r => r.ms > now && r.ms <= now + AHEAD_DAYS * DAY)),
     sources: SOURCES.map(s => ({ id: s.id, country: s.country, label: s.label, at: _mem.bySource[s.id]?.at ?? null, rows: _mem.bySource[s.id]?.rows?.length ?? 0, error: _mem.bySource[s.id]?.error ?? null })) };
 }
-export const _reset = () => Object.assign(_mem, { loaded: false, bySource: {}, tried: 0, p: null });
+export const _reset = () => Object.assign(_mem, { loaded: false, bySource: {}, tried: 0, soon: 0, p: null });

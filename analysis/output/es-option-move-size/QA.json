@@ -1,0 +1,54 @@
+{
+  "id": "es-option-move-size",
+  "at": "2026-12-30T15:01:50.251Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "context",
+  "notes": [],
+  "inputs": {
+    "prereg": "forge/ES_OPTION_MOVE_SIZE_PREREG.md",
+    "preregRegistered": "2026-12-30",
+    "preregFirstCommit": {
+      "sha": "a7e7d240",
+      "date": "2026-12-30T14:03:26Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/es-option-move-size/results.json",
+    "resultsMd": "analysis/output/es-option-move-size/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-30T15:01:42Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "context / null / null / null / null",
+    "verdictSource": "results.json verdicts",
+    "seed": 20261230,
+    "B": 2000,
+    "blocks": 14,
+    "bar": 0.1,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.078,
+    "registeredMdeProse": null,
+    "controls": [
+      "p_shuffle",
+      "shuffled_mean",
+      "shuffles",
+      "video rule, chart controls"
+    ],
+    "splits": [
+      "H1 implied",
+      "H2 volume",
+      "halves",
+      "H2 volume without the option price"
+    ],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

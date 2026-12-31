@@ -38,7 +38,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  * Pages known to be broken this exact way, NOT approved exceptions.
  *
  * None today. The one entry, volatility-classifier-standalone.html (dead in a browser: it imported the Node-only
- * js/volBacktestM1Engine.js), was deleted with the nav review of 2026-11-15 (plans/NAV_REVIEW_2026-11-15.md).
+ * js/volBacktestM1Engine.js), was deleted with the nav review of 2026-11-15 (plans/archive/NAV_REVIEW_2026-11-15.md).
  * Do not add to this list to make a new failure go away.
  */
 const KNOWN_BROKEN = new Set([]);

@@ -77,6 +77,9 @@ export const CHAIN_WINDOWS = [1, 5, 20];
 // price (breakevens, credit, funding...) stays at its last print and a link needing it is NOT JUDGED ('notlive').
 export const CHAIN_WINDOW_KEYS = ['live', 1, 5, 20];
 export const LIVE_MIN_IMPLIED_BP = 3;
+// Live, the dollar is a six-currency basket rebuilt from spot, which swings about 1.6 times as much as the Fed's broad index its floor was set on. At 0.11% the Chain said
+// "the dollar has risen" on a day every other page called it flat (31 Dec 2026), so live it needs 0.2%, about half an ordinary day.
+export const LIVE_MIN_BASKET_PCT = 0.2;
 export const scaledFloor = (node, win = CHAIN_WINDOW_DAYS) => node.floor * Math.sqrt((win === 'live' ? 1 : win) / CHAIN_WINDOW_DAYS);
 // While the FX week is shut the Desk Terminal's Live window is the FINAL SESSION (the close before the last one -> the last close), not "since the last close"
 // (a zero against itself). The page that fetched that feed says so once here and every sentence below follows; today.html never calls it, so it is unchanged.
@@ -650,6 +653,7 @@ export function evaluateChain(vals = {}, links = CHAIN_LINKS, nodes = CHAIN_NODE
     const basis = v.basis ?? null;
     let floor = scaledFloor(n, window);
     if (window === 'live' && n.unit === 'bp' && typeof basis === 'string' && basis.startsWith('implied')) floor = Math.max(floor, LIVE_MIN_IMPLIED_BP);
+    if (window === 'live' && basis === 'implied basket') floor = Math.max(floor, LIVE_MIN_BASKET_PCT);
     const moved = Math.abs(v.delta) + 1e-9 >= floor;   // a move exactly on its floor counts: 4.9999...bp is 5bp
     // a scaled floor is a smaller number: keep a decimal so it never prints as ±0
     const fdp = scaled && floor < 10 ? Math.max(n.dp, floor < 1 ? 2 : 1) : n.dp;

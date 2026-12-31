@@ -39,7 +39,7 @@ export function withQuotes(rows, quotes, financing = null) {
 }
 
 /** The part of a stored read the record needs (the server keeps these in memory). */
-export const slimRead = x => ({ at: x?.at ?? null, ...(x?.shown ? { shown: x.shown } : {}), rows: Object.fromEntries(Object.entries(x?.rows ?? {}).filter(([, v]) => fin(v?.bid) && fin(v?.ask)).map(([a, { bid, ask, sigmaPct, finL, finS }]) => [a, { bid, ask, sigmaPct, finL, finS }])) });
+export const slimRead = x => ({ at: x?.at ?? null, ...(x?.shown ? { shown: x.shown } : {}), ...(x?.macro ? { macro: { at: x.macro.at, ok: x.macro.ok, engine: x.macro.engine, calls: x.macro.calls } } : {}), rows: Object.fromEntries(Object.entries(x?.rows ?? {}).filter(([, v]) => fin(v?.bid) && fin(v?.ask)).map(([a, { bid, ask, sigmaPct, finL, finS }]) => [a, { bid, ask, sigmaPct, finL, finS }])) });
 
 const quoted = x => fin(x?.bid) && fin(x?.ask) && x.bid > 0 && x.ask >= x.bid;
 /** One side between two rows, after the spread at both ends and financing: { sigma, pct, cost (sigma) } or null. nights = calendar nights held. */

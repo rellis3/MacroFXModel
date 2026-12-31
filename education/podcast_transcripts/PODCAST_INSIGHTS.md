@@ -292,7 +292,7 @@ stress shock last longer") with its own prereg and the constant-link null.
 **R5. Fed Board financial conditions index brought up to date (AP).** DATA IDEA. We hold Chicago
 **NFCI** (weekly; in `dataCatalogue.js` but never tested) but not the Fed Board's FCI-G. AP's move
 (rebuild from the public method daily instead of waiting for the monthly print) fits the feed
-review's plan to "test what we already hold, range-first" (`plans/FEED_REVIEW_2026-10-22.md`).
+review's plan to "test what we already hold, range-first" (`plans/archive/FEED_REVIEW_2026-10-22.md`).
 Context and range only; don't expect direction.
 
 **R6. Core nominal final sales to private domestic purchasers (AP's growth gauge).** DATA IDEA.

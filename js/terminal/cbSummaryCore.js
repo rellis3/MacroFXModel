@@ -21,6 +21,7 @@ export function coreBanksOf(pricing, now = Date.now()) {
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STANCE_TH = 0.5;   // the same threshold as js/terminal/cbBoardCore.js stanceOf (cbSummary.test.mjs checks they match)
+export { banksHtml, CSS as BANKS_CSS } from './banksPlain.js';
 export const stanceWord = score => (!fin(score) ? null : +score >= STANCE_TH ? 'HAWKISH' : +score <= -STANCE_TH ? 'DOVISH' : 'NEUTRAL');
 
 /** A priced change in basis points as words: "+12bp", "−48bp (about 2 cuts)". null for no number. */
@@ -59,7 +60,7 @@ export function rows({ ccys = [], policy = () => null, board = null, cbx = null,
       pricedOn: k?.source?.asOf ? String(k.source.asOf).slice(0, 10) : null, pricedAgeH: fin(k?.source?.ageH) ? +k.source.ageH : null,
       stance: stanceWord(score), score,
       next: t?.next?.date ? { date: t.next.date, days: fin(t.next.days) ? +t.next.days : null } : null,
-      nextPriced: priced?.[c]?.text ? { date: priced[c].date ?? null, text: String(priced[c].text) } : null,
+      nextPriced: priced?.[c]?.text ? { date: priced[c].date ?? null, text: String(priced[c].text), ...(fin(priced[c].prob) ? { prob: +priced[c].prob } : {}) } : null,
       ...(() => {
         // the core when the page holds it; else the meeting-by-meeting board's own 12-month figure (the same number). Never the /api/cb-expectations rung.
         const p12 = core ? (fin(k?.m12?.bp) ? { bp: +k.m12.bp, date: k.m12.date ?? null, source: k.source?.label ?? null } : null) : priced12?.[c], use = fin(p12?.bp);

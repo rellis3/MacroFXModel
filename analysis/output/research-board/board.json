@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -8,7 +8,7 @@
    {
     "name": "Size: how far the day / the next hours move",
     "state": "done",
-    "note": "QLIKE lines rebuilt daily hit their targets in every regime (34 CFD, 13 futures). Big-move odds at the lines come mostly from recent realised vol; the C.OG short-vs-long gap adds +0.3 to +1.0% on top (book section 38)."
+    "note": "QLIKE lines rebuilt daily hit their targets in every regime (34 CFD, 13 futures). Big-move odds at the lines come mostly from recent realised vol; the C.OG short-vs-long gap adds +0.3 to +1.0% on top (against the strong control; a small refinement to recent vol; size only) (book section 38)."
    },
    {
     "name": "Where size is wrong",
@@ -18,12 +18,12 @@
    {
     "name": "Direction: which way",
     "state": "missing",
-    "note": "Coin flip at the open and Close±. Two faint leads: Proj H/L on gold / EURUSD (+1.1 / +1.6%) and NQ momentum into the close on high-vol days. Both in the forward check."
+    "note": "Coin flip at the open and Close±; which-way at the lines is base rates only, not an edge. The Proj H/L lead on gold / EURUSD (+1.1 / +1.6%, against the weak control) did not survive the strong control (9 Dec); its frozen rule is scored for the record only. NQ momentum into the close (off C.OG's path) is in the forward check."
    },
    {
     "name": "A trade from size alone",
     "state": "missing",
-    "note": "S1 range-completion bracket does not pay (both line sets). Next brief: use the big-move odds at Proj H/L to size and set stops (C.OG: expected change in vol is valuable without direction)."
+    "note": "S1 range-completion bracket does not pay (both line sets). The CFD bracket and ride tests came back NULL (Dec 2026: vol-line-bracket, vol-line-ride): the size read is real but the moves are no more one-way. Size alone pays only through options: the paper straddle bot is the live test. The stack is a size / context information layer only."
    },
    {
     "name": "Honest fills and costs",
@@ -33,7 +33,7 @@
    {
     "name": "Forward proof on unseen days",
     "state": "running",
-    "note": "From 2026-12-04: daily QLIKE calibration (47 tracks), NQ momentum into the close, Proj H/L which-way on gold / EURUSD. Calm layer retired."
+    "note": "From 2026-12-04: daily QLIKE calibration (47 tracks), NQ momentum into the close, Proj H/L which-way on gold / EURUSD (record only; the lead did not survive the strong control). Calm layer retired."
    }
   ]
  },
@@ -70,6 +70,102 @@
   }
  ],
  "cards": [
+  {
+   "id": "implied-term-dislocation",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "S&P implied term-structure gaps as a size input: underpowered on daily history",
+   "theory": "C.OG's dislocation idea on the options market's own curve: short- vs longer-dated implied vol (VIX9D / VIX / VIX3M / VIX6M) as a next-day size input beyond recent realised vol.",
+   "why": "Owner 31 Dec: implied-vol history and power check only, after the volume-time CONTEXT verdict.",
+   "objective": "Find out whether daily S&P history can detect an effect the size of the intraday gaps (+0.3 to +1.0%).",
+   "steps": [
+    {
+     "t": "History check: S&P daily passes (VIX9D from 2011); NQ and euro partial; gold none; intraday none (31 Dec)."
+    },
+    {
+     "t": "Power run, random columns and planted signal, no implied feature read: 1,484 test days; power 3/8/20/38% at +0.3/+0.6/+1.0/+2.0%; 80% not reached at +2.0% (31 Dec)."
+    },
+    {
+     "t": "Owner 31 Dec: banked UNDERPOWERED, no real run."
+    }
+   ],
+   "outcome": "UNDERPOWERED: the daily S&P sample cannot detect an effect below about +2%. No estimate of the implied effect exists, either way. Reopen only with intraday implied, a much longer term-structure history, or a test declared large-effect-only up front.",
+   "log": [
+    [
+     "2026-12-31",
+     "Power run done (no implied feature read); banked UNDERPOWERED on the owner's yes. Prereg forge/IMPLIED_TERM_DISLOCATION_PREREG.md; results analysis/output/implied-term-dislocation/RESULTS.md."
+    ]
+   ]
+  },
+  {
+   "id": "vts-closures-2026-12-30",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "context",
+   "title": "Closed 30 Dec: speed, acceleration, transition as a lead, volume time",
+   "theory": "C.OG's multi-horizon vol surface, its short-vs-long gap and its derivatives as early warning of large moves (size only, never direction).",
+   "why": "Owner 30 Dec: one card recording what is closed, so no page or 'next' line treats it as open.",
+   "objective": "Record the closures and what stays.",
+   "steps": [
+    {
+     "t": "Speed and acceleration against the strong control (book section 38, 9 Dec; sections 47/49/50, 13-14 Dec)",
+     "done": true
+    },
+    {
+     "t": "Transition as a lead (A4, B2, P2b; section 38)",
+     "done": true
+    },
+    {
+     "t": "Volume time (vol-surface-volume-time, 30 Dec)",
+     "done": true
+    }
+   ],
+   "outcome": "Speed (first derivative) adds only on NQ and GBPUSD; not a usable early warning. Acceleration (second derivative) adds nothing (closed 9-14 Dec, sections 38/47/49/50; closed for volume time on power, 30 Dec). Regime transition as a lead: closed; the state matters, not the switch (A4, B2, P2b, section 38). Volume time adds nothing beyond clock time (vol-surface-volume-time, CONTEXT, 30 Dec). What stays: the clock-time short-vs-long gap, +0.3 to +1.0% against the strong control, a small refinement to recent vol, size only. The whole stack is a size / context information layer, never a directional entry system.",
+   "log": [
+    [
+     "2026-12-30",
+     "Card added on the owner's page alignment: closures recorded in one place."
+    ]
+   ]
+  },
+  {
+   "id": "vol-surface-volume-time",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "context",
+   "title": "C.OG's vol surface on a traded-volume clock (NT8 futures)",
+   "theory": "Per-minute derivatives are swamped by the time of day and bursts. Counting windows in traded volume evens that out, so the surface's speed and acceleration may read the market's state more cleanly.",
+   "why": "Owner reset 29 Dec: the primary object is C.OG's multi-horizon surface and its derivatives, as early warning of large moves (size only). The book names volume time as the untried reading (section 47).",
+   "objective": "Do gaps, speed and acceleration in volume time add to next-hour big-move odds beyond recent vol, and beat their clock-time twin, on 2 of 3 futures (NQ, GC, 6E)? Only the gaps were run (A2 gaps, A3 rerun); speed and acceleration were dropped on power.",
+   "steps": [
+    {
+     "t": "Prereg forge/VOL_SURFACE_VOLUME_TIME_PREREG.md committed before any outcome",
+     "done": true
+    },
+    {
+     "t": "Step 0: history and power",
+     "done": true
+    },
+    {
+     "t": "A1: 5-minute rows, power-only run (random columns + planted signal)",
+     "done": true
+    },
+    {
+     "t": "A2: gaps only; gaps run + bug audit",
+     "done": true
+    },
+    {
+     "t": "A3: raw returns in volume windows; rerun + audit (clean)",
+     "done": true
+    },
+    {
+     "t": "Speed / acceleration in volume time: dropped on power, not run; gaps banked CONTEXT 30 Dec",
+     "done": true
+    }
+   ],
+   "outcome": "CONTEXT. Volume-time gaps add on NQ (+0.38%) and gold (+0.30%) but lose to the same gaps on the clock on all 3 markets (-0.20 to -0.49%). Volume time brings no new information. The clock-time gap stays the better reading of C.OG's dislocation state."
+  },
   {
    "id": "yield-gap-shock-bidask",
    "programme": "Bias",
@@ -791,7 +887,7 @@
      "done": false
     }
    ],
-   "outcome": "830,852 touches over 63,744 sessions, 2020-10 to 2026-12. (1) NO SIDE: price runs further in its travel direction in 20 of 40 markets, p=1.000, median gap 0.001 day-ranges against a 0.209 run - the symmetry, not a weak model, is why the which-way half cannot be traded. (2) A RETOUCH CHANGES THE CLOCK, NOT THE DISTANCE: 4th+ vs 1st differs -0.001 day-ranges (18 of 40, p=0.636) but takes +6 min longer in 34 of 40 (p<0.001). (3) THE STILLNESS READ IS WELL CALIBRATED: said-neither 27.8/47.6/62.5/77.0/89.3% vs happened 30.5/48.4/61.2/75.0/88.3%, worst band 2.7 pp, 40 of 40 within 5 points, went-on falling 0.286 to 0.118. Activity: Proj L p90 liveliest (0.279, 32.2% go nowhere), the Open deadest (0.194, 65.7%, 338,293 touches); 13:00 busiest, 02:00 quietest, engine within ~2 pp at every hour ADDED 19 Dec, the odds themselves (walk-forward, so out-of-sample misses): (4) the REVERSAL % is out by line and the sign flips - Proj L p75 reversed 7.8 pts more than said (40 of 40 markets), Proj L p50 4.9 less (40 of 40), the open right to 0.1; breakout % within 1.7 on every line; holds on full-window touches and in both halves. (5) The clock moves a reading by a few points: a 20-30% breakout reading came true 29% at 02:00 and 12-13:00, 23% from 16:00. (6) The call is one-sided: a 10+ pt lean to breakout won 62-68% of resolved touches at every hour, a 10+ pt lean to reversal won only 45-55%.",
+   "outcome": "830,852 touches over 63,744 sessions, 2020-10 to 2026-12. (1) NO SIDE: price runs further in its travel direction in 20 of 40 markets, p=1.000, median gap 0.001 day-ranges against a 0.209 run - the symmetry, not a weak model, is why the which-way half cannot be traded. (2) A RETOUCH CHANGES THE CLOCK, NOT THE DISTANCE: 4th+ vs 1st differs -0.001 day-ranges (18 of 40, p=0.636) but takes +6 min longer in 34 of 40 (p<0.001). (3) THE STILLNESS READ IS WELL CALIBRATED: said-neither 27.8/47.6/62.5/77.0/89.3% vs happened 30.5/48.4/61.2/75.0/88.3%, worst band 2.7 pp, 40 of 40 within 5 points, went-on falling 0.286 to 0.118. Activity: Proj L p90 liveliest (0.279, 32.2% go nowhere), the Open deadest (0.194, 65.7%, 338,293 touches); 13:00 busiest, 02:00 quietest, engine within ~2 pp at every hour ADDED 19 Dec, the odds themselves (walk-forward, so out-of-sample misses): (4) the REVERSAL % is out by line and the sign flips - Proj L p75 reversed 7.8 pts more than said (40 of 40 markets), Proj L p50 4.9 less (40 of 40), the open right to 0.1; breakout % within 1.7 on every line; holds on full-window touches and in both halves. (5) The clock moves a reading by a few points: a 20-30% breakout reading came true 29% at 02:00 and 12-13:00, 23% from 16:00. (6) The call is one-sided: a 10+ pt lean to breakout won 62-68% of resolved touches at every hour, a 10+ pt lean to reversal won only 45-55% (the same as always calling breakout on those rows, section 44: a base rate, not an edge).",
    "next": "Description of the printed number, not a trade and not a tested fix. Candidate for its own prereg: a per-line shift between reversal and nothing, tested walk-forward. Still open from the owner's 16 Dec list: trailing stop on a disagreeing touch; the one-trade book beyond 4 markets. Nothing is claimed as tradeable and nothing is proposed off it. Of 13 lines exactly one clears p<0.05 (Proj L p75, 13 of 40, p=0.038, gap -0.013) where 0.65 is expected by chance and the gap is under the 0.02 usable bar: not claimed. Touches from 18:00 are 100% truncated by the 22:00 data end and flagged on the page",
    "from": [
     [
@@ -960,7 +1056,7 @@
     "live if it passes"
    ],
    "outcome": "Through / reject odds on return touches beat the line's own history on 40 of 40 markets and are live (base rates, not an edge; 30 of 40 markets are more than 3 points off on at least one outcome). C.OG's lines and ours: odds equally good on gold, EURUSD and NQ. Neither set makes price bounce more than fake lines nearby.",
-   "next": "Judge the live return-touch odds at 500 a market. Candidate: add target distances to the main (inside) which-way odds, which helped on 40 of 40 in the backtest",
+   "next": "Judge the live return-touch odds at 500 a market. Which-way stays base rates only, not an edge.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -1672,7 +1768,7 @@
    "links": [
     [
      "Handoff",
-     "plans/GOLD_LINE_SYSTEM_HANDOFF.md"
+     "plans/archive/GOLD_LINE_SYSTEM_HANDOFF.md"
     ],
     [
      "Backtest",
@@ -2099,7 +2195,7 @@
     }
    ],
    "outcome": "Context: realised Nasdaq moves ~16% smaller than VXN prices. VVIX/VXN rise: validated research-only. Short-VX rule: underpowered (most of it is the roll).",
-   "next": "His speed / acceleration idea is built into the vol term structure features (C1).",
+   "next": "His speed / acceleration idea was built into the vol term structure features (C1) and tested there: speed adds only on NQ and GBPUSD and is not a usable early warning; acceleration adds nothing (closed 9-14 Dec, sections 38/47/49/50; 30 Dec).",
    "links": [
     [
      "Snippet 11",
@@ -2797,8 +2893,8 @@
      "done": true
     }
    ],
-   "outcome": "Size only, and mostly plain recent vol: knowing how busy the last 30 min, 2 h and day were gives +22 to +28% at the lines and +12 to +16% at 2-hour checkpoints. On top of that only the short-vs-long gap adds a little (+0.3 to +1.0%). Which way: every C.OG family is zero or negative on every market. First read, against the weaker control: Size yes at every level type on 4 CFDs + NQ/GC/6E futures (Proj H/L strongest: NQ +23-24%). Which way ~0 except Proj H/L on gold and EURUSD (+1.1 to +1.6%, CFD and futures alike).",
-   "next": "Proj H/L which-way lead goes to the forward check (vts-u1-fwd).",
+   "outcome": "Size only, and mostly plain recent vol: knowing how busy the last 30 min, 2 h and day were gives +22 to +28% at the lines and +12 to +16% at 2-hour checkpoints. On top of that only the short-vs-long gap adds a little (+0.3 to +1.0%, against the strong control; a small refinement to recent vol; size only). Which way: every C.OG family is zero or negative on every market. First read, against the weaker control: Size yes at every level type on 4 CFDs + NQ/GC/6E futures (Proj H/L strongest: NQ +23-24%). Which way ~0 except Proj H/L on gold and EURUSD (+1.1 to +1.6%, CFD and futures alike; against the weak control; most of it is recent vol, and it did not survive the strong control).",
+   "next": "None. The frozen Proj H/L rule is scored for the record only; the lead did not survive the strong control. Which-way is base rates only.",
    "from": "vts-q3",
    "links": [
     {
@@ -2832,11 +2928,11 @@
   {
    "id": "vts-u1-fwd",
    "programme": "Vol term structure",
-   "column": "forward",
+   "column": "parked",
    "verdict": "waiting",
-   "title": "Proj H/L which-way lead: forward check",
-   "theory": "At Proj H/L touches on gold and EURUSD, C.OG's vol layers improve the which-way odds (through / rejected / neither).",
-   "why": "U1 (2026-12-04): +1.1% gold, +1.6% EURUSD out of sample, 2 of 12 cells; a lead, not a result.",
+   "title": "Proj H/L which-way: frozen forward record (the lead did not survive the strong control)",
+   "theory": "Tested: whether C.OG's vol layers improve the which-way odds (through / rejected / neither) at Proj H/L touches on gold and EURUSD. Under the strong control every C.OG family is zero or negative for which way (book section 38, 9 Dec). Which-way stays base rates only, not an edge.",
+   "why": "U1 (2026-12-04): +1.1% gold, +1.6% EURUSD out of sample, 2 of 12 cells, against the weak control; most of it is recent vol, and it did not survive the strong control.",
    "objective": "Lift > 0 on forward Proj touches of both, once each has >= 300.",
    "steps": [
     {
@@ -2853,7 +2949,7 @@
     }
    ],
    "outcome": "Waiting.",
-   "next": "Needs the U1 data chain rerun on new days (weekly).",
+   "next": "None. The frozen rule is scored for the record only; no forward test of which-way is open.",
    "from": "vts-u1",
    "links": [
     {
@@ -2869,6 +2965,10 @@
     [
      "2026-12-26",
      "Note: since this was frozen, book section 38 found every C.OG family zero or negative for which way (4 h) on every market once recent vol is known. The rule stays frozen and is still scored."
+    ],
+    [
+     "2026-12-30",
+     "Parked (owner page alignment, 30 Dec): which-way at the lines is base rates only; the lead did not survive the strong control. The frozen rule is still scored for the record, not as an open lead."
     ]
    ]
   },
@@ -2879,7 +2979,7 @@
    "verdict": "",
    "title": "Earn from size: big-move odds at Proj H/L for sizing and stops",
    "theory": "Where the vol layers say a big move is coming at a level, wider stops / larger targets (or standing aside when quiet) beat a fixed rule, without needing direction.",
-   "why": "C.OG 2026-12-01: 'Expected change in vol is still very valuable, because you don't even need to price an expected direction at all'. U1: big-move odds are the strongest result (+7-24%).",
+   "why": "C.OG 2026-12-01: 'Expected change in vol is still very valuable, because you don't even need to price an expected direction at all'. U1: big-move odds are the strongest result (+7-24% against the weak control; most of it is recent vol; the C.OG gap adds +0.3 to +1.0% against the strong control, size only).",
    "objective": "Net R after costs better than the same entries with a fixed stop/target, walk-forward, both halves.",
    "steps": [
     {
@@ -2888,7 +2988,7 @@
     }
    ],
    "outcome": "-",
-   "next": "Parked until the layers are built: earning from size is the configuration stage (course correction §19). Reopen after L1, Track B and lead time.",
+   "next": "Parked until the layers are built: earning from size is the configuration stage (course correction §19). Reopen after L1, Track B and lead time. Since then the CFD bracket and ride tests came back NULL (Dec 2026: vol-line-bracket, vol-line-ride); size pays only through options (paper straddle bot). The stack is a size / context information layer only.",
    "from": "vts-u1",
    "links": [],
    "log": [
@@ -2985,8 +3085,8 @@
    "why": "His words: 'pre positioning before large breakouts or large mean reversion'. Never brought into an outcome run (§23 item 3).",
    "objective": "Close a C.OG item still open in the §23 completeness review",
    "steps": [],
-   "outcome": "No advance warning on EURUSD/GBPUSD/GOLD. NQ vol event: +1.4 pp precision [0.2, 2.7], both halves, 40 min median lead, repeats on NQ futures. Expected change top fifth is worse than dummy on FX.",
-   "next": "NQ vol-event lead: to add to the forward scorer (F1 block 5) with the next data refresh.",
+   "outcome": "No advance warning on EURUSD/GBPUSD/GOLD. NQ vol event: +1.4 pp precision [0.2, 2.7], both halves, 40 min median lead, repeats on NQ futures. Expected change top fifth is worse than dummy on FX. Against the weak control, before the 8 Dec audit; most of it is recent vol. Burst timing / pre-positioning as a lead: closed (strong control 9 Dec, book section 38; owner 30 Dec).",
+   "next": "Closed (30 Dec): not added to the forward scorer; leading reads are not a usable early warning.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -3246,8 +3346,8 @@
    "why": "A3/M4b used noisy double differences, a straight-line fit and the wrong target; his wording fits vol turning points; implied vol is smoother.",
    "objective": "Retry a C.OG point from new angles (null is not dead)",
    "steps": [],
-   "outcome": "Curvature tells a rising vol burst peaks within 30 min: 100% of blocks on all 4 at every window (+0.4 to +1.2% log-loss). As a vol-level forecast it still flips with the lag (D2a/b), also for implied vol (D2d).",
-   "next": "Forward scorer; candidate exit / stand-aside input.",
+   "outcome": "Against the weak control only: curvature tells a rising vol burst peaks within 30 min: 100% of blocks on all 4 at every window (+0.4 to +1.2% log-loss). As a vol-level forecast it still flips with the lag (D2a/b), also for implied vol (D2d). Withdrawn: curvature adds nothing once recent vol is known (strong control 9 Dec, book section 38).",
+   "next": "Closed: the vol-peak flag (D2c) and acceleration are not usable early-warning signals (section 38, 9 Dec; D3/D4 sections 47/49/50, 13-14 Dec).",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -3545,7 +3645,7 @@
     "Side arm with Nasdaq-mapped releases"
    ],
    "outcome": "Mean lift +2.5% vs +2.9% in sample; NQ, SPX500, UK100, AUDUSD, EURGBP pass; FX intervals too wide on ~108 days; gold mis-calibrated (predicts low) but still ranks. Bottom decile bursts 0-2.1% vs 3.9-7.4% base on all 12: the quiet end holds out of time.",
-   "next": "Layer stays research. Rerun the same frozen fit at 2027-06 (twice the days). Next item: D2c as an exit rule.",
+   "next": "Layer stays research. Rerun the same frozen fit at 2027-06 (twice the days). D2c as an exit rule: closed with acceleration (9-14 Dec, sections 38/47/49/50).",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
     "scripts/vol-term-structure/r35_holdout.py"
@@ -3766,7 +3866,7 @@
     "Rules: walk-forward as before, day bootstrap; an add counts if its 95% range clears 0 in both halves on >= 3 of 4"
    ],
    "outcome": "Book section 38. U2 (lines, both sets), C1-strong (4/4), P2b fixed (4/4). Leak and touch-minute fixed; the old model still passes over the old control, but the strong control explains almost all of it.",
-   "next": "Briefs: vol event vs implied (straddle test); break vs fade payoff by vol state incl. stop-and-reverse and peak-fade; engine on recent vol + gap",
+   "next": "Briefs: vol event vs implied (straddle test); engine on recent vol + gap. Break vs fade / peak-fade geometry: closed (owner decision 29 Dec).",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
     "scripts/vol-term-structure/strong_ctrl.py",
@@ -3787,7 +3887,7 @@
      "Owner go; run; book section 38."
     ]
    ],
-   "verdict": "most of the vol layer = plain recent vol (strong control +22-28% big move, +12-16% expansion); gaps the one C.OG add (+0.3-1.0%); curvature 0; P2b burst = recent vol; his lines no better; direction no"
+   "verdict": "most of the vol layer = plain recent vol (strong control +22-28% big move, +12-16% expansion); gaps the one C.OG add (+0.3 to +1.0%, against the strong control; size only); curvature 0; P2b burst = recent vol; his lines no better; direction no"
   },
   {
    "id": "vts-base-engine",
@@ -3805,7 +3905,7 @@
     "freeze + be1_forward.py"
    ],
    "outcome": "Book section 39.",
-   "next": "Forward data chain as a scheduled task; then the options / bracket brief (vol event vs implied; break vs fade incl. stop-and-reverse and peak fade)",
+   "next": "Forward data chain as a scheduled task; then the options brief (vol event vs implied). Break vs fade / peak fade: closed (owner decision 29 Dec); the CFD bracket came back NULL (vol-line-bracket)",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
     "scripts/vol-term-structure/be1_base_engine.py",
@@ -4459,7 +4559,7 @@
     "strip, heatmap and strip-at-touch on vol-line-live"
    ],
    "outcome": "Book section 41. Percentiles 5808/5808 and speed 14256/14256 exact on 4 markets; OANDA returns identical.",
-   "next": "Freeze the U1 vol-layer which-way model for Proj H/L (gold, EURUSD) and forward-log it; gap feed for the checkpoint engine",
+   "next": "None. Which-way at the lines stays base rates only (the Proj H/L lead did not survive the strong control). Gap feed for the checkpoint engine.",
    "links": [
     "js/volDistribution.js",
     "scripts/vol-term-structure/be3_seed_state.mjs",
@@ -5374,7 +5474,7 @@
     "full run core 4, 13 blocks"
    ],
    "outcome": "(a) NULL 0/4: states within +-0.15 over strong + speed on every market; the bottoming state (FB, 0.5-0.8% of rows) leans + on gold/EURUSD and - on NQ/GBPUSD, every range across 0. (b) exact 0.00 everywhere: convexity is a linear combination of the gaps already in the model, so the test as written was INVALID, not a null. Reproduction of section 38 exact to two decimals",
-   "next": "M4 closed as a state as well as a number. Only untried readings left: derivatives in volume time (NT8 futures, export stopped 7 Dec) and intraday implied-vol speed/curvature (1-min VXN); each its own brief",
+   "next": "M4 closed as a state as well as a number. Volume time was run and banked CONTEXT (adds nothing beyond clock time, 30 Dec); speed and acceleration in volume time closed on power (30 Dec). Only implied short- vs long-dated vol remains, at the history / power check only.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md section 47",
     "scripts/vol-term-structure/d3_phase_convexity.py",
@@ -5409,7 +5509,7 @@
     "Holm on the section 38 tables",
     "B1 vol-matched placebo flag VTS_B1_VMATCH"
    ],
-   "outcome": "Forward 189 rows per market, lifts +10 to +27% over the frozen old control (not readable before 500 rows, about 30 Dec); placebo -0.02 to -0.11 with the real adds reproduced exactly; Holm: gap survives on 4 of 4 at checkpoints and 3 of 4 at touches, curvature nowhere in the registered cell; sweep: gap passes all 16 cells, speed every 1-hour cell; one sweep find: curvature +0.4 to +0.5 at the next-hour outcome on gold, NQ, GBPUSD (gold alone survives Holm across 48 cells). B1 vol-matched (14 Dec): the real-vs-dummy ending-mix gap about halves once dummies match recent realised vol; 3 of the 5 banked B1 cells hold (accel=decel 240m, release=none 240m, trend=with 60m), level=high is absorbed by the match as expected, trend=with 240m drops on a bootstrap margin; still size not direction",
+   "outcome": "Forward 189 rows per market, lifts +10 to +27% over the frozen old control (not readable before 500 rows, about 30 Dec); placebo -0.02 to -0.11 with the real adds reproduced exactly; Holm: gap survives on 4 of 4 at checkpoints and 3 of 4 at touches, curvature nowhere in the registered cell; sweep: gap passes all 16 cells, speed every 1-hour cell (adds only on NQ and GBPUSD; not a usable early warning); one sweep find: curvature +0.4 to +0.5 at the next-hour outcome on gold, NQ, GBPUSD (gold alone survives Holm across 48 cells; did not confirm, vts-curv-confirm; acceleration closed). B1 vol-matched (14 Dec): the real-vs-dummy ending-mix gap about halves once dummies match recent realised vol; 3 of the 5 banked B1 cells hold (accel=decel 240m, release=none 240m, trend=with 60m), level=high is absorbed by the match as expected, trend=with 240m drops on a bootstrap margin; still size not direction",
    "next": "Read the forward tally weekly; 500 rows per market about 2026-12-30. Bank the surviving gap add in the Evidence Book once B1 lands",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md section 49",
@@ -5444,7 +5544,7 @@
     "run on the frozen 2026-12-01 chain, 4 markets, ~43,000 checkpoints each"
    ],
    "outcome": "(A) passes at 1 d on 4 of 4: top minus bottom -0.25 to -0.32 (a vol jump fades). (B) fails everywhere: inside a speed tercile the difference is ~0 or positive. (C) 0 of 4 clear (+0.2 to +1.1, ranges across 0; placebo 0). Speed alone carries +5 to +11% SSE, curvature alone +1 to +4%: the second derivative is speed and level in another coat",
-   "next": "Exploratory only: curvature read with the speed sign at 1 d is clear on EURUSD and GBPUSD, not gold / NQ. A small brief if the owner wants it; otherwise M4 stays closed as number, state and standalone",
+   "next": "Closed (13-14 Dec, sections 47/49/50; confirmed 30 Dec): acceleration is not a usable early-warning signal. M4 stays closed as number, state and standalone.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md section 49",
     "scripts/vol-term-structure/d4_second_derivative.py",
@@ -5699,7 +5799,7 @@
     "c1_curv_confirm.py on the ten"
    ],
    "outcome": "3 of 10 pass (USDCAD, UK100, US2000); 8 of 10 positive at about half the core-4 size; 2 h check clear on UK100 and US2000",
-   "next": "Stays off the engine; batch 2 reports it as an extension",
+   "next": "Closed with acceleration (14 Dec, section 50; confirmed 30 Dec); stays off the engine.",
    "links": [
     "scripts/vol-term-structure/c1_curv_confirm.py"
    ],
@@ -6092,6 +6192,44 @@
     ]
    ],
    "from": []
+  },
+  {
+   "id": "es-option-size",
+   "programme": "Options",
+   "column": "forward",
+   "verdict": "CONTEXT / UNDERPOWERED",
+   "title": "S&P option prices as a guide to how big the day will be",
+   "theory": "What traders pay for same-day S&P options says how much range is left in the day, better than the site's own forecasts.",
+   "why": "Owner, 30 Dec 2026: \"test if it says how big the day's move will be\", then \"test if it beats the range forecasts on the site\", then \"set up the free capture to confirm it\".",
+   "objective": "Find out if the option price should feed the site's rest-of-day range.",
+   "steps": [
+    {
+     "t": "Does it say anything about size? Tested and audited",
+     "done": true
+    },
+    {
+     "t": "Against the site's own forecasts. Tested and audited",
+     "done": true
+    },
+    {
+     "t": "Free capture recording new days",
+     "done": true
+    },
+    {
+     "t": "First look at 130 new days, about July 2027",
+     "done": false
+    }
+   ],
+   "outcome": "The option price adds to what the chart knows (+13.8% range per unusual step). Volume, puts against calls, net buying and concentration add nothing clear. Against the site's forecasts: 12% to 13% less error on 94 days, not proven; 6% to 8% without Fed days.",
+   "next": "Wait for 130 forward days (about 9 July 2027). Nothing changes on the site.",
+   "links": [],
+   "log": [
+    [
+     "2026-12-30",
+     "Two studies run, audited and banked; the forward record starts 31 December."
+    ]
+   ],
+   "from": []
   }
  ],
  "cog_questions": {
@@ -6104,7 +6242,7 @@
       "q": "M1 The forecaster is an information layer, not the alpha engine",
       "said": "DM 2026-11-29",
       "status": "done",
-      "answer": "Yes: the vol layer gives size (big-move odds +3-13%), not direction.",
+      "answer": "Yes: size, not direction. Most of the size lift is plain recent vol (the old +3-13% was against the weak control; most of it is recent vol); the short-vs-long gap adds +0.3 to +1.0% on top, against the strong control; a small refinement to recent vol; size only (section 38).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "vts-c1"
      },
@@ -6120,7 +6258,7 @@
       "q": "M3 First derivative: the rate of change of vol",
       "said": "DM 2026-11-29",
       "status": "done",
-      "answer": "Built raw (A3, C1) and as expected change from the forecaster (E1, L1).",
+      "answer": "Built raw (A3, C1) and as expected change from the forecaster (E1, L1). Tested against the strong control: speed adds only on NQ and GBPUSD; not a usable early warning (closed 9 Dec, section 38; 30 Dec).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "vts-c1"
      },
@@ -6128,7 +6266,7 @@
       "q": "M4 Second derivative: how fast the rate of change is changing",
       "said": "DM 2026-11-29",
       "status": "done",
-      "answer": "Round 2 (2026-12-06): not as a vol-level forecaster (lag-dependent, also on implied vol), but yes for turning points: curvature tells a rising burst peaks within 30 min on all 4 at every window.",
+      "answer": "Closed: lag-dependent as a vol-level forecaster (also on implied vol), null as a state (D3) and standalone (D4). The turning-point read (D2c, vol-peak flag) was against the weak control only and is withdrawn: curvature adds nothing once recent vol is known (9 Dec section 38; 13-14 Dec sections 47/49/50).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
@@ -6143,7 +6281,7 @@
       "q": "M6 Short-term vol jumping above the long baseline = a developing vol event",
       "said": "DM 2026-11-29",
       "status": "done",
-      "answer": "Yes for size: big-move odds better after gap jumps and at touches (C1-C3b).",
+      "answer": "Yes for size: the dislocation state (short vs long gap) adds +0.3 to +1.0% to big-move odds, against the strong control; a small refinement to recent vol; size only. A state, not a forecast: the jump itself does not lead beyond the state (transition as a lead closed, section 38).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "vts-c1"
      },
@@ -6151,7 +6289,7 @@
       "q": "M7 Pre-position before large breakouts or mean reversion (lead time)",
       "said": "DM 2026-11-29",
       "status": "done",
-      "answer": "Round 2 (2026-12-06): yes as a raised chance: the vol state lifts the odds of a burst 15-120 min ahead on all 4 (+2 to +4.5% log-loss); SPX500 vol leads EURUSD by 15-60 min. One-off triggers (B2, P2a) and day-scale setups don't work.",
+      "answer": "Closed as a lead: against the weak control the vol state lifted burst odds 15-120 min ahead (+2 to +4.5% log-loss), but most of it is recent vol: once recent vol is known no C.OG family adds (strong control 9 Dec, section 38), and SPX500 leads add nothing on top. Burst timing / pre-positioning and transition as a lead are withdrawn; one-off triggers (B2, P2a) and day-scale setups don't work.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
@@ -6213,7 +6351,7 @@
       "q": "What am I missing to translate this into a system?",
       "said": "DM 2026-12-03",
       "status": "done",
-      "answer": "Direction: none of his vol readings gives it (C2-C3b, U1, B1). So the missing piece is his own answer: earning from size without a direction (stops, targets and size scaled to the expected move; stand aside when a fizzle is likely). That is the next brief.",
+      "answer": "Direction: none of his vol readings gives it (C2-C3b, U1, B1). So the missing piece is his own answer: earning from size without a direction (stops, targets and size scaled to the expected move; stand aside when a fizzle is likely). That was tried: the CFD bracket and ride tests came back NULL (Dec 2026); size pays only through options (paper straddle bot, forward). The stack is a size / context information layer only.",
       "card": "vts-nq-hv"
      },
      {
@@ -6240,7 +6378,7 @@
       "q": "Positive returns without pricing a direction",
       "said": "DM 2026-12-01",
       "status": "partly",
-      "answer": "Partly: early bracket tests (E2/E3) were parked as system-building on 2 Dec (NQ +0.23R on bid/ask, FX/gold negative). Now the layers are built and tested, this is the next brief: the configuration stage, using only what passed (size odds, resolve vs fizzle, the 14:00 range update, implied vol).",
+      "answer": "Partly: early bracket tests (E2/E3) were parked as system-building on 2 Dec (NQ +0.23R on bid/ask, FX/gold negative). Since then the CFD bracket and ride tests came back NULL (Dec 2026: vol-line-bracket, vol-line-ride); size pays only through options (paper straddle bot, forward). The stack is a size / context information layer only.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "cog-s14"
      }
@@ -6253,7 +6391,7 @@
       "q": "Lead time before big moves (M7)",
       "said": "review 2026-12-03",
       "status": "done",
-      "answer": "Round 2 (2026-12-06): yes as a raised chance: the vol state lifts the odds of a burst 15-120 min ahead on all 4 (+2 to +4.5% log-loss); SPX500 vol leads EURUSD by 15-60 min. One-off triggers (B2, P2a) and day-scale setups don't work.",
+      "answer": "Closed as a lead: against the weak control the vol state lifted burst odds 15-120 min ahead (+2 to +4.5% log-loss), but most of it is recent vol: once recent vol is known no C.OG family adds (strong control 9 Dec, section 38), and SPX500 leads add nothing on top. Burst timing / pre-positioning and transition as a lead are withdrawn; one-off triggers (B2, P2a) and day-scale setups don't work.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
@@ -6323,7 +6461,7 @@
       "q": "Derivatives in clock time or per bar, and how smoothed?",
       "said": "book §9",
       "status": "done",
-      "answer": "Answered by our data: clock time on 5-minute marks; speed is stable from 30 min up, acceleration depends on the lag at every setting tried (A3, M4b), so we stop at speed.",
+      "answer": "Answered by our data: clock time on 5-minute marks; speed is stable from 30 min up, acceleration depends on the lag at every setting tried (A3, M4b), so we stop at speed. Speed itself adds only on NQ and GBPUSD; not a usable early warning.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
@@ -6358,7 +6496,7 @@
       "q": "Do you differentiate the vol level or the short/long ratio?",
       "said": "book §9",
       "status": "done",
-      "answer": "Answered by our data: both. The level and the short/long gap each add to size odds (C1-C3b); the gap jump is the event that matters most for big-move odds.",
+      "answer": "Answered by our data: both. The level and the short/long gap each add to size odds (C1-C3b); the gap state (not its jump) is the one C.OG read that adds beyond recent vol (+0.3 to +1.0%, against the strong control; size only).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {

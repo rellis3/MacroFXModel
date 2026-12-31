@@ -9,7 +9,7 @@
 // WHAT IT DOES. The edition's own board (e.markets: each market's move since midnight London in percent, `oc`, and in usual days, `x`) is the one snapshot. In the
 // written parts, a sentence that names a market and then gives its session move is brought to that snapshot: the percent, and the "times its usual day" figure after
 // it. Only a figure that is plainly the SAME quantity read a few minutes apart is touched: within MAX_PCT of the board's percent (MAX_X for the multiple), in a
-// sentence that is not about another window (a week, twenty sessions, the half hour after a release). The words, the direction and the decimals written stay as they
+// sentence that is not about another window (a week, twenty sessions, the half hour after a release) or about the size of a usual day (SIZE). The words, the direction and the decimals written stay as they
 // were. A figure further away than that is another quantity, or a real disagreement, and is left for the reader's eye and the consistency check.
 //
 // Pure: no fetch, no clock. Tested in js/jarvis/helixLetterSnapshot.test.mjs.
@@ -17,6 +17,9 @@ import { sentencesOf } from './helixConsistency.js';
 
 export const MAX_PCT = 0.25, MAX_X = 0.4;
 const OTHER_WINDOW = /\b(?:week|weeks|month|months|year|years|yesterday|(?:\d+|two|three|five|ten|twenty) sessions|minutes? (?:after|before|later)|in the \d+ minutes|hours? (?:after|before|later)|since (?!midnight|the open|00:00)|over the (?:past|last)|on the day before)\b/i;
+// A sentence about how big a day usually is holds sizes, not moves (31 Dec 2026: "gold about 1.6%", the forecast median range, was rewritten to gold's move, 1.4%).
+// "about 1.9 times its usual day" is a move and is not caught here.
+const SIZE = /\b(?:(?:day|daily|median|usual|normal|typical|expected|forecast|average) ranges?|high[- ]to[- ]low|forecast median|normal day (?:for|in|on)\b[^.;\d]{0,40}\b(?:is|covers|runs|means|spans))\b/i;
 const LONG = { 'can dollar': 'canadian dollar', 'aus dollar': 'australian dollar', 'nz dollar': 'new zealand dollar' };
 const esc = s => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
 const dp = s => (String(s).split('.')[1] ?? '').length;
@@ -38,7 +41,7 @@ export function aliasesOf(m) {
 /** One sentence against the board. Returns { text, changes: [{ market, what, from, to }] }. */
 export function alignSentence(sentence, markets) {
   const s = String(sentence ?? ''), changes = [];
-  if (!s || OTHER_WINDOW.test(s)) return { text: s, changes };
+  if (!s || OTHER_WINDOW.test(s) || SIZE.test(s)) return { text: s, changes };
   // every mention, longest alias first, so "Canadian dollar-yen" is not also read as "dollar-yen"
   const taken = [], hits = [];
   for (const { m, a } of markets.flatMap(m => m._al.map(a => ({ m, a }))).sort((p, q) => q.a.length - p.a.length)) {

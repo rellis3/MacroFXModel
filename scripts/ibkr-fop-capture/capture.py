@@ -197,7 +197,7 @@ def r2_client():
     from botocore.config import Config
     return boto3.client('s3', endpoint_url=R2_ENDPOINT, aws_access_key_id=os.environ['R2_ACCESS_KEY'],
                         aws_secret_access_key=os.environ['R2_SECRET_KEY'], region_name='auto',
-                        config=Config(retries={'max_attempts': 5}))
+                        config=Config(retries={'max_attempts': 5}, connect_timeout=10, read_timeout=30))   # a dead connection is given up on: one held the recorder for 37 minutes on 2026-12-31
 
 
 def upload_pending():

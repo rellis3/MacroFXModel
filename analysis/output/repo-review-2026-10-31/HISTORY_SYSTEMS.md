@@ -10,12 +10,12 @@
 
 The first commit (`be32b5d7`, 2026-05-03, "Add files via upload") added `_worker.js`, `index.html` (5,958 lines) and `journal.html`, a Cloudflare Pages app ported in from an earlier site. The founding documents say what it was for:
 
-- **`MD files/Fxmacro dashboard handover.md`** (the pre-repo site, "Last updated: April 2026"):
+- **`archive/docs/Fxmacro dashboard handover.md`** (the pre-repo site, "Last updated: April 2026"):
   > "A team FX morning scorecard built on the C.OG cross-asset framework. It scores 9 currency pairs (+ gold) across 8 macro and technical tiers, generates a GARCH volatility forecast, classifies the volatility regime, and produces a Claude-written morning briefing that incorporates live FRED data, OHLC technicals, economic calendar events, and Finnhub news headlines."
-- **`MD files/CLAUDE_HANDOVER.md`** (commit `59603412`, 2026-05-04, "handover doc created"):
+- **`archive/docs/CLAUDE_HANDOVER.md`** (commit `59603412`, 2026-05-04, "handover doc created"):
   > "A Cloudflare Pages web app that provides multi-timeframe macro analysis and entry signals for FX and Gold trading."
   It describes a **7-tier macro score** in `js/macro.js` (T1 rate differential/TIPS, T2 risk sentiment, T3 trend, T4 momentum, T5 COT positioning, T6 seasonality, T7 valuation, plus a coherence bonus, with LONG/SHORT/NEUTRAL at ±4). On top of that sit a signal engine (macro surprise, cross-pair USD conflict), a USD-strength composite, a GARCH/ATR vol module, Asia/Monday ranges, confluences, an ARMA regime model, the Finnhub calendar, COT, an OI sidebar and an AI brief.
-- **`MD files/CODEBASE_OVERVIEW.md`** (2026-08-01) still names the first organising idea as "**Macro context first**: a multi-tier macro score (rates, vol, USD, credit, carry, financial conditions) gates and sizes everything", then "Regime detection: HMMs classify markets as BULL/BEAR/RANGE/CHOP".
+- **`archive/docs/CODEBASE_OVERVIEW.md`** (2026-08-01) still names the first organising idea as "**Macro context first**: a multi-tier macro score (rates, vol, USD, credit, carry, financial conditions) gates and sizes everything", then "Regime detection: HMMs classify markets as BULL/BEAR/RANGE/CHOP".
 
 So the owner's stated vision matches the first week of code: a macro and market-state scorecard (rates, risk, USD, COT, OI, calendar) as the base layer, with entry signals and analysis layered on top. Two points from the founding doc matter for what followed:
 
@@ -71,13 +71,13 @@ Shares are the % of **non-merge** commits per month whose message matches each t
 | **May (wk 2–4)** | Asia/Monday range zones with a 15-feature "range-bias engine", HMM regime files, level bot, Gold bot, `backtestSystem/`, `VolRangeForecaster/`. | First pivot: the range/levels **entry engine** and live MT5 bots take over from the macro score. Infra/fix commits are 36%. |
 | **June** | Peak bot and engine building: RegimeV2 → V4 → V7, RegimeOptimizer, DecisionEngine, GlobalLiquidity, ForecasterOptimizer, vol-forecast pages, 46 new pages. Bots touch 16% of commits; forecast/vol-range 23–28%. | The market-state idea is tried as **regime bots** (trading HMM states), not as a dashboard state. |
 | **July** | Biggest page sprawl (81 new pages). C.OG work starts (9%), OI/gamma rises (13%), Theory Lab and education begin (8%), ConfluenceBot/GoldV2/volatility_bot, Trade_Decision_Engine. PR branches are named "review/validation". | Splits three ways: COG replication, OI layer, education. Validation work starts to expose nulls. |
-| **August** | Audit month: `august analysis.md` / `august action plan.md` (08-22), OI quant review, FOMC/CB sentiment studies, AnalogML, Fib Atlas and Vote Atlas. Dashboard/fib-levels keywords peak (19%/22%). | The repo's own audit finds "seven regime classifiers, four live regime bots, five competing dashboards", and macro is "decoration, not a judge". |
+| **August** | Audit month: `august analysis.md` / `archive/docs/august action plan.md` (08-22), OI quant review, FOMC/CB sentiment studies, AnalogML, Fib Atlas and Vote Atlas. Dashboard/fib-levels keywords peak (19%/22%). | The repo's own audit finds "seven regime classifiers, four live regime bots, five competing dashboards", and macro is "decoration, not a judge". |
 | **September** | Evidence Book (09-17), Market Sense tests, growth×inflation regime (`js/regimeCore.js`), Global Decision Engine, Daily Read. Local decision engines and Vote Atlas v3 / Fib Atlas v2 bots. **HMM schedulers switched off on 09-16.** Dashboard/today keywords reach 26%. | A second, more honest attempt at "global state": a descriptive macro regime plus an evidence-weighted read. Bots fork again. |
 | **October** | Most commits of any month (1,496). Research/pre-registration 31%, education/lessons 20% (theory-lab 205 commits, the Forecaster Portfolio course), forecast/vol-range 29% (HAR-800 ladder, lockbox, path map), liquidity/credit 10% (bank credit, funding, financing). Work moves into `forge/`, `plans/`, `analysis/`. | Pivot to a **"quant forecaster system"** that copies a course's 7-layer architecture. The macro engine becomes one of ~40 inputs scored by evidence. Direction is formally conceded (QUANT_SYSTEM_BUILD_PLAN: "Variance is predictable; the daily mean is not"). |
 
 ### 1c. Where and why it drifted
 
-1. **Toward entry levels and range forecasting (May–June, again in October).** Range/levels work started on day 2, because the founding app already emitted "entry signals". Once backtests ran, the only things that kept validating were range and volatility results. The Evidence Book shows **volatility 27 validated vs macro 0 validated (50 null, 17 context, 11 underpowered)**. The work followed the evidence. `plans/QUANT_SYSTEM_BUILD_PLAN.md` (10-17) says so directly: *"This is the published result for daily-horizon direction in FX majors and index futures from public data, rediscovered with rigour. Variance is predictable; the daily mean is not."* The October contract outputs range quantiles and "sleeves on", not a macro state.
+1. **Toward entry levels and range forecasting (May–June, again in October).** Range/levels work started on day 2, because the founding app already emitted "entry signals". Once backtests ran, the only things that kept validating were range and volatility results. The Evidence Book shows **volatility 27 validated vs macro 0 validated (50 null, 17 context, 11 underpowered)**. The work followed the evidence. `plans/archive/QUANT_SYSTEM_BUILD_PLAN.md` (10-17) says so directly: *"This is the published result for daily-horizon direction in FX majors and index futures from public data, rediscovered with rigour. Variance is predictable; the daily mean is not."* The October contract outputs range quantiles and "sleeves on", not a macro state.
 2. **Toward execution bots (May–September).** Every validated or half-validated idea got its own MT5 bot, usually forked rather than merged ("versioned, not overwritten" is a stated house rule in the GoldV2 and ConfluenceBot headers). The result is 25 bot-class directories. Bots took 23% of May commits (by path) and kept forking through September.
 3. **Toward C.OG replication (from July).** This was seeded by the founding concept. It became reverse-engineering his daily lines, gates and course (`cog/`, `cog-replication/`, `cog-standalone/`, 7 `cog-*.html` pages, 364 commit messages). It peaked in July and October at 9% of commits.
 4. **Toward education (from July, dominant in October).** Theory Lab (378 lessons, micro decks, 115MB of audio), `education/` (175MB, course transcriptions), and `cog/` lessons. In October 20% of commit messages are lesson/course work. The Forecaster blueprint makes the course the *architecture source* for the trading system, so education now steers what gets built.
@@ -208,9 +208,9 @@ Columns: `refs` = number of code files (js/mjs/html/py/sh/bat/toml/yml, excludin
 | `wt-m6/` | **JUNK** | Stray committed git worktree gitlink (mode 160000, no .gitmodules), added 2026-10-31 | (none):1 | 0.0 | 2026-10-31 | 2026-10-31 | 1 | 1 | 0 | no | delete |
 | `DATA_RECONCILIATION.md` | **DOCS** | Data reconciliation notes (Aug 24) | .md | 0.02 | 2026-08-24 | 2026-08-24 | 1 | 0 | 1 | no | misplaced at root |
 | `Dockerfile` | **CORE** | Railway build (Node + Python) |  | 0.0 | 2026-08-17 | 2026-09-15 | 3 | 0 | 1 | Railway |  |
-| `INDEX_DECOM_QUESTIONS.md` | **DOCS** | Index decommission questions | .md | 0.01 | 2026-08-24 | 2026-08-24 | 1 | 0 | 0 | no | misplaced at root |
-| `OI System Quant Review Aug 2026.md` | **DOCS** | OI desk quant review | .md | 0.04 | 2026-08-25 | 2026-08-25 | 1 | 0 | 0 | no | misplaced at root |
-| `PER_PAIR_VIEW_PROPOSAL.md` | **DOCS** | Per-pair view proposal | .md | 0.02 | 2026-08-24 | 2026-08-24 | 1 | 0 | 0 | no | misplaced at root |
+| `archive/docs/INDEX_DECOM_QUESTIONS.md` | **DOCS** | Index decommission questions | .md | 0.01 | 2026-08-24 | 2026-08-24 | 1 | 0 | 0 | no | misplaced at root |
+| `archive/docs/OI System Quant Review Aug 2026.md` | **DOCS** | OI desk quant review | .md | 0.04 | 2026-08-25 | 2026-08-25 | 1 | 0 | 0 | no | misplaced at root |
+| `archive/docs/PER_PAIR_VIEW_PROPOSAL.md` | **DOCS** | Per-pair view proposal | .md | 0.02 | 2026-08-24 | 2026-08-24 | 1 | 0 | 0 | no | misplaced at root |
 | `Procfile` | **CORE** | web: bash start.sh |  | 0.0 | 2026-05-13 | 2026-06-01 | 2 | 0 | 0 | Railway |  |
 | `_atlas_run_mod.mjs` | **JUNK** | Scratch atlas runner committed today | .mjs | 0.11 | 2026-10-31 | 2026-10-31 | 1 | 1 | 0 | no |  |
 | `_controlled_out.log` | **JUNK** | Stray run log | .log | 0.0 | 2026-09-18 | 2026-09-18 | 1 | 0 | 0 | no |  |
@@ -221,11 +221,11 @@ Columns: `refs` = number of code files (js/mjs/html/py/sh/bat/toml/yml, excludin
 | `_indices_pilot.log` | **JUNK** | Stray run log | .log | 0.0 | 2026-09-18 | 2026-09-18 | 1 | 0 | 0 | no |  |
 | `_severity_out.log` | **JUNK** | Stray run log | .log | 0.0 | 2026-09-18 | 2026-09-18 | 1 | 0 | 0 | no |  |
 | `_worker.js` | **CORE** | Original Cloudflare Pages worker (API proxy + KV); still maintained | .js | 0.17 | 2026-05-03 | 2026-10-30 | 216 | 37 | 9 (server.js) | Cloudflare Pages | 37 commits in Oct; parallel backend to server.js |
-| `august action plan.md` | **DOCS** | Aug 22 action plan | .md | 0.03 | 2026-08-22 | 2026-08-22 | 1 | 0 | 0 | no | misplaced at root |
+| `archive/docs/august action plan.md` | **DOCS** | Aug 22 action plan | .md | 0.03 | 2026-08-22 | 2026-08-22 | 1 | 0 | 0 | no | misplaced at root |
 | `august analysis.md` | **DOCS** | Aug 22 full repo review (KEEP/MERGE/PARK/CULL) | .md | 0.05 | 2026-08-22 | 2026-10-25 | 2 | 1 | 1 | no | misplaced at root |
 | `calendar_events.csv` | **CORE** | Economic calendar 2014+ (10MB) | .csv | 10.36 | 2026-07-14 | 2026-07-14 | 1 | 0 | 44 (server.js) | server.js / js/calendarLoader.js |  |
 | `calendar_events_nasdaq.csv` | **CORE** | Nasdaq calendar scrape | .csv | 0.58 | 2026-10-18 | 2026-10-28 | 4 | 4 | 1 | scripts |  |
-| `deepseek August review.md` | **DOCS** | External-LLM review | .md | 0.03 | 2026-08-25 | 2026-08-25 | 1 | 0 | 0 | no | misplaced at root |
+| `archive/docs/deepseek August review.md` | **DOCS** | External-LLM review | .md | 0.03 | 2026-08-25 | 2026-08-25 | 1 | 0 | 0 | no | misplaced at root |
 | `ff.json` | **JUNK** | API dump (ForexFactory calendar) | .json | 0.01 | 2026-08-20 | 2026-08-20 | 1 | 0 | 4 | scripts read it as fixture |  |
 | `hedge_bot.log` | **JUNK** | Hedge bot log (2.1MB) | .log | 2.1 | 2026-06-22 | 2026-06-29 | 15 | 0 | 2 | bot writes it |  |
 | `hedge_bot_state.json` | **JUNK** | Hedge bot state (5 orphan positions, Jun 26) | .json | 0.0 | 2026-06-23 | 2026-06-29 | 14 | 0 | 3 | bot writes it |  |

@@ -124,7 +124,7 @@ its needed n at the measured SD, that cell is **UNDERPOWERED by design**: it is 
 - **Variants:** none beyond the table above. The thresholds (2.0σ30, 60-minute balance, 0.6 × I, 0.5 range depth,
   15-minute reclaim, V = 1.0) are fixed here and not swept.
 - **Promotion to live trading** needs |t| ≥ 3 on S1 and a forward record on the live NT8 recorder, which first needs
-  real-time CME data and exchange timestamps (`plans/QUANT_SYSTEM_BUILD_PLAN.md` §3).
+  real-time CME data and exchange timestamps (`plans/archive/QUANT_SYSTEM_BUILD_PLAN.md` §3).
 
 ## 7. What this does NOT test
 

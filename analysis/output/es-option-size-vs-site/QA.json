@@ -1,0 +1,46 @@
+{
+  "id": "es-option-size-vs-site",
+  "at": "2026-12-30T15:01:55.976Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [],
+  "inputs": {
+    "prereg": "forge/ES_OPTION_SIZE_VS_SITE_PREREG.md",
+    "preregRegistered": "2026-12-30",
+    "preregFirstCommit": {
+      "sha": "514a51de",
+      "date": "2026-12-30T14:32:42Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/es-option-size-vs-site/results.json",
+    "resultsMd": "analysis/output/es-option-size-vs-site/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-30T14:33:00Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "underpowered / underpowered / underpowered",
+    "verdictSource": "results.json verdicts",
+    "seed": 20261230,
+    "B": 5000,
+    "blocks": 13,
+    "bar": 0.1,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.114,
+    "registeredMdeProse": null,
+    "controls": [],
+    "splits": [
+      "halves"
+    ],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

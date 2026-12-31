@@ -1,3 +1,4 @@
+// js/range-bias.js: The Dashboard's range-bias score: weighs range position, structure breaks, COT, wicks, RSI divergence, order blocks, the higher-timeframe EMA and VWAP slope into one lean, with the modal that sets the weights.
 import { S } from './state.js';
 import { getPipSize, getDigits, calcRSI, ema, sma, barLondonHour } from './utils.js';
 import { getCOTForPair } from './cot.js';

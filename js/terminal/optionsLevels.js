@@ -72,7 +72,7 @@ export function oneStrikeBoth(z) {
  * and the paste keeps that text; on the page the main expiry and today's are named, and a flip says which of the two sums it is.
  */
 export function sourceWords(label, it) {
-  const s = String(label ?? ''), m = /^(.*?) (\d+)d$/.exec(s), main = it?.mainExpiry, kind = (m ? m[1] : s).replace(/^gamma flip$/, 'flip, strike by strike').replace(/^GEX flip$/i, 'flip, re-priced');
+  const s = String(label ?? ''), m = /^(.*?) (\d+)d$/.exec(s), main = it?.mainExpiry, kind = (m ? m[1] : s).replace(/^gamma flip$/, 'gamma flip, simple count').replace(/^GEX flip$/i, 'gamma flip');
   if (/^gamma peak/.test(s)) return 'largest gamma strike (OI Profile)';
   if (/GEX peak \(accelerant/.test(s)) return 'largest short-gamma strike';
   if (/GEX peak \(pin/.test(s)) return 'largest long-gamma strike';

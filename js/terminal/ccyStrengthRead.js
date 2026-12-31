@@ -109,4 +109,6 @@ export async function load(getJson, { maxAgeMs = MAX_AGE_MS, now = Date.now() } 
   return S.inflight;
 }
 export const last = () => S.payload;
+/** The board's answer while it is under three minutes old, so the story above a board quotes the same numbers as the board (31 Dec 2026: the franc was "soft" on the buttons and "weak" under them). */
+export const fresh = (now = Date.now()) => (S.payload?.ok && now - S.at < 180e3 ? S.payload : null);
 export const _reset = () => { S.at = 0; S.payload = null; S.inflight = null; };

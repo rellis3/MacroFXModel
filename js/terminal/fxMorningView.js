@@ -2,21 +2,23 @@
 // Reads the site already serves: the one strength read (the same core answer every other strength display uses), /api/core/range-used, /api/core/bias-call,
 // /api/cot-state, the desk run's currency views (the page's own D.ccy) and, for the listed markets only, /api/core/morning-sheet. Nothing is posted.
 // Redrawn with the live layer, asked for again at most once a minute.
-import { fromCore } from './ccyStrengthRead.js';
+import { fromCore, endsOf } from './ccyStrengthRead.js';
 import { build, html, CSS } from './fxMorningCore.js';
 import { loadStory, storyInputs } from './storyData.js';
-import { world, whys, worldHtml, whyHtml, CSS as WCSS } from './worldStoryCore.js';
+import { world, whys, worldHtml, CSS as WCSS } from './worldStoryCore.js';
+import { brief, briefHtml, plainWhyHtml, moreHtml, shutToday, CSS as PCSS } from './todayPlain.js'; import { newsSay } from './tabsPlain.js';
+import { together, togetherLine, togetherHtml } from './togetherCore.js';
+import { biasHtml, CSS as BCSS } from './macroBiasCard.js'; import { CSS as SCSS } from './storyChangeCard.js'; import { positionedHtml, dueHtml, CSS as LCSS } from './morningLetter.js';
 
 if (typeof document !== 'undefined') {
-  if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS; document.head.appendChild(st); }
+  if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS + BCSS + SCSS + LCSS + PCSS; document.head.appendChild(st); }
   const KEEP = 60_000, S = { at: 0, busy: false, view: null, pick: null, raw: null, sheets: {} };
   const on = id => globalThis.deskSurfaceOn?.(id) ?? true;
   const vis = e => !!e && e.offsetParent !== null;
   const j = async u => { const r = await fetch(u, { cache: 'no-store', credentials: 'same-origin' }); return r.ok ? r.json() : null; };
-  const put = (e, t) => { if (e.innerHTML !== t) e.innerHTML = t; };
-  // the page script's own `let D` (the desk run and its currency views); a module can read it, and a page without one has no desk column
-  const desk = () => { try { return (typeof D === 'undefined' ? globalThis.D : D)?.ccy ?? null; } catch { return null; } };
-  const make = () => { if (S.raw) S.view = build({ ...S.raw, desk: desk(), sheets: S.sheets }); };
+  const put = (e, t) => { if (e._t === t) return; const op = [...e.querySelectorAll('details[data-keep][open]')].map(d => d.dataset.keep); e._t = t; e.innerHTML = t; for (const k of op) e.querySelector(`details[data-keep="${k}"]`)?.setAttribute('open', ''); };
+  // the desk's bullish / bearish mark on each currency left this block (owner, 2026-12-30, item 4 of the list: the analysts' up and down reads); its score is in Record
+  const make = () => { if (S.raw) S.view = build({ ...S.raw, sheets: S.sheets }); };
   const wanted = () => { const v = S.view; if (!v?.ok) return []; const pk = S.pick ? v.all.filter(p => p.base === S.pick || p.quote === S.pick) : []; return [...new Set([...v.pairs, ...v.others, ...pk].map(p => p.name))]; };
   async function sheets() {
     const need = wanted().filter(n => !S.sheets[n] || Date.now() - S.sheets[n]._at > KEEP); if (!need.length) return;
@@ -35,19 +37,25 @@ if (typeof document !== 'undefined') {
   // THE WORLD STORY and the why of each currency (owner, 2026-12-30; js/terminal/worldStoryCore.js): the routes behind the Rates, Macro, Positioning, News and Calendar tabs, read
   // together by js/terminal/storyData.js, which the Pair page shares. A route that does not answer leaves its sentence out; nothing here can start a paid call.
   const story = async () => { if (await loadStory()) paint(); };
+  // WHICH MARKETS MOVE TOGETHER (js/terminal/togetherCore.js): the Correlations tab's own panel, finished daily closes, so asked for once every six hours
+  const T = { at: 0, v: null }, corr = () => { if (Date.now() - T.at < (T.v ? 6 * 36e5 : 5 * 60_000)) return; T.at = Date.now(); j('/api/corr-terminal').then(r => { const v = together(r); if (v) { T.v = v; paint(); } }).catch(() => {}); };
   const extras = () => {
     const i = storyInputs(); if (!i || !S.raw?.strength) return {};
     try {
+      i.story = newsSay(i)?.rows ?? []; i.shut = shutToday(i.now ?? Date.now()); i.together = togetherLine(T.v, { gold: i.live?.markets?.GOLD?.chgPct, usd: i.today?.USD, live: i.live }); i.ends = S.raw.strength.horizons?.TODAY?.available ? endsOf(S.raw.strength.horizons.TODAY) : null;
       const H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
-      return { world: worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }), whys: H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null, whyHtml };
+      const ws = H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null; if (ws) for (const x of Object.values(ws)) x.sp = i.live?.markets?.SPX500?.chgPct ?? null;
+      return { world: briefHtml(brief(S.view, i), worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + togetherHtml(T.v)), after: positionedHtml(i.cot) + biasHtml(i.bias, i.live?.markets) + dueHtml(i.cal, i.bias), whys: ws, whyHtml: plainWhyHtml, moreHtml };
     } catch (e) { console.warn('world story', e); return {}; }
   };
   const TABS = { rates: ['macro', '#macro/policy'], yields: ['macro', '#macro/rates'], news: ['news'], cal: ['cal'], world: ['world'], risk: ['overview', '#overview/risk'] };
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-ws-go]'), g = b && TABS[b.dataset.wsGo]; if (!g) return; if (g[0] === 'overview') { globalThis.openOverviewSection?.('risk'); return; } document.querySelector(`#tabs [data-t="${g[0]}"]`)?.click(); if (g[1]) location.hash = g[1]; });
-  function paint() { const box = document.querySelector('[data-fxm]'); if (box && S.view) { put(box, html(S.view, S.pick, extras())); box.classList.add('ready'); } }
+  // the first drawing waits for the story (eight seconds at most), so the page lands once in place of growing from the top (2026-12-30)
+  const born = Date.now(), wait = () => { const on = !storyInputs() && Date.now() - born < 8000; if (on && !S.late) S.late = setTimeout(paint, 8100 - (Date.now() - born)); return on; };
+  function paint() { const box = document.querySelector('[data-fxm]'); if (box && S.view && !wait()) { put(box, html(S.view, S.pick, extras())); box.classList.add('ready'); } }
   function draw() {
     const box = document.querySelector('[data-fxm]'); if (document.hidden || !box || !on('panel.ov.fxmorning') || !vis(box)) return;
-    paint(); if (Date.now() - S.at > KEEP) load();
+    paint(); corr(); if (Date.now() - S.at > KEEP) load();
   }
   // the hand-off to Currencies (site map 2.1): the chip's small "why" opens that tab on the currency; the chip itself still lists the currency's pairs
   document.addEventListener('click', e => { const w = e.target.closest?.('[data-fxm-why]'); if (w) globalThis.openCurrency?.(w.dataset.fxmWhy); });
@@ -55,7 +63,7 @@ if (typeof document !== 'undefined') {
   const open = e => { const r = e.target.closest?.('[data-fxm-open]'); if (r && (e.type === 'click' || e.key === 'Enter')) globalThis.openPairPage?.(r.dataset.fxmOpen); };
   document.addEventListener('click', open); document.addEventListener('keydown', open);
   addEventListener('marketlive', draw); addEventListener('ovsection', () => setTimeout(draw, 60));
-  let t = null; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = null; const b = document.querySelector('[data-fxm]:not(.ready)'); if (vis(b)) draw(); }, 150); }).observe(document.body, { childList: true, subtree: true });
+  let t = null; new MutationObserver(() => { const n = document.querySelector('[data-fxm]:not(.ready)'); if (n && S.view && vis(n)) paint(); if (t) return; t = setTimeout(() => { t = null; const b = document.querySelector('[data-fxm]:not(.ready)'); if (vis(b)) draw(); }, 150); }).observe(document.body, { childList: true, subtree: true });
   globalThis.fxMorning = { draw, view: () => S.view };
   draw();
 }

@@ -5,7 +5,7 @@
 > standard volatility-forecasting models such as GARCH.
 > **Source:** Colez Trades "Volatility & Range Forecast" video walkthrough
 > series. Instruments demonstrated: EUR/USD, Gold (plus an NQ-vol example).
-> Full mechanical write-up: `MD files/FORECAST_MARKUP_TRADING_GUIDE.md`.
+> Full mechanical write-up: `archive/docs/FORECAST_MARKUP_TRADING_GUIDE.md`.
 >
 > **Purpose of this file:** my study notes on the lesson — what it teaches,
 > the key facts to remember, the mechanics to be able to reproduce cold on a
@@ -300,7 +300,7 @@ loss: **QLIKE** (Patton 2011), robust to noisy realised-vol proxies.
 | the forecast page | `vol-forecast.html` / `vol-forecast-v2.html` (+ Pine export of the levels) |
 | estimator benchmarking (GARCH et al.) | `vol-forecast-bench.html` — OOS QLIKE scorecard per instrument |
 | accuracy logging (Part 10's log line) | `MD files/VOL_CALIBRATION_TRACKER.md`, `vol-research-book.html` |
-| markup mechanics source doc | `MD files/FORECAST_MARKUP_TRADING_GUIDE.md` |
+| markup mechanics source doc | `archive/docs/FORECAST_MARKUP_TRADING_GUIDE.md` |
 
 (House rule when building from these notes: import the band math from the
 core modules — never re-derive or copy it.)

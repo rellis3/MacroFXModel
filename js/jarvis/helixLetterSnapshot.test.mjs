@@ -26,6 +26,13 @@ test('another window, another quantity or a real disagreement is left exactly as
   assert.deepEqual(alignSentence('', al), { text: '', changes: [] });
 });
 
+test('the size of a usual day is not a move: a forecast range near the day\'s move is left as written (31 Dec 2026)', () => {
+  const g = [{ key: 'GOLD', name: 'Gold', oc: 1.4, x: 1.01 }].map(m => ({ ...m, _al: aliasesOf(m) })), f = s => alignSentence(s, g).text;
+  for (const s of ['The forecast median day range, from the vol forecast for 31 December, high to low: Nasdaq about 1.6%, the S&P about 0.96%, gold about 1.6% and the euro against the dollar about 0.48%.',
+    'A normal day for gold is about 1.6 percent.', 'Gold usually covers 1.6 percent from high to low.']) assert.equal(f(s), s, s);
+  assert.equal(f('Gold is up 1.6%, about 1.2 times its usual day.'), 'Gold is up 1.4%, about 1.0 times its usual day.', 'a move is still brought to the board');
+});
+
 test('a whole edition: every written part agrees with its own board afterwards, and the changes are listed; no board, no change', () => {
   const e = { markets: M, standfirst: ['Morning.', 'The biggest move so far is in Soybeans, which fell 1.34%, about 1.9 times its usual day. 4 of the 49 markets have moved more than a usual day.'],
     lead: ['First, soybeans fell 1.34%.', 'Second, dollar / Yen rose 0.36%.'], sections: [{ name: 'Market Tone', items: [{ text: 'On the session USD/JPY is up 0.37%. In the 30 minutes after, USD/JPY moved down 0.08%.' }] }],

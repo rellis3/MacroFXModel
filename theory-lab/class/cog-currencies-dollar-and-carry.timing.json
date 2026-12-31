@@ -1,0 +1,1773 @@
+{
+ "slug": "cog-currencies-dollar-and-carry",
+ "hash": "388db323",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 976.595,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.037,
+     "You land in Tokyo, change your dollars, and get more yen than you did last year."
+    ],
+    [
+     7.317,
+     10.88,
+     "Is that good news about the dollar, or bad news about the yen?"
+    ]
+   ],
+   "end": 10.88
+  },
+  {
+   "start": 11.63,
+   "sents": [
+    [
+     11.63,
+     13.379,
+     "It's impossible to say."
+    ],
+    [
+     13.659,
+     16.07,
+     "A currency has no price of its own."
+    ],
+    [
+     16.35,
+     21.555,
+     "It only has a price in some other currency, so there are always two stories in one number."
+    ]
+   ],
+   "end": 21.555
+  },
+  {
+   "start": 22.305,
+   "sents": [
+    [
+     22.305,
+     32.14,
+     "In this class we'll learn to read that number the right way round, find out why the dollar can be strong for opposite reasons, and then do the sum behind one of the oldest trades in the world."
+    ],
+    [
+     32.42,
+     35.663,
+     "The one that pays you slowly, and takes it back all at once."
+    ]
+   ],
+   "end": 35.663
+  },
+  {
+   "start": 36.963,
+   "sents": [
+    [
+     36.963,
+     39.864,
+     "Every currency price is written as a pair."
+    ],
+    [
+     40.144,
+     44.155,
+     "EUR/USD at 1.10 means one euro costs 1.10 dollars."
+    ]
+   ],
+   "end": 44.155
+  },
+  {
+   "start": 44.905,
+   "sents": [
+    [
+     44.905,
+     47.443,
+     "The first name is the thing being priced."
+    ],
+    [
+     47.723,
+     49.131,
+     "It's called the base."
+    ],
+    [
+     49.411,
+     52.419,
+     "The second name is the money you pay with, the quote."
+    ],
+    [
+     52.699,
+     54.811,
+     "Same as apples at two dollars."
+    ],
+    [
+     55.091,
+     58.206,
+     "Nobody thinks the dollar went up when apples get dearer."
+    ]
+   ],
+   "end": 58.206
+  },
+  {
+   "start": 58.956,
+   "sents": [
+    [
+     58.956,
+     61.537,
+     "Now USD/JPY at 150."
+    ],
+    [
+     61.817,
+     63.972,
+     "The dollar comes first this time."
+    ],
+    [
+     64.252,
+     67.217,
+     "So one dollar costs 150 yen."
+    ]
+   ],
+   "end": 67.217
+  },
+  {
+   "start": 67.967,
+   "sents": [
+    [
+     67.967,
+     69.674,
+     "So the rule is short."
+    ],
+    [
+     69.954,
+     72.941,
+     "If the number goes up, the first name got stronger."
+    ]
+   ],
+   "end": 72.941
+  },
+  {
+   "start": 74.241,
+   "sents": [
+    [
+     74.241,
+     75.499,
+     "Let's use it."
+    ],
+    [
+     75.779,
+     78.51,
+     "The dollar rises against everything today."
+    ],
+    [
+     78.79,
+     81.435,
+     "It's a strong dollar day, all over the world."
+    ],
+    [
+     81.715,
+     85.854,
+     "What does the EUR/USD chart do, and what does the USD/JPY chart do?"
+    ],
+    [
+     86.134,
+     87.947,
+     "Pause and picture both."
+    ]
+   ],
+   "end": 87.947,
+   "ask": {
+    "q": "The dollar gets stronger against everything. Which way do EUR/USD and USD/JPY go?",
+    "at": 87.947,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 96.697,
+   "sents": [
+    [
+     96.697,
+     98.489,
+     "They go opposite ways."
+    ],
+    [
+     98.769,
+     102.609,
+     "The dollar is the second name in EUR/USD, so that chart falls."
+    ],
+    [
+     102.889,
+     106.26,
+     "It's the first name in USD/JPY, so that chart rises."
+    ]
+   ],
+   "end": 106.26
+  },
+  {
+   "start": 107.01,
+   "sents": [
+    [
+     107.01,
+     109.229,
+     "Two pictures, one piece of news."
+    ],
+    [
+     109.509,
+     114.906,
+     "A beginner sees a red chart and a green chart and thinks something complicated is going on."
+    ],
+    [
+     115.186,
+     117.789,
+     "You'll look for the dollar first, and see one thing."
+    ]
+   ],
+   "end": 117.789
+  },
+  {
+   "start": 119.089,
+   "sents": [
+    [
+     119.089,
+     121.649,
+     "A small trap, but it catches professionals."
+    ],
+    [
+     121.929,
+     126.259,
+     "USD/JPY falls from 150 to 135."
+    ],
+    [
+     126.539,
+     128.545,
+     "How far did the dollar fall?"
+    ]
+   ],
+   "end": 128.545
+  },
+  {
+   "start": 129.295,
+   "sents": [
+    [
+     129.295,
+     131.769,
+     "15 over 150."
+    ],
+    [
+     132.049,
+     133.927,
+     "The dollar fell 10%."
+    ]
+   ],
+   "end": 133.927
+  },
+  {
+   "start": 134.677,
+   "sents": [
+    [
+     134.677,
+     137.109,
+     "So the yen rose 10%, yes?"
+    ],
+    [
+     137.389,
+     138.242,
+     "No."
+    ],
+    [
+     138.522,
+     140.207,
+     "Turn the fraction over."
+    ],
+    [
+     140.487,
+     146.589,
+     "A yen used to buy one 150th of a dollar, and now it buys one 135th."
+    ],
+    [
+     146.869,
+     152.565,
+     "150 divided by 135 is 1.111."
+    ]
+   ],
+   "end": 152.565
+  },
+  {
+   "start": 153.315,
+   "sents": [
+    [
+     153.315,
+     155.768,
+     "The yen rose 11.1%."
+    ],
+    [
+     156.048,
+     158.736,
+     "It's the same move, seen from the other side."
+    ],
+    [
+     159.016,
+     164.413,
+     "A shop that cuts its price by half has to double it to get back, and nobody calls that a mystery."
+    ],
+    [
+     164.693,
+     170.368,
+     "So when two people quote different numbers for the same day, ask which currency each of them is standing in."
+    ]
+   ],
+   "end": 170.368
+  },
+  {
+   "start": 171.668,
+   "sents": [
+    [
+     171.668,
+     174.036,
+     "Now, why does a currency move at all?"
+    ],
+    [
+     174.316,
+     176.492,
+     "It depends how long you're watching."
+    ],
+    [
+     176.772,
+     180.015,
+     "In the course's framework the drivers change with the clock."
+    ]
+   ],
+   "end": 180.015
+  },
+  {
+   "start": 180.765,
+   "sents": [
+    [
+     180.765,
+     183.346,
+     "Within a day, it's orders and headlines."
+    ],
+    [
+     183.626,
+     185.119,
+     "Mostly noise."
+    ],
+    [
+     185.399,
+     191.394,
+     "Over days to weeks, it's changing expectations about interest rates, mood, and who's already crowded in."
+    ]
+   ],
+   "end": 191.394
+  },
+  {
+   "start": 192.144,
+   "sents": [
+    [
+     192.144,
+     196.944,
+     "Over weeks to months, it's the gap in interest rates and growth between two countries."
+    ],
+    [
+     197.224,
+     199.955,
+     "The course rates this as the clearest window."
+    ],
+    [
+     200.235,
+     205.867,
+     "And over years, it's slow things like trade balances and whether a country is simply expensive."
+    ]
+   ],
+   "end": 205.867
+  },
+  {
+   "start": 206.617,
+   "sents": [
+    [
+     206.617,
+     209.539,
+     "So the classic mistake is using the wrong clock."
+    ],
+    [
+     209.819,
+     213.318,
+     "Somebody explains a twenty-minute drop with the trade balance."
+    ],
+    [
+     213.598,
+     216.158,
+     "That's like blaming a sneeze on the climate."
+    ]
+   ],
+   "end": 216.158
+  },
+  {
+   "start": 217.458,
+   "sents": [
+    [
+     217.458,
+     219.293,
+     "Let's look at the middle clock."
+    ],
+    [
+     219.573,
+     221.343,
+     "Money likes to be paid."
+    ],
+    [
+     221.623,
+     229.026,
+     "If American bonds pay 4.5% and German ones pay 2.5%, there's a two-point reward for holding dollars."
+    ]
+   ],
+   "end": 229.026
+  },
+  {
+   "start": 229.776,
+   "sents": [
+    [
+     229.776,
+     230.949,
+     "But careful."
+    ],
+    [
+     231.229,
+     234.28,
+     "Everyone can see that gap, so it's already in the price."
+    ],
+    [
+     234.56,
+     238.912,
+     "What moves the currency is the gap changing in a way people didn't expect."
+    ]
+   ],
+   "end": 238.912
+  },
+  {
+   "start": 239.662,
+   "sents": [
+    [
+     239.662,
+     241.859,
+     "And even then it's a tendency."
+    ],
+    [
+     242.139,
+     247.153,
+     "The course gives four historical episodes for its rule of thumb about the gap and the euro."
+    ],
+    [
+     247.433,
+     251.614,
+     "When we went back and checked, the rule got the direction right in two of the four."
+    ]
+   ],
+   "end": 251.614
+  },
+  {
+   "start": 252.914,
+   "sents": [
+    [
+     252.914,
+     255.026,
+     "Currencies also have habits."
+    ],
+    [
+     255.306,
+     260.639,
+     "Learn them as you'd learn the characters in a play, because they come on stage in the scenes that follow."
+    ]
+   ],
+   "end": 260.639
+  },
+  {
+   "start": 261.389,
+   "sents": [
+    [
+     261.389,
+     265.571,
+     "The yen and the Swiss franc are the ones people run to when they're frightened."
+    ],
+    [
+     265.851,
+     270.053,
+     "Their interest rates are usually low, so they're also the ones people borrow."
+    ],
+    [
+     270.333,
+     274.323,
+     "Remember that pair of facts, because together they cause trouble later."
+    ]
+   ],
+   "end": 274.323
+  },
+  {
+   "start": 275.073,
+   "sents": [
+    [
+     275.073,
+     277.675,
+     "The Australian dollar is the opposite."
+    ],
+    [
+     277.955,
+     285.273,
+     "Australia sells iron ore and coal, much of it to China, so its money does well when the world is busy and badly when it's nervous."
+    ],
+    [
+     285.553,
+     289.883,
+     "Many emerging-market currencies behave that way too, only more so."
+    ]
+   ],
+   "end": 289.883
+  },
+  {
+   "start": 290.633,
+   "sents": [
+    [
+     290.633,
+     292.959,
+     "And the American dollar plays two parts."
+    ],
+    [
+     293.239,
+     299.063,
+     "It's the money the world borrows in and trades in, so it can be wanted in good times and in terrible ones."
+    ],
+    [
+     299.343,
+     301.284,
+     "These are habits, not laws."
+    ],
+    [
+     301.564,
+     304.38,
+     "But they're why the dollar gets a scene to itself."
+    ]
+   ],
+   "end": 304.38
+  },
+  {
+   "start": 305.68,
+   "sents": [
+    [
+     305.68,
+     308.283,
+     "Now for the strangest fact about the dollar."
+    ],
+    [
+     308.563,
+     314.365,
+     "It tends to be strong when America is doing brilliantly, and strong again when the whole world is terrified."
+    ]
+   ],
+   "end": 314.365
+  },
+  {
+   "start": 315.115,
+   "sents": [
+    [
+     315.115,
+     318.934,
+     "In between, when everyone is growing nicely, it's usually weak."
+    ],
+    [
+     319.214,
+     321.347,
+     "Draw that and you get a smile."
+    ]
+   ],
+   "end": 321.347
+  },
+  {
+   "start": 322.097,
+   "sents": [
+    [
+     322.097,
+     324.359,
+     "The left side is America winning."
+    ],
+    [
+     324.639,
+     327.604,
+     "High growth, high interest rates, money pouring in."
+    ],
+    [
+     327.884,
+     329.633,
+     "The right side is fear."
+    ],
+    [
+     329.913,
+     331.535,
+     "Money running home."
+    ]
+   ],
+   "end": 331.535
+  },
+  {
+   "start": 332.285,
+   "sents": [
+    [
+     332.285,
+     333.949,
+     "It's a way of thinking."
+    ],
+    [
+     334.229,
+     339.199,
+     "There are no numbers on that curve, and nobody can tell you exactly where you're standing on it."
+    ],
+    [
+     339.479,
+     341.421,
+     "But it asks the right question."
+    ],
+    [
+     341.701,
+     343.578,
+     "Not, is the dollar strong?"
+    ],
+    [
+     343.858,
+     345.351,
+     "Why is it strong?"
+    ]
+   ],
+   "end": 345.351
+  },
+  {
+   "start": 346.651,
+   "sents": [
+    [
+     346.651,
+     348.785,
+     "Two real years will make it stick."
+    ],
+    [
+     349.065,
+     351.454,
+     "First, 2022."
+    ],
+    [
+     351.734,
+     357.174,
+     "Inflation was high, and the Fed raised its rate by four and a quarter points in a single year."
+    ]
+   ],
+   "end": 357.174
+  },
+  {
+   "start": 357.924,
+   "sents": [
+    [
+     357.924,
+     360.207,
+     "Holding dollars suddenly paid."
+    ],
+    [
+     360.487,
+     368.188,
+     "The dollar index, which measures it against a basket of six big currencies, climbed to about 114 in late September."
+    ]
+   ],
+   "end": 368.188
+  },
+  {
+   "start": 368.938,
+   "sents": [
+    [
+     368.938,
+     371.327,
+     "Now look at the yen, because it's the clue."
+    ],
+    [
+     371.607,
+     374.231,
+     "The yen is supposed to be a place to hide."
+    ],
+    [
+     374.511,
+     379.674,
+     "In 2022 it fell hard, because Japan kept its rate near zero."
+    ],
+    [
+     379.954,
+     385.927,
+     "A dollar cost about 115 yen in January and about 150 in October."
+    ]
+   ],
+   "end": 385.927
+  },
+  {
+   "start": 386.677,
+   "sents": [
+    [
+     386.677,
+     388.299,
+     "So this wasn't fear."
+    ],
+    [
+     388.579,
+     389.795,
+     "It was pay."
+    ],
+    [
+     390.075,
+     393.424,
+     "When the havens don't join in, you're probably on the left."
+    ]
+   ],
+   "end": 393.424
+  },
+  {
+   "start": 394.724,
+   "sents": [
+    [
+     394.724,
+     397.199,
+     "Second, March 2020."
+    ],
+    [
+     397.479,
+     399.292,
+     "The pandemic arrives."
+    ],
+    [
+     399.572,
+     404.329,
+     "The Fed cuts its rate to about zero, so there's no pay at all in holding dollars."
+    ],
+    [
+     404.609,
+     410.156,
+     "And yet the dollar index jumps from the mid-90s to about 103 in a couple of weeks."
+    ]
+   ],
+   "end": 410.156
+  },
+  {
+   "start": 410.906,
+   "sents": [
+    [
+     410.906,
+     411.759,
+     "Why?"
+    ],
+    [
+     412.039,
+     414.983,
+     "Because companies all over the world owe dollars."
+    ],
+    [
+     415.263,
+     420.319,
+     "When business stops, they need cash to pay those debts, and they all need it on the same day."
+    ],
+    [
+     420.599,
+     422.69,
+     "So they sell whatever they can."
+    ],
+    [
+     422.97,
+     424.997,
+     "Shares, bonds, even gold."
+    ]
+   ],
+   "end": 424.997
+  },
+  {
+   "start": 425.747,
+   "sents": [
+    [
+     425.747,
+     428.029,
+     "What ended it wasn't a rate rise."
+    ],
+    [
+     428.309,
+     429.653,
+     "It was supply."
+    ],
+    [
+     429.933,
+     435.907,
+     "On the 15th and the 19th of March the Fed opened the taps, lending dollars to other central banks."
+    ],
+    [
+     436.187,
+     438.149,
+     "Those are called swap lines."
+    ],
+    [
+     438.429,
+     440.712,
+     "The dollar peaked around the 20th."
+    ]
+   ],
+   "end": 440.712
+  },
+  {
+   "start": 441.462,
+   "sents": [
+    [
+     441.462,
+     444.598,
+     "Same strong dollar as 2022."
+    ],
+    [
+     444.878,
+     448.121,
+     "Completely different reason, and a completely different ending."
+    ]
+   ],
+   "end": 448.121
+  },
+  {
+   "start": 449.421,
+   "sents": [
+    [
+     449.421,
+     451.81,
+     "That's the practical use of the smile."
+    ],
+    [
+     452.09,
+     454.949,
+     "If you know which side you're on, you know what to watch for."
+    ]
+   ],
+   "end": 454.949
+  },
+  {
+   "start": 455.699,
+   "sents": [
+    [
+     455.699,
+     457.619,
+     "On the left, watch the gap."
+    ],
+    [
+     457.899,
+     461.781,
+     "It ends when America slows down, or everyone else catches up."
+    ]
+   ],
+   "end": 461.781
+  },
+  {
+   "start": 462.531,
+   "sents": [
+    [
+     462.531,
+     465.07,
+     "In the middle, one of the two ends takes over."
+    ],
+    [
+     465.35,
+     467.419,
+     "A boom somewhere, or a scare."
+    ]
+   ],
+   "end": 467.419
+  },
+  {
+   "start": 468.169,
+   "sents": [
+    [
+     468.169,
+     470.132,
+     "On the right, watch the plumbing."
+    ],
+    [
+     470.412,
+     473.377,
+     "It ends when central banks supply enough dollars."
+    ],
+    [
+     473.657,
+     479.503,
+     "And it can turn quickly, because if America itself is weak by then, there's nothing left holding the dollar up."
+    ]
+   ],
+   "end": 479.503
+  },
+  {
+   "start": 480.253,
+   "sents": [
+    [
+     480.253,
+     481.511,
+     "One warning."
+    ],
+    [
+     481.791,
+     484.245,
+     "The hiding places don't always work."
+    ],
+    [
+     484.525,
+     488.663,
+     "In early March 2020 the yen jumped, as you'd expect."
+    ],
+    [
+     488.943,
+     492.847,
+     "Then the scramble for dollars got so bad that it gave the whole move back."
+    ]
+   ],
+   "end": 492.847
+  },
+  {
+   "start": 494.147,
+   "sents": [
+    [
+     494.147,
+     495.257,
+     "Your turn."
+    ],
+    [
+     495.537,
+     497.286,
+     "Here's a made-up week."
+    ],
+    [
+     497.566,
+     499.55,
+     "The dollar is up 2%."
+    ],
+    [
+     499.83,
+     503.777,
+     "The yen and the Swiss franc are up against everything except the dollar."
+    ],
+    [
+     504.057,
+     506.083,
+     "Shares are down 8%."
+    ],
+    [
+     506.363,
+     508.369,
+     "American yields are falling."
+    ]
+   ],
+   "end": 508.369
+  },
+  {
+   "start": 509.119,
+   "sents": [
+    [
+     509.119,
+     510.868,
+     "Left, middle or right?"
+    ],
+    [
+     511.148,
+     513.516,
+     "Pause, and say which clue decided it."
+    ]
+   ],
+   "end": 513.516,
+   "ask": {
+    "q": "Dollar up, yen and franc firm, shares down 8%, US yields falling. Which side of the smile?",
+    "at": 513.516,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 523.266,
+   "sents": [
+    [
+     523.266,
+     524.759,
+     "It's the right side."
+    ],
+    [
+     525.039,
+     529.114,
+     "The dollar's strength on its own tells you nothing, because it's strong on both ends."
+    ],
+    [
+     529.394,
+     532.445,
+     "The deciding clues are the yields and the havens."
+    ],
+    [
+     532.725,
+     536.309,
+     "On the left, yields would be rising and the yen would be sinking."
+    ]
+   ],
+   "end": 536.309
+  },
+  {
+   "start": 537.609,
+   "sents": [
+    [
+     537.609,
+     539.486,
+     "Now for that old trade."
+    ],
+    [
+     539.766,
+     546.059,
+     "Suppose a bank will lend you money at almost nothing, and another bank down the road pays 10% on savings."
+    ],
+    [
+     546.339,
+     548.238,
+     "You'd be tempted, wouldn't you?"
+    ]
+   ],
+   "end": 548.238
+  },
+  {
+   "start": 548.988,
+   "sents": [
+    [
+     548.988,
+     550.631,
+     "That's a carry trade."
+    ],
+    [
+     550.911,
+     556.777,
+     "You borrow a currency with a low interest rate, change it into one with a high rate, and collect the difference."
+    ],
+    [
+     557.057,
+     563.863,
+     "The course's example borrows Japanese yen at 0.1% and holds Mexican pesos at 10%."
+    ]
+   ],
+   "end": 563.863
+  },
+  {
+   "start": 564.613,
+   "sents": [
+    [
+     564.613,
+     567.279,
+     "The difference is 9.9% a year."
+    ],
+    [
+     567.559,
+     569.991,
+     "If nothing happens, that's what you earn."
+    ],
+    [
+     570.271,
+     574.154,
+     "And that phrase, if nothing happens, is doing a great deal of work."
+    ]
+   ],
+   "end": 574.154
+  },
+  {
+   "start": 575.454,
+   "sents": [
+    [
+     575.454,
+     578.291,
+     "Let's do the whole year with $100."
+    ],
+    [
+     578.571,
+     581.302,
+     "You borrow $100 worth of yen."
+    ],
+    [
+     581.582,
+     584.249,
+     "With interest you'll owe 100.10."
+    ]
+   ],
+   "end": 584.249
+  },
+  {
+   "start": 584.999,
+   "sents": [
+    [
+     584.999,
+     588.007,
+     "You change it into pesos and earn 10%."
+    ],
+    [
+     588.287,
+     591.017,
+     "So at the end you hold 110."
+    ],
+    [
+     591.297,
+     595.009,
+     "If the exchange rate hasn't moved, you keep 9.90."
+    ]
+   ],
+   "end": 595.009
+  },
+  {
+   "start": 595.759,
+   "sents": [
+    [
+     595.759,
+     597.914,
+     "Here's the question that matters."
+    ],
+    [
+     598.194,
+     602.205,
+     "How far can the peso fall before that whole year of income is gone?"
+    ],
+    [
+     602.485,
+     604.405,
+     "Is it 9.9%?"
+    ],
+    [
+     604.685,
+     605.581,
+     "Less?"
+    ],
+    [
+     605.861,
+     606.714,
+     "More?"
+    ],
+    [
+     606.994,
+     608.53,
+     "Pause and try it."
+    ]
+   ],
+   "end": 608.53,
+   "ask": {
+    "q": "You hold 110 and owe 100.10. How far can the peso fall before the year's income is gone?",
+    "at": 608.53,
+    "wait": 11.0
+   }
+  },
+  {
+   "start": 620.28,
+   "sents": [
+    [
+     620.28,
+     625.037,
+     "You need 110, after the fall, to still be worth 100.10."
+    ],
+    [
+     625.317,
+     629.797,
+     "100.10 divided by 110 is 0.91."
+    ],
+    [
+     630.077,
+     633.0,
+     "So the peso can fall 9.0%."
+    ],
+    [
+     633.28,
+     638.443,
+     "A bit less than you'd think, because the interest you earned is in pesos, and it shrinks as well."
+    ]
+   ],
+   "end": 638.443
+  },
+  {
+   "start": 639.193,
+   "sents": [
+    [
+     639.193,
+     641.582,
+     "Nine percent is not a freak event."
+    ],
+    [
+     641.862,
+     645.297,
+     "Currencies like the peso have done that in a matter of days."
+    ]
+   ],
+   "end": 645.297
+  },
+  {
+   "start": 646.597,
+   "sents": [
+    [
+     646.597,
+     649.093,
+     "9.9% a year sounds good."
+    ],
+    [
+     649.373,
+     651.165,
+     "It's rarely enough for people."
+    ],
+    [
+     651.445,
+     653.002,
+     "So they borrow more."
+    ],
+    [
+     653.282,
+     660.493,
+     "Put up $100 of your own as a deposit, then borrow $500 worth of yen and run the whole trade on that."
+    ],
+    [
+     660.773,
+     662.735,
+     "That's five times leverage."
+    ]
+   ],
+   "end": 662.735
+  },
+  {
+   "start": 663.485,
+   "sents": [
+    [
+     663.485,
+     666.579,
+     "Now the good year pays five times 9.9."
+    ],
+    [
+     666.859,
+     669.888,
+     "That's 49.5% on your own money."
+    ],
+    [
+     670.168,
+     671.981,
+     "You'd feel like a genius."
+    ]
+   ],
+   "end": 671.981
+  },
+  {
+   "start": 672.731,
+   "sents": [
+    [
+     672.731,
+     674.993,
+     "The break-even hasn't moved, though."
+    ],
+    [
+     675.273,
+     678.345,
+     "A 9.0% fall still wipes the year out."
+    ],
+    [
+     678.625,
+     680.545,
+     "And a 15% fall?"
+    ],
+    [
+     680.825,
+     685.454,
+     "110 becomes 93.50, and you owe 100.10."
+    ],
+    [
+     685.734,
+     688.337,
+     "That's a loss of 6.6, times five."
+    ],
+    [
+     688.617,
+     691.113,
+     "33% of your money, gone."
+    ]
+   ],
+   "end": 691.113
+  },
+  {
+   "start": 691.863,
+   "sents": [
+    [
+     691.863,
+     695.105,
+     "And that's if you're allowed to wait until the end of the year."
+    ],
+    [
+     695.385,
+     698.777,
+     "With borrowed money, somebody else decides when you've had enough."
+    ]
+   ],
+   "end": 698.777
+  },
+  {
+   "start": 700.077,
+   "sents": [
+    [
+     700.077,
+     703.363,
+     "So why do these trades collapse instead of fading away?"
+    ],
+    [
+     703.643,
+     706.928,
+     "Because everyone is standing on the same side of the boat."
+    ]
+   ],
+   "end": 706.928
+  },
+  {
+   "start": 707.678,
+   "sents": [
+    [
+     707.678,
+     709.705,
+     "Say the yen rises a little."
+    ],
+    [
+     709.985,
+     712.459,
+     "Everyone who owes yen now owes more."
+    ],
+    [
+     712.739,
+     716.643,
+     "The most stretched ones have to close, and closing means buying yen."
+    ]
+   ],
+   "end": 716.643
+  },
+  {
+   "start": 717.393,
+   "sents": [
+    [
+     717.393,
+     719.676,
+     "And buying yen pushes the yen up."
+    ],
+    [
+     719.956,
+     721.727,
+     "Which hurts the next person."
+    ],
+    [
+     722.007,
+     723.372,
+     "Round it goes."
+    ]
+   ],
+   "end": 723.372
+  },
+  {
+   "start": 724.122,
+   "sents": [
+    [
+     724.122,
+     726.853,
+     "The interest drips in, one day at a time."
+    ],
+    [
+     727.133,
+     730.994,
+     "The loss arrives through a door that everybody is trying to use at once."
+    ]
+   ],
+   "end": 730.994
+  },
+  {
+   "start": 732.294,
+   "sents": [
+    [
+     732.294,
+     734.15,
+     "Here's one you can look up."
+    ],
+    [
+     734.43,
+     742.601,
+     "By early July 2024 a dollar cost about 162 yen, the most since 1986."
+    ],
+    [
+     742.881,
+     747.126,
+     "Japan's rate was near zero and America's was above 5%."
+    ],
+    [
+     747.406,
+     749.603,
+     "Borrowing yen had worked for years."
+    ]
+   ],
+   "end": 749.603
+  },
+  {
+   "start": 750.353,
+   "sents": [
+    [
+     750.353,
+     756.476,
+     "On the 31st of July the Bank of Japan raised its rate to about 0.25%."
+    ],
+    [
+     756.756,
+     757.695,
+     "Tiny."
+    ],
+    [
+     757.975,
+     761.303,
+     "But the gap was meant to stay put, and it had just moved."
+    ]
+   ],
+   "end": 761.303
+  },
+  {
+   "start": 762.053,
+   "sents": [
+    [
+     762.053,
+     768.111,
+     "Two days later, American jobs came in at 114,000, far weaker than expected."
+    ],
+    [
+     768.391,
+     771.271,
+     "Now people expected American rates to fall."
+    ],
+    [
+     771.551,
+     773.77,
+     "The gap was closing from both ends."
+    ]
+   ],
+   "end": 773.77
+  },
+  {
+   "start": 774.52,
+   "sents": [
+    [
+     774.52,
+     778.744,
+     "On Monday the 5th the dollar went below 142 yen."
+    ],
+    [
+     779.024,
+     785.573,
+     "Japan's main share index fell 12.4% in one day, its worst since 1987."
+    ]
+   ],
+   "end": 785.573
+  },
+  {
+   "start": 786.323,
+   "sents": [
+    [
+     786.323,
+     787.454,
+     "Do the sum."
+    ],
+    [
+     787.734,
+     793.089,
+     "If you owed yen, 162 over 142 is 1.14."
+    ],
+    [
+     793.369,
+     796.611,
+     "Your debt had grown by about 14% in dollars."
+    ],
+    [
+     796.891,
+     799.899,
+     "The reward for a whole year was about 5%."
+    ],
+    [
+     800.179,
+     805.47,
+     "How much of that week was carry and how much was other borrowed money is still argued about."
+    ],
+    [
+     805.75,
+     807.137,
+     "The shape isn't."
+    ]
+   ],
+   "end": 807.137
+  },
+  {
+   "start": 808.437,
+   "sents": [
+    [
+     808.437,
+     812.383,
+     "Last idea, and it's the one that tells you when dollars are running short."
+    ],
+    [
+     812.663,
+     815.053,
+     "Picture a shop that lends umbrellas."
+    ],
+    [
+     815.333,
+     817.978,
+     "On a normal day it costs almost nothing."
+    ],
+    [
+     818.258,
+     822.503,
+     "When the sky goes black, everybody wants one, and the shop adds a surcharge."
+    ]
+   ],
+   "end": 822.503
+  },
+  {
+   "start": 823.253,
+   "sents": [
+    [
+     823.253,
+     825.173,
+     "Dollars work the same way."
+    ],
+    [
+     825.453,
+     829.72,
+     "A company in Europe can borrow euros and swap them for dollars for a while."
+    ],
+    [
+     830.0,
+     834.821,
+     "The extra it pays, beyond normal interest rates, is called the cross-currency basis."
+    ],
+    [
+     835.101,
+     840.051,
+     "It's written as a negative number, so a more negative basis means dollars are scarcer."
+    ]
+   ],
+   "end": 840.051
+  },
+  {
+   "start": 840.801,
+   "sents": [
+    [
+     840.801,
+     848.971,
+     "In March 2020, by the course's account, it went from about minus 20 basis points to beyond minus 100, in days."
+    ],
+    [
+     849.251,
+     855.31,
+     "On $100 million borrowed for a year, 100 basis points is an extra million dollars."
+    ],
+    [
+     855.59,
+     857.169,
+     "For the same dollars."
+    ]
+   ],
+   "end": 857.169
+  },
+  {
+   "start": 857.919,
+   "sents": [
+    [
+     857.919,
+     860.671,
+     "Then the swap lines opened, and it came back."
+    ],
+    [
+     860.951,
+     864.3,
+     "So it's a fine gauge of whether the pipes are blocked right now."
+    ]
+   ],
+   "end": 864.3
+  },
+  {
+   "start": 865.6,
+   "sents": [
+    [
+     865.6,
+     867.136,
+     "A gauge of now."
+    ],
+    [
+     867.416,
+     869.613,
+     "Not a forecast of next week."
+    ],
+    [
+     869.893,
+     872.475,
+     "We checked, along with some other favourites."
+    ],
+    [
+     872.755,
+     875.976,
+     "Does a jump in the basis come before a stronger dollar?"
+    ],
+    [
+     876.256,
+     881.355,
+     "On 1,830 days, for the euro and the pound, it came back null."
+    ],
+    [
+     881.635,
+     885.091,
+     "An audit has since reopened that one for a better design."
+    ]
+   ],
+   "end": 885.091
+  },
+  {
+   "start": 885.841,
+   "sents": [
+    [
+     885.841,
+     889.19,
+     "Do interest rate moves tell you where a currency goes next?"
+    ],
+    [
+     889.47,
+     892.393,
+     "They move together on the same day, very clearly."
+    ],
+    [
+     892.673,
+     899.158,
+     "But as a forecast, 3 out of 378 tests passed, when luck alone would give you about 19."
+    ]
+   ],
+   "end": 899.158
+  },
+  {
+   "start": 899.908,
+   "sents": [
+    [
+     899.908,
+     901.401,
+     "And carry itself?"
+    ],
+    [
+     901.681,
+     910.428,
+     "We ran a basket of ten currencies from 2005 to 2026, owning the three that pay most against the three that pay least."
+    ],
+    [
+     910.708,
+     913.055,
+     "It earned 2.5% a year."
+    ]
+   ],
+   "end": 913.055
+  },
+  {
+   "start": 913.805,
+   "sents": [
+    [
+     913.805,
+     924.685,
+     "But at its worst it was down 33%, with a fall of 23% in three months of 2008, and random baskets did about as well often enough that we can't rule out luck."
+    ],
+    [
+     924.965,
+     926.97,
+     "The verdict is underpowered."
+    ],
+    [
+     927.25,
+     931.154,
+     "With the overnight charges a small trader pays, it made nothing."
+    ]
+   ],
+   "end": 931.154
+  },
+  {
+   "start": 932.454,
+   "sents": [
+    [
+     932.454,
+     933.926,
+     "Let's gather it up."
+    ],
+    [
+     934.206,
+     936.403,
+     "A currency price is a fraction."
+    ],
+    [
+     936.683,
+     939.691,
+     "If the number rises, the first name got stronger."
+    ],
+    [
+     939.971,
+     941.827,
+     "So find the dollar first."
+    ]
+   ],
+   "end": 941.827
+  },
+  {
+   "start": 942.577,
+   "sents": [
+    [
+     942.577,
+     944.497,
+     "Match the reason to the clock."
+    ],
+    [
+     944.777,
+     947.572,
+     "Then ask why the dollar is strong, not whether."
+    ],
+    [
+     947.852,
+     951.415,
+     "Pay on the left, fear on the right, and each one ends differently."
+    ]
+   ],
+   "end": 951.415
+  },
+  {
+   "start": 952.165,
+   "sents": [
+    [
+     952.165,
+     953.829,
+     "Carry pays slowly."
+    ],
+    [
+     954.109,
+     959.677,
+     "In our example, 9.9% for the year, and a 9.0% fall takes it all back."
+    ]
+   ],
+   "end": 959.677
+  },
+  {
+   "start": 960.427,
+   "sents": [
+    [
+     960.427,
+     963.883,
+     "And the basis is a gauge of how scarce dollars are today."
+    ],
+    [
+     964.163,
+     966.317,
+     "Useful, and not a crystal ball."
+    ]
+   ],
+   "end": 966.317
+  },
+  {
+   "start": 967.067,
+   "sents": [
+    [
+     967.067,
+     972.486,
+     "The full lesson has a carry calculator, a smile you can slide along, and practice questions."
+    ],
+    [
+     972.766,
+     974.195,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 974.195
+  }
+ ]
+}

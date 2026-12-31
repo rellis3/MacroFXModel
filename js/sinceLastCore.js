@@ -18,6 +18,9 @@ const TILE = { risk: 'Risk flags', credit: 'Credit', funding: 'Dollar funding', 
 const FLAG = { vix_level: 'VIX level', vix_term: 'VIX term structure', hy_speed: 'the speed of the high-yield spread', jpy_bid: 'the yen bid', evz_stress: 'euro vol stress', stock_bond_corr: 'the correlation of stocks with bond prices' };
 const BANK = { fomc: 'the Fed', ecb: 'the ECB', boe: 'the Bank of England', boj: 'the Bank of Japan', boc: 'the Bank of Canada', rba: 'the RBA', rbnz: 'the RBNZ', snb: 'the SNB' };
 const SPAN = { '1H': '1-hour', '4H': '4-hour', '1D': '1-day', '1W': '1-week' };
+const CN = { USD: 'The dollar', EUR: 'The euro', GBP: 'The pound', JPY: 'The yen', AUD: 'The Australian dollar', NZD: 'The New Zealand dollar', CAD: 'The Canadian dollar', CHF: 'The Swiss franc' };
+/** A strength score in words: inside half a typical move is flat; past two it is a strong move. */
+const pace = (v, past = false) => `${past ? 'had' : 'has'} ${Math.abs(v) < 0.5 ? 'hardly moved' : `${v > 0 ? 'risen' : 'fallen'}${Math.abs(v) >= 2 ? ' strongly' : ''}`}`;
 const WINDOW = { '1H': 'the last hour', '4H': 'the last four hours', '1D': 'the last day', '1W': 'the last week' };
 const word = l => (l === 2 ? 'stress' : l === 1 ? 'watch' : 'OK');
 const overallWord = v => (v === 'calm' ? 'calm' : word(LEVEL[v]));
@@ -88,7 +91,7 @@ export function compare(a, b, ctx = {}) {
       if (x.lag && y.lag && x.lag !== y.lag && botClear) push('strength', `lag-${w}`, 3, `${y.lag} is now the weakest over ${WINDOW[w]}`, `it was ${x.lag}. A rolling window ending now: not "today" (the Overview's tile counts from 00:00 London) and not the desk's read (an opinion from the morning run)`);
       // the score is a rolling window's strength read twice (then and now), not a move over that window (review 2026-11-27: "NZD moved +3.8σ over
       // the last four hours" compared the 4H score at 06:42 with the 4H score now)
-      for (const c of Object.keys(y.s)) { const d = (y.s[c] ?? NaN) - (x.s[c] ?? NaN); if (fin(d) && Math.abs(d) >= 1.2) push('strength', `${w}-${c}`, 2 + Math.abs(d), `${c}'s ${SPAN[w] ?? w} strength: ${sg(x.s[c])}× then, ${sg(y.s[c])}× now`, `the same rolling score read at both times, ${sg(d)}× apart (in typical moves against the other seven currencies); it is not a move of that size`); }
+      for (const c of Object.keys(y.s)) { const d = (y.s[c] ?? NaN) - (x.s[c] ?? NaN); if (fin(d) && Math.abs(d) >= 1.2) push('strength', `${w}-${c}`, 2 + Math.abs(d), `${CN[c] ?? c} ${pace(y.s[c])} over ${WINDOW[w]}.${Math.sign(y.s[c]) === Math.sign(x.s[c]) && Math.abs(x.s[c]) >= 0.95 && Math.abs(y.s[c]) >= 0.95 ? ` That is ${Math.abs(y.s[c]) > Math.abs(x.s[c]) ? 'faster' : 'slower'} than before, when it ${pace(x.s[c], true)}` : ` Before that it ${pace(x.s[c], true)}`}`, `${sg(x.s[c])}× then, ${sg(y.s[c])}× now: its move against the other seven currencies over ${WINDOW[w]}, in typical moves of that length`); }
     }
   }
   // the Fed path's next meeting

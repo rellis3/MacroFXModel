@@ -138,7 +138,7 @@ test('render: the board has a row per currency and a column per family, the comp
   assert.equal((html.match(/<tr><td class="n me-ccy"/g) ?? []).length, 8);
   for (const f of FAMILIES) assert.ok(html.includes(`>${f.label}</th>`), f.label);
   assert.match(html, /\+0\.31/); assert.match(html, /Coverage:/); assert.match(html, /context, not a signal/);
-  assert.match(html, /id="me-drawer"/); assert.match(html, /last 6 prints/);
+  assert.match(html, /id="me-drawer"/); assert.doesNotMatch(html, /last 6 prints/);
   assert.match(html, /it says nothing about which way a market moves/);
   assert.equal(boardHtml({ ok: false }), '');
 });

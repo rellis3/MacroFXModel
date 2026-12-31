@@ -325,7 +325,7 @@ import { mergeCloses as _lgcMerge, usableStored as _lgcStored, nextAskAt as _lgc
 import { policyGapsBp as _prGapsBp, roundBp as _prRoundBp } from './js/terminal/bpRound.js';
 import { policyRates as _prRates, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
-import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, pickWide as _nwPickWide, wireText as _nwText } from './js/newsAnalyst.js';   // agent 21
+import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, pickWide as _nwPickWide, wireText as _nwText, pricedLines as _nwPricedLines } from './js/newsAnalyst.js';   // agent 21
 import { createNewsStore as _createNewsStore } from './js/newsStore.js';
 import { isPreview as _nwIsPreview, pairImpacts as _nwPairs, reactionMarkets as _nwReactMarkets, reactionStart as _nwReactStart, scoreMarket as _nwScoreMarket, headlineReaction as _nwHeadReact, recordRow as _nwRecordRow, appendRecord as _nwAppendRecord, aggregateRecord as _nwAggregate } from './js/newsImpact.js';
 import { CHANNEL_KV_KEY as _NC_KEY, MAX_PER_TICK as _NC_MAX_PER_TICK, channelMessage as _ncMessage, channelCandidates as _ncCandidates, allowChannel as _ncAllow, validateConfig as _ncValidate, publicView as _ncPublic, parseConfig as _ncParse, explainTelegramError as _ncExplain, persistConfig as _ncPersist, removeConfig as _ncRemove } from './js/newsChannel.js';   // the shared news channel: its own bot, tier 1-2, no book lines
@@ -412,7 +412,7 @@ import { findImpulseRetracements } from './js/impulseRetracementGeometry.js';
 import { runImpulseEmaRange } from './js/impulseEmaRangeV1Engine.js';
 import { runLiveValidation } from './js/liveValidationCore.js';
 import { OANDA_INSTRUMENT_MAP, clampToNow, fetchIntradayOnce, fetchIntraday, setStandIn as _oandaSetStandIn } from './js/oandaIntraday.js';
-import { KV_KEY as _BF_KV, KV_KEY_M5 as _BF_KV5, storeKeyFor as _bfKeyFor, barsFor as _bfBars, status as _bfStatus, serves as _bfServes } from './js/bondFutures.js';
+import { KV_KEY as _BF_KV, KV_KEY_M5 as _BF_KV5, storeKeyFor as _bfKeyFor, barsFor as _bfBars, status as _bfStatus, serves as _bfServes, movesToday as _bfMoves } from './js/bondFutures.js';
 import { buildSnapshot as _buildReleaseSnapshot, snapPlan as _snapPlan, parseReleaseKey as _parseReleaseKey, withLivePrints as _withLivePrints } from './js/jarvis/releaseSnapCore.js';
 import { buildGrid, bipower, jumpFraction, detectJumps, nextBarFlagLevel, scoreAgainstTimeOfDay, STEP_MIN, BARS_PER_DAY } from './js/jumpDiffusionCore.js';
 import { _londonParts } from './js/londonSession.js';
@@ -822,13 +822,20 @@ function svcBoot(id, fn, delayMs, maxAgeMs) {
   }, delayMs);
 }
 
+/** One scheduled tick: a failure, thrown or rejected, is logged and the next tick tries again. */
+function svcTick(id, run) {
+  const failed = e => console.error(`[svc] ${id} tick failed:`, e?.message ?? e);
+  try { const out = run(); if (out && typeof out.then === 'function') out.then(null, failed); } catch (e) { failed(e); }
+}
 /** Gated, timed `setInterval`. Returns null (and starts nothing) when the service is off. */
 function svcInterval(id, fn, ms) {
   const st = _svcStat(id);
   if (!svcEnabled(id)) return null;
   st.started = true;
   st.intervalsMs.push(ms);
-  return setInterval(() => svcRun(id, fn), ms);
+  // 2026-12-31 00:42: a spread read that timed out while the overnight rebuild held the event loop was a rejection nobody caught, and it took the whole server down.
+  // One failed tick is logged and the next one tries again, as svcTimeout already does.
+  return setInterval(() => svcTick(id, () => svcRun(id, fn)), ms);
 }
 
 /** Gated, timed `setTimeout` — for the one-off boot run several jobs pair with their interval. */
@@ -937,6 +944,8 @@ async function svcStatsFlush(reason = 'interval') {
 // never hold a deploy open; the exit codes are the ones Node would have used
 // with no handler at all (128+signal), so nothing downstream sees a change.
 let _svcShuttingDown = false;
+// The same class of fault from any other floating promise: said in the log with where it came from, never a reason to stop serving the site and the bots.
+process.on('unhandledRejection', e => console.error('[unhandled]', e?.stack ?? e));
 for (const [sig, code] of [['SIGTERM', 143], ['SIGINT', 130]]) {
   process.on(sig, () => {
     if (_svcShuttingDown) return;
@@ -6074,7 +6083,7 @@ async function _duRun(slot, date, release = null) {
     ...(duFacts ? [['The site\'s own words and figures', duFacts]] : []),
     ['Earlier update today', Object.values(updates.slots ?? {}).map(u => ({ headline: u.headline, changes: u.changes })) ],
     ['Events, risk and liquidity, read now', fresh.join('\n\n')],
-    ['Headlines since the book (the news analyst; context, never a signal on its own)', await _nwLoad().then(st => _nwText(_nwPick(st.wire, { sinceMs: Date.parse(run.finishedAt), tier: 2, limit: 25 })) || '(none at tier 1-2)').catch(() => '(the wire was unavailable)')],
+    ['Headlines since the book (the news analyst; context, never a signal on its own)', await _nwLoad().then(async st => _nwText(await _nwChecked(_nwPick(st.wire, { sinceMs: Date.parse(run.finishedAt), tier: 2, limit: 25 }))) || '(none at tier 1-2)').catch(() => '(the wire was unavailable)')],
   ] });
   // The attempt is written down before anything is paid for, so the 5-minute schedule tries a slot once (two calls at
   // most) and a restart does not try it again. Before 2026-11-07 a failed slot was retried every tick for 90 minutes:
@@ -8599,9 +8608,13 @@ async function _nwTick() {
     if (toRead.length && role && _aiAnyKey()) {
       for (const h of toRead) h.readTries = (h.readTries ?? 0) + 1;
       try {
+        const lv = _mlPayload()?.markets ?? {}, moved = [['WTI', 'Oil'], ['GOLD', 'Gold'], ['COPPER', 'Copper'], ['SPX500', 'S&P 500'], ['EURUSD', 'EUR/USD'], ['GBPUSD', 'GBP/USD'], ['USDJPY', 'USD/JPY'], ['AUDUSD', 'AUD/USD'], ['NZDUSD', 'NZD/USD'], ['USDCAD', 'USD/CAD'], ['USDCHF', 'USD/CHF']].filter(([k]) => Number.isFinite(lv[k]?.chgPct)).map(([k, n]) => `${n} ${lv[k].chgPct > 0 ? '+' : ''}${lv[k].chgPct.toFixed(2)}%`).join(', ');
+        const priced = _nwPricedLines((await _coreCbpStore().catch(() => null))?.data?.banks);
         const { system, prompt } = _deskStagePrompt({ role, pack: { date: _dpLondonDate(now) }, ledger: [], sections: [
           ['The headlines (numbered)', toRead.map((h, i) => `${i}. [${h.sources.join(', ')} ${new Date(h.ms).toISOString().slice(11, 16)}Z] ${h.title}${h.summary ? ` — ${h.summary.slice(0, 160)}` : ''} (touches ${h.touches.join(' ') || 'none'}; ${h.topic})`).join('\n')],
           ['The word for the mood', 'Never write risk-on or risk-off in "why": the site has one risk word and it is not yours to set. Name the markets the headline touches instead.'],
+          ...(moved ? [['Where prices are now, since 00:00 London', `${moved}\nNever write that a market is falling or weak when it is up here, or rising when it is down. Less fear usually takes support away from the dollar, the yen, the franc and gold; it does not support them.`]] : []),
+          ...(priced ? [['What the market expects each central bank to do over the next 12 months', `${priced}\nWhen "why" mentions rate expectations, say it in this direction: where rises are expected, news adds to or takes away from the rises, and never "pushes back cuts". A bank not listed has no price: do not say what is expected of it.`]] : []),
           ["Today's live cards", Object.keys(sized).length ? Object.entries(sized).map(([n, c]) => `${n} ${c}`).join(', ') : '(no book today)'],
         ] });
         const r = await callModel({ task: 'desk-news', system, prompt, maxTokens: 3_000, timeoutMs: 120_000 });
@@ -8642,6 +8655,19 @@ async function _nwTick() {
     return { ok: true, polled: due.map(([s]) => s), fetched: incoming.length, added: added.length, read: toRead.length, readModel, reactFetches: react.fetches, scored: react.final.length, sent, health, backoff };
   } finally { _nwState.running = false; }
 }
+// GET /api/official-news: what the central banks, Japan's finance ministry and the White House announced themselves, filtered by rule, with Japan's monthly intervention figure
+// (js/officialNews.js; owner 2026-12-30: news that gives causes). Read on demand, kept half an hour; no model, no key, nothing stored.
+let _ofn = { at: 0, body: null, busy: null };
+app.get('/api/official-news', async (_req, res) => {
+  try {
+    if (!_ofn.body || Date.now() - _ofn.at > 30 * 60_000) {
+      _ofn.busy ??= import('./js/officialNews.js').then(m => m.readOfficial(async u => { const r = await _web('official-news')(u, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; rss-reader)' }, signal: AbortSignal.timeout(20_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); }))
+        .then(b => { if (b.ok || !_ofn.body) _ofn.body = b; _ofn.at = Date.now(); }).finally(() => { _ofn.busy = null; });
+      if (!_ofn.body) await _ofn.busy; else _ofn.busy.catch(() => {});
+    }
+    res.set('Cache-Control', 'no-store'); res.json(_ofn.body);
+  } catch (e) { res.status(502).json({ ok: false, error: e.message, items: [] }); }
+});
 svcInterval('newsWire', () => _nwTick().catch(e => console.warn('[news]', e.message)), _NW_POLL_MIN * 60_000);
 // ── The shared news channel: settings and send (js/newsChannel.js; Desk Terminal → News → "Share channel") ───────────────────────────────────────────
 // Its OWN Telegram bot and channel (KV news_channel_v1), separate from tg_config. The routes need the dashboard login (the token is a credential, and most /api routes are
@@ -8698,17 +8724,27 @@ app.post('/api/news-channel/test', _agentsGate, _agentsSameOrigin, async (_req, 
     res.json({ ok, error: ok ? null : (_ncState.lastError ?? 'Telegram refused the message') });
   } catch (e) { res.status(500).json({ ok: false, error: 'test failed' }); }
 });
+// A note under a headline that says a market went the other way to where it has gone today is taken off here, at the source, so the pages, Helix and the writers all read the same checked
+// notes (js/terminal/newsCheck.js; owner 2026-12-31: "assume the contradictory fix are across all currencies"). The headline stays. No strength or prices held: nothing is taken off.
+let _nwChkC = { at: 0, p: null };
+async function _nwChecked(items) {
+  try {
+    if (Date.now() - _nwChkC.at > 60_000) _nwChkC = { at: Date.now(), p: Promise.all([import('./js/terminal/newsCheck.js'), import('./js/terminal/ccyStrengthRead.js'), _coreLocal('core/ccy-strength'), _coreLocal('market-live'), _coreLocal('priced-vs-desk')]) };
+    const [N, { fromCore }, cs, live, priced] = await _nwChkC.p, T0 = cs && !cs.stale ? fromCore(cs)?.horizons?.TODAY : null;
+    return N.checkItems(items, { live, priced, today: Object.fromEntries((T0?.available ? T0.scores : []).map(s => [s.ccy, s.score])) });
+  } catch (e) { _nwChkC.at = 0; console.warn('news note check', e.message); return items; }
+}
 // GET /api/desk-news?hours=24&tier=2&ccy=USD: the wire. ?pack=1 is the Desk Pack feed (last 18 h, tiers 1-2, compact).
 // Each read item carries `pairs` (the desk's markets it touches, against today's book) and, once known, `react`.
 app.get('/api/desk-news', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const store = await _nwLoad();
-    if (req.query.pack === '1') { const hs = _nwPick(store.wire, { sinceMs: Date.now() - 18 * 3600e3, tier: 2, limit: 30 }); return res.json({ ok: true, asOf: store.updatedAt ?? null, label: 'headlines: context, never a signal', text: _nwText(hs), items: hs.map(h => ({ t: new Date(h.ms).toISOString(), source: h.source, title: h.title, tier: h.read?.tier ?? h.tier, impact: h.read?.impact ?? null, why: h.read?.why ?? null })) }); }
+    if (req.query.pack === '1') { const hs = await _nwChecked(_nwPick(store.wire, { sinceMs: Date.now() - 18 * 3600e3, tier: 2, limit: 30 })); return res.json({ ok: true, asOf: store.updatedAt ?? null, label: 'headlines: context, never a signal', text: _nwText(hs), items: hs.map(h => ({ t: new Date(h.ms).toISOString(), source: h.source, title: h.title, tier: h.read?.tier ?? h.tier, impact: h.read?.impact ?? null, why: h.read?.why ?? null })) }); }
     const hours = Math.min(Math.max(parseFloat(req.query.hours) || 24, 1), 72), tier = Math.min(3, Math.max(1, parseInt(req.query.tier, 10) || 3));
     const ccy = req.query.ccy ? String(req.query.ccy).toUpperCase() : null;
     const { book } = await _nwBook().catch(() => ({ book: {} }));
-    const items = _nwPickWide(store.wire, { sinceMs: Date.now() - hours * 3600e3, tier, ccy })
+    const items = (await _nwChecked(_nwPickWide(store.wire, { sinceMs: Date.now() - hours * 3600e3, tier, ccy })))
       .map(h => (Object.keys(h.read?.impact ?? {}).length ? { ...h, pairs: _nwPairs(h.read.impact, { book, title: h.title, extra: 3 }) } : h));
     res.json({ ok: true, updatedAt: store.updatedAt ?? null, health: store.health ?? _nwState.health, backoff: store.backoff ?? {}, label: 'headlines and their read: context, never a signal', items });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -9100,7 +9136,7 @@ function _ruCheckKick() {
 let _ruQl = { at: 0, body: null };
 async function _ruQlike(date, now = Date.now()) {
   if (_ruQl.body?.session === date && now - _ruQl.at < 10 * 60_000) return _ruQl.body;
-  try { const { qlikeTodayLevels } = await import('./js/ladderV2ShadowRoutes.js'); const b = await qlikeTodayLevels('cfd'); if (b?.session) _ruQl = { at: now, body: { session: b.session, levels: b.levels ?? {} } }; return _ruQl.body?.session === date ? _ruQl.body : null; }
+  try { const { qlikeTodayLevels } = await import('./js/ladderV2ShadowRoutes.js'); const b = await qlikeTodayLevels('cfd', date); if (b?.session) _ruQl = { at: now, body: { session: b.session, levels: b.levels ?? {} } }; return _ruQl.body?.session === date ? _ruQl.body : null; }
   catch (e) { console.warn('[range-used] qlike board', e.message); return null; }
 }
 async function _ruBuild(now = Date.now()) {
@@ -10247,7 +10283,7 @@ app.post('/api/desk-asset-analyse', express.json({ limit: '4kb' }), async (req, 
       _srUpdate(x => _srCountCall(x, kind));
       const run = await _drPublic(await _drLoad(today).catch(() => null)).catch(() => null);   // the market read is written under the site's call (public card)
       const pack = _dpLatest?.date === today ? _dpLatest : await _dpLoad(today).catch(() => null);
-      const newsText = await _nwLoad().then(s2 => _nwText(_nwPick(s2.wire, { sinceMs: Date.now() - 24 * 3600e3, tier: 2, limit: 30 }))).catch(() => '');
+      const newsText = await _nwLoad().then(async s2 => _nwText(await _nwChecked(_nwPick(s2.wire, { sinceMs: Date.now() - 24 * 3600e3, tier: 2, limit: 30 })))).catch(() => '');
       const build = audience === 'desk' ? buildAssetPrompt : buildSharedAssetPrompt;
       const { system, prompt: prompt0, meta } = build({ name: inst, run, pack, ledger: _DESK_EVIDENCE, newsText, date: today });
       const assetCore = await _hxBlock(today, { published: audience !== 'desk' }), prompt = assetCore ? `${prompt0}\n\n${assetCore}` : prompt0;   // quote the core (2026-12-23)
@@ -10481,7 +10517,7 @@ const _bfStandIn = async (oanda, gran, o) => (_bfServes(oanda, gran) ? _bfBars(a
 _oandaSetStandIn(_bfStandIn);
 // GET /api/bond-futures: what is held (one row per future: contract, bars, newest bar). ?full=1 adds the stored bars (the laptop job reads them to carry a root that failed).
 app.get('/api/bond-futures', async (req, res) => {
-  try { res.set('Cache-Control', 'no-store'); const store = await _bfStore(); res.json({ ok: !!store, at: store?.at ?? null, source: store?.source ?? null, rows: _bfStatus(store), fiveMinute: _bfStatus(await _bfStore(_BF_KV5)).map(x => ({ root: x.root, bars: x.bars, last: x.last })), ...(req.query.full === '1' ? { store } : {}), ...(store ? {} : { error: 'no bond futures pushed yet (scripts/rates_line/refresh_bond_futures.py on the laptop)' }) }); }
+  try { res.set('Cache-Control', 'no-store'); const store = await _bfStore(); res.json({ ok: !!store, at: store?.at ?? null, source: store?.source ?? null, today: _bfMoves(store), rows: _bfStatus(store), fiveMinute: _bfStatus(await _bfStore(_BF_KV5)).map(x => ({ root: x.root, bars: x.bars, last: x.last })), ...(req.query.full === '1' ? { store } : {}), ...(store ? {} : { error: 'no bond futures pushed yet (scripts/rates_line/refresh_bond_futures.py on the laptop)' }) }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -10803,8 +10839,9 @@ async function _hxFacts(date, { book = null } = {}) {
   const [oi, size, nqRates, jobs, dailyRead] = await Promise.all([soft(() => _coreOiStore()), soft(() => _coreRpStore()), soft(() => _coreNqrStore()), soft(() => _coreLocal('jobs-read?n=1')), soft(() => _coreLocal('daily-read'))]);   // 2026-12-23: what the terminal shows, Helix says
   const [risk, vf, rates, ccy, biasCall, credit] = await Promise.all([soft(() => _coreRiskStore()), soft(() => _coreVfStore()), soft(() => _coreRatesReadStore()), soft(() => _coreCcysStore()), book ? null : soft(() => _coreBiasCallStore()),
     soft(async () => { const r = await _dpFetchFeed({ path: 'credit-board', timeoutMs: 20_000 }); return r.json?.ok === false ? null : r.json; })]);
+  const why = await soft(() => _coreCcyWhyStore());   // the pages' own reason per currency (owner 2026-12-31)
   const qlike = await soft(() => _ruQlike(vf?.data?.sessionDate ?? date));   // the terminal's size of day (owner 2026-12-30), so the Letter, the videos and the podcast say the same one
-  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, oi, dailyRead, qlike, now: Date.now() });
+  const facts = HC.coreFacts({ date, risk, credit, vf, rates, ccy, book, biasCall, size, nqRates, jobs, oi, dailyRead, qlike, why, now: Date.now() });
   if (!book) _hxFactsCache = { at: Date.now(), date, facts };
   return facts;
 }
@@ -13473,9 +13510,9 @@ app.get('/api/events', async (_req, res) => {
     // Trader's read). The rated forward rows past ForexFactory's last event are appended, marked source 'nasdaq' (review 2026-11-27).
     let ahead = []; try { const last = Math.max(0, ...r.events.map(e => Number(e.ms) || 0)); ahead = (await _calAheadRows()).rows.filter(e => e.ms > last); } catch (e) { console.warn('[events] ahead:', e.message); }
     // the printed actuals (and a consensus or previous the file lacks) come from the one calendar (core event-calendar): 2026-12-23, 0 of 51 rows had an actual here
-    let by = new Map(); try { by = new Map(((await _coreEventCalendarStore())?.data?.rows ?? []).map(x => [x.key, x])); } catch (e) { console.warn('[events] core calendar:', e.message); }
+    let by = new Map(), core = []; try { core = (await _coreEventCalendarStore())?.data?.rows ?? []; by = new Map(core.map(x => [x.key, x])); } catch (e) { console.warn('[events] core calendar:', e.message); }
     const fill = e => { const m = by.get(`${String(e.country ?? '').toUpperCase()}|${String(e.event ?? '').trim().toLowerCase()}|${Math.round(Number(e.ms) / 60_000)}`); return m ? { ...e, estimate: e.estimate ?? m.estimate, prev: e.prev ?? m.prev, actual: e.actual ?? m.actual } : e; };
-    res.json([...r.events, ...ahead].map(fill));
+    res.json(_cah.withCore([...r.events, ...ahead], core).map(fill));   // the confirmed top releases as the one calendar names and rates them (js/calendarAhead.js withCore)
   } catch (e) { res.json({ ok: false, reason: e.message, events: [] }); }
 });
 
@@ -24022,7 +24059,7 @@ async function _coreCblStore() {
 }
 app.get('/api/core/cb-language', _coreStoreRoute(_coreCblStore));
 // ── dataset: options open interest (js/core/oi.js over KV oi_store + oi_store_cmdty; values copied unchanged, one shape, quality in front) ──
-// The data layer's one read of the 1.4 MB store that 19 readers parse themselves today (plans/core_duplicate_reads.md family 4). Shadow: nothing reads it yet.
+// The data layer's one read of the 1.4 MB store that 19 readers parse themselves today (plans/archive/core_duplicate_reads.md family 4). Shadow: nothing reads it yet.
 let _coreOiCache = { at: 0, body: null };
 async function _coreOiStore() {
   if (_coreOiCache.body && Date.now() - _coreOiCache.at < 5 * 60_000) return _coreOiCache.body;
@@ -24464,6 +24501,89 @@ async function _abLivePrices(syms, quotes = null) {
   if (missing.length) console.log(`[asset-bias read] not in pricing: ${missing.join(',')}; from candles: ${missing.filter(s => Number.isFinite(live[s])).join(',') || 'none'}`);
   return live;
 }
+// ── dataset: macro bias (js/core/macroBias.js, L4; owner 2026-12-30: "Yes, build the macro bias"). The facts come through the routes the pages read, so the lean and the page can
+// never disagree. The 08:00 asset-bias read keeps the day's lean (field `macro`); from then on the page draws that one and says when a lean has since changed.
+let _mbiasC = { at: 0, body: null }, _mbiasBusy = null, _mbiasFz = { date: '', rec: null };
+async function _coreMacroBiasStore({ fresh = false } = {}) {
+  if (!fresh && _mbiasC.body && Date.now() - _mbiasC.at < 5 * 60_000 && _mbiasC.body.data.date === _dpLondonDate(Date.now())) return _mbiasC.body;
+  if (_mbiasBusy) return _mbiasBusy;
+  _mbiasBusy = (async () => {
+    const [MB, { fromCore }] = await Promise.all([import('./js/core/macroBias.js'), import('./js/terminal/ccyStrengthRead.js')]), date = _dpLondonDate(Date.now());
+    const [rr, sz, risk, horizon, cot, cal, cs, cbx, live] = await Promise.all(['core/rates-read', 'core/surprise-z', 'core/risk-state', 'core/state-horizon', 'core/cot', 'core/event-calendar', 'core/ccy-strength', 'cb-expectations', 'market-live'].map(_coreLocal));
+    if (_mbiasFz.date !== date || !_mbiasFz.rec) _mbiasFz = { date, rec: (await _sbJson(_AB_REV(date, '0800'), null))?.macro ?? null };
+    const H = cs ? fromCore(cs)?.horizons ?? {} : {}, of = h => Object.fromEntries((h?.available ? h.scores : []).map(s => [s.ccy, s.score]));
+    const body = MB.coreStore({ rr, sz, risk, horizon, cot, cal: cal?.data?.rows ?? null, cbx, live, today: of(H.TODAY), week: of(H['1W']) }, { frozen: _mbiasFz.rec, now: Date.now(), date });
+    _mbiasC = { at: body.data.missing.length ? Date.now() - 4 * 60_000 : Date.now(), body };
+    return body;
+  })().finally(() => { _mbiasBusy = null; });
+  return _mbiasBusy;
+}
+app.get('/api/core/macro-bias', _coreStoreRoute(_coreMacroBiasStore));
+// ── dataset: why each currency is where it is (js/core/ccyWhy.js, L4; owner 2026-12-31: one reason, from the core, for every page, Helix and the letters). Kept a minute.
+let _cwhyC = { at: 0, body: null }, _cwhyBusy = null;
+async function _coreCcyWhyStore() {
+  if (_cwhyC.body && Date.now() - _cwhyC.at < 60_000) return _cwhyC.body;
+  return (_cwhyBusy ??= (async () => {
+    const CW = await import('./js/core/ccyWhy.js'), ks = Object.keys(CW.SOURCES), got = await Promise.all(ks.map(k => _coreLocal(CW.SOURCES[k])));
+    const body = CW.coreStore(Object.fromEntries(ks.map((k, n) => [k, got[n]])), { now: Date.now() });
+    _cwhyC = { at: Date.now(), body }; return body;
+  })().finally(() => { _cwhyBusy = null; }));
+}
+app.get('/api/core/ccy-why', _coreStoreRoute(_coreCcyWhyStore));
+// ── dataset: days like today (js/core/daysLike.js, L3; owner 2026-12-30). One market a call; kept until the London date changes, or 30 minutes while a part is missing.
+const _dlkC = new Map(), _dlkBusy = new Map();
+async function _coreDaysLikeStore(market) {
+  const date = _dpLondonDate(Date.now()), hit = _dlkC.get(market); if (hit && hit.date === date && Date.now() - hit.at < hit.keep) return hit.body;
+  if (_dlkBusy.has(market)) return _dlkBusy.get(market);
+  const job = (async () => {
+    const [DL, { ccysOf }] = await Promise.all([import('./js/core/daysLike.js'), import('./js/core/marketCcys.js')]);
+    if (!_drillBundle.data) await _refreshDrillBundle().catch(() => {});
+    const [bars, store, cal, rb] = await Promise.all([_deskBarsData(market, '1d', 2000), _lsrStore(), _coreLocal('core/event-calendar'), _coreLocal('regime-board')]), b = _drillBundle.data, vix = Object.fromEntries((b?.dates ?? []).map((d, i) => [d, b.series?.vix?.[i]]));
+    const d = DL.build({ market, name: /^[A-Z]{6}$/.test(market) && ccysOf(market).length === 2 ? `${market.slice(0, 3)}/${market.slice(3)}` : market, bars: bars.bars, vix, store, ccys: ccysOf(market), todayEvents: cal?.data?.rows ?? [], edges: rb?.edges ?? [], today: date }), body = DL.coreStore(d);
+    _dlkC.set(market, { at: Date.now(), date, body, keep: b && store.length && cal?.data && rb?.edges ? 6 * 3600_000 : 5 * 60_000 }); return body;
+  })().finally(() => _dlkBusy.delete(market));
+  _dlkBusy.set(market, job); return job;
+}
+// GET /api/core/pair-economy?market=EURUSD   the two economies side by side (js/core/pairEconomy.js): the sources are shared by every pair, so they are kept five minutes
+let _peIn = { at: 0, p: null };
+const _PE_SRC = { fund: 'core/fundamental-core', st: 'state?part=countries', lab: 'labor-market', mb: 'macro-engines-board', el: 'core/econ-levels', wr: 'world-rates', rr: 'core/rates-read', cbx: 'cb-expectations', regime: 'core/macro-regime', credit: 'credit-cycle', funding: 'funding-read', stress: 'world-stress', cs: 'core/ccy-strength' };
+app.get('/api/core/pair-economy', async (req, res) => {
+  try {
+    const PE = await import('./js/core/pairEconomy.js'), m = String(req.query.market ?? '').toUpperCase(), now = Date.now(); if (!PE.legsOf(m)) return res.status(400).json({ ok: false, error: 'not a pair of two covered currencies' });
+    if (!_peIn.p || now - _peIn.at > 5 * 60_000) { const p = Promise.all(Object.entries(_PE_SRC).map(async ([k, u]) => [k, await _coreLocal(u)])).then(Object.fromEntries); _peIn = { at: now, p }; p.then(o => { if (_peIn.p === p && Object.values(o).some(x => !x)) _peIn.at = now - 4 * 60_000; }); }
+    res.set('Cache-Control', 'no-store'); res.json(PE.coreStore(PE.build(m, await _peIn.p, now), { now }));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// GET /api/core/from-here?market=EURUSD   the banked base rates that apply to this market now (js/core/fromHere.js): gathered, nothing worked out here
+app.get('/api/core/from-here', async (req, res) => {
+  try {
+    const m = String(req.query.market ?? '').toUpperCase(); if (!_dsOanda[m]) return res.status(400).json({ ok: false, error: 'unknown market' });
+    const [FH, book, cal, horizon, bias] = await Promise.all([import('./js/core/fromHere.js'), import('./js/core/releaseBook.js').then(x => x.loadBook()).catch(() => null), _coreLocal('core/event-calendar'), _coreLocal('core/state-horizon'), _coreLocal('core/macro-bias')]), now = Date.now();
+    res.set('Cache-Control', 'no-store'); res.json(FH.coreStore(FH.build({ market: m, book, cal, horizon, bias, meetings: _cah.cbDecisions({ from: now - 60 * 864e5, to: now + 90 * 864e5 }), now }), { now }));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// GET /api/core/days-like?market=EURUSD
+app.get('/api/core/days-like', async (req, res) => {
+  try { const m = String(req.query.market ?? '').toUpperCase(); if (!_dsOanda[m]) return res.status(400).json({ ok: false, error: 'unknown market' }); res.set('Cache-Control', 'no-store'); res.json(await _coreDaysLikeStore(m)); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// GET /api/core/macro-bias/record   the 08:00 leans scored after costs by the calls record's own rules (forge/MACRO_BIAS_FORWARD_PREREG.md): same reads, same quotes
+let _mbiasRecC = { at: 0, body: null };
+app.get('/api/core/macro-bias/record', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_mbiasRecC.body || Date.now() - _mbiasRecC.at > 15 * 60_000) {
+      const SC = await import('./js/core/shownCalls.js'), byDate = new Map();
+      for (const r of (await _sbJson(_AB_REV_INDEX, [])).filter(x => x.date >= '2026-12-31' && (x.slot === SC.RULES.slot || x.slot === SC.RULES.exitSlot)).slice(-1400)) {
+        const k = _AB_REV(r.date, r.slot);
+        if (!_scMemo.has(k)) { const x = await _sbJson(k, null); if (x) _scMemo.set(k, SC.slimRead(x)); }
+        const d = byDate.get(r.date) ?? { date: r.date, am: null, pm: null }; d[r.slot === SC.RULES.slot ? 'am' : 'pm'] = _scMemo.get(k) ?? null; byDate.set(r.date, d);
+      }
+      const reads = [...byDate.values()].map(d => ({ ...d, am: d.am ? { ...d.am, shown: d.am.macro } : null }));
+      _mbiasRecC = { at: Date.now(), body: { ...SC.gradeShown(reads, { today: _dpLondonDate(Date.now()) }), prereg: 'forge/MACRO_BIAS_FORWARD_PREREG.md', builtAt: new Date().toISOString() } };
+    }
+    res.json(_mbiasRecC.body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 async function _abReadTick() {
   const now = Date.now(), date = _dpLondonDate(now);
   if (!_bsIsWeekday(date) || _abRevBusy) return;
@@ -24497,12 +24617,13 @@ async function _abReadTick() {
     if (quotes) {
       const am = hm === SC.RULES.slot, financing = am ? await fetchOandaFinancing().catch(e => { console.warn('[shown calls] financing:', e.message); return null; }) : null;
       rec.rows = SC.withQuotes(rec.rows, quotes, financing);
+      if (am) { const MB = await import('./js/core/macroBias.js'); rec.macro = MB.freeze(await _coreMacroBiasStore({ fresh: true }).catch(e => { console.warn('[macro bias] freeze:', e.message); return null; }), now); }
       if (am) rec.shown = SC.freezeShown(await _coreBiasCallStore().catch(e => { console.warn('[shown calls] bias call:', e.message); return null; }), now);
     }
     await kv.put(key, JSON.stringify(rec));
     const idx = await _sbJson(_AB_REV_INDEX, []);
     if (!idx.some(r => r.date === date && r.slot === hm)) { idx.push({ date, slot: hm }); await kv.put(_AB_REV_INDEX, JSON.stringify(idx.slice(-2000))); }
-    _abRevDone.add(key); _coreAbSc = { at: 0, key: '', body: null }; _scRecC = { at: 0, body: null };
+    _abRevDone.add(key); _coreAbSc = { at: 0, key: '', body: null }; _scRecC = { at: 0, body: null }; _mbiasC = { at: 0, body: null }; _mbiasRecC = { at: 0, body: null };
     console.log(`[asset-bias read] ${date} ${hm}: ${Object.keys(rec.rows).length} markets, ${Object.values(rec.rows).filter(r => r.watch.length).length} with watch flags`);
   } finally { _abRevBusy = false; }
 }
@@ -24952,12 +25073,19 @@ async function _msChosenHeld(date) {   // the chosen forecast of one day, kept t
   if (_msCh.date === date && Date.now() - _msCh.at < 10 * 60_000) return _msCh.body;
   const c = await _msChosen(date); if (c?.date === date) _msCh = { date, at: Date.now(), body: c }; return c;
 }
+// the vol-clock's own answer (options against the forecast, one comparison on every page), kept ten minutes: its setup is made once a day
+let _msVc = { at: 0, body: null };
+async function _msClock(now) {
+  if (_msVc.body && now - _msVc.at < 10 * 60_000) return _msVc.body;
+  const r = await fetch(`http://127.0.0.1:${PORT}/api/vol-clock`, { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`vol-clock ${r.status}`);
+  const { setup, tiles } = await r.json(); _msVc = { at: Date.now(), body: { setup, tiles } }; return _msVc.body;
+}
 function _msInputs() {
   if (_msIn.p && Date.now() - _msIn.at < 20_000) return _msIn.p;
   const now = Date.now(), date = _dpLondonDate(now);
   const p = (async () => {
     const { idOf } = await import('./js/terminal/optionsView.js'), days = date === _msFc.date && now - _msFc.at < 10 * 60_000 ? _msFc.body : null;
-    const [live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen, qlike] = await Promise.all([
+    const [live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen, qlike, clock] = await Promise.all([
       _msAsk('live', async () => { if (!_ml.at) await _mlTick().catch(() => {}); return _ml.at ? { date: _ml.date, at: _ml.at, markets: _ml.view } : null; }),
       _msAsk('run', async () => { const last = _drLatest ? null : (await _drLoadIndex()).at(-1), r = _drLatest ? await _drPublic(_drLatest) : last ? await _drPublic(await _drLoad(last.date)) : null; return r ? { date: r.date, instruments: r.head?.book?.instruments ?? {} } : { date: null, instruments: {} }; }),
       days ?? _msAsk('fc', async () => { const f = await _msForecast(date); if (f.date === date) _msFc = { date, at: Date.now(), body: f }; return f; }),
@@ -24965,8 +25093,8 @@ function _msInputs() {
       _msAsk('oi', async () => { const m = (await _coreOiStore())?.data?.markets; return m ? Object.fromEntries(Object.values(m).map(x => [idOf(x.key), x])) : null; }),
       _msAsk('refs', () => _coreSessionRefsStore()), _msAsk('cal', () => _coreEventCalendarStore()),
       _msAsk('implied', async () => _oiImplied((await _coreOiRead(kv, { kvSafe: true })) ?? {})), _msAsk('horizon', () => _coreStateHorizonStore()),
-      _msAsk('chosen', () => _msChosenHeld(date)), _msAsk('qlike', () => _ruQlike(date, now))]);
-    return { live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen, qlike };
+      _msAsk('chosen', () => _msChosenHeld(date)), _msAsk('qlike', () => _ruQlike(date, now)), _msAsk('clock', () => _msClock(now))]);
+    return { live, run, fc, ru, calls, oi, refs, cal, implied, horizon, chosen, qlike, clock };
   })();
   _msIn = { at: now, p }; p.catch(() => { _msIn = { at: 0, p: null }; });
   return p;
@@ -33472,7 +33600,7 @@ app.get('/api/bias-engine', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-// ── Bias Engine V2, STORED RECORDS ONLY (plans/BIAS_ENGINE_V2_SPEC.md v1.1) ───────────────────────────────────────────────────
+// ── Bias Engine V2, STORED RECORDS ONLY (plans/archive/BIAS_ENGINE_V2_SPEC.md v1.1) ───────────────────────────────────────────────────
 // V2 wrote one write-once record a weekday (KV bias_engine_v2_<date>, snapshot bias_engine_v2_snap_<date>, index bias_engine_v2_index)
 // until it was switched off on 2026-12-04 (owner: three biases is too many). Its engine and compute were deleted 2026-12-05; the routes
 // below read the stored days only (the V2 panel, the desk-anchor and H2H studies, the scoreboard's existing engine_v2 files).
@@ -33619,7 +33747,7 @@ app.get('/api/bias-engine-v2/compare', async (req, res) => {
 // ── Desk Bias Process (plans/DESK_BIAS_PROCESS_SPEC.md; logic in js/deskBiasProcess.js, pure) ─────────────────────────
 // One systematic-discretionary bias per market (PROCESS_MARKETS: the bias scoreboard's 13), the same six layers every day
 // (event state, regime, macro ex-trend, structure, positioning, day range), a deterministic system call, and an AI analyst
-// that accepts it or overrides it with a reason tied to the pack (prompt process-ai-v1, the desk's callModel on task
+// that accepts it or overrides it with a reason tied to the pack (prompt process-ai-v2 from 2026-12-31, rule 8 size only; the desk's callModel on task
 // 'desk-analyst', lowest temperature the routed provider takes; an invalid reply is retried once, then the system call
 // stands). Issued once per London weekday between 06:00 and 06:30, after the bias engine's stored issue exists; written
 // once to KV desk_bias_process_<date> with an index desk_bias_process_index; never overwritten, never back-issued. Scored
@@ -43333,7 +43461,7 @@ app.get('/api/eco-grid', async (req, res) => {
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 // ── /api/event-moves — event implied moves against history (js/terminal/eventMovesCore.js; Calendar tab, beside the grid) ────────────────────────────────
-// The week's high-impact releases (the eco-grid rows and the rated rows past the week), the release study's record of past moves (_rlRows: the repo's
+// The week's high-impact releases (core event-calendar), the release study's record of past moves (_rlRows: the repo's
 // summary.json merged with the laptop rebuild) and the laptop's IBKR options pull (KV options_skew_v1, read only here; /api/options-skew keeps its history).
 // Cached 5 minutes. A release outside the study's ten families, or a market with no option held, says so instead of a number.
 let _evmCache = { at: 0, body: null };
@@ -43341,10 +43469,11 @@ app.get('/api/event-moves', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     if (!_evmCache.body || Date.now() - _evmCache.at > 5 * 60_000) {
-      const [eco, ahead, rl, pull, hist] = await Promise.all([_wbEcoGet(4, 8).catch(() => null), _calAheadRows().catch(() => null), _rlRows().catch(() => null),
+      // the core's one calendar (2026-12-31: this panel kept its own list and said "no high-impact release" in a week with six)
+      const [cal, rl, pull, hist] = await Promise.all([_coreEventCalendarStore().catch(() => null), _rlRows().catch(() => null),
         _kvJson('options_skew_v1').catch(() => null), _rpGet('options_skew_hist', {})]);
       const skew = pull?.rows ? _osBoard(pull, hist) : null;
-      _evmCache = { at: Date.now(), body: _evmBuild({ events: [...(eco?.rows ?? []), ...(ahead?.rows ?? [])], history: rl?.rows ?? [], skew, now: Date.now(), historyAsOf: rl?.live?.asOf ?? rl?.base?.built ?? null }) };
+      _evmCache = { at: Date.now(), body: _evmBuild({ events: cal?.data?.rows ?? [], history: rl?.rows ?? [], skew, now: Date.now(), historyAsOf: rl?.live?.asOf ?? rl?.base?.built ?? null }) };
     }
     res.json(_evmCache.body);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

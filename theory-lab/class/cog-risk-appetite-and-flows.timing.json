@@ -1,0 +1,2026 @@
+{
+ "slug": "cog-risk-appetite-and-flows",
+ "hash": "a425dcaa",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1028.904,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.267,
+     "Some days, every market seems to agree."
+    ],
+    [
+     5.547,
+     8.747,
+     "Shares up in New York, up in Tokyo, up in London."
+    ],
+    [
+     9.027,
+     13.251,
+     "Then one morning they all fall together, and people say the mood has changed."
+    ]
+   ],
+   "end": 13.251
+  },
+  {
+   "start": 14.001,
+   "sents": [
+    [
+     14.001,
+     15.686,
+     "That mood has a name."
+    ],
+    [
+     15.966,
+     17.395,
+     "Risk appetite."
+    ],
+    [
+     17.675,
+     22.113,
+     "It means how willing investors are, today, to own things that might lose money."
+    ]
+   ],
+   "end": 22.113
+  },
+  {
+   "start": 22.863,
+   "sents": [
+    [
+     22.863,
+     28.537,
+     "In this class, from C.OG's course, we'll look at three things that push prices around, whatever the news says."
+    ],
+    [
+     28.817,
+     29.841,
+     "The mood."
+    ],
+    [
+     30.121,
+     32.212,
+     "The people who are forced to trade."
+    ],
+    [
+     32.492,
+     34.945,
+     "And the crowd that's all leaning one way."
+    ]
+   ],
+   "end": 34.945
+  },
+  {
+   "start": 36.245,
+   "sents": [
+    [
+     36.245,
+     38.187,
+     "Think of a school playground."
+    ],
+    [
+     38.467,
+     41.581,
+     "When the sun's out, everyone is on the climbing frame."
+    ],
+    [
+     41.861,
+     45.104,
+     "When thunder rumbles, they all run for the same doorway."
+    ]
+   ],
+   "end": 45.104
+  },
+  {
+   "start": 45.854,
+   "sents": [
+    [
+     45.854,
+     48.115,
+     "Risk-on is the sunny playground."
+    ],
+    [
+     48.395,
+     53.942,
+     "Investors want growth, so they buy shares, company debt and the currencies of fast growing countries."
+    ]
+   ],
+   "end": 53.942
+  },
+  {
+   "start": 54.692,
+   "sents": [
+    [
+     54.692,
+     56.953,
+     "Risk-off is the rush for the door."
+    ],
+    [
+     57.233,
+     60.284,
+     "They sell those things, and buy whatever feels safe."
+    ],
+    [
+     60.564,
+     63.231,
+     "The places they run to are called havens."
+    ]
+   ],
+   "end": 63.231
+  },
+  {
+   "start": 63.981,
+   "sents": [
+    [
+     63.981,
+     65.943,
+     "And here's why it matters."
+    ],
+    [
+     66.223,
+     68.677,
+     "In a rush, people don't choose carefully."
+    ],
+    [
+     68.957,
+     71.709,
+     "They sell good things and bad things together."
+    ],
+    [
+     71.989,
+     74.975,
+     "So for a while, the mood matters more than the company."
+    ]
+   ],
+   "end": 74.975
+  },
+  {
+   "start": 76.275,
+   "sents": [
+    [
+     76.275,
+     78.451,
+     "Here's the usual risk-off list."
+    ],
+    [
+     78.731,
+     80.694,
+     "On the left, what gets sold."
+    ],
+    [
+     80.974,
+     88.057,
+     "Shares, oil, risky company debt, and the Australian dollar, because Australia sells raw materials to a growing world."
+    ]
+   ],
+   "end": 88.057
+  },
+  {
+   "start": 88.807,
+   "sents": [
+    [
+     88.807,
+     90.641,
+     "On the right, what gets bought."
+    ],
+    [
+     90.921,
+     93.631,
+     "American government bonds, called Treasuries."
+    ],
+    [
+     93.911,
+     97.26,
+     "The Japanese yen, the Swiss franc, gold, and plain dollars."
+    ]
+   ],
+   "end": 97.26
+  },
+  {
+   "start": 98.01,
+   "sents": [
+    [
+     98.01,
+     101.445,
+     "Risk-on is the same picture with the arrows turned round."
+    ],
+    [
+     101.725,
+     103.559,
+     "Now look at the list again."
+    ],
+    [
+     103.839,
+     108.127,
+     "Which single pair would show you the mood, by putting one from each side together?"
+    ]
+   ],
+   "end": 108.127,
+   "ask": {
+    "q": "Which currency pair would show you the mood on one chart?",
+    "at": 108.127,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 116.877,
+   "sents": [
+    [
+     116.877,
+     119.224,
+     "The course's answer is AUD/JPY."
+    ],
+    [
+     119.504,
+     121.957,
+     "Australian dollars, sold in a scare."
+    ],
+    [
+     122.237,
+     123.965,
+     "Yen, bought in a scare."
+    ],
+    [
+     124.245,
+     128.704,
+     "So when people are frightened, that pair tends to fall on both sides at once."
+    ]
+   ],
+   "end": 128.704
+  },
+  {
+   "start": 130.004,
+   "sents": [
+    [
+     130.004,
+     133.844,
+     "You might wonder why a scare in New York should lift the Japanese yen."
+    ],
+    [
+     134.124,
+     135.703,
+     "It's about borrowing."
+    ]
+   ],
+   "end": 135.703
+  },
+  {
+   "start": 136.453,
+   "sents": [
+    [
+     136.453,
+     139.866,
+     "For years, interest rates in Japan were close to zero."
+    ],
+    [
+     140.146,
+     145.543,
+     "So traders borrowed yen, swapped it into another currency that paid more, and pocketed the difference."
+    ],
+    [
+     145.823,
+     147.701,
+     "That's called the carry trade."
+    ]
+   ],
+   "end": 147.701
+  },
+  {
+   "start": 148.451,
+   "sents": [
+    [
+     148.451,
+     150.797,
+     "It works nicely while nothing happens."
+    ],
+    [
+     151.077,
+     152.699,
+     "Then there's a scare."
+    ],
+    [
+     152.979,
+     155.453,
+     "Everyone wants out on the same day."
+    ],
+    [
+     155.733,
+     158.891,
+     "And to get out, they have to buy back the yen they borrowed."
+    ]
+   ],
+   "end": 158.891
+  },
+  {
+   "start": 159.641,
+   "sents": [
+    [
+     159.641,
+     165.827,
+     "So the yen can jump, not because Japan did anything, but because thousands of people are closing the same trade."
+    ],
+    [
+     166.107,
+     167.622,
+     "Remember that shape."
+    ],
+    [
+     167.902,
+     169.843,
+     "A forced buyer in a hurry."
+    ],
+    [
+     170.123,
+     172.171,
+     "We'll meet it twice more today."
+    ]
+   ],
+   "end": 172.171
+  },
+  {
+   "start": 173.471,
+   "sents": [
+    [
+     173.471,
+     175.797,
+     "How do you read the mood without guessing?"
+    ],
+    [
+     176.077,
+     178.295,
+     "The course uses a few gauges."
+    ],
+    [
+     178.575,
+     180.773,
+     "The best known is the VIX."
+    ],
+    [
+     181.053,
+     184.573,
+     "It's worked out from the price of insurance on American shares."
+    ]
+   ],
+   "end": 184.573
+  },
+  {
+   "start": 185.323,
+   "sents": [
+    [
+     185.323,
+     187.328,
+     "Below 15 is calm."
+    ],
+    [
+     187.608,
+     189.976,
+     "15 to 25 is normal."
+    ],
+    [
+     190.256,
+     192.795,
+     "25 to 35 is worried."
+    ],
+    [
+     193.075,
+     195.165,
+     "Above 35 is panic."
+    ]
+   ],
+   "end": 195.165
+  },
+  {
+   "start": 195.915,
+   "sents": [
+    [
+     195.915,
+     198.347,
+     "The number means something you can picture."
+    ],
+    [
+     198.627,
+     200.867,
+     "It's a yearly swing, in percent."
+    ],
+    [
+     201.147,
+     204.241,
+     "To turn it into a day, divide by about 16."
+    ],
+    [
+     204.521,
+     209.065,
+     "So a VIX of 16 says, expect moves of roughly 1% a day."
+    ],
+    [
+     209.345,
+     211.777,
+     "What does a VIX of 32 say?"
+    ]
+   ],
+   "end": 211.777,
+   "ask": {
+    "q": "A VIX of 16 means about 1% a day. What does a VIX of 32 mean?",
+    "at": 211.777,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 218.527,
+   "sents": [
+    [
+     218.527,
+     220.425,
+     "About 2% a day."
+    ],
+    [
+     220.705,
+     222.092,
+     "Twice the swing."
+    ]
+   ],
+   "end": 222.092
+  },
+  {
+   "start": 222.842,
+   "sents": [
+    [
+     222.842,
+     227.621,
+     "The second gauge is the extra interest that risky companies pay over the government."
+    ],
+    [
+     227.901,
+     232.999,
+     "The course calls it calm when that's under 3.5%, and stressed above 5%."
+    ],
+    [
+     233.279,
+     236.415,
+     "If both gauges are up, the mood has really changed."
+    ]
+   ],
+   "end": 236.415
+  },
+  {
+   "start": 237.715,
+   "sents": [
+    [
+     237.715,
+     240.339,
+     "So far it's a neat story with two moods."
+    ],
+    [
+     240.619,
+     243.734,
+     "In a scare, shares fall and government bonds rise."
+    ],
+    [
+     244.014,
+     246.723,
+     "That's the reason so many people hold both."
+    ],
+    [
+     247.003,
+     248.753,
+     "One catches the other."
+    ]
+   ],
+   "end": 248.753
+  },
+  {
+   "start": 249.503,
+   "sents": [
+    [
+     249.503,
+     255.199,
+     "But the December 2026 edition of the course makes a big point of a third case."
+    ],
+    [
+     255.479,
+     257.505,
+     "Sometimes they both fall."
+    ],
+    [
+     257.785,
+     260.431,
+     "To see why, ask what people are scared of."
+    ]
+   ],
+   "end": 260.431
+  },
+  {
+   "start": 261.181,
+   "sents": [
+    [
+     261.181,
+     264.146,
+     "If they're scared of a recession, they want safety."
+    ],
+    [
+     264.426,
+     265.727,
+     "Bonds go up."
+    ],
+    [
+     266.007,
+     269.506,
+     "But what if they're scared of inflation, and higher interest rates?"
+    ]
+   ],
+   "end": 269.506
+  },
+  {
+   "start": 270.256,
+   "sents": [
+    [
+     270.256,
+     272.859,
+     "Higher rates push down the price of a bond."
+    ],
+    [
+     273.139,
+     274.931,
+     "We saw that last time."
+    ],
+    [
+     275.211,
+     279.499,
+     "And they push down the price of a share too, because future profits are worth less."
+    ],
+    [
+     279.779,
+     281.784,
+     "One cause, and it hits both."
+    ]
+   ],
+   "end": 281.784
+  },
+  {
+   "start": 282.534,
+   "sents": [
+    [
+     282.534,
+     287.59,
+     "In that case the dollar often rises, gold can go either way, and the usual shelter leaks."
+    ]
+   ],
+   "end": 287.59
+  },
+  {
+   "start": 288.89,
+   "sents": [
+    [
+     288.89,
+     292.538,
+     "2022 was that third case for a whole year."
+    ],
+    [
+     292.818,
+     296.509,
+     "Inflation was the worry, and the Fed was raising rates quickly."
+    ]
+   ],
+   "end": 296.509
+  },
+  {
+   "start": 297.259,
+   "sents": [
+    [
+     297.259,
+     301.845,
+     "The S&P 500 lost 18.1%, counting dividends."
+    ],
+    [
+     302.125,
+     305.795,
+     "American bonds, the safe half, lost about 13%."
+    ]
+   ],
+   "end": 305.795
+  },
+  {
+   "start": 306.545,
+   "sents": [
+    [
+     306.545,
+     310.641,
+     "Lots of savers hold 60% shares and 40% bonds."
+    ],
+    [
+     310.921,
+     312.478,
+     "Work out their year."
+    ],
+    [
+     312.758,
+     317.451,
+     "60% of minus 18.1, plus 40% of minus 13."
+    ],
+    [
+     317.731,
+     318.734,
+     "Try it."
+    ]
+   ],
+   "end": 318.734,
+   "ask": {
+    "q": "60% in shares at −18.1%, 40% in bonds at −13%. What did the mix return?",
+    "at": 318.734,
+    "wait": 12.0
+   }
+  },
+  {
+   "start": 331.484,
+   "sents": [
+    [
+     331.484,
+     334.791,
+     "0.6 times 18.1 is about 10.9."
+    ],
+    [
+     335.071,
+     337.759,
+     "0.4 times 13 is 5.2."
+    ],
+    [
+     338.039,
+     340.983,
+     "Add them, and the fund lost about 16%."
+    ]
+   ],
+   "end": 340.983
+  },
+  {
+   "start": 341.733,
+   "sents": [
+    [
+     341.733,
+     344.485,
+     "The safe half was supposed to soften the fall."
+    ],
+    [
+     344.765,
+     347.282,
+     "It took it from 18 down to 16."
+    ],
+    [
+     347.562,
+     350.058,
+     "In a normal scare, bonds would have gone up."
+    ],
+    [
+     350.338,
+     353.069,
+     "That year they were hit by the very same thing."
+    ]
+   ],
+   "end": 353.069
+  },
+  {
+   "start": 354.369,
+   "sents": [
+    [
+     354.369,
+     358.785,
+     "The third case can also turn up for a few days, inside an ordinary panic."
+    ],
+    [
+     359.065,
+     361.241,
+     "March 2020."
+    ],
+    [
+     361.521,
+     364.721,
+     "The virus was spreading, and shares were falling fast."
+    ]
+   ],
+   "end": 364.721
+  },
+  {
+   "start": 365.471,
+   "sents": [
+    [
+     365.471,
+     371.017,
+     "From the 9th to the 18th, the S&P 500 dropped another 12.7%."
+    ],
+    [
+     371.297,
+     374.86,
+     "In a scare like that, everybody expected Treasuries to rise."
+    ],
+    [
+     375.14,
+     376.996,
+     "For the first weeks they had."
+    ]
+   ],
+   "end": 376.996
+  },
+  {
+   "start": 377.746,
+   "sents": [
+    [
+     377.746,
+     379.111,
+     "Then they stopped."
+    ],
+    [
+     379.391,
+     384.213,
+     "The ten year yield went up, from 0.54% to 1.18%."
+    ],
+    [
+     384.493,
+     387.991,
+     "And remember, when a yield goes up, the bond's price goes down."
+    ],
+    [
+     388.271,
+     392.197,
+     "The thing people call the safest asset in the world was being sold."
+    ]
+   ],
+   "end": 392.197
+  },
+  {
+   "start": 392.947,
+   "sents": [
+    [
+     392.947,
+     394.739,
+     "Why would anyone sell it?"
+    ],
+    [
+     395.019,
+     397.216,
+     "Because they needed cash that day."
+    ],
+    [
+     397.496,
+     399.416,
+     "Losses had to be paid."
+    ],
+    [
+     399.696,
+     403.429,
+     "So they sold whatever they could sell quickly, and that was Treasuries."
+    ]
+   ],
+   "end": 403.429
+  },
+  {
+   "start": 404.179,
+   "sents": [
+    [
+     404.179,
+     405.694,
+     "There it is again."
+    ],
+    [
+     405.974,
+     409.323,
+     "Not a decision about value, but a forced trade, in a hurry."
+    ]
+   ],
+   "end": 409.323
+  },
+  {
+   "start": 410.623,
+   "sents": [
+    [
+     410.623,
+     412.671,
+     "Let's turn that into a habit."
+    ],
+    [
+     412.951,
+     415.234,
+     "Shares are down 2% today."
+    ],
+    [
+     415.514,
+     417.327,
+     "You check one other thing."
+    ],
+    [
+     417.607,
+     418.994,
+     "Government bonds."
+    ]
+   ],
+   "end": 418.994
+  },
+  {
+   "start": 419.744,
+   "sents": [
+    [
+     419.744,
+     421.664,
+     "On Monday, bonds are up."
+    ],
+    [
+     421.944,
+     425.144,
+     "On Thursday, shares fall again, and bonds are down too."
+    ],
+    [
+     425.424,
+     427.28,
+     "What's the fear on each day?"
+    ]
+   ],
+   "end": 427.28,
+   "ask": {
+    "q": "Shares fall on both days. Monday bonds rise, Thursday bonds fall. What is the fear each day?",
+    "at": 427.28,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 437.03,
+   "sents": [
+    [
+     437.03,
+     439.099,
+     "Monday looks like a growth scare."
+    ],
+    [
+     439.379,
+     441.107,
+     "People ran to safety."
+    ],
+    [
+     441.387,
+     444.651,
+     "Thursday looks like a rates scare, or a scramble for cash."
+    ]
+   ],
+   "end": 444.651
+  },
+  {
+   "start": 445.401,
+   "sents": [
+    [
+     445.401,
+     447.3,
+     "One day is only a hint."
+    ],
+    [
+     447.58,
+     452.572,
+     "In our own data since 2008, spells of falling together were usually short."
+    ],
+    [
+     452.852,
+     456.927,
+     "There were 71 of them, and half were over within five trading days."
+    ]
+   ],
+   "end": 456.927
+  },
+  {
+   "start": 458.227,
+   "sents": [
+    [
+     458.227,
+     460.403,
+     "Now the bigger problem with moods."
+    ],
+    [
+     460.683,
+     464.608,
+     "Imagine ten friends, and each gets rained on at a different time."
+    ],
+    [
+     464.888,
+     467.597,
+     "Someone always has a dry coat to lend."
+    ],
+    [
+     467.877,
+     470.565,
+     "That's what spreading your money is meant to do."
+    ]
+   ],
+   "end": 470.565
+  },
+  {
+   "start": 471.315,
+   "sents": [
+    [
+     471.315,
+     473.811,
+     "Then one storm hits all ten at once."
+    ],
+    [
+     474.091,
+     475.969,
+     "They're still ten people."
+    ],
+    [
+     476.249,
+     478.745,
+     "But for today, they might as well be one."
+    ]
+   ],
+   "end": 478.745
+  },
+  {
+   "start": 479.495,
+   "sents": [
+    [
+     479.495,
+     482.993,
+     "How closely two things move together is called correlation."
+    ],
+    [
+     483.273,
+     485.684,
+     "Zero means they ignore each other."
+    ],
+    [
+     485.964,
+     487.969,
+     "One means they move in step."
+    ],
+    [
+     488.249,
+     491.556,
+     "Below zero, one tends to rise when the other falls."
+    ]
+   ],
+   "end": 491.556
+  },
+  {
+   "start": 492.306,
+   "sents": [
+    [
+     492.306,
+     494.375,
+     "The course uses three bands."
+    ],
+    [
+     494.655,
+     497.237,
+     "0.2 to 0.4 is normal."
+    ],
+    [
+     497.517,
+     500.205,
+     "0.5 to 0.7 is stress."
+    ],
+    [
+     500.485,
+     504.901,
+     "And 0.8 or more is a crisis, when almost everything moves as one."
+    ]
+   ],
+   "end": 504.901
+  },
+  {
+   "start": 506.201,
+   "sents": [
+    [
+     506.201,
+     508.121,
+     "Let's see what that costs you."
+    ],
+    [
+     508.401,
+     513.329,
+     "Ten assets, equal shares of your money, and each one is just as jumpy as the others."
+    ],
+    [
+     513.609,
+     517.171,
+     "How jumpy is the whole pot, compared with holding just one?"
+    ]
+   ],
+   "end": 517.171
+  },
+  {
+   "start": 517.921,
+   "sents": [
+    [
+     517.921,
+     519.649,
+     "There's a short sum for it."
+    ],
+    [
+     519.929,
+     523.599,
+     "Take the correlation, times nine, add one, divide by ten."
+    ],
+    [
+     523.879,
+     525.649,
+     "Then take the square root."
+    ],
+    [
+     525.929,
+     529.257,
+     "The nine is there because each asset has nine partners."
+    ]
+   ],
+   "end": 529.257
+  },
+  {
+   "start": 530.007,
+   "sents": [
+    [
+     530.007,
+     533.015,
+     "On a normal day, the correlation is 0.3."
+    ],
+    [
+     533.295,
+     535.535,
+     "Nine times that is 2.7."
+    ],
+    [
+     535.815,
+     537.586,
+     "Add one, 3.7."
+    ],
+    [
+     537.866,
+     540.426,
+     "Divide by ten, 0.37."
+    ],
+    [
+     540.706,
+     543.565,
+     "The square root is about 0.61."
+    ],
+    [
+     543.845,
+     547.599,
+     "So the pot swings 61% as much as a single asset."
+    ],
+    [
+     547.879,
+     549.586,
+     "That's real protection."
+    ]
+   ],
+   "end": 549.586
+  },
+  {
+   "start": 550.336,
+   "sents": [
+    [
+     550.336,
+     552.512,
+     "Now a crisis, 0.9."
+    ],
+    [
+     552.792,
+     558.339,
+     "The same sum gives 0.91, and the square root of that is about 0.95."
+    ]
+   ],
+   "end": 558.339
+  },
+  {
+   "start": 559.089,
+   "sents": [
+    [
+     559.089,
+     561.286,
+     "The ten assets are still there."
+    ],
+    [
+     561.566,
+     566.025,
+     "The protection is almost gone, from 39% down to 5%."
+    ],
+    [
+     566.305,
+     568.63,
+     "And it goes on the one day you needed it."
+    ]
+   ],
+   "end": 568.63
+  },
+  {
+   "start": 569.93,
+   "sents": [
+    [
+     569.93,
+     574.047,
+     "There's one more part to the mood, and it's how much money is sloshing around."
+    ],
+    [
+     574.327,
+     576.397,
+     "Think of a bath full of toys."
+    ],
+    [
+     576.677,
+     581.007,
+     "Raise the water, and every toy goes up, the good ones and the broken ones."
+    ]
+   ],
+   "end": 581.007
+  },
+  {
+   "start": 581.757,
+   "sents": [
+    [
+     581.757,
+     587.069,
+     "When a central bank buys bonds with new money, that's quantitative easing, QE for short."
+    ],
+    [
+     587.349,
+     588.843,
+     "It fills the bath."
+    ],
+    [
+     589.123,
+     592.749,
+     "When it lets those bonds run off, that's tightening, and it drains."
+    ]
+   ],
+   "end": 592.749
+  },
+  {
+   "start": 593.499,
+   "sents": [
+    [
+     593.499,
+     599.003,
+     "On the 23rd of March 2020, the Fed promised to buy as much as was needed."
+    ],
+    [
+     599.283,
+     602.611,
+     "The S&P 500 closed that day at its low."
+    ],
+    [
+     602.891,
+     606.454,
+     "The economy still had its worst quarter on record to come."
+    ],
+    [
+     606.734,
+     610.254,
+     "By early June, shares were about 45% higher."
+    ]
+   ],
+   "end": 610.254
+  },
+  {
+   "start": 611.004,
+   "sents": [
+    [
+     611.004,
+     612.796,
+     "It's a striking story."
+    ],
+    [
+     613.076,
+     617.364,
+     "It's also one story, and governments were spending heavily at the same time."
+    ],
+    [
+     617.644,
+     621.249,
+     "The course itself calls liquidity a condition, not a signal."
+    ]
+   ],
+   "end": 621.249
+  },
+  {
+   "start": 621.999,
+   "sents": [
+    [
+     621.999,
+     624.453,
+     "Our own test agrees with that caution."
+    ],
+    [
+     624.733,
+     629.682,
+     "Over 786 weeks, shares did slightly better after the water rose."
+    ],
+    [
+     629.962,
+     632.458,
+     "But the difference was small enough to be luck."
+    ],
+    [
+     632.738,
+     634.253,
+     "So it's background."
+    ],
+    [
+     634.533,
+     636.41,
+     "Nobody should trade the bath."
+    ]
+   ],
+   "end": 636.41
+  },
+  {
+   "start": 637.71,
+   "sents": [
+    [
+     637.71,
+     639.31,
+     "Next, forced trades."
+    ],
+    [
+     639.59,
+     643.387,
+     "Some of the biggest buyers and sellers in the world don't have a view at all."
+    ],
+    [
+     643.667,
+     645.033,
+     "They have a rule."
+    ]
+   ],
+   "end": 645.033
+  },
+  {
+   "start": 645.783,
+   "sents": [
+    [
+     645.783,
+     648.641,
+     "Take a pension fund worth 10 billion dollars."
+    ],
+    [
+     648.921,
+     652.591,
+     "Its rule says 60% shares and 40% bonds."
+    ],
+    [
+     652.871,
+     656.113,
+     "So 6 billion in shares, and 4 billion in bonds."
+    ]
+   ],
+   "end": 656.113
+  },
+  {
+   "start": 656.863,
+   "sents": [
+    [
+     656.863,
+     659.487,
+     "Shares have a good month, up 5%."
+    ],
+    [
+     659.767,
+     661.367,
+     "Bonds don't move."
+    ],
+    [
+     661.647,
+     666.575,
+     "Now the shares are worth 6.3 billion, and the whole fund is worth 10.3 billion."
+    ]
+   ],
+   "end": 666.575
+  },
+  {
+   "start": 667.325,
+   "sents": [
+    [
+     667.325,
+     669.309,
+     "The rule says 60%."
+    ],
+    [
+     669.589,
+     671.637,
+     "How much should be in shares now?"
+    ],
+    [
+     671.917,
+     674.392,
+     "60% of 10.3 billion."
+    ],
+    [
+     674.672,
+     677.04,
+     "And how much does the fund have to sell?"
+    ]
+   ],
+   "end": 677.04,
+   "ask": {
+    "q": "The fund holds $6.3 billion in shares and may hold $6.18 billion. How much must it sell?",
+    "at": 677.04,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 686.79,
+   "sents": [
+    [
+     686.79,
+     692.315,
+     "6.3 minus 6.18 is 0.12 billion, or 120 million dollars."
+    ],
+    [
+     692.595,
+     696.137,
+     "It sells shares and buys bonds, just because shares did well."
+    ],
+    [
+     696.417,
+     699.041,
+     "And the better they did, the more it has to sell."
+    ]
+   ],
+   "end": 699.041
+  },
+  {
+   "start": 700.341,
+   "sents": [
+    [
+     700.341,
+     703.007,
+     "Add up thousands of funds with the same rule."
+    ],
+    [
+     703.287,
+     706.423,
+     "You'd expect shares to sag at the end of a strong month."
+    ],
+    [
+     706.703,
+     708.517,
+     "It's a lovely idea."
+    ],
+    [
+     708.797,
+     710.098,
+     "Does it happen?"
+    ]
+   ],
+   "end": 710.098
+  },
+  {
+   "start": 710.848,
+   "sents": [
+    [
+     710.848,
+     715.008,
+     "We checked 229 months of the S&P 500."
+    ],
+    [
+     715.288,
+     720.152,
+     "After the strongest months, the last three days came out at plus 0.11%."
+    ],
+    [
+     720.432,
+     721.691,
+     "That's nothing."
+    ],
+    [
+     721.971,
+     724.317,
+     "If anything, it's the wrong way round."
+    ]
+   ],
+   "end": 724.317
+  },
+  {
+   "start": 725.067,
+   "sents": [
+    [
+     725.067,
+     727.499,
+     "So the sum is right, the fund does sell."
+    ],
+    [
+     727.779,
+     731.641,
+     "But everybody knows it's coming, and the market seems to have it covered."
+    ],
+    [
+     731.921,
+     735.099,
+     "A real mechanism isn't the same thing as a trade."
+    ]
+   ],
+   "end": 735.099
+  },
+  {
+   "start": 735.849,
+   "sents": [
+    [
+     735.849,
+     737.577,
+     "One thing did show up."
+    ],
+    [
+     737.857,
+     740.844,
+     "Currencies move further around the turn of the month."
+    ],
+    [
+     741.124,
+     746.137,
+     "On those four days, dollar pairs ranged about 7% beyond our normal forecast."
+    ],
+    [
+     746.417,
+     748.039,
+     "How far, that is."
+    ],
+    [
+     748.319,
+     749.577,
+     "Not which way."
+    ]
+   ],
+   "end": 749.577
+  },
+  {
+   "start": 750.877,
+   "sents": [
+    [
+     750.877,
+     752.264,
+     "Now the crowd."
+    ],
+    [
+     752.544,
+     756.384,
+     "Picture a small boat with forty people on it, spread out evenly."
+    ],
+    [
+     756.664,
+     758.84,
+     "Someone shouts, look, a dolphin."
+    ],
+    [
+     759.12,
+     760.827,
+     "The boat rocks a little."
+    ]
+   ],
+   "end": 760.827
+  },
+  {
+   "start": 761.577,
+   "sents": [
+    [
+     761.577,
+     764.926,
+     "Now put all forty on the left rail before anyone shouts."
+    ],
+    [
+     765.206,
+     769.537,
+     "It takes one more person, or one loud noise, and the whole thing goes over."
+    ]
+   ],
+   "end": 769.537
+  },
+  {
+   "start": 770.287,
+   "sents": [
+    [
+     770.287,
+     772.548,
+     "In markets, that's called positioning."
+    ],
+    [
+     772.828,
+     775.025,
+     "It means who already owns what."
+    ],
+    [
+     775.305,
+     779.7,
+     "If everyone who wants to buy has already bought, who's left to push the price up?"
+    ],
+    [
+     779.98,
+     783.436,
+     "And if something frightens them, they'll all want the same exit."
+    ]
+   ],
+   "end": 783.436
+  },
+  {
+   "start": 784.186,
+   "sents": [
+    [
+     784.186,
+     788.837,
+     "One place to look is a weekly American report called the Commitments of Traders."
+    ],
+    [
+     789.117,
+     792.829,
+     "It shows how big speculators are leaning in futures markets."
+    ],
+    [
+     793.109,
+     794.154,
+     "It's free."
+    ]
+   ],
+   "end": 794.154
+  },
+  {
+   "start": 794.904,
+   "sents": [
+    [
+     794.904,
+     796.952,
+     "But be careful what you ask of it."
+    ],
+    [
+     797.232,
+     799.856,
+     "The lean tells you how hard the boat could tip."
+    ],
+    [
+     800.136,
+     802.547,
+     "It doesn't tell you when, or who'll shout."
+    ]
+   ],
+   "end": 802.547
+  },
+  {
+   "start": 803.847,
+   "sents": [
+    [
+     803.847,
+     806.428,
+     "January 2021."
+    ],
+    [
+     806.708,
+     809.759,
+     "GameStop, an American chain of video game shops."
+    ],
+    [
+     810.039,
+     813.26,
+     "Many funds were sure it would fail, so they sold it short."
+    ],
+    [
+     813.54,
+     817.679,
+     "That means borrowing shares, selling them, and hoping to buy them back cheaper."
+    ]
+   ],
+   "end": 817.679
+  },
+  {
+   "start": 818.429,
+   "sents": [
+    [
+     818.429,
+     822.482,
+     "So many had done it that more shares were sold short than were free to trade."
+    ],
+    [
+     822.762,
+     824.661,
+     "Over 100%."
+    ],
+    [
+     824.941,
+     826.925,
+     "Everyone was on one rail."
+    ]
+   ],
+   "end": 826.925
+  },
+  {
+   "start": 827.675,
+   "sents": [
+    [
+     827.675,
+     830.107,
+     "Then small investors started buying."
+    ],
+    [
+     830.387,
+     831.944,
+     "The price rose."
+    ],
+    [
+     832.224,
+     836.704,
+     "A short seller loses money when that happens, and can be told to pay up or get out."
+    ],
+    [
+     836.984,
+     838.819,
+     "Getting out means buying."
+    ],
+    [
+     839.099,
+     840.997,
+     "Which pushes the price up."
+    ],
+    [
+     841.277,
+     843.304,
+     "Which forces out the next one."
+    ]
+   ],
+   "end": 843.304
+  },
+  {
+   "start": 844.054,
+   "sents": [
+    [
+     844.054,
+     848.15,
+     "It closed near 17 dollars on the first trading day of January."
+    ],
+    [
+     848.43,
+     852.121,
+     "On the 27th, it closed near 348."
+    ],
+    [
+     852.401,
+     855.195,
+     "About twenty times higher, in under four weeks."
+    ],
+    [
+     855.475,
+     858.206,
+     "And it sold the same games in the same shops."
+    ]
+   ],
+   "end": 858.206
+  },
+  {
+   "start": 858.956,
+   "sents": [
+    [
+     858.956,
+     862.263,
+     "That's an extreme case, so don't use it as your yardstick."
+    ],
+    [
+     862.543,
+     865.764,
+     "But it's the forced buyer again, for the third time today."
+    ]
+   ],
+   "end": 865.764
+  },
+  {
+   "start": 867.064,
+   "sents": [
+    [
+     867.064,
+     869.133,
+     "Here's the tempting next step."
+    ],
+    [
+     869.413,
+     872.656,
+     "If the crowd is leaning hard one way, bet the other way."
+    ],
+    [
+     872.936,
+     874.365,
+     "It sounds clever."
+    ],
+    [
+     874.645,
+     875.84,
+     "Does it work?"
+    ]
+   ],
+   "end": 875.84
+  },
+  {
+   "start": 876.59,
+   "sents": [
+    [
+     876.59,
+     877.849,
+     "We tested it."
+    ],
+    [
+     878.129,
+     884.401,
+     "Eight markets, with weekly reports, and the scoring done on 2018 to 2026."
+    ],
+    [
+     884.681,
+     887.774,
+     "Did an extreme lean tell you which way the price went next?"
+    ]
+   ],
+   "end": 887.774
+  },
+  {
+   "start": 888.524,
+   "sents": [
+    [
+     888.524,
+     889.847,
+     "It didn't pass."
+    ],
+    [
+     890.127,
+     892.623,
+     "And the markets disagreed with each other."
+    ],
+    [
+     892.903,
+     895.975,
+     "Gold went a little one way, the pound went the other."
+    ]
+   ],
+   "end": 895.975
+  },
+  {
+   "start": 896.725,
+   "sents": [
+    [
+     896.725,
+     898.197,
+     "That fits the boat."
+    ],
+    [
+     898.477,
+     901.079,
+     "Being crowded tells you a move could be violent."
+    ],
+    [
+     901.359,
+     903.706,
+     "It doesn't tell you who gets hurt first."
+    ],
+    [
+     903.986,
+     908.359,
+     "So a crowded trade is a reason to be smaller, not a reason to be clever."
+    ]
+   ],
+   "end": 908.359
+  },
+  {
+   "start": 909.659,
+   "sents": [
+    [
+     909.659,
+     914.054,
+     "Let's put our own results side by side, because the pattern is worth seeing."
+    ],
+    [
+     914.334,
+     915.934,
+     "First, what held up."
+    ]
+   ],
+   "end": 915.934
+  },
+  {
+   "start": 916.684,
+   "sents": [
+    [
+     916.684,
+     923.767,
+     "When the VIX for the next month climbs above the VIX for three months, people are paying more for protection now than for later."
+    ],
+    [
+     924.047,
+     928.164,
+     "We found that over the next five days, prices moved further than usual."
+    ],
+    [
+     928.444,
+     931.345,
+     "That happened in shares, in gold and in the yen."
+    ]
+   ],
+   "end": 931.345
+  },
+  {
+   "start": 932.095,
+   "sents": [
+    [
+     932.095,
+     934.869,
+     "And currencies at month-end, wider again."
+    ],
+    [
+     935.149,
+     937.261,
+     "Both of those are about how far."
+    ]
+   ],
+   "end": 937.261
+  },
+  {
+   "start": 938.011,
+   "sents": [
+    [
+     938.011,
+     939.824,
+     "Now the ones that failed."
+    ],
+    [
+     940.104,
+     942.131,
+     "Shares sagging at month-end."
+    ],
+    [
+     942.411,
+     944.672,
+     "The crowd telling you the direction."
+    ],
+    [
+     944.952,
+     946.765,
+     "Both are about which way."
+    ]
+   ],
+   "end": 946.765
+  },
+  {
+   "start": 947.515,
+   "sents": [
+    [
+     947.515,
+     949.905,
+     "So here's the honest use of all this."
+    ],
+    [
+     950.185,
+     954.579,
+     "The mood, the calendar and the crowd can help you judge how rough the sea might be."
+    ],
+    [
+     954.859,
+     958.465,
+     "None of them, in our tests, told us which way the boat would go."
+    ]
+   ],
+   "end": 958.465
+  },
+  {
+   "start": 959.765,
+   "sents": [
+    [
+     959.765,
+     961.429,
+     "One board to finish."
+    ],
+    [
+     961.709,
+     963.394,
+     "First, read the mood."
+    ],
+    [
+     963.674,
+     965.509,
+     "Risk-on or risk-off."
+    ],
+    [
+     965.789,
+     970.418,
+     "And in a scare, ask what they're scared of, because in the third case bonds fall too."
+    ]
+   ],
+   "end": 970.418
+  },
+  {
+   "start": 971.168,
+   "sents": [
+    [
+     971.168,
+     974.432,
+     "Second, don't trust your spread of assets on the worst day."
+    ],
+    [
+     974.712,
+     977.4,
+     "Correlation rises, and protection melts."
+    ]
+   ],
+   "end": 977.4
+  },
+  {
+   "start": 978.15,
+   "sents": [
+    [
+     978.15,
+     980.305,
+     "Third, know who's forced to trade."
+    ],
+    [
+     980.585,
+     982.206,
+     "A fund with a rule."
+    ],
+    [
+     982.486,
+     984.15,
+     "A borrower of yen."
+    ],
+    [
+     984.43,
+     986.478,
+     "A short seller being squeezed."
+    ]
+   ],
+   "end": 986.478
+  },
+  {
+   "start": 987.228,
+   "sents": [
+    [
+     987.228,
+     989.617,
+     "And fourth, know where the crowd is leaning."
+    ],
+    [
+     989.897,
+     992.18,
+     "It tells you how hard, not which way."
+    ]
+   ],
+   "end": 992.18
+  },
+  {
+   "start": 992.93,
+   "sents": [
+    [
+     992.93,
+     994.082,
+     "Last one."
+    ],
+    [
+     994.362,
+     996.239,
+     "Shares fall 3%."
+    ],
+    [
+     996.519,
+     998.119,
+     "Bonds fall as well."
+    ],
+    [
+     998.399,
+     999.765,
+     "The yen jumps."
+    ],
+    [
+     1000.045,
+     1002.135,
+     "What two things might be going on?"
+    ]
+   ],
+   "end": 1002.135,
+   "ask": {
+    "q": "Shares down 3%, bonds down too, yen up sharply. What two things might be going on?",
+    "at": 1002.135,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 1012.885,
+   "sents": [
+    [
+     1012.885,
+     1016.107,
+     "Bonds falling says it isn't a simple run to safety."
+    ],
+    [
+     1016.387,
+     1019.501,
+     "It could be fear of higher rates, or a scramble for cash."
+    ],
+    [
+     1019.781,
+     1023.088,
+     "And the yen says borrowed trades are being closed in a hurry."
+    ],
+    [
+     1023.368,
+     1026.504,
+     "You can't be certain, but now you know what to look at next."
+    ]
+   ],
+   "end": 1026.504
+  }
+ ]
+}

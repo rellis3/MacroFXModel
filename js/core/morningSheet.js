@@ -149,13 +149,29 @@ export function sizesOf({ market, size, fcDate, implied, bookDay = null, price, 
   return out;
 }
 
+const TAIL = { continue: 'more than usual for this market', fair: 'about normal for this market', exhaust: 'less than usual for this market' };
+/**
+ * ONE COMPARISON WITH THE OPTIONS (2026-12-30): the vol-clock dial's own figures (/api/vol-clock, the day's setup, scored forward), so this sheet, the Monitor, Assets and Options say
+ * one thing. The sheet had measured options against a forecast already built on option prices: the euro read 7% bigger here and 27% on the Monitor, the Nasdaq "the same" here and 18%
+ * smaller there. null when today's setup has no dial for the market: the older comparison above then stands. clock: the route's answer.
+ */
+export function clockSize(clock, market, date, price = null) {
+  const next = clock?.setup?.date > date && (clock.tiles ?? []).some(x => x.sym === market) ? clock.setup.date : null;
+  if (next) return { next, words: `The options comparison has moved on to the next session, ${dayText(next)}: see the Monitor.` };
+  const t = clock?.setup?.date === date ? (clock.tiles ?? []).find(x => x.sym === market) : null;
+  if (!t || !(t.ratio > 0) || !(t.sigma > 0)) return null;
+  const opt = t.ratio * t.sigma, by = Math.round(Math.abs(t.ratio - 1) * 100), size = by <= 2 ? 'about the same size of day as the forecast' : `a day ${by}% ${t.ratio > 1 ? 'bigger' : 'smaller'} than the forecast`;
+  return { ratio: t.ratio, tag: t.tag ?? null, forecast: { pct: t.sigma, dist: fin(price) ? distText(market, price * t.sigma / 100) : null }, options: { pct: r3(opt), dist: fin(price) ? distText(market, price * opt / 100) : null },
+    words: `Options price ${size}${TAIL[t.tag] ? `, ${TAIL[t.tag]}` : ''}.` };
+}
+
 /** The day's medium and high-impact releases for the market's currencies, its bank holidays, and the next release (the one the Pair tile names). */
 export function eventsOf(market, rows, impact, now, home = null) {   // home: the calendar's homeMoves, how much each release usually moves its home currency
-  const ccys = ccysOf(market), date = londonDate(now), mine = (rows ?? []).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time ?? e.date)), cc: evCcy(e) })).filter(e => ccys.includes(e.cc) && e.certainty !== 'expected');
-  const onDay = mine.filter(e => fin(e.ms) && londonDate(e.ms) === date), slim = e => ({ key: e.key ?? null, ms: e.ms, ccy: e.cc, name: String(e.label ?? e.event ?? e.title ?? ''), impact: /high/i.test(e.impact) ? 'high' : 'medium', estimate: e.estimate ?? e.forecast ?? null, actual: e.actual ?? null, past: e.ms <= now,
+  const ccys = ccysOf(market), date = londonDate(now), mine = (rows ?? []).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time ?? e.date)), cc: evCcy(e) })).filter(e => ccys.includes(e.cc));   // an expected date is kept and marked (2026-12-30: the sheet said JOLTS was next while the story above it named the ISM survey a day sooner)
+  const onDay = mine.filter(e => fin(e.ms) && londonDate(e.ms) === date), slim = e => ({ key: e.key ?? null, ms: e.ms, ccy: e.cc, name: String(e.label ?? e.event ?? e.title ?? ''), impact: /high/i.test(e.impact) ? 'high' : 'medium', estimate: e.estimate ?? e.forecast ?? null, actual: e.actual ?? null, past: e.ms <= now, sure: e.certainty !== 'expected',
     move: impact?.key && impact.key === e.key && impact.times ? { usualPct: impact.usual30Pct, ordinaryPct: impact.ordinary30Pct, times: impact.times, n: impact.n, words: impact.size } : null, home: home?.series?.[home.rows?.[e.key]] ?? null });
   const seen = new Set(), once = e => { const k = `${e.cc}|${e.ms}|${String(e.event ?? e.title).toLowerCase()}`; return !seen.has(k) && seen.add(k); };
-  const next = eventsAhead((rows ?? []).filter(e => e.certainty !== 'expected'), ccys, { now, ccyOf: evCcy })[0] ?? null;
+  const next = eventsAhead(rows ?? [], ccys, { now, ccyOf: evCcy })[0] ?? null;
   return { ccys, today: onDay.filter(e => /high|medium/i.test(e.impact ?? '')).filter(once).sort((a, b) => a.ms - b.ms).map(slim),
     holidays: [...new Set(onDay.filter(e => /holiday/i.test(e.impact ?? '')).map(e => e.cc))], next: next ? slim(next) : null };
 }
@@ -223,7 +239,7 @@ export function sheetOf(market, inp, now, { board = false } = {}) {
   return { market, version: VERSION, ...live, qlike: { ok: ql.ok, covered: ql.covered, why: ql.why }, median: rr && fin(rr.medianPct) && rr.forecastDate === date ? { pct: rr.medianPct, date: rr.forecastDate, basis: rr.basis ?? null, dist: fin(src.m?.open) ? distText(market, src.m.open * rr.medianPct / 100) : null } : null,
     chance: { word: COMPONENTS.m1.verdict, id: COMPONENTS.m1.ev, plain: COMPONENTS.m1.plain }, sessions: ref ? { asia: ref.asia0006 ?? null, london: ref.london0712 ?? null, partial: ref.partial ?? null } : null,
     optionDay: book?.oiAsOf ?? null, optionsWhy: inp.oi == null ? 'the option book has not answered yet' : !src.options.length ? (book?.withheld ? 'the option levels of this market are withheld today' : 'no option levels are held for this market') : null,
-    sizes: sizesOf({ market, size, fcDate: date, implied: inp.implied?.[impliedKeyFor(market)], bookDay: book?.oiAsOf ?? null, price: lm?.last ?? null, now, loading: inp.implied == null }),
+    sizes: { ...sizesOf({ market, size, fcDate: date, implied: inp.implied?.[impliedKeyFor(market)], bookDay: book?.oiAsOf ?? null, price: lm?.last ?? null, now, loading: inp.implied == null }), clock: clockSize(inp.clock, market, date, lm?.last ?? null) },
     events: ev, call: callOf(inp.calls?.data?.calls?.[market], !!inp.calls?.data?.calls), lead: leadOf((inp.horizon?.data?.items ?? []).find(x => x.id === market)), gap, flags, late, src };
 }
 /** The same sheet read again at the page's own live price (and the page's own option rows and calendar when it holds them). */

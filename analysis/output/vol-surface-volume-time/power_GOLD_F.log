@@ -1,0 +1,12 @@
+GOLD_F: 344179 rows 2017-10-02..2026-07-02 yes 17.1%  93s
+GOLD_F: control walk-forward done, 226781 test rows  453s
+GOLD_F: planted dose {'lambda': 0.0438, 'in_sample_add_pct': 0.301}  779s
+GOLD_F level placebo: -0.149 [-0.227, -0.061] h1 -0.194 h2 -0.098  1051s
+GOLD_F level planted: 0.151 [-0.039, 0.32] h1 0.165 h2 0.135  1426s
+GOLD_F gaps placebo: -0.042 [-0.099, 0.016] h1 -0.038 h2 -0.047  1849s
+GOLD_F gaps planted: 0.252 [0.081, 0.422] h1 0.295 h2 0.203  2174s
+GOLD_F speed placebo: -0.279 [-0.46, -0.079] h1 -0.083 h2 -0.507  2553s
+GOLD_F speed planted: 0.031 [-0.217, 0.284] h1 0.267 h2 -0.244  2807s
+GOLD_F acceleration placebo: -0.508 [-0.701, -0.313] h1 -0.547 h2 -0.463  3007s
+GOLD_F acceleration planted: -0.201 [-0.447, 0.058] h1 -0.211 h2 -0.19  3220s
+GOLD_F: done 3220s

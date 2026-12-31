@@ -1,7 +1,7 @@
 # The yield-spread book on 40 untouched years: an independent confirmation (Lesson 02 §05)
 
 *Pre-registered 2026-10-07, before the long dataset was built or any trade simulated. Part of
-`plans/WEEK_BEFORE_LESSON_4.md` (item 2). No Vote Atlas input.*
+`plans/archive/WEEK_BEFORE_LESSON_4.md` (item 2). No Vote Atlas input.*
 
 ## Why
 
@@ -63,7 +63,7 @@ anywhere, full span 1976/79/82 → 2026.
 ## What it decides
 
 - **PASS:** the book's edge is confirmed on independent data (odds of a real edge ~40% → ~90% by Lesson 02's
-  arithmetic). The long data then also gives meta-labelling the sample it lacked (`plans/WEEK_BEFORE_LESSON_4.md`
+  arithmetic). The long data then also gives meta-labelling the sample it lacked (`plans/archive/WEEK_BEFORE_LESSON_4.md`
   item 4, after a power check).
 - **FAIL:** the 2015+ edge did not hold in earlier decades. Treat it as regime-specific; the forward record decides.
 

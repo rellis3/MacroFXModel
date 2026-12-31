@@ -15,7 +15,7 @@
 
 ## 1. The claim
 
-From `plans/DIRECTION_RESEARCH_PROGRAMME.md` (P1). The one validated directional base rate in the repo is
+From `plans/archive/DIRECTION_RESEARCH_PROGRAMME.md` (P1). The one validated directional base rate in the repo is
 `post-fomc-usd-drift`: the dollar basket rose +26bp on average over the five sessions after an FOMC decision, positive
 65% of the time against 49% on other days. The placebo put it at the 99.8th percentile, and it held in both halves.
 The question here is whether the same thing happens after the other two decisions we hold dates for: **does the euro

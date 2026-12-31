@@ -293,7 +293,7 @@ const similarTxt = h => (h?.similar?.length ? `<span class="muted" title="${esc(
 /** One headline row. `printed` = the calendar feed's printed rows (a headline about a print we hold shows it). */
 export function rowHtml(h, { now, printed = null } = {}) {
   const t = tierOf(h), ch = impactChips(h) + droppedTxt(h) + printChip(printFor(h, printed));
-  return `<div class="nt-row${t === 1 ? ' t1' : ''}"><div class="nt-meta"><span class="mono">${esc(whenTxt(h.ms, now))}</span>${tierChip(t)}<span class="nt-src">${esc(sources(h))}</span>${similarTxt(h)}</div>
+  return `<div class="nt-row${t === 1 ? ' t1' : ''}"><div class="nt-meta"><span class="mono">${esc(whenTxt(h.ms, now))}</span>${tierChip(t)}<span class="nt-src">${esc(sources(h))}</span>${h.priceOff ? '<span class="chip" title="The price in this headline is far from the price now, so it is old or wrong. Today leaves it out.">old price in this headline</span>' : ''}${similarTxt(h)}</div>
 ${link(h)}${ch ? `<div class="nt-chips">${ch}</div>` : ''}${h.read?.why ? `<div class="muted nt-why">${esc(h.read.why)}${mixedRead(h.read.why) ? ' <span class="chip dn" title="The analyst calls the same print hot and soft; check the print">read contradicts itself</span>' : ''}</div>` : ''}${marketChips(h)}${reactionHtml(h)}</div>`;
 }
 export function listHtml(items, { now, limit = 120, printed = null } = {}) {
@@ -312,22 +312,23 @@ export const inPreset = (h, key) => !PRESETS[key] || PRESETS[key].rx.test(String
  * the rest open underneath. A headline on its own is drawn as before. `open` = the story names the reader has opened (kept across the two-minute refresh).
  */
 /** A story opens to its ten newest other headlines; the older ones are one more press away (one story ran about 17,000 px, review 30 Dec 2026). */
-export const STORY_CAP = 10;
+export const STORY_CAP = 10, QUIET_MS = 12 * 36e5;
 export function storyListHtml(items, { now, limit = 120, printed = null, open = null, board = false, singlesOpen = false } = {}) {
   if (!items?.length) return listHtml(items, { now, limit, printed });
-  const entries = groupStories(items), parts = [], lone = [], loneHs = []; let shown = 0, left = 0;
+  const entries = groupStories(items), parts = [], old = [], lone = [], loneHs = []; let shown = 0, left = 0;
   for (const e of entries) {
     if (shown >= limit) { left += e.items.length; continue; }
     shown += e.items.length;
-    // the board view: a tier-1 headline of the last day stays in the open; the other lone ones go under one fold
-    if (!e.story) { const r = rowHtml(e.latest, { now, printed }), top = board && tierOf(e.latest) === 1 && now - +e.latest.ms < 864e5; if (!board) parts.push(r); else if (top) lone.unshift(r); else { lone.push(r); loneHs.push(e.latest); } continue; }
+    // the board view: a tier-1 headline of the last day is already open in Top stories above it (31 Dec 2026: the same headlines stood twice), so every lone one goes under one fold
+    if (!e.story) { const r = rowHtml(e.latest, { now, printed }); if (!board) parts.push(r); else { lone.push(r); loneHs.push(e.latest); } continue; }
     const rest = e.items.slice(1);
-    parts.push(`<div class="nt-story" data-story="${esc(e.name)}"><div class="nt-story-h"><span class="chip gold">story</span> <b>${esc(e.label)}</b> <span class="muted">${e.count} headlines · first print ${esc(whenTxt(e.firstMs, now))} · latest ${esc(whenTxt(e.lastMs, now))}</span></div>${rowHtml(e.latest, { now, printed })}<details class="nt-story-more"${open?.has?.(e.name) ? ' open' : ''}><summary>the other ${rest.length} headline${rest.length === 1 ? '' : 's'} on this story</summary>${rest.slice(0, STORY_CAP).map(h => rowHtml(h, { now, printed })).join('')}${rest.length > STORY_CAP ? `<details class="nt-story-rest"><summary>show the ${rest.length - STORY_CAP} older headlines on this story</summary>${rest.slice(STORY_CAP).map(h => rowHtml(h, { now, printed })).join('')}</details>` : ''}</details></div>`);
+    // a story with nothing new for twelve hours leaves the top of the board: it opens from the line under the cards
+    (board && now - +e.lastMs > QUIET_MS ? old : parts).push(`<div class="nt-story" data-story="${esc(e.name)}"><div class="nt-story-h"><span class="chip gold">story</span> <b>${esc(e.label)}</b> <span class="muted">${e.count} headlines · first print ${esc(whenTxt(e.firstMs, now))} · latest ${esc(whenTxt(e.lastMs, now))}</span></div>${rowHtml(e.latest, { now, printed })}<details class="nt-story-more"${open?.has?.(e.name) ? ' open' : ''}><summary>the other ${rest.length} headline${rest.length === 1 ? '' : 's'} on this story</summary>${rest.slice(0, STORY_CAP).map(h => rowHtml(h, { now, printed })).join('')}${rest.length > STORY_CAP ? `<details class="nt-story-rest"><summary>show the ${rest.length - STORY_CAP} older headlines on this story</summary>${rest.slice(STORY_CAP).map(h => rowHtml(h, { now, printed })).join('')}</details>` : ''}</details></div>`);
   }
   const more = left ? `<p class="muted">${left} older headlines not shown; narrow the filters.</p>` : '';
   if (!board) return parts.join('') + more;
-  const openRows = lone.slice(0, lone.length - loneHs.length), folded = lone.slice(lone.length - loneHs.length), nw = loneHs[0];
-  return `${parts.length ? `<div class="nt-board">${parts.join('')}</div>` : ''}${openRows.join('')}${folded.length ? `<details class="nt-singles" data-fold="nt-singles"${singlesOpen ? ' open' : ''}><summary><b>${folded.length} headline${folded.length === 1 ? '' : 's'} on ${folded.length === 1 ? 'its' : 'their'} own</b> <span class="muted">newest ${esc(whenTxt(nw.ms, now))}: ${esc(nw.title)}</span></summary>${folded.join('')}</details>` : ''}${more}`;
+  const folded = lone, nw = loneHs[0], quiet = old.length ? `<details class="nt-singles" data-fold="nt-quiet"><summary><b>${old.length} older stor${old.length === 1 ? 'y' : 'ies'}</b> <span class="muted">nothing new for twelve hours</span></summary>${old.join('')}</details>` : '';
+  return `${parts.length ? `<div class="nt-board">${parts.join('')}</div>` : ''}${quiet}${folded.length ? `<details class="nt-singles" data-fold="nt-singles"${singlesOpen ? ' open' : ''}><summary><b>${folded.length} headline${folded.length === 1 ? '' : 's'} on ${folded.length === 1 ? 'its' : 'their'} own</b> <span class="muted">newest ${esc(whenTxt(nw.ms, now))}: ${esc(nw.title)}</span></summary>${folded.join('')}</details>` : ''}${more}`;
 }
 export { groupStories, storyCountText };
 export const TOP_CAP = 8;
@@ -377,7 +378,7 @@ export function pairCard(items, inst, { rating = null, now, name = inst } = {}) 
 export function latestLine(items, inst, rating = null, nowU = null, now = Date.now()) {
   // One euro headline was the news on twelve cards (review 2026-12-29). A currency pair takes the newest headline whose read moves its own non-dollar leg when
   // there is one from the 12 hours before its newest; otherwise its newest stays, and the read below names the currency it comes through.
-  const list = marketNews(items, inst, { n: 12, rating }), own = newsKeysFor(inst).filter(k => k !== 'USD'), isFx = newsKeysFor(inst).length === 2;
+  const list = marketNews((items ?? []).filter(h => !h?.priceOff), inst, { n: 12, rating }), own = newsKeysFor(inst).filter(k => k !== 'USD'), isFx = newsKeysFor(inst).length === 2;
   const x = (isFx ? list.find(e => own.some(k => +(e.h?.read?.impact ?? {})[k]) && !(+list[0].h.ms - +e.h.ms > 12 * 3600e3)) : null) ?? list[0];
   if (!x) return '';
   const im = x.h?.read?.impact ?? {}, keys = newsKeysFor(inst).filter(k => Number.isFinite(+im[k]) && +im[k] !== 0);

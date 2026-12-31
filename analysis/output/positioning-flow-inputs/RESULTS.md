@@ -170,7 +170,7 @@ prints them as tables. Notable:
 
   Where it could be measured (FX, next day), there is no information at the 1.3 pp level, alone or on top of the
   learner. That matches `squeeze-fuel`, `cot-positioning-factor` and the `bias-learner` FX null.
-- **P4 in `plans/BIAS_RESEARCH_SYNTHESIS.md`** is answered for t → t+1: positioning and flow data with history before
+- **P4 in `plans/archive/BIAS_RESEARCH_SYNTHESIS.md`** is answered for t → t+1: positioning and flow data with history before
   the lockbox give no new direction input. Keep recording the forward ones (the book on 16 instruments, the IBKR skew
   pull, the CME IV archive) so the bias-scoreboard can score them once 120+ days exist.
 - **Where the nulls point next** (each needs its own prereg; none is a result):

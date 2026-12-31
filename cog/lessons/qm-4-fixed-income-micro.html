@@ -13,7 +13,7 @@
   <div class="sl-topbar">
     <a class="sl-back" href="../hub.html">← COG hub</a>
     <div class="sl-toptitle">Fixed Income Fundamentals for Traders — Visual Guide</div>
-    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">17</span></div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">20</span></div>
   </div>
   <div class="sl-fullnote">Prefer the full derivation, four live charts, and a 6-question self-test?<a href="qm-4-fixed-income.html">Read the complete lesson →</a></div>
   <div class="sl-progress" id="sl-progress"></div>
@@ -67,6 +67,33 @@
 
     <section class="sl-slide" data-slide="4">
       <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">A bond is its payments</h2>
+      <p class="sl-sub">Example: $50 a year for three years, plus $1,000 back. Discount each payment at the market's yield and add up.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-tabs">
+          <button class="sl-tab active" data-panel="fim-pay-1">Yield 4%</button>
+          <button class="sl-tab" data-panel="fim-pay-2">Yield 5%</button>
+          <button class="sl-tab" data-panel="fim-pay-3">Yield 6%</button>
+        </div>
+        <div class="sl-panel active" id="fim-pay-1">
+          <div class="sl-row"><div class="sl-box">$48.08</div><div class="sl-arrow">+</div><div class="sl-box">$46.23</div><div class="sl-arrow">+</div><div class="sl-box">$933.45</div><div class="sl-arrow">=</div><div class="sl-box green">$1,027.75</div></div>
+          <div class="sl-verdict">Above $1,000: a premium. The bond pays more than the market asks, so it costs more.</div>
+        </div>
+        <div class="sl-panel" id="fim-pay-2">
+          <div class="sl-row"><div class="sl-box">$47.62</div><div class="sl-arrow">+</div><div class="sl-box">$45.35</div><div class="sl-arrow">+</div><div class="sl-box">$907.03</div><div class="sl-arrow">=</div><div class="sl-box blue">$1,000.00</div></div>
+          <div class="sl-verdict">Yield equals coupon, so the price is par.</div>
+        </div>
+        <div class="sl-panel" id="fim-pay-3">
+          <div class="sl-row"><div class="sl-box">$47.17</div><div class="sl-arrow">+</div><div class="sl-box">$44.50</div><div class="sl-arrow">+</div><div class="sl-box">$881.60</div><div class="sl-arrow">=</div><div class="sl-box red">$973.27</div></div>
+          <div class="sl-verdict">Below $1,000: a discount. Pay that and these payments earn you 6%.</div>
+        </div>
+      </div>
+      <p class="sl-p">Treasuries are quoted in 32nds, and a + is half a 32nd: 99-16+ is 99 + 16/32 + 1/64 = 99.515625.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
       <h2 class="sl-h2">Duration: how far does a yield move travel?</h2>
       <p class="sl-sub">Duration is roughly the percentage price change per 1% yield move. Longer maturity means higher duration means more rate sensitivity.</p>
       <div class="sl-card">
@@ -91,8 +118,20 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="5">
-      <div class="sl-kicker">Section 3</div>
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Three durations, one idea</h2>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">⚖️</div><div><h4>Macaulay: years</h4><p>The average wait for your money. The point where the payments balance on a ruler.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📐</div><div><h4>Modified: percent</h4><p>The % price move per point of yield. This is what people mean by "duration".</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">💵</div><div><h4>DV01: money</h4><p>Modified × position × 0.0001. The gain or loss for one basis point.</p></div></div>
+      </div>
+      <div class="sl-row"><div class="sl-box">No coupon 10.00 years</div><div class="sl-box amber">4% coupon 8.34 years</div><div class="sl-box green">8% coupon 7.50 years</div></div>
+      <p class="sl-p">Three 10-year bonds at a 4% yield. Bigger coupons pay you back sooner, so the balance point slides toward today. Only the bond with no coupon has a duration equal to its maturity.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
       <h2 class="sl-h2">See the line and the curve come apart</h2>
       <p class="sl-sub">A par bond with a 4.5% coupon. Drag the maturity and the yield move: the straight duration estimate against the exact price.</p>
       <div class="sl-card">
@@ -128,8 +167,8 @@
       <p class="sl-p">Try the 30-year with a 250 bp move: the straight line is wrong by several points. For small moves on short bonds, duration is all you need.</p>
     </section>
 
-    <section class="sl-slide" data-slide="6">
-      <div class="sl-kicker">Section 4</div>
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
       <h2 class="sl-h2">Why 2022 was historic, and why stocks have duration too</h2>
       <div class="sl-compare">
         <div class="sl-ccard neutral">
@@ -155,8 +194,8 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="7">
-      <div class="sl-kicker">Section 5</div>
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 7</div>
       <h2 class="sl-h2">The yield curve: pick a shape, then move it</h2>
       <p class="sl-sub">Yields against maturity: 3M, 2Y, 5Y, 10Y, 30Y. The dashed line is the preset; the solid line has your moves applied. Illustrative levels, not market data.</p>
       <div class="sl-card">
@@ -188,8 +227,8 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="8">
-      <div class="sl-kicker">Section 6</div>
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 8</div>
       <h2 class="sl-h2">Why an inverted curve is read as a recession warning</h2>
       <div class="sl-chain">
         <div class="sl-chain-link shock"><b>Fed tightens</b>Short rates (the 2Y) rise</div>
@@ -210,21 +249,47 @@
 <!-- DESK:END -->
     </section>
 
-    <section class="sl-slide" data-slide="9">
-      <div class="sl-kicker">Section 7</div>
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 9</div>
       <h2 class="sl-h2">Four ways the curve moves</h2>
-      <p class="sl-sub">Bull means yields fell, bear means yields rose. Steepener means the 2s10s gap widened, flattener means it narrowed.</p>
+      <p class="sl-sub">Bull means yields fell, bear means yields rose. Steepener means the 2s10s gap widened, flattener means it narrowed. Example moves in bp, all from +80.</p>
       <div class="sl-icard-grid">
-        <div class="sl-icard"><div class="sl-icard-badge">🐂</div><div><h4>Bull steepener</h4><p>Short rates fall faster than long. Fed cuts being priced; early recession or crisis response.</p></div></div>
-        <div class="sl-icard"><div class="sl-icard-badge">🐻</div><div><h4>Bear steepener</h4><p>Long rates rise faster than short. Growth or inflation expectations rising; recovery or inflation fear.</p></div></div>
-        <div class="sl-icard"><div class="sl-icard-badge">🛡️</div><div><h4>Bull flattener</h4><p>Long rates fall faster than short. Flight to quality; growth fears; long bonds as a haven.</p></div></div>
-        <div class="sl-icard"><div class="sl-icard-badge">🔨</div><div><h4>Bear flattener</h4><p>Short rates rise faster than long. Fed tightening; hikes expected to slow the economy; inversion risk.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🐂</div><div><h4>Bull steepener</h4><p>2Y −93, 10Y −37: gap +80 to +136. Fed cuts being priced; early recession or crisis response.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🐻</div><div><h4>Bear steepener</h4><p>2Y +27, 10Y +83: gap +80 to +136. Growth or inflation expectations rising.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🛡️</div><div><h4>Bull flattener</h4><p>2Y −27, 10Y −83: gap +80 to +24. Flight to quality; growth fears.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🔨</div><div><h4>Bear flattener</h4><p>2Y +93, 10Y +37: gap +80 to +24. Fed tightening; inversion risk.</p></div></div>
       </div>
-      <div class="sl-quote">As taught: steepening generally favours cyclicals, value and banks; flattening toward inversion calls for caution; a rapid un-inversion often comes right before the recession actually starts. None of these positioning rules is tested here.</div>
+      <div class="sl-quote">The two steepeners end at the same slope and mean opposite things. You need both words.</div>
     </section>
 
-    <section class="sl-slide" data-slide="10">
-      <div class="sl-kicker">Section 8</div>
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">Two sums: what is priced in, and how to size the slope</h2>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">The forward rate</span>
+          <ul>
+            <li>Example: 10-year 3.5%, 2-year 4.5%.</li>
+            <li>Ten years at 3.5 = 35.0. Two years at 4.5 = 9.0.</li>
+            <li>26.0 left over 8 years = <strong>3.25%</strong>.</li>
+            <li>That is the rate priced for years 3 to 10: "cuts are priced in".</li>
+          </ul>
+        </div>
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">The curve trade</span>
+          <ul>
+            <li>One basis point on $1m of 10-years: about $818.</li>
+            <li>On $1m of 2-years: about $190.</li>
+            <li>$4.3m of 2-years balances $1m of 10-years: 4.3 × 190 = $817.</li>
+            <li>A parallel move now cancels. Only the slope is left.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="sl-p">With equal dollars on each side, a "curve trade" is really a bet on the level of yields. The forward rate includes a term premium, so it is not a pure forecast.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 11</div>
       <h2 class="sl-h2">Credit spreads: the fear gauge</h2>
       <p class="sl-sub">Credit spread = corporate yield − Treasury yield. Treasury 4%, corporate 6% is a 200 bp spread: pay for default risk. Widening is fear, tightening is confidence.</p>
       <div class="sl-card">
@@ -236,14 +301,14 @@
         <div class="sl-verdict" id="fim-hy-band">Normal: healthy risk appetite</div>
         <div class="sl-note" id="fim-hy-speed">A slow drift: the level matters more than the speed here.</div>
       </div>
-      <p class="sl-p">The course's reasoning for why credit leads: bond investors are institutional, downside-focused and less swayed by narrative. Its example: HY spreads began widening in summer 2007, equities made new highs in October 2007. Direction and speed matter more than level; +20 bp in a day often precedes equity volatility. (The course's bands leave 700 to 800 bp unlabelled.)</p>
+      <p class="sl-p">The course argues that credit moves first: bond investors are institutional, downside-focused and less swayed by narrative. Its example: HY spreads began widening in summer 2007, equities made new highs in October 2007. Direction and speed matter more than level; +20 bp in a day is a stressed market now. (The course's bands leave 700 to 800 bp unlabelled.)</p>
 <!-- DESK:START -->
-      <div class="sl-stamp null" data-evidence="credit-leads-equities" data-evidence-date="2026-10-19"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Credit agrees with equities in the same window but did not lead them.</strong> On 22 years of Moody's spreads, widening was not followed by lower Nasdaq or S&amp;P returns, or by extra volatility, at 1, 5 or 20 sessions. One descriptive leg (ICE high-yield spread and next-week volatility) needs a longer series before it is a finding.</span></div>
+      <div class="sl-stamp null" data-evidence="credit-leads-equities" data-evidence-date="2026-10-19"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Credit agrees with equities in the same window but did not lead them.</strong> On 22 years of Moody's spreads, widening was not followed by lower Nasdaq or S&amp;P returns, or by extra volatility, at 1, 5 or 20 sessions. A later audit reopened the test's design, so this is the current verdict, not the last word.</span></div>
 <!-- DESK:END -->
     </section>
 
-    <section class="sl-slide" data-slide="11">
-      <div class="sl-kicker">Section 9</div>
+    <section class="sl-slide" data-slide="14">
+      <div class="sl-kicker">Section 12</div>
       <h2 class="sl-h2">Real yields and breakevens: nominal = real + breakeven</h2>
       <p class="sl-sub">TIPS pay a real yield. The gap between the nominal yield and the TIPS yield is the market's expected average inflation.</p>
       <div class="sl-card">
@@ -270,8 +335,8 @@
 <!-- DESK:END -->
     </section>
 
-    <section class="sl-slide" data-slide="12">
-      <div class="sl-kicker">Section 10</div>
+    <section class="sl-slide" data-slide="15">
+      <div class="sl-kicker">Section 13</div>
       <h2 class="sl-h2">Yields as the FX driver: watch the 2-year spread</h2>
       <div class="sl-row">
         <div class="sl-box">US 2Y 5% vs Germany 2Y 3%</div><div class="sl-arrow">→</div>
@@ -294,8 +359,8 @@
 <!-- DESK:END -->
     </section>
 
-    <section class="sl-slide" data-slide="13">
-      <div class="sl-kicker">Section 11</div>
+    <section class="sl-slide" data-slide="16">
+      <div class="sl-kicker">Section 14</div>
       <h2 class="sl-h2">Bonds leading equities: the cascade and the 5-minute scan</h2>
       <p class="sl-sub">The course's argument: bond investors are institutions, obsessed with downside, in the most liquid markets, so they react to macro first.</p>
       <div class="sl-row">
@@ -310,7 +375,7 @@
             <li>What are yields doing? Rising is a headwind for growth.</li>
             <li>What is the curve saying? Flattening or inverting means caution.</li>
             <li>What are credit spreads doing? Widening is a risk-off warning.</li>
-            <li>What is MOVE doing? Elevated means expect equity volatility.</li>
+            <li>What is MOVE doing? Elevated means rates are uncertain now, usually with equity volatility up too.</li>
             <li>Any divergence? Bonds warning, stocks rallying: be sceptical.</li>
           </ul>
         </div>
@@ -327,12 +392,13 @@
       </div>
       <p class="sl-p">The MOVE index is the bond market's VIX: under 80 calm, 80 to 120 normal, 120 to 150 elevated, over 150 stress (as the course gives it). Higher rates also lower price-to-earnings multiples through the discount rate, and the rate of change matters more than the level.</p>
 <!-- DESK:START -->
-      <div class="sl-stamp null" data-evidence="yields-to-fx-direction" data-evidence-date="2026-08-23"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Yield moves did not predict next-period direction.</strong> The coupling with FX and indices is real only in the same bar. The scan describes the market's present state; it is not a forecast of where a pair or index goes next.</span></div>
+      <div class="sl-stamp null" data-evidence="yields-to-fx-direction" data-evidence-date="2026-11-28"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Yield moves did not say where a currency goes next.</strong> The link is real only in the same bar. Looking ahead, 3 of 378 currency checks passed, against about 19 expected from luck.</span></div>
+      <div class="sl-stamp null" data-evidence="move-leads-vix" data-evidence-date="2026-12-18"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>MOVE does not lead the VIX.</strong> 0 of 12 checks passed on 5,873 days, 2002 to 2026. The two move together.</span></div>
 <!-- DESK:END -->
     </section>
 
-    <section class="sl-slide" data-slide="14">
-      <div class="sl-kicker">Section 12 · It actually happened</div>
+    <section class="sl-slide" data-slide="17">
+      <div class="sl-kicker">Section 15 · It actually happened</div>
       <h2 class="sl-h2">2022, then Silicon Valley Bank</h2>
       <div class="sl-callout amber">
         <div class="sl-callout-label">It actually happened</div>
@@ -353,8 +419,8 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="15">
-      <div class="sl-kicker">Section 13</div>
+    <section class="sl-slide" data-slide="18">
+      <div class="sl-kicker">Section 16</div>
       <h2 class="sl-h2">Quick check</h2>
       <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
 
@@ -404,7 +470,7 @@
       </div>
     </section>
 
-    <section class="sl-slide sl-vark" data-slide="16">
+    <section class="sl-slide sl-vark" data-slide="19">
       <div class="sl-kicker">Your call</div>
       <div class="tl-drill" data-date="2023-03-08">
     <div class="tl-drill-label">Scenario drill · 8 March 2023</div>
@@ -420,8 +486,8 @@
   </div>
     </section>
 
-    <section class="sl-slide" data-slide="17">
-      <div class="sl-kicker">Section 14</div>
+    <section class="sl-slide" data-slide="20">
+      <div class="sl-kicker">Section 17</div>
       <h2 class="sl-h2">What to carry forward</h2>
       <div class="sl-recap">
         <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Price and yield are opposites, by arithmetic: a fixed coupon plus a falling price is a rising yield.</p></div>
@@ -429,7 +495,7 @@
         <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Growth stocks have duration too (about 1/(r−g)), which is why the Nasdaq and long Treasuries often move together and why 2022 hurt both.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>The curve (2s10s, 3M–10Y, 2s30s) and the four curve moves are a vocabulary; an inversion is a warning with a 6 to 24 month variable lead, not a timer.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Credit spreads are the fear gauge, real yields (nominal − breakeven) drive gold and growth, and 2-year differentials are the course's main fundamental FX driver, with known exceptions.</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>"Bonds lead, equities follow" is a framework, not a result.<!-- DESK:START --> The desk's tests of credit leading equities and of yields predicting direction both came back null.<!-- DESK:END --></p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>"Bonds lead, equities follow" is a framework, not a result.<!-- DESK:START --> The desk's tests of credit leading equities, MOVE leading the VIX and yields predicting FX direction all came back null.<!-- DESK:END --></p></div>
       </div>
       <div class="sl-callout green">
         <div class="sl-callout-label">What this now lets you do</div>

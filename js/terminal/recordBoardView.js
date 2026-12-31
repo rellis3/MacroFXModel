@@ -55,9 +55,9 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
     if (S.busy) return; S.busy = true;
     try {
       const m = linked() ?? 'EURUSD';
-      const [calls, pressure, extra, vol, news, touch, release, analysts, book] = await Promise.all([j('/api/core/bias-call/record'), j('/api/core/range-pressure'), j('/api/markets-extra'),
+      const [bias, calls, pressure, extra, vol, news, touch, release, analysts, book] = await Promise.all([j('/api/core/macro-bias/record'), j('/api/core/bias-call/record'), j('/api/core/range-pressure'), j('/api/markets-extra'),
         j(`/api/desk-volcheck?inst=${encodeURIComponent(m)}&days=90`), j('/api/desk-news/record'), j('/api/core/line-touch'), j('/api/release-reactions?n=1'), j('/api/analyst-scorecard'), j('/api/evidence-week?days=30')]);
-      S.raw = { calls, pressure, extra, vol, news, touch, release, analysts, book }; S.market = m;
+      S.raw = { bias, calls, pressure, extra, vol, news, touch, release, analysts, book }; S.market = m;
     } finally { S.busy = false; S.at = Date.now(); }
     paint();
   }
@@ -96,6 +96,14 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
     try { const m = await import('./evidenceWeekView.js'); S.ev = m.mountEvidenceWeek(body, { fetchJson: async u => (await j(u)) ?? { ok: false, error: 'The Evidence Book week did not answer' } }); }
     catch (e) { body.innerHTML = `<p class="muted">Evidence week could not load (${String(e?.message ?? e).replace(/</g, '&lt;')}).</p>`; delete body.dataset.rbMounted; }
   }
+  // the SKEW study: the same card Macro drew (js/terminal/paperBoardsView.js), from the same feed
+  async function openSkew(body) {
+    if (globalThis.deskSurfaceOn?.('panel.macro.skewhist') === false) return;
+    if (!body || body.dataset.rbMounted) return; body.dataset.rbMounted = '1';
+    const mx = await j('/api/markets-extra').catch(() => null), t = mx ? globalThis.paperBoardById?.('panel.macro.skewhist', { 'markets-extra': mx }) : null;
+    body.innerHTML = t || '<p class="muted">The SKEW history did not load. Close this and open it again to retry.</p>'; if (!t) delete body.dataset.rbMounted;
+  }
+  const STUDY = { evidence: openEvidence, skewhist: openSkew };
   /** Open Record > Calls on the records table; with an id, on that row (the hand-off other tabs use: deskRecordBoard.open('size')). 'evidence' opens Evidence week. */
   function open(id = null) {
     document.querySelector('#tabsMerged button[data-g="record"]')?.click();
@@ -105,7 +113,7 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
       try { globalThis.deskOverviewSections?.show?.('desk'); } catch { /* the nav already opened it */ }
       setTimeout(() => {
         sync();
-        if (id === 'evidence') { const out = document.querySelector('#overview > .rb-studies > details'), d = document.querySelector('#overview [data-rb-study="evidence"]'); if (out) out.open = true; if (d) { d.open = true; openEvidence(d.querySelector('[data-rb-study-body]')); d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
+        if (STUDY[id]) { const out = document.querySelector('#overview > .rb-studies > details'), d = document.querySelector(`#overview [data-rb-study="${id}"]`); if (out) out.open = true; if (d) { d.open = true; STUDY[id](d.querySelector('[data-rb-study-body]')); for (const ms of [0, 900, 2200]) setTimeout(() => { if (d.open && vis(d)) window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - (document.querySelector('header')?.offsetHeight ?? 0) - 12, behavior: ms ? 'auto' : 'smooth' }); }, ms); } return; }
         const row = id ? document.getElementById(`rb-${id}`) : host(); row?.scrollIntoView({ block: id ? 'center' : 'start', behavior: 'smooth' });
         if (id && row) { row.classList.add('rb-flash'); setTimeout(() => row.classList.remove('rb-flash'), 2400); }
       }, 400);
@@ -132,7 +140,7 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
     const jp = e.target.closest?.('[data-rb-jump]'); if (jp) { const row = document.getElementById(`rb-${jp.dataset.rbJump}`); row?.scrollIntoView({ block: 'center', behavior: 'smooth' }); row?.classList.add('rb-flash'); setTimeout(() => row?.classList.remove('rb-flash'), 2400); return; }
     const eb = e.target.closest?.('[data-rb-empty]'); if (eb && eb.classList.contains('rb-emptybar')) { const st = stored(), w = eb.dataset.rbEmpty; if (st[w] === 'open') delete st[w]; else st[w] = 'open'; try { store()?.setItem(EMPTY_LS, JSON.stringify(st)); } catch { /* private window */ } emptyBars(); try { dispatchEvent(new Event('resize')); } catch { /* no window */ } return; }
     const sm = e.target.closest?.('summary'), d = sm?.parentElement;
-    if (d?.dataset?.rbStudy === 'evidence') setTimeout(() => { if (d.open) openEvidence(d.querySelector('[data-rb-study-body]')); }, 0);
+    if (STUDY[d?.dataset?.rbStudy]) setTimeout(() => { if (d.open) STUDY[d.dataset.rbStudy](d.querySelector('[data-rb-study-body]')); }, 0);
   });
 
   let t = null;

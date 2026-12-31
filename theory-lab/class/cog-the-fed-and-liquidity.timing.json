@@ -1,0 +1,1757 @@
+{
+ "slug": "cog-the-fed-and-liquidity",
+ "hash": "affccb29",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 971.027,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.565,
+     "Think of money the way you think of water in a house."
+    ],
+    [
+     5.845,
+     9.792,
+     "Two things matter: what the water costs, and how much of it is in the pipes."
+    ]
+   ],
+   "end": 9.792
+  },
+  {
+   "start": 10.542,
+   "sents": [
+    [
+     10.542,
+     14.489,
+     "The Federal Reserve, America's central bank, has a hand on both."
+    ],
+    [
+     14.769,
+     16.902,
+     "The price is its interest rate."
+    ],
+    [
+     17.182,
+     22.878,
+     "The amount is what people mean by liquidity, which is simply cash that can be spent or lent today."
+    ]
+   ],
+   "end": 22.878
+  },
+  {
+   "start": 23.628,
+   "sents": [
+    [
+     23.628,
+     25.975,
+     "Most people only watch the first one."
+    ],
+    [
+     26.255,
+     29.625,
+     "In this class we'll do both, and we'll do the sums by hand."
+    ],
+    [
+     29.905,
+     31.996,
+     "You need nothing but arithmetic."
+    ]
+   ],
+   "end": 31.996
+  },
+  {
+   "start": 33.296,
+   "sents": [
+    [
+     33.296,
+     35.003,
+     "First, who is in the room."
+    ],
+    [
+     35.283,
+     39.656,
+     "Nineteen people take part in a Fed rate meeting, and twelve of them vote."
+    ],
+    [
+     39.936,
+     41.963,
+     "They meet eight times a year."
+    ]
+   ],
+   "end": 41.963
+  },
+  {
+   "start": 42.713,
+   "sents": [
+    [
+     42.713,
+     48.942,
+     "They have two jobs: keep prices stable, which they define as 2% inflation, and keep people in work."
+    ],
+    [
+     49.222,
+     52.273,
+     "Someone more worried about prices is called a hawk."
+    ],
+    [
+     52.553,
+     55.454,
+     "Someone more worried about jobs is called a dove."
+    ]
+   ],
+   "end": 55.454
+  },
+  {
+   "start": 56.204,
+   "sents": [
+    [
+     56.204,
+     58.849,
+     "And here's the habit to build from day one."
+    ],
+    [
+     59.129,
+     65.892,
+     "Markets have usually guessed the decision already, so what moves them is the difference between what happens and what was expected."
+    ],
+    [
+     66.172,
+     69.479,
+     "Hold on to that, because it comes back three times today."
+    ]
+   ],
+   "end": 69.479
+  },
+  {
+   "start": 70.779,
+   "sents": [
+    [
+     70.779,
+     73.275,
+     "The Fed doesn't announce one interest rate."
+    ],
+    [
+     73.555,
+     75.347,
+     "It announces a range."
+    ],
+    [
+     75.627,
+     84.843,
+     "For example, from July 2023 to September 2024 the range was 5.25% to 5.50%."
+    ]
+   ],
+   "end": 84.843
+  },
+  {
+   "start": 85.593,
+   "sents": [
+    [
+     85.593,
+     91.267,
+     "The rate it is steering is the one banks and a few others charge each other to borrow cash overnight."
+    ],
+    [
+     91.547,
+     95.025,
+     "It's called the effective Fed funds rate, or EFFR."
+    ],
+    [
+     95.305,
+     99.699,
+     "It is an average of real deals, made by people who don't work for the Fed."
+    ]
+   ],
+   "end": 99.699
+  },
+  {
+   "start": 100.449,
+   "sents": [
+    [
+     100.449,
+     101.985,
+     "So there's a puzzle."
+    ],
+    [
+     102.265,
+     105.103,
+     "Nobody is forced to lend inside that range."
+    ],
+    [
+     105.383,
+     109.479,
+     "How does the Fed get thousands of strangers to land there, day after day?"
+    ],
+    [
+     109.759,
+     112.553,
+     "The answer is lovely, because it isn't a rule."
+    ],
+    [
+     112.833,
+     114.092,
+     "It's an offer."
+    ]
+   ],
+   "end": 114.092
+  },
+  {
+   "start": 115.392,
+   "sents": [
+    [
+     115.392,
+     118.379,
+     "Suppose you run a bank, and you have spare cash tonight."
+    ],
+    [
+     118.659,
+     123.757,
+     "You can leave it in your account at the Fed, take no risk at all, and earn 5.40%."
+    ],
+    [
+     124.037,
+     127.408,
+     "That payment is called interest on reserve balances."
+    ],
+    [
+     127.688,
+     129.928,
+     "Everybody says IORB."
+    ]
+   ],
+   "end": 129.928
+  },
+  {
+   "start": 130.678,
+   "sents": [
+    [
+     130.678,
+     134.795,
+     "Now a stranger rings and offers you 5% for the same cash."
+    ],
+    [
+     135.075,
+     136.398,
+     "Would you lend it?"
+    ],
+    [
+     136.678,
+     138.299,
+     "Pause and decide."
+    ]
+   ],
+   "end": 138.299,
+   "ask": {
+    "q": "The Fed pays you 5.40% for doing nothing. A stranger offers 5%. Do you lend?",
+    "at": 138.299,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 145.049,
+   "sents": [
+    [
+     145.049,
+     146.393,
+     "Of course not."
+    ],
+    [
+     146.673,
+     149.191,
+     "Why take a worse price and more risk?"
+    ],
+    [
+     149.471,
+     152.159,
+     "You'd say no, and so would every other bank."
+    ],
+    [
+     152.439,
+     154.38,
+     "So the offer does the work."
+    ],
+    [
+     154.66,
+     157.967,
+     "No bank lends for much less than the Fed already pays."
+    ]
+   ],
+   "end": 157.967
+  },
+  {
+   "start": 158.717,
+   "sents": [
+    [
+     158.717,
+     160.658,
+     "Think of it as a magnet."
+    ],
+    [
+     160.938,
+     163.498,
+     "The market rate gets pulled up towards it."
+    ]
+   ],
+   "end": 163.498
+  },
+  {
+   "start": 164.798,
+   "sents": [
+    [
+     164.798,
+     166.654,
+     "There's a gap in that plan."
+    ],
+    [
+     166.934,
+     169.259,
+     "Not everyone with cash is a bank."
+    ],
+    [
+     169.539,
+     174.702,
+     "Money market funds hold trillions of dollars, and they are not allowed to earn IORB."
+    ]
+   ],
+   "end": 174.702
+  },
+  {
+   "start": 175.452,
+   "sents": [
+    [
+     175.452,
+     178.588,
+     "So the Fed makes them their own offer, a touch lower."
+    ],
+    [
+     178.868,
+     182.943,
+     "They can park cash with the Fed overnight and earn 5.30%."
+    ],
+    [
+     183.223,
+     188.065,
+     "This one is called the overnight reverse repo facility, or ON RRP."
+    ],
+    [
+     188.345,
+     191.865,
+     "For them it is the floor: why lend to anybody else for less?"
+    ]
+   ],
+   "end": 191.865
+  },
+  {
+   "start": 192.615,
+   "sents": [
+    [
+     192.615,
+     195.069,
+     "Put the two together and you have a corridor."
+    ],
+    [
+     195.349,
+     199.829,
+     "Up here, a backstop at 5.50%, where banks can borrow from the Fed."
+    ],
+    [
+     200.109,
+     202.477,
+     "The magnet at 5.40%."
+    ],
+    [
+     202.757,
+     205.061,
+     "The floor at 5.30%."
+    ]
+   ],
+   "end": 205.061
+  },
+  {
+   "start": 205.811,
+   "sents": [
+    [
+     205.811,
+     208.179,
+     "And where did the market actually trade?"
+    ],
+    [
+     208.459,
+     211.168,
+     "At 5.33% on most days."
+    ],
+    [
+     211.448,
+     214.861,
+     "Trapped between two offers, without a single order being given."
+    ]
+   ],
+   "end": 214.861
+  },
+  {
+   "start": 216.161,
+   "sents": [
+    [
+     216.161,
+     218.316,
+     "That's the price of money today."
+    ],
+    [
+     218.596,
+     220.985,
+     "Now, what does the market expect next?"
+    ],
+    [
+     221.265,
+     224.593,
+     "There's a contract that tells you, called a Fed funds future."
+    ]
+   ],
+   "end": 224.593
+  },
+  {
+   "start": 225.343,
+   "sents": [
+    [
+     225.343,
+     227.498,
+     "Its price is written backwards."
+    ],
+    [
+     227.778,
+     232.13,
+     "Take 100, subtract the price, and you have the interest rate it expects."
+    ],
+    [
+     232.41,
+     237.061,
+     "A price of 96.08 means a rate of 3.92%."
+    ]
+   ],
+   "end": 237.061
+  },
+  {
+   "start": 237.811,
+   "sents": [
+    [
+     237.811,
+     239.581,
+     "But read the small print."
+    ],
+    [
+     239.861,
+     245.088,
+     "The contract pays out on the average rate over the whole month, not the rate after the meeting."
+    ],
+    [
+     245.368,
+     248.76,
+     "That one word, average, is where most people go wrong."
+    ]
+   ],
+   "end": 248.76
+  },
+  {
+   "start": 250.06,
+   "sents": [
+    [
+     250.06,
+     252.044,
+     "Here's an everyday version."
+    ],
+    [
+     252.324,
+     255.183,
+     "You average 60 miles an hour over a journey."
+    ],
+    [
+     255.463,
+     257.596,
+     "You did the first stretch at 50."
+    ],
+    [
+     257.876,
+     260.948,
+     "Then the last stretch must have been well above 60."
+    ]
+   ],
+   "end": 260.948
+  },
+  {
+   "start": 261.698,
+   "sents": [
+    [
+     261.698,
+     263.981,
+     "A Fed month works the same way."
+    ],
+    [
+     264.261,
+     269.402,
+     "Our example month has 30 days, and the new rate, whatever it is, starts on the 19th."
+    ],
+    [
+     269.682,
+     274.077,
+     "So 18 days are at the old rate, and only 12 days are at the new one."
+    ]
+   ],
+   "end": 274.077
+  },
+  {
+   "start": 274.827,
+   "sents": [
+    [
+     274.827,
+     281.227,
+     "The old rate is 3.88%, and the contract says the whole month averages 3.92%."
+    ],
+    [
+     281.507,
+     283.576,
+     "That looks like a tiny change."
+    ],
+    [
+     283.856,
+     287.205,
+     "It isn't, because only 12 days are doing all the work."
+    ]
+   ],
+   "end": 287.205
+  },
+  {
+   "start": 288.505,
+   "sents": [
+    [
+     288.505,
+     289.679,
+     "Let's do it."
+    ],
+    [
+     289.959,
+     292.625,
+     "Step one, what must the whole month add up to?"
+    ],
+    [
+     292.905,
+     297.193,
+     "30 days at 3.92 is 117.60."
+    ]
+   ],
+   "end": 297.193
+  },
+  {
+   "start": 297.943,
+   "sents": [
+    [
+     297.943,
+     300.653,
+     "Step two, take off the days we already know."
+    ],
+    [
+     300.933,
+     304.687,
+     "18 days at 3.88 is 69.84."
+    ],
+    [
+     304.967,
+     308.658,
+     "That leaves 47.76 for the last 12 days."
+    ]
+   ],
+   "end": 308.658
+  },
+  {
+   "start": 309.408,
+   "sents": [
+    [
+     309.408,
+     311.243,
+     "Step three, share it out."
+    ],
+    [
+     311.523,
+     316.131,
+     "47.76 divided by 12 is 3.98%."
+    ],
+    [
+     316.411,
+     322.085,
+     "So the market expects 3.98% after the meeting, against 3.88% now."
+    ],
+    [
+     322.365,
+     324.563,
+     "A rise of a tenth of a point."
+    ]
+   ],
+   "end": 324.563
+  },
+  {
+   "start": 325.313,
+   "sents": [
+    [
+     325.313,
+     328.598,
+     "The Fed normally moves a quarter of a point at a time."
+    ],
+    [
+     328.878,
+     332.547,
+     "So what chance of a quarter-point rise is the market pricing?"
+    ],
+    [
+     332.827,
+     334.513,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 334.513,
+   "ask": {
+    "q": "Expected rise: 0.10 of a point. A full move is 0.25. What chance is priced?",
+    "at": 334.513,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 344.263,
+   "sents": [
+    [
+     344.263,
+     348.337,
+     "0.10 divided by 0.25 is 40%."
+    ],
+    [
+     348.617,
+     352.201,
+     "That's how the probability you see quoted on the news gets made."
+    ],
+    [
+     352.481,
+     354.508,
+     "Now you can check it yourself."
+    ]
+   ],
+   "end": 354.508
+  },
+  {
+   "start": 355.808,
+   "sents": [
+    [
+     355.808,
+     357.963,
+     "Suppose you'd skipped the weighting."
+    ],
+    [
+     358.243,
+     365.005,
+     "You'd have seen a rise of 0.04, divided it by 0.25, and announced a 16% chance."
+    ],
+    [
+     365.285,
+     369.296,
+     "Same contract, same price, and an answer less than half the size."
+    ]
+   ],
+   "end": 369.296
+  },
+  {
+   "start": 370.046,
+   "sents": [
+    [
+     370.046,
+     371.689,
+     "So, first caution."
+    ],
+    [
+     371.969,
+     377.217,
+     "That 40% assumes only two things can happen, no change or one quarter point."
+    ],
+    [
+     377.497,
+     382.126,
+     "If a half-point move is possible, many different mixes would give you the same price."
+    ]
+   ],
+   "end": 382.126
+  },
+  {
+   "start": 382.876,
+   "sents": [
+    [
+     382.876,
+     384.284,
+     "Second caution."
+    ],
+    [
+     384.564,
+     392.073,
+     "If the meeting is near the end of the month, only a few days carry the new rate, so a hair's difference in the price swings the answer wildly."
+    ],
+    [
+     392.353,
+     395.767,
+     "Then the next month's contract is the cleaner one to read."
+    ]
+   ],
+   "end": 395.767
+  },
+  {
+   "start": 397.067,
+   "sents": [
+    [
+     397.067,
+     398.944,
+     "So that's the market's view."
+    ],
+    [
+     399.224,
+     403.555,
+     "The Fed publishes its own, four times a year, in a chart called the dot plot."
+    ],
+    [
+     403.835,
+     408.571,
+     "Each person in the room puts down one dot per year: where they think the rate should be."
+    ]
+   ],
+   "end": 408.571
+  },
+  {
+   "start": 409.321,
+   "sents": [
+    [
+     409.321,
+     413.822,
+     "Take the middle dot each year and you have the median, the number the headlines use."
+    ],
+    [
+     414.102,
+     415.894,
+     "But look at the spread as well."
+    ],
+    [
+     416.174,
+     418.819,
+     "When the dots bunch together, the room agrees."
+    ],
+    [
+     419.099,
+     423.195,
+     "When they scatter, it doesn't, and the middle one deserves less of your trust."
+    ]
+   ],
+   "end": 423.195
+  },
+  {
+   "start": 423.945,
+   "sents": [
+    [
+     423.945,
+     425.695,
+     "Now the bit people miss."
+    ],
+    [
+     425.975,
+     427.809,
+     "A dot is not a promise."
+    ],
+    [
+     428.089,
+     430.009,
+     "It isn't even a forecast."
+    ],
+    [
+     430.289,
+     434.855,
+     "It says: if the economy goes the way I expect, this is where I'd want the rate."
+    ],
+    [
+     435.135,
+     437.247,
+     "Change the if, and the dot moves."
+    ]
+   ],
+   "end": 437.247
+  },
+  {
+   "start": 437.997,
+   "sents": [
+    [
+     437.997,
+     442.093,
+     "It's like telling a friend you'll be there by six if the traffic is kind."
+    ],
+    [
+     442.373,
+     444.933,
+     "Nobody calls you a liar at half past."
+    ]
+   ],
+   "end": 444.933
+  },
+  {
+   "start": 446.233,
+   "sents": [
+    [
+     446.233,
+     448.665,
+     "And sometimes the traffic is dreadful."
+    ],
+    [
+     448.945,
+     455.878,
+     "In March 2021 the median dots said rates would stay near zero to the end of 2023."
+    ]
+   ],
+   "end": 455.878
+  },
+  {
+   "start": 456.628,
+   "sents": [
+    [
+     456.628,
+     458.249,
+     "Here is what happened."
+    ],
+    [
+     458.529,
+     464.567,
+     "By the end of 2022 the range was 4.25% to 4.50%."
+    ],
+    [
+     464.847,
+     469.092,
+     "By the end of 2023 it was a full point higher again."
+    ]
+   ],
+   "end": 469.092
+  },
+  {
+   "start": 469.842,
+   "sents": [
+    [
+     469.842,
+     472.423,
+     "The people writing the dots were not fools."
+    ],
+    [
+     472.703,
+     476.245,
+     "Inflation did something they didn't expect, so the if changed."
+    ],
+    [
+     476.525,
+     481.559,
+     "That's why you read the dots as a statement about today's thinking, never as a timetable."
+    ]
+   ],
+   "end": 481.559
+  },
+  {
+   "start": 482.859,
+   "sents": [
+    [
+     482.859,
+     484.673,
+     "Now put the two together."
+    ],
+    [
+     484.953,
+     489.433,
+     "In our example, the rate today is 4.375%."
+    ],
+    [
+     489.713,
+     494.299,
+     "The median dot for year-end says 3.875%."
+    ],
+    [
+     494.579,
+     496.542,
+     "That's two quarter-point cuts."
+    ]
+   ],
+   "end": 496.542
+  },
+  {
+   "start": 497.292,
+   "sents": [
+    [
+     497.292,
+     501.153,
+     "The market is pricing 4.125%."
+    ],
+    [
+     501.433,
+     502.543,
+     "One cut."
+    ],
+    [
+     502.823,
+     506.513,
+     "So the Fed is a quarter point gentler than traders expected."
+    ]
+   ],
+   "end": 506.513
+  },
+  {
+   "start": 507.263,
+   "sents": [
+    [
+     507.263,
+     509.034,
+     "That gap is the news."
+    ],
+    [
+     509.314,
+     515.074,
+     "If the dots had also said one cut, then the very same chart, on the very same day, would have been a shrug."
+    ],
+    [
+     515.354,
+     517.445,
+     "It isn't the level that matters."
+    ],
+    [
+     517.725,
+     519.879,
+     "It's the distance from what was priced."
+    ]
+   ],
+   "end": 519.879
+  },
+  {
+   "start": 521.179,
+   "sents": [
+    [
+     521.179,
+     522.95,
+     "That's the price of money."
+    ],
+    [
+     523.23,
+     524.617,
+     "Now for the pipes."
+    ],
+    [
+     524.897,
+     528.673,
+     "The Fed has a balance sheet, a list of what it owns and what it owes."
+    ],
+    [
+     528.953,
+     537.23,
+     "It grew from about $900 billion before the 2008 crisis to nearly $9 trillion in 2022."
+    ],
+    [
+     537.51,
+     541.073,
+     "We'll use round example numbers, in trillions of dollars."
+    ]
+   ],
+   "end": 541.073
+  },
+  {
+   "start": 541.823,
+   "sents": [
+    [
+     541.823,
+     545.3,
+     "It owns 8 trillion, mostly government and mortgage bonds."
+    ],
+    [
+     545.58,
+     551.319,
+     "It owes 8 trillion too, and what it owes is the interesting side, because that's where the cash is sitting."
+    ]
+   ],
+   "end": 551.319
+  },
+  {
+   "start": 552.069,
+   "sents": [
+    [
+     552.069,
+     554.757,
+     "Reserves are the banks' own cash at the Fed."
+    ],
+    [
+     555.037,
+     558.855,
+     "The RRP we've met, that's money funds parking overnight."
+    ],
+    [
+     559.135,
+     562.058,
+     "And the TGA is the government's current account."
+    ],
+    [
+     562.338,
+     564.642,
+     "Taxes go in, spending comes out."
+    ]
+   ],
+   "end": 564.642
+  },
+  {
+   "start": 565.392,
+   "sents": [
+    [
+     565.392,
+     567.824,
+     "Only the first box is in the pipes."
+    ],
+    [
+     568.104,
+     571.155,
+     "The other two are buckets standing beside the sink."
+    ]
+   ],
+   "end": 571.155
+  },
+  {
+   "start": 572.455,
+   "sents": [
+    [
+     572.455,
+     573.564,
+     "Move one."
+    ],
+    [
+     573.844,
+     576.34,
+     "The Fed buys half a trillion of bonds."
+    ],
+    [
+     576.62,
+     579.884,
+     "It pays by typing new reserves into the banks' accounts."
+    ],
+    [
+     580.164,
+     582.703,
+     "This is quantitative easing, QE."
+    ],
+    [
+     582.983,
+     585.628,
+     "The total rises, and so do reserves."
+    ]
+   ],
+   "end": 585.628
+  },
+  {
+   "start": 586.378,
+   "sents": [
+    [
+     586.378,
+     588.767,
+     "Move two runs the film backwards."
+    ],
+    [
+     589.047,
+     592.887,
+     "Bonds reach the end of their life and the Fed doesn't replace them."
+    ],
+    [
+     593.167,
+     595.13,
+     "The banks' cash pays the bill."
+    ],
+    [
+     595.41,
+     597.949,
+     "That's quantitative tightening, QT."
+    ],
+    [
+     598.229,
+     600.938,
+     "The total falls, and reserves fall with it."
+    ]
+   ],
+   "end": 600.938
+  },
+  {
+   "start": 601.688,
+   "sents": [
+    [
+     601.688,
+     606.104,
+     "If those were the only moves, you could watch the headline total and go home."
+    ],
+    [
+     606.384,
+     607.493,
+     "They aren't."
+    ]
+   ],
+   "end": 607.493
+  },
+  {
+   "start": 608.793,
+   "sents": [
+    [
+     608.793,
+     609.967,
+     "Move three."
+    ],
+    [
+     610.247,
+     613.34,
+     "Bonds run off again, half a trillion, same as before."
+    ],
+    [
+     613.62,
+     618.484,
+     "But this time it's the money funds who pay, with cash they had sitting in the RRP."
+    ],
+    [
+     618.764,
+     620.897,
+     "What happens to the banks' reserves?"
+    ],
+    [
+     621.177,
+     622.799,
+     "Pause and decide."
+    ]
+   ],
+   "end": 622.799,
+   "ask": {
+    "q": "QT again, but the money funds pay from the RRP. What happens to bank reserves?",
+    "at": 622.799,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 631.549,
+   "sents": [
+    [
+     631.549,
+     632.914,
+     "Nothing at all."
+    ],
+    [
+     633.194,
+     636.394,
+     "The RRP drops from 1.8 to 1.3."
+    ],
+    [
+     636.674,
+     638.445,
+     "Reserves stay at 3."
+    ],
+    [
+     638.725,
+     642.522,
+     "The headline shrinks by half a trillion, and the banks don't feel a thing."
+    ]
+   ],
+   "end": 642.522
+  },
+  {
+   "start": 643.272,
+   "sents": [
+    [
+     643.272,
+     645.32,
+     "This is not a classroom trick."
+    ],
+    [
+     645.6,
+     652.427,
+     "For much of 2023 the Fed was shrinking its bonds, while the RRP drained and reserves held up."
+    ],
+    [
+     652.707,
+     657.037,
+     "People shouting that QT was about to break something were watching the wrong box."
+    ]
+   ],
+   "end": 657.037
+  },
+  {
+   "start": 658.337,
+   "sents": [
+    [
+     658.337,
+     662.711,
+     "Moves four and five are sneakier still, because the headline doesn't move at all."
+    ],
+    [
+     662.991,
+     664.143,
+     "Move four."
+    ],
+    [
+     664.423,
+     668.433,
+     "The government collects taxes and saves 0.4 in its account."
+    ]
+   ],
+   "end": 668.433
+  },
+  {
+   "start": 669.183,
+   "sents": [
+    [
+     669.183,
+     672.362,
+     "That money left somebody's bank account to get there."
+    ],
+    [
+     672.642,
+     674.903,
+     "So reserves drop to 2.6."
+    ],
+    [
+     675.183,
+     677.253,
+     "The balance sheet still says 8."
+    ]
+   ],
+   "end": 677.253
+  },
+  {
+   "start": 678.003,
+   "sents": [
+    [
+     678.003,
+     679.24,
+     "Start again."
+    ],
+    [
+     679.52,
+     680.715,
+     "Move five."
+    ],
+    [
+     680.995,
+     685.069,
+     "Money funds take 0.4 out of the RRP and put it to work."
+    ],
+    [
+     685.349,
+     688.635,
+     "It lands in banks, so reserves rise to 3.4."
+    ],
+    [
+     688.915,
+     690.365,
+     "And the balance sheet?"
+    ],
+    [
+     690.645,
+     691.797,
+     "Still 8."
+    ]
+   ],
+   "end": 691.797
+  },
+  {
+   "start": 692.547,
+   "sents": [
+    [
+     692.547,
+     695.619,
+     "So one headline, and two opposite days in the pipes."
+    ]
+   ],
+   "end": 695.619
+  },
+  {
+   "start": 696.919,
+   "sents": [
+    [
+     696.919,
+     700.098,
+     "This is why people use a number called net liquidity."
+    ],
+    [
+     700.378,
+     705.221,
+     "Start with the total, then take off the two buckets, the TGA and the RRP."
+    ],
+    [
+     705.501,
+     709.191,
+     "8 minus 0.6 minus 1.8 is 5.6."
+    ]
+   ],
+   "end": 709.191
+  },
+  {
+   "start": 709.941,
+   "sents": [
+    [
+     709.941,
+     712.267,
+     "Let's run all five moves through it."
+    ],
+    [
+     712.547,
+     715.021,
+     "The change in the total is in blue."
+    ],
+    [
+     715.301,
+     717.755,
+     "The change in reserves is in green."
+    ]
+   ],
+   "end": 717.755
+  },
+  {
+   "start": 718.505,
+   "sents": [
+    [
+     718.505,
+     721.214,
+     "In three of the five, blue and green disagree."
+    ],
+    [
+     721.494,
+     724.609,
+     "The headline tells you one thing and the pipes say another."
+    ]
+   ],
+   "end": 724.609
+  },
+  {
+   "start": 725.359,
+   "sents": [
+    [
+     725.359,
+     727.108,
+     "And net liquidity?"
+    ],
+    [
+     727.388,
+     731.079,
+     "In every one of the five it moves by exactly the green number."
+    ],
+    [
+     731.359,
+     733.001,
+     "That's its whole job."
+    ],
+    [
+     733.281,
+     736.716,
+     "It's the banks' cash, worked out from the other side of the page."
+    ],
+    [
+     736.996,
+     741.903,
+     "The Fed publishes the ingredients every Thursday, so anyone can keep the tally."
+    ]
+   ],
+   "end": 741.903
+  },
+  {
+   "start": 743.203,
+   "sents": [
+    [
+     743.203,
+     746.232,
+     "Now a real day when both halves of this class met."
+    ],
+    [
+     746.512,
+     752.187,
+     "By the autumn of 2019 the Fed had been shrinking its balance sheet for nearly two years."
+    ],
+    [
+     752.467,
+     756.221,
+     "Bank reserves were down to roughly $1.4 trillion."
+    ]
+   ],
+   "end": 756.221
+  },
+  {
+   "start": 756.971,
+   "sents": [
+    [
+     756.971,
+     762.838,
+     "In the middle of September, company taxes were due and a big batch of new government bonds had to be paid for."
+    ],
+    [
+     763.118,
+     766.318,
+     "Cash poured out of the banks and into the government's account."
+    ],
+    [
+     766.598,
+     768.817,
+     "That's move four, on a bad day."
+    ]
+   ],
+   "end": 768.817
+  },
+  {
+   "start": 769.567,
+   "sents": [
+    [
+     769.567,
+     773.833,
+     "On the 17th, the rate the Fed steers printed at 2.30%."
+    ],
+    [
+     774.113,
+     777.207,
+     "The top of its range was 2.25%."
+    ],
+    [
+     777.487,
+     779.492,
+     "It went straight through the ceiling."
+    ]
+   ],
+   "end": 779.492
+  },
+  {
+   "start": 780.242,
+   "sents": [
+    [
+     780.242,
+     782.205,
+     "Why didn't the magnet hold it?"
+    ],
+    [
+     782.485,
+     785.13,
+     "Because IORB pulls lenders up."
+    ],
+    [
+     785.41,
+     787.629,
+     "It doesn't cap desperate borrowers."
+    ],
+    [
+     787.909,
+     790.981,
+     "When cash is scarce, people pay whatever it takes."
+    ]
+   ],
+   "end": 790.981
+  },
+  {
+   "start": 791.731,
+   "sents": [
+    [
+     791.731,
+     796.317,
+     "The Fed put cash back in that same morning, and by October it was buying again."
+    ],
+    [
+     796.597,
+     799.669,
+     "And notice, it learned where the limit was by hitting it."
+    ]
+   ],
+   "end": 799.669
+  },
+  {
+   "start": 800.969,
+   "sents": [
+    [
+     800.969,
+     803.188,
+     "So here's the tempting idea."
+    ],
+    [
+     803.468,
+     807.585,
+     "If net liquidity is rising, the pipes are filling, so shares should go up."
+    ],
+    [
+     807.865,
+     810.489,
+     "We tested it, and you should know what came back."
+    ]
+   ],
+   "end": 810.489
+  },
+  {
+   "start": 811.239,
+   "sents": [
+    [
+     811.239,
+     820.135,
+     "We took 786 Fridays from 2011 to 2026, using only numbers that had been published by each date."
+    ],
+    [
+     820.415,
+     827.754,
+     "After liquidity had been rising, the S&P 500 gained 1.09% on average over the next four weeks."
+    ],
+    [
+     828.034,
+     831.383,
+     "After it had been falling, 0.67%."
+    ]
+   ],
+   "end": 831.383
+  },
+  {
+   "start": 832.133,
+   "sents": [
+    [
+     832.133,
+     833.456,
+     "Right direction."
+    ],
+    [
+     833.736,
+     838.621,
+     "But the wobble around that gap runs from about minus half a point to plus 1.3."
+    ],
+    [
+     838.901,
+     841.099,
+     "Zero is comfortably inside."
+    ],
+    [
+     841.379,
+     844.131,
+     "So the honest verdict is: too small to tell."
+    ]
+   ],
+   "end": 844.131
+  },
+  {
+   "start": 844.881,
+   "sents": [
+    [
+     844.881,
+     847.142,
+     "The course lands in the same place."
+    ],
+    [
+     847.422,
+     850.473,
+     "It treats liquidity as a condition, not a signal."
+    ],
+    [
+     850.753,
+     853.035,
+     "Know which way the water is flowing."
+    ],
+    [
+     853.315,
+     855.043,
+     "Don't bet the house on it."
+    ]
+   ],
+   "end": 855.043
+  },
+  {
+   "start": 856.343,
+   "sents": [
+    [
+     856.343,
+     859.181,
+     "One last step, because the Fed isn't alone."
+    ],
+    [
+     859.461,
+     863.087,
+     "The European Central Bank, the ECB, sets its own rate."
+    ],
+    [
+     863.367,
+     867.762,
+     "And a currency pair is a comparison, so it cares about the gap between them."
+    ]
+   ],
+   "end": 867.762
+  },
+  {
+   "start": 868.512,
+   "sents": [
+    [
+     868.512,
+     869.813,
+     "Here's a check."
+    ],
+    [
+     870.093,
+     875.277,
+     "Suppose both banks raise rates by half a point on the same day, and everyone expected it."
+    ],
+    [
+     875.557,
+     878.245,
+     "What should that do to the euro against the dollar?"
+    ],
+    [
+     878.525,
+     880.147,
+     "Pause and decide."
+    ]
+   ],
+   "end": 880.147,
+   "ask": {
+    "q": "Both raise by 0.50, and both were fully expected. What happens to the euro against the dollar?",
+    "at": 880.147,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 888.897,
+   "sents": [
+    [
+     888.897,
+     890.155,
+     "Nothing much."
+    ],
+    [
+     890.435,
+     893.998,
+     "The gap hasn't changed, and neither has anybody's mind."
+    ],
+    [
+     894.278,
+     896.539,
+     "Two rate rises, and no news."
+    ]
+   ],
+   "end": 896.539
+  },
+  {
+   "start": 897.289,
+   "sents": [
+    [
+     897.289,
+     900.511,
+     "2022 was the other kind of year."
+    ],
+    [
+     900.791,
+     904.588,
+     "At the end of March the Fed was one point above the ECB."
+    ],
+    [
+     904.868,
+     910.287,
+     "By the end of September it was two and a half points above, because the Fed moved first and faster."
+    ]
+   ],
+   "end": 910.287
+  },
+  {
+   "start": 911.037,
+   "sents": [
+    [
+     911.037,
+     915.367,
+     "The euro slid all the way to one dollar, for the first time in twenty years."
+    ],
+    [
+     915.647,
+     920.597,
+     "That's policy divergence: two banks walking apart, faster than people expected."
+    ],
+    [
+     920.877,
+     924.61,
+     "And when the gap stopped growing, late that year, so did the euro's fall."
+    ]
+   ],
+   "end": 924.61
+  },
+  {
+   "start": 925.91,
+   "sents": [
+    [
+     925.91,
+     927.382,
+     "Let's gather it up."
+    ],
+    [
+     927.662,
+     930.969,
+     "The Fed holds its rate in a range by making offers."
+    ],
+    [
+     931.249,
+     936.71,
+     "IORB is the magnet for banks, and ON RRP is the floor for everyone else."
+    ]
+   ],
+   "end": 936.71
+  },
+  {
+   "start": 937.46,
+   "sents": [
+    [
+     937.46,
+     941.983,
+     "A futures price gives you the market's guess, but it's an average, so weight the days."
+    ],
+    [
+     942.263,
+     945.42,
+     "And the dots are the Fed's own guess, with an if attached."
+    ]
+   ],
+   "end": 945.42
+  },
+  {
+   "start": 946.17,
+   "sents": [
+    [
+     946.17,
+     950.266,
+     "The size of the balance sheet and the cash in the banks are two different things."
+    ],
+    [
+     950.546,
+     951.975,
+     "Ask who paid."
+    ]
+   ],
+   "end": 951.975
+  },
+  {
+   "start": 952.725,
+   "sents": [
+    [
+     952.725,
+     955.84,
+     "Rising liquidity is a condition, not a signal."
+    ],
+    [
+     956.12,
+     960.92,
+     "And through all of it, the news is the gap: what happened, against what was already expected."
+    ]
+   ],
+   "end": 960.92
+  },
+  {
+   "start": 961.67,
+   "sents": [
+    [
+     961.67,
+     966.918,
+     "The full lesson has the calculators, the whole five-move table, and practice sums to try."
+    ],
+    [
+     967.198,
+     968.627,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 968.627
+  }
+ ]
+}

@@ -128,7 +128,7 @@ Lessons 11–16 are the validation module. When each lesson lands, its check rep
 | L02 §05 | Breadth enters the evidence | process | **done**: TRIAL_LEDGER (94 tested, about 5 passes expected by luck) | keep current |
 | L02 §06 | Discovery rate declines | process | not built | with L02 §01–§04 |
 | L03 §01 | Layers, IR ≈ TC·IC·√BR | all | layers built and joined on daily-plan.html (forecast → room left → stop/size → record); no decision layer by evidence, so TC/BR not applicable | revisit when a validated directional book is sized through it |
-| L03 §01 | Meta-labelling | 6 | 3a (morning trust) FAIL then nothing left after the forecast fix; 3b stopped (direction from the forecast conflicts with L03 §02). **Re-aimed:** primary = yield-spread book, meta-label = forecast state → size | plans/LESSON_TARGET_REBUILD_PLAN.md step C |
+| L03 §01 | Meta-labelling | 6 | 3a (morning trust) FAIL then nothing left after the forecast fix; 3b stopped (direction from the forecast conflicts with L03 §02). **Re-aimed:** primary = yield-spread book, meta-label = forecast state → size | plans/archive/LESSON_TARGET_REBUILD_PLAN.md step C |
 | L03 §02 | Vol clustering, persistence, half-life | 3 | HAR-800 preferred, weekly reverting, IV-adjusted, Live Range. Step 1 shows the daily export over-reacts to regime (busy too wide, quiet too tight) | daily persistence fix, scored on the Step 1 yardstick |
 | L03 §03 | Jumps, excess kurtosis | 3, 7 | **done** (forge/JUMPS_PREREG.md): 6.6% of variance, 78% unscheduled, p90 event term FAIL; stop gap-risk table | use in layer 7 stops |
 | L04 §01 | Edge decay, value ∝ half-life, Little's law | process | **in the backtest 2026-10-19**: decay panel on forecast-line-backtest.html (rolling 52-week net R per trade; trend with yearly-block interval; implied half-life when the trend is significant). Rule A: no decay detectable (EURUSD −0.03 R/yr [−0.22, +0.17]) | add the same read to the forward scorecard |
@@ -148,6 +148,6 @@ Lessons 11–16 are the validation module. When each lesson lands, its check rep
 
 **Forecast Line Backtest (2026-10-18):** `forecast-line-backtest.html` + `scripts/backtest/build_line_backtest.py`: the chosen lines point-in-time for every day 2020-08 → 2026-08 (34 instruments), rule trades checked on 1-minute bars after costs, equity, by-year, line calibration, day browser with each layer's output. The place each new lesson's check is added. First read (exploratory, not a new registration): rule A, the registered rich-day break adapted to the chosen lines, 0.2σ stop / 5R: +0.27R gross, +0.16R net over 2,057 trades on 11 instruments, 6 of 7 years positive; fade/continue references B/C gross ≈ 0, net negative.
 
-Side study handed off 2026-10-06: Live Range moving lines across history + jump-through risk (plans/LIVE_RANGE_HISTORY_BRIEF.md).
+Side study handed off 2026-10-06: Live Range moving lines across history + jump-through risk (plans/archive/LIVE_RANGE_HISTORY_BRIEF.md).
 Parallel work: layers 1, 4 and 5 (DATA_SPEC, PATH MAP, remaining travel) are being built in another session; check
 `git log -- plans/` before touching them.

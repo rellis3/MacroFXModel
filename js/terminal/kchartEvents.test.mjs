@@ -78,6 +78,6 @@ test('option walls: today\'s lines are the core option list, named for this pric
     { kind: 'gamma_switch', book: 'whole', price: 101.2, headline: true }, { kind: 'call_wall', book: 'main', code: 'A', dte: 10, price: 101, headline: true },
     { kind: 'put_wall', book: 'main', code: 'A', dte: 10, price: 101, headline: false }, { kind: 'put_wall', book: 'main', code: 'A', dte: 10, price: 99.5, headline: true }, { kind: 'max_pain', book: 'main', code: 'A', dte: 10, price: 120, headline: true }] };
   const r = eventLines('NQ', bars5, null, now, null, { walls: true }, {}, market);
-  assert.deepEqual(r.lines.map(l => l.title), ['★ Gamma sign change · whole book', '★ Call wall · main 10d + Put OI above price · main 10d', '★ Put wall · main 10d']);
+  assert.deepEqual(r.lines.map(l => l.title), ['★ Gamma flip · whole book', '★ Call wall · main 10d + Put OI above price · main 10d', '★ Put wall · main 10d']);
   assert.equal(r.hasBook, true); assert.equal(r.lines[0].lineWidth, 2);
 });
