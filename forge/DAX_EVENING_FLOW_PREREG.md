@@ -178,7 +178,23 @@ buy and hold and is labelled so.
 
 ## Amendments
 
-*(A1 is still to come: it sets the §5 SD from the control sample before any filtered trade is scored.)*
+### A1 — 2026-12-31 — PRE-RESULTS
+
+`score.py --stage power` on `data/m1_bidask/dax_m1.parquet` (laptop), 2016-10-24 to 2026-08-21, 2,771,929 M1 rows,
+47,444 H1 bars, 9,626 eligible evening slots. The stage prints a spread and counts only: no mean return of any rule
+was printed or read. (A first power run used an unpushed duplicate of the script whose control was all slots, not the
+rejected ones; it printed the same SD and trade count and no mean. That duplicate was discarded.)
+
+| Cell | n | Outcome SD (standalone always-long trades) | MDE (80% power, α = 0.025) | Pass bar | Verdict |
+|---|---|---|---|---|---|
+| a net > 0 | 711 filtered trades | 38.1 bp | 4.4 bp | 3 bp | **UNDERPOWERED by design** |
+| b filtered − control | 711 vs 7,755 rejected slots (÷ 4 for overlap) | 38.1 bp | 5.2 bp | 3 bp | **UNDERPOWERED by design** |
+
+Consequence, fixed now: gate line 7 fails, so this run **cannot return VALIDATED and cannot return NULL**. It runs as
+a description. Whatever the numbers, the banked verdict is `UNDERPOWERED`, with the estimate and interval stated. The
+design can see an edge of about 4.4 bp a trade or more; it cannot rule out a smaller one.
+
+Also noted from the same run: 1.2% of M1 rows have high = low on both bid and ask (single-print minutes).
 
 ### A2 — 2026-12-31 — PRE-RESULTS
 
