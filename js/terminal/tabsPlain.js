@@ -1,0 +1,115 @@
+// js/terminal/tabsPlain.js: THE ANSWER FIRST on News, Insight, Monitor, Analytics and Book & history, in plain words.
+// Owner, 2026-12-30: "to the point analysis instead of proof and reason ... teaching me how to trade macro and how systems work together or against each other"
+// (plans/OWNER_DECISIONS.md, the plain-words rule). Same look as World and Assets (js/terminal/marketsPlain.js sayHtml).
+// Every figure is one the panels below print. A figure that is missing leaves its words out. A headline is quoted, never paraphrased, and nothing here says where price goes next.
+// Pure: no DOM, no fetch. Tested in tabsPlain.test.mjs.
+import { sayHtml } from './marketsPlain.js';
+import { pickHeadlines, NAME } from './worldStoryCore.js';
+import { instLabel } from './commandCore.js';
+
+const fin = v => typeof v === 'number' && Number.isFinite(v), cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '');
+const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`), sg = v => `${v > 0 ? '+' : '\u2212'}${Math.abs(v).toFixed(1)}%`, side = (v, min) => (fin(v) && Math.abs(v) >= min ? Math.sign(v) : 0);
+const tierOf = h => h?.read?.tier ?? h?.tier ?? 9, DAY = 864e5;
+
+// ── NEWS: the two or three stories moving prices, how each usually works, and whether prices agree today ──
+const RX = {
+  hike: t => /\b(fed|fomc|federal reserve)\b/i.test(t) && /\b(hikes?|hiking|hawkish|raise[sd]? rates|rate rises?|rate increases?)\b/i.test(t) && !/\b(breather|pause|dovish|finished|rate cuts?|cap)\b/i.test(t),
+  cut: t => /\b(fed|fomc|federal reserve)\b/i.test(t) && /\b(rate cuts?|cut(s|ting)? rates|dovish|easing)\b/i.test(t) && !/\b(hikes?|hawkish|no rate cuts?|pare|fade|without)\b/i.test(t),
+  oil: t => /\b(oil|crude|wti|brent)\b/i.test(t), war: t => /\b(strikes?|attacks?|houthis?|iran|war|missiles?|sanctions?|pipeline)\b/i.test(t), copper: t => /\bcopper\b/i.test(t) && /\btariffs?\b/i.test(t),
+};
+/** What usually happens against what has. xs = [{ n, want: 1|-1, got: 1|0|-1 }]. One sentence, or that prices have hardly answered. */
+export function check(xs) {
+  const w = x => `${x.n} ${/s$/.test(x.n) ? 'are' : 'is'} ${x.got > 0 ? 'up' : 'down'}`, ok = xs.filter(x => x.got && x.got === x.want).map(w), no = xs.filter(x => x.got && x.got === -x.want).map(w);
+  if (!ok.length && !no.length) return `Today ${list(xs.map(x => x.n))} ${xs.length > 1 || /s$/.test(xs[0]?.n) ? 'have' : 'has'} hardly moved.`;
+  if (!no.length) return `Today that is what we see: ${list(ok)}.`;
+  return ok.length ? `Today ${list(ok)}, as usual, but ${list(no)}, so something else is pulling there.` : `Today it is the other way round: ${list(no)}, so something else is in charge.`;
+}
+/** i = storyData inputs (news, live, today). -> { rows } or null. */
+export function newsSay(i) {
+  const now = i?.now ?? Date.now(), m = i?.live?.markets ?? {}, d = k => m[k]?.chgPct, H = (i?.news ?? []).filter(h => h?.title && fin(h.ms) && now - h.ms < DAY && h.ms <= now + 6e4 && tierOf(h) <= 3), hit = f => H.filter(h => f(h.title)), out = [], told = new Set();
+  if (!H.length) return null;
+  const c = k => side(i.today?.[k], 0.4), px = (k, min) => side(d(k), min), quote = hs => { const h = [...hs].sort((a, b) => /\d%/.test(b.title) - /\d%/.test(a.title) || tierOf(a) - tierOf(b) || b.ms - a.ms)[0]; return h ? ` \u201C${h.title.replace(/\s+-\s+Reuters$/, '').replace(/^investingLive [^:]{3,40}:\s*/, '')}\u201D.` : ''; };
+  const oilNews = hit(t => RX.oil(t)), o = d('BRENT') ?? d('WTI');
+  if (side(o, 1) && oilNews.length) {
+    const war = oilNews.filter(h => RX.war(h.title)), up = o > 0; ['BRENT', 'WTI'].forEach(k => told.add(k));
+    out.push({ s: Math.abs(m.BRENT?.nowU ?? 1), k: 'Oil', text: `Oil is ${up ? 'up' : 'down'} ${Math.abs(o).toFixed(1)}% today.${up && war.length ? ' Fighting near the countries that pump oil makes people worry that less will reach the market.' : quote(oilNews)} ${up ? 'Dearer' : 'Cheaper'} oil usually ${up ? 'helps' : 'hurts'} the Canadian dollar, because Canada sells it, and ${up ? 'hurts' : 'helps'} the yen, because Japan buys its oil from abroad. ${check([{ n: 'the Canadian dollar', want: up ? 1 : -1, got: c('CAD') }, { n: 'the yen', want: up ? -1 : 1, got: c('JPY') }])}` });
+  }
+  const cu = hit(RX.copper), cd = d('COPPER');
+  if (cu.length && side(cd, 1)) { told.add('COPPER'); out.push({ s: Math.abs(m.COPPER?.nowU ?? 1), k: 'Copper', text: `Copper is ${cd > 0 ? 'up' : 'down'} ${Math.abs(cd).toFixed(1)}% today on news of a US import tax.${quote(cu)} A tax like that lifts the price inside the US. It does not mean the world wants more copper, so it is a weaker reason than usual for the Australian dollar to rise.` }); }
+  const hk = hit(RX.hike), ct = hit(RX.cut), F = hk.length >= 2 && hk.length >= ct.length * 2 ? 1 : ct.length >= 2 && ct.length >= hk.length * 2 ? -1 : 0;
+  if (F) out.push({ s: 1.5, k: 'The Fed', text: `The headlines point to ${F > 0 ? 'more US interest rate rises' : 'US interest rate cuts'}. ${F > 0 ? 'Higher' : 'Lower'} US rates usually ${F > 0 ? 'lift the dollar and weigh on gold and shares' : 'weigh on the dollar and help gold and shares'}. ${check([{ n: 'the dollar', want: F, got: c('USD') }, { n: 'gold', want: -F, got: px('GOLD', 0.3) }, { n: 'US shares', want: -F, got: px('SPX500', 0.3) }])}` });
+  out.sort((a, b) => b.s - a.s);
+  if (!out.length) { const h = pickHeadlines(i.news, { now, max: 1 })[0]; out.push({ k: 'The story', text: h ? `No single story is moving prices. The headline rated highest: \u201C${h.title}\u201D.` : 'No headline of the last day is rated as moving markets.' }); }
+  if (F) told.add('GOLD');
+  const rest = Object.entries(m).filter(([k, x]) => !(NAME[k.slice(0, 3)] && NAME[k.slice(3)]) && !told.has(k) && fin(x?.nowU) && fin(x.chgPct) && Math.abs(x.nowU) >= 1).sort((a, b) => Math.abs(b[1].nowU) - Math.abs(a[1].nowU)).slice(0, 4);
+  if (rest.length) out.push({ k: 'Also moving', text: `${cap(list(rest.map(([k, x]) => `${instLabel(k)} (${sg(x.chgPct)})`)))} ${rest.length > 1 ? 'have' : 'has'} moved more than on a normal day too.` });
+  // the weekend and holidays: the prices are the last session's, so the words say so
+  const shut = i.live?.open === false, w = s => (shut ? s.replace(/\bToday\b/g, 'In the last session').replace(/\btoday\b/g, 'in the last session') : s);
+  return { rows: out.map(({ k, text }) => ({ k, text: w(text) })) };
+}
+export const newsHtml = i => sayHtml(newsSay(i), `What the news means${i?.live?.open === false ? '' : ' today'}`);
+
+// ── INSIGHT: what is out of the ordinary, why it matters, and that the rest is normal ──
+const HOT = 0.9, YIELDS = { us2y: '2-year', us5y: '5-year', us10y: '10-year', us30y: '30-year' };
+const NM = { ccc: 'the extra yield on the riskiest company debt', hy: 'the extra yield on risky company debt', ig: 'the extra yield on safer company debt', oil: 'oil', brent: 'oil', dxyIce: 'the dollar index', dxy: 'the dollar index', vix: 'the VIX fear gauge', gvz: 'the price of gold options', ovx: 'the price of oil options', rvx: 'the price of options on small US companies', move: 'the price of bond options', bei: 'the inflation rate US bond buyers expect', skew: 'the price of insurance against a crash', btc: 'bitcoin' };
+const WHY = { ccc: 1, hy: 1, ig: 1 };
+/** rank = unusualCore.js rankBundle(). -> { rows } or null. */
+export function unusualSay(rank) {
+  const R = (rank?.rows ?? []).filter(r => !r.stale && fin(r.score)); if (R.length < 10) return null;
+  const by = new Map(R.map(r => [r.key, r])), hot = R.filter(r => r.score >= HOT), out = [], used = new Set(), lvl = r => (r?.driver?.id === 'level' ? r.level.side : null), yrs = r => { const n = Math.round(r.years); return `${n} year${n === 1 ? '' : 's'}`; };
+  const y = hot.filter(r => YIELDS[r.key] && lvl(r)), hi = y.filter(r => lvl(r) === 'high'), lo = y.filter(r => lvl(r) === 'low'), Y = hi.length >= 2 ? hi : lo.length >= 2 ? lo : [];
+  if (Y.length) {
+    const up = Y === hi, t = by.get('us10y') ?? Y[0]; for (const r of R) if (YIELDS[r.key] || r.key === 'tips') used.add(r.key);
+    const dx = by.get('dxyIce') ?? by.get('dxy'), p = dx?.level?.pct, fit = !fin(p) ? '' : up ? (p >= 0.8 ? ' The dollar is high as well, so the two fit together.' : p <= 0.5 ? ' The dollar is not high, so the two are pulling against each other.' : '') : p <= 0.2 ? ' The dollar is low as well, so the two fit together.' : p >= 0.5 ? ' The dollar is not low, so the two are pulling against each other.' : ''; if (fit.includes('as well')) { used.add('dxyIce'); used.add('dxy'); }
+    out.push({ k: 'US yields', text: `US government bond yields are close to their ${up ? 'highest' : 'lowest'} in ${yrs(t)}: the ${YIELDS[t.key]} pays ${t.last.toFixed(2)}%. ${up ? 'High yields usually support the dollar and weigh on gold and shares, because safe bonds pay well.' : 'Low yields usually weigh on the dollar and help gold and shares, because safe bonds pay little.'}${fit}` });
+  }
+  const seen = new Set(), say = r => { const n = NM[r.key] ?? r.label; if (seen.has(n)) return null; seen.add(n); const k = +String(r.driver.id).slice(1);
+    return lvl(r) ? `${n} is close to its ${lvl(r) === 'high' ? 'highest' : 'lowest'} in ${yrs(r)}` : `${n} has had an unusually big ${r.moves[k].chg > 0 ? 'rise' : 'fall'} ${k === 1 ? 'in one day' : `over ${k} trading days`} (${r.moves[k].text.replace(/^-/, '\u2212')})`; };
+  const oth = hot.filter(r => !used.has(r.key)), top = oth.map(r => [r, say(r)]).filter(x => x[1]).slice(0, 3);
+  if (top.length) out.push({ k: Y.length ? 'Also' : 'Unusual', text: `${cap(top.map(x => x[1]).join('; '))}.${top.some(([r]) => WHY[r.key] && lvl(r) === 'high') ? ' When lenders ask more from weak companies, they are getting careful, which is usually an early sign of worry.' : ''}` });
+  if (!out.length) out.push({ k: 'Unusual', text: 'Nothing on this board is far from its own normal. Quiet days are the usual kind.' });
+  else out.push({ k: 'The rest', text: `${R.length - hot.length} of the ${R.length} markets and rates here are within their normal range.` });
+  return { rows: out };
+}
+export const unusualSayHtml = rank => sayHtml(unusualSay(rank), 'What is unusual, in short: to the last close');
+
+// ── MONITOR: the reader's own list ──
+/** rs = monitorCore.js buildRows() names in order; live = /api/market-live .markets. -> { rows } or null. */
+export function monitorSay(insts, live) {
+  const xs = (insts ?? []).map(id => ({ id, n: instLabel(id), ...(live?.[id] ?? {}) })).filter(x => fin(x.nowU) && fin(x.chgPct)); if (xs.length < 2) return null;
+  const by = [...xs].sort((a, b) => Math.abs(b.nowU) - Math.abs(a.nowU)), big = by.filter(x => Math.abs(x.nowU) >= 1), one = x => `${x.n} (${sg(x.chgPct)})`, out = [];
+  out.push({ k: 'Moving most', text: big.length ? `${cap(list(big.slice(0, 3).map(one)))} ${big.length > 1 ? 'have' : 'has'} moved further from today's open than on a normal day.${big.length > 3 ? ` So have ${big.length - 3} more on this list.` : ''}` : `Nothing on this list has moved further than on a normal day. The furthest is ${one(by[0])}.` });
+  const u = xs.filter(x => fin(x.rangeUsed)).sort((a, b) => b.rangeUsed - a.rangeUsed);
+  if (u.length >= 2) { const full = u.filter(x => x.rangeUsed >= 1); out.push({ k: 'Room left', text: full.length ? `${cap(list(full.slice(0, 4).map(x => x.n)))}${full.length > 4 ? ` and ${full.length - 4} more` : ''} ${full.length > 1 ? 'have' : 'has'} already had a normal day's range, high to low. ${full.length === u.length ? '' : `${u.at(-1).n} has used the least.`}`.trim() : `None has used up a normal day's range yet. ${u[0].n} has used the most (${Math.round(u[0].rangeUsed * 100)}%) and ${u.at(-1).n} the least (${Math.round(u.at(-1).rangeUsed * 100)}%).` }); }
+  return { rows: out };
+}
+export const monitorSayHtml = (insts, live) => sayHtml(monitorSay(insts, live), 'Your list in short');
+
+// ── ANALYTICS, THE DESK'S RECORD ──
+/** hist = /api/desk-history. The same days and sums as the chart under it (trackChart): counted days when there are any. */
+export function recordSay(hist) {
+  const all = (hist?.rows ?? []).filter(r => fin(r.score?.S)), rows = all.some(r => r.score.counts) ? all.filter(r => r.score.counts) : all; if (rows.length < 5) return null;
+  const sum = k => rows.reduce((a, r) => a + (fin(r.score[k]) ? r.score[k] : 0), 0), S = sum('S'), C = sum('control'), won = rows.filter(r => r.score.S > 0).length, u = v => `${Math.abs(v).toFixed(1)} normal day's moves`;
+  return { rows: [
+    { k: 'So far', text: `The desk's practice calls are ${S >= 0 ? 'ahead' : 'behind'} by about ${u(S)} in total over ${rows.length} days, with ${won} winning days. A much simpler version, one analyst alone, is ${C >= 0 ? 'ahead' : 'behind'} by ${Math.abs(C).toFixed(1)}.` },
+    { k: 'What it means', text: rows.length < 120 ? `It is too early to say the calls work: ${rows.length} days can come out like this by luck. The record is judged at 120 days.` : 'The record has reached the 120 days it is judged on.' },
+    { k: 'How to use it', text: 'Use the site to understand why markets are moving, not to copy its calls.' },
+  ] };
+}
+export const recordHtml = hist => sayHtml(recordSay(hist), 'The record in short');
+
+// ── BOOK & HISTORY ──
+/** hist = bookIntel.js rankHistory() (null until it has loaded, or when this login may not read it); reg = /api/regime. */
+export function bookSay({ hist = null, reg = null } = {}) {
+  const out = [], s = reg?.now?.scores, w = (v, up, dn) => (Math.abs(v) < 0.1 ? 'flat' : v > 0 ? up : dn);
+  if (fin(+s?.growth) && fin(+s?.inflation) && s.growth != null && s.inflation != null) {
+    const g = w(+s.growth, 'picking up', 'fading'), f = w(+s.inflation, 'picking up', 'fading');
+    out.push({ k: 'The economy', text: `${g === f ? `US growth and inflation are both ${g}` : `US growth is ${g} and inflation is ${f}`}. ${f === 'picking up' ? 'Rising inflation usually makes central banks raise rates or keep them high.' : f === 'fading' ? 'Falling inflation usually gives central banks room to cut rates.' : 'Steady inflation usually leaves central banks watching growth.'}` });
+  }
+  const r = hist?.meanRho, n = hist?.rhoN ?? 0;
+  if (fin(r) && n) out.push({ k: 'The ranking', text: `${Math.abs(r) < 0.2 || n < 20 ? `The desk ranks the currencies each morning. Over ${n} days that order has matched how they finished about as well as chance, so do not lean on it.` : r < 0 ? `The desk ranks the currencies each morning. Over ${n} days they have tended to finish the other way round, so do not lean on it.` : `The desk ranks the currencies each morning. Over ${n} days that order has matched how they finished better than chance would.`}` });
+  return out.length ? { rows: out } : null;
+}
+export const bookHtml = x => sayHtml(bookSay(x), 'History in short');
+
+if (typeof document !== 'undefined') globalThis.tabsPlain = { recordHtml, bookHtml };

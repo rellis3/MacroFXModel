@@ -1,8 +1,9 @@
 // js/terminal/linkStoryView.js: draws js/terminal/linkStoryCore.js on the tabs that hold the evidence: [data-lnk="rates"] (Rates), [data-lnk="data"] (Macro, Economy),
-// [data-lnk="credit"] (Macro, Credit), [data-lnk="world"] and [data-lnk="assets"] (js/terminal/marketsPlain.js) and [data-ccy-story] (Currencies). Figures from the loader Today and Pair share (js/terminal/storyData.js).
+// [data-lnk="credit"] (Macro, Credit), [data-lnk="world"] and [data-lnk="assets"] (js/terminal/marketsPlain.js), [data-lnk="news"] (js/terminal/tabsPlain.js) and [data-ccy-story] (Currencies). Figures from the loader Today and Pair share (js/terminal/storyData.js).
 import { loadStory, storyInputs } from './storyData.js';
 import { EIGHT, sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, CSS } from './linkStoryCore.js';
 import { worldHtml, assetsHtml } from './marketsPlain.js';
+import { newsHtml } from './tabsPlain.js';
 import { economyLead } from './macroLeadCore.js';
 import { pairName } from './ccyLineView.js';
 import { CHAIN_LINKS } from '../macroChain.js';
@@ -22,6 +23,7 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
       if (k === 'rates') put(b, meaningHtml(ratesMeaning(i)));
       else if (k === 'data') { const m = board(); put(b, m ? meaningHtml(dataMeaning(i, economyLead({ mb: m, now: i.now }).rows)) : ''); }
       else if (k === 'world') put(b, worldHtml(i.monitor));
+      else if (k === 'news') put(b, newsHtml(i));
       else if (k === 'assets') put(b, assetsHtml(i.live?.markets));
       else if (k === 'credit') put(b, creditMeaningHtml(i, CHAIN_LINKS));
       else if ('newSince' in b.dataset) { put(b, sinceHtml(sinceYesterday(i))); const r = b.parentElement; if (r?.id === 'changed' && r.firstElementChild !== b) r.prepend(b); }

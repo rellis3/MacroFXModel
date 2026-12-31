@@ -115,7 +115,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   const bt = bondsToday(bonds, ccy, usd ? null : 'USD'); if (bt) facts.push({ k: 'bonds', side: bt.side, text: bt.text });
   // what the country sells: a fact beside the move, never a proof
   const EX = { CAD: ['BRENT', 'oil', 'Canada sells oil'], AUD: ['COPPER', 'metals', 'Australia sells metals'] }[ccy], ex = EX && live?.markets?.[EX[0]]?.chgPct;
-  if (fin(ex) && Math.abs(ex) >= 1) facts.push({ k: EX[1], side: Math.sign(ex), text: `${EX[2]}, and ${EX[0] === 'BRENT' ? 'Brent' : 'copper'} is ${ex > 0 ? 'up' : 'down'} ${Math.abs(ex).toFixed(1)}% today` });
+  if (fin(ex) && Math.abs(ex) >= 1) facts.push({ k: EX[1], side: Math.sign(ex), ...(EX[0] === 'COPPER' && ex > 0 && (news ?? []).some(h => now - h.ms < DAY && /\bcopper\b/i.test(h.title) && /\btariffs?\b/i.test(h.title)) ? { tariff: true } : {}), text: `${EX[2]}, and ${EX[0] === 'BRENT' ? 'Brent' : 'copper'} is ${ex > 0 ? 'up' : 'down'} ${Math.abs(ex).toFixed(1)}% today` });
   // the mood: the currencies that usually rise when markets are calm, and the two that usually rise when they are not. The word is the core risk state's own
   const rd = String(risk?.data?.direction ?? ''), mood = rd.endsWith('-on') ? 1 : rd.endsWith('-off') ? -1 : 0, MS = { AUD: 1, NZD: 1, JPY: -1, CHF: -1 }[ccy];
   if (mood && MS) facts.push({ k: 'mood', side: mood * MS, text: `the mood in markets is ${risk.data.direction}, which usually goes with a ${mood * MS > 0 ? 'stronger' : 'weaker'} ${NAME[ccy].replace('Yen', 'yen')}` });

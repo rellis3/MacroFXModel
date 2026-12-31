@@ -101,3 +101,11 @@ test('the feed takes the one calendar\u2019s name and rating for the same print,
   const r = withCore(feed, core, { now }); assert.deepEqual(r.map(e => `${e.country} ${e.event} ${e.impact}`), ['EU CPI Flash Estimate y/y high', 'EU Core CPI Flash Estimate y/y high', 'US Nonfarm Payrolls high', 'US CPI y/y high']);
   assert.equal(feed[0].impact, 'low'); assert.deepEqual(withCore(feed, [], { now }).length, 3);
 });
+
+test('Australia: headline releases are rated when the store has no ForexFactory name for them, and the month\'s inflation row stands alone (2026-12-31)', () => {
+  const now = Date.parse('2026-12-31T07:00:00Z'), row = (event, at, previous, consensus = '') => ({ ms: Date.parse(at), country: 'Australia', event, released: false, raw: { previous, consensus } });
+  const jan = '2027-01-06T00:30:00Z', out = forwardEvents([row('CPI', jan, '1.3%'), row('CPI', jan, '3.9%'), row('Monthly CPI Indicator', jan, '4.90%', '4.50%'), row('CPI Index Number', jan, '103.64'), row('Employment Change', '2027-01-21T00:30:00Z', '17.9K'), row('Full Employment Change', '2027-01-21T00:30:00Z', '-41.8K')], {}, { now });
+  assert.deepEqual(out.map(e => [e.event, e.impact, e.prev]), [['Monthly CPI Indicator', 'high', '4.90%'], ['Employment Change', 'high', '17.9K']]);
+  assert.ok(forwardEvents([row('CPI', '2027-01-27T00:30:00Z', '3.9%'), row('Monthly CPI Indicator', '2027-01-27T00:30:00Z', '4.5%')], {}, { now }).some(e => /^CPI/.test(e.event)), 'a quarterly release keeps its own rows');
+  assert.equal(forwardEvents([row('Unemployment Rate', jan, '4.8%')], impactIndex([{ country: 'AU', event: 'Unemployment Rate', impact: 'Medium', ms: 1 }]), { now })[0].impact, 'medium', 'the store\'s own rating wins');
+});

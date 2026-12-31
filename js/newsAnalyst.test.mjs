@@ -1,7 +1,7 @@
 // Tests for js/newsAnalyst.js.   node js/newsAnalyst.test.mjs
 import assert from 'node:assert/strict';
 import { namedKeys } from './newsImpact.js';
-import { parseFeed, fromFinnhub, tagHeadline, mergeWire, validateRead, pick, pickWide, wireText } from './newsAnalyst.js';
+import { parseFeed, fromFinnhub, tagHeadline, mergeWire, validateRead, pick, pickWide, wireText, pricedLines } from './newsAnalyst.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 t('RSS and Atom, entities decoded', () => {
@@ -65,5 +65,10 @@ t('pick and text', () => {
   assert.deepEqual(pick(wire, { ccy: 'EUR' }).map(h => h.title), ['B']);
   assert.match(wireText([wire[1]]), /B — y \(EUR\+\)/);
   assert.match(wireText([{ ...wire[1], read: { impact: { USD: -2, EUR: 1 }, why: 'y' } }]), /\(USD−− EUR\+\)/);
+});
+t('the reader is told which way each bank is priced, and nothing about a bank with no price', () => {
+  const s = pricedLines({ USD: { bank: 'Fed', m12: { bp: 57.1 } }, AUD: { bank: 'RBA', m12: { bp: -44.9 } }, CHF: { bank: 'SNB', m12: { bp: 3 } }, NZD: { bank: 'RBNZ', m12: null } });
+  assert.equal(s, 'Fed (USD): rate RISES expected, about 0.57 points\nRBA (AUD): rate CUTS expected, about 0.45 points\nSNB (CHF): little change expected');
+  assert.equal(pricedLines(undefined), '');
 });
 console.log(`newsAnalyst: ${n} tests passed`);

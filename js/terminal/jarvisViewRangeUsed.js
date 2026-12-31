@@ -10,7 +10,7 @@ import { rangePoints, rangePointsCore, scatterFrame, rangeHeadline } from './jar
 
 const S = { pts: null, frame: null, label: null, at: 0, busy: null, err: false, p75: null };
 const F10 = '10px ui-monospace,monospace', F11 = '11px ui-monospace,monospace', F13 = '600 13px ui-monospace,monospace';
-const KEY = 'across = the fitted median high-low range of the forecast for today (% of price) · up = range traded so far · diagonal = a whole usual day traded · ◆ filled = past it, ○ hollow = inside it · a description, not a forecast';
+const KEY = 'across = the forecast normal high-low range for today (% of price) · up = range traded so far · diagonal = a whole usual day traded · ◆ filled = past it, ○ hollow = inside it · a description, not a forecast';
 const KEY_PH = 'across = usual range · up = traded so far · ◆ past the diagonal, ○ inside · not a forecast';
 
 export async function loadRange(api, force = false) {

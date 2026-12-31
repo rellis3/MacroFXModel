@@ -68,6 +68,30 @@ export function rateRow(row, index, { min = 0.8 } = {}) {
   return best && bestJ >= min ? { cc, name: best.name, impact: best.impact, score: +bestJ.toFixed(2), cands: ties } : null;
 }
 
+/**
+ * ForexFactory's own rating for Australia's headline releases, for when the store holds no ForexFactory row of that name (2026-12-31: Australian inflation on 6 January and jobs on
+ * 21 January were in Nasdaq's list and left out, because the statistics office refuses us and the store had only Nasdaq's names). Read from the held ForexFactory file
+ * (data/calendar/ff_calendar_2007_2025.csv), where every one of these is "High Impact Expected". A rating in the store always wins.
+ */
+export const KNOWN = { AU: ['CPI y/y', 'Employment Change', 'Unemployment Rate', 'Wage Price Index q/q', 'GDP q/q'] };
+export function withKnown(index = {}) {
+  const out = { ...index };
+  for (const [cc, names] of Object.entries(KNOWN)) {
+    const had = index?.[cc] ?? [], key = n => [...new Set(nameWords(n))].sort().join(' '), have = new Set(had.map(s => [...s.words].sort().join(' ')));
+    out[cc] = [...had, ...names.filter(n => !have.has(key(n))).map(name => ({ name, words: new Set(nameWords(name)), impact: 'high', last: null, lastRevised: null }))];
+  }
+  return out;
+}
+/**
+ * Australia's monthly inflation row stands alone. Nasdaq lists it beside "CPI" rows that carry the last QUARTER's figures as their previous (3.9% beside the month's 4.9%), so outside a quarterly
+ * release (the last ten days of January, April, July and October) those rows are left out.
+ */
+function monthlyCpiOnly(rows) {
+  const M = new Set(rows.filter(x => x?.country === 'Australia' && /^monthly cpi indicator$/i.test(String(x.event).trim())).map(x => Number(x.ms)));
+  const quarter = ms => { const d = new Date(ms); return d.getUTCMonth() % 3 === 0 && d.getUTCDate() >= 20; };
+  return M.size ? rows.filter(x => !(x?.country === 'Australia' && M.has(Number(x.ms)) && !quarter(Number(x.ms)) && /^cpi$/i.test(String(x.event).trim()))) : rows;
+}
+
 const PERIOD = n => (/y\/y|\byoy\b/i.test(n) ? 'y/y' : /m\/m|\bmom\b/i.test(n) ? 'm/m' : /q\/q|\bqoq\b/i.test(n) ? 'q/q' : null);
 const near = (a, b) => { const x = parseValue(a), y = parseValue(b); return !!(x && y && x.unit === y.unit && Math.abs(x.v - y.v) <= (x.unit === '%' ? 0.0501 : Math.max(1e-9, Math.abs(y.v) * 0.01))); };
 const clean = v => String(v ?? '').replace(/&nbsp;/gi, '').trim() || null;
@@ -106,8 +130,9 @@ function namePeriods(rows, cands) {
  * the BoJ's press conference, not its decision, so the 2026-12-18 BoJ was missing).
  */
 export function forwardEvents(nasRows = [], index, { now, after = now, decisions = [] } = {}) {
+  index = withKnown(index);
   const groups = new Map();
-  for (const x of nasRows ?? []) {
+  for (const x of monthlyCpiOnly(nasRows ?? [])) {
     if (!x || x.released || !(Number(x.ms) > after)) continue;
     const r = rateRow(x, index); if (!r) continue;
     const pre = MEMBER[x.country], event = pre && !new RegExp(`^${pre}\\b`, 'i').test(x.event) ? `${pre} ${x.event}` : x.event;
