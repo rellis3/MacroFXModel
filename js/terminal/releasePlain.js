@@ -18,6 +18,19 @@ const RULES = [
 ];
 /** The kind of release, or null. */
 export const kindOf = r => (r?.kind === 'auction' || r?.kind === 'fiscal' || r?.kind === 'holiday' ? null : (RULES.find(([, re]) => re.test(`${r?.label ?? ''} ${r?.event ?? ''}`)) ?? [null])[0]);
+const HOME = { USD: 'US', EUR: 'EU', GBP: 'GB', JPY: 'JP', AUD: 'AU', NZD: 'NZ', CAD: 'CA', CHF: 'CH' };
+const SHORT = [[/\bcpi\b/i, 'inflation (CPI)'], [/\bpce\b/i, 'inflation (PCE)'], [/\bppi\b/i, 'factory-gate prices (PPI)'], [/unemployment rate/i, 'unemployment rate'], [/non-?farm/i, 'jobs report'], [/unemployment claims|jobless claims/i, 'weekly jobless claims'], [/\bgdp\b/i, 'economic growth (GDP)'], [/^employment change/i, 'employment change'], [/^retail sales/i, 'retail sales']];
+/** A release in plain words for a sentence: "Swiss inflation (CPI)". r: { country | ccy, event, label }. A kind it has no plain word for keeps its own name. */
+export function plainName(r) {
+  const p = PLACE[r?.country] ?? PLACE[HOME[r?.ccy]] ?? r?.ccy ?? '', e = String(r?.label ?? r?.event ?? ''), t = SHORT.find(([rx]) => rx.test(e))?.[1];
+  return `${p} ${t ? `${/\bcore\b/i.test(e) ? 'core ' : ''}${t}` : e}`.trim();
+}
+const IS = [[/\bism\b.*(services|non-manufacturing)|services pmi/i, 'A survey of service firms; above 50 means growing.'], [/\bism\b|manufacturing pmi/i, 'A survey of factories; above 50 means growing.'], [/\bpmi\b/i, 'A survey of firms; above 50 means growing.'],
+  [/\bcore\b.*\bcpi\b/i, 'How fast shop prices are rising, leaving out food and energy.'], [/\bcpi\b|\bhicp\b/i, 'How fast shop prices are rising.'], [/\bpce\b/i, 'How fast prices are rising, on the measure the Fed prefers.'], [/\bppi\b/i, 'How fast prices are rising for firms.'],
+  [/jobless claims|unemployment claims/i, 'How many people asked for unemployment pay last week.'], [/non-?farm/i, 'How many jobs were added in the month.'], [/jolts|job openings/i, 'How many jobs firms are trying to fill.'], [/\badp\b/i, 'A payroll firm\u2019s own count of new jobs, before the official one.'],
+  [/unemployment rate/i, 'The share of people looking for work who have none.'], [/earnings|wage/i, 'How fast pay is rising.'], [/\bgdp\b/i, 'How much the whole economy grew.'], [/retail sales/i, 'How much people spent in shops.'], [/minutes/i, 'The notes of the bank\u2019s last meeting.']];
+/** What the release is, in a few words, for a reader who has not met it. '' when there is no plain line for it. */
+export const whatIs = r => IS.find(([rx]) => rx.test(`${r?.label ?? ''} ${r?.event ?? ''}`))?.[1] ?? '';
 /** The one line, or ''. r: a calendar row ({ country, event, label, kind }). */
 export function releaseSay(r) {
   const cc = AREA[r?.country], k = kindOf(r); if (!cc || !k) return '';

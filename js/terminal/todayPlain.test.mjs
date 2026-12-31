@@ -3,7 +3,7 @@ import { shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, 
 const x = o => ({ ccy: 'JPY', move: 'Strong today, flat over the week', dir: 1, facts: [], head: null, text: 'Full text (29 Dec).', fit: '', next: '', ...o });
 test('no fact on the side of the move is said as no clear reason, never filled in', () => {
   const t = plainWhy(x({ facts: [{ k: 'rates', side: -1, span: 'month' }, { k: 'mood', side: -1 }], head: { title: 'Yen gains on talk', src: 'FXStreet', ms: 0 } }));
-  assert.equal(t, 'The yen is strong today, even though interest rates and the market mood point the other way. The news: “Yen gains on talk”.'); assert.doesNotMatch(plainWhyHtml(x({ head: { title: '<b>x</b>' } })), /<b>x/);
+  assert.equal(t, 'The yen is strong today, even though its yields have lost ground against US ones over the past month and the market mood of recent weeks usually hurts it. The news: “Yen gains on talk”.'); assert.doesNotMatch(plainWhyHtml(x({ head: { title: '<b>x</b>' } })), /<b>x/);
 });
 test('a currency is where it is because of the facts on that side; partly, when another stands against it', () => {
   const f = [{ k: 'rates', side: 1, span: 'month' }, { k: 'bank', side: 0, prob: 0.84, date: '2027-01-27' }];
@@ -11,7 +11,7 @@ test('a currency is where it is because of the facts on that side; partly, when 
   assert.equal(plainWhy(x({ ccy: 'USD', move: 'Firm today and strong over the week', facts: [{ k: 'bonds', side: 1 }, ...f] })), 'The dollar is firm today because US yields are up today. Behind it: US yields have risen over the past month and markets expect the Fed to raise rates on 27 Jan.');
   assert.match(plainWhy(x({ ccy: 'USD', facts: [{ k: 'bonds', side: 1 }, ...f, { k: 'data', side: -1 }] })), /partly because/); assert.match(plainWhy(x({ facts: [{ k: 'data', side: 1, today: true }] })), /because its last data beat forecasts/); assert.match(plainWhy(x({ dir: -1, move: 'Weak today, flat over the week', facts: [] })), /no clear reason/);
   assert.equal(plainWhy(x({ ccy: 'CAD', dir: 0, facts: [{ k: 'oil', side: -1 }] })), 'The Canadian dollar has barely moved, even though oil, which Canada sells, is down today.');
-  assert.match(plainWhy(x({ dir: -1, move: 'Flat today, soft over the week', facts: [{ k: 'data', side: -1 }] })), /The yen is flat today and soft over the week because its last data missed/); assert.match(moreHtml(x({})), /<details.*Full text \(29 Dec\)/);
+  assert.match(plainWhy(x({ dir: -1, move: 'Flat today, soft over the week', facts: [{ k: 'data', side: -1 }] })), /The yen is flat today and soft over the week\. Behind the week's move: its last data missed/); assert.match(moreHtml(x({})), /<details.*Full text \(29 Dec\)/);
 });
 test("today's shares explain the yen and the Aussie where they moved the usual way, and the weeks-old mood steps aside", () => {
   assert.equal(plainWhy(x({ sp: -0.9, facts: [{ k: 'mood', side: -1 }] })), 'The yen is strong today because shares are falling, which usually helps it.');

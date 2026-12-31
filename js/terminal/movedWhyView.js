@@ -25,11 +25,20 @@ function causeHtml(c, unit, seen = null, label = '') {
   return `<li class="mw-c mw-${esc(c.kind)}"><span class="mono mw-t">${esc(c.time ?? 'day')}</span> <span class="chip mw-k">${esc(KIND[c.kind] ?? c.kind)}</span> ${esc(c.text)} <span class="muted">· ${esc(c.after ? (c.laterPush ? 'after the biggest part of the move: it came before a second, smaller push' : 'after the biggest part of the move, so not its cause') : c.timing)}</span>${react}${c.against ? ' <span class="mw-nr" title="the 30 minutes after it went against the day\'s direction, so it is unlikely to be the cause">· the market went the other way after</span>' : ''}${read}</li>`;
 }
 
+/** The headline that belongs to the market itself is offered first (31 Dec 2026: a euro headline stood as the reason for oil). */
+const OWN_RX = { BRENT: /\b(oil|crude|brent|wti|opec)\b/i, WTI: /\b(oil|crude|brent|wti|opec)\b/i, GOLD: /\bgold\b/i, SILVER: /\bsilver\b/i, COPPER: /\bcopper\b/i, NATGAS: /natural gas|natgas/i };
+const ownFirst = (id, cs) => { const rx = OWN_RX[id]; return rx ? [...cs].sort((a, b) => rx.test(b.text) - rx.test(a.text)) : cs; };
+/** The mover in one plain line: when the biggest part came, and what the site holds beside it. */
+export function plainMove(r) {
+  const rx = OWN_RX[r.id], c = (r.causes ?? []).find(x => !x.noReact && !x.after && !x.against && (!rx || rx.test(x.text))), pk = r.peak ? `the biggest part came between ${r.peak.fromHm} and ${r.peak.toHm}, ` : '';
+  const t = `${pk}${c ? `${c.time ? `after this at ${c.time}` : 'on the day of this'}: ${c.text}` : 'with no clear cause in what the site holds'}`;
+  return `${t[0].toUpperCase()}${t.slice(1)}${/[.!?]$/.test(t) ? '' : '.'}`;
+}
 /** One mover. maxCauses > 0 is the short form (Today): the causes it reacted to, and a count of what printed without a reaction; 0 lists everything. */
 export function moverHtml(r, { callOf = null, maxCauses = 0, seen = null } = {}) {
   const call = typeof callOf === 'function' && r.group !== 'yield' ? callOf(r.id) : null, dl = deskLine(call, r);
   const peak = r.peak ? `<span class="muted" title="the hour (at most) that moved most in the day's direction, M15 bars">biggest part ${esc(r.peak.fromHm)}–${esc(r.peak.toHm)}${fin(r.peak.share) ? (r.peak.share > 1 ? ` (${esc(sg(r.peak.move, r.unit === 'bp' ? 1 : 2, r.unit === 'bp' ? ' bp' : '%'))} in that hour, more than the net move: part was given back after)` : ` (${Math.round(r.peak.share * 100)}% of the move)`) : ''}</span>` : '<span class="muted" title="no intraday bars for this market: causes are matched by day only">day level</span>';
-  const all = r.causes ?? [], short = maxCauses > 0, flat = all.filter(c => c.noReact), late = all.filter(c => !c.noReact && c.after), cs = short ? all.filter(c => !c.noReact && !c.after) : all;
+  const all = ownFirst(r.id, r.causes ?? []), short = maxCauses > 0, flat = all.filter(c => c.noReact), late = all.filter(c => !c.noReact && c.after), cs = short ? all.filter(c => !c.noReact && !c.after) : all;
   const shownC = short ? cs.slice(0, maxCauses) : cs, moreC = cs.length - shownC.length;
   const flatNote = (short && flat.length ? `<li class="mw-c mw-flat">${plural(flat.length, 'other item')} printed that session with no reaction (the World tab lists them)</li>` : '')
     + (short && late.length ? `<li class="mw-c mw-flat">${plural(late.length, 'item')} came after the biggest part of the move, so ${late.length === 1 ? 'it is' : 'they are'} not its cause (the World tab lists them)</li>` : '');
@@ -41,7 +50,7 @@ export function moverHtml(r, { callOf = null, maxCauses = 0, seen = null } = {})
   const desk = dl && dl.rel !== 'flat' ? `<div class="mw-desk"><span class="chip ev-row${dl.rel === 'against' ? ' gold' : ''}" title="Evidence, not a call: the market's call is the desk book's">${esc(dl.text)}</span></div>` : '';
   // the same market's figure on the cards and the tape counts from 00:00 London: both are printed, each with its start
   const mid = fin(r.sinceMidnight) ? ` <span class="muted mono" title="The same market measured from 00:00 London, the figure on its asset card and on the price tape. The first figure counts from the New York close, two hours or so earlier.">(${esc(sg(r.sinceMidnight, 2, '%'))} since 00:00 London)</span>` : '';
-  return `<div class="mw-row${unusual(r) ? '' : ' mw-ord'}" data-id="${esc(r.id)}"><div class="mw-hd"><b>${esc(r.label)}</b> <span class="mono ${cls(r.move)}">${esc(moveTxt(r))}</span>${mid} <span class="mono mw-z${Math.abs(r.z) >= 2 ? ' mw-zbig' : ''}" title="the move over the spread of this market's daily moves in the past year">z ${esc(sg(r.z, 1))}</span> ${peak}</div>${causes}${fin(r.chance) ? `<div class="muted mw-chance" title="How often at least one of as many items, placed at random times in the session, would have lined up with this move the same way">By chance alone an item would line up with this move ${Math.round(r.chance * 100)}% of the time, so ${r.chance >= 0.5 ? 'treat the match as weak' : 'the match is worth a look, not proof'}.</div>` : ''}${rates}${desk}</div>`;
+  return `<div class="mw-row${unusual(r) ? '' : ' mw-ord'}" data-id="${esc(r.id)}"><div class="mw-hd"><b>${esc(r.label)}</b> <span class="mono ${cls(r.move)}">${esc(moveTxt(r))}</span>${mid}</div><p class="mw-say">${esc(plainMove(r))}</p><details class="tdy-n mw-work" data-fold="mw-${esc(r.id)}"><summary>The details: how unusual it is, every matched item and its timing</summary><div class="mw-hd"><span class="mono mw-z${Math.abs(r.z) >= 2 ? ' mw-zbig' : ''}" title="the move over the spread of this market's daily moves in the past year">z ${esc(sg(r.z, 1))}</span> ${peak}</div>${causes}${fin(r.chance) ? `<div class="muted mw-chance" title="How often at least one of as many items, placed at random times in the session, would have lined up with this move the same way">By chance alone an item would line up with this move ${Math.round(r.chance * 100)}% of the time, so ${r.chance >= 0.5 ? 'treat the match as weak' : 'the match is worth a look, not proof'}.</div>` : ''}${rates}${desk}</details></div>`;
 }
 
 /** THE ONE "WHAT MOVED" LEAD (site map section 3, 2026-12-30): three panels each named a different biggest mover because each used its own measure. The lead line of this
@@ -72,7 +81,7 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
   const day = `<span title="This panel's day is the trading session: from the New York close (17:00 New York) to the next. The tiles above count from 00:00 London, so a move made between the two starts is in this panel's figure and not in theirs.">${s.mode === 'today' ? 'today so far' : 'last full day'} · ${esc(dayTxt(s.date))}${since}</span>`;
   if (!movers.length) return `<div class="card mw-card" data-surface="${esc(surface)}">${head(day)}<p class="muted">${esc((data.skipped ?? []).length && data.skipped.every(x => /no price|no print/.test(x.why ?? '')) ? 'No market has a price for this session yet: a holiday, or it has not opened.' : 'No market moved enough to rank (or no z yet) for this session.')}</p></div>`;
   const big = movers.filter(unusual), ord = movers.filter(r => !unusual(r)), seen = max > 0 && !dedupe ? null : new Map(), row = r => moverHtml(r, { callOf, maxCauses, seen });
-  const nBig = data.unusual ?? big.length, sub = `${day} · ${nBig ? `${nBig} past an ordinary day's move` : 'nothing unusual'}`;
+  const nBig = data.unusual ?? big.length, sub = `${day} · ${nBig ? `${nBig} moved more than usual for them` : 'nothing unusual'}`;
   const top = ord[0] ?? null, part = s.partial ? ' A part day is measured against full days, so early readings are small.' : '';
   const quiet = big.length ? '' : `<p class="mw-quiet"><b>Nothing unusual${s.partial ? ' so far' : ''}.</b> ${data.rankedPrices ? `None of the ${data.ranked} markets ranked here` : 'No market'} has moved more than one ordinary day's move${top ? `; the largest is ${esc(top.label)} ${esc(moveTxt(top))} (z ${esc(sg(top.z, 1))})` : ''}.${part}</p>`;
   const divider = ord.length && big.length ? '<div class="mw-div muted">Inside an ordinary day\'s move (under z 1)</div>' : '';
@@ -81,7 +90,7 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
   const shown = full ? [...big, ...ord.slice(0, keepOrd)] : big.slice(0, max), restBig = full ? [] : big.slice(max), restOrd = ord.slice(keepOrd), rest = [...restBig, ...restOrd];
   const body = shown.map(row).join('');
   const more = rest.length ? `<div class="mw-more" hidden>${restBig.map(row).join('')}${divider}${restOrd.map(row).join('')}</div><button class="btn mw-all" type="button" data-mw-all data-n="${movers.length}">Show all ${movers.length}</button>` : '';
-  const pending = movers.some(r => r.rates?.pending) ? 'today\'s government yields are not published yet' : '';
+  const pending = movers.some(r => r.rates?.pending) ? 'official government yields for today come out tonight' : '';
   // say exactly what is covered: a market the live layer shows that could not be ranked is named with the reason, never silently absent
   const out = (data.skipped ?? []).filter(x => x.group && x.group !== 'yield'), outTxt = out.length ? `not ranked: ${out.slice(0, 6).map(x => `${x.label ?? x.id} (${x.why})`).join(', ')}${out.length > 6 ? ` and ${out.length - 6} more` : ''}` : '';
   const foot = [`ranked by z among ${data.ranked ?? movers.length} markets${data.rankedPrices ? ` (${data.rankedPrices} of the ${data.priceUniverse} prices${data.ranked > data.rankedPrices ? ', the rest government yields' : ''})` : ''}`, outTxt, data.heldBack ? `${data.heldBack} held-back release${data.heldBack === 1 ? '' : 's'} not used` : '', pending, s.why ?? ''].filter(Boolean).join(' · ');

@@ -60,6 +60,9 @@ Also seen: a news reading said the Fed minutes push back rate CUTS while the pag
 9. DONE 31 Dec: the free Nasdaq list already carried them; they were dropped for want of a rating. Inflation 6 Jan and jobs 21 Jan now show (`js/calendarAhead.js` `KNOWN`). About three weeks ahead, no further.
 10. DONE 31 Dec: the 00:30 rebuild froze the live site and it restarted at least seven times. The walks now run in a worker (`js/nightlyWalk.js`) and a timed-out background read no longer stops the server. Check the 1 Jan 00:30 run in the logs: some restarts were a SIGTERM from outside whose sender is not known.
 
+11. DONE 31 Dec (after the 6.0 review): Analytics folded to the record and the vol check; Correlations and Options fit a phone; one name per option level (`js/optionLevels.js`); the Helix Live log in plain words (`js/terminal/helixLogPlain.js`); Curve & yields opens on one plain sentence (`plainCurve`, `js/curveBoardCore.js`).
+12. DONE 31 Dec: the 420 rows left as LATER in `plans/DESK_TERMINAL_ISSUES.md` were all read and given a status. 34 stay LATER (mostly layout; none changes the morning read; the Swiss and UK 2-year data gap is C10-227), 198 are WISH, 38 NOT NEEDED with the reason. Nine were built: week's change in fund positions (`js/terminal/cotWeek.js`), options' move and dearer side on Pair, options' price of movement against actual, CCC beside high yield, currencies counted against their yield gaps, DAX, FTSE and Euro Stoxx live.
+
 ## Then
 - Sat 2 Jan: one fresh reviewer uses it as the owner would on a Monday morning and says what they could not answer. No big re-score.
 - Sun 3 Jan: read-through and fixes only.

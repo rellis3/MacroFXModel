@@ -2,8 +2,9 @@
 // same figures read at the same moment. Routes the site's own tabs already read; nothing here is posted and nothing can start a paid call. Slow figures are kept ten minutes, prices
 // and headlines one. A route that does not answer leaves its last answer in place, or its sentence out.
 import { fromCore } from './ccyStrengthRead.js';
+import { economyLead } from './macroLeadCore.js';
 
-const PATHS = { rates: 'world-rates', priced: 'priced-vs-desk', risk: 'core/risk-state', stress: 'world-stress', yields: 'global-yields', cal: 'core/event-calendar', rr: 'core/rates-read', sz: 'core/surprise-z', cot: 'core/cot', live: 'market-live', news: 'desk-news', cs: 'core/ccy-strength', monitor: 'world-monitor', cbx: 'cb-expectations', official: 'official-news', bonds: 'bond-futures', bias: 'core/macro-bias' };
+const PATHS = { rates: 'world-rates', priced: 'priced-vs-desk', risk: 'core/risk-state', stress: 'world-stress', yields: 'global-yields', cal: 'core/event-calendar', rr: 'core/rates-read', sz: 'core/surprise-z', cot: 'core/cot', live: 'market-live', news: 'desk-news', cs: 'core/ccy-strength', monitor: 'world-monitor', cbx: 'cb-expectations', official: 'official-news', bonds: 'bond-futures', bias: 'core/macro-bias', mb: 'macro-engines-board' };
 const FAST = new Set(['live', 'news', 'cs']), SLOW_MS = 10 * 60_000, FAST_MS = 60_000;
 const S = { raw: {}, slowAt: 0, fastAt: 0, busy: null };
 /** Ask for what is old. Resolves when it is in. */
@@ -14,9 +15,12 @@ export function loadStory({ now = Date.now(), fetcher = u => fetch(u, { cache: '
     .then(() => { if (slow) S.slowAt = now; if (fast) S.fastAt = now; return true; }).finally(() => { S.busy = null; });
   return S.busy;
 }
+/** Each economy's newest prints against forecasts, counted by the Economy tab's own rule, so a page that says why a currency moved and that tab cannot disagree (2026-12-31). */
+const printsOf = (mb, now) => { try { return mb?.cells ? Object.fromEntries(economyLead({ mb, now }).rows.map(r => [r.ccy, { n: r.n, net: r.net, beat: r.beat, miss: r.miss }])) : {}; } catch { return {}; } };
+if (typeof document !== 'undefined') globalThis.deskStoryInputs = () => storyInputs();
 /** The inputs both cores take, or null before the first answer. */
 export function storyInputs(now = Date.now()) {
   const r = S.raw; if (!S.slowAt) return null;
   const strength = r.cs ? fromCore(r.cs) : null, H = strength?.horizons ?? {}, of = h => Object.fromEntries((h?.available ? h.scores : []).map(s => [s.ccy, s.score]));
-  return { ...r, news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), day: of(H['1D']), week: of(H['1W']), readAt: S.slowAt, now };
+  return { ...r, news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), day: of(H['1D']), week: of(H['1W']), h4: of(H['4H']), prints: printsOf(r.mb, now), readAt: S.slowAt, now };
 }

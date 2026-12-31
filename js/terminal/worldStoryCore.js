@@ -10,10 +10,11 @@ import { leadCcy } from './movedWhyCore.js';
 import { lastSurprise, nextRelease, CCYS8 } from '../core/ccyLine.js';
 import { repriced } from './ratesRepricedCore.js';
 import { causeScore } from '../officialNews.js';
+import { STRONG, FIRM } from './fxMorningCore.js';   // one rule for strong, firm, flat, soft and weak
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DAY = 864e5, MOVE = 0.4, GAP_BP = 3, MONTH_BP = 5;
+const DAY = 864e5, MOVE = FIRM, GAP_BP = 3, MONTH_BP = 5;
 const dm = d => { const t = Date.parse(`${String(d ?? '').slice(0, 10)}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
 const ldn = (ms, o) => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', ...o });
 const hm = ms => ldn(ms, { hour: '2-digit', minute: '2-digit' }), dayL = ms => ldn(ms, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
@@ -102,8 +103,8 @@ export function levelOff(title, ccy, live) {
   const M = live?.markets ?? {}, p = M[`${ccy}USD`]?.last ?? M[`USD${ccy}`]?.last, pair = /\b([A-Z]{3})\/([A-Z]{3})\b/.exec(String(title)); if (!fin(p) || (pair && !pair.slice(1).includes('USD'))) return false;
   return (String(title).match(/\b\d{1,3}\.\d{2,5}\b(?!\s?%)/g) ?? []).map(Number).some(n => n > p / 2 && n < p * 2 && Math.abs(n / p - 1) > 0.03);
 }
-export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, risk, bonds, now = Date.now() } = {}) {
-  const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= 1 ? 'strong' : v > 0 ? 'firm' : v <= -1 ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
+export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, risk, bonds, prints, h4, now = Date.now() } = {}) {
+  const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= STRONG ? 'strong' : v > 0 ? 'firm' : v <= -STRONG ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
   const dir = sg(today) || sg(week), move = t === 'flat' && w === 'flat' ? 'Little moved today or this week' : t === 'flat' ? `Flat today, ${w} over the week` : w === 'flat' ? `${cap(t)} today, flat over the week` : sg(today) === sg(week) ? `${cap(t)} today and ${w === t ? 'all week' : `${w} over the week`}` : `${cap(t)} today, but ${w} over the week`;
   const facts = [], R = rr?.data?.ccys?.[ccy], P = (priced?.rows ?? []).find(r => r.ccy === ccy)?.market;
   // rates: the 2-year gap to the US over five sessions and over about a month (the dollar: its own 2-year yield). When the two disagree the fact counts for neither side
@@ -115,7 +116,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   else {
     const s5 = fin(C5) && Math.abs(C5) >= GAP_BP ? Math.sign(C5) : 0, s20 = fin(C20) && Math.abs(C20) >= MONTH_BP ? Math.sign(C20) : 0, who = usd ? 'US 2-year yields' : 'its 2-year yield', vs = usd ? '' : ' on the US one', up = usd ? ['risen', 'fallen', 'rose', 'fell', 'have', 'have'] : ['gained', 'lost', 'gained', 'lost', 'has', 'has'];
     const mo = s20 ? `${who} ${up[4]} ${s20 > 0 ? up[0] : up[1]} ${pts(C20)}${vs} in about a month` : '', wkT = s5 ? `${who} ${s5 > 0 ? up[2] : up[3]} ${pts(C5)}${vs} in five sessions` : '';
-    facts.push({ k: 'rates', side: s5 && s20 && s5 !== s20 ? 0 : s20 || s5, mixed: !!(s5 && s20 && s5 !== s20), month: s20, span: s20 ? 'month' : 'week', text: s5 && s20 ? (s5 === s20 ? mo : `${mo}, though it ${s5 > 0 ? up[2] : up[3]} ${pts(C5)} back in the last five sessions`) : mo || wkT || (usd ? 'US 2-year yields have barely moved in a month' : 'its yields have moved in step with US ones') });
+    facts.push({ k: 'rates', side: s5 && s20 && s5 !== s20 ? 0 : s20 || s5, mixed: !!(s5 && s20 && s5 !== s20), month: s20, d5: C5, span: s20 ? 'month' : 'week', text: s5 && s20 ? (s5 === s20 ? mo : `${mo}, though it ${s5 > 0 ? up[2] : up[3]} ${pts(C5)} back in the last five sessions`) : mo || wkT || (usd ? 'US 2-year yields have barely moved in a month' : 'its yields have moved in step with US ones') });
   }
   // today's own move in yields, where a bond future is held (US, Germany, UK)
   const bt = bondsToday(bonds, ccy, usd ? null : 'USD'); if (bt) facts.push({ k: 'bonds', side: bt.side, text: bt.text });
@@ -140,7 +141,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   const both = mixed && dir ? 'Rates point both ways. ' : '';
   const fit = !dir ? '' : both + (same.length && !opp.length ? `${cap(nm(same))} ${pt(same)} the same way as the move.` : same.length ? `${cap(nm(same))} ${pt(same)} the same way as the move; ${nm(opp)} ${pt(opp)} the other.` : opp.length ? `${cap(nm(opp))} ${pt(opp)} the other way: ${head ? 'the headline is the only lead' : 'the site holds no reason for this move'}.` : head ? (both ? 'The headline is the other lead.' : 'No figure here explains it; the headline is the only lead.') : both ? 'Nothing else here explains the move.' : 'Nothing on the site explains this move.');
   const nx = Array.isArray(cal) ? nextRelease(cal, ccy, now) : null, next = nx ? `Next: ${nx.event}, ${dayL(nx.ms) === dayL(now) ? `today ${hm(nx.ms)}` : dayL(nx.ms)}.` : '';
-  return { ccy, move, dir, facts, fit, head, next, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
+  return { ccy, move, dir, facts, fit, head, next, prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
 }
 export const whys = (scores, week, inputs) => Object.fromEntries((scores ?? CCYS8.map(c => ({ ccy: c }))).map(s => [s.ccy, why(s.ccy, { ...inputs, today: s.score, week: week?.[s.ccy] })]));
 

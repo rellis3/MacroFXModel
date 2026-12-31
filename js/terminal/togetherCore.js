@@ -33,7 +33,7 @@ export function together(resp, now = Date.now()) {
     const avg = v.reduce((a, b) => a + b, 0) / v.length; if (!best || g.length > best.g.length || avg > best.avg) best = { g, avg };
   }
   const av = cs.map(c => { const v = cs.filter(x => x !== c).map(x => r(c, x)).filter(fin); return { c, v: v.length === cs.length - 1 ? v.reduce((a, b) => a + b, 0) / v.length : null }; }).filter(x => fin(x.v)).sort((a, b) => a.v - b.v), lone = av[0] && av[0].v < LOOSE && !best?.g.includes(av[0].c) ? av[0].c : null;
-  const links = LINKS.map(l => { const v = corrAt(S, l.a, l.b, DAYS); return fin(v) ? { ...l, r: v, state: v * l.s >= NOISE ? 'holding' : v * l.s <= -NOISE ? 'backwards' : 'quiet' } : null; }).filter(Boolean);
+  const links = LINKS.map(l => { const v = corrAt(S, l.a, l.b, DAYS); return fin(v) ? { ...l, r: v, strength: Math.abs(v) >= 0.6 ? 'strongly' : Math.abs(v) >= 0.4 ? 'clearly' : 'loosely', state: v * l.s >= NOISE ? 'holding' : v * l.s <= -NOISE ? 'backwards' : 'quiet' } : null; }).filter(Boolean);
   return { asOf, group: best?.g ?? [], avg: best?.avg ?? null, alone: lone, links };
 }
 /** Today's line: one bet or several, and any usual link that is not holding. */
@@ -43,7 +43,7 @@ export function togetherLine(t, now = {}) {
   if (t.alone) out.push(`${cap(the(t.alone))} goes its own way the most.`);
   if (off.length) out.push(off.slice(0, 2).map(l => `The usual link between ${l.t} ${l.state === 'backwards' ? 'is running backwards' : 'is not showing'} at the moment.`).join(' '));
   else if (t.links.length) {
-    const s = v => (fin(v) && Math.abs(v) >= 0.4 ? Math.sign(v) : 0), g = s(now.gold), u = s(now.usd), odd = g && g === u;
+    const s = v => (fin(v) && Math.abs(v) >= 0.45 ? Math.sign(v) : 0), g = s(now.gold), u = s(now.usd), odd = g && g === u;
     out.push(`Over three months the usual links between markets have held${odd ? `, but not today for gold: it usually moves against the dollar, and both are ${g > 0 ? 'up' : 'down'}.` : ': for example, gold tends to fall on days the dollar rises.'}`);
   }
   return out.join(' ');
@@ -52,5 +52,5 @@ const ST = { holding: 'holding', quiet: 'not showing', backwards: 'running backw
 /** The detail: each usual link, why it usually holds, and whether it is. */
 export function togetherHtml(t, foot = 'Every figure is on the Correlations tab.') {
   if (!t?.links.length) return '';
-  return `<div class="card fxm wst"><div class="fxm-h"><span class="lbl">Which markets move together</span><span class="chip">the last three months, not a forecast</span></div>${t.links.map(l => `<div class="wst-r"><span class="wst-k">${ST[l.state]}</span><span class="wst-t">${esc(cap(l.t))}: ${esc(l.how)}.</span></div>`).join('')}<p class="muted fxm-foot">Daily moves over ${DAYS} trading days to ${esc(t.asOf)}. \u201CHolding\u201D means stronger than two unrelated markets would usually show by luck. It says how closely they have moved together, not which way either goes next. ${esc(foot)}</p></div>`;
+  return `<div class="card fxm wst"><div class="fxm-h"><span class="lbl">Which markets move together</span><span class="chip">the last three months, not a forecast</span></div>${t.links.map(l => `<div class="wst-r"><span class="wst-k">${ST[l.state]}${l.state === 'holding' && l.strength ? `, ${l.strength}` : ''}</span><span class="wst-t">${esc(cap(l.t))}: ${esc(l.how)}.</span></div>`).join('')}<p class="muted fxm-foot">Daily moves over ${DAYS} trading days to ${esc(t.asOf)}. \u201CHolding\u201D means stronger than two unrelated markets would usually show by luck; loosely, clearly and strongly say by how much. The Australian dollar, the yen and the Canadian dollar are measured against all the majors here, so a pair's own figure can differ. It says how closely they have moved together, not which way either goes next. ${esc(foot)}</p></div>`;
 }

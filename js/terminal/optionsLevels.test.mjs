@@ -116,7 +116,7 @@ test('two wall names at one price are said to be one strike', () => {
 test('one name per source, the family count and the positioning facts read once (2026-12-29)', async () => {
   const { sourceWords, familyWords, contextParts } = await import('./optionsLevels.js');
   const it = { mainExpiry: { code: 'OGG7', dte: 28 }, cot: '0th pct crowded short', stretch: { text: 'day +0.10σ from open · COT oversold (specs crowded short), 0th pct 3y' } };
-  assert.equal(sourceWords('put wall 28d', it), 'put wall, main expiry 28d'); assert.equal(sourceWords('gamma flip 0d', it), "flip, strike by strike, today's expiry"); assert.equal(sourceWords('forecast median low', it), 'forecast median low');
+  assert.equal(sourceWords('put wall 28d', it), 'put wall, main expiry 28d'); assert.equal(sourceWords('gamma flip 0d', it), "gamma flip, simple count, today's expiry"); assert.equal(sourceWords('forecast median low', it), 'forecast median low');
   assert.equal(familyWords({ families: ['forecast', 'iv'], nFamilies: 1 }), '2 · forecast, iv (1 separate: iv is the forecast scaled)'); assert.equal(familyWords({ families: ['oi'], nFamilies: 1 }), '1 · oi');
   assert.equal(rangeOf({ lo: 7376.7252, hi: 7376.7375 }, 1), '7376.7'); const c = contextParts(it, String).join('|'); assert.match(c, /COT 0th pct crowded short/); assert.doesNotMatch(c, /oversold/);
 });

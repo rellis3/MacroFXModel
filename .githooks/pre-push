@@ -41,7 +41,7 @@ command -v node >/dev/null 2>&1 || { echo "[pre-push] node not found; guard test
 # server.js): those are the ones a change in ANOTHER file turns red. The fixed list alone missed
 # biasEngineV2.test.mjs (allowed-files list, deleted 2026-12-05 with V2) and dataFeeds.test.mjs (host registry), and main was red for a day.
 # ~30 files, ~40 s in parallel.
-NAMED="js/scoreDisplay.test.mjs js/infoMap.test.mjs js/deskSnapshot.test.mjs js/serviceFlags.test.mjs js/commandHub.test.mjs js/terminal/tabRegistry.test.mjs js/feedCoverage.test.mjs js/deskEvidence.test.mjs js/dataFeeds.test.mjs"
+NAMED="js/terminal/oneReason.test.mjs js/scoreDisplay.test.mjs js/infoMap.test.mjs js/deskSnapshot.test.mjs js/serviceFlags.test.mjs js/commandHub.test.mjs js/terminal/tabRegistry.test.mjs js/feedCoverage.test.mjs js/deskEvidence.test.mjs js/dataFeeds.test.mjs"
 # not guards, and they fail on this PC for local reasons only (CI passes them): a timing test and CRLF fixtures
 LOCAL_ONLY="js/paperCatalog.test.mjs js/systemExports.test.mjs js/aiRoutingLoad.test.mjs"  # aiRoutingLoad: a 50 ms timing check, misses on a busy laptop (2026-12-31)
 SCANNING=$(git ls-files '*.test.mjs' '*.test.js' | grep -v -E '(^|/)(node_modules|scratchpad|output|archive)/' \

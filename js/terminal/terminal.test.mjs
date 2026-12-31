@@ -600,14 +600,14 @@ test('options: two flips in one table are named by their sum; a far max pain say
   const row = { pair: 'XAU/USD', spot: 3596.9, savedAt: '28/12/2026, 06:45:53', gamma: { state: 'short', price: 3596.9, switchPrice: 3660.7 }, levels: [
     { price: 3646.8, type: 'gex_flip', dte: 29, distPips: 499 }, { price: 3607, type: 'gamma_flip', dte: 29, distPips: 101 }, { price: 3586.6, type: 'put_wall', dte: 29, distPips: -103 }] };
   const lad = OPV.ladderHtml(row, { now: Date.UTC(2026, 11, 28, 12) });
-  assert.match(lad, />Flip, re-priced</); assert.match(lad, />Flip, strike by strike</);   // 2026-12-29: the site's one set of level names (js/optionLevels.js)
+  assert.match(lad, />Gamma flip</); assert.match(lad, />Gamma flip, simple count</);   // 2026-12-29: the site's one set of level names (js/optionLevels.js)
   assert.ok(lad.replace(/&quot;/g, '"').replace(/&#39;/g, "'").includes(OPV.FLIP_NOTE), 'the note that tells the two flips apart is on the card');
-  assert.match(OPV.FLIP_NOTE, /headline flip is the gamma sign change of the whole book/); assert.match(OPV.FLIP_NOTE, /works each strike out once at today's price/); assert.match(OPV.FLIP_NOTE, /adds the whole net gamma up again/);
+  assert.match(OPV.FLIP_NOTE, /headline one is the whole book/); assert.match(OPV.FLIP_NOTE, /works each strike out once at today's price/); assert.match(OPV.FLIP_NOTE, /add the whole net gamma up again/);
   // 2026-12-29: the table reads the core's one level list; the headline levels are on it however far away, and distances carry the day's size
   const m = { key: 'XAU/USD', spot: 3596.9, expiry: 'OGG7', dte: 29, savedAt: '2026-12-28T06:45:53Z', gamma: { state: 'short', price: 3596.9, switchPrice: 3660.7 }, levels: [
     { kind: 'gamma_switch', book: 'whole', price: 3660.7, headline: true }, { kind: 'max_pain', book: 'main', code: 'OGG7', dte: 29, price: 3817, headline: true }, ...[3601, 3602, 3603, 3604, 3605, 3606].map(p => ({ kind: 'oi_cluster', book: 'main', code: 'OGG7', dte: 29, price: p })), { kind: 'put_wall', book: 'main', code: 'OGG7', dte: 29, price: 3586.6, headline: true }] };
   const cl = OPV.ladderHtml(row, { now: Date.UTC(2026, 11, 28, 12), core: m, sigma: 40 });
-  assert.match(cl, /3817\.0/); assert.match(cl, /Gamma sign change<\/b><\/span> <span[^>]*>whole book/); assert.match(cl, /main expiry OGG7, 29d/); assert.equal((cl.match(/>HEADLINE</g) ?? []).length, 3); assert.match(cl, /-0\.26σ/); assert.doesNotMatch(cl, /NOT SHOWN/);
+  assert.match(cl, /3817\.0/); assert.match(cl, /Gamma flip<\/b><\/span> <span[^>]*>whole book/); assert.match(cl, /main expiry OGG7, 29d/); assert.equal((cl.match(/>HEADLINE</g) ?? []).length, 3); assert.match(cl, /-0\.26σ/); assert.doesNotMatch(cl, /NOT SHOWN/);
   const eur = { spot: 1.066895, maxPain: 1.11653, expiry: 'EUUF7', dte: 11, expectedMove: { pct: 0.935 } };
   assert.equal(OPV.maxPainFar(eur), 'Max pain is 4.7% above the price, well outside the ±0.94% the options price to that expiry. It is the strike of the main expiry EUUF7 (11d) at which the fewest contracts pay out, and open interest left at strikes the price has moved away from can put it this far off. It is not a target.');
   assert.equal(OPV.maxPainFar({ ...eur, maxPain: 1.0715 }), ''); assert.equal(OPV.maxPainFar({ spot: 1 }), ''); assert.equal(OPV.maxPainFar(null), '');

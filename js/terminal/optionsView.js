@@ -25,6 +25,7 @@ import { gammaLine, gammaShort, gammaSwitch, gammaTimes, gammaMoved, gammaEviden
 
 import { tileChip, ageChip } from './dataAge.js';
 import { memFold } from './memFold.js';
+import { skewWords } from './optionsLeadCore.js';
 import { KIND, FLIP_RANK, levelsOf, levelName, namedAt, bookWords, mainNow } from '../optionLevels.js';
 import { bookExpiry, isExpired, dteOf, londonDate, productOf, usMarketHoliday, cmeCodeExpiry } from '../optionExpiry.js';
 export { zoneWalk };
@@ -317,7 +318,7 @@ export function dealersHtml(coreOi) {
     const bar = (label, v) => `<div style="display:flex;gap:6px;align-items:center;margin:3px 0;font-size:11px"><span class="muted" style="width:50px">${label}</span><div style="flex:1;height:8px;background:var(--bg3);border-radius:4px;position:relative"><i style="position:absolute;${v < 0 ? 'right:50%' : 'left:50%'};top:0;bottom:0;width:${(Math.abs(v) / top * 50).toFixed(0)}%;background:${v < 0 ? 'var(--dn)' : 'var(--up)'};border-radius:4px"></i></div><span class="mono" style="width:104px;text-align:right">${v < 0 ? 'sell' : 'buy'} ${big(Math.abs(v))}</span></div>`;
     const ownLine = ev.line !== commonLine, ownTimes = gammaTimes(g) !== commonTimes;
     return `<div class="card tt-click" data-pair="${esc(id)}" data-gamma="${esc(g.state)}" title="${esc(`${ev.line} ${gammaTimes(g)}`)}">${head(`<span class="chip">dealers ${gammaShort(g)}</span>`)}
-<div class="mono" style="font-size:12px">at ${esc(gammaLine(g).replace(/^.* at /, ''))} · ${esc(gammaSwitch(g) || 'no sign change within 25% of price')}</div>
+<div class="mono" style="font-size:12px">at ${esc(gammaLine(g).replace(/^.* at /, ''))} · ${esc(gammaSwitch(g) || 'no gamma flip within 25% of price')}</div>
 ${bar('fall 1%', dn)}${bar('rise 1%', up)}${dn && up && Math.sign(dn) === Math.sign(up) ? `<div class="muted" style="font-size:11px">The same side both ways because the sign changes inside a 1% move${fin(g.switchPrice) ? ` (at ${lvPx(g.switchPrice)})` : ''}: the label is for the price now, not for the whole move.</div>` : ''}
 ${g.changedSinceCapture || ev.quote || ownLine ? `<div style="font-size:12px">${g.changedSinceCapture ? `<b>${esc(gammaMoved(g))}</b> ` : ''}${ev.quote ? `${esc(ev.quote)} ` : ''}${ownLine ? `<span class="muted">${esc(ev.line)}</span>` : ''}</div>` : ''}
 ${ownTimes ? `<div class="muted" style="font-size:11px;margin-top:4px">${esc(gammaTimes(g))}</div>` : ''}</div>`; };
@@ -668,14 +669,26 @@ export function maxPainFar(w) {
 /** The exchange strike behind a spot-terms level: the spot figure moves with the futures gap, the strike does not. */
 const stk = (m, kind) => { const l = levelsOf(m).find(x => x.kind === kind && x.headline); return fin(l?.strike) ? ` <span class="muted" title="the strike as the exchange lists it on the future; the price beside it is the same strike in spot terms, and moves a little with the gap between the two">(strike ${+l.strike})</span>` : ''; };
 const lvPx = v => (fin(v) ? (+v).toFixed(Math.abs(v) >= 1000 ? 1 : Math.abs(v) >= 20 ? 2 : 4) : '–');
-export function pairCard(inst, { oi, hist, core } = {}) {
+/** The Pair page's options sentence (issues B04-089, C09-122, C10-234): how far the options price to the main expiry while it is live, which side costs more, and a warning
+ *  when that expiry is nearly all one side. m = the core market, sk = its skew row. */
+export function pairBookSay(m, sk, now = Date.now()) {
+  const out = [], n = m ? mainNow(m, now) : null, em = m?.expectedMove?.pct, w = skewWords(sk);
+  if (fin(em) && n && !n.over && fin(n.dte)) out.push(n.dte > 0 ? `Options price a move of about ${(+em).toFixed(1)}% either way by the main expiry, ${n.dte} day${n.dte === 1 ? '' : 's'} away.` : `Options price a move of about ${(+em).toFixed(1)}% either way by the main expiry, which is today.`);
+  if (w?.side) out.push(`${w.side === 'puts' ? 'Puts cost more than calls: more is being paid to cover a fall' : 'Calls cost more than puts: more is being paid to cover a rise'} (${w.tenor} options).`);
+  const p = m?.totalPutOI, c = m?.totalCallOI, all = m?.gamma?.bookOI, whole = all?.calls > 0 ? all.puts / all.calls : null;
+  if (n && !n.over && fin(p) && fin(c) && Math.max(p, c) >= 500 && fin(whole)) { const r = p / Math.max(c, 1);
+    if ((r >= 10 && whole < r / 2) || (r <= 0.1 && whole > r * 2)) out.push(`The main expiry is nearly all ${r > 1 ? 'puts' : 'calls'} (${big(Math.max(p, c))} against ${big(Math.min(p, c))}), so its max pain mostly shows where those sit.`); }
+  return out.join(' ');
+}
+export function pairCard(inst, { oi, hist, core, skew } = {}) {
   const id = String(inst ?? '').toUpperCase(), row = (oi?.pairs ?? []).find(p => idOf(p.pair) === id), cm = Object.values(core?.data?.markets ?? {}).find(m => idOf(m.key) === id), g = cm?.gamma ?? row?.gamma ?? null;
   const hd = '<div class="ch"><span class="lbl">Options · positioning and lines</span></div>';
   if (!row && !cm && globalThis.loadFail && (globalThis.loadFail.failed(oi) || (core !== undefined && globalThis.loadFail.failed(core)))) return `${hd}${globalThis.loadFail.html('Options book', oi, { inline: true })}`;
   if (!row && !cm) return `${hd}<div class="muted">No listed options book for this market in the CME open-interest feed.</div>`;
   const wb = row ? wholeBook({ ...row, gamma: row.gamma?.bookOI ? row.gamma : g }) : null, wr = { gamma: { bookOI: wb } };
-  return `${hd}${row ? `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${gaugeSvg(wb?.pc, { w: 130 })}<div><div class="mono" style="font-size:18px">${wb?.pc != null ? wb.pc.toFixed(2) : '–'} <span class="muted" style="font-size:11px">puts per call</span></div><div class="muted" style="font-size:12px">${esc(bookLine(wr))}${wb?.thin ? ': too few for a ratio' : ''}</div>${evChip('pc')}</div></div>` : ''}
+  const say = pairBookSay(cm, (skew?.rows ?? []).find(r => SKEW_TO_ID[r.id] === id));
+  return `${hd}${say ? `<p style="margin:0 0 8px">${esc(say)}</p>` : ''}${row ? `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${gaugeSvg(wb?.pc, { w: 130 })}<div><div class="mono" style="font-size:18px">${wb?.pc != null ? wb.pc.toFixed(2) : '–'} <span class="muted" style="font-size:11px">puts per call</span></div><div class="muted" style="font-size:12px">${esc(bookLine(wr))}${wb?.thin ? ': too few for a ratio' : ''}</div>${evChip('pc')}</div></div>` : ''}
 ${g ? `<p style="margin:8px 0 0">${esc(gammaLine(g).replace(/^[dn]/, c => c.toUpperCase()))}${gammaSwitch(g) ? `; ${esc(gammaSwitch(g))}` : ''}. ${gammaChip(id)} ${esc(gammaMoved(g))}</p>${g.state ? memFold({ id: 'pair.optnote', cls: 'mf-small', title: 'What this assumes', preview: esc(`${gammaTimes(g)}.`), body: `<p class="muted" style="margin:0;font-size:12px">${esc(gammaEvidenceOf(id).quote ?? gammaEvidenceOf(id).line)} ${esc(DEALER_ASSUMPTION)}</p>` }) : ''}` : ''}
-${(cm ?? row) ? (w => `<div class="mono" style="font-size:12px;margin-top:6px" title="The headline levels of the Options tab's Option lines table: the main expiry's walls and max pain, and the whole-book gamma sign change">${w.expiry || fin(w.dte) ? `main expiry${w.expiry ? ` ${esc(w.expiry)}` : ''}${fin(mainNow(w).dte) ? ` ${mainNow(w).dte}d` : ''}: ` : ''}call wall ${lvPx(w.callWall)}${stk(w, 'call_wall')} · put wall ${lvPx(w.putWall)}${stk(w, 'put_wall')} · max pain ${lvPx(w.maxPain)} ${evChip('call_wall')}${fin(g?.switchPrice) && g?.state ? `<br>gamma sign change, whole book: ${lvPx(g.switchPrice)} <span class="muted">(the site's headline flip)</span>` : ''}</div>${maxPainFar(w) ? `<p class="tt-note" style="margin:4px 0 0">${esc(maxPainFar(w))}</p>` : ''}`)(cm ?? row) : ''}
+${(cm ?? row) ? (w => `<div class="mono" style="font-size:12px;margin-top:6px" title="The headline levels of the Options tab's Option lines table: the main expiry's walls and max pain, and the whole book's gamma flip">${w.expiry || fin(w.dte) ? `main expiry${w.expiry ? ` ${esc(w.expiry)}` : ''}${fin(mainNow(w).dte) ? ` ${mainNow(w).dte}d` : ''}: ` : ''}call wall ${lvPx(w.callWall)}${stk(w, 'call_wall')} · put wall ${lvPx(w.putWall)}${stk(w, 'put_wall')} · max pain ${lvPx(w.maxPain)} ${evChip('call_wall')}${fin(g?.switchPrice) && g?.state ? `<br>gamma flip, whole book: ${lvPx(g.switchPrice)} <span class="muted">(the site's headline flip)</span>` : ''}</div>${maxPainFar(w) ? `<p class="tt-note" style="margin:4px 0 0">${esc(maxPainFar(w))}</p>` : ''}`)(cm ?? row) : ''}
 <p class="tt-note">More on the <a href="#" data-goto-options="1">Options tab</a>.</p>`;
 }

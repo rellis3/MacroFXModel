@@ -18,7 +18,7 @@ const fin = v => v != null && v !== '' && Number.isFinite(+v);
 export const TYPES = {
   call_wall: ['Call wall', 'dn', 'walls'], put_wall: ['Put wall', 'up', 'walls'],
   gamma_peak: ['Largest gamma strike', 'tx', 'gamma'], short_gamma_node: ['Short-gamma strike', 'dn', 'gamma'], long_gamma_node: ['Long-gamma strike', 'up', 'gamma'],
-  zero_gamma: ['Flip, re-priced (3 days)', 'pur2', 'flips'], gex_flip: ['Flip, by expiry', 'pur3', 'flips'], gamma_flip: ['Flip, strike by strike', 'pur', 'flips'],
+  zero_gamma: ['Gamma flip (3 days)', 'pur2', 'flips'], gex_flip: ['Gamma flip, by expiry', 'pur3', 'flips'], gamma_flip: ['Gamma flip, simple count', 'pur', 'flips'],
   vanna_flip: ['Vanna flip', 'blue2', 'flips'], charm_flip: ['Charm flip', 'gold2', 'flips'],
   max_pain: ['Max pain', 'gold', 'pain'], oi_volume: ['Busiest strike', 'blue', 'volume'], hvl: ['Largest gamma, main', 'teal', 'volume'],
   exp_hi: ['One day up', 'flat', 'exp'], exp_lo: ['One day down', 'flat', 'exp'],

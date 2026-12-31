@@ -47,7 +47,7 @@ export const GRID = { nb: 24, span: 1.6 };
 function bandLevels(D, core, p0, p1) {
   const L = core ? levelsOf(core).filter(l => l.headline || (l.kind === 'gex_flip' && l.book === 'main')) : [];
   if (L.length) return L.filter(l => l.price >= p0 && l.price < p1).map(l => ({ t: `${namedAt(l, core?.gamma?.price ?? core?.spot).short}${l.kind === 'gamma_switch' ? '' : ', main'} ${px(l.price, D.spot)}`, flip: /flip|switch/.test(l.kind) }));
-  return [[D.flip, 'Flip, re-priced, main'], [D.mp, 'Max pain, main']].filter(([p]) => fin(p) && p >= p0 && p < p1).map(([p, t], i) => ({ t: `${t} ${px(p, D.spot)}`, flip: /Flip/.test(t) }));
+  return [[D.flip, 'Gamma flip, main'], [D.mp, 'Max pain, main']].filter(([p]) => fin(p) && p >= p0 && p < p1).map(([p, t], i) => ({ t: `${t} ${px(p, D.spot)}`, flip: /flip/i.test(t) }));
 }
 
 /** Percentile of an array, for scaling bars against outliers. */

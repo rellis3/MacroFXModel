@@ -18,6 +18,7 @@ import { ordinal } from './ordinal.js';
 import { boardClosed } from '../marketCalendars.js';
 import * as CB from './chainBoard.js';
 import * as CPL from './chainPlain.js';
+import { checkItems } from './newsCheck.js';
 import { setLiveFrozen } from '../macroChain.js';
 import { whatChanged, publishedBiases } from './whatChanged.js';
 import * as PV from './pairView.js';
@@ -90,6 +91,7 @@ import { plainLines } from './fxMorningCore.js';
 import * as PL from './pairLead.js';   // the Pair page's first screen (2026-12-29)
 import { memFold, setPreview } from './memFold.js';
 import * as OLC from './optionsLeadCore.js';   // the line the Options tab opens on, its hand-offs, the one CFTC age (site map step 7, 2026-12-30)
+import './cotWeek.js';   // adding or cutting: what speculators did in the newest CFTC week
 import './posLineView.js';                      // the Positioning tab's joined line: funds, retail and options skew per market
 import { foldMap } from './memFold.js';
 import * as PP from './pairPlanCore.js';   // the line the Pair page's first screen ends in, the linked-market chip, the hand-offs (site map step 2, 2026-12-30)
@@ -111,8 +113,8 @@ import * as RYV from './realYieldsView.js';   // the real-yield layer beside the
 import * as FYV from './fedPathYieldsView.js';
 import * as BOEV from './boePathView.js';
 import * as MacroSubs from './macroSubtabs.js';
-import { foldLines as macroFoldLines, releasesSay } from './macroFoldLines.js';   // the one-line answer on each folded Macro board (page order, 2026-12-29)
-import { describeCurve } from '../curveBoardCore.js';
+import { foldLines as macroFoldLines, releasesSay, gapWithFx } from './macroFoldLines.js';   // the one-line answer on each folded Macro board (page order, 2026-12-29)
+import { describeCurve, plainCurve } from '../curveBoardCore.js';
 import { describe as describeCredit } from '../creditLiquidityCore.js';
 import { sayHtml as creditSayHtml } from './creditLiquidityView.js';
 import * as CbSummary from './cbSummaryCore.js';
@@ -136,7 +138,7 @@ import { ownerLink, ownerOnly } from './links.js';
 import { installReplayLink } from './replayLink.js';
 import * as MMV from './macroModelsView.js';
 import './chinaEmView.js';   // the China and emerging markets card under the Overview's EM gauges (sets globalThis.chinaEmHtml)
-import { creditWords } from '../creditWords.js';
+import { creditWords, creditTail } from '../creditWords.js';
 import { glowLine as bvGlowLine } from './boardViz.js';
 import { plumbingChainHtml, PLUMBING_CSS, headlineWordsHtml } from './plumbingView.js';   // Macro > Credit: the five-step plumbing read (2026-12-18)   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 
@@ -601,7 +603,7 @@ const CARD_LOAD = {
   pos: (n, c, legs, mine) => { pairPos(n); },
   ac: (n, c, legs, mine) => { J('/api/autocorrelation').then(d => { const b = mine() && el('tt-p-ac'); if (b) b.innerHTML = ACV.pairCard(d, n); }); },
   ll: (n, c, legs, mine) => { J('/api/lead-lag').then(d => { const b = mine() && el('tt-p-ll'); if (b) b.innerHTML = LLV.pairCard(d, n); }); },
-  opt: (n, c, legs, mine) => { Promise.all([J('/api/oi-today'), J('/api/options-history'), J('/api/core/oi')]).then(([oi, hist, core]) => { const b = mine() && el('tt-p-opt'); if (!b) return; b.innerHTML = OPV.pairCard(n, { oi, hist, core }); b.querySelector('[data-goto-options]')?.addEventListener('click', e => { e.preventDefault(); document.querySelector('#tabs [data-t="options"]')?.click(); }); }); },
+  opt: (n, c, legs, mine) => { Promise.all([J('/api/oi-today'), J('/api/options-history'), J('/api/core/oi'), J('/api/options-skew')]).then(([oi, hist, core, skew]) => { const b = mine() && el('tt-p-opt'); if (!b) return; b.innerHTML = OPV.pairCard(n, { oi, hist, core, skew }); b.querySelector('[data-goto-options]')?.addEventListener('click', e => { e.preventDefault(); document.querySelector('#tabs [data-t="options"]')?.click(); }); }); },
   news: (n, c, legs, mine) => { newsFeed().then(() => { const b = mine() && el('tt-p-news'); if (!b) return; drawPairNews(b, n, c); }); },
   carry: (n, c, legs, mine) => { Promise.all([J('/api/carry-vol'), J('/api/options-skew')]).then(([cv, sk]) => mine() && pairCarry(n, cv, sk)); },
   hours: (n, c, legs, mine) => { Promise.all([J('/api/session-heat'), J(`/api/desk-season?inst=${n}`)]).then(([sh, ss]) => mine() && pairHours(n, sh, ss)); },
@@ -734,14 +736,15 @@ async function renderPair() {
 <div class="card glow"><div class="pl-head"><h2>${h(nice(n))}</h2><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span><span data-pp-linked></span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}</div><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
 <div data-pair-story="${h(n)}" data-pst-name="${h(nice(n))}" data-pst-legs="${h((legs ?? []).join(','))}"><p class="muted" style="margin:0 0 12px">Reading what is moving ${h(nice(n))}…</p></div>
 ${legs?.length === 2 && legs.every(c => /^(USD|EUR|GBP|JPY|CAD|AUD|NZD|CHF)$/.test(c)) ? `<div class="sfc" data-surface="panel.pair.economy"><div data-pair-economy="${h(n)}"><p class="muted" style="margin:12px 0 0">Reading the two economies…</p></div></div>` : ''}
-<div data-pl-lead="${h(n)}"></div><div data-pp-plan></div>
-<div class="pp-stage"><div class="pp-col"><div class="sfc" data-surface="panel.pair.sheet"><div class="ms" data-ms-sheet="${h(n)}"><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div></div>
+<div data-pl-lead="${h(n)}"></div>
+<div class="pp-stage"><div class="pp-col"><div class="sfc" data-surface="panel.pair.sheet"><div class="ms" data-ms-sheet="${h(n)}"><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div>
+<div class="sfc" data-surface="panel.pair.fromhere"><div data-from-here="${h(n)}"><p class="muted" style="margin:12px 0 0">Gathering what usually happens from here…</p></div></div>
+<div class="sfc" data-surface="panel.pair.dayslike"><div data-days-like="${h(n)}"><p class="muted" style="margin:12px 0 0">Counting the days that began like today…</p></div></div></div>
 <div class="pp-col"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
 <div class="pl-row" data-pl-row></div>
-<div class="sfc" data-surface="panel.pair.fromhere"><div data-from-here="${h(n)}"><p class="muted" style="margin:12px 0 0">Gathering what usually happens from here…</p></div></div>
-<div class="sfc" data-surface="panel.pair.dayslike"><div data-days-like="${h(n)}"><p class="muted" style="margin:12px 0 0">Counting the days that began like today…</p></div></div>
 ${memFold({ id: 'pair.events', title: 'Due and just printed', body: `${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}<div data-pl-events></div><div class="sfc" data-surface="panel.pair.surprises"><div id="tt-p-sp" style="margin-top:10px" hidden></div></div><p class="tt-note" style="margin:8px 0 0"><a href="#cal" data-pp-go="cal">The whole calendar ›</a></p>`, attrs: 'style="margin-top:12px"' })}
+${memFold({ id: 'pair.sotoday', title: 'Today in one line', preview: 'the lean, the range used, the next levels and the next release, as chips', cls: 'mf-small', body: '<div data-pp-plan></div>' })}
 ${memFold({ id: 'pair.engine', title: 'Level engine', preview: `the chance of any price on ${h(nice(n))} today or this week, and which of two prices comes first · how far, never which way`, cls: 'mf-small', body: '<div class="sfc" data-surface="panel.insight.reach"><div class="in-panel" data-pp-engine><p class="muted" style="margin:0">Opening the Level engine…</p></div></div>' })}
 ${memFold({ id: 'pair.headline', title: 'Latest headline', preview: 'what the news reader made of the newest headline on this market: a reading of the words, not what price has done', cls: 'mf-small', body: '<div class="pl-news" data-pl-news></div><p class="tt-note" style="margin:6px 0 0">The reading of a headline has been right about as often as chance. Every headline, with its time, is on the News tab.</p>' })}
 ${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'which forecast lines these are, and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and today's forecast lines, each tagged with its date. They are the QLIKE lines: the open, and how far the day's high and low usually reach from it (p50, p75, p90), each line from the method that scored best for that line. They are hung on the 00:00 London open and held all day, and they are the same prices as the Morning sheet beside the chart and the Chart tab. A market the QLIKE lines do not cover keeps the desk card's own lines, and the note under the chart says so${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}
@@ -995,16 +998,23 @@ async function pairPos(n) {
   if (T.pair !== n || !el('tt-p-pos')) return;
   const key = { EURUSD: 'EUR', GBPUSD: 'GBP', USDJPY: 'JPY', AUDUSD: 'AUD', USDCAD: 'CAD', USDCHF: 'CHF', NZDUSD: 'NZD', GOLD: 'GOLD', NQ: 'NQ', SPX500: 'SPX' }[n], S = hist?.series?.[key];
   box.innerHTML = `<div class="lbl">Positioning</div>
-${ct ? `<div class="tt-row"><b>COT speculators</b><span class="chip ${ct.side === 'long' ? 'up' : ct.side === 'short' ? 'dn' : ''}">${h(ct.label ?? ct.zone ?? '–')}</span><span class="mono" title="Where the net share stands among the last three years of reports (156 weeks): 0 = the most short of them, 100 = the most long">${ordinal(ct.pct ?? '–')} percentile of 3 years · share ${sg(ct.share, 1)}%</span><span class="muted" style="flex-basis:100%">${h(ct.line ?? '')} <span class="chip" style="font-size:9px">${h(ct.verdict ?? '')}</span> · positions as of ${h(ct.reportDate ?? '')}, ${ct.reportDate && D.cot?.reportDate && ct.reportDate < D.cot.reportDate ? `older than the newest report held (${h(D.cot.reportDate)})` : 'the newest report held'}</span></div>${S ? `<div>${spk(S.specShare.map(Number), 300, 40, 'var(--pur2)')}<div class="muted" style="font-size:11px">speculators' net share, ${h(S.dates[0])} → ${h(S.dates.at(-1))}${['USDJPY', 'USDCAD', 'USDCHF'].includes(n) ? ` (in ${n} terms: above zero is net long the dollar against the ${key})` : ''}</div></div>` : ''}` : '<div class="muted">No COT row for this market.</div>'}
+${ct ? `<div class="tt-row"><b>COT speculators</b><span class="chip ${ct.side === 'long' ? 'up' : ct.side === 'short' ? 'dn' : ''}">${h(ct.label ?? ct.zone ?? '–')}</span><span class="mono" title="Where the net share stands among the last three years of reports (156 weeks): 0 = the most short of them, 100 = the most long">${ordinal(ct.pct ?? '–')} percentile of 3 years · share ${sg(ct.share, 1)}%</span><span class="muted" style="flex-basis:100%">${ct.sym ? `<span data-cotweek="${h(ct.sym)}" data-rep="${h(ct.reportDate ?? '')}" data-long="1"></span> ` : ''}${h(ct.line ?? '')} <span class="chip" style="font-size:9px">${h(ct.verdict ?? '')}</span> · positions as of ${h(ct.reportDate ?? '')}, ${ct.reportDate && D.cot?.reportDate && ct.reportDate < D.cot.reportDate ? `older than the newest report held (${h(D.cot.reportDate)})` : 'the newest report held'}</span></div>${S ? `<div>${spk(S.specShare.map(Number), 300, 40, 'var(--pur2)')}<div class="muted" style="font-size:11px">speculators' net share, ${h(S.dates[0])} → ${h(S.dates.at(-1))}${['USDJPY', 'USDCAD', 'USDCHF'].includes(n) ? ` (in ${n} terms: above zero is net long the dollar against the ${key})` : ''}</div></div>` : ''}` : '<div class="muted">No COT row for this market.</div>'}
 ${cr ? `<div class="tt-row"><b>Retail (OANDA)</b><span style="flex:1;min-width:120px"><span class="gauge" style="display:flex"><i style="width:${cr.long}%;background:var(--up)"></i><i style="width:${100 - cr.long}%;background:var(--dn)"></i></span></span><span class="mono">${cr.long.toFixed(0)}% long${cr.d24 != null ? ` <span class="${dirCls(cr.d24)}" title="change in the share long over the last 24 hours, percentage points">${sg(cr.d24, 1)}pp in 24 h</span>` : ''}</span>${globalThis.dataAge?.bookChip(cr.at) ?? ''}</div>` : `<div class="muted">${D.retail?.instruments ? 'No retail book for this market.' : 'The retail book did not load.'}</div>`}
 <p class="tt-note">Context, not a signal: the COT positioning factor tested null for direction here.</p>`;
+  globalThis.fillCotWeek?.(box);
+}
+/** What options charge for the pair's movement against what it has been doing: one sentence on size (issue B04-131, 2026-12-31). */
+function carryVolSay(s, r) {
+  const a = s?.atm, v = r?.vol; if (!(a > 0) || !(v > 0)) return '';
+  const q = a / v;
+  return `<p style="margin:8px 0 0">Options price movement of ${a.toFixed(1)}% a year; the pair has been moving at ${(+v).toFixed(1)}%. ${q > 1.15 ? 'They charge for more movement than it has been making.' : q < 0.87 ? 'They charge for less movement than it has been making.' : 'The two are about the same.'} That is about size, not direction.</p>`;
 }
 function pairCarry(n, cv, sk) {
   const box = el('tt-p-carry'); if (!box) return;
   // the skew board keys its rows by its own ids (NQ, ES, WTI ...), so the Nasdaq and the S&P were told "no options row" while the board held one (2026-12-30)
   const SK_ID = { NQ: 'NQ', NAS100: 'NQ', SPX500: 'ES', US500: 'ES', WTI: 'WTI', GOLD: 'GOLD', XAUUSD: 'GOLD' }[n];
   const r = cv?.ok ? PV.rowFor(cv.rows, n) : null, s = sk?.ok ? PV.rowFor(sk.rows, n) ?? (SK_ID ? (sk.rows ?? []).find(x => x.id === SK_ID) ?? null : null) : null;
-  box.innerHTML = `<div class="lbl">Carry against vol</div>${r ? `<div class="tt-kv" style="margin-top:8px"><b>Carry</b><span class="mono ${dirCls(r.carry)}">${sg(r.carry)}% a year (${h(r.base)} ${cv.rates?.[r.base] ?? '?'}% − ${h(r.quote)} ${cv.rates?.[r.quote] ?? '?'}%)</span><b title="How much the pair has actually moved: the last 20 daily moves, scaled to a year">Realised vol, 20 days</b><span class="mono">${r.vol}% a year</span><b>Carry / vol</b><span class="mono">${r.ratio} · the side that receives it is ${h(r.side)}</span></div>` : `<p class="muted">${h(cv?.ok ? `${nice(n)} pays no interest difference, so it is not on the carry board.` : cv?.error ?? 'No carry board.')}</p>`}
+  box.innerHTML = `<div class="lbl">Carry against vol</div>${r ? `<div class="tt-kv" style="margin-top:8px"><b>Carry</b><span class="mono ${dirCls(r.carry)}">${sg(r.carry)}% a year (${h(r.base)} ${cv.rates?.[r.base] ?? '?'}% − ${h(r.quote)} ${cv.rates?.[r.quote] ?? '?'}%)</span><b title="How much the pair has actually moved: the last 20 daily moves, scaled to a year">Realised vol, 20 days</b><span class="mono">${r.vol}% a year</span><b>Carry / vol</b><span class="mono">${r.ratio} · the side that receives it is ${h(r.side)}</span></div>${carryVolSay(s, r)}` : `<p class="muted">${h(cv?.ok ? `${nice(n)} pays no interest difference, so it is not on the carry board.` : cv?.error ?? 'No carry board.')}</p>`}
 <div class="lbl" style="margin-top:14px">Options skew${s && sk?.asOf ? ` <span class="muted" style="text-transform:none;letter-spacing:0">CME options${s.data === 'delayed' ? ', delayed' : ''}, read ${h(new Date(sk.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London</span>` : ''}</div>${s ? `<div class="tt-kv" style="margin-top:8px">${['1w', '1m', '3m'].map(t => `<b>RR ${t}</b><span class="mono ${dirCls(s.tenors?.[t]?.rr25 != null ? s.tenors[t].rr25 * (s.sign ?? 1) : null)}">${s.tenors?.[t]?.rr25 != null ? sg(s.tenors[t].rr25 * (s.sign ?? 1)) : '–'}</span>`).join('')}<b>ATM ${h(s.tenor ?? '1m')}</b><span class="mono">${s.atm != null ? s.atm.toFixed(1) : '–'}</span><b>Reading</b><span>${h(s.reading ?? s.lean ?? s.label ?? '')}</span></div>` : `<p class="muted">${h(sk?.ok ? 'No options row for this market.' : sk?.error ?? 'No options pull.')}</p>`}
 ${n === 'GOLD' && s ? '<p class="tt-note">ATM is the price of a one-month option on the CME gold future at the money. The gold vol in the analysts\' text is the GVZ index, on the gold ETF and over many strikes, so it reads higher.</p>' : ''}<p class="tt-note">Risk reversals shown for the pair as traded: call vol minus put vol, so positive (green) = calls on the pair dearer, negative (red) = puts dearer, as on every panel of the site. RR = risk reversal, ATM = the vol of an at-the-money option.</p>`;
 }
@@ -1639,7 +1649,7 @@ function newsPrinted() {
   getJson('/api/calendar-feed').then(c => { NS.printed = c?.printed?.rows ?? null; if (T.tab === 'news') drawNews(); globalThis.repaintWireCard?.(); }).catch(() => {});
 }
 // the stance ("supports / against your card") is worked out against the cards on the page: the kept bias system's calls (js/terminal/callOfRecord.js)
-const newsTidyAll = items => { const bk = liveBook(); return NV.dedupeNews((items ?? []).map(x => NV.tidyHeadline(x, Object.keys(D?.cards ?? {}).length ? bk : null))); };
+const newsTidyAll = items => { const bk = liveBook(); return checkItems(NV.dedupeNews((items ?? []).map(x => NV.tidyHeadline(x, Object.keys(D?.cards ?? {}).length ? bk : null))), globalThis.deskStoryInputs?.() ?? null); };
 const liveBook = () => Object.fromEntries(Object.entries(D?.cards ?? {}).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0 && (x.call || x.size > 0)).map(([k, x]) => [k, x.rating]));   // the kept system's long and short calls (no size)
 function drawPairNews(box, n, c) {
   const live = c && (DIR[c.rating] ?? 0) !== 0 && (c.call || c.size > 0) ? c.rating : null;
@@ -1795,7 +1805,7 @@ globalThis.plumbingChainHtml = pl => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
   return plumbingChainHtml(pl);
 };
-globalThis.creditWords = creditWords; globalThis.bvGlowLine = bvGlowLine;
+globalThis.creditWords = creditWords; globalThis.creditTail = creditTail; globalThis.gapWithFx = gapWithFx; globalThis.bvGlowLine = bvGlowLine;
 globalThis.headlineWordsHtml = (which, inputs) => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
   return headlineWordsHtml(which, inputs);
@@ -1803,7 +1813,7 @@ globalThis.headlineWordsHtml = (which, inputs) => {
 globalThis.macroSubs = MacroSubs;
 globalThis.macroFoldLines = macroFoldLines;
 // the sentences that lead a section, each one its own board's words: the board leaves its copy out when the section prints it (extra.sayAbove)
-globalThis.macroSay = { curve: cb => { try { return cb?.ok ? describeCurve(cb) : null; } catch { return null; } }, releases: releasesSay, creditHtml: (cl, cb) => { try { const s = cl?.ok ? describeCredit(cl, cb?.ok ? cb : null) : null; return s ? creditSayHtml(s) : ''; } catch { return ''; } } };
+globalThis.macroSay = { curve: cb => { try { return cb?.ok ? describeCurve(cb) : null; } catch { return null; } }, curvePlain: cb => { try { return plainCurve(cb); } catch { return null; } }, releases: releasesSay, creditHtml: (cl, cb) => { try { const s = cl?.ok ? describeCredit(cl, cb?.ok ? cb : null) : null; return s ? creditSayHtml(s) : ''; } catch { return ''; } } };
 globalThis.cbSummary = CbSummary;
 globalThis.bpWhole = bpWhole;
 globalThis.boeCurveAgeText = curveAgeText;

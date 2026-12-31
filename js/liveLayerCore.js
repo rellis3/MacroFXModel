@@ -28,6 +28,8 @@ export const EM_LIVE = [{ id: 'USDCNH', oanda: 'USD_CNH' }, { id: 'USDMXN', oand
 export const INDEX_LIVE = [
   { id: 'NQ', oanda: 'NAS100_USD', label: 'Nasdaq 100' }, { id: 'SPX', oanda: 'SPX500_USD', label: 'S&P 500' },
   { id: 'DOW', oanda: 'US30_USD', label: 'Dow' }, { id: 'RUT', oanda: 'US2000_USD', label: 'Russell 2000' },
+  // Europe beside the US four (issue C07-222, 2026-12-31): the same three CFDs the World monitor already reads daily
+  { id: 'DAX', oanda: 'DE30_EUR', label: 'DAX 40' }, { id: 'FTSE', oanda: 'UK100_GBP', label: 'FTSE 100' }, { id: 'STOXX', oanda: 'EU50_EUR', label: 'Euro Stoxx 50' },
 ];
 export const pricingList = () => [...EM_LIVE, ...INDEX_LIVE].map(x => x.oanda);
 

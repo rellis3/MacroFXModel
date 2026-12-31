@@ -25,6 +25,14 @@ export function check(xs) {
   if (!no.length) return `Today that is what we see: ${list(ok)}.${st}`;
   return ok.length ? `Today ${list(ok)}, as usual, but ${list(no)}, so something else is pulling there.` : `Today it is the other way round: ${list(no)}, so something else is in charge.`;
 }
+/** Who the headlines about fighting name, most named first. Only a name that two headlines or more carry. */
+const WHO = [['the Houthis', /houthis?/i], ['Saudi Arabia', /saudi/i], ['Iran', /\biran/i], ['Israel', /\bisrael/i], ['Russia', /\brussia/i], ['Ukraine', /ukrain/i], ['Iraq', /\biraq/i], ['Libya', /libya/i], ['Venezuela', /venezuela/i]];
+export const whoOf = hs => WHO.map(([n, rx]) => ({ n, c: hs.filter(h => rx.test(h.title)).length })).filter(x => x.c >= 2).sort((a, b) => b.c - a.c).slice(0, 3).map(x => x.n);
+/** How much of the day's furthest move has gone again: "about half of its first jump has gone", or ''. m = one market of the live layer. */
+export function gaveBack(m) {
+  const up = m?.nowU > 0, far = up ? m?.highU : fin(m?.lowU) ? Math.abs(m.lowU) : null, now = Math.abs(m?.nowU ?? NaN); if (!fin(far) || !fin(now) || far < 1.5) return '';
+  const g = (far - now) / far; return g < 0.28 ? '' : `about ${g < 0.42 ? 'a third' : g < 0.59 ? 'half' : g < 0.71 ? 'two thirds' : 'three quarters'} of its first ${up ? 'jump' : 'fall'} has gone`;
+}
 /** i = storyData inputs (news, live, today). -> { rows } or null. */
 export function newsSay(i) {
   const now = i?.now ?? Date.now(), m = i?.live?.markets ?? {}, d = k => m[k]?.chgPct, H = (i?.news ?? []).filter(h => h?.title && fin(h.ms) && now - h.ms < DAY && h.ms <= now + 6e4 && tierOf(h) <= 3), hit = f => H.filter(h => f(h.title)), out = [], told = new Set();
@@ -32,11 +40,12 @@ export function newsSay(i) {
   const c = k => side(i.today?.[k], 0.4), px = (k, min) => side(d(k), min), quote = hs => { const h = [...hs].sort((a, b) => /\d%/.test(b.title) - /\d%/.test(a.title) || tierOf(a) - tierOf(b) || b.ms - a.ms)[0]; return h ? ` \u201C${h.title.replace(/\s+-\s+Reuters$/, '').replace(/^investingLive [^:]{3,40}:\s*/, '')}\u201D.` : ''; };
   const oilNews = hit(t => RX.oil(t)), o = d('BRENT') ?? d('WTI');
   if (side(o, 1) && oilNews.length) {
-    const war = oilNews.filter(h => RX.war(h.title)), up = o > 0; ['BRENT', 'WTI'].forEach(k => told.add(k));
-    out.push({ s: Math.abs(m.BRENT?.nowU ?? 1), k: 'Oil', short: `Oil is ${up ? 'up' : 'down'} ${Math.abs(o).toFixed(1)}%${up && war.length ? ' on fighting near the countries that pump it, which makes people worry about supply' : ''}.`, text: `Oil is ${up ? 'up' : 'down'} ${Math.abs(o).toFixed(1)}% today.${up && war.length ? ' Fighting near the countries that pump oil makes people worry that less will reach the market.' : quote(oilNews)} ${up ? 'Dearer' : 'Cheaper'} oil usually ${up ? 'helps' : 'hurts'} the Canadian dollar, because Canada sells it, and ${up ? 'hurts' : 'helps'} the yen, because Japan buys its oil from abroad. ${check([{ n: 'the Canadian dollar', want: up ? 1 : -1, got: c('CAD') }, { n: 'the yen', want: up ? -1 : 1, got: c('JPY') }])}` });
+    const war = oilNews.filter(h => RX.war(h.title)), up = o > 0, who = list(whoOf(H.filter(h => RX.war(h.title)))), fight = who ? `fighting involving ${who}` : 'fighting near the countries that pump it'; ['BRENT', 'WTI'].forEach(k => told.add(k));
+    out.push({ s: Math.abs(m.BRENT?.nowU ?? 1), k: 'Oil', short: `Oil is ${up ? 'up' : 'down'} ${Math.abs(o).toFixed(1)}%${up && war.length ? ` on ${fight}, which makes people worry about supply` : ''}.`, text: `Oil is ${up ? 'up' : 'down'} ${Math.abs(o).toFixed(1)}% today.${up && war.length ? ` ${cap(fight.replace('pump it', 'pump oil'))} makes people worry that less will reach the market.` : quote(oilNews)} ${up ? 'Dearer' : 'Cheaper'} oil usually ${up ? 'helps' : 'hurts'} the Canadian dollar, because Canada sells it, and ${up ? 'hurts' : 'helps'} the yen, because Japan buys its oil from abroad. ${check([{ n: 'the Canadian dollar', want: up ? 1 : -1, got: c('CAD') }, { n: 'the yen', want: up ? -1 : 1, got: c('JPY') }])}` });
   }
   const cu = hit(RX.copper), cd = d('COPPER');
-  if (cu.length && side(cd, 1)) { told.add('COPPER'); out.push({ s: Math.abs(m.COPPER?.nowU ?? 1), k: 'Copper', short: `Copper is ${cd > 0 ? 'up' : 'down'} ${Math.abs(cd).toFixed(1)}% on news of a US import tax. That lifts the US price; it does not mean the world wants more copper.`, text: `Copper is ${cd > 0 ? 'up' : 'down'} ${Math.abs(cd).toFixed(1)}% today on news of a US import tax.${quote(cu)} A tax like that lifts the price inside the US. It does not mean the world wants more copper, so it is a weaker reason than usual for the Australian dollar to rise.` }); }
+  const cb = gaveBack(m.COPPER), cg = cb ? `, though ${cb}` : '';
+  if (cu.length && side(cd, 1)) { told.add('COPPER'); out.push({ s: Math.abs(m.COPPER?.nowU ?? 1), k: 'Copper', short: `Copper is ${cd > 0 ? 'up' : 'down'} ${Math.abs(cd).toFixed(1)}% on news of a US import tax${cg}. That lifts the US price; it does not mean the world wants more copper.`, text: `Copper is ${cd > 0 ? 'up' : 'down'} ${Math.abs(cd).toFixed(1)}% today on news of a US import tax${cg}.${quote(cu)} A tax like that lifts the price inside the US. It does not mean the world wants more copper, so it is a weaker reason than usual for the Australian dollar to rise.` }); }
   const hk = hit(RX.hike), ct = hit(RX.cut), F = hk.length >= 2 && hk.length >= ct.length * 2 ? 1 : ct.length >= 2 && ct.length >= hk.length * 2 ? -1 : 0;
   // gold rising against a strong dollar and higher expected rates: say the likeliest other force only when the headlines carry it, and as what usually happens (2026-12-31)
   const gUp = F > 0 && px('GOLD', 0.3) > 0, scare = H.some(h => tierOf(h) <= 2 && RX.war(h.title)), goldWhy = gUp && scare ? ' Gold usually gains when fighting makes people nervous, and that may be the stronger pull today.' : '';

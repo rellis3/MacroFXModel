@@ -22,8 +22,8 @@ test('a board for another session draws no forecast line and says so; no bars to
 });
 test('the chart lines: the Profile set without its minor lines, else the stored four inside the window', () => {
   const p = { lines: [{ type: 'call_wall', price: 105, label: 'CALL WALL 1', strength: 0.9 }, { type: 'vanna_flip', price: 99, label: 'V', strength: 1 }] };
-  assert.deepEqual(optionLines(p, null).map(l => [l.title, l.lineWidth]), [['Call gamma wall 1', 2]]);
-  assert.deepEqual(optionLines(null, { spot: 100, rm: 2, flip: 101, mp: 100, cw: 150, pw: null }).map(l => l.title), ['Flip, re-priced · main expiry', 'Max pain · main expiry']);
+  assert.deepEqual(optionLines(p, null).map(l => [l.title, l.lineWidth]), [['Call wall 1 · by gamma', 2]]);
+  assert.deepEqual(optionLines(null, { spot: 100, rm: 2, flip: 101, mp: 100, cw: 150, pw: null }).map(l => l.title), ['Gamma flip · main expiry', 'Max pain · main expiry']);
   assert.deepEqual(optionLines(null, null), []);
 });
 test('the forecast switch draws the same prices as the Chart tab, near ones sharing a label', () => {

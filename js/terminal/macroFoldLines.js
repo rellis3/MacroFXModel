@@ -80,3 +80,9 @@ export function foldLines(E, D = {}) {
 }
 /** The releases board's own sentence, for the top of the Economy section. */
 export const releasesSay = rb => { try { return describeReleases(rb); } catch { return null; } };
+/** Above the Global yields table (issue C08-158, 2026-12-31): how many currencies went the way their 2-year gap to the US went over the same 20 days. A count of the table's own rows; '' under three. */
+export function gapWithFx(rows) {
+  const r = (rows ?? []).filter(x => x.ccy !== 'USD' && fin(x.gapChg20d) && fin(x.fxChg20d) && Math.abs(x.gapChg20d) >= 1 && Math.abs(x.fxChg20d) >= 0.1); if (r.length < 3) return '';
+  const w = r.filter(x => x.gapChg20d * x.fxChg20d > 0), a = r.filter(x => x.gapChg20d * x.fxChg20d < 0), and = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+  return `Over 20 trading days ${w.length} of ${r.length} currencies went the same way as their 2-year yield gap to the US (${w.length ? and(w.map(x => x.ccy)) : 'none'})${a.length ? `; ${and(a.map(x => x.ccy))} went the other way, so something else moved ${a.length === 1 ? 'it' : 'them'} more` : ', so yields and currencies agree'}.`;
+}

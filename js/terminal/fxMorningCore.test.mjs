@@ -5,8 +5,8 @@ const sc = o => Object.entries(o).map(([ccy, score]) => ({ ccy, score })).sort((
 const strength = (o, lead = {}) => ({ ok: true, horizons: { TODAY: { available: true, words: 'today, since 00:00 London', scores: sc(o), lead }, '1W': { available: false } } });
 const mk = names => ({ markets: Object.fromEntries(names.map(n => [n, { used: 0.5, usedPct: 50, medianPct: 0.4, basis: 'qlike', wasUsed: 0.4 }])) });
 
-test('the words: one typical move is strong or weak, 0.4 firm or soft, less is flat', () => {
-  assert.equal(wordOf(2.3), 'strong'); assert.equal(wordOf(-1), 'weak'); assert.equal(wordOf(0.5), 'firm'); assert.equal(wordOf(-0.4), 'soft'); assert.equal(wordOf(0.39), 'flat'); assert.equal(wordOf(null), null);
+test('the words: one typical move is strong or weak, 0.5 firm or soft, less is flat', () => {
+  assert.equal(wordOf(2.3), 'strong'); assert.equal(wordOf(-1), 'weak'); assert.equal(wordOf(0.5), 'firm'); assert.equal(wordOf(-0.5), 'soft'); assert.equal(wordOf(0.4), 'flat'); assert.equal(wordOf(null), null);
 });
 test('a pair is found whichever way round the site lists it', () => {
   const names = new Set(['EURUSD', 'USDJPY']);

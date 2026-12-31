@@ -38,7 +38,7 @@ test('a build assembles every part; one call to pricing and the bond functions; 
   await L.get(); await L.get();
   assert.equal(calls.pricing, 1, 'viewers share one build');
   T += OPEN_TTL_MS + 1000; await L.get();
-  assert.equal(calls.pricing, 2); assert.equal(calls.candles, 4, 'index references are cached two hours');
+  assert.equal(calls.pricing, 2); assert.equal(calls.candles, 7, 'index references are cached two hours');
 });
 
 test('concurrent viewers share one in-flight build', async () => {

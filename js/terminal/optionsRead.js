@@ -85,7 +85,7 @@ export function readCards(e0, { id = null, skew = null, now = Date.now() } = {})
   const c1 = card(1, 'How far can price go',
     move == null ? null : `± ${f(move)}`,
     move == null ? over ?? 'No expected move in today\'s book.'
-      : `${f(em.lower)} – ${f(em.upper)}${fin(em.pct) ? ` · ${em.pct.toFixed(2)}%` : ''}${fin(e?.dte) ? ` to the main expiry${e?.expiry ? ` ${e.expiry}` : ''}, ${e.dte}d away` : fin(em.dte) ? ` over ${Math.floor(em.dte)}d` : ''}, from the at-the-money straddle. Not one day's move.`,
+      : `${f(em.lower)} – ${f(em.upper)}${fin(em.pct) ? ` · ${em.pct.toFixed(2)}%` : ''}${fin(e?.dte) ? ` by the main expiry, ${e.dte === 0 ? 'today' : `${e.dte} day${e.dte === 1 ? '' : 's'} away`}` : fin(em.dte) ? ` over ${Math.floor(em.dte)} days` : ''}. That is the move options are charging for, not one day's move.`,
     'descriptive', 'What the option market is charging for a move, not a forecast this desk has scored. The tested range lines are the vol forecast, on the Chart tab.', 'panel.opt.terrain');
 
   // ② which levels are in reach — the walls against the implied move. NEVER a probability: the lines are null vs placebo.
@@ -94,23 +94,23 @@ export function readCards(e0, { id = null, skew = null, now = Date.now() } = {})
   // site review 2026-12-28: the S&P put wall, 13% away, sat under a heading that called the levels "in reach". Each wall now says
   // for itself whether it is inside the implied move, and a wall outside it is called out of reach in so many words.
   const band = fin(em?.pct) ? `±${em.pct.toFixed(2)}% ` : '';
-  const wallWord = (p, name) => `${name} ${pc(distPc(p))}${p == null || move == null ? '' : inBand(p) ? `, inside the ${band}implied move` : `, outside the ${band}implied move: out of reach on that measure (the option lines list the nearer strikes)`}`;
+  const wallWord = (p, name) => `${name} ${pc(distPc(p))}${p == null || move == null ? '' : inBand(p) ? ', inside the move options price' : ', further than the move options price'}`;
   // a put wall above the price is puts already in the money, not a floor: said, with the nearest large put strike under the price (gold 2026-12-30: 3590 here, 3540 on the bar)
   const under = pw != null && spot != null && pw > spot ? levelsOf(e0, { now }).filter(l => l.kind === 'put_wall' && l.book === 'main' && l.price < spot).sort((a, b) => b.price - a.price)[0] : null;
   const itmTxt = pw != null && spot != null && pw > spot ? ` The put wall is above the price now, so those puts are in the money, not support${under ? `; the nearest large put strike below the price is ${f(under.price)}` : ''}.` : '';
   const c2 = card(2, 'Are the walls in reach',
     cw == null && pw == null ? null : `${pw == null ? '–' : f(pw)} / ${cw == null ? '–' : f(cw)}`,
     cw == null && pw == null ? over ?? 'No walls in today\'s book.'
-      : `${e?.expiry || fin(e?.dte) ? `Main expiry${e?.expiry ? ` ${e.expiry}` : ''}${fin(e?.dte) ? `, ${e.dte}d` : ''}: p` : 'P'}${(move != null && pw != null && cw != null && inBand(pw) === inBand(cw)
-        ? `ut wall ${pc(distPc(pw))}, call wall ${pc(distPc(cw))}: both ${inBand(pw) ? `inside the ${band}implied move` : `outside the ${band}implied move, out of reach on that measure`}`
-        : `${wallWord(pw, 'ut wall')}; ${wallWord(cw, 'call wall')}`)}.${move == null ? ' No implied move to compare.' : ''}${itmTxt}`,
+      : `P${(move != null && pw != null && cw != null && inBand(pw) === inBand(cw)
+        ? `ut wall ${pc(distPc(pw))}, call wall ${pc(distPc(cw))}: both ${inBand(pw) ? `inside the ${band}move options price` : `further than the ${band}move options price`}`
+        : `${wallWord(pw, 'ut wall')}; ${wallWord(cw, 'call wall')}`)}.${move == null ? ' No option move to compare with.' : ''}${fin(e?.dte) ? ` From the main expiry, ${e.dte === 0 ? 'today' : `${e.dte} day${e.dte === 1 ? '' : 's'} away`}.` : ''}${itmTxt}`,
     'null', 'Our own captures, 3.5 years of Databento gold and 6 years of euro all found these lines no more respected than shifted placebo lines beside them. Where the book sits, not where price will turn.', 'panel.opt.lines');
 
   // ③ long or short gamma: the core's one state, a position. The tested range sentence is quoted on the S&P 500 only.
   const gv = gammaVerdict(id), g = e?.gamma ?? null, q = gammaEvidenceOf(id).quote;
   const c3 = card(3, 'Are dealers long or short gamma', g?.state ? gammaShort(g) : null,
     // no read: the reason, and which book it is the reason for (site review 2026-12-28: the Dow said "40 contracts" with no date on it)
-    !g?.state ? `${gammaLine(g).replace(/^n/, 'N')}.${e?.oiAsOf || e?.savedAt ? ` ${gammaTimes({ bookDay: e.oiAsOf ?? null, capturedAt: Date.parse(e.savedAt ?? ''), priceAt: e.basisAt ?? null })}.` : ''}` : `At ${f(g.price)}${gammaSwitch(g) ? `; across the whole book (every expiry) ${gammaSwitch(g)}` : ''}. ${gammaMoved(g) ? `${gammaMoved(g)} ` : ''}${q ? `${q} ` : ''}${gammaTimes(g)}.`,
+    !g?.state ? `${gammaLine(g).replace(/^n/, 'N')}.${e?.oiAsOf || e?.savedAt ? ` ${gammaTimes({ bookDay: e.oiAsOf ?? null, capturedAt: Date.parse(e.savedAt ?? ''), priceAt: e.basisAt ?? null })}.` : ''}` : `At ${f(g.price)}${gammaSwitch(g) ? `; ${gammaSwitch(g)}, counting every expiry` : ''}. ${gammaMoved(g) ? `${gammaMoved(g)} ` : ''}${q ? `${q} ` : ''}${gammaTimes(g)}.`,
     gv.tag, gv.why, 'panel.opt.dealers');
 
   // ④ calmer or more nervous — at-the-money IV and the shape of the term structure.
@@ -119,13 +119,13 @@ export function readCards(e0, { id = null, skew = null, now = Date.now() } = {})
   const c4 = card(4, 'Calmer or more nervous',
     iv == null ? null : `${(iv * (iv < 1 ? 100 : 1)).toFixed(1)}%`,
     iv == null ? 'No at-the-money vol in today\'s book.'
-      : `At-the-money implied vol${fin(e?.dte) ? ` of the main expiry, ${e.dte} days out` : ''}. ${shape === 'inverted' ? 'Near-dated vol is dearer than far-dated: more movement is priced for the near expiries than for the later ones.' : shape === 'upward' ? 'Far-dated vol is dearer than near-dated, the more common shape.' : shape === 'flat' ? 'Near-dated and far-dated vol are within half a point of each other.' : 'Read it against this market\'s own recent range, not as an absolute level.'}`,
+      : `The yearly rate of movement options charge for${fin(e?.dte) ? `, main expiry, ${e.dte} day${e.dte === 1 ? '' : 's'} out` : ''}. ${shape === 'inverted' ? 'Near dates cost more than later ones: traders expect more movement soon.' : shape === 'upward' ? 'Later dates cost more than near ones, which is the usual calm shape.' : shape === 'flat' ? 'Near and later dates cost about the same.' : 'Read it against this market\'s own recent range, not as an absolute level.'}`,
     'descriptive', 'A reading of what vol is being charged. The desk\'s tested vol work is the forecast ladder, scored on the Chart tab, not this number.', isIndex(id) ? 'panel.opt.smile' : 'panel.opt.terrain');   // the smile panel is index only
 
   // ⑤ how many puts and calls are open — the whole book, both sides counted (js/gammaState.js bookOI). A level, not a change, and it does not show who bought.
   const bk = e?.gamma?.bookOI, whole = bk && bk.calls >= 1000 && bk.puts >= 1000, pcr = whole ? bk.puts / bk.calls : null;
   const c5 = card(5, 'How many puts and calls are open',
-    pcr == null ? null : `P/C ${pcr.toFixed(2)}`,
+    pcr == null ? null : `${pcr.toFixed(2)} puts per call`,
     !bk ? 'The whole book was not read today.'
       : `${Math.round(bk.puts).toLocaleString('en-GB')} puts and ${Math.round(bk.calls).toLocaleString('en-GB')} calls over ${bk.expiries} ${bk.expiries === 1 ? 'expiry' : 'expiries'}.${whole ? '' : ' Too few on one side for a ratio.'} It does not show who bought and who sold.`,
     'descriptive', 'A count of open contracts, not a signal: untested here, and it carries no direction.', 'panel.opt.putcall');
@@ -139,7 +139,7 @@ export function readCards(e0, { id = null, skew = null, now = Date.now() } = {})
   const c6 = card(6, 'Which side is dearer',
     rr == null ? null : `${rr > 0 ? '+' : ''}${rr.toFixed(2)}`,
     rr == null ? 'No risk reversal in today\'s book.'
-      : `${rrSide(rr)}: call vol minus put vol, ${s25 != null ? `25-delta, ${tn}, the same figure as the Options skew table${ownTxt ? `. For ${ownTxt}: ${own > 0 ? '+' : ''}${own.toFixed(2)}` : ''}` : ownTxt}. Skew information only: it has been tested as a direction lean and ruled out.`,
+      : `${rrSide(rr)}: ${Math.abs(rr) < 0.005 ? 'protection costs the same both ways' : rr < 0 ? 'traders pay more to protect against a fall' : 'traders pay more to protect against a rise'}. Call price less put price, in vol points, ${s25 != null ? `${tn}${ownTxt ? `; for ${ownTxt}: ${own > 0 ? '+' : ''}${own.toFixed(2)}` : ''}` : ownTxt}. It has been tested as a guide to direction and does not work as one.`,
     'underpowered', 'positioning-flow-rr: a next-day direction gain from the FX risk reversal is ruled out. "RR stays vol / skew information, not a direction lean."', 'panel.opt.skew');
 
   return [c1, c2, c3, c4, c5, c6];
@@ -160,5 +160,5 @@ export function readHtml(cards, { asOf = null } = {}) {
       + '</button>';
   };
   return `<div class="oprd-grid">${cards.map(one).join('')}</div>`
-    + `<p class="or-foot muted">Six questions, in the order a desk asks them of an option book. The main expiry is days away on some markets and weeks on others (it is named in the tiles), so tiles 1, 2 and 4 are not comparable from one market to the next. Every card says what the Evidence Book found for it: five of the six are readings of the book, not tested claims.${asOf ? ` Book saved ${esc(ldnStamp(asOf))}.` : ''}</p>`;
+    + `<p class="or-foot muted">The main expiry is days away on some markets and weeks on others, so cards 1, 2 and 4 cannot be compared from one market to the next. The tag on each card says what our own tests found.${asOf ? ` Book saved ${esc(ldnStamp(asOf))}.` : ''}</p>`;
 }

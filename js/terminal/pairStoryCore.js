@@ -5,6 +5,7 @@
 // comes next, and the card says so. Pure: no DOM, no fetch. Tested in pairStoryCore.test.mjs.
 import { why, whyHtml, futuresGap, bondsToday, esc, pc, NAME, BANK } from './worldStoryCore.js';
 import { howItWorks, marketHow, pairFit, plainWhyHtml } from './todayPlain.js';
+import { distText, px } from './pairLead.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const dm = d => { const t = Date.parse(`${String(d ?? '').slice(0, 10)}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
@@ -25,23 +26,38 @@ export function drivers(lead, { name, chg, usd, spx } = {}) {
 const NEWS_RX = { GOLD: /\bgold\b|xau/i, SILVER: /\bsilver\b/i, COPPER: /\bcopper\b/i, WTI: /\b(wti|crude|oil)\b/i, BRENT: /\b(brent|crude|oil)\b/i, NATGAS: /natural gas|nat gas/i, NQ: /nasdaq|tech stocks/i, SPX500: /s&p|wall street|stock futures|us stocks/i, US30: /\bdow\b/i, US2000: /russell|small.?cap/i, DE30: /\bdax\b/i, UK100: /ftse/i, BTCUSD: /bitcoin|\bbtc\b/i, PLATINUM: /platinum/i, PALLADIUM: /palladium/i };
 const headFor = (inst, news, now) => { const rx = NEWS_RX[inst]; if (!rx) return null; const h = (news ?? []).filter(x => rx.test(x.title ?? '') && fin(x.ms) && x.ms <= now + 6e4 && now - x.ms < 864e5 && (x.read?.tier ?? x.tier ?? 9) <= 2).sort((a, b) => b.ms - a.ms)[0]; return h ? { title: String(h.title).replace(/\s+[-–|]\s+(Reuters|Bloomberg|FXStreet|CNBC)$/i, ''), src: String((Array.isArray(h.sources) ? h.sources[0] : h.source) ?? '').split('/').at(-1), ms: h.ms } : null; };
 
+/** Has the market barely moved from today's open? Under 0.3 of its own usual reach, or under 0.05% where that is not held. */
+export const barely = m => (fin(m?.nowU) ? Math.abs(m.nowU) < 0.3 : fin(m?.chgPct) && Math.abs(m.chgPct) < 0.05);
+/** The day in one sentence, from its path and not only from where price is now (review of 31 Dec 2026: "down 0.06%" on a day that fell 43 pips and came back). m = one market of the live layer. */
+export function movedSay(inst, name, m) {
+  const c = m?.chgPct; if (!fin(c)) return '';
+  const big = fin(m.rangeUsed) && m.rangeUsed >= 0.8 && [m.open, m.hi, m.lo, m.last].every(fin), up = big ? m.hi - m.open : 0, dn = big ? m.open - m.lo : 0, d = v => distText(inst, v);
+  if (barely(m)) {
+    if (!big) return `${name} is little changed today.`;
+    return `${name} is almost unchanged, but it has been ${m.rangeUsed >= 1 ? 'a big day' : 'a full day'}: ${dn > up * 1.5 ? `it fell ${d(dn)} to ${px(m.lo)}, then won most of it back` : up > dn * 1.5 ? `it rose ${d(up)} to ${px(m.hi)}, then gave most of it back` : `it has swung ${d(m.hi - m.lo)} between ${px(m.lo)} and ${px(m.hi)}`}.`;
+  }
+  const far = c > 0 ? up : dn, back = big && far > 0 && Math.abs(m.last - m.open) / far < 0.6;
+  return `${name} is ${c > 0 ? 'up' : 'down'} ${pct(c)} today${back ? `, after ${c > 0 ? 'rising' : 'falling'} as much as ${d(far)}` : ''}.`;
+}
 /** o = storyInputs() plus { inst, name, legs: [base, quote] | null, lead: the morning sheet's driver read }. */
 export function pairStory(o) {
   const { inst, name, legs, lead, now = Date.now() } = o, M = o.live?.markets ?? {}, m = M[inst], chg = m?.chgPct, usd = o.today?.USD, spx = M.SPX500?.chgPct;
-  const moved = fin(chg) ? (Math.abs(chg) < 0.05 ? `${name} is little changed today.` : `${name} is ${chg > 0 ? 'up' : 'down'} ${pct(chg)} today.`) : '';
+  const moved = movedSay(inst, name, m), still = !fin(chg) || Math.abs(chg) < 0.05 || barely(m);
   const dr = drivers(lead, { name, chg, usd, spx: inst === 'SPX500' ? null : spx });
   if (!legs) {
-    const y = (o.yields?.rows ?? []).find(r => r.ccy === 'USD'), bg = [fin(usd) && Math.abs(usd) >= 0.4 ? `the dollar is ${usd > 0 ? 'stronger' : 'weaker'} today` : '', fin(y?.chg10y20d) && Math.abs(y.chg10y20d) >= 3 ? `the US 10-year yield is ${y.chg10y20d > 0 ? 'up' : 'down'} ${pts(y.chg10y20d)} in about a month` : '', inst !== 'SPX500' && fin(spx) && Math.abs(spx) >= 0.15 ? `the S&P 500 is ${spx > 0 ? 'up' : 'down'} ${pct(spx)} today` : ''].filter(Boolean);
+    const y = (o.yields?.rows ?? []).find(r => r.ccy === 'USD'), bg = [fin(usd) && Math.abs(usd) >= 0.45 ? `the dollar is ${usd > 0 ? 'stronger' : 'weaker'} today` : '', fin(y?.chg10y20d) && Math.abs(y.chg10y20d) >= 3 ? `the US 10-year yield is ${y.chg10y20d > 0 ? 'up' : 'down'} ${pts(y.chg10y20d)} in about a month` : '', inst !== 'SPX500' && fin(spx) && Math.abs(spx) >= 0.15 ? `the S&P 500 is ${spx > 0 ? 'up' : 'down'} ${pct(spx)} today` : ''].filter(Boolean);
     return { fx: false, inst, link: lead?.link && !lead.stale ? lead.link : '', name, lead: moved || `${name} has no live price right now.`, side: '', drivers: dr, back: bg.length ? `Around it: ${list(bg)}.` : '', head: headFor(inst, o.news, now), up: [], down: [], both: [] };
   }
   const [b, q] = legs, W = c => why(c, { ...o, today: o.today?.[c], week: o.week?.[c], now }), wb = W(b), wq = W(q), sb = o.today?.[b], sq = o.today?.[q];
   let side = '';
-  const oth = (c, v) => (v >= 0.4 ? `the ${low(c)} is strong too, but less so` : v <= -0.4 ? `the ${low(c)} is weak too, but less so` : `the ${low(c)} is not doing much of its own`);
+  const oth = (c, v) => (v >= 0.45 ? `the ${low(c)} is strong too, but less so` : v <= -0.45 ? `the ${low(c)} is weak too, but less so` : `the ${low(c)} is not doing much of its own`);
   if (fin(sb) && fin(sq)) {
     const gap = sb - sq, d = Math.sign(gap), cb = sb * d, cq = -sq * d, wd = (c, up) => `a ${up ? 'stronger' : 'weaker'} ${low(c)}`, B = wd(b, d > 0), Q = wd(q, d < 0);
-    side = Math.abs(gap) < 0.4 ? `The ${low(b)} and the ${low(q)} are moving together against the rest, so the pair is not where today's story is.`
+    side = Math.abs(gap) < 0.45 ? `The ${low(b)} and the ${low(q)} are moving together against the rest, so the pair is not where today's story is.`
       : cb > 0.2 && cq > 0.2 ? (cb >= cq * 1.5 ? `Mostly ${B}; ${Q} adds to it.` : cq >= cb * 1.5 ? `Mostly ${Q}; ${B} adds to it.` : `It is both sides at once: ${B} and ${Q}.`) : cb > cq ? `It is ${B}; ${oth(q, sq)}.` : `It is ${Q}; ${oth(b, sb)}.`;
   }
+  // a pair that has barely moved has no winner to name
+  if (still && fin(chg) && !/^The /.test(side)) side = '';
   const up = [], down = [], both = [], votes = [], put = (s, t, k = 'rates') => { votes.push({ k, side: Math.sign(s) || 0, text: t }); (s > 0 ? up : s < 0 ? down : both).push(t); };
   // rates: the pair's OWN 2-year gap, never the two legs' gaps to the dollar added up
   const g = o.rr?.data?.pairs?.[inst];
@@ -60,9 +76,9 @@ export function pairStory(o) {
   const P = c => (o.priced?.rows ?? []).find(r => r.ccy === c)?.market?.next, bk = c => { const n = P(c); if (!n?.date || !fin(n.prob)) return ''; const p = Math.round(Math.abs(n.prob) * 100); return p < 15 ? `no change from ${BANK[c]} on ${dm(n.date)}` : `${pc(n.prob)} ${BANK[c]} ${n.prob > 0 ? 'raises' : 'cuts'} on ${dm(n.date)}`; };
   const banks = [bk(b), bk(q)].filter(Boolean);
   // the read across: do the facts point the way the pair has moved?
-  const same = !fin(chg) || Math.abs(chg) < 0.05 ? null : chg > 0 ? up : down, opp = same === up ? down : up, hd = same && [Math.abs(sb ?? 0) >= Math.abs(sq ?? 0) ? wb.head : wq.head, wb.head, wq.head].find(Boolean);
+  const same = still ? null : chg > 0 ? up : down, opp = same === up ? down : up, hd = same && [Math.abs(sb ?? 0) >= Math.abs(sq ?? 0) ? wb.head : wq.head, wb.head, wq.head].find(Boolean);
   const verdict = !same ? '' : same.length && !opp.length ? 'The facts point the way it has moved.' : same.length ? 'The facts are split.' : opp.length ? `The facts point the other way, so they do not explain this move.${hd ? ` The headline is the lead: \u201C${hd.title}\u201D.` : ''}` : `No fact here points either way.${hd ? ` The headline is the lead: \u201C${hd.title}\u201D.` : ''}`;
-  return { fx: true, dir: !fin(chg) || Math.abs(chg) < 0.05 ? 0 : Math.sign(chg), verdict, name, base: b, quote: q, lead: moved, side, drivers: dr, up, down, both, votes, official: offs.length ? `${cap(list(offs))}.` : '', banks: banks.length ? `Markets expect ${banks.join(', and ')}.` : '', legs: [{ ccy: b, ...wb, score: sb, sp: spx }, { ccy: q, ...wq, score: sq, sp: spx }] };
+  return { fx: true, dir: still ? 0 : Math.sign(chg), verdict, name, base: b, quote: q, lead: moved, side, drivers: dr, up, down, both, votes, official: offs.length ? `${cap(list(offs))}.` : '', banks: banks.length ? `Markets expect ${banks.join(', and ')}.` : '', legs: [{ ccy: b, ...wb, score: sb, sp: spx }, { ccy: q, ...wq, score: sq, sp: spx }] };
 }
 
 const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
@@ -71,7 +87,7 @@ export function storyHtml(s, bias = '', change = '') {
   const row = (k, t, c = '') => (t ? `<div class="pst-r"><span class="pst-k ${c}">${esc(k)}</span><span>${t}</span></div>` : ''), sg = v => (!fin(v) ? '' : `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}`);
   const pull = s.fx ? row('Pulling up', s.up.length ? esc(cap(list(s.up)) + '.') : '<span class="muted">Nothing the site holds.</span>', 'up') + row('Pulling down', s.down.length ? esc(cap(list(s.down)) + '.') : '<span class="muted">Nothing the site holds.</span>', 'dn') + row('Neither way', s.both.length ? esc(cap(list(s.both)) + '.') : '') + row('Central banks', esc(s.banks)) + row('From the source', esc(s.official)) : row('Around it', esc(s.back.replace(/^Around it: /, '').replace(/^./, c => c.toUpperCase()))) + row('Headline', s.head ? `\u201C${esc(s.head.title)}\u201D <span class="muted">${esc([s.head.src, hm(s.head.ms)].filter(Boolean).join(', '))}</span>` : '');
   const d = s.drivers ? row('Moves with', `${esc(s.drivers.text)}${s.drivers.now ? ` <b>${esc(s.drivers.now)}</b>` : ''}`) : '';
-  const legs = s.fx ? `<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><button type="button" class="pst-c" data-pst-ccy="${esc(l.ccy)}" title="Opens the Currencies tab on ${esc(l.ccy)}">${esc(NAME[l.ccy] ?? l.ccy)} <span class="mono ${l.score >= 0.4 ? 'up' : l.score <= -0.4 ? 'dn' : ''}">${sg(l.score)}</span> \u203A</button>${plainWhyHtml(l)}</div>`).join('')}</div>` : '';
+  const legs = s.fx ? `<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><button type="button" class="pst-c" data-pst-ccy="${esc(l.ccy)}" title="Opens the Currencies tab on ${esc(l.ccy)}">${esc(NAME[l.ccy] ?? l.ccy)} <span class="mono ${l.score >= 0.45 ? 'up' : l.score <= -0.45 ? 'dn' : ''}">${sg(l.score)}</span> \u203A</button>${plainWhyHtml(l)}</div>`).join('')}</div>` : '';
   // plain words first, the figures behind them in one fold (owner, 2026-12-30: "yes, do the Pair page the same way")
   const full = s.fx ? `${pull}${d}<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><b>${esc(NAME[l.ccy] ?? l.ccy)}</b><br>${howItWorks(l) ? `<b>How it works.</b> ${esc(howItWorks(l))}<br>` : ''}${whyHtml({ ...l, fit: '' })}</div>`).join('')}</div>` : pull + d;
   const fit = s.fx ? row('How it fits', esc(pairFit(s))) + legs : row('How it fits', esc([s.link ? `Lately ${s.name} ${s.link.replace('corporate credit spreads widen', 'it gets dearer for companies to borrow')}.` : '', s.drivers?.now ?? ''].filter(Boolean).join(' '))) + row('How it works', esc(marketHow(s.inst))) + row('The news', s.head ? `\u201C${esc(s.head.title)}\u201D` : '');

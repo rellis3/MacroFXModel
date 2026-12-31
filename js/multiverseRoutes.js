@@ -435,7 +435,7 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
       bookBrier: out.book.reduce((a, r) => a + r.brier, 0) / out.book.length, bookBrierClock: out.book.reduce((a, r) => a + r.brierClock, 0) / out.book.length } : {};
     roll.days = [...(roll.days ?? []).filter(d => d.date !== date), { date, n: out.n, ...(out.day ?? {}), ...bk }].sort((a, b) => (a.date < b.date ? -1 : 1));
     roll.updatedAt = out.scoredAt;
-    roll.note = 'Forward record of prereg Q5 (forge/MULTIVERSE_ENGINE_PREREG.md): CRPS skill of the conditioned cloud against the clock, and 90% coverage, from snapshots stored at 07:00, 12:00 and 15:00 London before the outcome. Verdict after 60 sessions.';
+    roll.note = 'The live record: how much closer the river range came than a plain clock does, and how often the day stayed inside its 90% band, from snapshots stored at 07:00, 12:00 and 15:00 London before the outcome. Verdict after 60 sessions.';
     await r2Put(`${PFX}/score/_summary.json`, roll);
     runs.score = { at: out.scoredAt, date, n: out.n };
   }

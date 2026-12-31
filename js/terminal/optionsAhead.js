@@ -55,7 +55,7 @@ export function mergeWalls(walls = []) {
 }
 
 /** The level's names, short enough for the edge of the drawing: the simulation's own type words where the list gave none. */
-const shortType = types => { const t = [...new Set((types ?? []).map(x => ({ call_wall: 'call wall', put_wall: 'put wall', max_pain: 'max pain' }[x] ?? x)))].map(x => x.replace(/, main expiry \S+, /, ', main ').replace(", today's expiry", ', today').replace(', whole book', '')); const two = t.slice(0, 2).join(' + '); return two.length <= 30 ? two + (t.length > 2 ? ` +${t.length - 2}` : '') : t[0] + (t.length > 1 ? ` +${t.length - 1}` : ''); };
+const shortType = types => { const t = [...new Set((types ?? []).map(x => ({ call_wall: 'call wall', put_wall: 'put wall', max_pain: 'max pain' }[x] ?? x)))].map(x => x.replace(/, main expiry \S+, /, ', main ').replace(", today's expiry", ' (ends today)').replace(', whole book', ', every expiry').replace(/, simple count/, '').replace(/^Another /, '')); const two = t.slice(0, 2).join(' + '); return two.length <= 30 ? two + (t.length > 2 ? ` +${t.length - 2}` : '') : t[0] + (t.length > 1 ? ` +${t.length - 1}` : ''); };
 /** The vertical window: the wide band, with breathing room, centred on the anchor. */
 export function priceWindow(anchor, steps = []) {
   if (!fin(anchor)) return null;

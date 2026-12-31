@@ -423,6 +423,7 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 .or-w{font-size:11.5px;color:var(--tx2);line-height:1.4}
 .or-f{margin-top:auto;padding-top:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .or-t{font:600 9.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid;white-space:nowrap}
+@media (max-width:600px){.or-t{white-space:normal}}
 .or-up{color:var(--up);border-color:rgba(var(--uprgb),.45);background:var(--upbg)}
 .or-gold{color:var(--gold);border-color:rgba(var(--goldrgb),.45);background:var(--goldbg)}
 .or-dn{color:var(--dn);border-color:rgba(var(--dnrgb),.45);background:var(--dnbg)}

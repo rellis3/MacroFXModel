@@ -2,7 +2,7 @@
 //   node js/curveBoardCore.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCurveBoard, describeCurve, shapeMove } from './curveBoardCore.js';
+import { buildCurveBoard, describeCurve, plainCurve, shapeMove } from './curveBoardCore.js';
 import { boardHtml } from './terminal/curveBoardView.js';
 import { ridgeCurves, pctRails } from './terminal/boardViz.js';
 import { moreFixtures } from './terminal/moreBoards.fixtures.mjs';
@@ -62,4 +62,13 @@ test('the drawings: ridge needs three curves, rails need a percentile; no hard-c
   assert.match(html, /curve-inversion/); assert.match(html, /spread-episodes-eurusd/);
   assert.doesNotMatch(html, /#[0-9a-f]{3,6}\b|rgb\(/i);
   assert.match(html, /decoupled/i);
+});
+
+test('the plain sentence: the shape and the month in words, no codes', () => {
+  const at = (bp, d2, d10, key) => plainCurve({ ok: true, slopes: [{ k: '2s10s', bp }], t2: { level: 4 }, t10: { level: 4 + bp / 100 }, move: { '20D': { key, d2, d10 } } });
+  assert.match(at(23, -1, 0, 'still'), /pays 4\.23% to borrow for ten years and 4\.00% for two, a gap of 0\.23 points\. That is a fairly flat curve.*Over the past month neither has moved much/);
+  assert.match(at(-30, 5, 1, 'bearflat'), /upside down.*higher Fed rates, which usually helps the dollar\.$/);
+  assert.match(at(90, -20, -5, 'bullsteep'), /ordinary shape\. Yields fell over the month, short ones most/);
+  for (const k of ['still', 'bullsteep', 'bearsteep', 'bullflat', 'bearflat']) assert.doesNotMatch(at(23, 1, 9, k), /2s10s|\bbp\b|undefined|null/);
+  assert.equal(plainCurve({ ok: false }), null); assert.equal(plainCurve(null), null);
 });

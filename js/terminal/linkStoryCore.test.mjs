@@ -17,7 +17,7 @@ test('credit quotes the tested sentence, and the currency story escapes the wire
   const h = ccyStoryHtml(ccyStory('EUR', { ...i, news: [{ title: 'Euro <img src=x> slips', ms: now - 1e6, tier: 2, source: 'FXStreet' }], cal: [{ ccy: 'EUR', ms: now + 9e7, tier: 1, event: 'CPI', kind: 'release' }] }), { today: i.today, pairName: (a, b) => (a === 'EUR' && b === 'USD' ? 'EURUSD' : null) });
   assert.doesNotMatch(h, /<img|undefined|NaN/); assert.match(h, /data-lnk-pair="EURUSD"/); assert.match(h, /aria-selected="true" class="lnk-p" data-ccy-story-pick="EUR"/);
 });
-test('the forecast lines are named in plain words', () => { assert.equal(plainLine('QLIKE high p50'), 'usual high'); assert.equal(plainLine('QLIKE low p90'), 'extreme low'); assert.equal(plainLine('week open'), 'week open'); });
+test('the forecast lines are named in plain words', () => { assert.equal(plainLine('QLIKE high p50'), 'usual high'); assert.equal(plainLine('QLIKE low p90'), 'far low'); assert.equal(plainLine('week open'), 'week open'); });
 test('since yesterday: what is new is listed, what is not is said, and nothing old gets in', async () => {
   const { sinceYesterday, sinceHtml } = await import('./linkStoryCore.js');
   const r = sinceYesterday({ now, day: { JPY: 2.1, AUD: -1.6, EUR: 0.2 }, monitor: { sections: [{ rows: [{ id: 'AU200', ok: true, d1: 0.56 }, { id: 'JP225', ok: true, d1: -0.2 }] }] }, official: { items: [{ who: "Japan's finance ministry", say: 'Japan spent nothing on currency intervention', ms: now - 2e6 }, { who: 'The ECB', title: 'old', ms: now - 9 * 864e5 }] }, cal: [], sz: { data: { releases: [] } } });

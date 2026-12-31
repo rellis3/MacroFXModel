@@ -18,7 +18,7 @@ const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** The word for one currency's score (1.0 = one typical move of a currency over the window). */
-export const STRONG = 1, FIRM = 0.4;
+export const STRONG = 0.95, FIRM = 0.45;   // the printed figure decides: 1.0 is strong, 0.5 is firm, 0.4 is flat, so the word can never change while the number on screen does not (31 Dec 2026: the euro was "flat" on Today and "soft" on Pair, both at -0.4)
 export function wordOf(score) {
   if (!fin(score)) return null;
   const a = Math.abs(score);
@@ -47,10 +47,10 @@ export function agreeOf(today, week, desk) {
   return { key: 'today', word: againstW ? 'today only: against the week' : againstD ? 'today only: against the desk' : 'today only' };
 }
 
-/** A forecast line in plain words: half of days reach the usual high, one in four the big-day high, one in ten the extreme one. */
-export const plainLine = t => String(t ?? '').replace(/^(?:QLIKE|chosen forecast|forecast) (high|low) (p50|p75|p90)$/, (_, side, q) => `${{ p50: 'usual', p75: 'big-day', p90: 'extreme' }[q]} ${side}`).replace(/^chosen forecast /, 'forecast ');
+/** A forecast line in plain words: half of days reach the usual high, one in four the big-day high, one in ten the far one. */
+export const plainLine = t => String(t ?? '').replace(/^(?:QLIKE|chosen forecast|forecast) (high|low) (p50|p75|p90)$/, (_, side, q) => `${{ p50: 'usual', p75: 'big-day', p90: 'far' }[q]} ${side}`).replace(/^chosen forecast /, 'forecast ');
 /** The same words anywhere inside a longer line: "QLIKE high p50 \u00b7 put wall" -> "usual high \u00b7 put wall"; "down p50" -> "usual low". For display only: ids and tests keep the p names. */
-export const plainLines = t => String(t ?? '').replace(/(?<!close )\b(?:QLIKE |chosen forecast |standard forecast |forecast )?(high|low|up|down) (p50|p75|p90)\b/g, (_, s, q) => `${{ p50: 'usual', p75: 'big-day', p90: 'extreme' }[q]} ${{ up: 'high', down: 'low' }[s] ?? s}`).replace(/\bits p90 line\b/g, 'its extreme line').replace(/\bhas used its p90\b/g, 'has reached its extreme line');
+export const plainLines = t => String(t ?? '').replace(/(?<!close )\b(?:QLIKE |chosen forecast |standard forecast |forecast )?(high|low|up|down) (p50|p75|p90)\b/g, (_, s, q) => `${{ p50: 'usual', p75: 'big-day', p90: 'far' }[q]} ${{ up: 'high', down: 'low' }[s] ?? s}`).replace(/\bits p90 line\b/g, 'its far line').replace(/\bhas used its p90\b/g, 'has reached its far line');
 /** What the morning sheet holds for one market, cut to what the table prints: the nearest level each side that has not traded, the median day in pips, today's releases. */
 export function sheetOf(s) {
   if (!s) return null;
@@ -120,10 +120,10 @@ export function soToday(p) {
 const CALL_WORD = { LONG: 'long', SHORT: 'short', FLAT: 'no call' };
 const px = (v, ref = v) => (!fin(v) ? '\u2013' : (+v).toFixed(Math.abs(ref) >= 1000 ? 1 : Math.abs(ref) >= 50 ? 2 : 4));
 const usedCell = p => (p.usedPct == null ? '<span class="muted">\u2013</span>'
-  : `<span class="fxm-bar" title="${esc(`${p.usedPct}% of the median day used${p.basis === 'qlike' ? ' (QLIKE lines)' : ''}${p.wasUsedPct != null && p.basis === 'qlike' ? `; on the fitted forecast this read ${p.wasUsedPct}% until 30 Dec 2026` : ''}`)}"><i class="${p.usedPct >= 100 ? 'over' : ''}" style="width:${Math.min(100, p.usedPct)}%"></i></span> <b class="mono">${p.usedPct}%</b>${fin(p.leftPips) && p.leftPips >= 1 ? `<br><span class="muted mono">${Math.round(p.leftPips)} ${esc(p.unit)} left</span>` : p.usedPct >= 100 ? '' : ''}`);
+  : `<span class="fxm-bar" title="${esc(`${p.usedPct}% of the median day used${p.basis === 'qlike' ? ' (QLIKE lines)' : ''}${p.wasUsedPct != null && p.basis === 'qlike' ? `; on the fitted forecast this read ${p.wasUsedPct}% until 30 Dec 2026` : ''}`)}"><i class="${p.usedPct >= 100 ? 'over' : ''}" style="width:${Math.min(100, p.usedPct)}%"></i></span> <b class="mono">${p.usedPct}%</b>${fin(p.leftPips) && p.leftPips >= 1 ? `<br><span class="muted mono">${Math.round(p.leftPips)} ${esc(p.unit)} short of a normal day</span>` : p.usedPct >= 100 ? '' : ''}`);
 const lvl = (l, arrow, unit) => (l ? `<span class="fxm-lv" title="${esc(`${l.label}${l.more ? ` and ${l.more} more at this price` : ''}: not traded yet today${l.p != null ? `; ${Math.round(l.p * 100)}% chance of trading by 22:00 London` : ''}`)}">${arrow} <b class="mono">${px(l.price)}</b> <span class="muted">${esc(l.label)}${fin(l.pips) ? ` \u00b7 ${Math.round(l.pips)} ${esc(unit)}` : ''}${l.p != null ? ` \u00b7 ${Math.round(l.p * 100)}%` : ''}</span></span>` : `<span class="muted">${arrow} none left untouched</span>`);
 const levelsCell = p => (p.sheet ? `${lvl(p.sheet.above, '\u25B4', p.unit)}<br>${lvl(p.sheet.below, '\u25BE', p.unit)}` : '<span class="muted">\u2013</span>');
-const crowdCell = p => (p.crowd ? `<span class="chip gold" title="CFTC positions: speculators sit in the top or bottom tenth of their own history${p.crowd.pct != null ? ` (${p.crowd.pct}th percentile)` : ''}">crowded ${esc(p.crowd.side)}${p.crowd.sym && !p.other ? ` ${esc(p.crowd.sym)}` : ''}</span>` : '<span class="muted">\u2013</span>');
+const crowdCell = p => (p.crowd ? `<span class="chip gold" title="CFTC positions: speculators sit in the top or bottom tenth of their own history${p.crowd.pct != null ? ` (percentile ${p.crowd.pct})` : ''}">crowded ${esc(p.crowd.side)}${p.crowd.sym && !p.other ? ` ${esc(p.crowd.sym)}` : ''}</span>` : '<span class="muted">\u2013</span>');
 const callCell = p => (p.call ? `<span class="chip ${p.call === 'LONG' ? 'up' : p.call === 'SHORT' ? 'dn' : ''}">${esc(CALL_WORD[p.call] ?? p.call)}</span>${p.grade && p.call !== 'FLAT' ? ` <span class="muted">${esc(p.grade)}</span>` : ''}` : '<span class="muted">\u2013</span>');
 const row = p => `<tr data-fxm-open="${esc(p.name)}" tabindex="0" title="Open ${esc(p.other ? p.label : `${p.base}/${p.quote}`)} on the Pair page">
 <td data-l="Market"><b>${p.other ? esc(p.label) : `${esc(p.base)}/${esc(p.quote)}`}</b>${p.sheet?.price != null ? `<br><span class="mono muted">${px(p.sheet.price)}</span>` : ''}</td>
@@ -151,7 +151,7 @@ ${whys ? (read ? `<p class="fxm-lead">${esc(read)}</p>` : '<div style="height:12
 <div class="fxm-ccys${whys ? ' fxm-said' : ''}">${chips}</div>
 ${evLine}
 <table class="fxm-t">${head}<tbody>${shown.map(rowOf).join('') || none}${one ? '' : v.others.length ? `<tr class="fxm-sep"><td colspan="7">Other markets</td></tr>${v.others.map(rowOf).join('')}` : ''}</tbody></table>
-<details class="tdy-n" data-keep="table"><summary>How to read this table</summary><p class="muted fxm-foot">${whys ? 'The reasons above set the facts the site holds beside each move. That is not proof that one caused the other. ' : ''}${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs, its "why" for the Currencies tab on that currency, and a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. Usual high or low: a line half of days are expected to reach; big-day: one in four; extreme: one in ten (their record is on Macro, Markets).${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''}${calls ? ' The call is the bias system\'s, separate from strength.' : ''}</p></details></div>${after}`;
+<details class="tdy-n" data-keep="table"><summary>How to read this table</summary><p class="muted fxm-foot">${whys ? 'The reasons above set the facts the site holds beside each move. That is not proof that one caused the other. ' : ''}${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs, its "why" for the Currencies tab on that currency, and a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. Usual high or low: a line half of days are expected to reach; big-day: one in four; far: one in ten (their record is on Macro, Markets).${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''}${calls ? ' The call is the bias system\'s, separate from strength.' : ''}</p></details></div>${after}`;
 }
 
 /** The block's own styles, theme tokens only. The view adds them to the page once. */

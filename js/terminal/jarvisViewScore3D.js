@@ -147,6 +147,6 @@ registerJarvisModule({
   })],
   async render(pane, api) {
     const d = await load(api, true); if (!pane.isConnected) return;
-    pane.innerHTML = `<h3>THE SCORECARD</h3><p>Is the Multiverse honest? Five checks written down before any result (forge/MULTIVERSE_ENGINE_PREREG.md): do its made-up days look like real markets, does its lie detector catch a leaky study, is its 90% band right 90% of the time, does it beat a plain clock, and the live record scored every evening.</p><p class="muted">${api.esc(d?.ok ? scorecardWords(d) : d?.error ?? '')}</p>`;
+    pane.innerHTML = `<h3>THE SCORECARD</h3><p>Is the Multiverse honest? Five checks written down before any result: do its made-up days look like real markets, does its lie detector catch a leaky study, is its 90% band right 90% of the time, does it beat a plain clock, and the live record scored every evening.</p><p class="muted">${api.esc(d?.ok ? scorecardWords(d) : d?.error ?? '')}</p>`;
   },
 });

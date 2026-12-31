@@ -44,6 +44,8 @@
  * equal-weight spread so the board, the B1 study and this watch share ONE z-score.
  */
 import { BOARD, scoreSeries } from './marketScan.js';
+/** 83 -> '83rd' */
+const nth = n => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
 const _last = a => Array.isArray(a) && a.length ? a[a.length - 1] : null;
 const _nth = (a, k) => Array.isArray(a) && a.length > k ? a[a.length - 1 - k] : null;
@@ -316,7 +318,7 @@ function detectBreadth(bundle, side) {
   const progress = clamp01(want / 1.8), live = want >= 1.8;
   return { reading: z, threshold: side === 'narrow' ? -1.8 : 1.8, progress, live, asOf: bundle.dates[at],
     extra: { spreadPct: s.change, pct: s.pct },
-    detail: `Equal-weight − cap-weight 20-session spread ${fmt(s.change, 2)} pts, z ${fmt(z, 2)} (${Math.round((s.pct ?? 0) * 100)}th percentile of ~3 years) as of ${bundle.dates[at]}.` };
+    detail: `Equal-weight − cap-weight 20-session spread ${fmt(s.change, 2)} pts, z ${fmt(z, 2)} (${nth(Math.round((s.pct ?? 0) * 100))} percentile of ~3 years) as of ${bundle.dates[at]}.` };
 }
 
 function detectSemisTilt(bundle) {
@@ -328,7 +330,7 @@ function detectSemisTilt(bundle) {
   const thr = quantile(hist, 0.10), rank = pctRank(hist, chg[i]);
   const progress = clamp01((0.30 - rank) / 0.20), live = chg[i] <= thr;
   return { reading: chg[i], threshold: thr, progress, live, asOf: J.dates[i], extra: { rank },
-    detail: `RSP/SPY 20-session change ${fmt(chg[i], 2)}% — the ${Math.round(rank * 100)}th percentile of its trailing 504 sessions (bottom decile is ≤ ${fmt(thr, 2)}%) as of ${J.dates[i]}.` };
+    detail: `RSP/SPY 20-session change ${fmt(chg[i], 2)}% — the ${nth(Math.round(rank * 100))} percentile of its trailing 504 sessions (bottom decile is ≤ ${fmt(thr, 2)}%) as of ${J.dates[i]}.` };
 }
 
 function detectDispersion(bundle, dir) {
@@ -342,7 +344,7 @@ function detectDispersion(bundle, dir) {
   const progress = dirOk ? crowdedProgress : Math.min(crowdedProgress, APPROACH_AT - 0.01);   // wrong arm cannot read as approaching this one
   const live = pct >= 0.80 && dirOk;
   return { reading: d[i], threshold: quantile(win, 0.80), progress, live, asOf: J.dates[i], extra: { pct, chg20 },
-    detail: `DSPX ${d[i].toFixed(1)} — the ${Math.round(pct * 100)}th percentile of its trailing three years (crowded at the 80th), ${chg20 >= 0 ? 'up' : 'down'} ${fmt(chg20, 1)} over 20 sessions as of ${J.dates[i]}.` };
+    detail: `DSPX ${d[i].toFixed(1)} — the ${nth(Math.round(pct * 100))} percentile of its trailing three years (crowded at the 80th), ${chg20 >= 0 ? 'up' : 'down'} ${fmt(chg20, 1)} over 20 sessions as of ${J.dates[i]}.` };
 }
 
 function detectFearSpike(bundle) {
@@ -387,7 +389,7 @@ function detectIvOverRv(bundle) {
   const i = n - 1; if (ratio[i] == null) return null;
   const hist = ratio.slice(i - 504, i).filter(Number.isFinite), thr = quantile(hist, 0.90), rank = pctRank(hist, ratio[i]);
   return { reading: ratio[i], threshold: thr, progress: clamp01((rank - 0.70) / 0.20), live: ratio[i] >= thr, asOf: J.dates[i], extra: { rank, vix: J.v.vix[i], rv: +(J.v.vix[i] / ratio[i]).toFixed(2) },
-    detail: `VIX ${J.v.vix[i].toFixed(1)} against 20-session realised SPX vol ${(J.v.vix[i] / ratio[i]).toFixed(1)}%: ratio ${ratio[i].toFixed(2)}, the ${Math.round(rank * 100)}th percentile of its trailing 504 sessions (top decile is ≥ ${thr.toFixed(2)}) as of ${J.dates[i]}.` };
+    detail: `VIX ${J.v.vix[i].toFixed(1)} against 20-session realised SPX vol ${(J.v.vix[i] / ratio[i]).toFixed(1)}%: ratio ${ratio[i].toFixed(2)}, the ${nth(Math.round(rank * 100))} percentile of its trailing 504 sessions (top decile is ≥ ${thr.toFixed(2)}) as of ${J.dates[i]}.` };
 }
 function detectVolFront(bundle) {
   const J = joined(bundle, ['vix9d', 'vix']); const n = J.idx.length; if (n < 2) return null;

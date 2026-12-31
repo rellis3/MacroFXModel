@@ -128,3 +128,15 @@ export function describeCurve(cb) {
   if (inv && cb.memory.weeks.length) out += `. The 2s10s was inverted in ${inv.n} of the last ${cb.memory.weeks.length} weeks`;
   return out ? `${out}.` : null;
 }
+
+/** The same reading in plain words, for the top of Curve & yields (owner's plain-words rule, 30 Dec 2026): what the curve looks like, what moved in a month, and what that
+ *  usually says. The figures are describeCurve's own. Null without the 2-year and the 10-year. */
+export function plainCurve(cb) {
+  const a = cb?.ok ? cb.slopes.find(s => s.k === '2s10s') : null, t2 = cb?.t2?.level, t10 = cb?.t10?.level; if (!a || !fin(t2) || !fin(t10)) return null;
+  const gap = Math.abs(a.bp / 100).toFixed(2), flat = Math.abs(a.bp) < 50;
+  const shape = a.bp < 0 ? `The US pays more to borrow for two years (${t2.toFixed(2)}%) than for ten (${t10.toFixed(2)}%). That is upside down, and usually means markets expect rates to be cut later`
+    : `The US pays ${t10.toFixed(2)}% to borrow for ten years and ${t2.toFixed(2)}% for two, a gap of ${gap} points${flat ? '. That is a fairly flat curve: lenders are paid little extra for waiting' : '. Lenders are paid clearly more for waiting, which is the ordinary shape'}`;
+  const m = cb.move?.['20D'], WHY = { bullsteep: 'Yields fell over the month, short ones most: markets came to expect lower Fed rates, which usually weighs on the dollar', bearsteep: 'Yields rose over the month, long ones most: that is more about borrowing and inflation worries than about the Fed',
+    bullflat: 'Yields fell over the month, long ones most: usually a sign of worry about growth, or of demand for safety', bearflat: 'Yields rose over the month, short ones most: markets came to expect higher Fed rates, which usually helps the dollar' };
+  return `${shape}. ${m ? WHY[m.key] ?? (Math.max(Math.abs(m.d2), Math.abs(m.d10)) < 5 ? 'Over the past month neither has moved much, so the longer pull on the dollar from US yields is small. A move today is separate, and Today says when there is one' : 'Yields have moved over the month, but the shape has not changed') : ''}${m ? '.' : ''}`.trim();
+}

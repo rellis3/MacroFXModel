@@ -213,7 +213,7 @@ export function forecastLines(inst, bars, qb, now, tok = {}, { card = null, runD
     const L = card.levels, dated = l => ({ ...l, label: `${when} ${l.label}` });
     if (showRecord) {
       lines.push(...near(rec.lines.map(dated)).map(l => ({ price: l.price, title: groupTitle(l.parts), color: col('gold'), lineStyle: 2, lineWidth: 1, set: 'record' })));
-      notes.push(`Forecast lines for ${when}: the QLIKE lines, hung on the 00:00 London open and held all day. The same prices as the Pair page's Morning sheet and chart.`);
+      notes.push(`Forecast lines for ${when}: the same ones as on the Pair page, measured from where the day started at 00:00 London and held all day.`);
     }
     if (showVariant) {
       const ex = [];

@@ -27,7 +27,7 @@ test('the walls card never carries a probability and is tagged null', () => {
 test('the gamma card is the one state in positional words; only the S&P quotes the tested range result', () => {
   const nq = readCards(BOOK, { id: 'NQ' })[2];
   assert.equal(nq.value, 'long gamma'); assert.equal(nq.tag, 'underpowered');
-  assert.match(nq.words, /sign changes at 27600\.0 \(−0\.91%\)/); assert.match(nq.words, /19 Dec settlement/); assert.doesNotMatch(nq.words, /wider/);
+  assert.match(nq.words, /gamma flip is at 27600\.0 \(−0\.91%\)/); assert.match(nq.words, /19 Dec settlement/); assert.doesNotMatch(nq.words, /wider/);
   const es = readCards(BOOK, { id: 'SPX500' })[2];
   assert.equal(es.tag, 'validated'); assert.match(es.words, /wider high-to-low range/); assert.match(es.words, /not a direction/);
   const fx = readCards(BOOK, { id: 'EURUSD' })[2];
@@ -41,15 +41,15 @@ test('the risk reversal card refuses a direction read', () => {
   assert.equal(rr.tag, 'underpowered');
   assert.match(rr.words, /Calls are the dearer side/);   // the stored figure is put vol minus call vol (js/ivMetrics.js): the fixture's -1.4 means calls are dearer
   assert.equal(rr.value, '+1.40', 'one sign on the site: call vol minus put vol');
-  const withSkew = readCards(BOOK, { id: 'NQ', skew: { pairRr: -2.95, tenor: '1w' } })[5]; assert.equal(withSkew.value, '-2.95'); assert.match(withSkew.words, /25-delta, 1-week, the same figure as the Options skew table/); assert.match(withSkew.words, /\+1\.40/);
-  assert.match(rr.words, /ruled out/);
+  const withSkew = readCards(BOOK, { id: 'NQ', skew: { pairRr: -2.95, tenor: '1w' } })[5]; assert.equal(withSkew.value, '-2.95'); assert.match(withSkew.words, /protect against a fall\. Call price less put price, in vol points, 1-week/); assert.match(withSkew.words, /\+1\.40/);
+  assert.match(rr.words, /tested as a guide to direction and does not work/);
   assert.doesNotMatch(rr.words, /\b(buy|sell|long|short) /i);
 });
 
 test('the vol card reads the shape words the store writes, and opens a panel that exists for the market', () => {
   // 2026-12-30: days are counted from now, so the clock is the book's own
   const c = s => readCards({ ...BOOK, termShape: s, dte: 7 }, { id: 'EURUSD', now: Date.parse(BOOK.savedAt ?? '') || Date.now() })[3];
-  assert.match(c('inverted').words, /Near-dated vol is dearer/); assert.match(c('upward').words, /Far-dated vol is dearer/); assert.match(c('flat').words, /within half a point/); assert.match(c('flat').words, /7 days out/);
+  assert.match(c('inverted').words, /Near dates cost more than later ones/); assert.match(c('upward').words, /Later dates cost more than near ones/); assert.match(c('flat').words, /cost about the same/); assert.match(c('flat').words, /7 days out/);
   assert.equal(c('flat').goto, 'panel.opt.terrain'); assert.equal(readCards(BOOK, { id: 'NQ' })[3].goto, 'panel.opt.smile');
 });
 
@@ -97,11 +97,11 @@ test('a wall outside the implied move is called out of reach in the tile\'s own 
   const spx = { spot: 7431.1, expiry: 'EWZ6', dte: 3, callWall: 7446.3, putWall: 6446.3, expectedMove: { move: 81.8, pct: 1.1, upper: 7496.5, lower: 7333, dte: 3.6 } };
   const [far, walls] = readCards(spx, { id: 'SPX500' });
   assert.equal(walls.q, 'Are the walls in reach');
-  assert.equal(walls.words, 'Main expiry EWZ6, 3d: put wall -13.25%, outside the ±1.10% implied move: out of reach on that measure (the option lines list the nearer strikes); call wall +0.20%, inside the ±1.10% implied move.');
-  assert.match(readCards({ ...spx, putWall: 7400 }, { id: 'SPX500' })[1].words, /put wall -0\.42%, call wall \+0\.20%: both inside the ±1\.10% implied move\.$/);
-  assert.match(readCards({ ...spx, callWall: 8000 }, { id: 'SPX500' })[1].words, /both outside the ±1\.10% implied move, out of reach on that measure\.$/);
+  assert.equal(walls.words, 'Put wall -13.25%, further than the move options price; call wall +0.20%, inside the move options price. From the main expiry, 3 days away.');
+  assert.match(readCards({ ...spx, putWall: 7400 }, { id: 'SPX500' })[1].words, /^Put wall -0\.42%, call wall \+0\.20%: both inside the ±1\.10% move options price\./);
+  assert.match(readCards({ ...spx, callWall: 8000 }, { id: 'SPX500' })[1].words, /both further than the ±1\.10% move options price\./);
   // one day count on the tab: the implied move is to the main expiry, whose days are the core's (it read "over 3.6d" beside "3d")
-  assert.match(far.words, /1\.10% to the main expiry EWZ6, 3d away, from the at-the-money straddle\. Not one day's move\.$/); assert.doesNotMatch(far.words, /3\.6d/);
+  assert.match(far.words, /1\.10% by the main expiry, 3 days away\. That is the move options are charging for, not one day's move\.$/); assert.doesNotMatch(far.words, /3\.6d/);
 });
 
 test('no gamma read says why and for which book; one expiry is singular; no internal page name in the footer', () => {

@@ -98,8 +98,8 @@ export function plainLead(o) {
   const dear = s?.side ? `Traders are paying more to protect against a ${s.side === 'puts' ? 'fall' : 'rise'} than a ${s.side === 'puts' ? 'rise' : 'fall'}.` : '';
   if (crowd || dear) out.push({ key: 'crowd', text: [crowd, dear].filter(Boolean).join(' ') });
   // a strike further off than options price to the main expiry is not worth a reader's morning: it stays in the figures
-  const near = x => !fin(x.pct) || !fin(em?.pct) || Math.abs(x.pct) <= em.pct, w = [H.put, H.call].filter(x => x && near(x)).sort((a, b) => a.price - b.price).map(x => `${px(x.price, d)} (${fin(x.pct) ? sgPct(x.pct) : '\u2013'})`);
-  if (w.length) out.push({ key: 'walls', text: `The biggest option strike${w.length === 1 ? ' in reach is' : 's in reach are'} ${w.join(' and ')}: worth watching, but price often goes straight through.` });
+  const near = x => !fin(x.pct) || !fin(em?.pct) || Math.abs(x.pct) <= em.pct, w = [H.put, H.call].filter(x => x && near(x)).sort((a, b) => a.price - b.price).map(x => `${x.itm ? '' : x === H.put ? 'the put wall at ' : 'the call wall at '}${px(x.price, d)} (${fin(x.pct) ? sgPct(x.pct) : '\u2013'})`);
+  if (w.length) out.push({ key: 'walls', text: `The big option price${w.length === 1 ? ' in reach is' : 's in reach are'} ${w.join(' and ')}. In our tests price behaved no differently there, so treat it as where the bets sit and not as a barrier.` });
   return out;
 }
 
@@ -146,7 +146,7 @@ export function posPlain(rows) {
   if (!rows?.length) return []; const x = rows.filter(r => r.funds?.crowded), and = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`), on = s => x.filter(r => r.funds.side === s).map(r => r.name);
   if (!x.length) return ['No market is crowded: big funds are inside their usual range everywhere on this list.'];
   const S = on('short'), L = on('long'), opp = x.filter(r => r.retail && fin(r.retail.long) && (r.funds.side === 'short' ? r.retail.long >= 55 : r.retail.long <= 45)).map(r => r.name);
-  return [`${[S.length ? `Big funds are betting heavily against ${and(S)}` : '', L.length ? `${S.length ? 'and' : 'Big funds are betting'} heavily on ${and(L)}` : ''].filter(Boolean).join(', ')}, compared with the last three years.`,
+  return [`${[S.length ? `Big funds' bets against ${and(S)} are unusually large` : '', L.length ? `${S.length ? 'and so are their bets' : "Big funds' bets"} on ${and(L)}${S.length ? '' : ' are unusually large'}` : ''].filter(Boolean).join(', ')}, compared with the last three years.`,
     `Why it matters: when most big funds are already on one side, few are left to join. If news goes against them they may all rush out together, which can make that move faster. It does not say which way price goes next: in our tests, price was no more likely to turn, or to carry on, after a crowd.${opp.length ? ` Small traders lean the other way in ${and(opp)}.` : ''}`];
 }
 

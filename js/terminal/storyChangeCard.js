@@ -36,6 +36,9 @@ export function changeRows(env, id) {
   const c = env?.ok ? env.data?.ahead?.[id] : null; if (!c) return '';
   // the lean printed above it may be the 08:00 one: when the facts have moved since, say what they say now, so the two lines cannot seem to disagree
   const held = env.data.rows?.find(r => r.id === id)?.lean, now = held && c.from?.lean && held !== c.from.lean ? `<div class="stc-p">The facts have moved since 08:00: on this minute's figures it ${NOW[c.from.lean]}.</div>` : '';
+  // releases that would leave the facts saying the same thing are said once, by name (31 Dec 2026: one outcome was printed three times)
+  const key = i => `${i.ccy}|${i.good.text}|${i.bad.text}`, one = c.items[0];
+  if (c.items.length > 1 && c.items.every(i => key(i) === key(one))) return `${now}<div class="stc-p">${c.items.map(x => `<b>${esc(x.name)}</b>, ${esc(whenOf(x.ms))}${x.sure ? '' : ' (expected date)'}`).join('; ')}. For each, a stronger number: ${esc(one.good.text)}. A weaker one: ${esc(one.bad.text)}.</div>${c.still.length ? `<div class="stc-p muted">Would not change it alone: ${esc(c.still.join(', '))}.</div>` : ''}`;
   const out = now + c.items.slice(0, 3).map(i => { const [g, b] = sidesOf(i); return `<div class="stc-p"><b>${esc(i.name)}</b>, ${esc(whenOf(i.ms))}${i.sure ? '' : ' (expected date)'}. ${esc(g)}: ${esc(i.good.text)}. ${esc(b)}: ${esc(i.bad.text)}.</div>`; }).join('') + (c.items.length > 3 ? `<div class="stc-p muted">After those: ${esc(c.items.slice(3).map(i => `${i.name}, ${whenOf(i.ms)}`).join('; '))}.</div>` : '');
   if (!out && !c.still.length) return '<span class="muted">No big release for either currency in the next 10 days.</span>';
   return `${out}${c.still.length ? `<div class="stc-p muted">Would not change it alone: ${esc(c.still.join(', '))}.</div>` : ''}`;

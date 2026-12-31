@@ -9,6 +9,18 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'panel.world.fxperf', tab: 'Markets \u203a World', hash: '#world', title: 'FX performance: how every pair has done', state: 'folded', date: '2026-12-31',
+    why: 'World printed three tables one after the other, with the main pairs in two of them. The world monitor stays open; the currency tables are one press away.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.world.fxmatrix', tab: 'Markets \u203a World', hash: '#world', title: 'Currency against currency', state: 'folded', date: '2026-12-31',
+    why: 'It sits under the same fold as FX performance, for the same reason.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.ana.fall', tab: 'Record \u203a Analytics', hash: '#ana/desk', title: 'Which part of the desk run earned it', state: 'folded', date: '2026-12-31',
+    why: 'Analytics ran four screens. It now opens on the record in three sentences, its chart and the range check; one day\'s split by stage is one press away.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.ana.days', tab: 'Record \u203a Analytics', hash: '#ana/desk', title: 'The desk\'s days', state: 'folded', date: '2026-12-31',
+    why: 'Analytics ran four screens. It now opens on the record in three sentences, its chart and the range check; the same record as a calendar is one press away.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.ana.strength', tab: 'Record \u203a Analytics', hash: '#ana/desk', title: 'The desk\'s bias over time', state: 'folded', date: '2026-12-31',
+    why: 'Analytics ran four screens. It now opens on the record in three sentences, its chart and the range check; the history of its opinions is one press away.', asked: 'No dated request found in the code.' },
+  { surface: 'panel.ana.analysts', tab: 'Record \u203a Analytics', hash: '#ana/desk', title: 'Analyst scorecard', state: 'folded', date: '2026-12-31',
+    why: 'Analytics ran four screens. It now opens on the record in three sentences, its chart and the range check; the eleven-row scoring table is one press away.', asked: 'No dated request found in the code.' },
   { surface: 'tab.today', tab: 'Today \u203a Chain', hash: '#today', title: 'Every link with its figures; Global Read, Day Read, Precedent and Timeline', state: 'folded', date: '2026-12-30',
     why: 'The tab is the chain map and what is broken in it. These four ran three more screens underneath; the Day Read failed its forward tests and the Global Read says no market stands out on most days. From 31 Dec the tab opens on what is working together and what is not, in words, so the list of every link is a fold too.', asked: '29 Dec 2026, site review: Chain folds into Today. The four panels: no dated request found in the code.' },
   { surface: 'panel.changed.thesis', tab: 'Today \u203a Changed', hash: '#changed', title: 'Morning thesis vs evening reality', state: 'folded', date: '2026-12-30',

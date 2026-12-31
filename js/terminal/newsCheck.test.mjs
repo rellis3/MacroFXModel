@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { clash, priceOff, checkItems } from './newsCheck.js';
+
+const c = { today: { USD: 0.9, EUR: 0, JPY: 0.1 }, live: { markets: { SPX500: { chgPct: -0.3 }, BRENT: { chgPct: 4.2 }, NZDUSD: { last: 0.5336 }, EURUSD: { last: 1.059 } } }, priced: { rows: [{ ccy: 'USD', market: { next: { prob: 0.6 } } }] } };
+
+test('a note that says the dollar or oil went the other way is hidden, one that agrees stays', () => {
+  assert.match(clash('Iran threat lifts haven demand; dollar and equities ease', c), /dollar down, and today it is up/);
+  assert.match(clash('Euro falls under 1.0600 on oil weakness', c), /oil down/);
+  assert.equal(clash('Dollar firms as yields rise', c), '');
+  assert.equal(clash('Equities slip on tech', c), '');
+  assert.equal(clash('The New Zealand dollar slips on weak data', c), '');
+});
+test('talk of rate cuts is hidden only while markets price a rise', () => {
+  assert.ok(clash('Pushes back rate-cut expectations', c));
+  assert.equal(clash('Pushes back rate-cut expectations', { ...c, priced: null }), '');
+});
+test('a flat market or a missing price hides nothing', () => {
+  assert.equal(clash('Dollar eases', { today: { USD: 0.1 } }), '');
+  assert.equal(clash('Dollar eases', {}), '');
+  assert.equal(clash('', c), '');
+});
+test('a price nowhere near today is marked, and items are copied', () => {
+  assert.equal(priceOff('New Zealand Dollar softens below 0.6500', c.live), true);
+  assert.equal(priceOff('Euro holds near 1.0600', c.live), false);
+  const a = [{ title: 'Kiwi slides below 0.6500', read: { why: 'Dollar eases' } }], b = checkItems(a, c);
+  assert.equal(b[0].priceOff, true);
+  assert.equal(b[0].read.why, '');
+  assert.equal(a[0].read.why, 'Dollar eases');
+  assert.equal(checkItems(a, null), a);
+});

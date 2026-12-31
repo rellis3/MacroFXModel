@@ -235,13 +235,13 @@ test('a quiet day says so: movers under z 1 are not ranked as news, pending yiel
   assert.ok(!/class="mw-row/.test(open), 'no mover is listed up front on a quiet day');
   assert.match(q, /Show all 3/); assert.equal((q.match(/class="mw-row mw-ord"/g) ?? []).length, 3, 'they are all still there behind "show all"');
   assert.ok(!/no UK 2y print/.test(q), 'the pending-yields line is not printed on the row');
-  assert.match(q, /today's government yields are not published yet/);
+  assert.match(q, /official government yields for today come out tonight/);
   assert.match(q, /no cause it reacted to: 1 item printed that session and the market did not move on it/);
   assert.ok(!/AUD Housing Credit/.test(q), 'the short form does not list what drew no reaction');
   // a day with real movers: they lead, the ordinary ones wait behind "show all", and the long form keeps everything under a divider
   const busy = { ...quiet, unusual: 2, movers: [mk('EURUSD', -2.4, { causes: [real, flat] }), mk('GOLD', 1.3), ...quiet.movers] };
   const b = movedWhyHtml(busy, { max: 5, maxCauses: 2 }), bOpen = b.slice(0, b.indexOf('class="mw-more"'));
-  assert.ok(!/Nothing unusual/.test(b)); assert.match(b, /2 past an ordinary day's move<\/span>/);
+  assert.ok(!/Nothing unusual/.test(b)); assert.match(b, /2 moved more than usual for them<\/span>/);
   assert.equal((bOpen.match(/class="mw-row"/g) ?? []).length, 2); assert.ok(!/mw-ord/.test(bOpen));
   assert.match(bOpen, /USD Core CPI/); assert.match(bOpen, /1 other item printed that session with no reaction/);
   const w = movedWhyHtml(busy, { max: 0 });

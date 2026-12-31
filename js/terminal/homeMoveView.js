@@ -18,7 +18,7 @@ export function headText(h) {
   return `${pr(h.pair)} usually ${pct(h.all.m30[0])} in 30 minutes${hasClose(h.all) ? `, ${pct(h.all.close[0])} by 21:00` : ''}`;
 }
 /** The calendar row's own line, in words: "Usually moves EUR/USD about 0.18% in the half hour after it, against 0.05% on an ordinary day". */
-export const rowText = h => (few(h.all) ? headText(h) : `Usually moves ${pr(h.pair)} about ${pct(h.all.m30[0])} in the half hour after it${fin(h.ord30) ? `, against ${pct(h.ord30)} on an ordinary day` : ''}`);
+export const rowText = h => (few(h.all) ? headText(h) : `Usually moves ${pr(h.pair)} about ${pct(h.all.m30[0])} in the half hour after it${fin(h.ord30) ? `, against ${pct(h.ord30)} on an ordinary day${h.all.m30[0] <= h.ord30 * 1.25 ? ', so no more than usual' : ''}` : ''}`);
 /** What the same hours do on a day without it, so a big evening figure is not read as the release's own. */
 export const ordText = h => (fin(h.ord30) ? `· ordinary day ${pct(h.ord30)}${hasClose(h.all) && fin(h.ordClose) ? ` and ${pct(h.ordClose)}` : ''} ` : '') + `· ${h.n} releases`;
 /** The direction as counts. '' when neither side has MIN prints. */

@@ -4,6 +4,7 @@
 import { esc } from './worldStoryCore.js';
 import { plainLean } from './todayPlain.js';
 
+const asOfDay = d => (/^\d{4}-\d{2}-\d{2}/.test(String(d ?? '')) ? new Date(`${String(d).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : 'an older day');
 const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : ''), hm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
 const WORD = { up: '\u25B2 leans up', down: '\u25BC leans down', mixed: 'mixed', none: 'no lean' }, rank = r => (r.lean === 'up' || r.lean === 'down' ? (r.clear ? 0 : 1) : r.lean === 'mixed' ? 2 : 3);
 const join = xs => xs.map((x, i) => (i ? x : cap(x))).join('; ') + '.';
@@ -17,7 +18,7 @@ export function factsOf(r) {
 const chip = r => `<span class="chip ${r.lean === 'up' ? 'up' : r.lean === 'down' ? 'dn' : ''}">${WORD[r.lean]}</span>`;
 export const stampOf = d => (d?.frozenAt ? `set at ${hm(d.frozenAt)} London` : 'working version, set at 08:00 London on weekdays');
 const line = r => `<div class="mbi-r" data-fxm-open="${esc(r.id)}" tabindex="0" title="Open ${esc(r.name)} on the Pair page"><div class="mbi-m"><b>${esc(r.name)}</b>${chip(r)}${r.clear ? '<small>facts agree</small>' : ''}</div>
-<div class="mbi-t">${esc(plainLean(r) ?? factsOf(r))}${r.crowd ? ` <b>${esc(String(r.crowd.text).split('. ')[0].replace(/\.$/, ''))}.</b>` : ''}</div><div class="mbi-d" title="${esc(r.matters.text)}"><b>${esc(r.matters.word)}</b>${r.matters.pct == null ? '' : `<span class="mono"> ${r.matters.pct}%</span>`}${r.matters.stale ? '<small>old reading</small>' : ''}</div></div>`;
+<div class="mbi-t">${esc(plainLean(r) ?? factsOf(r))}${r.crowd ? ` <b>${esc(String(r.crowd.text).split('. ')[0].replace(/\.$/, ''))}.</b>` : ''}</div><div class="mbi-d" title="${esc(r.matters.text)}"><b>${esc(r.matters.word)}</b>${r.matters.pct == null ? '' : `<span class="mono"> ${r.matters.pct}%</span>`}${r.matters.stale ? `<small>as of ${esc(asOfDay(r.matters.asOf))}</small>` : ''}</div></div>`;
 export function biasHtml(env) {
   const d = env?.data, rows = d?.rows; if (!env?.ok || !rows?.length) return '';
   const s = [...rows].sort((a, b) => rank(a) - rank(b)), yes = s.filter(r => rank(r) < 2), no = s.filter(r => rank(r) >= 2);
@@ -31,7 +32,7 @@ ${no.length ? `<details class="mbi-n" data-keep="nolean"><summary>No clear lean:
 /** The one line on the Pair page, or '' when the market is not on the list. */
 export function biasLine(env, id) {
   const r = env?.ok ? env.data?.rows?.find(x => x.id === id) : null; if (!r) return '';
-  return `${chip(r)} <span class="muted">(${esc(stampOf(env.data))})</span> Macro drives this market: <b>${esc(r.matters.word)}</b>${r.matters.stale ? ' (an old reading)' : ''}.${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}`;
+  return `${chip(r)} <span class="muted">(${esc(stampOf(env.data))})</span> Macro drives this market: <b>${esc(r.matters.word)}</b>${r.matters.stale ? ` (measured to ${esc(asOfDay(r.matters.asOf))})` : ''}.${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}`;
 }
 export const CSS = `
 .mbi { margin-bottom: 14px; }
