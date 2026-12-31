@@ -7,8 +7,8 @@ let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
 const ix = json('index.json'), ours = ix.classes.filter(c => learnerMay(c.slug));
 
 t('three sets, and a learner may only have the Theory Lab one', () => {
-  assert.equal(classSet('theta-decay'), 'theory'); assert.equal(classSet('action-edge-decay'), 'action'); assert.equal(classSet('institutional-x'), 'institutional');
-  assert.equal(learnerMay('action-x', { institutional: true }), false); assert.equal(learnerMay('institutional-x'), false); assert.equal(learnerMay('institutional-x', { institutional: true }), true);
+  assert.equal(classSet('theta-decay'), 'theory'); assert.equal(classSet('action-edge-decay'), 'action'); assert.equal(classSet('institutional-x'), 'institutional'); assert.equal(classSet('cog-x'), 'cog');
+  assert.equal(learnerMay('action-x', { institutional: true }), false); assert.equal(learnerMay('cog-x', { institutional: true }), false); assert.equal(learnerMay('institutional-x'), false); assert.equal(learnerMay('institutional-x', { institutional: true }), true);
   const l = learnerIndex(ix); assert.equal(l.classes.length, ours.length); assert.ok(l.classes.length > 100 && l.classes.length < ix.classes.length);
   assert.doesNotMatch(JSON.stringify(l), /"(?:lessons\/)?(?:action|institutional)-/); assert.doesNotMatch(JSON.stringify(l), /our (?:own )?(?:tests?|data|desk)/i);
 });
