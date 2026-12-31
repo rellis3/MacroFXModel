@@ -46,7 +46,7 @@ Also seen: a news reading said the Fed minutes push back rate CUTS while the pag
 7. Stale panels say so in plain words, or fold.
 8. Check the podcast scripts and videos use the same numbers as the site. `scripts/check_live.mjs` does not cover them.
 9. Australian release dates (the ABS site refuses us; find a free source).
-10. The 00:30 rebuild freezes the live site: `js/sessionPathRoutes.js` runOne walks ~3.8M bars per market on the server's own thread. On 31 Dec the site restarted at least seven times (one from an uncaught timeout, now caught; some were a SIGTERM from outside whose sender is not known). Move the walk to a worker thread, same results, before 4 January.
+10. DONE 31 Dec: the 00:30 rebuild froze the live site and it restarted at least seven times. The walks now run in a worker (`js/nightlyWalk.js`) and a timed-out background read no longer stops the server. Check the 1 Jan 00:30 run in the logs: some restarts were a SIGTERM from outside whose sender is not known.
 
 ## Then
 - Sat 2 Jan: one fresh reviewer uses it as the owner would on a Monday morning and says what they could not answer. No big re-score.
