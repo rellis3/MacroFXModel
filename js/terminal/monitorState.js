@@ -3,6 +3,7 @@
 //   api    { list(): Promise<{ ok, lists }>, post(body): Promise<{ ok, lists?, error? }> }   (the desk's shared monitors, /api/desk-monitors)
 //   store  a localStorage-like { getItem, setItem } (this browser's open monitor survives a reload; every use is in try/catch)
 // Every method that can fail returns { ok:false, error } in words and never throws.
+import { resolveInstrument } from './commandCore.js';
 import { STARTERS, starterByName, cleanItems, cleanName, MAX_ITEMS, isKnown, MAX_LISTS } from './monitorCore.js';
 
 export const LOCAL_KEY = 'deskMonitor:v1';
@@ -85,7 +86,7 @@ export function createMonitorState({ api, store = null, known = isKnown, favouri
     },
 
     add(word) {
-      const w = String(word ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const typed = String(word ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''), w = known(typed) ? typed : (resolveInstrument(word) ?? typed);
       if (!w || !known(w)) return { ok: false, error: `"${String(word ?? '').trim()}" is not a market on this terminal.` };
       if (cur.items.includes(w)) return { ok: false, error: `${w} is already on this monitor.` };
       if (cur.items.length >= MAX_ITEMS) return { ok: false, error: `At most ${MAX_ITEMS} markets on a monitor.` };
