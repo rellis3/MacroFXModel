@@ -1,0 +1,81 @@
+{
+ "study": "implied-term-dislocation",
+ "step": "power (daily)",
+ "seed": 20261231,
+ "width": 6,
+ "rows": 2216,
+ "from": "2017-10-25",
+ "to": "2026-07-02",
+ "test_days": 1484,
+ "test_halves": [
+  774,
+  710
+ ],
+ "share_yes": 21.0,
+ "control": [
+  "lsig",
+  "rv1",
+  "rv5",
+  "rv22",
+  "rel",
+  "wd1",
+  "wd2",
+  "wd3",
+  "wd4"
+ ],
+ "doses": {
+  "0.3": {
+   "lambda": 0.0914,
+   "in_sample_add": 0.3
+  },
+  "0.6": {
+   "lambda": 0.1123,
+   "in_sample_add": 0.6
+  },
+  "1.0": {
+   "lambda": 0.1334,
+   "in_sample_add": 1.0
+  },
+  "2.0": {
+   "lambda": 0.1719,
+   "in_sample_add": 2.0
+  }
+ },
+ "summary": {
+  "placebo": {
+   "draws": 200,
+   "add_mean": -0.469,
+   "add_sd": 0.455,
+   "se_mean": 0.422,
+   "share_pass": 0.0
+  },
+  "planted_0.3": {
+   "draws": 200,
+   "add_mean": -0.187,
+   "add_sd": 0.749,
+   "se_mean": 0.664,
+   "share_pass": 0.0
+  },
+  "planted_0.6": {
+   "draws": 50,
+   "add_mean": -0.082,
+   "add_sd": 0.843,
+   "se_mean": 0.806,
+   "share_pass": 0.04
+  },
+  "planted_1.0": {
+   "draws": 50,
+   "add_mean": 0.352,
+   "add_sd": 1.03,
+   "se_mean": 0.934,
+   "share_pass": 0.04
+  },
+  "planted_2.0": {
+   "draws": 50,
+   "add_mean": 0.804,
+   "add_sd": 1.342,
+   "se_mean": 1.142,
+   "share_pass": 0.14
+  }
+ }
+}
