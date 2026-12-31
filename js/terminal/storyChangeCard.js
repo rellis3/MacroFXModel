@@ -21,7 +21,7 @@ export function byEvent(ahead, max = 5) {
   const all = [...by.values()].filter(h => h.good.size || h.bad.size).sort((a, b) => a.ms - b.ms); return { rows: all.slice(0, max), more: Math.max(0, all.length - max) };
 }
 const NOW = { up: 'leans up', down: 'leans down', mixed: 'is mixed', none: 'has no lean' };
-const GROUP = { 'turns to a lean up': 'would lean up', 'turns to a lean down': 'would lean down', 'turns mixed': 'would have its case weakened to mixed', 'has no lean left': 'would have nothing left to lean on' };
+const GROUP = { 'turns to a lean up': 'would lean up', 'turns to a lean down': 'would lean down', 'turns mixed': 'would no longer lean either way', 'has no lean left': 'would have nothing left to lean on' };
 export const sideText = m => [...m].map(([t, ps]) => `<b>${esc(list(ps))}</b> ${GROUP[t] ?? esc(t)}`).join('; ') || '<span class="muted">the picture stays the same</span>';
 export function changeHtml(env) {
   const a = env?.ok ? env.data?.ahead : null; if (!a || !Object.keys(a).length) return '';

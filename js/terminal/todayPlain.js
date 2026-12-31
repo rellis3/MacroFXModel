@@ -87,6 +87,9 @@ const missed = x => {
   return ` ${cap(t)}, but the two did not move together, so that is not the reason.`;
 };
 /** Does a headline give a cause, or only say what the price did? */
+const SAFE_CCY = new Set(['JPY', 'CHF']);
+/** A headline about a week, a month or a year is not today's reason ("Euro heads for worst year since 2015"); "18-year lows" is a level and stays. */
+const SPAN = /(?<![-\w])(weekly|weeks?|monthly|months?|years?|yearly|annual|quarter(?:ly)?)\b/i;
 const CAUSED = /\b(as|after|following|amid|on|by|over)\b.*\b(fears?|worr(y|ies)|war|fed|fomc|boe|boj|ecb|rba|rbnz|boc|snb|minutes|data|tariffs?|strikes?|hikes?|cuts?|inflation|oil|election|budget|risk aversion|intervention)\b/i;
 const NAMED = { USD: /\b(dollar|greenback|usd|dxy)\b/i, EUR: /\b(euro|eur)\b/i, GBP: /\b(pound|sterling|gbp)\b/i, JPY: /\b(yen|jpy)\b/i, CHF: /\b(franc|chf)\b/i, CAD: /\b(canadian dollar|loonie|cad)\b/i, AUD: /\b(australian dollar|aussie|aud)\b/i, NZD: /\b(new zealand dollar|kiwi|nzd)\b/i };
 export const givesCause = t => causeScore(t) > 0 || CAUSED.test(String(t ?? ''));
@@ -106,7 +109,9 @@ export function plainParts(x) {
   const on = fresh.filter(f => f.side === x.dir && f.fit !== false), now = say(on).slice(0, 2), no = [...say(fresh.filter(f => f.side === -x.dir)), ...opp], out = now.length ? '' : missed(x);
   // only today's yields or a print out today is a reason by itself; a commodity or the mood in shares is part of one
   if (now.length) return { a, b: ` ${no.length || !on.some(f => f.k === 'bonds' || f.k === 'data') ? 'partly ' : ''}because ${list(now)}.${pull.length ? ` Behind it: ${list(pull.slice(0, 2))}.` : ''}${no.length ? ` Against it: ${list(no.slice(0, 2))}.` : ''}` };
-  const said = x.head && headFits(x.head.title, x.dir) && givesCause(x.head.title) && NAMED[x.ccy]?.test(x.head.title) ? ` The news: \u201C${x.head.title}\u201D.` : '';
+  const hd = (x.heads ?? (x.head ? [x.head] : [])).find(h => !SPAN.test(h.title) && headFits(h.title, x.dir) && givesCause(h.title) && NAMED[x.ccy]?.test(h.title));
+  // a headline is what somebody wrote, not a cause we can confirm; one about people running to safety is checked against the two currencies they usually run to
+  const shy = hd && !SAFE_CCY.has(x.ccy) && /flight to safety|risk[- ](?:off|aversion)|safe[- ]haven/i.test(hd.title) && x.havens?.every(v => fin(v) && v < 0.05), said = hd ? ` A headline gives this reason: \u201C${hd.title}\u201D.${shy ? ' But the yen and the Swiss franc, where money usually goes when people are nervous, are not rising, so that explains it only in part.' : ''}` : '';
   if (pull.length) return { a, b: `, with no clear trigger.${said}${out} The bigger picture points the same way: ${list(pull)}.${no.length ? ` Against it: ${list(no.slice(0, 2))}.` : ''}` };
   return { a, b: `, with no clear reason in the data.${said}${out}${no.length ? ` ${against(no.slice(0, 3))}` : ''}` };
 }

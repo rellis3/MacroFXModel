@@ -547,12 +547,12 @@ function drawWeek(es) {
   const box = el('tt-week'); if (!box) return;
   const now = Date.now(), hist = es?.series ?? {}, C = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 'NZ', 'CN']);
   // one copy per release; a forward row counts only with ForexFactory's own rating (chainBoard.weekAheadRows)
-  const wk = CB.weekAheadRows(D.nx ?? D.ev ?? [], [], { now, days: 7, countries: C });
+  const wk = CB.weekAheadRows(D.nx ?? D.ev ?? [], [], { now, days: 9, countries: C });
   // 2026-12-30: rows dated today were dropped here and the card said "No high-impact release left this week" with the Fed minutes due at 19:00 the same evening.
   // weekAheadRows keeps only what is still to come, so every row it returns belongs on the card; today's sit first under "Today".
   const rows = wk.rows, ldn = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), today = ldn(now);
   const droppedNote = '';
-  if (!rows.length) { box.innerHTML = `<div class="muted">No high-impact release on the calendar in the next 7 days.${h(droppedNote)}</div>`; drawTimeline(); return; }
+  if (!rows.length) { box.innerHTML = `<div class="muted">No high-impact release on the calendar in the next nine days.${h(droppedNote)}</div>`; drawTimeline(); return; }
   const byDay = {}; for (const e of rows) (byDay[ldn(e.ms) === today ? `Today, ${dayName(e.ms)}` : dayName(e.ms)] ??= []).push(e);
   const past = e => { const p = hist[`${String(e.country).toUpperCase()}|${String(e.event0 ?? e.event).trim().toLowerCase()}`] ?? []; if (!p.length) return '<span class="muted" style="font-size:11px" title="This card reads the store of past prints against consensus, and a release with no number (minutes, a speech) has none. What the market did after its past issues is on the Calendar tab.">no number to beat or miss; past moves are on the Calendar tab</span>';
     return `<span class="mono" title="${h(p.map(x => `${String(x.time ?? '').slice(0, 10)}: ${x.actual} vs ${x.estimate ?? '—'}`).join(' · '))}">${p.slice(0, 6).map(x => (x.beat === 'above' ? '<b class="up">▲</b>' : x.beat === 'below' ? '<b class="dn">▼</b>' : '<span class="muted">=</span>')).join(' ')}</span>`; };

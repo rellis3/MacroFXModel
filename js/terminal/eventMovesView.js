@@ -5,6 +5,7 @@
 // Mounted by js/terminal/worldBoards.js (mountEco). Pure; tested in eventMoves.test.mjs.
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
+const MED_NORMAL = 0.6745;   // the middle of a normal bell curve: half of days are smaller
 const pc = v => (fin(v) ? `${v.toFixed(2)}%` : '–');
 const LONDON = 'Europe/London';
 const when = ms => new Date(ms).toLocaleString('en-GB', { timeZone: LONDON, weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -24,7 +25,7 @@ export function cellMap(p) {
 export const ratioWord = x => (!fin(x) ? '' : x < 0.9 ? 'options price a smaller move than past releases made' : x <= 1.3 ? 'options price about what past releases made' : 'options price a bigger move than past releases made');
 function marketRow(e, m, first, span) {
   const i = m.implied, rs = m.realised?.session, rh = m.realised?.hour;
-  const it = i ? `<span class="mono">±${pc(i.move)}</span> <span class="muted" style="font-size:11px">${E(i.tenor)} ATM ${E(i.atm)}${i.premium?.eventDayMove != null ? `, release day less quiet days at the ${E(i.premium.baseline)} vol` : `, ${E(i.share)} of the variance to expiry`}${i.sharedWith ? `, shared with ${i.sharedWith} more` : ''}</span>` : '<span class="muted">no options read</span>';
+  const it = i ? `<span class="mono">±${pc(i.move)}</span> <span class="muted" style="font-size:11px">about one day in three is bigger than this; the typical day is about ${pc(i.move * MED_NORMAL)} · ${E(i.tenor)} ATM ${E(i.atm)}${i.premium?.eventDayMove != null ? `, release day less quiet days at the ${E(i.premium.baseline)} vol` : `, ${E(i.share)} of the variance to expiry`}${i.sharedWith ? `, shared with ${i.sharedWith} more` : ''}</span>` : '<span class="muted">no options read</span>';
   const tip = i ? `${i.method}. ${i.pair} ${i.tenor} expiring ${i.expiry} (${i.days} days from the pull), ATM ${i.atm}; uniform day share ±${pc(i.uniformMove)}${i.premium?.quietDayMove != null ? `; a quiet day at the ${i.premium.baseline} vol ±${pc(i.premium.quietDayMove)}` : ''}${i.premium?.note ? `; ${i.premium.note}` : ''}${i.sharedWith ? `; this expiry also spans ${i.sharedWith} other high-impact release(s) this week, so the premium is theirs together` : ''}. Options pull as of ${i.asOf ?? '?'}.` : 'no IBKR option for this market is held';
   const rt = rs ? `<span class="mono">${pc(rs.med)}</span> · <span class="mono">${pc(rs.p80)}</span> <span class="muted" style="font-size:11px">n ${rs.n}</span>` : `<span class="muted">${rh ? 'no session history (hour only)' : 'no release history held'}</span>`;
   const ht = rh ? `<span class="mono muted">${pc(rh.med)} · ${pc(rh.p80)}</span>` : '';

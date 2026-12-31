@@ -8,7 +8,7 @@ const usd = F(), sh = F(), C = { EURUSD: px(mix(usd, -1, 0.2)), GBPUSD: px(mix(u
 const resp = { ok: true, panel: { generated: `${days.at(-1)}T23:30:00Z`, syms: Object.keys(C), dates: days, closes: C, to: days.at(-1) } }, now = Date.parse(`${days.at(-1)}T23:40:00Z`);
 test('currencies that move as one are named as one bet; a broken usual link is named', () => {
   const t = together(resp, now); assert.deepEqual(t.group, ['EUR', 'GBP']); assert.equal(t.links.find(l => l.a === 'GOLD').state, 'backwards'); assert.equal(t.links.find(l => l.b === 'AUD*' && l.a === 'SPX500').state, 'holding');
-  const w = togetherLine(t); assert.match(w, /^The euro and the pound have been moving almost as one against the dollar, so EUR\/USD and GBP\/USD together are close to one bigger bet, not two\./); assert.match(w, /gold and the dollar is running backwards/);
+  const w = togetherLine(t); assert.match(w, /^Over the past three months the euro and the pound have moved almost as one against the dollar, so EUR\/USD and GBP\/USD together are close to one bigger bet, not two\./); assert.match(w, /gold and the dollar is running backwards/);
   assert.doesNotMatch(w + togetherHtml(t), /undefined|NaN|\bbuy\b|\bsell\b/i);
 });
 test('nothing is said from a missing, or an old, panel', () => { assert.equal(together(null), null); assert.equal(together(resp, now + 9 * 864e5), null); assert.equal(togetherLine(null), ''); assert.equal(togetherHtml(null), ''); });

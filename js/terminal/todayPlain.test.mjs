@@ -3,7 +3,7 @@ import { shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, 
 const x = o => ({ ccy: 'JPY', move: 'Strong today, flat over the week', dir: 1, facts: [], head: null, text: 'Full text (29 Dec).', fit: '', next: '', ...o });
 test('no fact on the side of the move is said as no clear reason, never filled in', () => {
   const t = plainWhy(x({ facts: [{ k: 'rates', side: -1, span: 'month' }, { k: 'mood', side: -1 }], head: { title: 'Yen gains as Japan warns of intervention', src: 'FXStreet', ms: 0 } }));
-  assert.equal(t, 'The yen is strong today, with no clear reason in the data. The news: “Yen gains as Japan warns of intervention”. Two things point the other way: its yields have lost ground against US ones over the past month and the market mood of recent weeks usually hurts it.'); assert.doesNotMatch(plainWhyHtml(x({ head: { title: '<b>x</b>' } })), /<b>x/);
+  assert.equal(t, 'The yen is strong today, with no clear reason in the data. A headline gives this reason: “Yen gains as Japan warns of intervention”. Two things point the other way: its yields have lost ground against US ones over the past month and the market mood of recent weeks usually hurts it.'); assert.doesNotMatch(plainWhyHtml(x({ head: { title: '<b>x</b>' } })), /<b>x/);
 });
 test('a currency is where it is because of the facts on that side; partly, when another stands against it', () => {
   const f = [{ k: 'rates', side: 1, span: 'month' }, { k: 'bank', side: 0, prob: 0.84, date: '2027-01-27' }];
@@ -47,4 +47,13 @@ test('Today carries the stories with their reasons, the strain in words, and a d
   const now = Date.parse('2026-12-31T09:00:00Z'), b = brief(null, { now, story: [{ k: 'Copper', short: 'Copper is up 11.3% on news of a US import tax.' }, { k: 'Also moving', text: 'x' }], stress: { tiles: [{ id: 'risk', level: 'ok' }, { id: 'funding', level: 'stress', label: 'Dollar funding' }] }, shut: shutToday(now) }), g = k => b.find(r => r.k === k)?.text;
   assert.equal(g('The story'), 'Copper is up 11.3% on news of a US import tax.'); assert.match(g('Watch'), /borrow dollars overnight, which is common as a quarter or year ends\. It has not spread/); assert.match(g('Trading'), /German stock market is shut.*London stock market closes early \(12:30 London\)/);
   assert.equal(shutToday(Date.parse('2026-12-16T12:00:00Z')), '');
+});
+test('the first headline that gives a cause is quoted, and one about running to safety is checked against the yen and franc', () => {
+  const x = { ccy: 'NZD', move: 'Weak today', dir: -1, facts: [], shape: null, heads: [{ title: 'Kiwi under pressure' }, { title: 'New Zealand Dollar falls as Iran fears fuel a flight to safety' }], havens: [-0.2, 0.01] };
+  assert.match(plainWhy(x), /A headline gives this reason: \u201CNew Zealand Dollar falls as Iran fears.*explains it only in part\./);
+  assert.doesNotMatch(plainWhy({ ...x, havens: [0.4, 0.3] }), /only in part/);
+});
+test('a headline about a whole year is not quoted as the reason for today', () => {
+  const x = { ccy: 'EUR', move: 'Weak today', dir: -1, facts: [], shape: null, heads: [{ title: 'Euro heads for worst year since 2015 amid hawkish Fed outlook' }] };
+  assert.doesNotMatch(plainWhy(x), /headline/); assert.match(plainWhy({ ...x, heads: [...x.heads, { title: 'Euro hits 18-year low on hawkish Fed minutes' }] }), /18-year low/);
 });

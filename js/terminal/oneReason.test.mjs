@@ -126,3 +126,15 @@ test("Chain never credits a link that the currency's own sentence rules out", ()
     const s = linkSay({ id, verdict: 'holding', a: { key: a, dir: 'up' }, b: { key: b, dir: 'up' } }, { apart: out }); assert.equal(/not given as the reason/.test(s.how), off); if (off) n++; } }
   assert.ok(n > 50);
 });
+test('the News oil story does not credit oil with a currency move the core rules out', () => {
+  let n = 0;
+  for (let k = 1; k <= DAYS; k++) { const i = day(k); i.news = [{ title: 'Oil prices rise on supply fears', ms: now - 36e5, read: { tier: 1 } }]; const r = newsSay(i)?.rows.find(x => x.k === 'Oil'); if (!r) continue;
+    const up = /^Oil is up/.test(r.text), w = why('CAD', { ...i, today: i.today.CAD, week: i.week?.CAD, now }), off = w && Math.abs(i.today.CAD) >= 0.45 && (i.today.CAD > 0) === up && w.fitOf?.oil === false;
+    assert.equal(/Canadian dollar[^.]*did not move when oil did/.test(r.text), !!off, r.text); if (off) n++; }
+  assert.ok(n > 0, 'no made-up day exercised it');
+});
+test('Currencies quotes the same headline as Today when there are many to choose from', () => {
+  const t = ['US Dollar rises early Thursday', 'US Dollar extends rally', 'US Dollar jumps to new peak', 'US Dollar gains amid Fed bets and Iran risks']; let n = 0;
+  for (let k = 1; k <= 400; k++) { const i = day(k); i.news = t.map((title, j) => ({ title, ms: now - (j + 1) * 6e5, read: { tier: 2 } })); const a = plainWhy(why('USD', { ...i, today: i.today.USD, week: i.week.USD, now })), b = plainWhy(ccyStory('USD', i)); assert.equal(b, a); if (/headline/.test(a)) n++; }
+  assert.ok(n > 0);
+});

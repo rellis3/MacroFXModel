@@ -6,7 +6,7 @@
 // WHAT IT DOES NOT DO. It does not say one thing caused another. For each currency it sets the facts beside the move and says which ones point the same way, which point the other
 // way, and, when none does, that nothing on the site explains the move. No call, no forecast.
 // Pure: no DOM, no fetch. Tested in worldStoryCore.test.mjs.
-import { shapeOf, fits } from '../core/reasonFit.js';
+import { ccyPath, shapeOf, fits } from '../core/reasonFit.js';
 import { leadCcy } from './movedWhyCore.js';
 import { lastSurprise, nextRelease, CCYS8 } from '../core/ccyLine.js';
 import { repriced } from './ratesRepricedCore.js';
@@ -143,8 +143,9 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   // the authority's own word, when it is under a week old: the intervention figure, else the newest policy item
   const mine = (official?.items ?? []).filter(x => x.ccy === ccy && now - x.ms < 7 * DAY && (x.kind === 'intervention' || x.kind === 'policy')), ofi = mine.find(x => x.kind === 'intervention') ?? mine[0] ?? null;
   if (ofi) facts.push({ k: 'official', side: 0, text: ofi.say ? `${ofi.say} (${ofi.who.replace(/^The /, 'the ')}, ${dayL(ofi.ms)})` : `${ofi.who} published \u201C${ofi.title}\u201D on ${dayL(ofi.ms)}` });
-  const h = (news ?? []).filter(x => x?.title && fin(x.ms) && dayL(x.ms) === dayL(now) && x.ms <= now + 6e4 && tierOf(x) <= 2 && leadCcy(x.title) === ccy && !levelOff(x.title, ccy, live)).sort((a, b) => tierOf(a) - tierOf(b) || causeScore(b.title) - causeScore(a.title) || b.ms - a.ms)[0] ?? null;
-  const head = h ? { title: cleanTitle(h.title), src: srcOf(h), ms: h.ms } : null;
+  const hs = (news ?? []).filter(x => x?.title && fin(x.ms) && dayL(x.ms) === dayL(now) && x.ms <= now + 6e4 && tierOf(x) <= 2 && leadCcy(x.title) === ccy && !levelOff(x.title, ccy, live)).sort((a, b) => tierOf(a) - tierOf(b) || causeScore(b.title) - causeScore(a.title) || b.ms - a.ms);
+  // every headline of the day about it, best first: the sentence quotes the first one that gives a cause and fits the move, not only the first one (31 Dec 2026: the dollar's was passed over)
+  const heads = hs.map(h => ({ title: cleanTitle(h.title), src: srcOf(h), ms: h.ms })), head = heads[0] ?? null;
   const same = facts.filter(f => dir && f.side === dir).map(f => f.k), opp = facts.filter(f => dir && f.side === -dir).map(f => f.k), mixed = facts.some(f => f.mixed), KN = { data: 'the data', mood: 'the mood', bonds: "today's bond market" };
   const nm = ks => list(ks.map(k => KN[k] ?? k)), pt = ks => (ks.length > 1 || ks[0] === 'rates' || ks[0] === 'metals' ? 'point' : 'points');
   const both = mixed && dir ? 'Rates point both ways. ' : '';
@@ -154,7 +155,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   // its own two-year or ten-year yields: either one going with the currency is enough
   const yf = own?.side ? [2, 10].map(t => bonds.today[FUT[ccy]?.[t]]).filter(r => r && Math.sign(r.bp) === own.side).map(r => fits(shape, r, own.side)) : [];
   const fitOf = { shares: fits(shape, M.SPX500, sd(M.SPX500)), oil: fits(shape, M.BRENT, sd(M.BRENT)), oilimp: fits(shape, M.BRENT, sd(M.BRENT)), metals: fits(shape, M.COPPER, sd(M.COPPER)), bonds: yf.includes(true) ? true : yf.includes(false) ? false : null, data: L && shape ? shape.broad && L.ms <= shape.till && L.ms >= shape.since - 36e5 : null };
-  return { ccy, move, dir, facts, fit, head, next, shape, fitOf, ownYields: own?.side ?? null, unsureRates: unsureMonth(R, rr?.data?.ccys?.USD), prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
+  return { ccy, move, dir, facts, fit, head, heads, havens: ['JPY', 'CHF'].map(c => ccyPath(c, M)?.s.at(-1)[1] ?? null), next, shape, fitOf, ownYields: own?.side ?? null, unsureRates: unsureMonth(R, rr?.data?.ccys?.USD), prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
 }
 export const whys = (scores, week, inputs) => Object.fromEntries((scores ?? CCYS8.map(c => ({ ccy: c }))).map(s => [s.ccy, why(s.ccy, { ...inputs, today: s.score, week: week?.[s.ccy] })]));
 

@@ -24,10 +24,11 @@ export function daysLikeHtml(env) {
   const d = env?.data; if (!d?.ok) return d?.why ? `<div class="dl card"><span class="lbl">Days like today</span><p class="muted">${E(d.why.replace(/^./, c => c.toUpperCase()))}.</p></div>` : '';
   const t = d.today, x = d.together, W = { vix: 'the market\'s mood', rel: 'the release', prev: 'yesterday\'s size' }, all = x.keys.length > 1;
   const plain = !x.n || x.word === 'few' || x.word === 'nocomp' ? 'Too few past days began like today to say anything about its size.' : x.word === 'same' ? 'Days that began like today were <b>no clearly bigger or smaller</b> than any other day.' : `Days that began like today usually ran <b>${x.word} than normal</b>, by about ${p0(x.pct)}.`;
+  const split = x.word === 'smaller' && !!d.tested?.some(e => /beyond the forecast/.test(e.text));
   const lead = !x.n ? `No past day matches today's conditions.` : x.word === 'few' ? `Only <b>${x.n}</b> past days match today's conditions, too few to say anything.` : x.word === 'nocomp' ? 'There are no other days to compare today with.'
     : `<b>${x.n}</b> past days began like today${x.word === 'same' ? '. <b>They were no clearly bigger or smaller than any other day.</b>' : `, and <b>they ran about ${p0(x.pct)} ${x.word} than usual.</b>`}`;
   return `<div class="dl card"><div class="dl-h"><span class="lbl">Days like today</span><span class="chip">how far, never which way</span></div>
-<p class="dl-lead">${plain}${d.tested?.length ? ` ${E(d.tested.map(e => e.text).join('; ').replace(/^./, c => c.toUpperCase()))}.${x.word === 'smaller' && d.tested.some(e => /beyond the forecast/.test(e.text)) ? ' The two point different ways, so this has no useful guide to the size of today.' : ''}` : ''}</p>
+<p class="dl-lead">${split ? 'Past days like this give no useful guide to the size of today: some of what they share points to a smaller day and some to a bigger one.' : plain}${!split && d.tested?.length ? ` ${E(d.tested.map(e => e.text).join('; ').replace(/^./, c => c.toUpperCase()))}.` : ''}</p>
 <details class="tdy-n" data-keep="dayslike"><summary>The days behind this</summary><p class="muted dl-f">${E(d.name)} · ${d.total.toLocaleString('en-GB')} days since ${E(day(d.from))}</p>
 <p class="dl-lead">${lead}${fin(x.up) && x.n >= 40 ? ` <span class="muted">${x.up} of the ${x.n} closed higher.</span>` : ''}</p>
 ${d.each.filter(e => e.value != null).map(e => row(COND[e.key](e.value, t), e)).join('')}${all ? row('All of these together', x, 'all') : ''}

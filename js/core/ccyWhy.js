@@ -21,7 +21,7 @@ const fin = v => typeof v === 'number' && Number.isFinite(v);
 /** One currency's answer from the shared inputs, or null when its strength today is not held (never "it has barely moved" for a figure we do not have). */
 export function answer(ccy, i) {
   if (!fin(i?.today?.[ccy])) return null;
-  const x = { ...why(ccy, { ...i, today: i.today[ccy], week: i.week?.[ccy] }), head: null }, on = s => [...new Set(displayFacts(x).filter(f => f.side === s && f.fit !== false).map(f => f.k))];
+  const x = { ...why(ccy, { ...i, today: i.today[ccy], week: i.week?.[ccy] }), head: null, heads: [] }, on = s => [...new Set(displayFacts(x).filter(f => f.side === s && f.fit !== false).map(f => f.k))];
   return { ccy, score: i.today[ccy], week: i.week?.[ccy] ?? null, dir: x.dir, move: x.move, text: plainWhy(x), helping: on(1), hurting: on(-1) };
 }
 export const build = i => Object.fromEntries(EIGHT.map(c => [c, answer(c, i)]).filter(([, a]) => a));

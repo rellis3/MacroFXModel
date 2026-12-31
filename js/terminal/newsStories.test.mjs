@@ -15,7 +15,7 @@ test('headlines that name the same thing are one story: count, first print, late
   assert.equal(st[0].firstMs, t0); assert.equal(st[0].latest.title, 'Cuban president rejects US justification for strike');
   assert.equal(g.reduce((a, e) => a + e.items.length, 0), 6, 'nothing dropped');
   assert.deepEqual(g.map(e => e.latest.title)[0], 'Gold slips as yields climb', 'newest entry first, story or not');
-  assert.equal(storyCountText(g), '6 headlines: 1 story (4 headlines) and 2 on their own');
+  assert.equal(storyCountText(g), '6 headlines, those on one story grouped together');
 });
 
 test('the wire\'s everyday words never make a story, and a word written without a capital is not a name', () => {

@@ -90,9 +90,9 @@ export function groupStories(items, { hours = 36, minCount = 3, capShare = 0.9 }
   return out.sort((a, b) => (b.lastMs ?? 0) - (a.lastMs ?? 0));
 }
 
-/** "50 headlines in 3 stories and 12 on their own" for the count line. */
+/** The count line: how many headlines, and that a story's are grouped. */
 export function storyCountText(entries) {
-  const st = entries.filter(e => e.story), n = entries.reduce((a, e) => a + e.items.length, 0), alone = entries.length - st.length;
+  const st = entries.filter(e => e.story), n = entries.reduce((a, e) => a + e.items.length, 0);
   if (!st.length) return `${n} headline${n === 1 ? '' : 's'}`;
-  return `${n} headlines: ${st.length} stor${st.length === 1 ? 'y' : 'ies'} (${st.reduce((a, e) => a + e.count, 0)} headlines) and ${alone} on ${alone === 1 ? 'its' : 'their'} own`;
+  return `${n} headlines, those on one story grouped together`;
 }
