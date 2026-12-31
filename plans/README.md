@@ -25,6 +25,7 @@ lists any plan that is missing from this page.
 | Data and feeds | `DATA_ASSET_MAP.md`, `FEED_COVERAGE.md`, `DATA_CAPTURE_G10.md`, `LAPTOP_TASKS.md` | `DATA_SPEC.md`, `DATA_REVIEW.md`, `DATA_AGENT.md`, `DATA_AND_INTEGRATION_TRACKER.md`, `KNOWLEDGE_AND_MONITORS.md`, `SPREADS_AND_RATIOS.md` |
 | Forecaster lessons track | `FORECASTER_SYSTEM_BLUEPRINT.md` | `LESSON_TARGET_REBUILD_PLAN.md`, `LESSON_COMPLIANCE_REVIEW.md`, `LAYER_INTERFACES.md`, `SIZING_RULE.md`, `STYLIZED_FACTS.md`, `ROBUSTNESS.md`, `SEARCH_BREADTH.md`, `ml-ppo.md` |
 | Rates vs Nasdaq (C.OG idea, Oct) | | `RATES_NASDAQ_WORKLOG.md`, `RATE_DIFF_NQ_LEADLAG_PLAN.md`, `STUDY_BOOK_2026-10-08.md` |
+| Working with Claude | `CORRECTION_BASELINE.md` (how often the owner had to correct a session; the rule to re-measure) | |
 | Parked ideas | | `PORTFOLIO_PROTECTION_PARKED.md`, `GRANULAR_INGREDIENTS_BACKTEST_GENERATOR.md` |
 
 ## Archive (moved 2026-12-31)
@@ -39,4 +40,5 @@ Proposals not taken forward: `DESK_MORNING_BIAS_CARD`, `BIAS_PROCESS_WIDENING_PL
 `CONSENSUS_AND_CB_PROBABILITIES_OPTIONS`, `ROE_TODO` (owner actions for the research engine, last updated 2026-11-09; checked 2026-12-31: done, the ROE runs every weekday at 08:15),
 `RULES_FILE_FULL_2026-12-31` (the 787-line `MD files/CLAUDE.md` before it was cut to the rules still in force),
 `ROOT_CLAUDE_FULL_2026-12-31` (the root `CLAUDE.md` with the incident history behind each rule),
-`SITE_MAP_2026-11-22` (the hand-kept page list from `MD files/`, replaced by the generated `PAGE_MAP.md`; not the Desk Terminal design `plans/SITE_MAP.md`, which is current).
+`SITE_MAP_2026-11-22` (the hand-kept page list from `MD files/`, replaced by the generated `PAGE_MAP.md`; not the Desk Terminal design `plans/SITE_MAP.md`, which is current),
+`LEGO_MODULES_2026-11-01` (the hand-kept brick registry from `MD files/`, replaced by the generated `MODULE_MAP.md`).

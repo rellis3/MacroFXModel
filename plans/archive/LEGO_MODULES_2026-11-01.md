@@ -1,5 +1,7 @@
 # Lego Module Registry — MacroFXModel
 
+> **Archived 2026-12-31.** The hand-kept brick registry (8,284 lines, last updated 2026-11-01), replaced by the generated `MODULE_MAP.md` (`node scripts/build_site_maps.mjs`: every module, what it does from its header comment, its exports, its importers, the routes and pages that use it). Owner: "yes build the module map". The map still reads this file's one-line descriptions for modules with no header comment, and its known-drift notes stay here as history. Not current guidance.
+
 > **The central list of every reusable "lego brick" module**: what it owns, where
 > it's used, and its build status. This is the durable index referenced by
 > `CLAUDE.md` ("The Lego Principle"). The goal of the brick architecture is that

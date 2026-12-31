@@ -1,0 +1,482 @@
+{
+ "rule": {
+  "correct": "\\bno,|\\bno\\b(?= i\\b| that| not| it| you)|\\bwrong\\b|\\bnot what i\\b|\\bi said\\b|\\bi asked\\b|\\bi didn'?t ask\\b|\\byou didn'?t\\b|\\byou missed\\b|\\byou ignored\\b|\\bignoring\\b|\\bwhy did you\\b|\\bwhy have you\\b|\\bwhy are you\\b|\\bstop\\b",
+  "repeat": "\\bagain\\b|\\balready told\\b|\\bas i said\\b|\\blike i said\\b|\\bi already\\b",
+  "frustration": "\\bwtf\\b|\\bffs\\b|\\bfighting\\b"
+ },
+ "sessions": 58,
+ "totals": {
+  "owner_messages": 2833,
+  "flagged": 214,
+  "correct": 142,
+  "repeat": 92,
+  "frustration": 8
+ },
+ "rate": 0.0755,
+ "per_session": [
+  {
+   "date": "2026-09-08",
+   "owner_messages": 862,
+   "flagged": 70,
+   "correct": 44,
+   "repeat": 33,
+   "frustration": 1
+  },
+  {
+   "date": "2026-09-29",
+   "owner_messages": 35,
+   "flagged": 2,
+   "correct": 2,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-10-16",
+   "owner_messages": 15,
+   "flagged": 3,
+   "correct": 1,
+   "repeat": 2,
+   "frustration": 0
+  },
+  {
+   "date": "2026-10-23",
+   "owner_messages": 34,
+   "flagged": 7,
+   "correct": 6,
+   "repeat": 6,
+   "frustration": 1
+  },
+  {
+   "date": "2026-11-16",
+   "owner_messages": 9,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-11-17",
+   "owner_messages": 97,
+   "flagged": 3,
+   "correct": 3,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-11-18",
+   "owner_messages": 27,
+   "flagged": 5,
+   "correct": 0,
+   "repeat": 5,
+   "frustration": 0
+  },
+  {
+   "date": "2026-11-18",
+   "owner_messages": 189,
+   "flagged": 15,
+   "correct": 12,
+   "repeat": 6,
+   "frustration": 1
+  },
+  {
+   "date": "2026-11-20",
+   "owner_messages": 361,
+   "flagged": 15,
+   "correct": 8,
+   "repeat": 7,
+   "frustration": 0
+  },
+  {
+   "date": "2026-11-23",
+   "owner_messages": 19,
+   "flagged": 3,
+   "correct": 1,
+   "repeat": 2,
+   "frustration": 0
+  },
+  {
+   "date": "2026-11-23",
+   "owner_messages": 7,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-11-27",
+   "owner_messages": 86,
+   "flagged": 6,
+   "correct": 6,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-11-27",
+   "owner_messages": 12,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-11-29",
+   "owner_messages": 106,
+   "flagged": 11,
+   "correct": 7,
+   "repeat": 5,
+   "frustration": 1
+  },
+  {
+   "date": "2026-11-29",
+   "owner_messages": 122,
+   "flagged": 7,
+   "correct": 4,
+   "repeat": 2,
+   "frustration": 1
+  },
+  {
+   "date": "2026-11-29",
+   "owner_messages": 10,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-11-30",
+   "owner_messages": 24,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-11-30",
+   "owner_messages": 1,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-01",
+   "owner_messages": 14,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-01",
+   "owner_messages": 7,
+   "flagged": 1,
+   "correct": 0,
+   "repeat": 1,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-04",
+   "owner_messages": 4,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 1,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-06",
+   "owner_messages": 1,
+   "flagged": 1,
+   "correct": 0,
+   "repeat": 1,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-06",
+   "owner_messages": 54,
+   "flagged": 7,
+   "correct": 5,
+   "repeat": 2,
+   "frustration": 3
+  },
+  {
+   "date": "2026-12-06",
+   "owner_messages": 1,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-06",
+   "owner_messages": 28,
+   "flagged": 3,
+   "correct": 3,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-06",
+   "owner_messages": 13,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-07",
+   "owner_messages": 12,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-07",
+   "owner_messages": 32,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-08",
+   "owner_messages": 48,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-08",
+   "owner_messages": 2,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 1,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-08",
+   "owner_messages": 3,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 1,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-08",
+   "owner_messages": 9,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-11",
+   "owner_messages": 13,
+   "flagged": 5,
+   "correct": 5,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-12",
+   "owner_messages": 12,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-12",
+   "owner_messages": 5,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-12",
+   "owner_messages": 18,
+   "flagged": 1,
+   "correct": 0,
+   "repeat": 1,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-12",
+   "owner_messages": 14,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-12",
+   "owner_messages": 37,
+   "flagged": 3,
+   "correct": 2,
+   "repeat": 1,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-13",
+   "owner_messages": 27,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-14",
+   "owner_messages": 22,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-15",
+   "owner_messages": 11,
+   "flagged": 2,
+   "correct": 1,
+   "repeat": 1,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-16",
+   "owner_messages": 42,
+   "flagged": 11,
+   "correct": 9,
+   "repeat": 2,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-16",
+   "owner_messages": 7,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 1,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-16",
+   "owner_messages": 4,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-17",
+   "owner_messages": 1,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-17",
+   "owner_messages": 7,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-18",
+   "owner_messages": 2,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-18",
+   "owner_messages": 24,
+   "flagged": 3,
+   "correct": 1,
+   "repeat": 2,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-19",
+   "owner_messages": 3,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-20",
+   "owner_messages": 46,
+   "flagged": 2,
+   "correct": 2,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-20",
+   "owner_messages": 15,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-20",
+   "owner_messages": 70,
+   "flagged": 4,
+   "correct": 1,
+   "repeat": 3,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-23",
+   "owner_messages": 37,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-24",
+   "owner_messages": 15,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-26",
+   "owner_messages": 3,
+   "flagged": 0,
+   "correct": 0,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-27",
+   "owner_messages": 23,
+   "flagged": 2,
+   "correct": 2,
+   "repeat": 0,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-27",
+   "owner_messages": 107,
+   "flagged": 11,
+   "correct": 6,
+   "repeat": 6,
+   "frustration": 0
+  },
+  {
+   "date": "2026-12-29",
+   "owner_messages": 24,
+   "flagged": 1,
+   "correct": 1,
+   "repeat": 0,
+   "frustration": 0
+  }
+ ]
+}

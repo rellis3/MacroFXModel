@@ -1737,7 +1737,7 @@ paths:
       x-layer: 1
       x-code: "server.js:23729"
       x-module: "js/core/cot.js"
-      x-read-by: ["cot-extremes.html", "js/core/registry.js", "js/core/swingBias.js", "js/jarvis/helixLetter.js", "js/jarvis/helixWeekCore.js", "js/terminal/ccyLineView.js", "js/terminal/dollarView.js", "js/terminal/jarvisModBroadcast.js"]
+      x-read-by: ["cot-extremes.html", "js/core/registry.js", "js/core/swingBias.js", "js/jarvis/helixLetter.js", "js/jarvis/helixWeekCore.js", "js/terminal/ccyLineView.js", "js/terminal/cotWeek.js", "js/terminal/dollarView.js", "js/terminal/jarvisModBroadcast.js"]
       responses:
         "200":
           description: "JSON. Shape: data: { reportDate, release, percentile {basis, reports:156, prior:155, minReports:52, rule}, markets[KEY]: { key, sym, contract, group, pair, pairSign, terms, flippedFromFeed, trader, reportDate, release, net, netPctOI, openInterest, week {contracts, pp}, pct, z, histLen } } KEY = USD (ICE DXY future) EUR GBP JPY CHF CAD AUD NZD MXN GOLD NQ ES YM RTY; currencies long-the-currency, assets own terms"
@@ -7814,7 +7814,7 @@ paths:
       x-layer: 3
       x-code: "server.js:9142"
       x-cadence-hours: 24
-      x-read-by: ["js/core/agentDesk.js", "js/core/ccyStrength.js", "js/core/engines.js", "js/core/morningSheet.js", "js/core/rangeUsed.js", "js/core/registry.js", "js/core/riskLead.js", "js/core/sessionRefs.js", "js/infoMap.js", "js/jarvis/morningPanelsCheck.js", "js/jarvis/morningSheetCheck.js", "js/marketLive.js", "js/marketRadioCore.js", "js/serviceFlags.js", "js/terminal/broadcastPanels.js", "js/terminal/cardTidy.js", "js/terminal/dollarView.js", "js/terminal/flowCore.js", "js/terminal/flowView.js", "js/terminal/helixLiveCore.js", "js/terminal/helixLiveView.js", "js/terminal/liveLayer.js", "js/terminal/mapLayers.js", "js/terminal/marketsPlain.js", "js/terminal/monitorCore.js", "js/terminal/monitorView.js", "js/terminal/movedWhyCore.js", "js/terminal/pairLead.js", "js/terminal/tabRegistry.js", "js/terminal/tabsPlain.js", "market-radio.html"]
+      x-read-by: ["js/core/agentDesk.js", "js/core/ccyStrength.js", "js/core/engines.js", "js/core/morningSheet.js", "js/core/rangeUsed.js", "js/core/registry.js", "js/core/riskLead.js", "js/core/sessionRefs.js", "js/infoMap.js", "js/jarvis/morningPanelsCheck.js", "js/jarvis/morningSheetCheck.js", "js/marketLive.js", "js/marketRadioCore.js", "js/serviceFlags.js", "js/terminal/broadcastPanels.js", "js/terminal/cardTidy.js", "js/terminal/dollarView.js", "js/terminal/flowCore.js", "js/terminal/flowView.js", "js/terminal/helixLiveCore.js", "js/terminal/helixLiveView.js", "js/terminal/liveLayer.js", "js/terminal/mapLayers.js", "js/terminal/marketsPlain.js", "js/terminal/monitorCore.js", "js/terminal/monitorView.js", "js/terminal/movedWhyCore.js", "js/terminal/newsCheck.js", "js/terminal/pairLead.js", "js/terminal/tabRegistry.js", "js/terminal/tabsPlain.js", "market-radio.html"]
       responses:
         "200":
           description: "JSON"
@@ -9425,7 +9425,7 @@ paths:
       summary: "/api/priced-vs-desk"
       x-layer: 3
       x-code: "server.js:25617"
-      x-read-by: ["js/core/catalogue.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/publishedCheck.js", "js/terminal/pricedVsDeskCore.js", "js/terminal/pricedVsDeskView.js", "js/terminal/tabRegistry.js", "js/terminal/worldStoryCore.js"]
+      x-read-by: ["js/core/catalogue.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/publishedCheck.js", "js/terminal/newsCheck.js", "js/terminal/pricedVsDeskCore.js", "js/terminal/pricedVsDeskView.js", "js/terminal/tabRegistry.js", "js/terminal/worldStoryCore.js"]
       responses:
         "200":
           description: "JSON"
