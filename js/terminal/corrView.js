@@ -19,6 +19,7 @@ import { chipsFor } from './corrEvidence.js';
 import * as HV from './hedgeView.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { memFold } from './memFold.js';
+import { together, togetherLine, togetherHtml } from './togetherCore.js';
 
 export const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fin = v => v != null && Number.isFinite(v);
@@ -165,7 +166,8 @@ export async function render(root, { getJson, book = () => ({}) } = {}) {
   if (!root.dataset.built) {
     root.dataset.built = '1';
     root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">Correlations &amp; hedges</span><h2 style="flex-basis:100%">How markets are moving together, and what has offset what</h2></div>
-<p class="tt-sum" id="ct-lead" style="margin:0 0 10px;min-height:22px"></p>
+<div id="ct-say"></div>
+${memFold({ id: 'corr.changed', title: 'What has changed, in figures', cls: 'mf-lite', body: '<p class="tt-sum" id="ct-lead" style="margin:0 0 10px;min-height:22px"></p>' })}
 <div class="ct-bar" style="margin-bottom:8px">${pills('view', VIEWS.filter(([k]) => k !== 'hedges' || globalThis.deskSurfaceOn?.('panel.corr.hedges') !== false), ST.view)}</div>
 ${memFold({ id: 'corr.how', title: 'How to read this', cls: 'mf-lite', preview: '<span id="ct-asof"></span>', body: `<p class="tt-note" style="margin-top:0">Daily log-return correlations over trailing 20, 60 and 120 trading days. <b>Descriptive, not a signal:</b> what has moved together, not what will. Each view says at its foot what has been tested. The web of today's published calls is on ${globalThis.document?.querySelector?.('#tabs button[data-t="ana"]:not([hidden])') ? '<button type="button" class="ct-golink" data-tabgo="ana">Analytics</button>' : 'Analytics'}. ${ownerOnly(`The earlier, fuller version of this board is still there: ${ownerLink('correlations.html', 'open the full correlations page')}.`)}</p>` })}</div>
 <div id="ct-body" style="margin-top:14px"><div class="tt-load">Loading the correlation panel…</div></div>
@@ -221,6 +223,8 @@ function draw(root, getJson, book) {
     if (r && !r.ok) setTimeout(() => load(getJson, true).then(() => { if (!root.hidden) draw(root, getJson, book); }), 60_000);
     return;
   }
+  // the answer first, the same sentence Today prints (js/terminal/togetherCore.js), then each usual link with its reason; the figures are the fold under it
+  const sayEl = root.querySelector('#ct-say'); if (sayEl) { const t = together(r), h = t ? `<p class="ct-said">${esc(togetherLine(t))}</p>${togetherHtml(t, 'Every figure is in the views below.')}` : ''; if (sayEl.innerHTML !== h) sayEl.innerHTML = h; }
   const v = ST.view, leadEl = root.querySelector('#ct-lead');
   // the header follows the window pills of the view on screen (it was fixed at 60 days, so it named a link the last 20 days no longer show)
   if (leadEl) { const k = idsFor(S, 'key'), lw = v === 'hedges' ? ST.hwin : ST.win, w = lw === 120 ? 60 : lw, nz = M.changeNoise(S, k, { w, base: 120 }); leadEl.innerHTML = leadText(M.changes(S, k, { w, base: 120, top: Infinity, noise: nz }), w, { chance: nz.chance?.mean, at20: (a, b) => M.corrAt(S, a, b, 20) }); }

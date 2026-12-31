@@ -40,9 +40,9 @@ Also seen: a news reading said the Fed minutes push back rate CUTS while the pag
 1. Correct `plans/OWNER_DECISIONS.md`: some live work still says TO BUILD (e.g. the forecast lines, the "what usually happens" box). Check each against the code first.
 2. 31 Dec after 06:50: check the morning run uses the QLIKE lines and the site check stays CLEAN. After 08:00: check the first saved macro bias.
 3. Macro lean backtest: a priority, not a leftover. Runs in the background while the rest is built. Tell the owner the result straight, good or bad.
-4. Contradictions: read every tab once. Start with issue BX-009: nine markets show "no call" on the call panels but a trade in River > Book. Then the other five OPEN rows in `plans/DESK_TERMINAL_ISSUES.md`.
-5. Pair page on a phone: shorter and easier to read.
-6. One plain answer at the top of every tab.
+4. DONE 31 Dec: the last OPEN rows in `plans/DESK_TERMINAL_ISSUES.md` are checked and closed (each row says what was looked at and what was not).
+5. DONE 31 Dec: Pair on a phone was looked at: the answer comes first, nothing is wider than the screen.
+6. One plain answer at the top of every tab. DONE 31 Dec: World, Assets (`js/terminal/marketsPlain.js`), Correlations, Positioning, on top of the ones above. Left: News, Insight, Monitor, Analytics, Book & history.
 7. Stale panels say so in plain words, or fold.
 8. Check the podcast scripts and videos use the same numbers as the site. `scripts/check_live.mjs` does not cover them.
 9. Australian release dates (the ABS site refuses us; find a free source).

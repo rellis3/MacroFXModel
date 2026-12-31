@@ -4,7 +4,7 @@
 // Thin: the rows are js/terminal/optionsLeadCore.js posRows (pure, tested). The three reads sit side by side and are never added up; no read has an up or down colour of
 // its own (owner, 2026-11-29), gold marks an extreme of a market's own history. A market opens its Pair page, a currency opens Currencies, and the last row of buttons names
 // the next tab. Theme tokens only.
-import { posRows, posHeadline, cotAge, dayMon } from './optionsLeadCore.js';
+import { posRows, posHeadline, posPlain, cotAge, dayMon } from './optionsLeadCore.js';
 import { SKEW_TO_ID, idOf } from './optionsView.js';
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -31,13 +31,14 @@ export function posLineHtml(o = {}) {
   const row = r => `<div class="pj-row" role="row"><div class="pj-m" role="cell"><button type="button" class="pj-go" data-pj-pair="${E(r.id)}" title="Open the Pair page on ${E(r.name)}">${E(r.name)} \u203a</button>${r.legs.map(c => `<button type="button" class="chip pj-ccy" data-pj-ccy="${c}" title="Why ${c} is strong or weak: the Currencies tab">${c}</button>`).join('')}</div>
 <div role="cell" data-l="Funds (CFTC)">${fundsCell(r.funds)}</div><div role="cell" data-l="Trend">${trendCell(r.funds)}</div><div role="cell" data-l="Retail (OANDA)">${retailCell(r.retail)}</div><div role="cell" data-l="Options skew">${skewCell(r.skew, r.lean)}</div></div>`;
   return `<div class="card pj" id="posjoin"><div class="ch"><span class="lbl">How the crowd is placed, one line per market</span><span class="r muted">${E(stamp)}</span></div>
-<p class="pj-say"><b>${E(posHeadline(rows))}.</b> <span class="pj-what">three reads side by side, never added up \u00b7 a description, not a tested signal</span></p>
+${posPlain(rows).map((t, i) => `<p class="pj-say pj-plain${i ? '' : ' pj-first'}">${E(t)}</p>`).join('')}
+<p class="pj-say pj-fig">${E(posHeadline(rows))}. <span class="pj-what">three reads side by side, never added up \u00b7 a description, not a tested signal</span></p>
 <div class="pj-rows" role="table" aria-label="Funds, retail and options skew for each market"><div class="pj-row pj-head" role="row"><div role="columnheader">Market</div><div role="columnheader" title="Speculators in the futures, from the CFTC report: net long or short as a share of open interest, and where that sits in the market's own last three years (0 = the most short, 100 = the most long). The one COT scale.">Funds (CFTC)</div><div role="columnheader">Trend</div><div role="columnheader" title="The share of OANDA's retail clients who are long. Untested: a count of clients.">Retail (OANDA)</div><div role="columnheader" title="Which side's options cost more: call vol minus put vol.">Options skew</div></div>${rows.map(row).join('')}</div>
 <p class="muted pj-note">Each market is quoted as it trades: for USD/JPY, USD/CAD and USD/CHF "long" is long the dollar. The marker on the funds bar is the percentile; gold means the top or bottom tenth of three years. Our tests found no extra continuation and no extra reversal after a crowded funds position, a one-sided retail book is untested, and skew was ruled out as a direction lean, so this is where people stand, not where price goes. The tables below hold every figure.</p>
 <div class="pp-hand" role="navigation" aria-label="Where the next question is answered"><span class="lbl">Next</span><span class="muted" style="font-size:11.5px">press a market for its Pair page, a currency for Currencies</span><button type="button" class="btn" data-pj-go="options" title="Where the option book sits for one market: the Options tab">Where the option book sits: Options \u203a</button><button type="button" class="btn" data-pj-go="cal" title="What prints today and this week: the Calendar">Due: Calendar \u203a</button><button type="button" class="btn" data-pj-go="g:record" title="How the calls and the lines have done: the Record tab">Were the reads right: Record \u203a</button></div></div>`;
 }
 
-export const CSS = `.pj{margin:0 0 14px}.pj-say{margin:6px 0 10px;font-size:14px;line-height:1.4;color:var(--tx)}.pj-what{font-size:11px;color:var(--tx3);margin-left:8px;white-space:nowrap}
+export const CSS = `.pj{margin:0 0 14px}.pj .pj-plain{max-width:110ch;font-size:15px;line-height:1.5;color:var(--tx2)}.pj .pj-fig{font-size:12.5px;color:var(--tx3)}.pj .pj-first{font-size:16px;color:var(--tx)}.pj-say{margin:6px 0 10px;font-size:14px;line-height:1.4;color:var(--tx)}.pj-what{font-size:11px;color:var(--tx3);margin-left:8px;white-space:nowrap}
 .pj-rows{display:grid;gap:0}.pj-row{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(0,2.3fr) 78px minmax(0,1.3fr) minmax(0,1.3fr);gap:6px 14px;align-items:center;padding:7px 4px;border-top:1px solid var(--line)}
 .pj-head{border-top:0;padding-bottom:4px;font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
 .pj-row>div{min-width:0;font-size:12.5px;color:var(--tx2);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.pj-row .pj-t b{color:var(--tx);font-weight:600}
