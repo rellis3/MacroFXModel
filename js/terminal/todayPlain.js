@@ -208,7 +208,7 @@ export function sizeSay(live, full = false) {
   const [k, v] = xs[0], p = `${k.slice(0, 3)}/${k.slice(3)}`, a = Math.abs(v).toFixed(1); return Math.abs(v) < 0.4 && full ? ` In per cent the moves are small, because currencies have been quiet lately: the biggest against the dollar is ${p}, ${v > 0 ? 'up' : 'down'} ${a}%.` : Math.abs(v) < 0.4 ? ` These are small moves: the biggest against the dollar is ${p}, ${v > 0 ? 'up' : 'down'} ${a}%.` : ` The biggest move against the dollar is ${p}, ${v > 0 ? 'up' : 'down'} ${a}%.`;
 }
 /** The reason in a few words, cut from the currency's own sentence so the two cannot differ: "partly because copper is up today", or "with no clear trigger". '' without a sentence. */
-export function whyShort(x) { const b = x?.dir && !flatToday(x) ? plainParts(x)?.b ?? '' : ''; const m = /^ ((?:partly )?because [^.(]*?)(?: \([^)]*\))?\./.exec(b); return m ? m[1].trim() : /^, with no clear|^\. One headline says/.test(b) ? 'with no clear trigger' : ''; }
+export function whyShort(x) { const b = x?.dir && !flatToday(x) ? plainParts(x)?.b ?? '' : ''; const m = /^ ((?:partly )?because [^.(]*?)(?: \([^)]*\))?\./.exec(b); return m ? m[1].trim() : /^\. One headline says/.test(b) ? 'with only a headline to explain it' : /^, with no clear/.test(b) ? 'with no clear trigger' : ''; }
 /** The answer at the top of the page: [{ k, text }], each one or two sentences, a missing figure's line left out. v = fxMorningCore build(), i = storyData inputs. */
 export function brief(v, i = {}) {
   const out = [], now = i.now ?? Date.now(), top = v?.ok ? v.pairs?.[0] : null, a = v?.ccys?.[0], z = v?.ccys?.at(-1);

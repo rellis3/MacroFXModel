@@ -4,7 +4,7 @@ const r = o => ({ id: 'USDJPY', name: 'USD/JPY', lean: 'up', clear: true, for: [
 test('leans first, the rest in one folded line; no trade words; what the wire sends is escaped', () => {
   const h = biasHtml(env([r({ id: 'GOLD', name: 'Gold', lean: 'mixed', for: ['a'], against: ['b'] }), r()])); assert.ok(h.indexOf('USD/JPY') < h.indexOf('Gold')); assert.match(h, /No clear lean: Gold \(mixed\)/);
   assert.doesNotMatch(h, /<b>rose|undefined|NaN|\blong\b|\bshort\b|\bbuy\b|\bsell\b/i); assert.match(h, /working version/); assert.match(h, /not where price goes/);
-  assert.match(biasHtml(env([r()], { frozenAt: '2026-12-31T08:01:00Z', changed: [{ name: 'Gold', was: 'up', now: 'mixed' }] })), /set at 08:01 London[\s\S]*Gold was leans up, now mixed/);
+  assert.match(biasHtml(env([r()], { frozenAt: '2026-12-31T08:01:00Z', changed: [{ name: 'Gold', was: 'up', now: 'mixed' }] })), /set at 08:01 London[\s\S]*Gold mixed \(it was leans up\)/);
 });
 test('a down lean puts its own facts first; nothing loaded draws nothing', () => {
   assert.equal(factsOf(r({ lean: 'down', for: ['up fact'], against: ['down fact'] })), 'Down fact. Against it: up fact.'); assert.equal(biasHtml(null), ''); assert.equal(biasLine(env([r()]), 'EURNOK'), ''); assert.match(biasLine(env([r()]), 'USDJPY'), /leans up/);

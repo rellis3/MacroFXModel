@@ -2,6 +2,7 @@
 // Reads the site already serves: the one strength read (the same core answer every other strength display uses), /api/core/range-used, /api/core/bias-call,
 // /api/cot-state, the desk run's currency views (the page's own D.ccy) and, for the listed markets only, /api/core/morning-sheet. Nothing is posted.
 // Redrawn with the live layer, asked for again at most once a minute.
+import { dayWords } from './shutDay.js';
 import { fromCore, endsOf } from './ccyStrengthRead.js';
 import { build, html, CSS } from './fxMorningCore.js';
 import { loadStory, storyInputs } from './storyData.js';
@@ -52,7 +53,7 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-ws-go]'), g = b && TABS[b.dataset.wsGo]; if (!g) return; if (g[0] === 'overview') { globalThis.openOverviewSection?.('risk'); return; } document.querySelector(`#tabs [data-t="${g[0]}"]`)?.click(); if (g[1]) location.hash = g[1]; });
   // the first drawing waits for the story (eight seconds at most), so the page lands once in place of growing from the top (2026-12-30)
   const born = Date.now(), wait = () => { const on = !storyInputs() && Date.now() - born < 8000; if (on && !S.late) S.late = setTimeout(paint, 8100 - (Date.now() - born)); return on; };
-  function paint() { const box = document.querySelector('[data-fxm]'); if (box && S.view && !wait()) { put(box, html(S.view, S.pick, extras())); box.classList.add('ready'); } }
+  function paint() { const box = document.querySelector('[data-fxm]'); if (box && S.view && !wait()) { { const si = storyInputs(); put(box, dayWords(html(S.view, S.pick, extras()), si?.live, si?.now)); } box.classList.add('ready'); } }
   function draw() {
     const box = document.querySelector('[data-fxm]'); if (document.hidden || !box || !on('panel.ov.fxmorning') || !vis(box)) return;
     paint(); corr(); if (Date.now() - S.at > KEEP) load();

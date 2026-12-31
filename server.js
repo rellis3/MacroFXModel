@@ -9032,9 +9032,22 @@ async function _mlTiltTurns(date) {   // the macro tilt's hourly re-run: markets
   for (const [m, c] of Object.entries(cur.v1r ?? {})) { const p = prev.v1r?.[m]; if (p && p[0] !== c[0] && _ml.cards[m] && !_ml.cards[m].extra) out.push({ key: `tilt:${m}:${sl}`, text: `Hourly tilt (bias engine, an input) on ${m} turned ${String(c[0]).toLowerCase()} at the ${sl} re-run (score ${c[1] > 0 ? '+' : ''}${c[1]}; was ${String(p[0]).toLowerCase()})${rel(m, c[0])}. The book's call stands.` }); }
   return out;
 }
+// Shut and nothing held (a restart at the weekend, on a holiday or after the close): the newest stored day, dated as itself. The first tick after the open replaces it.
+let _mlKeptAt = 0;
+async function _mlRestore(now) {
+  if (_ml.at || now - _mlKeptAt < 60_000) return; _mlKeptAt = now;
+  const { fromRecord } = await import('./js/marketLive.js'), today = _dpLondonDate(now);
+  for (let i = 0; i < 6 && !_ml.at; i++) {
+    const d = new Date(Date.parse(`${today}T12:00:00Z`) - i * 86400e3).toISOString().slice(0, 10), raw = await kv.get(_ML_DAY_KEY(d)).catch(() => null), k = raw ? fromRecord(JSON.parse(raw)) : null;
+    if (!k || _ml.at) continue;
+    _ml = k; try { _ml.ru = await _ruBuild(now); } catch (e) { _ml.ru = null; console.warn('[market-live] range used', e.message); }
+    console.log(`[market-live] the markets are shut: showing the stored day ${d} (${k.at})`);
+  }
+}
 async function _mlTick() {
   const now = Date.now();
-  if (_mlBusy || !_fxWeekOpen(now)) return;
+  if (!_fxWeekOpen(now)) return _mlRestore(now);
+  if (_mlBusy) return;
   _mlBusy = true;
   try {
     const ML = await import('./js/marketLive.js'), date = _dpLondonDate(now), b = await _mlBook(date);
@@ -9087,9 +9100,9 @@ async function _mlTick() {
     if (msgs.length && prev && tgOn('liveLayer') && state.tg?.token && state.tg?.chatId) {
       await sendTelegram(state.tg.token, state.tg.chatId, `📡 <b>Live layer</b> · ${new Date(now).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })} London\n${msgs.slice(0, 8).map(m => `• ${m.text.replace(/[<>&]/g, '')}`).join('\n')}${msgs.length > 8 ? `\n• and ${msgs.length - 8} more` : ''}\n<i>What the day is doing, not a call.</i>`).catch(e => console.warn('[market-live] telegram', e.message));
     }
-    // the day's record, once, after the New York close
-    if (!_ml.saved && b.runDate === date && now >= _dsLondonMs(date, 21, 5)) {
-      _ml.saved = true;
+    // the day's record, from the New York close on: written again every ten minutes until the day ends, so it holds the last price and not the 21:05 one
+    if ((!_ml.saved || now - (_ml.savedAt ?? 0) > 10 * 60_000) && b.runDate === date && now >= _dsLondonMs(date, 21, 5)) {
+      _ml.saved = true; _ml.savedAt = now;
       await kv.put(_ML_DAY_KEY(date), JSON.stringify(_mlPayload()), { expirationTtl: 400 * 86400 }).catch(e => { _ml.saved = false; console.warn('[market-live] day record', e.message); });
     }
   } finally { _mlBusy = false; }
@@ -26596,7 +26609,7 @@ async function _ustBefore() {
   const today = _dpLondonDate(Date.now()), end = (await _y2Read().catch(() => null))?.byCcy?.USD?.last?.date;
   return end && Date.parse(today) - Date.parse(end) <= 6 * 864e5 ? new Date(Date.parse(`${end}T12:00:00Z`) + 864e5).toISOString().slice(0, 10) : today;      // a y2 store that has stopped must not hold the rest back
 }
-function _ustMovedOn() { _rates.at = 0; delete _mb.yields; delete _mb.worldmon; _vixTopUp().catch(e => console.warn('[FRED] top-up after a new Treasury day:', e.message)); }
+function _ustMovedOn() { _rates.at = 0; _rrdCache = { at: 0, body: null }; delete _mb.yields; delete _mb.worldmon; _vixTopUp().catch(e => console.warn('[FRED] top-up after a new Treasury day:', e.message)); }
 async function _vixNewest(id, rows) {
   if (!rows?.length) return rows;
   const ust = _UST_FRED[id];      // the US yields: the Treasury's own newer prints, the rule _vixTopUp applies to the history cache (site review, 2026-12-27)

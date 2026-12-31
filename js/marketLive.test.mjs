@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seed, step, view, ccyStrength, legs, PATH_STEP_MS } from './marketLive.js';
+import { seed, step, view, ccyStrength, legs, PATH_STEP_MS, fromRecord } from './marketLive.js';
 
 const L = (open, d) => ({ open, up: { p50: open + d, p75: open + 1.5 * d, p90: open + 2 * d }, down: { p50: open - d, p75: open - 1.5 * d, p90: open - 2 * d } });
 const cards = { GBPJPY: { levels: L(208.12, 0.58) }, EURUSD: { levels: L(1.05, 0.004) }, XAUUSD: {} };
@@ -150,4 +150,9 @@ test('view: unit, range used copied from the core rows (never computed here), po
   assert.match(v.X.where, /third|middle/);
   assert.equal(view(st, cards).X.rangeUsed, null, 'no core rows: no figure, no fallback to another definition');
   assert.deepEqual(v.X.pathT, [0, 300000]);
+});
+test('a stored day comes back as itself: a restart while the markets are shut keeps the last session', () => {
+  const st = seed(cards, bars, '2026-12-31'), v = view(st, cards), k = fromRecord({ ok: true, date: '2026-12-31', runDate: '2026-12-31', at: '2026-12-31T21:25:16Z', markets: v, ccy: [{ ccy: 'USD' }], extra: ['XAUUSD'], tape: { history: [{ at: '2026-12-31T08:00:00.000Z', label: 'x' }] } });
+  assert.equal(k.view.EURUSD.chgPct, v.EURUSD.chgPct); assert.equal(k.runKey, null, 'the first tick after the open rebuilds'); assert.equal(k.state.markets.GBPJPY.hi, 208.72); assert.equal(k.cards.XAUUSD.extra, true); assert.equal(k.cards.EURUSD.extra, undefined);
+  assert.equal(fromRecord(null), null); assert.equal(fromRecord({ ok: true, date: '2026-12-31', markets: {} }), null);
 });

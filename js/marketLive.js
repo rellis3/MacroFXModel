@@ -165,6 +165,19 @@ export function tapeSince(hist, fromMs, dayStartMs, graceMs = 15 * 60_000) {
   return { since, atLeast: hist.length === 1 && Number.isFinite(fromMs) && Number.isFinite(dayStartMs) && fromMs > dayStartMs + graceMs };
 }
 
+/**
+ * The live layer's own state from a stored day record (server.js market_live_day_<date>), so a server that restarts while the markets are shut
+ * still shows the last session. 31 Dec 2026: a restart at the close emptied every price until the next open, and pages called a 0.5% day "barely
+ * moved". Returns null for a record without markets. The path keeps the record's 15-minute steps; nothing is worked out again.
+ */
+export function fromRecord(rec) {
+  const M = Object.entries(rec?.markets ?? {}).filter(([, m]) => fin(m?.open) && fin(m?.last)); if (!rec?.ok || !rec.date || !M.length) return null;
+  return { date: rec.date, runDate: rec.runDate ?? null, runKey: null, restored: true, at: rec.at, view: Object.fromEntries(M), ccy: rec.ccy ?? [], ccyU: rec.ccyU ?? [], risk: rec.risk ?? null, tape: rec.tape ?? null,
+    state: { markets: Object.fromEntries(M.map(([n, m]) => [n, { open: m.open, hi: m.hi, lo: m.lo, last: m.last, at: m.at, sess: {}, path: (m.pathT ?? []).map((t, i) => [t, m.path?.[i]]).filter(p => fin(p[1])) }])) },
+    cards: Object.fromEntries(M.map(([n, m]) => [n, { ...(rec.extra?.includes(n) ? { extra: true } : {}), unit: m.u ?? null, ref: m.ref ?? null }])),
+    tapeHist: (rec.tape?.history ?? []).map(h => ({ at: Date.parse(h.at), label: h.label })), tapeFrom: null, seededAt: 0, fired: new Set(), saved: true, retail: rec.retail ?? null, retailAt: 0, reactions: rec.reactions ?? [], tiltAt: 0 };
+}
+
 /** The close at or before t on a 5-minute path, or null. */
 export function priceAt(path, t) {
   let v = null; for (const [b, px] of path ?? []) { if (b <= t) v = px; else break; }

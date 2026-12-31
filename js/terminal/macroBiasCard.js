@@ -27,7 +27,7 @@ const line = (r, live) => `<div class="mbi-r" data-fxm-open="${esc(r.id)}" tabin
 export function biasHtml(env, live = null) {
   const d = env?.data, rows = d?.rows; if (!env?.ok || !rows?.length) return '';
   const s = [...rows].sort((a, b) => rank(a) - rank(b)), yes = s.filter(r => rank(r) < 2), no = s.filter(r => rank(r) >= 2);
-  const moved = d.changed?.length ? `<p class="mbi-c">Changed since: ${esc(d.changed.map(c => `${c.name} was ${WORD[c.was].replace(/^\W+/, '')}, now ${WORD[c.now].replace(/^\W+/, '')}`).join('; '))}.</p>` : '';
+  const moved = d.changed?.length ? `<p class="mbi-c">The leans above were set this morning and are kept as they were. On the newest facts: ${esc(d.changed.map(c => `${c.name} ${WORD[c.now].replace(/^\W+/, '')} (it was ${WORD[c.was].replace(/^\W+/, '')})`).join('; '))}.</p>` : '';
   return `<div class="card fxm mbi"><div class="fxm-h"><span class="lbl">Which way the macro facts lean</span><span class="chip">a guide to weigh, not a signal</span><span class="r muted">${esc(stampOf(d))}</span></div>
 <div class="mbi-r mbi-h"><span>Market</span><span>Why</span><span title="How much of its daily moves over about three months went with yields, the dollar and risk mood">Macro drives it</span></div>
 ${yes.map(r => line(r, live)).join('') || '<p class="muted">No market has a lean this morning.</p>'}

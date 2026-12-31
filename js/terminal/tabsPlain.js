@@ -3,9 +3,10 @@
 // (plans/OWNER_DECISIONS.md, the plain-words rule). Same look as World and Assets (js/terminal/marketsPlain.js sayHtml).
 // Every figure is one the panels below print. A figure that is missing leaves its words out. A headline is quoted, never paraphrased, and nothing here says where price goes next.
 // Pure: no DOM, no fetch. Tested in tabsPlain.test.mjs.
+import { dayWords, lastDay } from './shutDay.js';
 import { sayHtml } from './marketsPlain.js';
 import { pickHeadlines, NAME, levelOff, why } from './worldStoryCore.js';
-import { plainParts, turnOf } from './todayPlain.js';
+import { plainWhy } from './todayPlain.js';
 import { leadCcy } from './movedWhyCore.js';
 import { instLabel } from './commandCore.js';
 
@@ -71,15 +72,15 @@ export function newsSay(i) {
   // the day's strongest and weakest currency always get a line, with the newest headline about each or the plain fact that there is none (31 Dec 2026: the euro was the weakest and was not mentioned)
   // why it is there is the core's own sentence, word for word (31 Dec 2026: this row kept a reason of its own and gave the franc a different one)
   const S = Object.entries(i.today ?? {}).filter(([k, v]) => NAME[k] && fin(v)).sort((a, b) => b[1] - a[1]), ends = [[S[0], 1], [S.at(-1), -1]].filter(([e, s]) => e && e[1] * s >= 0.95);
-  if (ends.length) out.push({ k: 'Currencies', text: ends.map(([[k], s]) => { const nm = `the ${/^(USD|EUR|GBP|JPY)$/.test(k) ? NAME[k].toLowerCase() : NAME[k]}`, x = W(k), p = plainParts(x); return `${cap(nm)} is the ${s > 0 ? 'strongest' : 'weakest'} currency today${p ? p.b + turnOf(x) : '.'}`; }).join(' ') });
+  if (ends.length) out.push({ k: 'Currencies', text: ends.map(([[k]]) => plainWhy(W(k))).filter(Boolean).join(' ') });   // "strong today", never "the strongest": only the strength board's own rule names a leader (31 Dec 2026)
   // the weekend and holidays: the prices are the last session's, so the words say so
-  const shut = i.live?.open === false, w = s => (shut ? s.replace(/\bToday\b/g, 'In the last session').replace(/\btoday\b/g, 'in the last session') : s);
+  const w = s => dayWords(s, i.live, i.now ?? Date.now());
   return { rows: out.map(({ k, text, short }) => ({ k, text: w(text), ...(short ? { short: w(short) } : {}) })) };
 }
-export const newsHtml = i => sayHtml(newsSay(i), `What the news means${i?.live?.open === false ? '' : ' today'}`);
+export const newsHtml = i => sayHtml(newsSay(i), `What the news means${lastDay(i?.live, i?.now ?? Date.now()) ? '' : ' today'}`);
 
 /** The Trader's read opens on the same stories in their short form: what is moving and why, before the checks. */
-export const readHtml = i => { const x = newsSay(i); return x ? sayHtml({ rows: x.rows.map(r => ({ k: r.k, text: r.short ?? r.text })) }, i?.live?.open === false ? 'What moved in the last session, and why' : 'What is moving today, and why') : ''; };
+export const readHtml = i => { const x = newsSay(i); return x ? sayHtml({ rows: x.rows.map(r => ({ k: r.k, text: r.short ?? r.text })) }, lastDay(i?.live, i?.now ?? Date.now()) ? 'What moved in the last session, and why' : 'What is moving today, and why') : ''; };
 
 // ── INSIGHT: what is out of the ordinary, why it matters, and that the rest is normal ──
 const HOT = 0.9, YIELDS = { us2y: '2-year', us5y: '5-year', us10y: '10-year', us30y: '30-year' };
