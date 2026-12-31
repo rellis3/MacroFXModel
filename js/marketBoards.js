@@ -9,7 +9,7 @@ import { netLiquidityBn } from './netLiquidity.js';
 import { creditWords } from './creditWords.js';
 // "20d" for a yield = 20 trading sessions (prints) to the last print, the core rates read's d20 and the one definition the rates board, the curve card and
 // /api/rates use since 2026-12-29 (ratesBoardCore changeObs); a series that does not print daily falls back to 28 calendar days there.
-import { changeBpSess, changeFromSess } from './terminal/ratesBoardCore.js';
+import { changeBpSess, changeFromSess, changeObs } from './terminal/ratesBoardCore.js';
 const r1 = x => (Number.isFinite(x) ? +x.toFixed(1) : null), r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 const last = s => (s?.length ? s.at(-1) : null);
 /** The value n observations before the last (or null). */
@@ -88,7 +88,9 @@ export function yieldBoard(series, fx = {}) {
       // 20d = 20 sessions to the last print, the site's one rule (2026-12-29). It was 28 calendar days from 2026-12-12 and 20 prints of an unaligned store before that.
       chg2y20d: r1(changeBpSess(s.y2, 20)), chg10y20d: r1(changeBpSess(s.y10, 20)), chg2y20dFrom: changeFromSess(s.y2, 20), chg10y20dFrom: changeFromSess(s.y10, 20),
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
-      ...(gap10?.length ? { gap10ToUs: r1(gap10.at(-1).value * 100), gap10Chg20d: r1(changeBpSess(gap10, 20)), gap10AsOf: gap10.at(-1).date, gap10Own: gap10.at(-1).own, gap10Us: gap10.at(-1).us } : {}),
+      ...(gap10?.length ? { gap10ToUs: r1(gap10.at(-1).value * 100), gap10Chg20d: r1(changeBpSess(gap10, 20)), gap10AsOf: gap10.at(-1).date, gap10Own: gap10.at(-1).own, gap10Us: gap10.at(-1).us,
+        // the two halves of the 20-day move, on the gap's own dates, so a reader can add it up
+        ...(changeObs(gap10, 20) ? { gap10Own20d: r1((gap10.at(-1).own - gap10.at(-21).own) * 100), gap10Us20d: r1((gap10.at(-1).us - gap10.at(-21).us) * 100), gap10From20d: gap10.at(-21).date } : {}) } : {}),
       ...curveWords(c.ccy, s, both, gap),
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,
       spark2y: spark(s.y2), sparkGap: gap ? spark(gap) : [] };

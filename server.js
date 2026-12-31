@@ -9348,6 +9348,9 @@ function _mbYieldsOnCore(board, rr) {
     if (c.gap?.ok && Number.isFinite(c.gap.bp)) {
       const g = c.gap.chg?.d20;
       o.gapToUs = c.gap.bp; o.gapAsOf = c.gap.date ?? null;
+      // the two halves of the 20-day gap move, over the gap's OWN two dates (31 Dec 2026: Canada -7bp, the US -1bp, gap -16bp: the gap ran from 30 Nov, the US row from 1 Dec, and US yields jumped in between)
+      const S2 = _mbYieldRaw?.series, part = (cc, a, b) => { const y = S2?.[cc]?.y2, p = y?.find(x => x.date === a), q = y?.find(x => x.date === b); return p && q ? Math.round((q.value - p.value) * 1000) / 10 : null; };
+      if (g?.fromDate && g?.toDate) { const own = part(r.ccy, g.fromDate, g.toDate), us = part('USD', g.fromDate, g.toDate); if (own != null && us != null && Math.abs(own - us - g.bp) < 0.6) { o.gapOwn20d = own; o.gapUs20d = us; o.gapFrom20d = g.fromDate; } }
       if (g && Number.isFinite(g.bp)) { o.gapChg20d = g.bp; o.gapMove20d = Math.abs(g.bp) < 1 ? `2y gap to the US little changed, ${g.fromDate} to ${g.toDate} (${g.bp}bp)` : `2y gap to the US moved ${Math.abs(g.bp)}bp in ${g.bp < 0 ? 'USD' : r.ccy}'s favour, ${g.fromDate} to ${g.toDate} (${r.ccy} 2y ${g.bp < 0 ? 'fell' : 'rose'} relative to the US 2y; gapChg20d ${g.bp > 0 ? '+' : ''}${g.bp})`; }
     }
     return o;
@@ -26566,7 +26569,7 @@ async function _cboeCsv(sym) {
 const _UST_FRED = { DGS2: [false, '2 Yr'], DGS5: [false, '5 Yr'], DGS10: [false, '10 Yr'], DGS30: [false, '30 Yr'], DFII10: [true, '10 YR'], DFII5: [true, '5 YR'] };
 async function _ustRows(real, col) {
   const { parseTreasuryCsv } = await import('./js/yield2y.js'), yr = Number(_dpLondonDate(Date.now()).slice(0, 4)), url = real ? _usUrls.treasuryRealCurve : _usUrls.treasuryParCurve, files = [];
-  for (const y of [yr - 1, yr]) { try { files.push(await _usFetch(url(y), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, maxAgeMs: 3600e3 })); } catch (e) { if (y === yr) throw e; } }
+  for (const y of [yr - 1, yr]) { try { files.push(await _usFetch(url(y), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, maxAgeMs: 600e3 })); } catch (e) { if (y === yr) throw e; } }
   return files.flatMap(t => { try { return parseTreasuryCsv(t, col); } catch { return []; } }).filter(p => Number.isFinite(p.value)).sort((x, y) => (x.date < y.date ? -1 : 1));
 }
 // THE FEAR COMPLEX ENDS ON CBOE'S NEWEST CLOSE (2026-12-29): the state document's history is the nightly archive, so each morning it stood a session behind the core risk state (VIX
@@ -26587,10 +26590,17 @@ async function _cboeNewest(h) {
     return { ...h, series };
   } catch (e) { console.warn('[history] Cboe top-up:', e.message); return h; }
 }
+// THE US CURVE HAS ONE DATE (31 Dec 2026): the 2-year came from the y2 store, the 10-year from three caches with their own clocks, so for an evening World said 5.21% (31 Dec) and Curve 5.06%
+// (30 Dec). Every Treasury yield now stops at the newest day the y2 store holds, and when that store moves on a day the caches that hold the others are emptied (_ustMovedOn).
+async function _ustBefore() {
+  const today = _dpLondonDate(Date.now()), end = (await _y2Read().catch(() => null))?.byCcy?.USD?.last?.date;
+  return end && Date.parse(today) - Date.parse(end) <= 6 * 864e5 ? new Date(Date.parse(`${end}T12:00:00Z`) + 864e5).toISOString().slice(0, 10) : today;      // a y2 store that has stopped must not hold the rest back
+}
+function _ustMovedOn() { _rates.at = 0; delete _mb.yields; delete _mb.worldmon; _vixTopUp().catch(e => console.warn('[FRED] top-up after a new Treasury day:', e.message)); }
 async function _vixNewest(id, rows) {
   if (!rows?.length) return rows;
   const ust = _UST_FRED[id];      // the US yields: the Treasury's own newer prints, the rule _vixTopUp applies to the history cache (site review, 2026-12-27)
-  if (ust) { try { return (await import('./js/core/macroSeries.js')).withNewerCloses(rows, await _ustRows(...ust), { before: _dpLondonDate(Date.now()), tol: 0.011 }); } catch (e) { console.warn(`[FRED] ${id} Treasury top-up:`, e.message); return rows; } }
+  if (ust) { try { return (await import('./js/core/macroSeries.js')).withNewerCloses(rows, await _ustRows(...ust), { before: await _ustBefore(), tol: 0.011 }); } catch (e) { console.warn(`[FRED] ${id} Treasury top-up:`, e.message); return rows; } }
   const sym = { VIXCLS: 'VIX', VXVCLS: 'VIX3M' }[id]; if (!sym) return rows;
   try { return (await import('./js/core/macroSeries.js')).withNewerCloses(rows, await _cboeCsv(sym), { before: _dpLondonDate(Date.now()) }); }
   catch (e) { console.warn(`[FRED] ${id} Cboe top-up:`, e.message); return rows; }
@@ -32585,9 +32595,9 @@ app.get('/api/fop-intraday', async (req, res) => {
     if (strikesView && !keys.length) return res.json({ ok: true, sym, date, book, day: null });
     if (strikesView && _fopStrikesCache.has(sKey)) return res.json(_fopStrikesCache.get(sKey));
     if (!sym || !date) {
-      const by = {};
-      for (const k of keys) { const m = k.match(_FOP_INTRA_KEY_RE); (by[m[1]] ||= {})[m[2]] = ((by[m[1]] || {})[m[2]] || 0) + 1; }
-      return res.json({ ok: true, store: _r2Ok() ? 'r2' : 'none', src: 'ibkr-delayed', symbols: ['GC', 'NQ', 'ES', 'RTY', 'SI', 'EUR'], snapshotsPerDay: by });
+      const by = {}, last = {};      // last = the newest snapshot held per market (its file name is the day and the UTC time), so a page can say when the 15-minute runs last ran
+      for (const k of keys) { const m = k.match(_FOP_INTRA_KEY_RE); (by[m[1]] ||= {})[m[2]] = ((by[m[1]] || {})[m[2]] || 0) + 1; last[m[1]] = `${m[2]}T${m[3].slice(0, 2)}:${m[3].slice(2, 4)}:${m[3].slice(4, 6)}Z`; }
+      return res.json({ ok: true, store: _r2Ok() ? 'r2' : 'none', src: 'ibkr-delayed', symbols: ['GC', 'NQ', 'ES', 'RTY', 'SI', 'EUR'], last, snapshotsPerDay: by });
     }
     const zlib = await import('node:zlib');
     const mine = keys.filter(k => k.startsWith(`${_FOP_INTRA_R2}${sym}/${date}/`));
@@ -33250,6 +33260,7 @@ function _y2Build() {
     const fredObs = process.env.FRED_KEY ? (id, from) => fetchFredObservations(id, from, process.env.FRED_KEY) : null;
     const payload = await _y2Payload(prev, { fredObs, readEntry: _zipReadEntry, readRemoteEntry: _zipReadRemote });
     await kv.put(_Y2_KV, JSON.stringify(payload));
+    if (payload.byCcy?.USD?.last?.date && payload.byCcy.USD.last.date !== prev?.byCcy?.USD?.last?.date) _ustMovedOn();
     console.log(`[yield2y] ${Object.entries(payload.byCcy).map(([c, v]) => `${c} ${v.ok ? `${v.last?.date} ${v.last?.value}` : `FAIL ${v.error}`}`).join('; ')}`);
     return payload;
   })().finally(() => { _y2Inflight = null; });
@@ -33262,7 +33273,7 @@ async function _y2Ensure(maxAgeMs = 20 * 3600e3) {
   try { return await _y2Build(); } catch (e) { console.warn('[yield2y]', e.message); return cur; }
 }
 async function _y2Tick() {
-  const due = _y2DueSlot(Date.now(), _dpLondonDate, _bsLondonMs);   // the newest slot at or before now: 05:30, 18:30, 23:40 (late slot on Sunday too)
+  const due = _y2DueSlot(Date.now(), _dpLondonDate, _bsLondonMs);   // the newest slot at or before now: 05:30, 18:30, 21:40, 23:40 (late slot on Sunday too)
   if (due == null) return;
   const cur = await _y2Read();
   if (cur?.generatedAt && Date.parse(cur.generatedAt) >= due) return;   // once per slot
@@ -43347,8 +43358,8 @@ app.get('/api/fx-performance', async (_req, res) => {
 });
 // the US 10y from the same Treasury file as the core 2y: FRED carries it one or two days later, and the pair then read as a steepening that was only a date gap (25 Dec 2026)
 async function _wbUs10(older) {
-  const { parseTreasuryCsv } = await import('./js/yield2y.js'), y = new Date().getUTCFullYear(), by = new Map((older ?? []).map(p => [p.date, p.value]));
-  for (const yr of [y - 1, y]) for (const p of parseTreasuryCsv(await _usFetch(_usUrls.treasuryParCurve(yr), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, maxAgeMs: 4 * 3600e3 }), '10 Yr')) if (Number.isFinite(p.value)) by.set(p.date, p.value);
+  const { parseTreasuryCsv } = await import('./js/yield2y.js'), y = new Date().getUTCFullYear(), by = new Map((older ?? []).map(p => [p.date, p.value])), before = await _ustBefore();
+  for (const yr of [y - 1, y]) for (const p of parseTreasuryCsv(await _usFetch(_usUrls.treasuryParCurve(yr), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, maxAgeMs: 600e3 }), '10 Yr')) if (Number.isFinite(p.value) && p.date < before) by.set(p.date, p.value);
   return [...by].map(([date, value]) => ({ date, value })).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-400);
 }
 app.get('/api/world-monitor', async (_req, res) => {
@@ -51231,10 +51242,10 @@ async function _vixTopUp() {
     // regime board read the 2y, 10y and 30y of 22 Dec beside the core 2y store's 24 Dec. Same rule as the VIX: newer prints are added only when both agree on FRED's last day.
     const ust = {};
     try {
-      const { TREASURY_PAR, TREASURY_REAL } = await import('./js/core/macroSeries.js');
+      const { TREASURY_PAR, TREASURY_REAL } = await import('./js/core/macroSeries.js'), ustBefore = await _ustBefore();
       for (const [cols, real] of [[TREASURY_PAR, false], [TREASURY_REAL, true]]) for (const [key, col] of Object.entries(cols)) {
         const pts = await _coreMsRead(kv, key).catch(() => null); if (!pts?.length) continue;
-        const rows = await _ustRows(real, col), out = withNewerCloses(pts, rows, { before, tol: 0.011 }), last = out.at(-1);
+        const rows = await _ustRows(real, col), out = withNewerCloses(pts, rows, { before: ustBefore, tol: 0.011 }), last = out.at(-1);
         if (out !== pts) { await kv.put(`fredhistory_series_${key}`, JSON.stringify(out), { expirationTtl: _FREDHISTORY_TTL_S }); _macroChangeCache = { at: 0, data: null }; console.log(`[FRED] ${key}: Treasury print ${last.value} of ${last.date} added`); try { _stateRoutes.expire(); } catch { /* not built yet at boot */ } }
         if (rows.some(p => p.date === last?.date)) ust[key] = 'US Treasury';
         held[key] = out;

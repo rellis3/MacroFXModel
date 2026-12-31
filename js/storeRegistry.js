@@ -259,6 +259,7 @@ const RETIRED = {
   motif_bot_plan: PAUSED, motif_bot_state: PAUSED, motif_bot_decision_log: PAUSED, motif_bot_spread_stats: PAUSED,
   // 2026-12-28 (the Data status page listed both as "ours to fix"): neither has a writer any more
   bias_engine_v2_index: 'Bias Engine V2 switched off (owner, 2026-12-04: three biases is too many); its compute was deleted 2026-12-05 and the stored days stay readable',
+  oi_shadow_v1: 'the Cboe comparison was switched off 2026-12-10 (owner yes): Cboe refuses the server',
   nq_qmr_audit: 'the NQ-QMR gate has not been checked since 2026-08-03: ' + OFF,
 };
 for (const [k, why] of Object.entries(RETIRED)) if (STORES[k]) STORES[k] = { ...STORES[k], retired: why };
@@ -267,6 +268,7 @@ const ON_REQUEST = {
   cog_signal_log: 'C.OG calls are logged by hand on the COG page; it grows when an entry is added.',
   fwd_fade_log: 'Written when the Forward-Track refresh button is pressed; each press rescans every session since the last one, so nothing is lost between presses.',
   fwd_fade_meta: 'Written with the fade forward log, on its refresh button.',
+  research_pod_sessions: 'Written when someone runs the research pod; it has no schedule.',
   terminal_stress_snaps_v1: 'Written the first time the Desk Terminal reads its What Changed tab each London day; a day nobody opens it has no snapshot.',
 };
 for (const [k, why] of Object.entries(ON_REQUEST)) if (STORES[k]) STORES[k] = { ...STORES[k], onRequest: why };

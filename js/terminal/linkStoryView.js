@@ -2,7 +2,7 @@
 // [data-lnk="credit"] (Macro, Credit), [data-lnk="world"] and [data-lnk="assets"] (js/terminal/marketsPlain.js), [data-lnk="news"] (js/terminal/tabsPlain.js) and [data-ccy-story] (Currencies). Figures from the loader Today and Pair share (js/terminal/storyData.js).
 import { loadStory, storyInputs } from './storyData.js';
 import { bondsToday } from './worldStoryCore.js';
-import { EIGHT, sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, CSS } from './linkStoryCore.js';
+import { EIGHT, sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, whyWords, CSS } from './linkStoryCore.js';
 import { worldHtml, assetsHtml } from './marketsPlain.js';
 import { newsHtml, newsSay, readHtml } from './tabsPlain.js';
 import { economyLead } from './macroLeadCore.js';
@@ -25,7 +25,7 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
       const k = b.dataset.lnk;
       if (k === 'rates') put(b, meaningHtml(ratesMeaning(i)));
       else if (k === 'data') { const m = board(); put(b, m ? meaningHtml(dataMeaning(i, economyLead({ mb: m, now: i.now }).rows)) : ''); }
-      else if (k === 'world') put(b, worldHtml(i.monitor, i.live?.open === false ? null : i.live?.markets, { story: newsSay(i)?.rows ?? [], news: i.news, now: i.now, bonds: i.bonds, today: i.today }));
+      else if (k === 'world') put(b, worldHtml(i.monitor, i.live?.open === false ? null : i.live?.markets, { story: newsSay(i)?.rows ?? [], news: i.news, now: i.now, bonds: i.bonds, today: i.today, why: c => whyWords(c, i) }));
       else if (k === 'news') put(b, newsHtml(i));
       else if (k === 'yields') { const u = i.live?.open === false ? null : bondsToday(i.bonds, 'USD'); put(b, u?.side ? `<p class="lnk-say" style="margin:0 0 10px"><b>US yields are ${u.side > 0 ? 'up' : 'down'} about ${(Math.abs(u.bp) / 100).toFixed(2)} points today</b> (a live estimate from bond futures). The figures below stop at the last close.</p>` : ''); }
       else if (k === 'why') { const t = whyHtml(b.dataset.why, i); if (t) put(b, t); else b.dataset.done = '1'; }

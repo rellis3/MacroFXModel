@@ -24,7 +24,7 @@ const FAMILY_WORDS = { labour: 'labour', cpi: 'inflation', ppi: 'producer prices
 export const BUCKETS = [
   { id: 'ended', label: 'Ended at the source', cls: 'dn', open: true, note: 'The series stopped printing. A retry will not bring it back: it needs a replacement series.' },
   { id: 'ours', label: 'Ours to fix', cls: 'dn', open: true, note: 'Our own pull or laptop job is behind or failing. This is the list to act on.' },
-  { id: 'publisher', label: 'Waiting on the publisher', cls: 'gold', open: true, note: 'The publisher has printed nothing newer. Nothing to fix here; panels that read these carry the old date.' },
+  { id: 'publisher', label: 'Waiting on the publisher', cls: 'gold', open: true, note: 'Not errors: a central bank or finance ministry has put out nothing newer, usually over a holiday. Panels that read these carry the old date and catch up by themselves.' },
   { id: 'overdue', label: 'Long overdue', cls: 'dn', open: true, note: 'More than 20 trading days, or two of its own periods, past its last print. No holiday explains that: the source may have changed or stopped.' },
   { id: 'late', label: 'Late, usually a holiday', cls: 'gold', open: true, note: 'A few sessions behind its usual cadence. It normally catches up on its own.' },
   { id: 'other', label: 'Other warnings from the core', cls: '', open: false, note: 'Not a stopped feed: a thin market, an odd value, or a read that inherits a warning from one above.' },
@@ -68,7 +68,10 @@ const lateOr = (row, today) => { const n = sessionsBehind(row.last, today), mo =
 /** Which bucket a core quality issue belongs to. `ds` is the dataset or engine key. Returns null for a row another check already lists. */
 export function bucketOfIssue(ds, issue) {
   const why = String(issue?.why ?? ''), id = String(issue?.id ?? '');
-  if (ds === 'laptop-jobs') return 'ours';
+  // 2026-12-31 (owner: "why is the data showing 6 errors"): a job that wrote its stores and then marked itself down has left fresh data behind, so it is worth a look and nothing is missing.
+  // A job that failed and wrote nothing is a 'fail' row of its own and still lands in ours
+  if (ds === 'laptop-jobs') return /it wrote its stores after it started|its own verdict: NOT OK - capture fell short/i.test(why) ? 'other' : 'ours';
+  if (/no week view yet/i.test(why)) return 'other';      // written once a week, on Sunday afternoon: nothing has failed
   if (/has published nothing newer/i.test(why)) return id === 'fresh' || ds !== 'rates-read' ? 'publisher' : null;   // rates-read repeats yield-2y's row
   if (/common-date/.test(id)) return null;                                                                          // the same fact as the row above it
   if (/^no .*(series|source)|no market pricing source/i.test(why)) return 'ended';

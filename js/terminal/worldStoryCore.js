@@ -6,7 +6,7 @@
 // WHAT IT DOES NOT DO. It does not say one thing caused another. For each currency it sets the facts beside the move and says which ones point the same way, which point the other
 // way, and, when none does, that nothing on the site explains the move. No call, no forecast.
 // Pure: no DOM, no fetch. Tested in worldStoryCore.test.mjs.
-import { ccyPath, shapeOf, fits } from '../core/reasonFit.js';
+import { ccyPath, shapeOf, fits, at as atTime } from '../core/reasonFit.js';
 import { leadCcy } from './movedWhyCore.js';
 import { lastSurprise, nextRelease, CCYS8 } from '../core/ccyLine.js';
 import { repriced } from './ratesRepricedCore.js';
@@ -155,7 +155,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   // its own two-year or ten-year yields: either one going with the currency is enough
   const yf = own?.side ? [2, 10].map(t => bonds.today[FUT[ccy]?.[t]]).filter(r => r && Math.sign(r.bp) === own.side).map(r => fits(shape, r, own.side)) : [];
   const fitOf = { shares: fits(shape, M.SPX500, sd(M.SPX500)), oil: fits(shape, M.BRENT, sd(M.BRENT)), oilimp: fits(shape, M.BRENT, sd(M.BRENT)), metals: fits(shape, M.COPPER, sd(M.COPPER)), bonds: yf.includes(true) ? true : yf.includes(false) ? false : null, data: L && shape ? shape.broad && L.ms <= shape.till && L.ms >= shape.since - 36e5 : null };
-  return { ccy, move, dir, facts, fit, head, heads, havens: ['JPY', 'CHF'].map(c => ccyPath(c, M)?.s.at(-1)[1] ?? null), next, shape, fitOf, ownYields: own?.side ?? null, unsureRates: unsureMonth(R, rr?.data?.ccys?.USD), prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
+  return { ccy, move, dir, facts, fit, head, heads, havens: ['JPY', 'CHF'].map(c => { const s = ccyPath(c, M)?.s; return s ? s.at(-1)[1] - (shape ? atTime(s, shape.since) : s[0][1]) : null; }), next, shape, fitOf, ownYields: own?.side ?? null, unsureRates: unsureMonth(R, rr?.data?.ccys?.USD), prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
 }
 export const whys = (scores, week, inputs) => Object.fromEntries((scores ?? CCYS8.map(c => ({ ccy: c }))).map(s => [s.ccy, why(s.ccy, { ...inputs, today: s.score, week: week?.[s.ccy] })]));
 

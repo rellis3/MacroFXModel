@@ -209,6 +209,9 @@ def main() -> None:
     ap.add_argument('--no-chain', action='store_true',
                     help='skip phase 2 (the per-strike IV smile / charm / vanna)')
     ap.add_argument('--headless', action='store_true', help='off-screen browser')
+    ap.add_argument('--late', action='store_true',
+                    help='a second pull later in the day (late_book.py): keeps the expectations '
+                         'the morning run logged, because they are scored from the morning on')
     ap.add_argument('--dir', help="capture dir to use (default: today's)")
     a = ap.parse_args()
 
@@ -231,7 +234,15 @@ def main() -> None:
                + ([] if a.no_chain else ['--chain']))
         rc, out = run(cmd, 'capture')
         stages['capture'] = grab(out, 'tables captured') or 'no summary line'
-        if rc:
+        # The volume view alone may be missing, as in run_secondary.py: on a thin book (the Dow)
+        # its grid can equal the open-interest change grid, and the scraper's duplicate guard
+        # refuses it. More than two missing still means a view never switched.
+        got = {k: (int(x), int(y)) for k, x, y in re.findall(r'(raw\w+) (\d+)/(\d+)', stages['capture'])}
+        core_ok = all(k in got and got[k][0] == got[k][1] for k in ('rawIVTerm', 'rawOI', 'rawChg'))
+        short = got['rawVol'][1] - got['rawVol'][0] if 'rawVol' in got else 99
+        if rc and core_ok and 0 < short <= 2:
+            stages['capture'] += f'  [{short} volume grid(s) missing on a thin product - accepted]'
+        elif rc:
             failed.append('capture')
 
     # 1b. AS-OF — is this capture serving the session it claims to be?
@@ -301,7 +312,9 @@ def main() -> None:
     # good, because CME serves no history and the spot it was judged against is
     # only true once. Runs only on a --write run: logging claims for entries that
     # were never published would build a record of a store that does not exist.
-    if a.write and 'ingest' not in failed:
+    if a.late:
+        stages['expect'] = "skipped (--late: the morning run's stand)"
+    elif a.write and 'ingest' not in failed:
         lcmd = ['node', 'log_expectations.mjs', '--write']
         if key.startswith('oi_'):
             lcmd += ['--key', key]

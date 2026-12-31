@@ -143,14 +143,14 @@ await ok('change-based estimate: the proxy as bars gives the swing book\'s nowca
   assert.equal(nowcastY2(official, bars, '2026-12-22').est.length, 0);                                       // at that midnight the proxy day is not in yet: nothing estimated
   assert.match(nowcastY2(official, proxyBars(bund.slice(0, 30)), '2026-12-23').why, /only \d+ overlapping days|no bar after/);
 });
-await ok('build slots (London): 05:30, 18:30, 23:40 on weekdays, 23:40 on Sunday, none on Saturday; a slot missed over midnight is still owed', () => {
+await ok('build slots (London): 05:30, 18:30, 21:40, 23:40 on weekdays, 23:40 on Sunday, none on Saturday; a slot missed over midnight is still owed', () => {
   const lDate = ms => new Date(ms).toISOString().slice(0, 10), lMs = (d, h, m = 0) => Date.parse(`${d}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`);   // winter: London = UTC
   const due = iso => { const t = latestDueSlot(Date.parse(iso), lDate, lMs); return t == null ? null : new Date(t).toISOString().slice(0, 16); };
-  assert.deepEqual(BUILD_SLOTS, [[5, 30], [18, 30], [23, 40]]);
+  assert.deepEqual(BUILD_SLOTS, [[5, 30], [18, 30], [21, 40], [23, 40]]);
   assert.deepEqual(slotsOn('2026-12-22'), BUILD_SLOTS); assert.deepEqual(slotsOn('2026-12-26'), []); assert.deepEqual(slotsOn('2026-12-27'), [[23, 40]]);
   assert.equal(due('2026-12-22T05:29:00Z'), '2026-12-21T23:40');   // Tuesday before the morning slot: Monday's late build is the one owed
   assert.equal(due('2026-12-22T05:30:00Z'), '2026-12-22T05:30');
-  assert.equal(due('2026-12-22T23:39:00Z'), '2026-12-22T18:30');
+  assert.equal(due('2026-12-22T21:39:00Z'), '2026-12-22T18:30'); assert.equal(due('2026-12-22T23:39:00Z'), '2026-12-22T21:40');
   assert.equal(due('2026-12-22T23:40:00Z'), '2026-12-22T23:40');   // after Tokyo's 23:30 UTC posting and the US close, before the 00:05 issue
   assert.equal(due('2026-12-23T00:05:00Z'), '2026-12-22T23:40');   // the swing book's issue time: last night's late build must be in
   assert.equal(due('2026-12-26T12:00:00Z'), '2026-12-25T23:40');   // Saturday: Friday's late build, nothing new

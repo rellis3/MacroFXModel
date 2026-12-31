@@ -9,6 +9,10 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'panel.macro.ratesnight', tab: 'Macro \u203a Curve & yields', hash: '#macro/rates', title: 'Rates overnight', state: 'folded', date: '2026-12-31',
+    why: 'Curve ran nine sections of basis points in the open. It now opens on the curve, the gaps to the US and what the 10-year is made of; the overnight table is one press away (since 30 Dec its rows without today\'s print sit behind a second press inside it).', asked: '31 Dec 2026: "Yeah fix all you suggest" (simplify Options, Curve and Changed).' },
+  { surface: 'panel.macro.realyields', tab: 'Macro \u203a Curve & yields', hash: '#macro/rates', title: 'Real-yield layer: TIPS, breakevens and Australia\'s indexed bond', state: 'folded', date: '2026-12-31',
+    why: 'The two bars above it already split the 10-year into real yield and expected inflation; the table behind them is one press away.', asked: '31 Dec 2026: "Yeah fix all you suggest" (simplify Options, Curve and Changed).' },
   { surface: 'panel.pair.fromhere', tab: 'Markets \u203a Pair', hash: '#pair', title: 'What usually happens from here', state: 'folded', date: '2026-12-31',
     why: 'Pair repeated the same three releases in up to four places. The page now opens on the story, the levels and the chart; the past odds are one press away.', asked: 'No dated request found in the code.' },
   { surface: 'panel.pair.dayslike', tab: 'Markets \u203a Pair', hash: '#pair', title: 'Days like today', state: 'folded', date: '2026-12-31',
@@ -83,8 +87,6 @@ export const PANELS = [
     why: 'About 3,000 pixels of generated text stood above the ranking table, which is the answer. The ranking now leads; the cards, one per bank, are one press under it.', asked: '13 Nov 2026: nothing that reads as a trade instruction (the board describes tone only).' },
   { surface: 'panel.macro.curve', tab: 'Rates \u203a Curve & yields', hash: '#macro/rates/curve', title: 'The curve through time', state: 'folded', date: '2026-12-30',
     why: 'The US curve card above it already carries the slopes and the sentence. The history sliders, the coupling card and the month-by-month ridge are reference, one press away, with the reading on the bar.', asked: 'No dated request found in the code.' },
-  { surface: 'panel.macro.ratesnight', tab: 'Rates \u203a Curve & yields', hash: '#macro/rates/ratesnight', title: 'Rates overnight: the rows without today\'s print', state: 'peek', date: '2026-12-30',
-    why: 'On most mornings six of the eight rows have no fresh print and were drawn dimmed. The rows with one stay; the rest sit under one line that names them and why.', asked: '22 Dec 2026: "the analysis made better and correct, one answer per quantity, every number dated" (the rates read).' },
   { surface: 'panel.macro.fiscalauct', tab: 'Rates \u203a Curve & yields', hash: '#macro/rates/fiscalauct', title: 'Budgets and refundings', state: 'peek', date: '2026-12-30',
     why: 'The auctions now lead the card, with a sentence on how the newest three went. The budget and refunding reads are older documents and fold under them.', asked: 'No dated request found in the code.' },
   // ── site map step 2, Markets > Pair (2026-12-30) ──

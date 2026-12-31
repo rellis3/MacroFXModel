@@ -53,7 +53,7 @@
 //        rendopar stopped at 2025-07-31. No free daily official 2y found.
 //   NZD  RBNZ blocks automated access (403); no other official daily 2y.
 //
-// BUILD SLOTS (London): 05:30 and 18:30 on weekdays, and 23:40 Sunday to Friday (BUILD_SLOTS, latestDueSlot). The late slot is what
+// BUILD SLOTS (London): 05:30, 18:30 and 21:40 (the US close, once the Treasury has posted it; 31 Dec 2026) on weekdays, and 23:40 Sunday to Friday (BUILD_SLOTS, latestDueSlot). The late slot is what
 // puts the previous session's US close, and in winter Tokyo's, in the store before the swing book's 00:05 issue.
 // Pure parsers are exported for tests (js/yield2y.test.mjs).
 
@@ -338,9 +338,9 @@ export const proxyBars = points => sortDedupe((points ?? []).map(p => ({ date: S
  * posted about 20:50 UTC, and in winter Tokyo's 08:30 posting of the day before) on weekdays; on Sunday the late slot only, so Monday's 00:05
  * issue has what was posted over the weekend. Saturday has none.
  */
-export const BUILD_SLOTS = [[5, 30], [18, 30], [23, 40]];
+export const BUILD_SLOTS = [[5, 30], [18, 30], [21, 40], [23, 40]];
 const dowOf = date => new Date(`${date}T12:00:00Z`).getUTCDay();
-export const slotsOn = date => { const d = dowOf(date); return d === 6 ? [] : d === 0 ? [BUILD_SLOTS[2]] : BUILD_SLOTS; };
+export const slotsOn = date => { const d = dowOf(date); return d === 6 ? [] : d === 0 ? [BUILD_SLOTS.at(-1)] : BUILD_SLOTS; };
 /**
  * The newest build slot at or before `now` (ms), looking at today's and yesterday's London dates, or null. `londonDate(ms)` -> 'YYYY-MM-DD'
  * and `londonMs(date, h, m)` -> ms are the server's London-clock helpers. A store built before this time owes a build (server.js _y2Tick):

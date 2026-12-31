@@ -82,3 +82,9 @@ test('a price feed that stopped is ended, not ours; a reading from a silent publ
   assert.deepEqual(s.buckets.publisher.map(r => [r.name, r.last]), [['cb-pricing: GBP', '2026-12-17'], ['yield-2y: GBP', '2026-12-17']]);
   assert.deepEqual(s.buckets.ours.map(r => r.name), ['cb-pricing: JPY'], 'a bank with no silent publisher stays ours');
 });
+test('a job that wrote its stores and then marked itself down is worth a look, not ours to fix; one that wrote nothing still is', () => {
+  assert.equal(bucketOfIssue('laptop-jobs', { id: 'oi', why: 'its own verdict: NOT OK - capture fell short' }), 'other');
+  assert.equal(bucketOfIssue('laptop-jobs', { id: 'roe', why: 'last run ended with an error, but it wrote its stores after it started' }), 'other');
+  assert.equal(bucketOfIssue('laptop-jobs', { id: 'oi', why: 'last run ended with an error' }), 'ours');
+  assert.equal(bucketOfIssue('desk-week', { id: 'x', why: 'no week view yet' }), 'other');
+});

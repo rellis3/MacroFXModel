@@ -28,6 +28,7 @@ t('yield board: gaps to the US, changes, the currency link', () => {
   assert.equal(g.gap10AsOf, au.at(-1).date); assert.equal(g.gap10ToUs, -23);
   // 2026-12-29: "20d" is 20 sessions (prints) site-wide, no longer 28 calendar days; this fixture prints every calendar day, so 20 prints = 20 days
   assert.equal(g.gap10Chg20d, -20);
+  assert.deepEqual([g.gap10Own20d, g.gap10Us20d, g.gap10From20d], [0, 20, au.at(-21).date], 'the two halves of the move, on the gap\'s own dates');
   const a = days(60, i => Math.sin(i)), bb = a.map(p => ({ ...p, value: p.value * 2 })); assert.equal(changeCorr(a, bb), 1);
 });
 t('credit board: bp, changes, percentiles and the state', () => {

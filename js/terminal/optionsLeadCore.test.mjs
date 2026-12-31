@@ -2,7 +2,7 @@
 //   node --test js/terminal/optionsLeadCore.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leadLine, plainLead, headline, cotAge, fundsWords, retailWords, skewWords, posRows, posHeadline, handoffs, retailKey, niceName, legsOf, LABEL, CSS } from './optionsLeadCore.js';
+import { leadLine, plainLead, headline, cotAge, datesLine, fundsWords, retailWords, skewWords, posRows, posHeadline, handoffs, retailKey, niceName, legsOf, LABEL, CSS } from './optionsLeadCore.js';
 
 const NOW = Date.parse('2026-12-30T11:30:00Z');
 const GOLD = { key: 'XAU/USD', spot: 3544, savedAt: '2026-12-30T06:45:00Z', expiry: 'OGG7', dte: 27, expectedMove: { move: 189.9, pct: 5.32, lower: 3377.7, upper: 3757.5 },
@@ -35,9 +35,17 @@ test('the line says how far, the dealers\' state, the headline walls and the cro
 
 test('the plain words say the same figures once, explain a crowded trade, and name no direction', () => {
   const p = plainLead({ name: 'EUR/USD', core: GOLD, used: 0.68, today: { opt: 0.41 }, cot: COT.instruments.EURUSD, skew: SKEW.rows[0], now: NOW }).map(x => x.text);
-  assert.equal(p[0], 'Options price an average day of about 0.41% either way for EUR/USD over the next month. Measured a different way, from today\'s high to its low, it has covered 68% of a normal day.');
+  assert.equal(p[0], 'Going by option prices, EUR/USD should end within 0.41% of where it starts on about two days in three. Measured a different way, from today\'s high to its low, it has covered 68% of a normal day.');
+  assert.match(p[1], /short gamma overall.*moves bigger.*too little data.*no direction/); p.splice(1, 1);
   assert.match(p[1], /heavily short.*may have to buy back.*protect against a fall than a rise/); assert.match(p[2], /price in reach is the put wall at 3489\.3 .*not as a barrier/); assert.doesNotMatch(p[2], /3989/);
   assert.match(plainLead({ name: 'Gold', core: GOLD, used: 1.2, now: NOW })[0].text, /about 5\.3% either way over the next 27 days\. Measured a different way, from today's high to its low, it has already covered more than a normal day/); assert.deepEqual(plainLead({ core: null, now: NOW }), []);
+});
+
+test('the dates line: which day the open interest is for, when it was pulled, a late exchange said plainly, and the last 15-minute run', () => {
+  const now = Date.parse('2026-12-31T20:40:00Z'), fop = { NQ: '2026-12-31T20:33:00Z' };
+  assert.equal(datesLine({ id: 'NQ', asOf: '2026-12-29', savedAt: '2026-12-31T06:37:53Z', fop, now }), "Open interest is Tue 29 Dec's, pulled today at 06:37. The exchange had not put out Wed 30 Dec's by then. Option prices and volume come every 15 minutes, the last today at 20:33.");
+  assert.equal(datesLine({ id: 'GBPUSD', asOf: '2026-12-24', savedAt: '2026-12-28T06:37:53Z', fop, now }), "Open interest is Thu 24 Dec's, pulled on Mon 28 Dec at 06:37. This market has no 15-minute run.");   // the weekend and Christmas Day are not a late exchange
+  assert.equal(datesLine({ id: 'NQ', now }), '');
 });
 
 test('without today\'s figure the move is named as the main expiry\'s, never as a day; a used-up median day is gold; a market with nothing says so', () => {

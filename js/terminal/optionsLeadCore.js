@@ -92,11 +92,13 @@ export function plainLead(o) {
   // distances are from the live price when there is one: the book is read once in the morning, and by the evening +0.67% was really +0.34% (31 Dec 2026)
   const C = o.core ?? null, H0 = headline(C, o.now ?? Date.now()), sp = fin(o.live) && fin(H0.spot) && Math.abs(o.live / H0.spot - 1) < 0.1 ? o.live : H0.spot, re = x => (x && fin(sp) ? { ...x, pct: (x.price / sp - 1) * 100 } : x), H = { ...H0, spot: sp, put: re(H0.put), call: re(H0.call) }, d = dp(H.spot ?? 1), n = o.name ?? 'this market', out = [], em = C?.expectedMove, mn = C ? mainNow(C, o.now ?? Date.now()) : null;
   const used = fin(o.used) ? (o.used >= 1 ? `Measured a different way, from today's high to its low, it has already covered more than a normal day (${Math.round(o.used * 100)}%).` : `Measured a different way, from today's high to its low, it has covered ${Math.round(o.used * 100)}% of a normal day.`) : '';
-  const far = fin(o.today?.opt) ? `Options price an average day of about ${o.today.opt.toFixed(2)}% either way for ${n} over the next month.` : fin(em?.pct) && fin(mn?.dte) && !mn.over ? `Options expect ${n} to move about ${em.pct.toFixed(1)}% either way over the next ${mn.dte} day${mn.dte === 1 ? '' : 's'}.` : '';
+  const far = fin(o.today?.opt) ? `Going by option prices, ${n} should end within ${o.today.opt.toFixed(2)}% of where it starts on about two days in three.` : fin(em?.pct) && fin(mn?.dte) && !mn.over ? `Options expect ${n} to move about ${em.pct.toFixed(1)}% either way over the next ${mn.dte} day${mn.dte === 1 ? '' : 's'}.` : '';
   if (far || used) out.push({ key: 'far', text: [far, used].filter(Boolean).join(' ') });
   const f = fundsWords(o.cot), s = skewWords(o.skew);
   const crowd = f?.crowded ? `Big funds are heavily ${f.side} compared with the last three years. If price goes against them they may have to ${f.side === 'long' ? 'sell' : 'buy back'}, which can make that move faster. In our tests price was no more likely to turn, or to carry on, after a crowd like this.` : f ? `Big funds are net ${f.side}, but not to an extreme.` : '';
   const dear = s?.side ? `Traders are paying more to protect against a ${s.side === 'puts' ? 'fall' : 'rise'} than a ${s.side === 'puts' ? 'rise' : 'fall'}.` : '';
+  // the dealers' state is the whole book's; the band the price stands in can be the other colour on the chart (gold, 31 Dec 2026: short overall, a green band at the price)
+  const gs = C?.gamma?.state; if (gs === 'short' || gs === 'long') out.push({ key: 'dealers', text: `Option dealers are estimated to be ${gs} gamma overall. In theory their hedging then makes moves ${gs === 'short' ? 'bigger' : 'smaller'}; we have too little data to confirm it, and it gives no direction.` });
   if (crowd || dear) out.push({ key: 'crowd', text: [crowd, dear].filter(Boolean).join(' ') });
   // a strike further off than options price to the main expiry is not worth a reader's morning: it stays in the figures
   const near = x => !fin(x.pct) || !fin(em?.pct) || Math.abs(x.pct) <= em.pct, w = [H.put, H.call].filter(x => x && near(x)).sort((a, b) => a.price - b.price).map(x => `${x.itm ? '' : x === H.put ? 'the put wall at ' : 'the call wall at '}${px(x.price, d)} (${fin(x.pct) ? sgPct(x.pct) : '\u2013'})`);
@@ -105,6 +107,22 @@ export function plainLead(o) {
   const close = nr ? ` A smaller ${nr.kind === 'call_wall' ? 'call' : 'put'} wall sits closer, at ${px(nr.price, d)} (${sgPct((nr.price / H.spot - 1) * 100)}).` : '';
   if (w.length || close) out.push({ key: 'walls', text: !w.length ? `${close.trim()} In our tests price behaved no differently there, so treat it as where the bets sit and not as a barrier.` : `The big option price${w.length === 1 ? ' in reach is' : 's in reach are'} ${w.join(' and ')}.${close} In our tests price behaved no differently at ${w.length > 1 || close ? 'them' : 'it'}, so treat ${w.length > 1 || close ? 'them' : 'it'} as where the bets sit and not as a barrier.` });
   return out;
+}
+
+/** Which market the laptop's 15-minute option capture covers: desk market -> its future (/api/fop-intraday). */
+export const FOP_OF = Object.freeze({ GOLD: 'GC', SILVER: 'SI', NQ: 'NQ', NAS100: 'NQ', SPX500: 'ES', US2000: 'RTY', EURUSD: 'EUR' });
+/**
+ * HOW OLD THE TWO KINDS OF OPTION DATA ARE (owner, 31 Dec 2026: "why is the book 2 days old? Can we have a date/when the pull was done"). o = { id, asOf: the day the open interest is for,
+ * savedAt: when we pulled it, fop: /api/fop-intraday's `last` }. Open interest is one figure a day from the exchange; prices and volume are the 15-minute runs. '' when nothing is held.
+ */
+export function datesLine({ id, asOf, savedAt, fop = null, now = Date.now() } = {}) {
+  const T0 = Date.parse(savedAt ?? ''), Z = { timeZone: 'Europe/London' }, day = t => new Date(t).toLocaleDateString('en-CA', Z), hm = t => new Date(t).toLocaleTimeString('en-GB', { ...Z, hour: '2-digit', minute: '2-digit' });
+  const dm = t => new Date(t).toLocaleDateString('en-GB', { ...Z, weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''), when = t => (day(t) === day(now) ? `today at ${hm(t)}` : `on ${dm(t)} at ${hm(t)}`), out = [];
+  const shut = d => [0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay()) || /-(12-25|01-01)$/.test(d), prev = t => { let d = day(t); do { d = new Date(Date.parse(`${d}T12:00:00Z`) - 864e5).toISOString().slice(0, 10); } while (shut(d)); return d; };
+  if (/^\d{4}-\d{2}-\d{2}$/.test(asOf ?? '') && fin(T0)) { const due = prev(T0); out.push(`Open interest is ${dm(Date.parse(`${asOf}T12:00:00Z`))}'s, pulled ${when(T0)}.${asOf < due ? ` The exchange had not put out ${dm(Date.parse(`${due}T12:00:00Z`))}'s by then.` : ''}`); }
+  else if (fin(T0)) out.push(`Open interest was pulled ${when(T0)}.`);
+  const root = FOP_OF[id], f = Date.parse(fop?.[root] ?? ''); if (fop) out.push(!root ? 'This market has no 15-minute run.' : fin(f) ? `Option prices and volume come every 15 minutes, the last ${when(f)}.` : 'No 15-minute run is held for this market yet.');
+  return out.join(' ');
 }
 
 /** The next question and the tab that answers it. */
