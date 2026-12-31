@@ -1,3 +1,4 @@
+// js/arma.js: ARMA, VECM and regime-transition forecasts for the Dashboard's current pair (index.html), fitted by least squares on daily closes, with the cards that show them.
 import { S } from './state.js';
 import { COMPASS_CONFIG } from './config.js';
 import { getPipSize, filterTradingDays } from './utils.js';

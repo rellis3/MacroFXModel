@@ -1,3 +1,4 @@
+// js/regime-v2.js: The Dashboard's HMM market-state panel (index.html): shows the 5-minute hidden-Markov state per pair from /api/hmm5m-v2, and retrains it on request.
 import { S } from './state.js';
 
 // ── Constants ─────────────────────────────────────────────────────────────────

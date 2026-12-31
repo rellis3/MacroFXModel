@@ -1,3 +1,4 @@
+// js/vol.js: The Dashboard's vol engine: GARCH(1,1) and EMA-ATR vol regime per pair, position size, risk sentiment, divergence, foreign yield curves and pivots.
 import { S } from './state.js';
 import { getPipSize, fred, filterTradingDays } from './utils.js';
 

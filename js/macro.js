@@ -1,3 +1,4 @@
+// js/macro.js: The Dashboard's macro tier scores per pair (rates, dollar, risk and liquidity, discounted where two tiers measure the same thing), plus the USD-strength and dollar-regime reads.
 import { S } from './state.js';
 import { COMPASS_CONFIG, KALMAN5M_DEFAULTS, FEATURE_FLAGS } from './config.js';
 import { ema, calcRSI, filterTradingDays } from './utils.js';

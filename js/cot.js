@@ -1,3 +1,4 @@
+// js/cot.js: Loads the weekly CFTC positioning (COT), maps it to each pair and renders the Dashboard's COT cards; also gives the AI card its COT snapshot.
 import { S } from './state.js';
 import { loadCached, kvSet } from './utils.js';
 

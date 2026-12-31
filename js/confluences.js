@@ -1,3 +1,4 @@
+// js/confluences.js: Finds where Asia, Monday, daily-fib, OI and divergence levels cluster into confluences for the Dashboard, filters them by the caps thresholds and grades them.
 import { S } from './state.js';
 import { getPipSize, pipsBetween, getConfluenceThreshold, getAsiaMinPips, toMyfxbSym } from './utils.js';
 import { getAnchorPrice, directionFromPrice, getDailyFibLevels } from './ranges.js';

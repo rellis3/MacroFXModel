@@ -252,12 +252,20 @@ const readerPages = r => r.readers.filter(x => x.endsWith('.html')), readerMods 
   const legoWhat = new Map();
   for (const m of LEGO.matchAll(/^\|\s*\*\*([^*|]+)\*\*[^|]*\|\s*`((?:js|pylego)\/[^`]+?\.(?:m?js|py))`[^|]*\|\s*([^|]+)\|/gm)) if (!legoWhat.has(m[2])) legoWhat.set(m[2], `${one(m[1])}: ${one(m[3])}`);
   const pyFiles = files.filter(f => /^pylego\/[^/]+\.py$/.test(f) && !/_test\.py$|^pylego\/test_/.test(f));
-  const mods = [...jsFiles.filter(f => f !== 'server.js' && f.startsWith('js/')), ...pyFiles].sort();
+  const TESTKIT = /\.(fixtures?|e2e|before)\.mjs$/;   // test helpers: fixtures, browser checks, before/after samples
+  const mods = [...jsFiles.filter(f => f !== 'server.js' && f.startsWith('js/') && !TESTKIT.test(f)), ...pyFiles].sort();
+  const testkit = jsFiles.filter(f => TESTKIT.test(f)).sort();
   const TQ = '"""';
   const headerOf = (f, src) => {
     let t = '';
     if (f.endsWith('.py')) { const a = src.indexOf(TQ); const b = a >= 0 ? src.indexOf(TQ, a + 3) : -1; t = a >= 0 && a < 400 && b > a ? src.slice(a + 3, b) : (/^((?:#[^\n]*\n)+)/.exec(src)?.[1] ?? '').replace(/^#+\s?/gm, ' '); }
-    else { const m = /^\s*(?:#!.*\n)?\s*((?:\/\/[^\n]*\n\s*)+|\/\*[\s\S]*?\*\/)/.exec(src); t = m ? m[1].replace(/^\s*(\/\/+|\/\*+|\*\/?)\s?/gm, ' ') : ''; }
+    else {
+      const CM = /^\s*((?:\/\/[^\n]*\n\s*)+|\/\*[\s\S]*?\*\/)/;
+      let m = CM.exec(src.replace(/^#!.*\n/, ''));
+      // a header that sits just after the import lines counts too, unless it is a section rule (// ── ...)
+      if (!m) { const rest = src.replace(/^#!.*\n/, '').replace(/^(?:\s*import\b[^;]*;[^\n]*\n)+/, ''); const m2 = CM.exec(rest); if (m2 && !/^\s*(\/\/|\/\*+)\s*[─━=-]/.test(m2[1])) m = m2; }
+      t = m ? m[1].replace(/^\s*(\/\/+|\/\*+|\*\/?)\s?/gm, ' ') : '';
+    }
     t = one(t).replace(/^[\w./-]+\.(m?js|py)\s*[:—–-]+\s*/, '');
     const first = /^(.{20,240}?[.!?])(\s|$)/.exec(t)?.[1] ?? t;
     return cut(first, 240);
@@ -274,7 +282,7 @@ const readerPages = r => r.readers.filter(x => x.endsWith('.html')), readerMods 
     return [...out];
   };
   const importers = new Map(); const addImp = (to, from) => { if (to === from) return; if (!importers.has(to)) importers.set(to, new Set()); importers.get(to).add(from); };
-  for (const f of [...jsFiles, ...pages, 'server.js', ...files.filter(x => /^(scripts|analysis)\/.*\.m?js$/.test(x) && !SKIP.test(x))]) {
+  for (const f of [...jsFiles, ...files.filter(x => x.endsWith('.html') && !SKIP.test(x)), 'server.js', ...files.filter(x => /^(scripts|analysis)\/.*\.m?js$/.test(x) && !SKIP.test(x))]) {
     const src = rd(f); if (!src) continue;
     for (const d of depsOf(f, src)) addImp(d, f);
     for (const m of src.matchAll(/new\s+Worker\(\s*(?:new URL\()?['"]([^'"]+\.m?js)['"]/g)) { const p = posix.normalize(m[1].startsWith('/') ? m[1].slice(1) : posix.join(posix.dirname(f), m[1])); addImp(p, f); }
@@ -292,20 +300,25 @@ const readerPages = r => r.readers.filter(x => x.endsWith('.html')), readerMods 
   const datasetOf = new Map(Object.entries(DATASETS).filter(([, d]) => d.module).map(([k, d]) => [d.module, `${k} (layer ${d.layer})`]));
   const rows = mods.map(f => {
     const src = rd(f);
-    return { f, what: headerOf(f, src) || cut(legoWhat.get(f), 240), ex: exportsOf(f, src), imp: [...(importers.get(f) ?? [])].sort(), pg: [...(pagesUsing.get(f) ?? [])].sort(), routes: routesIn.get(f) ?? [], core: datasetOf.get(f) ?? '', lines: src.split('\n').length };
+    const vendor = /^js\/vendor\/([^/]+)/.exec(f);
+    return { f, what: headerOf(f, src) || cut(legoWhat.get(f), 240) || (vendor ? `Third-party library file (${vendor[1]}), copied in unchanged: not our code, do not edit.` : ''), ex: exportsOf(f, src), imp: [...(importers.get(f) ?? [])].sort(), pg: [...(pagesUsing.get(f) ?? [])].sort(), routes: routesIn.get(f) ?? [], core: datasetOf.get(f) ?? '', lines: src.split('\n').length };
   });
   // a module loaded by a name built in code (a view registry, `import(`./js/terminal/${name}.js`)`) still appears by its bare name somewhere
   const named = new Map();   // bare word -> up to two files that contain it (so a module's mention of itself does not count)
   for (const f of [...jsFiles, ...pages, 'server.js', 'start.sh', ...files.filter(x => /^(scripts|analysis)\/.*\.(m?js|py)$|\.py$/.test(x) && !SKIP.test(x))]) for (const w of new Set(rd(f).match(/[\w-]{3,}/g) ?? [])) { const a = named.get(w); if (!a) named.set(w, [f]); else if (a.length < 2 && a[0] !== f) a.push(f); }
   const stem = f => f.split('/').pop().replace(/\.(m?js|py)$/, '');
   const namedElsewhere = f => (named.get(stem(f)) ?? []).some(x => x !== f);
-  const unused = rows.filter(r => !r.imp.length && !r.pg.length && !r.routes.length && !namedElsewhere(r.f));
+  const testImp = new Map();   // module -> the tests that import it (a module only tests use is listed apart from the unused)
+  for (const t of files.filter(x => /\.test\.m?js$/.test(x) && !SKIP.test(x))) for (const d of depsOf(t, rd(t))) { if (!testImp.has(d)) testImp.set(d, []); testImp.get(d).push(t); }
+  const noLive = rows.filter(r => !r.imp.length && !r.pg.length && !r.routes.length && !namedElsewhere(r.f));
+  const testOnly = noLive.filter(r => testImp.has(r.f));
+  const unused = noLive.filter(r => !testImp.has(r.f));
   const folderOf = f => f.startsWith('pylego/') ? 'pylego' : f.split('/').length > 2 ? f.split('/').slice(0, 2).join('/') : 'js (top level)';
   const groups = new Map(); for (const r of rows) { const g = folderOf(r.f); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }
   const order = [...groups.keys()].sort((a, b) => (a === 'js/core' ? -1 : b === 'js/core' ? 1 : 0) || a.localeCompare(b));
   const o = [];
   o.push('# Module map', '', `Generated by \`node scripts/build_site_maps.mjs\` on ${today} from the code. Do not edit by hand: a module's line is the first sentence of its own header comment, so write that sentence well.`, '');
-  o.push(`${rows.length} modules: ${rows.length - pyFiles.length} in \`js/\`, ${pyFiles.length} in \`pylego/\` (tests left out). Start with \`js/core\` (the layered core, root \`CLAUDE.md\`). ${unused.length} have no importer, page or route found by a text search: listed at the end as candidates to check, not proof they are dead. Pages: \`PAGE_MAP.md\`. Routes and data shapes: \`API_MAP.md\`.`, '');
+  o.push(`${rows.length} modules: ${rows.length - pyFiles.length} in \`js/\`, ${pyFiles.length} in \`pylego/\` (tests and test helpers left out). Start with \`js/core\` (the layered core, root \`CLAUDE.md\`). At the end: ${testOnly.length} used only by their tests, ${testkit.length} test helpers, and ${unused.length} that nothing found loads (a text search, so a candidate to check, not proof it is dead). Pages: \`PAGE_MAP.md\`. Routes and data shapes: \`API_MAP.md\`.`, '');
   o.push('"Imported by" is every file that imports or loads it (server.js, pages, modules, scripts). "Core" names the core dataset the module is.', '');
   for (const g of order) {
     const rs = groups.get(g);
@@ -313,9 +326,11 @@ const readerPages = r => r.readers.filter(x => x.endsWith('.html')), readerMods 
     for (const r of rs) o.push(`| \`${r.f}\` | ${md(r.what) || '(no header comment)'} | ${md(short(r.ex))} | ${md(short(r.imp))} | ${md(short(r.routes))} | ${md(r.core)} | ${r.lines} |`);
     o.push('');
   }
-  o.push(`## No importer, page or route found outside tests (${unused.length})`, '', 'Candidates to check before anyone calls them dead: some are test fixtures, and a module can be loaded by a computed path, a laptop task or a script outside the repo.', '', unused.map(r => `\`${r.f}\``).join(', '), '');
+  o.push(`## Used only by tests (${testOnly.length})`, '', 'No page, route or module loads these; only their tests do. Candidates to retire, with their tests, on the owner\'s yes.', '', testOnly.map(r => `\`${r.f}\` (${testImp.get(r.f).map(t => `\`${t}\``).join(', ')})`).join(', ') || 'None.', '');
+  o.push(`## Test helpers (${testkit.length})`, '', 'Fixtures, browser checks and before/after samples that tests read; not modules the site loads.', '', testkit.map(f => `\`${f}\``).join(', '), '');
+  o.push(`## Nothing found that loads them (${unused.length})`, '', 'Candidates to check before anyone calls them dead: some are test fixtures, and a module can be loaded by a computed path, a laptop task or a script outside the repo.', '', unused.map(r => `\`${r.f}\``).join(', '), '');
   writeFileSync(join(ROOT, 'MODULE_MAP.md'), o.join('\n') + '\n');
-  counts.modules = rows.length; counts.unused = unused.length; counts.noWords = rows.filter(r => !r.what).length;
+  counts.modules = rows.length; counts.unused = unused.length; counts.testOnly = testOnly.length; counts.noWords = rows.filter(r => !r.what).length;
 }
 // DATA_MAP.md: where each piece of data lives, what fills it and who reads it (owner, 2026-12-31: "Yes" to a data map). Built from the
 // registries the in-app Data Map already uses (js/dataFeeds.js feeds, js/storeRegistry.js permanent KV stores, js/dataCatalogue.js series)
@@ -414,5 +429,5 @@ const readerPages = r => r.readers.filter(x => x.endsWith('.html')), readerMods 
 }
 console.log(`DATA_MAP.md: ${counts.dFolders} data folders (${counts.dLaptop} laptop only), ${counts.dR2} R2 prefixes, ${counts.dFeeds} live feeds, ${counts.dStores} permanent KV stores, ${counts.dSeries} catalogued series`);
 console.log(`PAGE_MAP.md: ${counts.pages} pages (${counts.live} live, ${counts.retired} retired, ${counts.noEdge} no edge, ${counts.orphan} in no menu), ${counts.surfaces} terminal surfaces`);
-console.log(`MODULE_MAP.md: ${counts.modules} modules (${counts.noWords} with no header comment, ${counts.unused} with no importer found)`);
+console.log(`MODULE_MAP.md: ${counts.modules} modules (${counts.noWords} with no header comment, ${counts.unused} with nothing found that loads them, ${counts.testOnly} used only by tests)`);
 console.log(`API_MAP.md + docs/openapi.yaml: ${counts.routes} routes (${counts.get} GET), ${counts.datasets} core datasets, ${counts.engines} engines`);

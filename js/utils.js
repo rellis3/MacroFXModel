@@ -1,3 +1,4 @@
+// js/utils.js: Shared helpers for the Dashboard family of pages: KV get and set through /api/kv, cached fetches, pip sizes and digits, London session days and the status pills.
 import { S } from './state.js';
 import { pipSize as regPipSize, priceDigits as regPriceDigits } from './instrumentRegistry.js';
 

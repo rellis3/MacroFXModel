@@ -1,3 +1,4 @@
+// js/signal.js: The Dashboard's signal engine and entry scanner: scores each pair from macro, vol, ARMA and range-bias inputs, finds candle-pattern entries and renders the signal card.
 import { S } from './state.js';
 import { COMPASS_CONFIG, FIB_LEVELS } from './config.js';
 import { getPipSize, getDigits, londonSessionDay } from './utils.js';
