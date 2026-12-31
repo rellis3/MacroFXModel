@@ -52,7 +52,9 @@ t('the TELEGRAM command opens the panel', () => {
   };
   await mount({ doc, fetchFn, open: () => {} }).show();
   cbs[0].checked = false; cbs[0].onchange(); cbs[1].checked = true; cbs[1].onchange(); cbs[2].checked = false; cbs[2].onchange();
-  await new Promise(r => setTimeout(r, 60));
+  // wait for the three saves themselves, not a fixed 60 ms: under a full test run the timers are late
+  for (let k = 0; k < 500 && (posts.length < 3 || inFlight); k++) await new Promise(r => setTimeout(r, 10));
+  await new Promise(r => setTimeout(r, 20));
   t('quick clicks: each saved once, in order, one at a time, list never reloaded, boxes keep their state', () => {
     assert.deepEqual(posts, [{ key: 'liveLayer', on: false }, { key: 'deskWatch', on: true }, { key: 'levelProximity', on: false }]);
     assert.equal(maxInFlight, 1); assert.equal(gets, 1);

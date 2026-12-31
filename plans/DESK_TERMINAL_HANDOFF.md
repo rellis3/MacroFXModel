@@ -27,9 +27,9 @@ Run the bug audit before calling any null.
 
 ## First: plain words (owner, 30 Dec, late)
 Today was too wordy. The front of a page now says "the dollar is firm because X and Y", or "no clear reason"; figures, dates and sources open under "The details"
-(`js/terminal/todayPlain.js`). Today, Pair and the story at the top of Currencies are done (they give the same reason from the same function). Every tab was then read with the folds shut; what still needs it, worst first:
-1. Currencies below the story: about 2,900 words. Raw figures in the line table, a pair grid, the analysts' cards in jargon ("z -2.216, co1-state feed"), priced against desk.
-2. Rates: the chips and the board read in basis points and "repriced"; say what each bank is doing and why it matters to its currency.
+(`js/terminal/todayPlain.js`). Today, Pair, Currencies and Rates are done (built 31 Dec; one sentence per currency from the same function on all of them, one line per bank on Rates in `js/terminal/banksPlain.js`). Today also has a "Together" line: which currencies are really one bet against the dollar and whether the usual links between markets hold (`js/terminal/togetherCore.js`, the Correlations tab's own maths). Every tab was then read with the folds shut; what still needs it, worst first:
+1. DONE 31 Dec: Currencies below the story (figures, dollar, desk cards folded).
+2. DONE 31 Dec: Rates.
 3. Chain: a wall of links; say which forces are working together and which one has broken, in words.
 4. Options "So, today": one plain sentence in place of four lines of figures.
 5. Calendar: say what a high or low number usually does, not "its usual move is not held: the release study never measured this one".

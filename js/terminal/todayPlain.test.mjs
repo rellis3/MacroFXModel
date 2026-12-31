@@ -37,3 +37,8 @@ test('the pair: forces against each other, together, and a move nothing explains
   assert.equal(pairFit(s([{ k: 'rates', side: 1 }, { k: 'mood', side: 1 }], -1, -0.9)), 'Against each other: interest rates favour the dollar, but falling shares favour the yen. Today the yen side is winning.');
   assert.match(pairFit(s([{ k: 'rates', side: 1 }, { k: 'data', side: 1 }], 1)), /Working together: interest rates and the latest data favour the dollar, and the pair is moving that way/); assert.match(pairFit(s([{ k: 'rates', side: 1 }], -1)), /Something else is in charge/); assert.match(pairFit(s([], 1)), /no clear reason/);
 });
+test('a leader is named only where the strength board names one', () => {
+  const v = { ok: true, ccys: [['JPY', 1], ['NZD', 0.6], ['USD', 0], ['GBP', -0.7], ['AUD', -1]].map(([ccy, score]) => ({ ccy, score })), pairs: [] }, one = ends => brief(v, { now: 1, ends })[0].text;
+  assert.match(one({ leader: null, laggard: null }), /^The yen and the New Zealand dollar are the firmest today, though not clearly ahead; the Australian dollar and the pound are the softest, though not clearly behind\./);
+  assert.match(one({ leader: { ccy: 'JPY' }, laggard: null }), /^The yen is the strongest currency today; the Australian dollar and/); assert.match(one({ leader: {}, laggard: {} }), /strongest currency today and the Australian dollar the weakest/);
+});

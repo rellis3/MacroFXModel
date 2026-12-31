@@ -4,7 +4,7 @@
 // The same facts and the same rules as Today and Pair (js/terminal/worldStoryCore.js why()), so the four pages cannot disagree. A side-by-side reading: not a cause, not a forecast.
 // Pure: no DOM, no fetch. Tested in linkStoryCore.test.mjs.
 import { why, esc, NAME, BANK, COUNTRIES, futuresGap } from './worldStoryCore.js';
-import { howItWorks, plainParts } from './todayPlain.js';
+import { howItWorks, plainFact, plainParts } from './todayPlain.js';
 import { repriced } from './ratesRepricedCore.js';
 import { shownZ } from '../core/surpriseZ.js';
 import { leadCcy } from './movedWhyCore.js';
@@ -27,7 +27,7 @@ function sortBy(i, side) {
 }
 /** Rates: each currency's own 2-year story against its move. An old or missing yield is "cannot say", never a zero. */
 export function ratesMeaning(i) {
-  const m = sortBy(i, (c, w) => { const f = w.facts.find(x => x.k === 'rates'); return !f || /too old|no 2-year|no fresh/i.test(f.text) ? null : { s: f.side, t: f.text }; });
+  const m = sortBy(i, (c, w) => { const f = w.facts.find(x => x.k === 'rates'); return !f || /too old|no 2-year|no fresh/i.test(f.text) ? null : { s: f.side, t: plainFact(f, c) ?? (f.mixed ? 'its yields rose one week and fell another' : c === 'USD' ? 'US yields have barely moved' : 'its yields have moved in step with US ones') }; });
   return { ...m, title: 'What this means for the currencies', what: 'interest rates', cannot: 'no current yield or rate futures' };
 }
 /** Data: the Economy tiles' own word (js/terminal/macroLeadCore.js economyLead rows: net of prints above and below forecast) against each currency's move. */
@@ -47,7 +47,7 @@ export function meaningHtml(m) {
   if (!m) return '';
   const chip = (x, t) => `<button type="button" class="lnk-c ${t}" data-lnk-ccy="${esc(x.ccy)}" title="Opens the Currencies tab on this currency"><b>${esc(NAME[x.ccy])}</b>${x.move ? `<span>${esc(x.move)}; ${esc(x.text)}</span>` : ''}</button>`;
   const row = (k, xs, t) => (xs.length ? `<div class="lnk-r"><span class="lnk-k">${esc(k)}</span><div class="lnk-cs">${xs.map(x => chip(x, t)).join('')}</div></div>` : '');
-  return `<div class="card lnk"><div class="lnk-h"><span class="lbl">${esc(m.title)}</span><span class="chip">description, not a forecast</span></div><p class="lnk-say">${esc(meaningLine(m))}</p>${row('Same way', m.agree, 'same')}${row('Other way', m.against, 'other')}${m.still.length ? `<p class="muted lnk-n">No clear read for ${m.still.map(x => `<button type="button" class="lnk-go" data-lnk-ccy="${esc(x.ccy)}" title="${esc(`${cap(x.move)}; ${x.text}`)}">${esc(NAME[x.ccy])}</button>`).join(', ')}: it has barely moved, or the evidence is mixed.</p>` : ''}${m.unknown.length ? `<p class="muted lnk-n">Cannot say for ${esc(m.unknown.map(x => x.ccy).join(', '))}: ${esc(m.cannot)}.</p>` : ''}</div>`;
+  return `<div class="card lnk"><div class="lnk-h"><span class="lbl">${esc(m.title)}</span><span class="chip">description, not a forecast</span></div><p class="lnk-say">${esc(meaningLine(m))}</p>${row(m.what === 'the data' ? 'Data explains it' : 'Rates explain it', m.agree, 'same')}${row('Something else', m.against, 'other')}${m.still.length ? `<p class="muted lnk-n">No clear read for ${m.still.map(x => `<button type="button" class="lnk-go" data-lnk-ccy="${esc(x.ccy)}" title="${esc(`${cap(x.move)}; ${x.text}`)}">${esc(NAME[x.ccy])}</button>`).join(', ')}: it has barely moved, or the evidence is mixed.</p>` : ''}${m.unknown.length ? `<p class="muted lnk-n">Cannot say for ${esc(m.unknown.map(x => x.ccy).join(', '))}: ${esc(m.cannot)}.</p>` : ''}</div>`;
 }
 /** Credit and funding: what our own tests say this backdrop is worth. links = js/macroChain.js CHAIN_LINKS. No new claim: the tested sentences, quoted. */
 export function creditMeaningHtml(i, links = []) {
@@ -68,7 +68,7 @@ export function ccyStory(c, i) {
 }
 const when = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '');
 /** pairName(a, b) -> the market that trades the two, or null (js/terminal/ccyLineView.js). */
-export function ccyStoryHtml(s, { today = {}, pairName = () => null } = {}) {
+export function ccyStoryHtml(s, { today = {}, pairName = () => null, others = [] } = {}) {
   const sd = f => (!f.side || !s.dir ? '' : f.side === s.dir ? '<span class="chip lnk-same">same way as the move</span>' : '<span class="chip lnk-other">the other way</span>');
   const row = (k, t) => (t ? `<div class="lnk-r"><span class="lnk-k">${esc(k)}</span><div>${t}</div></div>` : '');
   return `<div class="card lnk"><div class="lnk-h"><span class="lbl">The story of one currency</span><span class="chip">description, not a forecast</span></div>
@@ -78,7 +78,7 @@ ${row('How it works', esc(howItWorks(s)))}
 <details class="tdy-n" data-keep="ccy-story"><summary>The details: figures, dates and sources</summary>${s.facts.map(f => row(KN[f.k] ?? cap(f.k), `${esc(cap(f.text))}. ${sd(f)}${HOME[f.k] ? ` <button type="button" class="lnk-go" data-lnk-go="${HOME[f.k]}">evidence \u203A</button>` : ''}`)).join('')}</details>
 ${row('Headlines', s.heads.map(h => `\u201C${esc(h.title)}\u201D <span class="muted">${esc([h.src, when(h.ms)].filter(Boolean).join(', '))}</span>`).join('<br>') || '<span class="muted">None led by this currency in two days.</span>')}
 ${row('Coming up', s.due.map(d => `${esc(d.event)} <span class="muted">${esc(when(d.ms))}${d.certainty === 'expected' ? ', date not confirmed' : ''}</span>`).join('<br>'))}
-${row('Its pairs', s.vs.map(v => { const p = pairName(s.ccy, v.ccy); return p ? `<button type="button" class="btn" data-lnk-pair="${p}">${p.slice(0, 3)}/${p.slice(3)} \u203A</button>` : ''; }).join(' ') + (s.vs.length ? ' <span class="muted">the three furthest from it today</span>' : ''))}</div>`;
+${row('Its pairs', s.vs.map(v => { const p = pairName(s.ccy, v.ccy); return p ? `<button type="button" class="btn" data-lnk-pair="${p}">${p.slice(0, 3)}/${p.slice(3)} \u203A</button>` : ''; }).join(' ') + (s.vs.length ? ' <span class="muted">the three furthest from it today</span>' : ''))}</div>${others.length ? `<div class="card lnk"><div class="lnk-h"><span class="lbl">The other seven, strongest first</span></div>${others.map(o => { const p = plainParts(o); return `<button type="button" class="lnk-o" data-ccy-story-pick="${o.ccy}" title="Tells ${o.ccy}'s story above"><b>${esc(p.a)}</b>${esc(p.b)}</button>`; }).join('')}</div>` : ''}`;
 }
 // ── what is new since yesterday (the top of Changed) ──
 const pcs = v => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}%`, join = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`), DAY = 864e5;
@@ -126,6 +126,7 @@ export const CSS = `
 .lnk-c.same { border-color: rgba(var(--goldrgb), .55); } .lnk-c.other { border-color: rgba(var(--pur2rgb), .6); } .lnk-c:hover { border-color: var(--pur2); }
 .lnk .lnk-same { color: var(--gold); } .lnk .lnk-other { color: var(--pur2); } .lnk-n { margin: 8px 0 0; font-size: 12px; }
 .lnk-pick { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 12px; } .lnk-p { cursor: pointer; display: flex; justify-content: space-between; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); color: var(--tx); font: 600 13px var(--mono); } .lnk-p[aria-selected="true"] { border-color: var(--pur); background: var(--purbg); } .lnk-p .up { color: var(--up); } .lnk-p .dn { color: var(--dn); }
+.lnk-o { display: block; width: 100%; cursor: pointer; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; padding: 10px 0; color: var(--tx2); font: 400 14.5px/1.5 var(--sans); } .lnk-o b { color: var(--tx); font-weight: 600; } .lnk-o:hover { color: var(--tx); }
 .lnk-go { cursor: pointer; border: 0; background: none; padding: 0; color: var(--pur2); font: 600 11px var(--mono); } .lnk button:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }
 @media (max-width: 700px) { .lnk-r { grid-template-columns: minmax(0, 1fr); gap: 2px; } .lnk-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 `;

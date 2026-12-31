@@ -2633,7 +2633,7 @@ export const DERIVED = {
     {
      "file": "vol-forecast-v3.html",
      "exists": true,
-     "lastModified": "2026-12-23",
+     "lastModified": "2026-12-30",
      "hub": [
       "live"
      ]
@@ -2641,7 +2641,7 @@ export const DERIVED = {
     {
      "file": "volatility-intelligence.html",
      "exists": true,
-     "lastModified": "2026-12-23",
+     "lastModified": "2026-12-30",
      "hub": [
       "vol"
      ]
@@ -4045,9 +4045,11 @@ export const DERIVED = {
     "terminal": [
      "js/terminal/corrMath.js",
      "js/terminal/corrView.js",
+     "js/terminal/fxMorningView.js",
      "js/terminal/hedgeView.js",
      "js/terminal/jarvisViewNet.js",
-     "js/terminal/netCore.js"
+     "js/terminal/netCore.js",
+     "js/terminal/togetherCore.js"
     ],
     "today": [
      "today.html"
@@ -6031,5 +6033,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 293,
  "packFeeds": 122,
- "generatedAt": "2026-12-30"
+ "generatedAt": "2026-12-31"
 };

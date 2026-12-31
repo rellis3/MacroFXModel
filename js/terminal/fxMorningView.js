@@ -2,11 +2,12 @@
 // Reads the site already serves: the one strength read (the same core answer every other strength display uses), /api/core/range-used, /api/core/bias-call,
 // /api/cot-state, the desk run's currency views (the page's own D.ccy) and, for the listed markets only, /api/core/morning-sheet. Nothing is posted.
 // Redrawn with the live layer, asked for again at most once a minute.
-import { fromCore } from './ccyStrengthRead.js';
+import { fromCore, endsOf } from './ccyStrengthRead.js';
 import { build, html, CSS } from './fxMorningCore.js';
 import { loadStory, storyInputs } from './storyData.js';
 import { world, whys, worldHtml, CSS as WCSS } from './worldStoryCore.js';
 import { brief, briefHtml, plainWhyHtml, moreHtml, CSS as PCSS } from './todayPlain.js';
+import { together, togetherLine, togetherHtml } from './togetherCore.js';
 import { biasHtml, CSS as BCSS } from './macroBiasCard.js'; import { CSS as SCSS } from './storyChangeCard.js'; import { positionedHtml, dueHtml, CSS as LCSS } from './morningLetter.js';
 
 if (typeof document !== 'undefined') {
@@ -36,12 +37,15 @@ if (typeof document !== 'undefined') {
   // THE WORLD STORY and the why of each currency (owner, 2026-12-30; js/terminal/worldStoryCore.js): the routes behind the Rates, Macro, Positioning, News and Calendar tabs, read
   // together by js/terminal/storyData.js, which the Pair page shares. A route that does not answer leaves its sentence out; nothing here can start a paid call.
   const story = async () => { if (await loadStory()) paint(); };
+  // WHICH MARKETS MOVE TOGETHER (js/terminal/togetherCore.js): the Correlations tab's own panel, finished daily closes, so asked for once every six hours
+  const T = { at: 0, v: null }, corr = () => { if (Date.now() - T.at < (T.v ? 6 * 36e5 : 5 * 60_000)) return; T.at = Date.now(); j('/api/corr-terminal').then(r => { const v = together(r); if (v) { T.v = v; paint(); } }).catch(() => {}); };
   const extras = () => {
     const i = storyInputs(); if (!i || !S.raw?.strength) return {};
     try {
+      i.together = togetherLine(T.v); i.ends = S.raw.strength.horizons?.TODAY?.available ? endsOf(S.raw.strength.horizons.TODAY) : null;
       const H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
       const ws = H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null; if (ws) for (const x of Object.values(ws)) x.sp = i.live?.markets?.SPX500?.chgPct ?? null;
-      return { world: briefHtml(brief(S.view, i), worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` })), after: positionedHtml(i.cot) + biasHtml(i.bias) + dueHtml(i.cal, i.bias), whys: ws, whyHtml: plainWhyHtml, moreHtml };
+      return { world: briefHtml(brief(S.view, i), worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + togetherHtml(T.v)), after: positionedHtml(i.cot) + biasHtml(i.bias) + dueHtml(i.cal, i.bias), whys: ws, whyHtml: plainWhyHtml, moreHtml };
     } catch (e) { console.warn('world story', e); return {}; }
   };
   const TABS = { rates: ['macro', '#macro/policy'], yields: ['macro', '#macro/rates'], news: ['news'], cal: ['cal'], world: ['world'], risk: ['overview', '#overview/risk'] };
@@ -51,7 +55,7 @@ if (typeof document !== 'undefined') {
   function paint() { const box = document.querySelector('[data-fxm]'); if (box && S.view && !wait()) { put(box, html(S.view, S.pick, extras())); box.classList.add('ready'); } }
   function draw() {
     const box = document.querySelector('[data-fxm]'); if (document.hidden || !box || !on('panel.ov.fxmorning') || !vis(box)) return;
-    paint(); if (Date.now() - S.at > KEEP) load();
+    paint(); corr(); if (Date.now() - S.at > KEEP) load();
   }
   // the hand-off to Currencies (site map 2.1): the chip's small "why" opens that tab on the currency; the chip itself still lists the currency's pairs
   document.addEventListener('click', e => { const w = e.target.closest?.('[data-fxm-why]'); if (w) globalThis.openCurrency?.(w.dataset.fxmWhy); });

@@ -366,4 +366,4 @@ export const headlines = p => Object.fromEntries((p?.banks ?? []).filter(b => b.
 /** ccy -> { bp, date, source } priced by about 12 months: the one 12-month figure the summary row shows too (single voice, 2026-11-29). */
 export const m12Priced = p => Object.fromEntries((p?.banks ?? []).filter(b => b.m12 && fin(b.m12.bp)).map(b => [b.ccy, { bp: b.m12.bp, date: b.m12.date, source: b.source?.label ?? null, laptop: !!b.source?.laptop }]));
 /** ccy -> { date, text } for the next meeting ("72% chance of a 25bp hike"), for the summary row's next-meeting cell. */
-export const nextPriced = p => Object.fromEntries((p?.banks ?? []).filter(b => b.meetings?.[0]).map(b => [b.ccy, { date: b.meetings[0].date, text: probWords(b.meetings[0].prob), laptop: !!b.source?.laptop }]));
+export const nextPriced = p => Object.fromEntries((p?.banks ?? []).filter(b => b.meetings?.[0]).map(b => [b.ccy, { date: b.meetings[0].date, prob: b.meetings[0].prob ?? null, text: probWords(b.meetings[0].prob), laptop: !!b.source?.laptop }]));

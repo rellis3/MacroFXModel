@@ -93,7 +93,10 @@ export function howItFits(v, i = {}) {
 export function brief(v, i = {}) {
   const out = [], now = i.now ?? Date.now(), top = v?.ok ? v.pairs?.[0] : null, a = v?.ccys?.[0], z = v?.ccys?.at(-1);
   if (v?.ok && a && z) {
-    const ends = a.score >= 0.4 && z.score <= -0.4 ? `${cap(the(a.ccy))} is the strongest currency today and ${the(z.ccy)} the weakest.` : a.score >= 0.4 ? `${cap(the(a.ccy))} is the strongest currency today; none stands out as weak.` : z.score <= -0.4 ? `${cap(the(z.ccy))} is the weakest currency today; none stands out as strong.` : 'No currency stands out today.';
+    // the strength board's own rule names a leader only when it is clear of the next currency (ccyStrengthRead.js endsOf, passed as i.ends), so this line and that board agree (2026-12-31)
+    const b = v.ccys[1], y = v.ccys.at(-2), E2 = i.ends, two = (p, q, s) => (q && Math.sign(q.score) === s && Math.abs(q.score) >= 0.4 && q.ccy !== p.ccy ? `${the(p.ccy)} and ${the(q.ccy)}` : the(p.ccy)), hi = a.score >= 0.4, lo = z.score <= -0.4, clearHi = !E2 || E2.leader, clearLo = !E2 || E2.laggard;
+    const ends = !hi && !lo ? 'No currency stands out today.' : clearHi && clearLo ? (hi && lo ? `${cap(the(a.ccy))} is the strongest currency today and ${the(z.ccy)} the weakest.` : hi ? `${cap(the(a.ccy))} is the strongest currency today; none stands out as weak.` : `${cap(the(z.ccy))} is the weakest currency today; none stands out as strong.`)
+      : `${cap([hi ? (clearHi ? `${the(a.ccy)} is the strongest currency today` : `${two(a, b, 1)} ${two(a, b, 1) === the(a.ccy) ? 'is' : 'are'} the firmest today, though not clearly ahead`) : '', lo ? (clearLo ? `${the(z.ccy)} is the weakest` : `${two(z, y, -1)} ${two(z, y, -1) === the(z.ccy) ? 'is' : 'are'} the softest, though not clearly behind`) : ''].filter(Boolean).join('; '))}.`;
     const rng = !top ? '' : top.usedPct >= 100 ? ', and it has already had more than a normal day\'s range' : top.usedPct != null && top.usedPct <= 40 ? ', with only a small range so far' : '';
     out.push({ k: 'Currencies', text: `${ends}${top ? ` The clearest pair is ${top.base}/${top.quote}: ${top.dir} today${rng}.` : ' No pair stands out.'}` });
   }
@@ -101,6 +104,7 @@ export function brief(v, i = {}) {
   const m = i.live?.markets ?? {}, sp = m.SPX500?.chgPct, mo = i.risk?.data?.components?.spxTrend?.ret20Pct, w = x => (Math.abs(x) < 0.1 ? 'flat' : `${x > 0 ? 'up' : 'down'} ${Math.abs(x).toFixed(1)}%`);
   if (fin(sp)) { const o = [['GOLD', 'gold'], ['BRENT', 'oil']].filter(([k]) => fin(m[k]?.chgPct)).map(([k, n]) => `${n} is ${w(m[k].chgPct)}`); out.push({ k: 'Markets', text: `US shares are ${w(sp)} today${fin(mo) && Math.abs(mo) >= 1 && Math.abs(sp) >= 0.1 && Math.sign(mo) !== Math.sign(sp) ? `, against a month that has been ${mo > 0 ? 'good' : 'poor'} for them` : ''}.${o.length ? ` ${cap(list(o))}.` : ''}` }); }
   const J = howItFits(v, i); if (J) out.push({ k: 'How it fits', text: J });
+  if (i.together) out.push({ k: 'Together', text: i.together });
   const s = i.rates?.summary, nx = (i.priced?.rows ?? []).filter(r => BANK[r.ccy] && fin(r.market?.next?.prob) && Math.abs(r.market.next.prob) >= EXPECT && Date.parse(r.market.next.date) > now - 864e5).sort((p, q) => Date.parse(p.market.next.date) - Date.parse(q.market.next.date))[0];
   const dir = fin(s?.hiking) && fin(s?.cutting) ? (s.hiking > s.cutting * 1.5 ? 'More central banks are raising rates than cutting.' : s.cutting > s.hiking * 1.5 ? 'More central banks are cutting rates than raising.' : 'Central banks are split between raising and cutting.') : '', ex = nx ? `Markets expect ${BANK[nx.ccy]} to ${nx.market.next.prob > 0 ? 'raise' : 'cut'} on ${dm(nx.market.next.date)}.` : '';
   if (dir || ex) out.push({ k: 'Rates', text: [dir, ex].filter(Boolean).join(' ') });
