@@ -25,20 +25,23 @@ export const HOW = {
 /** The links a currency reader needs first; the rest keep the board's own order. */
 const FIRST = ['us2y-dxy', 'real-dxy', 'real-gold', 'dxy-gold', 'oil-usdcad', 'copper-audusd', 'dxy-usdjpy', 'jgbgap-usdjpy', 'bundgap-eurusd', 'dxy-audusd', 'real-spx', 'real-nq', 'us10y-real', 'oil-bei', 'bei-us10y', 'vix-hy', 'hy-spx'];
 const rank = l => { const i = FIRST.indexOf(l.id); return i < 0 ? 99 : i; };
-export const OVER = { live: 'since the last close', 1: 'over the last day', 5: 'over the last week', 20: 'over the past month' };
+export const OVER = { live: 'since the last New York close (22:00 London)', 1: 'over the last day', 5: 'over the last week', 20: 'over the past month' };
 
 const side = e => { const p = PLAIN[e?.key]; if (!p || !(e.dir === 'up' || e.dir === 'down')) return null; const up = (e.dir === 'up') !== !!p[2]; return { name: p[0], many: !!p[1], up }; };
 const did = x => `${x.name} ${x.many ? 'have' : 'has'} ${x.up ? 'risen' : 'fallen'}`;
 const dayMon = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 /** One link in a sentence, or null when either end has no plain name or no move. */
-export function linkSay(l, { tariff = false, war = false, apart = [] } = {}) {
-  const off = l.verdict === 'holding' && apart.includes(l.id) ? (/gap-/.test(l.id) ? ' But that gap also moves when only US yields do, so it is not given as the reason for the currency\u2019s move today.' : ' Today they moved at different times, so this is not given as the reason for the currency\u2019s move.') : '';
+const PAIR = /^(audusd|usdcad|usdjpy|gbpusd|eurusd)$/;
+export function linkSay(l, { tariff = false, war = false, apart = [], win = null } = {}) {
+  // a currency here is its rate against the US dollar, not its strength against all eight ("barely moved" on Today, "has fallen" here, 31 Dec 2026)
+  const vs = e => (PAIR.test(e?.key) && l.a?.key !== 'dxy' ? ' against the US dollar' : '');
+  const off = l.verdict === 'holding' && apart.includes(l.id) ? (/gap-/.test(l.id) ? ' But that gap also moves when only US yields do, so it is not given as the reason for the currency\u2019s move today.' : ' Today the two did not move closely together, so this is not given as the proven reason for the currency\u2019s move.') : '';
   const a = side(l.a), b = side(l.b); if (!a || !b || !['holding', 'broken'].includes(l.verdict)) return null;
-  return { id: l.id, ok: l.verdict === 'holding', text: `${cap(did(a))} ${l.verdict === 'holding' ? (a.up === b.up ? 'and' : 'while') : 'yet'} ${did(b)}${/^\d{4}-\d\d-\d\d/.test(l.alignedTo ?? '') ? ` (to ${dayMon(l.alignedTo.slice(0, 10))})` : ''}.`, how: l.id === 'copper-audusd' && tariff && l.a.dir === 'up' ? 'Australia sells metals, so dearer copper usually helps its dollar. Today copper is up on a US import tax, not because the world wants more of it, so this is a weaker reason than usual.' : (l.id === 'real-gold' || l.id === 'dxy-gold') && war && l.verdict === 'broken' && l.b.dir === 'up' ? `${HOW[l.id]} Gold also gains when fighting makes people nervous, and that may be the stronger pull today.` : `${HOW[l.id] ?? ''}${off}` };
+  return { id: l.id, ok: l.verdict === 'holding', text: `${cap(did(a))} ${l.verdict === 'holding' ? (a.up === b.up ? 'and' : 'while') : 'yet'} ${did(b)}${vs(l.b)}${/^\d{4}-\d\d-\d\d/.test(l.alignedTo ?? '') ? ` (to ${dayMon(l.alignedTo.slice(0, 10))})` : ''}.`, how: l.id === 'copper-audusd' && tariff && l.a.dir === 'up' ? 'Australia sells metals, so dearer copper usually helps its dollar. Today copper is up on a US import tax, not because the world wants more of it, so this is a weaker reason than usual.' : (l.id === 'real-gold' || l.id === 'dxy-gold') && war && l.verdict === 'broken' && l.b.dir === 'up' ? `${HOW[l.id]} Gold also gains when fighting makes people nervous, and that may be the stronger pull today.` : `${HOW[l.id] ?? ''}${off}${l.id === 'dxy-btc' && win === 'live' ? ' Counted from 22:00 London last night; the price strip at the top counts from midnight, so the two can differ.' : ''}` };
 }
 /** The tab's answer: { lead, together, against, quiet } from evaluated links. usual = usualBreaks()'s { lo, hi } or null. */
 export function chainStory(links, win, usual = null, news = null) {
-  const J = (links ?? []).filter(l => !l.background), S = J.map(l => ({ l, s: linkSay(l, news ?? {}) })).filter(x => x.s).sort((x, y) => rank(x.l) - rank(y.l)).map(x => x.s), ok = S.filter(s => s.ok), no = S.filter(s => !s.ok), n = S.length, w = OVER[win] ?? `over ${win} sessions`;
+  const J = (links ?? []).filter(l => !l.background), S = J.map(l => ({ l, s: linkSay(l, { ...news, win }) })).filter(x => x.s).sort((x, y) => rank(x.l) - rank(y.l)).map(x => x.s), ok = S.filter(s => s.ok), no = S.filter(s => !s.ok), n = S.length, w = OVER[win] ?? `over ${win} sessions`;
   const nb = no.length, lead = !n ? `Quiet: markets have not moved enough ${w} to say what is working with what.`
     : !nb ? `Markets are fitting together ${w}: all ${n} links that can be judged are working the usual way.`
       : `${nb <= n / 4 ? 'Mostly fitting together' : nb < n / 2 ? 'Mixed' : 'Not fitting together'} ${w}: ${ok.length} of the ${n} links that can be judged are working the usual way and ${nb} ${nb === 1 ? 'is' : 'are'} not.${usual ? ` That many not working is ${nb > usual.hi ? 'more than usual' : nb < usual.lo ? 'fewer than usual' : 'normal'}.` : ''}`;

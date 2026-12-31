@@ -35,3 +35,7 @@ test('World says what has happened since the close it describes', async () => {
   const { sinceClose } = await import('./marketsPlain.js');
   assert.equal(sinceClose({ SPX500: { chgPct: -0.4 }, GOLD: { chgPct: 1.1 }, BRENT: { chgPct: 0.2 }, COPPER: { chgPct: 11.29 } }).text, 'US shares are down 0.4%, gold is up 1.1% and copper is up 11.3%.'); assert.equal(sinceClose(null), null);
 });
+test('on the evening of the day itself World tells the day once; the next day keeps both', () => {
+  const m = mon([r('SPX500', -1.1), r('UK100', 0.2), r('JP225', -0.8), r('GOLD', 1.5), r('USD10y', 15)]), L = { SPX500: { chgPct: -1.07 }, UK100: { chgPct: 0.46 }, GOLD: { chgPct: 1.6 } }, day = worldSay(m).asOf;
+  const one = worldHtml(m, L, { date: day }), two = worldHtml(m, L, { date: '2027-01-04' }); assert.match(one, /in short: today</); assert.match(one, /Japan fell 0\.8%/); assert.doesNotMatch(one, /Little changed|: shares</i); assert.match(two, /day: shares/);
+});

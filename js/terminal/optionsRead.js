@@ -103,7 +103,7 @@ export function readCards(e0, { id = null, skew = null, now = Date.now() } = {})
     cw == null && pw == null ? over ?? 'No walls in today\'s book.'
       : `P${(move != null && pw != null && cw != null && inBand(pw) === inBand(cw)
         ? `ut wall ${pc(distPc(pw))}, call wall ${pc(distPc(cw))}: both ${inBand(pw) ? `inside the ${band}move options price` : `further than the ${band}move options price`}`
-        : `${wallWord(pw, 'ut wall')}; ${wallWord(cw, 'call wall')}`)}.${move == null ? ' No option move to compare with.' : ''}${fin(e?.dte) ? ` From the main expiry, ${e.dte === 0 ? 'today' : `${e.dte} day${e.dte === 1 ? '' : 's'} away`}.` : ''}${itmTxt}`,
+        : `${wallWord(pw, 'ut wall')}; ${wallWord(cw, 'call wall')}`)}.${move == null ? ' No option move to compare with.' : ''}${fin(e?.dte) ? ` From the main expiry, ${e.dte === 0 ? 'today' : `${e.dte} day${e.dte === 1 ? '' : 's'} away`}.` : ''}${cw != null || pw != null ? ' Measured from the price when the book was read this morning; the words at the top use the price now.' : ''}${itmTxt}`,
     'null', 'Our own captures, 3.5 years of Databento gold and 6 years of euro all found these lines no more respected than shifted placebo lines beside them. Where the book sits, not where price will turn.', 'panel.opt.lines');
 
   // ③ long or short gamma: the core's one state, a position. The tested range sentence is quoted on the S&P 500 only.

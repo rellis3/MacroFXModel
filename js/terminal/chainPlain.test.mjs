@@ -6,7 +6,7 @@ test('every market and every judged link on the chain has plain words', () => {
   for (const k of Object.keys(CHAIN_NODES)) assert.ok(PLAIN[k], k); for (const x of CHAIN_LINKS) if (!x.background) assert.ok(HOW[x.id], x.id);
 });
 test('a link is said as it moved, and a pair quoted the other way round names the currency, not the pair', () => {
-  assert.equal(linkSay(l('oil-usdcad', 'oil', 'up', 'usdcad', 'down', 'holding')).text, 'Oil has risen and the Canadian dollar has risen.');
+  assert.equal(linkSay(l('oil-usdcad', 'oil', 'up', 'usdcad', 'down', 'holding')).text, 'Oil has risen and the Canadian dollar has risen against the US dollar.');
   assert.equal(linkSay(l('us2y-dxy', 'us2y', 'up', 'dxy', 'down', 'broken')).text, 'US two-year yields have risen yet the dollar has fallen.');
   assert.equal(linkSay(l('dxy-gold', 'dxy', 'up', 'gold', 'down', 'holding')).text, 'The dollar has risen while gold has fallen.'); assert.equal(linkSay(l('oil-bei', 'oil', 'up', 'bei', null, 'quiet')), null);
   // judged to an earlier common day: said, because the diagram's chips show each market's own latest move

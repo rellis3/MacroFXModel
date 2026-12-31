@@ -103,4 +103,4 @@
 .mw-say{margin:3px 0 0;font-size:13.5px;line-height:1.5;color:var(--tx)}
 .mw-work{margin-top:4px}
 .wb-fx{margin:14px 0}
-@media (max-width:640px){.wm-cols .wm-t tr>:nth-child(4),.wm-cols .wm-t tr>:nth-child(6),.wm-cols .wm-t tr>:nth-child(7){display:none}.wm-cols .wm-t td:first-child{min-width:104px}.wm-cols .wm-t td:last-child{width:84px;min-width:70px}.wm-cols .wm-t td,.wm-cols .wm-t th{padding-left:3px;padding-right:3px}}
+@media (max-width:640px){.wm-cols .wm-t tr>:nth-child(3),.wm-cols .wm-t tr>:nth-child(6),.wm-cols .wm-t tr>:nth-child(7){display:none}.wm-cols .wm-t td:first-child{min-width:104px}.wm-cols .wm-t td:last-child{width:84px;min-width:70px}.wm-cols .wm-t td,.wm-cols .wm-t th{padding-left:3px;padding-right:3px}}

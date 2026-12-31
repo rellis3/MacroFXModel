@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { world, why, pickHeadlines, worldHtml, whyHtml } from './worldStoryCore.js';
+import { world, why, pickHeadlines, worldHtml, whyHtml, tariffOn, withOfficial, bondsToday } from './worldStoryCore.js';
 
 const now = Date.parse('2026-12-30T12:30:00Z');
 const rr = (d5, d20, age = 1) => ({ data: { ccys: { EUR: { gap: { ok: true, bp: -182, date: '2026-12-29', ageBd: age, chg: { d5: { bp: d5 }, d20: { bp: d20 } } } }, USD: { y2: { ageBd: 1, chg: { d5: { bp: 0 }, d20: { bp: 11 } } } } } } });
@@ -45,4 +45,12 @@ test('a headline whose price is nowhere near the market is not offered as the ne
   assert.equal(levelOff('New Zealand Dollar softens below 0.6500 after China PMI data', 'NZD', live), true);
   for (const [t, c] of [['Euro falls below 1.0600', 'EUR'], ['EUR/GBP slips to 0.8340', 'EUR'], ['Yen holds near 162.40', 'JPY'], ['Euro inflation slows to 1.75% in the year', 'EUR'], ['Kiwi slides', 'NZD']]) assert.equal(levelOff(t, c, live), false, t);
   assert.equal(levelOff('Kiwi below 0.6500', 'NZD', null), false);
+});
+test('a US tariff on a country belongs to that country\'s currency, and an old or unclear one is left out', () => {
+  const now = Date.parse('2026-12-31T21:00:00Z'), it = (title, h = 5) => ({ items: [{ src: 'White House', ccy: 'USD', title, ms: now - h * 36e5 }] }), up = it('Action to Bolster the Auto Sector By Increasing Tariffs on Canadian Passenger Vehicles');
+  assert.equal(tariffOn(up, 'CAD', now)?.up, true); assert.equal(tariffOn(up, 'JPY', now), null); assert.equal(tariffOn(it('Reducing Tariffs on Japanese Cars'), 'JPY', now)?.up, false); assert.equal(tariffOn(it('Increasing Tariffs on Canadian Steel', 60), 'CAD', now), null); assert.equal(tariffOn(it('Remarks on Tariffs and Canada'), 'CAD', now), null);
+});
+test('the official US yield replaces the estimate only on its own day, and a gap between two countries stays on futures', () => {
+  const now = Date.parse('2026-12-31T22:00:00Z'), b = { today: { ZT: { bp: 12.3, at: now }, FGBS: { bp: 2, at: now } } }, rr = d => ({ data: { ccys: { USD: { y2: { official: true, chg: { d1: { bp: 15, toDate: d } } } } } } });
+  const w = withOfficial(b, rr('2026-12-31'), now); assert.equal(bondsToday(w, 'USD').bp, 15); assert.equal(bondsToday(w, 'USD').official, true); assert.ok(Math.abs(bondsToday(w, 'EUR', 'USD').bp + 10.3) < 1e-9); assert.equal(bondsToday(withOfficial(b, rr('2026-12-30'), now), 'USD').bp, 12.3);
 });

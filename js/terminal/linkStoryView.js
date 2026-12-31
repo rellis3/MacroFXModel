@@ -26,9 +26,9 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
       const k = b.dataset.lnk;
       if (k === 'rates') put(b, meaningHtml(ratesMeaning(i)));
       else if (k === 'data') { const m = board(); put(b, m ? meaningHtml(dataMeaning(i, economyLead({ mb: m, now: i.now }).rows)) : ''); }
-      else if (k === 'world') put(b, worldHtml(i.monitor, i.live?.markets && pricesToday(i.live, i.now) ? i.live.markets : null, { story: newsSay(i)?.rows ?? [], news: i.news, now: i.now, bonds: i.bonds, today: i.today, why: c => whyWords(c, i) }));
+      else if (k === 'world') put(b, worldHtml(i.monitor, i.live?.markets && pricesToday(i.live, i.now) ? i.live.markets : null, { story: newsSay(i)?.rows ?? [], news: i.news, now: i.now, bonds: i.bonds, today: i.today, why: c => whyWords(c, i), date: i.live?.date }));
       else if (k === 'news') put(b, newsHtml(i));
-      else if (k === 'yields') { const u = !pricesToday(i.live, i.now) ? null : bondsToday(i.bonds, 'USD'); put(b, u?.side ? `<p class="lnk-say" style="margin:0 0 10px"><b>US yields are ${u.side > 0 ? 'up' : 'down'} about ${(Math.abs(u.bp) / 100).toFixed(2)} points today</b> (a live estimate from bond futures). The figures below stop at the last close.</p>` : ''); }
+      else if (k === 'yields') { const u = !pricesToday(i.live, i.now) ? null : bondsToday(i.bonds, 'USD'); put(b, u?.side ? `<p class="lnk-say" style="margin:0 0 10px"><b>US yields are ${u.side > 0 ? 'up' : 'down'} about ${(Math.abs(u.bp) / 100).toFixed(2)} points today</b>${u.official ? ' (the official two-year figure, which the figures below include).' : ' (a live estimate from bond futures). The figures below stop at the last close.'}</p>` : ''); }
       else if (k === 'why') { const t = whyHtml(b.dataset.why, i); if (t) put(b, t); else b.dataset.done = '1'; }
       else if (k === 'read') put(b, readHtml(i));
       else if (k === 'assets') put(b, assetsHtml(i.live?.markets, newsSay(i)?.rows));

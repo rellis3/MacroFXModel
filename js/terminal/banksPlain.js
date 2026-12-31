@@ -14,7 +14,7 @@ export const YEAR_BP = 12.5;
 
 const nextWords = p => {
   if (!fin(p?.prob)) return null; const a = Math.abs(p.prob), w = p.prob > 0 ? 'a rise' : 'a cut', on = p.date ? ` on ${dayMon(p.date)}` : ' at the next meeting';
-  return a >= 0.6 ? `Markets expect ${w}${on}` : a >= 0.4 ? `Markets see ${w}${on} as about a coin toss` : a >= 0.2 ? `Markets think ${w}${on} is possible but not likely` : `Markets expect no change${on}`;
+  return a >= 0.6 ? `Markets expect ${w}${on}` : a >= 0.45 ? `Markets see ${w}${on} as about a coin toss` : a >= 0.35 ? `Markets see about a ${Math.round(a * 100)}% chance of ${w}${on}` : a >= 0.2 ? `Markets think ${w}${on} is possible but not likely` : `Markets expect no change${on}`;
 };
 const yearWords = m12 => { if (!fin(m12)) return null; if (Math.abs(m12) < YEAR_BP) return 'little change over the next year'; const n = Math.max(1, Math.round(Math.abs(m12) / 25)); return `about ${N[n] ?? n} ${m12 > 0 ? (n === 1 ? 'rise' : 'rises') : (n === 1 ? 'cut' : 'cuts')} in all over the next year`; };
 /** The day the pricing is from, when it is old; '' when it is current. */

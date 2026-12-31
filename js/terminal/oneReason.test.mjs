@@ -123,14 +123,14 @@ test('the badge, the sentence and the printed figure use one rule: the same numb
 test("Chain never credits a link that the currency's own sentence rules out", () => {
   const L = [['us2y-dxy', 'us2y', 'dxy', 'USD', 'bonds'], ['copper-audusd', 'copper', 'audusd', 'AUD', 'metals'], ['oil-usdcad', 'oil', 'usdcad', 'CAD', 'oil']]; let n = 0;
   for (let k = 1; k <= DAYS; k += 3) { const i = day(k), out = ruledOutLinks(i); for (const [id, a, b, c, f] of L) { const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }), x = displayFacts(w).find(q => q.k === f), off = !!(x?.side && x.side === w.dir && x.fit === false); assert.equal(out.includes(id), off);
-    const s = linkSay({ id, verdict: 'holding', a: { key: a, dir: 'up' }, b: { key: b, dir: 'up' } }, { apart: out }); assert.equal(/not given as the reason/.test(s.how), off); if (off) n++; } }
+    const s = linkSay({ id, verdict: 'holding', a: { key: a, dir: 'up' }, b: { key: b, dir: 'up' } }, { apart: out }); assert.equal(/not given as the (?:proven )?reason/.test(s.how), off); if (off) n++; } }
   assert.ok(n > 50);
 });
 test('the News oil story does not credit oil with a currency move the core rules out', () => {
   let n = 0;
   for (let k = 1; k <= DAYS; k++) { const i = day(k); i.news = [{ title: 'Oil prices rise on supply fears', ms: now - 36e5, read: { tier: 1 } }]; const r = newsSay(i)?.rows.find(x => x.k === 'Oil'); if (!r) continue;
     const up = /^Oil is up/.test(r.text), w = why('CAD', { ...i, today: i.today.CAD, week: i.week?.CAD, now }), off = w && Math.abs(i.today.CAD) >= 0.45 && (i.today.CAD > 0) === up && w.fitOf?.oil === false;
-    assert.equal(/Canadian dollar[^.]*did not move when oil did/.test(r.text), !!off, r.text); if (off) n++; }
+    assert.equal(/Canadian dollar[^.]*not closely with oil/.test(r.text), !!off, r.text); if (off) n++; }
   assert.ok(n > 0, 'no made-up day exercised it');
 });
 test('Currencies quotes the same headline as Today when there are many to choose from', () => {

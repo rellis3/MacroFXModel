@@ -29,7 +29,7 @@ const cardsOf = instruments => Object.fromEntries(Object.entries(instruments ?? 
 /** A public call that only just crossed the score a call needs: the score moved less than this, so nothing much changed. */
 const SMALL_MOVE = 0.05;
 // the moves in a link's line are the ones it was judged on, at that check: dated, because the map one click away has moved on since (S&P 500 +1.7% here, +0.7% there, 2026-12-30)
-const asJudged = e => { const t = Date.parse(e?.at ?? ''), d = String(e?.detail ?? '').slice(0, 220); return d && Number.isFinite(t) ? `${d} Moves as judged at ${new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London; the Chain map has today's.` : d; };
+const asJudged = e => { const t = Date.parse(e?.at ?? ''), d = String(e?.detail ?? '').slice(0, 220); return d && Number.isFinite(t) ? `${d} Counted over the last 20 trading days, not today. Judged at ${new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London; the Chain map has today's.` : d; };
 const sc = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`;
 /** { text, small } for a call that appeared, went or turned: its score then and now. */
 function scoreMove(a, b) {

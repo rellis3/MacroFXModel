@@ -3,6 +3,7 @@
 // and headlines one. A route that does not answer leaves its last answer in place, or its sentence out.
 import { fromCore, fresh } from './ccyStrengthRead.js';
 import { economyLead } from './macroLeadCore.js';
+import { withOfficial } from './worldStoryCore.js';
 
 const PATHS = { rates: 'world-rates', priced: 'priced-vs-desk', risk: 'core/risk-state', stress: 'world-stress', yields: 'global-yields', cal: 'core/event-calendar', rr: 'core/rates-read', sz: 'core/surprise-z', cot: 'core/cot', live: 'market-live', news: 'desk-news', cs: 'core/ccy-strength', monitor: 'world-monitor', cbx: 'cb-expectations', official: 'official-news', bonds: 'bond-futures', bias: 'core/macro-bias', mb: 'macro-engines-board' };
 const FAST = new Set(['live', 'news', 'cs']), SLOW_MS = 10 * 60_000, FAST_MS = 60_000;
@@ -25,5 +26,5 @@ export function storyInputs(now = Date.now()) {
 /** The same from any set of raw answers: the server builds /api/core/ccy-why (js/core/ccyWhy.js) with it, so Helix and the letters work from what the pages work from. */
 export function inputsFrom(r, now = Date.now(), board = null) {
   const strength = board ?? (r.cs ? fromCore(r.cs) : null), H = strength?.horizons ?? {}, of = h => Object.fromEntries((h?.available ? h.scores : []).map(s => [s.ccy, s.score]));
-  return { ...r, news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), dollar: of(H.TODAY).USD, day: of(H['1D']), week: of(H['1W']), h4: of(H['4H']), prints: printsOf(r.mb, now), now };
+  return { ...r, bonds: withOfficial(r.bonds, r.rr, now), news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), dollar: of(H.TODAY).USD, day: of(H['1D']), week: of(H['1W']), h4: of(H['4H']), prints: printsOf(r.mb, now), now };
 }

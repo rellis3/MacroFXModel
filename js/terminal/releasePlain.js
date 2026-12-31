@@ -4,6 +4,8 @@
 // (js/terminal/homeMoveView.js). It says nothing about how a release will come in. A release it has no rule for gets no line, never a guess.
 // Pure: no DOM, no fetch. Tested in releasePlain.test.mjs.
 const AREA = { EU: 'EUR', EA: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', US: 'USD', GB: 'GBP', UK: 'GBP', JP: 'JPY', AU: 'AUD', NZ: 'NZD', CA: 'CAD', CH: 'CHF', CN: 'CNY' };
+/** From three up a whole number: the row prints both figures rounded, so 4.0 there and 3.6 here was the same ratio told twice (31 Dec 2026). */
+const timesSay = x => (x >= 3 ? `about ${Math.round(x)}` : x.toFixed(1));
 const PLACE = { EU: 'euro-area', EA: 'euro-area', DE: 'German', FR: 'French', IT: 'Italian', ES: 'Spanish', US: 'US', GB: 'UK', UK: 'UK', JP: 'Japanese', AU: 'Australian', NZ: 'New Zealand', CA: 'Canadian', CH: 'Swiss', CN: 'Chinese' };
 const NAME = { USD: 'the dollar', EUR: 'the euro', GBP: 'the pound', JPY: 'the yen', AUD: 'the Australian dollar', NZD: 'the New Zealand dollar', CAD: 'the Canadian dollar', CHF: 'the franc' };
 const BANK = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', AUD: 'the RBA', NZD: 'the RBNZ', CAD: 'the Bank of Canada', CHF: 'the SNB' };
@@ -65,9 +67,9 @@ export function nextSay(rows, now, when) {
   const at = b2 ? up.filter(x => x.ms === b2.ms) : [], us = at.filter(x => x.country === 'US'), top = us.find(x => /payroll/i.test(x.label ?? x.event)) ?? us[0], mu = us.filter(x => mv(x) != null).sort((a, b) => mv(b) - mv(a))[0];
   if (b2 && top && mu && (at.length > 1 || top !== b2)) {
     const oth = [...new Set(at.filter(x => x.country !== 'US').map(x => x.country))], o = at.find(x => x.country === oth[0] && x.home?.pair) ?? at.find(x => x.country === oth[0]), h = mu.home;
-    return { big: `The big one: ${/payroll/i.test(top.label ?? top.event) ? 'the US jobs report' : plainName(top)}, ${when(b2.ms)}. It usually moves ${h.pair.slice(0, 3)}/${h.pair.slice(3)} about ${(mv(mu) / 100).toFixed(2)}% in half an hour${h.ord30 > 0 ? `, ${(mv(mu) / h.ord30).toFixed(1)} times an ordinary half hour` : ''}.${o ? ` ${plainName(o).replace(/ (employment change|unemployment rate)$/, ' jobs figures')} come out at the same minute${o.home?.pair ? `, so ${o.home.pair.slice(0, 3)}/${o.home.pair.slice(3)} gets both` : ''}.` : ''}`, ...next() };
+    return { big: `The big one: ${/payroll/i.test(top.label ?? top.event) ? 'the US jobs report' : plainName(top)}, ${when(b2.ms)}. It usually moves ${h.pair.slice(0, 3)}/${h.pair.slice(3)} about ${(mv(mu) / 100).toFixed(2)}% in half an hour${h.ord30 > 0 ? `, ${timesSay(mv(mu) / h.ord30)} times an ordinary half hour` : ''}.${o ? ` ${plainName(o).replace(/ (employment change|unemployment rate)$/, ' jobs figures')} come out at the same minute${o.home?.pair ? `, so ${o.home.pair.slice(0, 3)}/${o.home.pair.slice(3)} gets both` : ''}.` : ''}`, ...next() };
   }
-  const bigSay = b2 ? `The big one: ${plainName(b2)}, ${when(b2.ms)}, which usually moves ${b2.home.pair.slice(0, 3)}/${b2.home.pair.slice(3)} about ${(mv(b2) / 100).toFixed(2)}% in half an hour${b2.home.ord30 > 0 ? `, ${(mv(b2) / b2.home.ord30).toFixed(1)} times an ordinary half hour` : ''}.` : '';
+  const bigSay = b2 ? `The big one: ${plainName(b2)}, ${when(b2.ms)}, which usually moves ${b2.home.pair.slice(0, 3)}/${b2.home.pair.slice(3)} about ${(mv(b2) / 100).toFixed(2)}% in half an hour${b2.home.ord30 > 0 ? `, ${timesSay(mv(b2) / b2.home.ord30)} times an ordinary half hour` : ''}.` : '';
   return { big: bigSay, ...next() };
   function next() { return { head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), days: (r.ms - now) / 864e5 }; }
 }

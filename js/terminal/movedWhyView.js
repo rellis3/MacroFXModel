@@ -89,8 +89,8 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
   const full = !(max > 0), keepOrd = full && !big.length ? 3 : 0;
   const shown = full ? [...big, ...ord.slice(0, keepOrd)] : big.slice(0, max), restBig = full ? [] : big.slice(max), restOrd = ord.slice(keepOrd), rest = [...restBig, ...restOrd];
   const body = shown.map(row).join('');
-  const more = rest.length ? `<div class="mw-more" hidden>${restBig.map(row).join('')}${divider}${restOrd.map(row).join('')}</div><button class="btn mw-all" type="button" data-mw-all data-n="${movers.length}">Show all ${movers.length}</button>` : '';
-  const pending = movers.some(r => r.rates?.pending) ? 'official government yields for today come out tonight' : '';
+  const more = rest.length ? `<div class="mw-more" hidden>${restBig.map(row).join('')}${divider}${restOrd.map(row).join('')}</div><button class="btn mw-all" type="button" data-mw-all data-n="${movers.length}" data-all="${esc(nBig > movers.length ? `Show the top ${movers.length} of ${nBig}` : `Show all ${movers.length}`)}">${nBig > movers.length ? `Show the top ${movers.length} of ${nBig}` : `Show all ${movers.length}`}</button>` : '';
+  const pending = movers.some(r => r.rates?.pending) ? 'some countries have not published their official yield for today yet' : '';
   // say exactly what is covered: a market the live layer shows that could not be ranked is named with the reason, never silently absent
   const out = (data.skipped ?? []).filter(x => x.group && x.group !== 'yield'), outTxt = out.length ? `not ranked: ${out.slice(0, 6).map(x => `${x.label ?? x.id} (${x.why})`).join(', ')}${out.length > 6 ? ` and ${out.length - 6} more` : ''}` : '';
   const foot = [`ranked by how unusual each move is for its market, among ${data.ranked ?? movers.length} markets${data.rankedPrices ? ` (${data.rankedPrices} of the ${data.priceUniverse} prices${data.ranked > data.rankedPrices ? ', the rest government yields' : ''})` : ''}`, outTxt, data.heldBack ? `${data.heldBack} held-back release${data.heldBack === 1 ? '' : 's'} not used` : '', pending, s.why ?? ''].filter(Boolean).join(' · ');
@@ -102,7 +102,7 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
 export function wireMovedWhy(host) {
   const b = host?.querySelector?.('[data-mw-all]'); if (!b || b.dataset.wired) return;
   b.dataset.wired = '1';
-  const set = open => { const m = host.querySelector('.mw-more'); if (!m) return; m.hidden = !open; b.textContent = open ? 'Show fewer' : `Show all ${b.dataset.n}`; };
+  const set = open => { const m = host.querySelector('.mw-more'); if (!m) return; m.hidden = !open; b.textContent = open ? 'Show fewer' : (b.dataset.all ?? `Show all ${b.dataset.n}`); };
   // the reader's choice is kept on the host, so the five-minute redraw does not shut the list again
   if (host.dataset.mwOpen === '1') set(true);
   b.addEventListener('click', () => { const open = !!host.querySelector('.mw-more')?.hidden; host.dataset.mwOpen = open ? '1' : ''; set(open); });

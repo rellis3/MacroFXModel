@@ -51,6 +51,9 @@ export function together(shape, s, side) {
   for (let i = 0; i < n; i++) { a += (xs[i] - mx) * (ys[i] - my); b += (xs[i] - mx) ** 2; d += (ys[i] - my) ** 2; }
   return b > 0 && d > 0 ? a / Math.sqrt(b * d) : null;
 }
+/** Why fits() is false, so a page can say it truly: 'breadth' (one partner's move), 'hours' (the two moved at different times) or 'steps' (over the same hours, but not step by step). Until
+ *  31 Dec 2026 the last two were both told as "moved at different hours", on an evening when 46% of the day's rise in US yields fell inside the dollar's own stretch. null when it fits or cannot be tested. */
+export function whyNot(shape, m, side) { return fits(shape, m, side) !== false ? null : !shape.broad ? 'breadth' : timed(shape, series(m), side) === false ? 'hours' : 'steps'; }
 /** The verdict on one reason: false when breadth, timing or step-by-step movement rules it out, true when all three hold, null when there is nothing to test it with. */
 export function fits(shape, m, side) {
   if (!shape) return null; if (!shape.broad) return false; const s = series(m), t = timed(shape, s, side); if (t !== true) return t;

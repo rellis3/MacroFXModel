@@ -40,6 +40,6 @@ test('Changed: what is newly known comes first, a four-hour turn is said, and th
   const r = sinceYesterday({ ...i, day: { JPY: 2.1, AUD: -1.6 }, h4: { JPY: -1.2, EUR: 0.3, AUD: 0.99 }, monitor: { sections: [{ rows: [{ id: 'AU200', ok: true, d1: 0.56, asOf: '2026-12-30' }] }] }, official: { items: [{ who: 'The Fed', say: 'The Fed published its minutes', ms: now - 2e6 }] }, cal: [] });
   assert.deepEqual(r.map(x => x.k), ['Currencies', 'Announced', 'Shares', 'Why', 'Next 24 hours']);
   assert.equal(r[0].items[1], 'In the last four hours the Australian dollar rose and the yen fell.');
-  assert.deepEqual(r[2].items, ['Australia +0.6% on Wednesday.']);
+  assert.deepEqual(r[2].items, ['Australia +0.6% at today’s close.']);
   const y = r[3].items; assert.equal(y.at(-1), 'The full reasons are on Currencies.'); assert.ok(y.length === 3 && y.every(x => x.length < 140 && !/undefined|NaN|\.\./.test(x)), JSON.stringify(y));
 });

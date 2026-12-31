@@ -32,7 +32,7 @@ test('driftOf compares the newest print with the one three releases back, and sa
 test('the Economy lead: a sentence on all the economies, the tiles, the next release, and the hand-offs', () => {
   const rows = [{ ccy: 'USD', cpi: { v: 3.7 } }, { ccy: 'EUR', cpi: { v: 2.1 } }, { ccy: 'GBP', cpi: { v: 3.0 } }];
   const L = economyLead({ mb, rows, now: T, events: [{ ms: T - 1000, country: 'US', event: 'old', impact: 'High' }, { ms: T + 3600e3, country: 'US', event: 'FOMC Meeting Minutes', impact: 'High' }, { ms: T + 60e3, country: 'EU', event: 'small', impact: 'Low' }] });
-  assert.match(L.say.at(-1), /more beats than misses in the euro area; mixed in the other 2\./);
+  assert.match(L.say.at(-1), /more beats than misses in the euro area; close to even in the other 2\./);
   assert.match(L.say[0], /highest in the United States \(3\.7%\) and lowest in the euro area \(2\.1%\)/);
   // growth leads when the page holds the US estimate and the last official figure
   const g = economyLead({ mb: { cells: { USD: { gdp: { event: 'Final GDP q/q', actual: '4.3%' } } } }, rows: [{ ccy: 'USD', gdp: { v: 1.1 } }, { ccy: 'JPY', gdp: { v: -0.2 } }, { ccy: 'GBP', gdp: { v: 0.6 } }], now: T, nowcast: { gdpnow: { value: 0.8 } } }).say;
@@ -95,7 +95,7 @@ test('theme tokens only, plain dates, and one label for every lead', () => {
 test('every Macro fold or move of step 6 is on the Access page list, and the three sections keep every block', () => {
   const macro = PANELS.filter(p => /^Macro/.test(p.tab));
   assert.ok(macro.length >= 12);
-  for (const p of macro) { assert.equal(p.date, '2026-12-30'); assert.ok(p.why.length > 40 && p.asked.length > 10, p.title); assert.match(p.hash, /^#macro\/(economy|credit|markets)/); }
+  for (const p of macro) { assert.match(p.date, /^2026-12-3[01]$/); assert.ok(p.why.length > 40 && p.asked.length > 10, p.title); assert.match(p.hash, /^#macro\/(economy|credit|markets)/); }
   for (const s of ['panel.insight.economies', 'panel.insight.bis']) assert.equal(PANELS.find(p => p.surface === s)?.state, 'moved');
   const page = fs.readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8');
   for (const sub of MACRO_SUBS.filter(s => ['economy', 'credit', 'markets'].includes(s.id))) for (const b of sub.blocks) assert.ok(page.includes(`'${b}'`) || ['panel.macro.regime', 'panel.macro.creditliq', 'panel.macro.livelayer', 'panel.macro.vol', 'panel.macro.releases'].includes(b), `${b} is still drawn`);

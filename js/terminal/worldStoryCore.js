@@ -6,7 +6,7 @@
 // WHAT IT DOES NOT DO. It does not say one thing caused another. For each currency it sets the facts beside the move and says which ones point the same way, which point the other
 // way, and, when none does, that nothing on the site explains the move. No call, no forecast.
 // Pure: no DOM, no fetch. Tested in worldStoryCore.test.mjs.
-import { ccyPath, shapeOf, fits, at as atTime } from '../core/reasonFit.js';
+import { ccyPath, shapeOf, fits, whyNot, at as atTime } from '../core/reasonFit.js';
 import { leadCcy } from './movedWhyCore.js';
 import { lastSurprise, nextRelease, CCYS8 } from '../core/ccyLine.js';
 import { repriced } from './ratesRepricedCore.js';
@@ -90,8 +90,8 @@ export function futuresGap(cbx, a, b, now = Date.now()) {
 const FUT = { USD: { 2: 'ZT', 10: 'ZN' }, EUR: { 2: 'FGBS', 10: 'FGBL' }, GBP: { 10: 'R' } }, WHO = { USD: 'US', EUR: 'German', GBP: 'UK' };
 export function bondsToday(bonds, a, b = null) {
   const m = bonds?.today, t = [2, 10].find(x => m?.[FUT[a]?.[x]] && (!b || m[FUT[b]?.[x]])); if (!t) return null;
-  const x = m[FUT[a][t]], y = b ? m[FUT[b][t]] : null, bp = x.bp - (y?.bp ?? 0); if (!fin(bp)) return null;
-  return { bp, tenor: t, at: Math.min(x.at, y?.at ?? x.at), side: Math.abs(bp) >= 2 ? Math.sign(bp) : 0, text: `${WHO[a]} ${t}-year yields ${Math.abs(bp) >= 2 ? `have ${bp > 0 ? 'risen' : 'fallen'} about ${pts(bp)}${b ? ` against ${WHO[b]} ones` : ''} today` : `have barely moved${b ? ` against ${WHO[b]} ones` : ''} today`} (bond futures, ${hm(Math.min(x.at, y?.at ?? x.at))})` };
+  const x = m[FUT[a][t]], y = b ? m[FUT[b][t]] : null, bp = b ? (x.live ?? x.bp) - (y.live ?? y.bp) : x.bp; if (!fin(bp)) return null;
+  return { bp, tenor: t, official: !b && !!x.official, at: Math.min(x.at, y?.at ?? x.at), side: Math.abs(bp) >= 2 ? Math.sign(bp) : 0, text: `${WHO[a]} ${t}-year yields ${Math.abs(bp) >= 2 ? `have ${bp > 0 ? 'risen' : 'fallen'} about ${pts(bp)}${b ? ` against ${WHO[b]} ones` : ''} today` : `have barely moved${b ? ` against ${WHO[b]} ones` : ''} today`} (${!b && x.official ? 'official figure' : `bond futures, ${hm(Math.min(x.at, y?.at ?? x.at))}`})` };
 }
 /**
  * Why one currency is where it is. inputs: today / week = strength scores, rr = core rates-read, priced = /api/priced-vs-desk, sz = core surprise-z, cot = core cot, news, cal.
@@ -109,6 +109,19 @@ export function unsureMonth(R, US) {
 export function levelOff(title, ccy, live) {
   const M = live?.markets ?? {}, p = M[`${ccy}USD`]?.last ?? M[`USD${ccy}`]?.last, pair = /\b([A-Z]{3})\/([A-Z]{3})\b/.exec(String(title)); if (!fin(p) || (pair && !pair.slice(1).includes('USD'))) return false;
   return (String(title).match(/\b\d{1,3}\.\d{2,5}\b(?!\s?%)/g) ?? []).map(Number).some(n => n > p / 2 && n < p * 2 && Math.abs(n / p - 1) > 0.03);
+}
+/** A US tariff change announced from the White House in the last two days that names this currency's country: { up } (raised or added, or cut), or null. It was filed under USD only, so the
+ *  Canadian dollar's own card never mentioned a tariff on Canadian cars (31 Dec 2026). A candidate said beside the move, never counted as its reason. */
+const LAND = { EUR: /\b(European|EU|German|French|Italian)\b/, GBP: /\b(British|UK|United Kingdom)\b/, JPY: /\bJapan(ese)?\b/, CHF: /\b(Swiss|Switzerland)\b/, CAD: /\bCanad(a|ian)\b/, AUD: /\bAustralian?\b/, NZD: /\bNew Zealand\b/ };
+export function tariffOn(official, ccy, now = Date.now()) {
+  const x = (official?.items ?? []).find(h => h.src === 'White House' && now - h.ms < 1.75 * DAY && h.ms <= now + 36e5 && LAND[ccy]?.test(h.title) && /\btariffs?\b/i.test(h.title)); if (!x) return null;
+  const up = /\b(increas\w*|rais\w*|impos\w*|higher|new)\b[^.]*\btariffs?\b/i.test(x.title), dn = /\b(reduc\w*|lower\w*|cut\w*|remov\w*|suspend\w*|paus\w*|exempt\w*)\b[^.]*\btariffs?\b/i.test(x.title); return up === dn ? null : { up, ms: x.ms, title: x.title };
+}
+/** The official US 2-year yield in place of the futures estimate once today's figure is out, so one number for the day's move stands on every page (31 Dec 2026: 0.12 here, 0.15 on Curve).
+ *  Only the dollar's own line uses it: a gap between two countries keeps both sides on futures (`live`). */
+export function withOfficial(bonds, rr, now = Date.now()) {
+  const y = rr?.data?.ccys?.USD?.y2, d = y?.chg?.d1, zt = bonds?.today?.ZT; if (!zt || !y.official || !fin(d?.bp) || d.toDate !== new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) || Math.sign(d.bp) !== Math.sign(zt.bp)) return bonds;
+  return { ...bonds, today: { ...bonds.today, ZT: { ...zt, bp: d.bp, live: zt.bp, official: true } } };
 }
 export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, risk, bonds, prints, h4, dollar, now = Date.now() } = {}) {
   const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= STRONG ? 'strong' : v > 0 ? 'firm' : v <= -STRONG ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
@@ -155,7 +168,9 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   // its own two-year or ten-year yields: either one going with the currency is enough
   const yf = own?.side ? [2, 10].map(t => bonds.today[FUT[ccy]?.[t]]).filter(r => r && Math.sign(r.bp) === own.side).map(r => fits(shape, r, own.side)) : [];
   const fitOf = { shares: fits(shape, M.SPX500, sd(M.SPX500)), oil: fits(shape, M.BRENT, sd(M.BRENT)), oilimp: fits(shape, M.BRENT, sd(M.BRENT)), metals: fits(shape, M.COPPER, sd(M.COPPER)), bonds: yf.includes(true) ? true : yf.includes(false) ? false : null, data: L && shape ? shape.broad && L.ms <= shape.till && L.ms >= shape.since - 36e5 : null };
-  return { ccy, move, dir, facts, fit, head, heads, havens: ['JPY', 'CHF'].map(c => { const s = ccyPath(c, M)?.s; return s ? s.at(-1)[1] - (shape ? atTime(s, shape.since) : s[0][1]) : null; }), next, shape, fitOf, ownYields: own?.side ?? null, unsureRates: unsureMonth(R, rr?.data?.ccys?.USD), prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
+  const yo = own?.side && fitOf.bonds === false ? [2, 10].map(t => bonds.today[FUT[ccy]?.[t]]).filter(r => r && Math.sign(r.bp) === own.side).map(r => whyNot(shape, r, own.side)) : [];
+  const offOf = { shares: whyNot(shape, M.SPX500, sd(M.SPX500)), oil: whyNot(shape, M.BRENT, sd(M.BRENT)), oilimp: whyNot(shape, M.BRENT, sd(M.BRENT)), metals: whyNot(shape, M.COPPER, sd(M.COPPER)), bonds: yo.includes('steps') ? 'steps' : yo[0] ?? null };
+  return { ccy, move, dir, facts, fit, offOf, tariff: tariffOn(official, ccy, now), head, heads, havens: ['JPY', 'CHF'].map(c => { const s = ccyPath(c, M)?.s; return s ? s.at(-1)[1] - (shape ? atTime(s, shape.since) : s[0][1]) : null; }), next, shape, fitOf, ownYields: own?.side ?? null, unsureRates: unsureMonth(R, rr?.data?.ccys?.USD), prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
 }
 export const whys = (scores, week, inputs) => Object.fromEntries((scores ?? CCYS8.map(c => ({ ccy: c }))).map(s => [s.ccy, why(s.ccy, { ...inputs, today: s.score, week: week?.[s.ccy] })]));
 

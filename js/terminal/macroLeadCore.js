@@ -61,9 +61,9 @@ export function economyLead({ mb = null, rows = [], events = [], now = Date.now(
   const G = rows.filter(r => ECON[r.ccy] && fin(r.gdp?.v)), shrank = G.filter(r => r.gdp.v < 0).map(r => economyName(r.ccy)), slow = G.filter(r => r.ccy !== 'USD' && r.gdp.v > 0).sort((a, b) => b.gdp.v - a.gdp.v)[0];
   if (G.length > 2) say.push(`${shrank.length ? `${list(shrank).replace(/^the/, 'The')} shrank in ${shrank.length > 1 ? 'their' : 'its'} last published quarter` : 'No economy shrank in its last published quarter'}${slow ? `; outside the US, ${economyName(slow.ccy)} grew fastest (${slow.gdp.v.toFixed(1)}% in the quarter)` : ''}.`);
   if (scored.length) {
-    const side = (xs, w) => (xs.length ? `${w === 'stronger' ? 'more beats than misses' : 'more misses than beats'} in ${list(xs.map(r => r.economy))}` : '');
+    const side = (xs, w) => (xs.length ? `${w === 'stronger' ? 'clearly more beats than misses' : 'clearly more misses than beats'} in ${list(xs.map(r => r.economy))}` : '');
     const a = side(up, 'stronger'), b = side(dn, 'weaker'), rest = scored.length - up.length - dn.length;
-    beats.push(a || b ? `Newest figures against forecasts: ${[a, b].filter(Boolean).join('; ')}${rest ? `; mixed in the other ${rest}` : ''}.`
+    beats.push(a || b ? `Newest figures against forecasts: ${[a, b].filter(Boolean).join('; ')}${rest ? `; close to even in the other ${rest}` : ''}.`
       : `The newest figures are mixed against forecasts in all ${scored.length} economies: none has clearly more beats than misses, or the reverse.`);
   }
   const inf = out.filter(r => fin(r.infl)).sort((a, b) => b.infl - a.infl);

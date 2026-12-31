@@ -66,7 +66,7 @@ export function compare(a, b, ctx = {}) {
     if (la != null && lb != null && la !== lb) push('stress', 'overall', 7 + (lb > la ? 1 : 0), `World stress went from ${overallWord(A.stress.overall)} to ${overallWord(B.stress.overall)}`, `score ${A.stress.score ?? '?'} to ${B.stress.score ?? '?'}`);
     for (const k of new Set([...Object.keys(A.stress.tiles ?? {}), ...Object.keys(B.stress.tiles ?? {})])) {
       const x = LEVEL[A.stress.tiles?.[k]], y = LEVEL[B.stress.tiles?.[k]]; if (x == null || y == null || x === y) continue;
-      push('stress', `tile-${k}`, 4 + (y > x ? 1.5 : 0), `${TILE[k] ?? k} went from ${word(x)} to ${word(y)}`);
+      push('stress', `tile-${k}`, 4 + (y > x ? 1.5 : 0), `${TILE[k] ?? k} went from ${word(x)} to ${word(y)}`, y > x ? 'more strain than before' : 'less strain than before');
     }
   }
   // the risk flags and VIX
@@ -125,7 +125,7 @@ export function compare(a, b, ctx = {}) {
   if (A.market && B.market && A.market.name && B.market.name && A.market.name !== B.market.name) push('market', 'mkt', 4, `The wider-market state went from ${A.market.name} to ${B.market.name}`);
   // feeds that went missing or came back
   const ga = new Set((a?.gaps ?? []).map(gapId).filter(Boolean)), gb = new Set((b?.gaps ?? []).map(gapId).filter(Boolean)), gn = g => GAP_NAME[g] ?? g;
-  for (const g of gb) if (!ga.has(g)) push('feed', `gap-${g}`, 3, `The latest saved snapshot has no ${gn(g)} reading`, 'so it could not be compared; the board itself may still be working');
+  for (const g of gb) if (!ga.has(g)) push('feed', `gap-${g}`, 0.5, `The latest saved snapshot has no ${gn(g)} reading`, 'so it could not be compared; the board itself may still be working');
   for (const g of ga) if (!gb.has(g)) push('feed', `back-${g}`, 1, `The saved snapshots hold a ${gn(g)} reading again`);
   // releases that printed in between, with the move in the 30 minutes after
   for (const r of ctx.printed ?? []) {
