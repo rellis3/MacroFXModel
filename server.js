@@ -325,7 +325,7 @@ import { mergeCloses as _lgcMerge, usableStored as _lgcStored, nextAskAt as _lgc
 import { policyGapsBp as _prGapsBp, roundBp as _prRoundBp } from './js/terminal/bpRound.js';
 import { policyRates as _prRates, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
-import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, pickWide as _nwPickWide, wireText as _nwText } from './js/newsAnalyst.js';   // agent 21
+import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, pickWide as _nwPickWide, wireText as _nwText, pricedLines as _nwPricedLines } from './js/newsAnalyst.js';   // agent 21
 import { createNewsStore as _createNewsStore } from './js/newsStore.js';
 import { isPreview as _nwIsPreview, pairImpacts as _nwPairs, reactionMarkets as _nwReactMarkets, reactionStart as _nwReactStart, scoreMarket as _nwScoreMarket, headlineReaction as _nwHeadReact, recordRow as _nwRecordRow, appendRecord as _nwAppendRecord, aggregateRecord as _nwAggregate } from './js/newsImpact.js';
 import { CHANNEL_KV_KEY as _NC_KEY, MAX_PER_TICK as _NC_MAX_PER_TICK, channelMessage as _ncMessage, channelCandidates as _ncCandidates, allowChannel as _ncAllow, validateConfig as _ncValidate, publicView as _ncPublic, parseConfig as _ncParse, explainTelegramError as _ncExplain, persistConfig as _ncPersist, removeConfig as _ncRemove } from './js/newsChannel.js';   // the shared news channel: its own bot, tier 1-2, no book lines
@@ -8608,9 +8608,11 @@ async function _nwTick() {
     if (toRead.length && role && _aiAnyKey()) {
       for (const h of toRead) h.readTries = (h.readTries ?? 0) + 1;
       try {
+        const priced = _nwPricedLines((await _coreCbpStore().catch(() => null))?.data?.banks);
         const { system, prompt } = _deskStagePrompt({ role, pack: { date: _dpLondonDate(now) }, ledger: [], sections: [
           ['The headlines (numbered)', toRead.map((h, i) => `${i}. [${h.sources.join(', ')} ${new Date(h.ms).toISOString().slice(11, 16)}Z] ${h.title}${h.summary ? ` — ${h.summary.slice(0, 160)}` : ''} (touches ${h.touches.join(' ') || 'none'}; ${h.topic})`).join('\n')],
           ['The word for the mood', 'Never write risk-on or risk-off in "why": the site has one risk word and it is not yours to set. Name the markets the headline touches instead.'],
+          ...(priced ? [['What the market expects each central bank to do over the next 12 months', `${priced}\nWhen "why" mentions rate expectations, say it in this direction: where rises are expected, news adds to or takes away from the rises, and never "pushes back cuts". A bank not listed has no price: do not say what is expected of it.`]] : []),
           ["Today's live cards", Object.keys(sized).length ? Object.entries(sized).map(([n, c]) => `${n} ${c}`).join(', ') : '(no book today)'],
         ] });
         const r = await callModel({ task: 'desk-news', system, prompt, maxTokens: 3_000, timeoutMs: 120_000 });
