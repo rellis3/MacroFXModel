@@ -41,3 +41,20 @@ No implied feature is built. Per width, 200 draws each of:
   column alone adds +0.3% in a single in-sample fit (the bar used for the realised gaps).
 Report: placebo add (mean and spread) and false-pass rate; planted add, SE, and the share of draws that pass the rule
 (empirical power at +0.3%); the detectable effect at 80% (doses +0.3, +0.6, +1.0, +2.0%).
+
+## Power results (2026-12-31, no implied feature read)
+
+Script `scripts/implied-term-dislocation/power_daily.py`, seed 20261231; outputs `analysis/output/implied-term-dislocation/power_daily_w{3,6}.json`.
+1,484 test days (halves 774 / 710), big-session share 21.0%.
+
+| | 3 random columns | 6 random columns |
+|---|---|---|
+| Placebo add (mean, sd) | −0.27%, 0.31 | −0.47%, 0.46 |
+| Placebo false-pass | 0% | 0% |
+| Planted +0.3%: recovered mean, SE, power | +0.12, 0.63, 3% | −0.19, 0.66, 0% |
+| Planted +0.6% | +0.41, 0.79, 8% | −0.08, 0.81, 4% |
+| Planted +1.0% | +0.84, 0.90, 20% | +0.35, 0.93, 4% |
+| Planted +2.0% | +1.97, 1.09, 38% | +0.80, 1.14, 14% |
+
+The detectable effect at 80% power is above +2.0% at both widths. The intraday gaps effect (the size this study hoped to
+find) was +0.3 to +1.0%. A real run under the pass rule above would be UNDERPOWERED for any effect of that size.
