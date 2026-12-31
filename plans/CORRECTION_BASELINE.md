@@ -32,3 +32,23 @@ Re-run `python scripts/correction-baseline/count.py <transcripts dir> <out.json>
 The December baseline is 8.1% on 817 messages; its noise (one binomial standard error) is about 1 point. **Improved** = the rate
 in at least 800 later owner messages is below 6.1% (two standard errors under). **No change** = 6.1% to 10.1%. **Worse** = above 10.1%.
 Same rule, unchanged; the precision check (a read of 40 flagged messages) is repeated and reported beside it.
+
+## Causes (rule written 2026-12-31, before any message is sorted)
+
+Owner, 2026-12-31: "Yeah" to sorting the corrections by cause, so the fix goes where the corrections are. Every flagged message
+from the baseline (214) is read on the laptop with the assistant message just before it, and given **one main cause**:
+
+| Code | Cause |
+|---|---|
+| A | **Part of the ask dropped**: something the owner asked for was not done or not answered |
+| B | **Own agenda**: the session answered a different question or drifted to its own priorities |
+| C | **Misread**: the session misunderstood what the owner meant (a word, a short reply, a reference) |
+| D | **Old thing back**: a parked, decided, retired or disproved item came back (from memory, plans, notes or a summary) |
+| E | **Overclaim**: called something fixed, checked, working or a result when it was not |
+| F | **Hard to follow**: too long, too technical, or unclear |
+| G | **Broke a standing rule or decision**: did something the owner had ruled out, or acted without the yes it needed |
+| H | **Did it wrong**: the work itself had a fault (a bug, a wrong number, a wrong page or link) |
+| X | **Not a correction**: the cue matched pasted material or an ordinary use of the word |
+
+Ties go to the earlier letter that fits. Sorted by readers given only this table, the owner message and the assistant message
+before it. Reported as totals per cause (excluding X), with the share of X as the match's precision. Owner words stay on the laptop.
