@@ -13497,12 +13497,7 @@ app.get('/api/events', async (_req, res) => {
     // the printed actuals (and a consensus or previous the file lacks) come from the one calendar (core event-calendar): 2026-12-23, 0 of 51 rows had an actual here
     let by = new Map(), core = []; try { core = (await _coreEventCalendarStore())?.data?.rows ?? []; by = new Map(core.map(x => [x.key, x])); } catch (e) { console.warn('[events] core calendar:', e.message); }
     const fill = e => { const m = by.get(`${String(e.country ?? '').toUpperCase()}|${String(e.event ?? '').trim().toLowerCase()}|${Math.round(Number(e.ms) / 60_000)}`); return m ? { ...e, estimate: e.estimate ?? m.estimate, prev: e.prev ?? m.prev, actual: e.actual ?? m.actual } : e; };
-    // 2026-12-31: a confirmed top release the week's file leaves out (euro-area inflation, 6 Jan) comes from the one calendar, so the next release is the same here as on the Calendar tab.
-    // A country and minute the feed already carries is left alone (the same print under another name), and a date only worked out stays off this route.
-    const feed = [...r.events, ...ahead], held = new Set(feed.map(e => `${String(e.country ?? '').toUpperCase()}|${Math.round(Number(e.ms) / 60_000)}`));
-    const missing = core.filter(x => x.impact === 'high' && x.status === 'upcoming' && x.certainty !== 'expected' && x.kind !== 'holiday' && x.ms > Date.now() && x.ms < Date.now() + 14 * 864e5 && !held.has(`${x.country}|${Math.round(x.ms / 60_000)}`))
-      .map(x => ({ country: x.country, event: x.event, impact: x.impact, time: new Date(x.ms).toISOString().slice(0, 19).replace('T', ' '), ms: x.ms, estimate: x.estimate ?? null, prev: x.prev ?? null, actual: null, source: x.source ?? 'core' }));
-    res.json([...feed, ...missing].sort((a, b) => a.ms - b.ms).map(fill));
+    res.json(_cah.withCore([...r.events, ...ahead], core).map(fill));   // the confirmed top releases as the one calendar names and rates them (js/calendarAhead.js withCore)
   } catch (e) { res.json({ ok: false, reason: e.message, events: [] }); }
 });
 

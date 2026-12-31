@@ -238,3 +238,21 @@ export function weekEvents(nasRows = [], index, { from = -Infinity, to = Infinit
   }
   return [...out.values()].sort((a, b) => a.ms - b.ms);
 }
+
+/**
+ * THE WEEK'S FEED HELD TO THE ONE CALENDAR (2026-12-31). The forward list called euro-area flash inflation "CPI y/y, low" while the core calendar has it as "CPI Flash Estimate y/y, high",
+ * so Helix and the podcast read a different next big release from the Calendar tab. For each confirmed, upcoming, high-impact core row of the next `days`: the feed's row for the same
+ * country, minute and print takes the core's name and impact; when the feed has no row for that print, the core's is added. A date only worked out (certainty 'expected') is never added.
+ */
+const _print = e => String(e ?? '').toLowerCase().replace(/\b(flash|estimate|prelim(inary)?|final|advance)\b/g, ' ').replace(/non-farm/g, 'nonfarm').replace(/[^a-z0-9/]+/g, ' ').trim();
+export function withCore(feed, core, { now = Date.now(), days = 14 } = {}) {
+  const at = (e, ev) => `${String(e.country ?? '').toUpperCase()}|${Math.round(Number(e.ms) / 60_000)}|${_print(ev)}`, out = (feed ?? []).map(e => ({ ...e })), by = new Map(out.map(e => [at(e, e.event), e]));
+  for (const x of core ?? []) {
+    if (x.impact !== 'high' || x.status !== 'upcoming' || x.certainty === 'expected' || x.kind === 'holiday' || !(x.ms > now && x.ms < now + days * 864e5)) continue;
+    const e = by.get(at(x, x.event));
+    if (e) { if (e.impact !== 'high') Object.assign(e, { event: x.event, impact: 'high' }); continue; }
+    const row = { country: x.country, event: x.event, impact: 'high', time: new Date(x.ms).toISOString().slice(0, 19).replace('T', ' '), ms: x.ms, estimate: x.estimate ?? null, prev: x.prev ?? null, actual: null, source: x.source ?? 'core' };
+    out.push(row); by.set(at(x, x.event), row);
+  }
+  return out.sort((a, b) => a.ms - b.ms);
+}
