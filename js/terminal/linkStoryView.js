@@ -1,7 +1,8 @@
 // js/terminal/linkStoryView.js: draws js/terminal/linkStoryCore.js on the tabs that hold the evidence: [data-lnk="rates"] (Rates), [data-lnk="data"] (Macro, Economy),
-// [data-lnk="credit"] (Macro, Credit) and [data-ccy-story] (Currencies). Figures from the loader Today and Pair share (js/terminal/storyData.js).
+// [data-lnk="credit"] (Macro, Credit), [data-lnk="world"] and [data-lnk="assets"] (js/terminal/marketsPlain.js) and [data-ccy-story] (Currencies). Figures from the loader Today and Pair share (js/terminal/storyData.js).
 import { loadStory, storyInputs } from './storyData.js';
 import { EIGHT, sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, CSS } from './linkStoryCore.js';
+import { worldHtml, assetsHtml } from './marketsPlain.js';
 import { economyLead } from './macroLeadCore.js';
 import { pairName } from './ccyLineView.js';
 import { CHAIN_LINKS } from '../macroChain.js';
@@ -20,6 +21,8 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
       const k = b.dataset.lnk;
       if (k === 'rates') put(b, meaningHtml(ratesMeaning(i)));
       else if (k === 'data') { const m = board(); put(b, m ? meaningHtml(dataMeaning(i, economyLead({ mb: m, now: i.now }).rows)) : ''); }
+      else if (k === 'world') put(b, worldHtml(i.monitor));
+      else if (k === 'assets') put(b, assetsHtml(i.live?.markets));
       else if (k === 'credit') put(b, creditMeaningHtml(i, CHAIN_LINKS));
       else if ('newSince' in b.dataset) { put(b, sinceHtml(sinceYesterday(i))); const r = b.parentElement; if (r?.id === 'changed' && r.firstElementChild !== b) r.prepend(b); }
       else if (b.dataset.deepDigest) { extra(); const legs = (b.dataset.ddLegs || '').split(',').filter(Boolean); put(b, digestHtml(deepDigest({ ...i, inst: b.dataset.deepDigest, name: b.dataset.ddName, legs: legs.length === 2 && legs.every(c => c in i.today) ? legs : null, fv: X.fv, skew: X.skew }), b.dataset.ddName)); }
@@ -41,5 +44,5 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
   });
   addEventListener('marketlive', draw);
   let tm = null; new MutationObserver(() => { if (tm) return; tm = setTimeout(() => { tm = null; if (hosts().some(b => !b.dataset.done) || (globalThis.ccyLine?.pick?.() ?? null) !== wasOpen) draw(); }, 180); }).observe(document.body, { childList: true, subtree: true });
-  globalThis.linkStory = { draw }; draw();
+  globalThis.linkStory = { draw, assetsHtml: () => assetsHtml(storyInputs()?.live?.markets) }; draw();
 }
