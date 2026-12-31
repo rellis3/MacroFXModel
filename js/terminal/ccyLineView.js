@@ -86,7 +86,7 @@ if (typeof document !== 'undefined' && !globalThis.ccyLine) {
   globalThis.openCurrency = (ccy, o = {}) => {
     if (!tab('ccy')) return false;
     const c = String(ccy ?? '').toUpperCase(); pick = CCYS8.includes(c) ? c : null; shown = '';
-    setTimeout(() => { draw(); const el = o.block ? document.querySelector(`#ccy [data-surface="${o.block}"] > *`) : pick ? document.querySelector(`[data-cl-row="${pick}"]`) : box(); el?.scrollIntoView?.({ block: pick && !o.block ? 'center' : 'start', behavior: 'smooth' }); }, 90);
+    setTimeout(() => { draw(); const el = o.block ? document.querySelector(`#ccy [data-surface="${o.block}"] > *`) : document.querySelector('[data-ccy-story]'), fd = o.block ? el?.closest?.('details') : null; if (fd) fd.open = true; el?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }, 90);
     return true;
   };
   document.addEventListener('click', e => {

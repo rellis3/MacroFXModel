@@ -141,7 +141,7 @@ test('Rates & central banks: the central-bank boards in one section, the summary
   // 2026-12-30 (site map 2.12): the rate cycle is a line of the summary card, and the speakers, the speech drift and FOMC day share one calendar fold
   assert.ok(line.includes(`fd('${CALENDAR_FOLD.id}'`), 'the central-bank calendar is one fold');
   for (const b of pol.blocks.slice(1).filter(x => !MERGED_INTO_LEAD.includes(x) && !CALENDAR_FOLD.blocks.includes(x))) assert.ok(line.includes(`fd('${b.replace('panel.macro.', '')}'`), `${b} is folded`);
-  assert.ok(line.includes("fd('pathdiff', 'The priced policy path, pair by pair', paper('panel.macro.pathdiff'), { openByDefault: true })"), 'the pair-by-pair path gaps start open');
+  assert.ok(line.includes("fd('pathdiff', 'The priced policy path, pair by pair', paper('panel.macro.pathdiff'))"), 'the pair-by-pair path gaps are folded like the rest (owner, 2026-12-30: details behind folds)');
   assert.ok(line.indexOf("sf('panel.macro.pathdiff'") < line.indexOf("sf('panel.macro.cbpricing'"), 'the pair path gaps come straight after the summary');
 });
 

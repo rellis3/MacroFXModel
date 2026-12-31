@@ -1,7 +1,7 @@
 // js/terminal/linkStoryView.js: draws js/terminal/linkStoryCore.js on the tabs that hold the evidence: [data-lnk="rates"] (Rates), [data-lnk="data"] (Macro, Economy),
 // [data-lnk="credit"] (Macro, Credit) and [data-ccy-story] (Currencies). Figures from the loader Today and Pair share (js/terminal/storyData.js).
 import { loadStory, storyInputs } from './storyData.js';
-import { sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, CSS } from './linkStoryCore.js';
+import { EIGHT, sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, CSS } from './linkStoryCore.js';
 import { economyLead } from './macroLeadCore.js';
 import { pairName } from './ccyLineView.js';
 import { CHAIN_LINKS } from '../macroChain.js';
@@ -27,7 +27,8 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
         // a currency opened from Today or a tile (window.openCurrency, js/terminal/ccyLineView.js) is the one told; then the reader's own press; then the one that has moved furthest
         const op = globalThis.ccyLine?.pick?.() ?? null; if (op && op !== wasOpen) { wasOpen = op; pick = op; }
         const far = Object.entries(i.today).sort((a, z) => Math.abs(z[1]) - Math.abs(a[1]))[0]?.[0] ?? 'USD';
-        put(b, ccyStoryHtml(ccyStory(pick ?? far, i), { today: i.today, pairName }));
+        const me = pick ?? far, others = EIGHT.filter(c => c !== me && Number.isFinite(i.today?.[c])).sort((a, z) => i.today[z] - i.today[a]).map(c => ccyStory(c, i));
+        put(b, ccyStoryHtml(ccyStory(me, i), { today: i.today, pairName, others }));
       }
     } catch (e) { console.warn('link story', e); b.dataset.done = '1'; }
   }

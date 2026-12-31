@@ -163,7 +163,8 @@ export function calendarChecks({ cal, week, surprises, reactions, now }) {
   const per = r => /\b[mqy]\/[mqy]\b/i.exec(r.event)?.[0].toLowerCase() ?? null, eq = (x, y) => cNum(x) != null && cNum(x) === cNum(y);
   const one = (a, b) => per(a) === per(b) || ((!per(a) || !per(b)) && (eq(a.estimate, b.estimate) || eq(a.prev, b.prev)));
   const twice = Object.values(groups).filter(g => g.some(r => r.status === 'released' && g.some(x => x.status === 'awaiting' && one(r, x)))).map(g => `${g[0].country} ${g[0].event}`);
-  const highs = (week ?? []).filter(e => e.impact === 'high' && e.ms > now).map(e => e.ms), coreHigh = rows.filter(r => r.impact === 'high' && r.ms > now).map(r => r.ms);
+  // a date worked out from past ones (certainty 'expected') is on the calendar only and marked there; the feed route carries confirmed dates (2026-12-31)
+  const highs = (week ?? []).filter(e => e.impact === 'high' && e.ms > now).map(e => e.ms), coreHigh = rows.filter(r => r.impact === 'high' && r.ms > now && r.certainty !== 'expected').map(r => r.ms);
   if (highs.length && coreHigh.length) same.push({ key: 'cal:next-high', label: 'The time of the next high-impact release (minutes since 1970)', tol: 1, items: [{ route: '/api/events', value: Math.min(...highs) / 6e4 }, { route: '/api/core/event-calendar', value: Math.min(...coreHigh) / 6e4 }] });
   const byKey = l => Object.fromEntries((l ?? []).filter(x => x.key && !x.rejected).map(x => [x.key, x])), S = byKey(surprises), R = byKey(reactions), C = byKey(rows);
   for (const k of Object.keys(S)) {

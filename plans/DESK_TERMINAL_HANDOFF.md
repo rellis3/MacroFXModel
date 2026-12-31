@@ -27,13 +27,13 @@ Run the bug audit before calling any null.
 
 ## First: plain words (owner, 30 Dec, late)
 Today was too wordy. The front of a page now says "the dollar is firm because X and Y", or "no clear reason"; figures, dates and sources open under "The details"
-(`js/terminal/todayPlain.js`). Today, Pair and the story at the top of Currencies are done (they give the same reason from the same function). Every tab was then read with the folds shut; what still needs it, worst first:
-1. Currencies below the story: about 2,900 words. Raw figures in the line table, a pair grid, the analysts' cards in jargon ("z -2.216, co1-state feed"), priced against desk.
-2. Rates: the chips and the board read in basis points and "repriced"; say what each bank is doing and why it matters to its currency.
-3. Chain: a wall of links; say which forces are working together and which one has broken, in words.
-4. Options "So, today": one plain sentence in place of four lines of figures.
-5. Calendar: say what a high or low number usually does, not "its usual move is not held: the release study never measured this one".
-6. River: the 200-word method note goes behind a fold.
+(`js/terminal/todayPlain.js`). Today, Pair, Currencies and Rates are done (built 31 Dec; one sentence per currency from the same function on all of them, one line per bank on Rates in `js/terminal/banksPlain.js`). Today also has a "Together" line: which currencies are really one bet against the dollar and whether the usual links between markets hold (`js/terminal/togetherCore.js`, the Correlations tab's own maths). Every tab was then read with the folds shut; what still needs it, worst first:
+1. DONE 31 Dec: Currencies below the story (figures, dollar, desk cards folded).
+2. DONE 31 Dec: Rates.
+3. DONE 31 Dec: Chain opens on "Working together" and "Against each other", each link with its reason (`js/terminal/chainPlain.js`).
+4. DONE 31 Dec: Options opens on two or three plain sentences; the figures are the fold under them.
+5. DONE 31 Dec: Calendar names the next release that matters and says what a high number usually does to the currency (`js/terminal/releasePlain.js`).
+6. DONE 31 Dec: River opens on one sentence; the method note is a fold.
 Also seen: a news reading said the Fed minutes push back rate CUTS while the page says rises are expected.
 
 ## Next, in this order, by Saturday 2 January
@@ -46,6 +46,7 @@ Also seen: a news reading said the Fed minutes push back rate CUTS while the pag
 7. Stale panels say so in plain words, or fold.
 8. Check the podcast scripts and videos use the same numbers as the site. `scripts/check_live.mjs` does not cover them.
 9. Australian release dates (the ABS site refuses us; find a free source).
+10. The 00:30 rebuild freezes the live site: `js/sessionPathRoutes.js` runOne walks ~3.8M bars per market on the server's own thread. On 31 Dec the site restarted at least seven times (one from an uncaught timeout, now caught; some were a SIGTERM from outside whose sender is not known). Move the walk to a worker thread, same results, before 4 January.
 
 ## Then
 - Sat 2 Jan: one fresh reviewer uses it as the owner would on a Monday morning and says what they could not answer. No big re-score.

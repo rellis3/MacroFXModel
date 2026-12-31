@@ -123,7 +123,7 @@ test('the board: one read (the core), today plus the four rolling windows on one
   assert.equal((html.match(/data-cshz="/g) ?? []).length, 5);
   assert.match(html, /data-cshz="TODAY" aria-pressed="false"/); assert.match(html, /data-cshz="1D" aria-pressed="true"/); assert.match(html, /data-cshz="1H" aria-pressed="false"/);
   assert.equal((html.match(/data-ccy="/g) ?? []).length, 8);
-  assert.match(html, /price-based, live/); assert.match(html, /one read: the core dataset/);
+  assert.match(html, /price-based, live/); assert.match(html, /1\.0 is an ordinary move/); assert.match(html, /<details class="cs-foot">.*data-cssay/s);
   assert.match(html, /data-cswin>1D window · not adjusted for time of day/);
   assert.match(html, /Strongest over the last 24 hours: USD at \+\d+\.\d×/);
   assert.ok(html.indexOf('data-ccy="USD"') < html.indexOf('data-ccy="EUR"'));

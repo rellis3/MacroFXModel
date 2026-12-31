@@ -13495,9 +13495,14 @@ app.get('/api/events', async (_req, res) => {
     // Trader's read). The rated forward rows past ForexFactory's last event are appended, marked source 'nasdaq' (review 2026-11-27).
     let ahead = []; try { const last = Math.max(0, ...r.events.map(e => Number(e.ms) || 0)); ahead = (await _calAheadRows()).rows.filter(e => e.ms > last); } catch (e) { console.warn('[events] ahead:', e.message); }
     // the printed actuals (and a consensus or previous the file lacks) come from the one calendar (core event-calendar): 2026-12-23, 0 of 51 rows had an actual here
-    let by = new Map(); try { by = new Map(((await _coreEventCalendarStore())?.data?.rows ?? []).map(x => [x.key, x])); } catch (e) { console.warn('[events] core calendar:', e.message); }
+    let by = new Map(), core = []; try { core = (await _coreEventCalendarStore())?.data?.rows ?? []; by = new Map(core.map(x => [x.key, x])); } catch (e) { console.warn('[events] core calendar:', e.message); }
     const fill = e => { const m = by.get(`${String(e.country ?? '').toUpperCase()}|${String(e.event ?? '').trim().toLowerCase()}|${Math.round(Number(e.ms) / 60_000)}`); return m ? { ...e, estimate: e.estimate ?? m.estimate, prev: e.prev ?? m.prev, actual: e.actual ?? m.actual } : e; };
-    res.json([...r.events, ...ahead].map(fill));
+    // 2026-12-31: a confirmed top release the week's file leaves out (euro-area inflation, 6 Jan) comes from the one calendar, so the next release is the same here as on the Calendar tab.
+    // A country and minute the feed already carries is left alone (the same print under another name), and a date only worked out stays off this route.
+    const feed = [...r.events, ...ahead], held = new Set(feed.map(e => `${String(e.country ?? '').toUpperCase()}|${Math.round(Number(e.ms) / 60_000)}`));
+    const missing = core.filter(x => x.impact === 'high' && x.status === 'upcoming' && x.certainty !== 'expected' && x.kind !== 'holiday' && x.ms > Date.now() && x.ms < Date.now() + 14 * 864e5 && !held.has(`${x.country}|${Math.round(x.ms / 60_000)}`))
+      .map(x => ({ country: x.country, event: x.event, impact: x.impact, time: new Date(x.ms).toISOString().slice(0, 19).replace('T', ' '), ms: x.ms, estimate: x.estimate ?? null, prev: x.prev ?? null, actual: null, source: x.source ?? 'core' }));
+    res.json([...feed, ...missing].sort((a, b) => a.ms - b.ms).map(fill));
   } catch (e) { res.json({ ok: false, reason: e.message, events: [] }); }
 });
 

@@ -2,7 +2,7 @@
 //   node --test js/terminal/optionsLeadCore.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leadLine, headline, cotAge, fundsWords, retailWords, skewWords, posRows, posHeadline, handoffs, retailKey, niceName, legsOf, LABEL, CSS } from './optionsLeadCore.js';
+import { leadLine, plainLead, headline, cotAge, fundsWords, retailWords, skewWords, posRows, posHeadline, handoffs, retailKey, niceName, legsOf, LABEL, CSS } from './optionsLeadCore.js';
 
 const NOW = Date.parse('2026-12-30T11:30:00Z');
 const GOLD = { key: 'XAU/USD', spot: 3544, savedAt: '2026-12-30T06:45:00Z', expiry: 'OGG7', dte: 27, expectedMove: { move: 189.9, pct: 5.32, lower: 3377.7, upper: 3757.5 },
@@ -31,6 +31,13 @@ test('the line says how far, the dealers\' state, the headline walls and the cro
   assert.match(p.parts[3].text, /funds net long 28\.5% of open interest, 46th percentile of 3 years, report of 21 Dec; 49% of retail clients long; in options puts are the dearer side \(−1\.58, 1-month\)/);
   assert.doesNotMatch(p.text, /\b(buy|sell|entry|stop|target|signal|edge|promising|bullish|bearish)\b/i);
   assert.equal(p.label, LABEL); assert.match(LABEL, /never a signal/);
+});
+
+test('the plain words say the same figures once, explain a crowded trade, and name no direction', () => {
+  const p = plainLead({ name: 'EUR/USD', core: GOLD, used: 0.68, today: { opt: 0.41 }, cot: COT.instruments.EURUSD, skew: SKEW.rows[0], now: NOW }).map(x => x.text);
+  assert.equal(p[0], 'Options expect EUR/USD to move about 0.41% either way today. It has covered 68% of a normal day so far.');
+  assert.match(p[1], /heavily short.*may have to buy back.*protect against a fall than a rise/); assert.match(p[2], /strike in reach is 3489\.3 .*straight through/); assert.doesNotMatch(p[2], /3989/);
+  assert.match(plainLead({ name: 'Gold', core: GOLD, used: 1.2, now: NOW })[0].text, /about 5\.3% either way over the next 27 days\. It has already covered more than a normal day/); assert.deepEqual(plainLead({ core: null, now: NOW }), []);
 });
 
 test('without today\'s figure the move is named as the main expiry\'s, never as a day; a used-up median day is gold; a market with nothing says so', () => {
