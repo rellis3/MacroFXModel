@@ -5061,7 +5061,7 @@ paths:
       summary: "/api/fop-intraday"
       x-layer: 1
       x-code: "server.js:32571"
-      x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js", "js/terminal/oiFlowView.js", "oi-dashboard-v2.html", "scripts/gex-balance-mirrors-price/day.mjs"]
+      x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js", "js/terminal/oiFlowView.js", "js/terminal/optionTapeCore.js", "js/terminal/optionTapeView.js", "oi-dashboard-v2.html", "scripts/gex-balance-mirrors-price/day.mjs"]
       responses:
         "200":
           description: "JSON"

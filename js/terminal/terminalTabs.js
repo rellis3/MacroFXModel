@@ -59,6 +59,7 @@ import * as OLV from './optionsLevels.js';
 import * as OEX from './optionsExport.js';
 import * as OAH from './optionsAhead.js';
 import * as OIN from './optionsIntraday.js';
+import { attachTape } from './optionTapeView.js';
 import * as OOR from './optionsOrders.js';
 import { gammaLiveHtml, mountGammaLive } from './gammaLivePanel.js';
 import { deriveBook, gammaField } from '../gammaLiveChart.js';
@@ -1209,6 +1210,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.read">${sec('The read', 'six questions in order: how far, which levels, long or short gamma, calmer or nervier, is positioning building, which side is dearer')}<div id="opt-read">${loading('the read')}</div></div>
 <div class="sfc" data-surface="panel.opt.vix">${optFold('vix', 'Fear gauge', 'the VIX and its term structure', `<div id="opt-vix">${loading('the VIX')}</div>`)}</div></div></div>
 <div class="sfc" data-surface="panel.opt.ahead">${sec('The day ahead', 'where the simulated paths put price next, with the levels on top')}<div class="card" id="opt-ahead">${loading('the day ahead')}</div></div><div data-opt-hand></div>
+<div class="sfc" data-surface="panel.opt.tape">${sec('Order flow, minute by minute', 'S&amp;P 500 options expiring that day')}<div class="card" id="opt-tape"></div></div>
 <div class="sfc" data-surface="panel.opt.srzones">${sec('S/R zones', 'the desk-note ladder of support and resistance zones')}<div class="card" id="opt-srzones">${loading('the S/R zones')}</div></div>
 <div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div><div class="sfc" data-surface="panel.macro.walls" data-opt-guest="levels">${optFold('walls', 'Option walls in expected moves', 'how far the biggest call and put walls sit from the price, in each market\'s own expected daily move', `<div id="opt-walls">${loading('the option walls')}</div>`)}</div>
 <div class="sfc" data-surface="panel.opt.orders"><details class="tt-fold"><summary style="cursor:pointer;list-style:none">${sec('Level orders (textbook) \u25B8', 'folded 2026-12-30: its levels tested no better than chance. Shadow, not live: the textbook orders on the OI levels. Press to open')}</summary><div class="card" id="opt-orders">${loading('the textbook plan')}</div></details></div>
@@ -1555,6 +1557,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     root.querySelectorAll('[data-optgrp]').forEach(b => { const on = b.dataset.optgrp === g; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
     // a panel is drawn only when its SECTION is open and its MARKET CLASS allows it (js/terminal/optionsSections.js shows)
     for (const id of OG.ALL_PANELS) { const p = root.querySelector(`.sfc[data-surface="${id}"]`); if (p) p.style.display = OSE.shows(T.optSection, id, x => OG.shows(g, x)) ? '' : 'none'; }
+    { const tb = el('opt-tape'); if (tb) { let ls = null; try { ls = localStorage; } catch { /* private window */ } T.optTape ??= attachTape({ host: tb, store: ls, getJson }); T.optTape.show(T.optSection === 'flow'); } }
     root.querySelectorAll('[data-opt-guest]').forEach(p => { p.style.display = OSE.guestsOf(T.optSection).includes(p.dataset.surface) ? '' : 'none'; });
     { const hd = root.querySelector('[data-opt-hand]'); if (hd) hd.style.display = T.optSection === 'read' ? '' : 'none'; }
     root.querySelectorAll('[data-optsec]').forEach(b => { const on = b.dataset.optsec === T.optSection; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
