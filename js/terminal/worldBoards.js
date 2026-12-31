@@ -17,7 +17,7 @@ import { movedWhyHtml, wireMovedWhy } from './movedWhyView.js';
 import { panelHtml as eventMovesHtml, cellMap as eventMovesCells, pricedMap } from './eventMovesView.js';
 import { keepFolds } from './keepFolds.js';
 import { buildDecisionCards } from './decisionCardCore.js';
-import { panelHtml as decisionHtml, nextDecisions, CSS as DECISION_CSS } from './decisionCardView.js';
+import { panelHtml as decisionHtml, nextDecisions, bankPriced, CSS as DECISION_CSS } from './decisionCardView.js';
 
 export const REFRESH_MS = { world: 5 * 60_000, eco: 2 * 60_000, moved: 5 * 60_000 };
 const on = id => (typeof globalThis.deskSurfaceOn === 'function' ? globalThis.deskSurfaceOn(id) !== false : true);
@@ -74,12 +74,12 @@ export function mountEco() {
     const dOn = on('panel.cal.decisions');
     // the grid is drawn as soon as its own data is in; it used to wait for the slowest of the four
     const cal = getJson('/api/core/event-calendar').then(x => { g.set(fromCore(x)); return x; });
-    const [d, m, cat, rx] = await Promise.all([cal, on('panel.cal.eventmoves') || dOn ? getJson('/api/event-moves') : null,
-      dOn ? getJson('/api/core/catalysts') : null, dOn ? getJson('/api/release-reactions?n=40') : null]);
+    const [d, m, cat, rx, cbp] = await Promise.all([cal, on('panel.cal.eventmoves') || dOn ? getJson('/api/event-moves') : null,
+      dOn ? getJson('/api/core/catalysts') : null, dOn ? getJson('/api/release-reactions?n=40') : null, dOn ? getJson('/api/core/cb-pricing') : null]);
     if (m?.ok && on('panel.cal.eventmoves')) { g.setMoves(eventMovesCells(m)); keepFolds(em, () => { em.innerHTML = eventMovesHtml(m); }); } else em.innerHTML = '';   // a missing route draws nothing
     // a rate decision has no implied-move row until it is days away: its cell carries what the market prices for it
     const priced = pricedMap(cat?.ok ? cat.data?.meetings : null, d?.data?.rows); if (priced.size) g.setMoves(new Map([...(m?.ok && on('panel.cal.eventmoves') ? eventMovesCells(m) : []), ...priced]));
-    dc.innerHTML = !dOn ? '' : !cat?.ok ? decisionHtml(null, Date.now(), { failed: true }) : decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() }), Date.now(), { next: nextDecisions(d?.data?.rows, Date.now(), 8).map(n => ({ ...n, priced: priced.get(n.key)?.text ?? null })) });
+    dc.innerHTML = !dOn ? '' : !cat?.ok ? decisionHtml(null, Date.now(), { failed: true }) : decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() }), Date.now(), { next: nextDecisions(d?.data?.rows, Date.now(), 8).map(n => ({ ...n, priced: priced.get(n.key)?.text ?? bankPriced(cbp, n) })) });
   };
   // a decision chip or the card's link opens Rates on the central banks (the home of what is priced)
   dc.addEventListener('click', e => { if (!e.target.closest?.('[data-dc-rates]')) return; e.preventDefault(); document.querySelector('#tabs [data-t="macro"]')?.click(); if (location.hash === '#macro/policy') dispatchEvent(new Event('hashchange')); else location.hash = '#macro/policy'; });

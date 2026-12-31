@@ -27,7 +27,7 @@ test('a distance is in the market\'s own unit', () => {
 });
 test('the hours strip marks the current London hour and says what is left of a usual day', () => {
   const h = PL.hoursHtml({ share: Array(24).fill(100 / 24), peakHour: 13 }, { now: Date.parse('2026-12-29T12:00:00Z') });
-  assert.equal((h.match(/class="now"/g) ?? []).length, 1); assert.match(h, /now 12:00, 50% of a usual day/);
+  assert.equal((h.match(/class="now"/g) ?? []).length, 1); assert.match(h, /now 12:00, on a usual day 50% of the movement comes after this hour/);
   assert.equal(PL.hoursHtml(null, { now }), '');
 });
 test('sessions carry their range in pips beside u', () => assert.match(PL.sessionsHtml('EURUSD', m), /14 pips/));

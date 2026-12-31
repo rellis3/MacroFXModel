@@ -39,13 +39,15 @@ export function sparkSvg(path, open, w = 120, h = 26) {
   return `<svg class="lv-spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="today so far">${fin(open) ? `<line x1="0" x2="${w}" y1="${Y(open).toFixed(1)}" y2="${Y(open).toFixed(1)}" stroke="var(--line2)" stroke-dasharray="3 3"/>` : ''}<path d="${d}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v.at(-1)).toFixed(1)}" r="2.4" fill="${c}"/></svg>`;
 }
 
+/** Range used in plain words (2026-12-31); its definition and the forecast's date stay in the hover. */
+export const usedPlain = u => (u >= 1.5 ? `has swung ${u.toFixed(1)} times a normal day's range` : `has covered ${Math.round(u * 100)}% of a normal day's range`);
 /** An asset card's "now" block from one market of /api/market-live. */
 export function assetHtml(m, at, { compact = false } = {}) {
   if (!m) return '';
   const pos = fin(m.pos) ? Math.round(m.pos * 100) : null;
   const move = fin(m.nowU) ? `<b class="${cls(m.nowU)}">${m.nowU > 0 ? '▲' : m.nowU < 0 ? '▼' : '▬'} ${sg(m.nowU)}u</b>` : `<b class="${cls(m.chgPct)}">${sg(m.chgPct, 2)}%</b>`;
   return `<div class="lv-row"><span class="lv-tag" title="Live: where this market is now against the day's open (updated ${E(hhmm(at))} London). u = the day's p50 distance, so a move reads alike across markets.">NOW</span>${move}<span class="muted mono">${fin(m.nowU) ? `${sg(m.chgPct)}% · ` : ''}${px(m.last)}</span>${sparkSvg(m.path, m.open)}</div>
-<div class="lv-row lv-sub">${pos != null ? `<span class="lv-rng" title="Where price sits in today's range: ${E(px(m.lo))} to ${E(px(m.hi))}"><i style="left:${pos}%"></i></span><span class="muted">${pos}% of the day's range${fin(m.highU) && fin(m.lowU) ? ` (${sg(m.lowU)}u to ${sg(m.highU)}u)` : ''}</span>` : ''}${fin(m.rangeUsed) ? `<span class="muted" data-ru title="${E(USED_TITLE)}">${E(usedText(m, { date: !compact }))}</span>` : ''}${(m.touched ?? []).length ? `<span class="lv-touch">lines reached: ${E(plainLines(m.touched.join(', ')))}</span>` : ''}</div>${compact ? '' : shapeHtml(m)}`;
+<div class="lv-row lv-sub">${pos != null ? `<span class="lv-rng" title="Where price sits in today's range: ${E(px(m.lo))} to ${E(px(m.hi))}"><i style="left:${pos}%"></i></span><span class="muted">${pos}% of the day's range${fin(m.highU) && fin(m.lowU) ? ` (${sg(m.lowU)}u to ${sg(m.highU)}u)` : ''}</span>` : ''}${fin(m.rangeUsed) ? `<span class="muted" data-ru title="${E(USED_TITLE)}">${E(usedPlain(m.rangeUsed))}</span>` : ''}${(m.touched ?? []).length ? `<span class="lv-touch">lines reached: ${E(plainLines(m.touched.join(', ')))}</span>` : ''}</div>${compact ? '' : shapeHtml(m)}`;
 }
 
 const SESS = [['asia', 'Asia'], ['london', 'London'], ['ny', 'New York']];

@@ -8608,10 +8608,12 @@ async function _nwTick() {
     if (toRead.length && role && _aiAnyKey()) {
       for (const h of toRead) h.readTries = (h.readTries ?? 0) + 1;
       try {
+        const lv = _mlPayload()?.markets ?? {}, moved = [['WTI', 'Oil'], ['GOLD', 'Gold'], ['COPPER', 'Copper'], ['SPX500', 'S&P 500'], ['EURUSD', 'EUR/USD'], ['GBPUSD', 'GBP/USD'], ['USDJPY', 'USD/JPY'], ['AUDUSD', 'AUD/USD'], ['NZDUSD', 'NZD/USD'], ['USDCAD', 'USD/CAD'], ['USDCHF', 'USD/CHF']].filter(([k]) => Number.isFinite(lv[k]?.chgPct)).map(([k, n]) => `${n} ${lv[k].chgPct > 0 ? '+' : ''}${lv[k].chgPct.toFixed(2)}%`).join(', ');
         const priced = _nwPricedLines((await _coreCbpStore().catch(() => null))?.data?.banks);
         const { system, prompt } = _deskStagePrompt({ role, pack: { date: _dpLondonDate(now) }, ledger: [], sections: [
           ['The headlines (numbered)', toRead.map((h, i) => `${i}. [${h.sources.join(', ')} ${new Date(h.ms).toISOString().slice(11, 16)}Z] ${h.title}${h.summary ? ` — ${h.summary.slice(0, 160)}` : ''} (touches ${h.touches.join(' ') || 'none'}; ${h.topic})`).join('\n')],
           ['The word for the mood', 'Never write risk-on or risk-off in "why": the site has one risk word and it is not yours to set. Name the markets the headline touches instead.'],
+          ...(moved ? [['Where prices are now, since 00:00 London', `${moved}\nNever write that a market is falling or weak when it is up here, or rising when it is down. Less fear usually takes support away from the dollar, the yen, the franc and gold; it does not support them.`]] : []),
           ...(priced ? [['What the market expects each central bank to do over the next 12 months', `${priced}\nWhen "why" mentions rate expectations, say it in this direction: where rises are expected, news adds to or takes away from the rises, and never "pushes back cuts". A bank not listed has no price: do not say what is expected of it.`]] : []),
           ["Today's live cards", Object.keys(sized).length ? Object.entries(sized).map(([n, c]) => `${n} ${c}`).join(', ') : '(no book today)'],
         ] });

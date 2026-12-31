@@ -172,6 +172,10 @@ export const PANELS = [
     why: 'Three boxes with nothing in them when no market carries a call. They are one line then, and one press shows them; with a call they draw as before.', asked: '30 Dec 2026, layout decision 8: "empty panels shrink to one line".' },
   { surface: 'panel.charts.bookflow', own: true, tab: 'Record \u203a Book & history', hash: '#charts', title: 'The site\'s calls by currency', state: 'folded', date: '2026-12-30',
     why: 'It said "No call either way right now" three times over when no market carries a call. It is one line then, and one press shows it; with a call it draws as before.', asked: '30 Dec 2026, layout decision 8: "empty panels shrink to one line".' },
+  { surface: 'panel.charts.ranking', tab: 'Record \u203a Book & history', hash: '#charts', title: 'The desk\'s morning currency order against how they finished', state: 'folded', date: '2026-12-31',
+    why: 'The top card gives its answer in one sentence. The two tables of ranks behind it filled the first screen.', asked: 'No dated request found in the code.' },
+  { surface: 'tab.read', tab: 'Today \u203a Trader\'s read', hash: '#read', title: 'Who is crowded; News against price', state: 'folded', date: '2026-12-31',
+    why: 'The crowd is on Today and Positioning already, and the news check is empty when no release has clearly surprised. The page opens on what is moving today and why.', asked: 'No dated request found in the code.' },
 ];
 export const TODAY_FOLDS = PANELS.filter(p => p.tab === 'Today' && (p.state === 'folded' || p.state === 'peek'));
 /** The fold bars of each Overview section: Today's, and since step 8 the calls' ("This week") and Risk & markets' ("The day's shape"). */

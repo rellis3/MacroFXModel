@@ -6,7 +6,7 @@ import { fromCore, endsOf } from './ccyStrengthRead.js';
 import { build, html, CSS } from './fxMorningCore.js';
 import { loadStory, storyInputs } from './storyData.js';
 import { world, whys, worldHtml, CSS as WCSS } from './worldStoryCore.js';
-import { brief, briefHtml, plainWhyHtml, moreHtml, CSS as PCSS } from './todayPlain.js';
+import { brief, briefHtml, plainWhyHtml, moreHtml, shutToday, CSS as PCSS } from './todayPlain.js'; import { newsSay } from './tabsPlain.js';
 import { together, togetherLine, togetherHtml } from './togetherCore.js';
 import { biasHtml, CSS as BCSS } from './macroBiasCard.js'; import { CSS as SCSS } from './storyChangeCard.js'; import { positionedHtml, dueHtml, CSS as LCSS } from './morningLetter.js';
 
@@ -42,7 +42,7 @@ if (typeof document !== 'undefined') {
   const extras = () => {
     const i = storyInputs(); if (!i || !S.raw?.strength) return {};
     try {
-      i.together = togetherLine(T.v); i.ends = S.raw.strength.horizons?.TODAY?.available ? endsOf(S.raw.strength.horizons.TODAY) : null;
+      i.story = newsSay(i)?.rows ?? []; i.shut = shutToday(i.now ?? Date.now()); i.together = togetherLine(T.v, { gold: i.live?.markets?.GOLD?.chgPct, usd: i.today?.USD }); i.ends = S.raw.strength.horizons?.TODAY?.available ? endsOf(S.raw.strength.horizons.TODAY) : null;
       const H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
       const ws = H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null; if (ws) for (const x of Object.values(ws)) x.sp = i.live?.markets?.SPX500?.chgPct ?? null;
       return { world: briefHtml(brief(S.view, i), worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + togetherHtml(T.v)), after: positionedHtml(i.cot) + biasHtml(i.bias) + dueHtml(i.cal, i.bias), whys: ws, whyHtml: plainWhyHtml, moreHtml };

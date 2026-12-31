@@ -15,6 +15,8 @@ import { attachOiPractice } from './oiPracticeView.js';
 import { attachOiFlow } from './oiFlowView.js';
 import { attachOiDock } from './oiDock.js';
 import * as B from './oiBot.js';
+import { linkedMarket } from './pairPlanCore.js';
+import { idOf } from './optionsView.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -34,7 +36,7 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
   const cfg = K.loadCfg(ls), save = () => K.saveCfg(ls, cfg);
 
   const seg = (id, opts, cur, label) => `<span class="or-seg" data-seg="${id}" role="group" aria-label="${esc(label)}">${opts.map(([v, lab, title]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(cur) === String(v)}"${title ? ` title="${esc(title)}"` : ''}>${esc(lab)}</button>`).join('')}</span>`;
-  sec.innerHTML = `<div class="or-bar" role="toolbar" aria-label="OI Replay tools">
+  sec.innerHTML = `<p class="lnk-say" data-or-say>Did the big option strikes matter? Pick a market and a past day, and see whether price stopped at them or went straight through.</p><p class="muted" style="margin:0 0 10px">When we tested it, price held at these strikes no more often than at made-up prices beside them. This page is for looking at past days, not for picking a side.</p><div class="or-bar" role="toolbar" aria-label="OI Replay tools">
 <label class="or-l" for="or-pair">Market</label><select id="or-pair"></select>
 <span id="or-tf"></span><span id="or-src"></span><span id="or-span"></span>
 <span class="or-sep"></span><span id="or-mode"></span>
@@ -618,10 +620,14 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(blind ? K.noCodes(d.s
   } });
 
   // ── the page ──
+  // the market the walk is on (a pair pressed on Today, Currencies or Pair) is the one this tab opens on; the reader's own pick here then stands until the linked market changes (2026-12-31)
+  let linkWas = null;
+  const linkedPair = pairs => { const m = linkedMarket(win); if (!m || m === linkWas) return null; linkWas = m; return pairs.find(k => idOf(k) === m) ?? null; };
   async function init() {
     try { list = await getJson('/api/oi-replay?list=1'); if (!list?.ok) list = null; } catch { list = null; }
     const pairs = list?.pairs?.length ? list.pairs : FALLBACK_PAIRS, cm = new Set(list?.commodities || []);
     if (!pairs.includes(cfg.pair)) cfg.pair = pairs[0];
+    { const p = linkedPair(pairs); if (p) cfg.pair = p; }
     $('#or-pair').innerHTML = [['FX, gold and indices', pairs.filter(k => !cm.has(k))], ['Commodities', pairs.filter(k => cm.has(k))]].filter(([, ks]) => ks.length)
       .map(([lab, ks]) => `<optgroup label="${esc(lab)}">${ks.map(k => `<option value="${esc(k)}"${k === cfg.pair ? ' selected' : ''}>${esc(K.nameOf(k))}</option>`).join('')}</optgroup>`).join('');
     if (!list?.futRoots?.[cfg.pair]) cfg.source = 'oanda';
@@ -633,7 +639,7 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(blind ? K.noCodes(d.s
   let inited = false;
   function enter() {
     if (open) return; open = true;
-    if (!inited) { inited = true; init(); } else { sizeOverlay(); redraw(); flow?.sync(); }
+    if (!inited) { inited = true; init(); } else { const p = linkedPair([...sec.querySelectorAll('#or-pair option')].map(x => x.value)); if (p && p !== cfg.pair) { cfg.pair = p; save(); meta = null; hidden.clear(); selDate = null; $('#or-pair').value = p; if (!list?.futRoots?.[p]) cfg.source = 'oanda'; paintBar(); load(); } sizeOverlay(); redraw(); flow?.sync(); }
     if (!raf) raf = win.requestAnimationFrame(loop);
   }
   function leave() { open = false; stop(); if (replay()) paintPlay(); if (raf) { win.cancelAnimationFrame?.(raf); raf = 0; } tipEl.hidden = true; }

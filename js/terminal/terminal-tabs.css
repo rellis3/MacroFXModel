@@ -20,6 +20,7 @@
 .tt-counts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .tt-note{font-size:12px;color:var(--tx3);margin-top:8px;line-height:1.5}
 .tt-load{color:var(--tx3);font:12px var(--mono);padding:10px 0}
+.dd-cols.dd-cols{display:block;columns:2 420px;column-gap:14px}.dd-cols .card{break-inside:avoid;margin:0 0 14px}
 .tt-grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 /* each reference card takes its own height, so a short card is not stretched to the tallest one beside it */
 .tt-own{align-items:start}

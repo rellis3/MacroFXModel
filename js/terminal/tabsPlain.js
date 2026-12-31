@@ -21,7 +21,8 @@ const RX = {
 export function check(xs) {
   const w = x => `${x.n} ${/s$/.test(x.n) ? 'are' : 'is'} ${x.got > 0 ? 'up' : 'down'}`, ok = xs.filter(x => x.got && x.got === x.want).map(w), no = xs.filter(x => x.got && x.got === -x.want).map(w);
   if (!ok.length && !no.length) return `Today ${list(xs.map(x => x.n))} ${xs.length > 1 || /s$/.test(xs[0]?.n) ? 'have' : 'has'} hardly moved.`;
-  if (!no.length) return `Today that is what we see: ${list(ok)}.`;
+  const still = xs.filter(x => x.got === 0).map(x => x.n), st = still.length ? ` ${cap(list(still))} ${still.length > 1 || /s$/.test(still[0]) ? 'have' : 'has'} hardly moved.` : '';
+  if (!no.length) return `Today that is what we see: ${list(ok)}.${st}`;
   return ok.length ? `Today ${list(ok)}, as usual, but ${list(no)}, so something else is pulling there.` : `Today it is the other way round: ${list(no)}, so something else is in charge.`;
 }
 /** i = storyData inputs (news, live, today). -> { rows } or null. */
@@ -32,12 +33,14 @@ export function newsSay(i) {
   const oilNews = hit(t => RX.oil(t)), o = d('BRENT') ?? d('WTI');
   if (side(o, 1) && oilNews.length) {
     const war = oilNews.filter(h => RX.war(h.title)), up = o > 0; ['BRENT', 'WTI'].forEach(k => told.add(k));
-    out.push({ s: Math.abs(m.BRENT?.nowU ?? 1), k: 'Oil', text: `Oil is ${up ? 'up' : 'down'} ${Math.abs(o).toFixed(1)}% today.${up && war.length ? ' Fighting near the countries that pump oil makes people worry that less will reach the market.' : quote(oilNews)} ${up ? 'Dearer' : 'Cheaper'} oil usually ${up ? 'helps' : 'hurts'} the Canadian dollar, because Canada sells it, and ${up ? 'hurts' : 'helps'} the yen, because Japan buys its oil from abroad. ${check([{ n: 'the Canadian dollar', want: up ? 1 : -1, got: c('CAD') }, { n: 'the yen', want: up ? -1 : 1, got: c('JPY') }])}` });
+    out.push({ s: Math.abs(m.BRENT?.nowU ?? 1), k: 'Oil', short: `Oil is ${up ? 'up' : 'down'} ${Math.abs(o).toFixed(1)}%${up && war.length ? ' on fighting near the countries that pump it, which makes people worry about supply' : ''}.`, text: `Oil is ${up ? 'up' : 'down'} ${Math.abs(o).toFixed(1)}% today.${up && war.length ? ' Fighting near the countries that pump oil makes people worry that less will reach the market.' : quote(oilNews)} ${up ? 'Dearer' : 'Cheaper'} oil usually ${up ? 'helps' : 'hurts'} the Canadian dollar, because Canada sells it, and ${up ? 'hurts' : 'helps'} the yen, because Japan buys its oil from abroad. ${check([{ n: 'the Canadian dollar', want: up ? 1 : -1, got: c('CAD') }, { n: 'the yen', want: up ? -1 : 1, got: c('JPY') }])}` });
   }
   const cu = hit(RX.copper), cd = d('COPPER');
-  if (cu.length && side(cd, 1)) { told.add('COPPER'); out.push({ s: Math.abs(m.COPPER?.nowU ?? 1), k: 'Copper', text: `Copper is ${cd > 0 ? 'up' : 'down'} ${Math.abs(cd).toFixed(1)}% today on news of a US import tax.${quote(cu)} A tax like that lifts the price inside the US. It does not mean the world wants more copper, so it is a weaker reason than usual for the Australian dollar to rise.` }); }
+  if (cu.length && side(cd, 1)) { told.add('COPPER'); out.push({ s: Math.abs(m.COPPER?.nowU ?? 1), k: 'Copper', short: `Copper is ${cd > 0 ? 'up' : 'down'} ${Math.abs(cd).toFixed(1)}% on news of a US import tax. That lifts the US price; it does not mean the world wants more copper.`, text: `Copper is ${cd > 0 ? 'up' : 'down'} ${Math.abs(cd).toFixed(1)}% today on news of a US import tax.${quote(cu)} A tax like that lifts the price inside the US. It does not mean the world wants more copper, so it is a weaker reason than usual for the Australian dollar to rise.` }); }
   const hk = hit(RX.hike), ct = hit(RX.cut), F = hk.length >= 2 && hk.length >= ct.length * 2 ? 1 : ct.length >= 2 && ct.length >= hk.length * 2 ? -1 : 0;
-  if (F) out.push({ s: 1.5, k: 'The Fed', text: `The headlines point to ${F > 0 ? 'more US interest rate rises' : 'US interest rate cuts'}. ${F > 0 ? 'Higher' : 'Lower'} US rates usually ${F > 0 ? 'lift the dollar and weigh on gold and shares' : 'weigh on the dollar and help gold and shares'}. ${check([{ n: 'the dollar', want: F, got: c('USD') }, { n: 'gold', want: -F, got: px('GOLD', 0.3) }, { n: 'US shares', want: -F, got: px('SPX500', 0.3) }])}` });
+  // gold rising against a strong dollar and higher expected rates: say the likeliest other force only when the headlines carry it, and as what usually happens (2026-12-31)
+  const gUp = F > 0 && px('GOLD', 0.3) > 0, scare = H.some(h => tierOf(h) <= 2 && RX.war(h.title)), goldWhy = gUp && scare ? ' Gold usually gains when fighting makes people nervous, and that may be the stronger pull today.' : '';
+  if (F) out.push({ s: 1.5, k: 'The Fed', short: `The Fed headlines point to ${F > 0 ? 'more rate rises, which usually lifts the dollar' : 'rate cuts, which usually weighs on the dollar'}.${gUp ? ` Gold is up anyway${scare ? ': it usually gains when fighting makes people nervous' : ', which is unusual'}.` : ''}`, text: `The headlines point to ${F > 0 ? 'more US interest rate rises' : 'US interest rate cuts'}. ${F > 0 ? 'Higher' : 'Lower'} US rates usually ${F > 0 ? 'lift the dollar and weigh on gold and shares' : 'weigh on the dollar and help gold and shares'}. ${check([{ n: 'the dollar', want: F, got: c('USD') }, { n: 'gold', want: -F, got: px('GOLD', 0.3) }, { n: 'US shares', want: -F, got: px('SPX500', 0.3) }])}${goldWhy}` });
   out.sort((a, b) => b.s - a.s);
   if (!out.length) { const h = pickHeadlines(i.news, { now, max: 1 })[0]; out.push({ k: 'The story', text: h ? `No single story is moving prices. The headline rated highest: \u201C${h.title}\u201D.` : 'No headline of the last day is rated as moving markets.' }); }
   if (F) told.add('GOLD');
@@ -45,9 +48,12 @@ export function newsSay(i) {
   if (rest.length) out.push({ k: 'Also moving', text: `${cap(list(rest.map(([k, x]) => `${instLabel(k)} (${sg(x.chgPct)})`)))} ${rest.length > 1 ? 'have' : 'has'} moved more than on a normal day too.` });
   // the weekend and holidays: the prices are the last session's, so the words say so
   const shut = i.live?.open === false, w = s => (shut ? s.replace(/\bToday\b/g, 'In the last session').replace(/\btoday\b/g, 'in the last session') : s);
-  return { rows: out.map(({ k, text }) => ({ k, text: w(text) })) };
+  return { rows: out.map(({ k, text, short }) => ({ k, text: w(text), ...(short ? { short: w(short) } : {}) })) };
 }
 export const newsHtml = i => sayHtml(newsSay(i), `What the news means${i?.live?.open === false ? '' : ' today'}`);
+
+/** The Trader's read opens on the same stories in their short form: what is moving and why, before the checks. */
+export const readHtml = i => { const x = newsSay(i); return x ? sayHtml({ rows: x.rows.map(r => ({ k: r.k, text: r.short ?? r.text })) }, i?.live?.open === false ? 'What moved in the last session, and why' : 'What is moving today, and why') : ''; };
 
 // ── INSIGHT: what is out of the ordinary, why it matters, and that the rest is normal ──
 const HOT = 0.9, YIELDS = { us2y: '2-year', us5y: '5-year', us10y: '10-year', us30y: '30-year' };

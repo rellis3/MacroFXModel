@@ -46,9 +46,9 @@ const pc = v => (!fin(v) ? '–' : Math.abs(v) < 0.005 ? 'at the price' : `${v >
 /** The tags a card can carry. `tone` drives the colour only; `why` is the sentence shown on hover. */
 export const TAGS = {
   validated: { label: 'Tested', tone: 'up' },
-  underpowered: { label: 'Underpowered', tone: 'gold' },
-  null: { label: 'Null vs placebo', tone: 'dn' },
-  descriptive: { label: 'Descriptive', tone: 'flat' },
+  underpowered: { label: 'Too little data to tell', tone: 'gold' },
+  null: { label: 'Tested: no better than chance', tone: 'dn' },
+  descriptive: { label: 'A description', tone: 'flat' },
   noeffect: { label: 'No effect found', tone: 'flat' },
   na: { label: 'Untested here', tone: 'flat' },
 };

@@ -35,7 +35,7 @@ test('the line says how far, the dealers\' state, the headline walls and the cro
 
 test('the plain words say the same figures once, explain a crowded trade, and name no direction', () => {
   const p = plainLead({ name: 'EUR/USD', core: GOLD, used: 0.68, today: { opt: 0.41 }, cot: COT.instruments.EURUSD, skew: SKEW.rows[0], now: NOW }).map(x => x.text);
-  assert.equal(p[0], 'Options expect EUR/USD to move about 0.41% either way today. It has covered 68% of a normal day so far.');
+  assert.equal(p[0], 'Options price an average day of about 0.41% either way for EUR/USD over the next month. Today it has covered 68% of its usual high-to-low range.');
   assert.match(p[1], /heavily short.*may have to buy back.*protect against a fall than a rise/); assert.match(p[2], /strike in reach is 3489\.3 .*straight through/); assert.doesNotMatch(p[2], /3989/);
   assert.match(plainLead({ name: 'Gold', core: GOLD, used: 1.2, now: NOW })[0].text, /about 5\.3% either way over the next 27 days\. It has already covered more than a normal day/); assert.deepEqual(plainLead({ core: null, now: NOW }), []);
 });

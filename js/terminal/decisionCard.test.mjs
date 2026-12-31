@@ -69,3 +69,5 @@ test('the panel draws both kinds, escapes text, and is empty with nothing to sho
   assert.match(panelHtml(null, NOW, { failed: true }), /could not be read/);
   const x = panelHtml({ upcoming: [{ ...c.upcoming[0], bank: '<b>x</b>' }], decided: [] }, NOW); assert.ok(!x.includes('<b>x</b>'));
 });
+{ const { bankPriced } = await import('./decisionCardView.js'), n = { ccy: 'GBP', ms: Date.parse('2027-02-04T12:00:00Z') };
+  const A = (await import('node:assert/strict')).default; A.match(bankPriced({ data: { banks: { GBP: { meetings: [{ date: '2027-02-04', stepBp: 13.5, cumBp: 13.5 }] } } } }, n), /54% of a 25bp hike/); A.equal(bankPriced(null, n), null); }

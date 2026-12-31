@@ -41,7 +41,7 @@ export function planLine(o) {
   if (lean) parts.push({ key: 'call', tone: lean.tone, text: lean.text });
   else parts.push({ key: 'call', tone: call === 'LONG' ? 'up' : call === 'SHORT' ? 'dn' : '', text: call ? `${CALL[call] ?? 'No call today'}${(call === 'LONG' || call === 'SHORT') && c?.tag !== 'V' ? ' (untested inputs)' : ''}` : 'No card for this market today' });
   const r = roomLeft(m, o.medianPct);
-  parts.push({ key: 'room', tone: r && r.share >= 1 ? 'gold' : '', text: !r ? 'Room left: needs a live price and today\'s lines' : r.share >= 1 ? `The median day is used up: ${Math.round(r.share * 100)}% of it (${distText(inst, r.used)}) has traded` : `${Math.round(r.share * 100)}% of the median day used, about ${distText(inst, r.left)} of it left` });
+  parts.push({ key: 'room', tone: r && r.share >= 1 ? 'gold' : '', text: !r ? 'Room left: needs a live price and today\'s lines' : r.share >= 1 ? `The median day is used up: ${Math.round(r.share * 100)}% of it (${distText(inst, r.used)}) has traded` : `${Math.round(r.share * 100)}% of a normal day's range has traded. Half of all days go further than a normal day, so this is not a limit` });
   const u = untouched(o.rows, m?.last), one = (x, w) => (x ? `${w} ${px(x.price)} (${plainLines(x.labels?.find((l, i) => x.kinds[i] === 'line') ?? x.labels?.[0] ?? '')}, ${distText(inst, x.price - m.last)} away)` : `none ${w}`);
   parts.push({ key: 'line', tone: '', text: !fin(m?.last) ? 'Next level not traded yet: needs a live price' : !u.above && !u.below ? (o.lineWhy ? `No forecast lines: ${o.lineWhy}` : 'Every level on the list has traded today') : `Next level not traded yet: ${one(u.above, 'above')}; ${one(u.below, 'below')}` });
   const e = (o.events ?? [])[0];

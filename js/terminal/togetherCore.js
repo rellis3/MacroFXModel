@@ -37,12 +37,15 @@ export function together(resp, now = Date.now()) {
   return { asOf, group: best?.g ?? [], avg: best?.avg ?? null, alone: lone, links };
 }
 /** Today's line: one bet or several, and any usual link that is not holding. */
-export function togetherLine(t) {
+export function togetherLine(t, now = {}) {
   if (!t) return ''; const out = [], off = t.links.filter(l => l.state !== 'holding');
   if (t.group.length) { const [a, b] = t.group.map(c => `${LEG[c][0].slice(0, 3)}/${LEG[c][0].slice(3)}`); out.push(`${cap(list(t.group.map(the)))} have been moving almost as one against the dollar, so ${a} and ${b} together are close to one bigger bet, not two.`); }
   if (t.alone) out.push(`${cap(the(t.alone))} goes its own way the most.`);
   if (off.length) out.push(off.slice(0, 2).map(l => `The usual link between ${l.t} ${l.state === 'backwards' ? 'is running backwards' : 'is not showing'} at the moment.`).join(' '));
-  else if (t.links.length) out.push('The usual links between markets are holding: for example, gold tends to fall on days the dollar rises.');
+  else if (t.links.length) {
+    const s = v => (fin(v) && Math.abs(v) >= 0.4 ? Math.sign(v) : 0), g = s(now.gold), u = s(now.usd), odd = g && g === u;
+    out.push(`Over three months the usual links between markets have held${odd ? `, but not today for gold: it usually moves against the dollar, and both are ${g > 0 ? 'up' : 'down'}.` : ': for example, gold tends to fall on days the dollar rises.'}`);
+  }
   return out.join(' ');
 }
 const ST = { holding: 'holding', quiet: 'not showing', backwards: 'running backwards' };

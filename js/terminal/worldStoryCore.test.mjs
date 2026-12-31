@@ -40,3 +40,9 @@ test('an old 2-year yield is stood in for by the rate futures, labelled; an old 
   const old = { data: { ccys: { GBP: { gap: { ok: true, bp: -32, date: '2026-12-17', ageBd: 8, chg: { d5: { bp: 0 }, d20: { bp: 0 } } } } } } };
   const p = why('GBP', { today: -0.6, week: 0, rr: old, cbx, now }); assert.match(p.text, /fallen 0\.27 points against the US one in four weeks \(rate futures to 29 Dec; its 2-year yield is not current\)/); assert.equal(p.fit, 'Rates point the same way as the move.');
 });
+test('a headline whose price is nowhere near the market is not offered as the news behind a move (31 Dec 2026)', async () => {
+  const { levelOff } = await import('./worldStoryCore.js'), live = { markets: { NZDUSD: { last: 0.533 }, EURUSD: { last: 1.057 }, USDJPY: { last: 162.5 } } };
+  assert.equal(levelOff('New Zealand Dollar softens below 0.6500 after China PMI data', 'NZD', live), true);
+  for (const [t, c] of [['Euro falls below 1.0600', 'EUR'], ['EUR/GBP slips to 0.8340', 'EUR'], ['Yen holds near 162.40', 'JPY'], ['Euro inflation slows to 1.75% in the year', 'EUR'], ['Kiwi slides', 'NZD']]) assert.equal(levelOff(t, c, live), false, t);
+  assert.equal(levelOff('Kiwi below 0.6500', 'NZD', null), false);
+});

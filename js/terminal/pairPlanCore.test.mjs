@@ -30,7 +30,7 @@ test('the next level not traded yet is the page\'s one nearest level each side: 
 test('the line: call or no call, room left, next untouched line, next release; a description and no instruction', () => {
   const p = planLine({ inst: 'EURUSD', name: 'EUR/USD', card: { call: 'FLAT' }, m, medianPct: 0.482, rows, events, now });
   assert.deepEqual(p.parts.map(x => x.key), ['call', 'room', 'line', 'event']);
-  assert.match(p.text, /^No call today\. \d+% of the median day used, about \d+ pips of it left\. Next level not traded yet: above 1\.06494 \(usual high, \d+ pips away\); below 1\.05878 \(big-day low, \d+ pips away\)\. Next release: USD FOMC Meeting Minutes, Wed 30 Dec 19:00 London, in 8h 30m\.$/);
+  assert.match(p.text, /^No call today\. \d+% of a normal day's range has traded\. Half of all days go further than a normal day, so this is not a limit\. Next level not traded yet: above 1\.06494 \(usual high, \d+ pips away\); below 1\.05878 \(big-day low, \d+ pips away\)\. Next release: USD FOMC Meeting Minutes, Wed 30 Dec 19:00 London, in 8h 30m\.$/);
   assert.doesNotMatch(p.text, /\b(buy|sell|entry|stop|target|edge|promising|signal)\b/i);
   const h = planHtml(p); assert.match(h, /class="pp-line"/); assert.match(h, /a description, not a tested signal/); assert.equal((h.match(/class="pp-part/g) ?? []).length, 4);
   const long = planLine({ inst: 'NQ', card: { call: 'LONG', tag: 'U' }, m: null, rows: [], events: [], now });

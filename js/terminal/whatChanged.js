@@ -61,7 +61,7 @@ export function diffBooks(prev, cur) {
   const out = [];
   if (!prev || !cur) return out;
   const sameTone = (prev.toneFrom ?? 'desk') === (cur.toneFrom ?? 'desk');   // a word from the core and a word from the desk are two measures: a change of source is not a change of tone
-  if (sameTone && prev.tone !== cur.tone && (prev.tone || cur.tone)) out.push({ kind: 'tone', key: 'tone', title: `Global tone ${word(prev.tone)} → ${word(cur.tone)}`, detail: prev.conviction || cur.conviction ? `conviction ${prev.conviction ?? '?'} → ${cur.conviction ?? '?'}` : 'the core risk state', weight: 6, dir: 0 });
+  if (sameTone && prev.tone !== cur.tone && (prev.tone || cur.tone)) out.push({ kind: 'tone', key: 'tone', title: `The market mood went from ${word(prev.tone)} to ${word(cur.tone)}`, detail: prev.conviction || cur.conviction ? `conviction ${prev.conviction ?? '?'} → ${cur.conviction ?? '?'}` : 'the site\'s one risk reading, built from shares, volatility and credit', weight: 6, dir: 0 });
   else if (sameTone && prev.conviction && cur.conviction && prev.conviction !== cur.conviction) out.push({ kind: 'tone', key: 'conviction', title: `Global conviction ${prev.conviction} → ${cur.conviction}`, detail: `tone still ${word(cur.tone)}`, weight: 2, dir: 0 });
   for (const c of new Set([...Object.keys(prev.biases ?? {}), ...Object.keys(cur.biases ?? {})])) {
     const a = prev.biases?.[c] ?? null, b = cur.biases?.[c] ?? null; if (a === b) continue;
@@ -105,7 +105,7 @@ export function stressChanges(prev, cur) {
   for (const t of cur.tiles) {
     const p = before[t.id]; if (!p || p.level === t.level) continue;
     const d = (LEVEL[t.level] ?? 0) - (LEVEL[p.level] ?? 0);
-    out.push({ kind: 'stress', key: t.id, title: `${t.label} ${p.level} → ${t.level}`, detail: `${p.detail ?? ''} → ${t.detail ?? ''}`, weight: 1 + 1.5 * Math.abs(d), dir: sgn(d) });
+    out.push({ kind: 'stress', key: t.id, title: `${t.label === 'Dollar basis plus expected rate moves' ? 'The cost of borrowing dollars abroad' : t.label} went from ${p.level} to ${t.level}`, detail: `${p.detail ?? ''} → ${t.detail ?? ''}`, weight: 1 + 1.5 * Math.abs(d), dir: sgn(d) });
   }
   return out;
 }
@@ -131,7 +131,7 @@ export function chainFlips(log, sinceMs, untilMs = Infinity, bookInsts = []) {
     const label = String(e.label ?? link).replace(/^Chain link broken:\s*/, '');
     return e.event === 'started'
       ? { kind: 'chain', key: link, change: 'broke', title: `${label}: holding → broken`, detail: asJudged(e), weight: 2 + (touches ? 1.5 : 0), dir: 1, at: e.at }
-      : { kind: 'chain', key: link, change: 'healed', title: `${label}: broken → no longer broken`, detail: asJudged(e), weight: 1 + (touches ? 1 : 0), dir: -1, at: e.at };
+      : { kind: 'chain', key: link, change: 'healed', title: `${label}: moving as usual again`, detail: asJudged(e), weight: 1 + (touches ? 1 : 0), dir: -1, at: e.at };
   });
 }
 

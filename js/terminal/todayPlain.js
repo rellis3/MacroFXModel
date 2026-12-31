@@ -6,6 +6,7 @@
 // points the way a currency moved, it says there is no clear reason; it never picks one. The full text, unchanged, is what the fold opens. Pure: no DOM, no fetch.
 // Tested in todayPlain.test.mjs.
 import { esc, NAME, BANK, whyHtml, pickHeadlines } from './worldStoryCore.js';
+import { closuresBetween } from '../marketCalendars.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), cap = s => (s ? s[0].toUpperCase() + s.slice(1) : ''), L = { timeZone: 'Europe/London' };
 const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
@@ -39,12 +40,19 @@ export function howItWorks(x) { const ks = [...new Set([...(sharesFact(x) ? ['sh
 /**
  * One currency in one sentence: "The dollar is firm because X and Y." (owner, 2026-12-30: "to the point analysis instead of proof and reason. USD is strong because xyz"). x = why()'s
  * answer. "because" needs a fact on the side of the move; "partly because" when another fact stands against it; with none on its side it says there is no clear reason.
+ * Today's move is only "because" of something that moved today (2026-12-31: "the franc is weak today because expected rates have slipped over the past month" explained nothing about
+ * today). A pull that has built over weeks is said as the bigger picture behind it.
  */
+const FRESH = new Set(['bonds', 'shares', 'oil', 'metals']), isFresh = f => FRESH.has(f.k) || !!f.today;
 export function plainParts(x) {
   if (!x) return null; const sf = sharesFact(x), F = sf ? [sf, ...x.facts.filter(f => f.k !== 'mood')] : x.facts, say = fs => fs.map(f => plainFact(f, x.ccy)).filter(Boolean), b = x.facts.find(f => f.k === 'bank'), bank = b && fin(b.prob) && Math.abs(b.prob) >= EXPECT ? { s: Math.sign(b.prob), t: `markets expect ${BANK[x.ccy]} to ${b.prob > 0 ? 'raise' : 'cut'} rates on ${dm(b.date)}` } : null;
   const nm = cap(the(x.ccy)), side = s => [...say(F.filter(f => f.side === s)).slice(0, bank?.s === s ? 1 : 2), ...(bank?.s === s ? [bank.t] : [])];
   if (!x.dir) { const up = side(1), dn = side(-1), one = up.length && !dn.length ? up : dn.length && !up.length ? dn : null; return { a: `${nm} has barely moved`, b: one ? `, even though ${list(one)}.` : '.' }; }
   const same = side(x.dir), opp = side(-x.dir), a = `${nm} is ${String(x.move).replace(/^(\w+) today(?:, (\w+) over the week)?.*$/, (_, w, k) => (w === 'Flat' && k ? `flat today and ${k} over the week` : `${w.toLowerCase()} today`))}`;
+  if (same.length && !/^Flat today/.test(x.move)) {
+    const on = F.filter(f => f.side === x.dir), now = say(on.filter(isFresh)).slice(0, 2), bg = [...say(on.filter(f => !isFresh(f))).slice(0, 1), ...(bank?.s === x.dir ? [bank.t] : [])];
+    return { a, b: now.length ? ` ${opp.length ? 'partly ' : ''}because ${list(now)}.${bg.length ? ` Behind it: ${list(bg)}.` : ''}` : `, with no clear trigger. The bigger picture points the same way: ${list(bg)}.` };
+  }
   if (same.length) return { a, b: ` ${opp.length ? 'partly ' : ''}because ${list(same)}.` };
   const KN = { rates: 'interest rates', bonds: "today's yields", mood: 'the market mood', data: 'the latest data', oil: 'the oil price', metals: 'the copper price', shares: 'shares' }, ag = [...new Set(F.filter(f => f.side === -x.dir).map(f => KN[f.k]).filter(Boolean))];
   return { a, b: `${ag.length ? `, even though ${list(ag)} ${ag.length > 1 || /s$/.test(ag[0]) || ag[0] === 'the latest data' ? 'point' : 'points'} the other way` : ', with no clear reason in the data'}.${x.head ? ` The news: \u201C${x.head.title}\u201D.` : ''}` };
@@ -72,6 +80,12 @@ export const marketHow = id => MARKET.find(([rx]) => rx.test(id ?? ''))?.[1] ?? 
 export function plainLean(r) {
   if (!Array.isArray(r?.votes)) return null; if (!r.votes.length) return 'Nothing points clearly either way.';
   const pair = /^[A-Z]{6}$/.test(r.id) && NAME[r.id.slice(0, 3)] && NAME[r.id.slice(3)], by = new Map(); for (const v of r.votes) by.set(v.k, (by.get(v.k) ?? 0) + v.side);
+  // a market that is not a pair: "the dollar points down" read as a falling dollar (2026-12-31), so the push is said as help or weight on the market itself
+  if (!pair) {
+    const W = { dollar: ['a softer dollar', 'a stronger dollar'], mood: ['easier borrowing for companies', 'dearer borrowing for companies'], rates: ['the move in yields', 'the move in yields'], oil: ['the oil price', 'the oil price'], metals: ['the copper price', 'the copper price'], data: ['the latest data', 'the latest data'] };
+    const g = s => [...by].filter(([, n]) => Math.sign(n) === s).map(([k]) => W[k]?.[s > 0 ? 0 : 1] ?? k), u = g(1), d = g(-1), t = [u.length ? `${list(u)} ${u.length > 1 ? 'help' : 'helps'} it` : '', d.length ? `${list(d)} ${d.length > 1 ? 'weigh' : 'weighs'} on it` : ''].filter(Boolean); if (r.lean === 'down') t.reverse();
+    return t.length ? `${cap(t.join(', but '))}.` : 'Nothing points clearly either way.';
+  }
   const KN = { rates: pair ? 'interest rates' : 'yields', data: 'the latest data', mood: pair ? 'the market mood' : 'risk mood', oil: 'the oil price', metals: 'the copper price', dollar: 'the dollar' };
   const ks = s => [...by].filter(([, n]) => Math.sign(n) === s).map(([k]) => KN[k] ?? k), one = xs => xs.length === 1 && !/^(interest rates|yields|the latest data)$/.test(xs[0]);
   const side = s => { const xs = ks(s); return xs.length ? `${list(xs)} ${pair ? `${one(xs) ? 'favours' : 'favour'} ${the(s > 0 ? r.id.slice(0, 3) : r.id.slice(3))}` : `${one(xs) ? 'points' : 'point'} ${s > 0 ? 'up' : 'down'}`}` : ''; };
@@ -90,6 +104,13 @@ export function howItFits(v, i = {}) {
   return out.join(' ');
 }
 
+/** Which big stock markets are shut or close early today, in a sentence; '' on an ordinary day. The site's own list of exchange days (js/marketCalendars.js), the one the Calendar prints. */
+export function shutToday(now = Date.now()) {
+  const d = new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), xs = closuresBetween(d, d); if (!xs.length) return '';
+  const early = c => /^early/.test(c.kind), nm = c => `the ${String(c.market).replace(/^the /i, '')}`, t = xs.map(c => (early(c) ? `${nm(c)} closes early${/\(([^)]+)\)/.test(c.kind) ? ` (${/\(([^)]+)\)/.exec(c.kind)[1]})` : ''}` : `${nm(c)} is shut`));
+  return `Not a normal day: ${list([...new Set(t)])}. With fewer people trading, small news can move prices further than usual.`;
+}
+
 /** The answer at the top of the page: [{ k, text }], each one or two sentences, a missing figure's line left out. v = fxMorningCore build(), i = storyData inputs. */
 export function brief(v, i = {}) {
   const out = [], now = i.now ?? Date.now(), top = v?.ok ? v.pairs?.[0] : null, a = v?.ccys?.[0], z = v?.ccys?.at(-1);
@@ -101,7 +122,9 @@ export function brief(v, i = {}) {
     const rng = !top ? '' : top.usedPct >= 100 ? ', and it has already had more than a normal day\'s range' : top.usedPct != null && top.usedPct <= 40 ? ', with only a small range so far' : '';
     out.push({ k: 'Currencies', text: `${ends}${top ? ` The clearest pair is ${top.base}/${top.quote}: ${top.dir} today${rng}.` : ' No pair stands out.'}` });
   }
-  const h = pickHeadlines(i.news, { now, max: 1 })[0]; if (h) out.push({ k: 'The story', text: `\u201C${h.title}\u201D`, link: h.link });
+  // the News tab's own two or three stories in their short form (2026-12-31: a pasted headline said nothing about copper up 11% or why oil was up); a headline only when it has none
+  const st = (i.story ?? []).filter(r => r.short); if (st.length) out.push({ k: 'The story', text: st.slice(0, 3).map(r => r.short).join(' ') });
+  const h = st.length ? null : pickHeadlines(i.news, { now, max: 1 })[0]; if (h) out.push({ k: 'The story', text: `\u201C${h.title}\u201D`, link: h.link });
   const m = i.live?.markets ?? {}, sp = m.SPX500?.chgPct, mo = i.risk?.data?.components?.spxTrend?.ret20Pct, w = x => (Math.abs(x) < 0.1 ? 'flat' : `${x > 0 ? 'up' : 'down'} ${Math.abs(x).toFixed(1)}%`);
   if (fin(sp)) { const o = [['GOLD', 'gold'], ['BRENT', 'oil']].filter(([k]) => fin(m[k]?.chgPct)).map(([k, n]) => `${n} is ${w(m[k].chgPct)}`); out.push({ k: 'Markets', text: `US shares are ${w(sp)} today${fin(mo) && Math.abs(mo) >= 1 && Math.abs(sp) >= 0.1 && Math.sign(mo) !== Math.sign(sp) ? `, against a month that has been ${mo > 0 ? 'good' : 'poor'} for them` : ''}.${o.length ? ` ${cap(list(o))}.` : ''}` }); }
   const J = howItFits(v, i); if (J) out.push({ k: 'How it fits', text: J });
@@ -110,7 +133,11 @@ export function brief(v, i = {}) {
   const dir = fin(s?.hiking) && fin(s?.cutting) ? (s.hiking > s.cutting * 1.5 ? 'More central banks are raising rates than cutting.' : s.cutting > s.hiking * 1.5 ? 'More central banks are cutting rates than raising.' : 'Central banks are split between raising and cutting.') : '', ex = nx ? `Markets expect ${BANK[nx.ccy]} to ${nx.market.next.prob > 0 ? 'raise' : 'cut'} on ${dm(nx.market.next.date)}.` : '';
   if (dir || ex) out.push({ k: 'Rates', text: [dir, ex].filter(Boolean).join(' ') });
   const LB = { funding: 'overnight dollar borrowing', credit: 'company credit', basis: 'borrowing dollars abroad', em: 'emerging markets', liquidity: 'Fed liquidity', tp: 'long-dated US debt' }, red = (i.stress?.tiles ?? []).filter(t => t.level === 'stress').map(t => LB[t.id] ?? String(t.label).toLowerCase());
-  if (red.length) out.push({ k: 'Watch', text: `There is strain in ${list(red)}.` });
+  if (red.length) {
+    const T = i.stress.tiles, calm = T.find(t => t.id === 'risk')?.level === 'ok', only = red.length === 1 && T.find(t => t.id === 'funding')?.level === 'stress', ye = /-(12-2[0-9]|12-3[01]|03-(2[5-9]|3[01])|06-(2[5-9]|30)|09-(2[5-9]|30))$/.test(new Date(now).toISOString().slice(0, 10));
+    out.push({ k: 'Watch', text: `${only ? `Banks are paying more than usual to borrow dollars overnight${ye ? ', which is common as a quarter or year ends' : ''}.` : `There is strain in ${list(red)}.`}${calm ? ' It has not spread: the site\'s market warning lights are off.' : ''}` });
+  }
+  if (i.shut) out.push({ k: 'Trading', text: i.shut });
   const d = (i.cal ?? []).filter(r => fin(r.ms) && r.ms > now && r.kind !== 'holiday' && r.tier === 1).sort((p, q) => p.ms - q.ms)[0];
   if (d) { const td = dayL(d.ms) === dayL(now), nm = `${d.ccy} ${d.event}`; out.push({ k: 'Next', text: td ? `The next big release is today at ${hm(d.ms)}: ${nm}.` : `No big release until ${dayL(d.ms)}: ${nm}${d.certainty === 'expected' ? ' (date expected, not confirmed)' : ''}.` }); }
   return out;

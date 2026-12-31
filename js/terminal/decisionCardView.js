@@ -2,6 +2,7 @@
 // One card per central-bank decision in the next ten days: what is priced, consensus, what would surprise, the size the options price and past decisions
 // gave, and the tested lean (the Fed only). Decisions of the last 36 hours get an AFTERWARDS card: the print against consensus and each market's first half
 // hour against its usual. Neutral colours for size; nothing here says which way to trade. Pure (HTML strings); tested in decisionCard.test.mjs.
+import { meetingRead } from '../core/catalysts.js';
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const pc = v => (fin(v) ? `${v.toFixed(2)}%` : '–');
@@ -60,6 +61,10 @@ const BANK_OF = { USD: 'Fed', EUR: 'ECB', GBP: 'BoE', JPY: 'BoJ', CHF: 'SNB', CA
 export function nextDecisions(rows, now, n = 3) {
   const seen = new Set();
   return (rows ?? []).filter(r => r.kind === 'decision' && r.ms > now).sort((a, b) => a.ms - b.ms).filter(r => !seen.has(r.ccy) && seen.add(r.ccy)).slice(0, n).map(r => ({ ms: r.ms, bank: BANK_OF[r.ccy] ?? r.ccy, ccy: r.ccy, key: r.key }));
+}
+/** What the core prices for a bank's meeting the catalyst list does not reach yet (it stops about a month out): the meeting of the same day on /api/core/cb-pricing, the Rates tab's own figure. */
+export function bankPriced(cbp, n) {
+  const day = new Date(n.ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), m = cbp?.data?.banks?.[n.ccy]?.meetings?.find(x => Math.abs(Date.parse(x.date) - Date.parse(day)) <= 864e5); return meetingRead(m, n.ccy)?.priced ?? null;
 }
 const RATES_LINK = '<a href="#macro/policy" data-dc-rates title="Rates, Rates and central banks: every bank meeting by meeting">priced paths on Rates \u203a</a>';
 export function nextChipsHtml(next, now) {

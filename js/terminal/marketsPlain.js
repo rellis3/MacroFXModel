@@ -36,10 +36,16 @@ export function assetsSay(L) {
   out.push({ k: 'Moving most', text: big.length ? `${cap(list(big.slice(0, 4).map(one)))}${big.length > 4 ? `, and ${big.length - 4} more,` : ''} ${big.length > 1 ? 'have' : 'has'} moved further from today's open than on a normal day.` : `Nothing has moved further than on a normal day yet. The furthest is ${one(by[0])}.` });
   out.push({ k: 'The rest', text: quiet > all.length / 2 ? `Most markets are quiet: ${quiet} of ${all.length} have made less than half a normal day's move.` : `It is a busy day: only ${quiet} of ${all.length} markets have made less than half a normal day's move.` });
   const full = all.filter(m => fin(m.rangeUsed) && m.rangeUsed >= 1).sort((a, b) => b.rangeUsed - a.rangeUsed);
-  if (full.length) out.push({ k: 'Range', text: `${cap(list(full.slice(0, 4).map(m => m.n)))}${full.length > 4 ? ` and ${full.length - 4} more` : ''} ${full.length > 1 ? 'have' : 'has'} already covered a normal day's range, high to low.` });
+  if (full.length) out.push({ k: 'Range', text: `${cap(list(full.slice(0, 4).map(m => m.n)))}${full.length > 4 ? ` and ${full.length - 4} more` : ''} ${full.length > 1 ? 'have' : 'has'} already covered a normal day's range. That counts the whole swing from low to high, not just where price is now.` });
   return { rows: out };
 }
 /** The card, in Today's own look. */
 export const sayHtml = (x, title) => (x?.rows?.length ? `<div class="card fxm wst tdy"><div class="fxm-h"><span class="lbl">${esc(title)}</span></div>${x.rows.map(r => `<div class="wst-r tdy-r"><span class="wst-k">${esc(r.k)}</span><span class="wst-t">${esc(r.text)}</span></div>`).join('')}</div>` : '');
-export const worldHtml = m => { const x = worldSay(m); return sayHtml(x, `The markets in short: ${x?.day}'s close`); };
-export const assetsHtml = L => sayHtml(assetsSay(L), 'Today in short');
+/** What the same markets have done since that close, so a page about Wednesday does not hide a Thursday that went the other way (2026-12-31). L = /api/market-live .markets, null while shut. */
+export function sinceClose(L) {
+  const f = [['SPX500', 'US shares', MIN.shares, 1], ['GOLD', 'gold', MIN.gold], ['BRENT', 'Brent oil', MIN.oil], ['COPPER', 'copper', 1]].filter(([k]) => fin(L?.[k]?.chgPct)); if (!f.length) return null;
+  const mv = f.filter(([k, , min]) => dir(L[k].chgPct, min)).map(([k, n, , many]) => `${n} ${many ? 'are' : 'is'} ${L[k].chgPct > 0 ? 'up' : 'down'} ${Math.abs(L[k].chgPct).toFixed(1)}%`); return { k: 'Today so far', text: mv.length ? `${cap(list(mv))}.` : 'Little has moved since midnight.' };
+}
+export const worldHtml = (m, L = null) => { const x = worldSay(m), t = x && sinceClose(L); if (t) x.rows.push(t); return sayHtml(x, `The markets in short: ${x?.day}'s close`); };
+/** story = the News tab's rows (tabsPlain.js newsSay): the reason behind the big movers, in its short form. */
+export const assetsHtml = (L, story = null) => { const x = assetsSay(L), t = (story ?? []).filter(r => r.short); if (x && t.length) x.rows.splice(1, 0, { k: 'Why', text: t.map(r => r.short).join(' ') }); return sayHtml(x, 'Today in short'); };

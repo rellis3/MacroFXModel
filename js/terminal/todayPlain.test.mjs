@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, plainWhyHtml } from './todayPlain.js';
+import { shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, plainWhyHtml } from './todayPlain.js';
 const x = o => ({ ccy: 'JPY', move: 'Strong today, flat over the week', dir: 1, facts: [], head: null, text: 'Full text (29 Dec).', fit: '', next: '', ...o });
 test('no fact on the side of the move is said as no clear reason, never filled in', () => {
   const t = plainWhy(x({ facts: [{ k: 'rates', side: -1, span: 'month' }, { k: 'mood', side: -1 }], head: { title: 'Yen gains on talk', src: 'FXStreet', ms: 0 } }));
@@ -7,8 +7,9 @@ test('no fact on the side of the move is said as no clear reason, never filled i
 });
 test('a currency is where it is because of the facts on that side; partly, when another stands against it', () => {
   const f = [{ k: 'rates', side: 1, span: 'month' }, { k: 'bank', side: 0, prob: 0.84, date: '2027-01-27' }];
-  assert.equal(plainWhy(x({ ccy: 'USD', move: 'Firm today and strong over the week', facts: f })), 'The dollar is firm today because US yields have risen over the past month and markets expect the Fed to raise rates on 27 Jan.');
-  assert.match(plainWhy(x({ ccy: 'USD', facts: [...f, { k: 'data', side: -1 }] })), /partly because/); assert.match(plainWhy(x({ dir: -1, move: 'Weak today, flat over the week', facts: [] })), /no clear reason/);
+  assert.equal(plainWhy(x({ ccy: 'USD', move: 'Firm today and strong over the week', facts: f })), 'The dollar is firm today, with no clear trigger. The bigger picture points the same way: US yields have risen over the past month and markets expect the Fed to raise rates on 27 Jan.');   // a month's pull is not today's reason (2026-12-31)
+  assert.equal(plainWhy(x({ ccy: 'USD', move: 'Firm today and strong over the week', facts: [{ k: 'bonds', side: 1 }, ...f] })), 'The dollar is firm today because US yields are up today. Behind it: US yields have risen over the past month and markets expect the Fed to raise rates on 27 Jan.');
+  assert.match(plainWhy(x({ ccy: 'USD', facts: [{ k: 'bonds', side: 1 }, ...f, { k: 'data', side: -1 }] })), /partly because/); assert.match(plainWhy(x({ facts: [{ k: 'data', side: 1, today: true }] })), /because its last data beat forecasts/); assert.match(plainWhy(x({ dir: -1, move: 'Weak today, flat over the week', facts: [] })), /no clear reason/);
   assert.equal(plainWhy(x({ ccy: 'CAD', dir: 0, facts: [{ k: 'oil', side: -1 }] })), 'The Canadian dollar has barely moved, even though oil, which Canada sells, is down today.');
   assert.match(plainWhy(x({ dir: -1, move: 'Flat today, soft over the week', facts: [{ k: 'data', side: -1 }] })), /The yen is flat today and soft over the week because its last data missed/); assert.match(moreHtml(x({})), /<details.*Full text \(29 Dec\)/);
 });
@@ -24,7 +25,7 @@ test('how it fits: together, against, and nothing when nothing clear has moved',
 test('a lean says who is favoured, from its votes', () => {
   assert.equal(plainLean({ id: 'USDJPY', lean: 'up', votes: [{ k: 'rates', side: 1 }, { k: 'mood', side: 1 }] }), 'Interest rates and the market mood favour the dollar.');
   assert.equal(plainLean({ id: 'AUDUSD', lean: 'up', votes: [{ k: 'metals', side: 1 }, { k: 'rates', side: -1 }] }), 'The copper price favours the Australian dollar, but interest rates favour the dollar.');
-  assert.equal(plainLean({ id: 'GOLD', lean: 'down', votes: [{ k: 'dollar', side: -1 }] }), 'The dollar points down.'); assert.equal(plainLean({ id: 'GOLD', lean: 'none', votes: [] }), 'Nothing points clearly either way.'); assert.equal(plainLean({ id: 'GOLD' }), null);
+  assert.equal(plainLean({ id: 'GOLD', lean: 'down', votes: [{ k: 'dollar', side: -1 }] }), 'A stronger dollar weighs on it.'); assert.equal(plainLean({ id: 'GOLD', lean: 'none', votes: [] }), 'Nothing points clearly either way.'); assert.equal(plainLean({ id: 'GOLD' }), null);
 });
 test('the top answer: the ends, the clearest pair, the next release; a missing figure leaves its line out', () => {
   const now = Date.parse('2026-12-30T12:00:00Z'), v = { ok: true, ccys: [{ ccy: 'JPY', score: 2 }, { ccy: 'AUD', score: -1 }], pairs: [{ base: 'AUD', quote: 'JPY', dir: 'lower', usedPct: 137 }] };
@@ -41,4 +42,9 @@ test('a leader is named only where the strength board names one', () => {
   const v = { ok: true, ccys: [['JPY', 1], ['NZD', 0.6], ['USD', 0], ['GBP', -0.7], ['AUD', -1]].map(([ccy, score]) => ({ ccy, score })), pairs: [] }, one = ends => brief(v, { now: 1, ends })[0].text;
   assert.match(one({ leader: null, laggard: null }), /^The yen and the New Zealand dollar are the firmest today, though not clearly ahead; the Australian dollar and the pound are the softest, though not clearly behind\./);
   assert.match(one({ leader: { ccy: 'JPY' }, laggard: null }), /^The yen is the strongest currency today; the Australian dollar and/); assert.match(one({ leader: {}, laggard: {} }), /strongest currency today and the Australian dollar the weakest/);
+});
+test('Today carries the stories with their reasons, the strain in words, and a day that is not normal (31 Dec 2026)', () => {
+  const now = Date.parse('2026-12-31T09:00:00Z'), b = brief(null, { now, story: [{ k: 'Copper', short: 'Copper is up 11.3% on news of a US import tax.' }, { k: 'Also moving', text: 'x' }], stress: { tiles: [{ id: 'risk', level: 'ok' }, { id: 'funding', level: 'stress', label: 'Dollar funding' }] }, shut: shutToday(now) }), g = k => b.find(r => r.k === k)?.text;
+  assert.equal(g('The story'), 'Copper is up 11.3% on news of a US import tax.'); assert.match(g('Watch'), /borrow dollars overnight, which is common as a quarter or year ends\. It has not spread/); assert.match(g('Trading'), /German stock market is shut.*London stock market closes early \(12:30 London\)/);
+  assert.equal(shutToday(Date.parse('2026-12-16T12:00:00Z')), '');
 });

@@ -96,6 +96,12 @@ export function bondsToday(bonds, a, b = null) {
  * out: { ccy, move, facts [{ k, text, side }], fit, text }. side: +1 the fact usually goes with a stronger currency, -1 a weaker one, 0 neither. fit says which facts point the way the
  * currency has moved: a side-by-side reading, not a proof.
  */
+/** A headline that prints a price nowhere near the market ("New Zealand Dollar softens below 0.6500" with NZD/USD at 0.533, 31 Dec 2026) is not offered as the news behind a move. Only a number
+ *  on the scale of the currency's own dollar rate is judged; one about another pair, or with no live price, is left alone. */
+export function levelOff(title, ccy, live) {
+  const M = live?.markets ?? {}, p = M[`${ccy}USD`]?.last ?? M[`USD${ccy}`]?.last, pair = /\b([A-Z]{3})\/([A-Z]{3})\b/.exec(String(title)); if (!fin(p) || (pair && !pair.slice(1).includes('USD'))) return false;
+  return (String(title).match(/\b\d{1,3}\.\d{2,5}\b(?!\s?%)/g) ?? []).map(Number).some(n => n > p / 2 && n < p * 2 && Math.abs(n / p - 1) > 0.03);
+}
 export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, risk, bonds, now = Date.now() } = {}) {
   const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= 1 ? 'strong' : v > 0 ? 'firm' : v <= -1 ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
   const dir = sg(today) || sg(week), move = t === 'flat' && w === 'flat' ? 'Little moved today or this week' : t === 'flat' ? `Flat today, ${w} over the week` : w === 'flat' ? `${cap(t)} today, flat over the week` : sg(today) === sg(week) ? `${cap(t)} today and ${w === t ? 'all week' : `${w} over the week`}` : `${cap(t)} today, but ${w} over the week`;
@@ -122,12 +128,12 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   if (P?.next?.date && fin(P.next.prob)) { const p = Math.round(Math.abs(P.next.prob) * 100); facts.push({ k: 'bank', side: 0, prob: P.next.prob, date: P.next.date, text: p < 15 ? `no change is expected from ${BANK[ccy]} on ${dm(P.next.date)}` : `markets see ${pc(P.next.prob)} that ${BANK[ccy]} ${P.next.prob > 0 ? 'raises' : 'cuts'} on ${dm(P.next.date)}` }); }
   // data: the newest print with a forecast, when it is under a week old
   const L = sz ? lastSurprise(sz.data?.releases, ccy) : null;
-  if (L && now - L.ms < 7 * DAY && L.ms <= now) { const s = L.beat === 'inline' || !fin(L.z) || Math.abs(L.z) < 0.5 ? 0 : Math.sign(L.z); facts.push({ k: 'data', side: s, text: s ? `the last data ${s > 0 ? 'beat' : 'missed'} forecasts (${String(L.event).toLowerCase().replace(/\b(gdp|cpi|ppi|pmi|pce|ism)\b/g, x => x.toUpperCase())}, ${dayL(L.ms)})` : 'the last data came in about as forecast' }); }
+  if (L && now - L.ms < 7 * DAY && L.ms <= now) { const s = L.beat === 'inline' || !fin(L.z) || Math.abs(L.z) < 0.5 ? 0 : Math.sign(L.z); facts.push({ k: 'data', side: s, today: dayL(L.ms) === dayL(now), text: s ? `the last data ${s > 0 ? 'beat' : 'missed'} forecasts (${String(L.event).toLowerCase().replace(/\b(gdp|cpi|ppi|pmi|pce|ism)\b/g, x => x.toUpperCase())}, ${dayL(L.ms)})` : 'the last data came in about as forecast' }); }
   const C = cot?.data?.markets?.[ccy]; if (fin(C?.pct) && (C.pct <= 10 || C.pct >= 90)) facts.push({ k: 'positioning', side: 0, text: `speculators are already ${C.pct <= 10 ? 'heavily short' : 'heavily long'} (${dm(C.reportDate)})` });
   // the authority's own word, when it is under a week old: the intervention figure, else the newest policy item
   const mine = (official?.items ?? []).filter(x => x.ccy === ccy && now - x.ms < 7 * DAY && (x.kind === 'intervention' || x.kind === 'policy')), ofi = mine.find(x => x.kind === 'intervention') ?? mine[0] ?? null;
   if (ofi) facts.push({ k: 'official', side: 0, text: ofi.say ? `${ofi.say} (${ofi.who.replace(/^The /, 'the ')}, ${dayL(ofi.ms)})` : `${ofi.who} published \u201C${ofi.title}\u201D on ${dayL(ofi.ms)}` });
-  const h = (news ?? []).filter(x => x?.title && fin(x.ms) && dayL(x.ms) === dayL(now) && x.ms <= now + 6e4 && tierOf(x) <= 2 && leadCcy(x.title) === ccy).sort((a, b) => tierOf(a) - tierOf(b) || causeScore(b.title) - causeScore(a.title) || b.ms - a.ms)[0] ?? null;
+  const h = (news ?? []).filter(x => x?.title && fin(x.ms) && dayL(x.ms) === dayL(now) && x.ms <= now + 6e4 && tierOf(x) <= 2 && leadCcy(x.title) === ccy && !levelOff(x.title, ccy, live)).sort((a, b) => tierOf(a) - tierOf(b) || causeScore(b.title) - causeScore(a.title) || b.ms - a.ms)[0] ?? null;
   const head = h ? { title: cleanTitle(h.title), src: srcOf(h), ms: h.ms } : null;
   const same = facts.filter(f => dir && f.side === dir).map(f => f.k), opp = facts.filter(f => dir && f.side === -dir).map(f => f.k), mixed = facts.some(f => f.mixed), KN = { data: 'the data', mood: 'the mood', bonds: "today's bond market" };
   const nm = ks => list(ks.map(k => KN[k] ?? k)), pt = ks => (ks.length > 1 || ks[0] === 'rates' || ks[0] === 'metals' ? 'point' : 'points');

@@ -111,8 +111,8 @@ const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/Lo
 export function soToday(p) {
   const bits = [];
   if (!p.other) bits.push(p.weekSame === true ? `${p.dir} today and over the week` : p.weekSame === false ? `${p.dir} today, against the week's direction` : `${p.dir} today`);
-  if (p.usedPct != null) bits.push(p.usedPct >= 100 ? 'already had more than a normal day\'s range' : p.usedPct >= 80 ? 'most of a normal day\'s range is used' : p.usedPct <= 40 ? 'a small range so far' : 'about half to three quarters of a normal day so far');
-  if (p.crowd) bits.push(`speculators are crowded ${p.crowd.side}${p.crowd.sym ? ` ${p.crowd.sym}` : ''}`);
+  if (p.usedPct != null) bits.push(p.usedPct >= 100 ? 'already had more than a normal day\'s range' : p.usedPct >= 80 ? 'most of a normal day\'s range is used' : p.usedPct <= 40 ? 'a small range so far' : `about ${p.usedPct <= 57 ? 'half' : p.usedPct <= 70 ? 'two thirds' : 'three quarters'} of a normal day so far`);
+  if (p.crowd) bits.push(`speculators are crowded ${p.crowd.side}${p.crowd.sym && !p.other ? ` ${p.crowd.sym}` : ''}`);
   const e = (p.sheet?.events ?? [])[0]; if (e) bits.push(`${e.ccy} ${e.name} at ${hm(e.ms)}`);
   const s = bits.join('; '); return s ? s[0].toUpperCase() + s.slice(1) + '.' : '';
 }
@@ -123,7 +123,7 @@ const usedCell = p => (p.usedPct == null ? '<span class="muted">\u2013</span>'
   : `<span class="fxm-bar" title="${esc(`${p.usedPct}% of the median day used${p.basis === 'qlike' ? ' (QLIKE lines)' : ''}${p.wasUsedPct != null && p.basis === 'qlike' ? `; on the fitted forecast this read ${p.wasUsedPct}% until 30 Dec 2026` : ''}`)}"><i class="${p.usedPct >= 100 ? 'over' : ''}" style="width:${Math.min(100, p.usedPct)}%"></i></span> <b class="mono">${p.usedPct}%</b>${fin(p.leftPips) && p.leftPips >= 1 ? `<br><span class="muted mono">${Math.round(p.leftPips)} ${esc(p.unit)} left</span>` : p.usedPct >= 100 ? '' : ''}`);
 const lvl = (l, arrow, unit) => (l ? `<span class="fxm-lv" title="${esc(`${l.label}${l.more ? ` and ${l.more} more at this price` : ''}: not traded yet today${l.p != null ? `; ${Math.round(l.p * 100)}% chance of trading by 22:00 London` : ''}`)}">${arrow} <b class="mono">${px(l.price)}</b> <span class="muted">${esc(l.label)}${fin(l.pips) ? ` \u00b7 ${Math.round(l.pips)} ${esc(unit)}` : ''}${l.p != null ? ` \u00b7 ${Math.round(l.p * 100)}%` : ''}</span></span>` : `<span class="muted">${arrow} none left untouched</span>`);
 const levelsCell = p => (p.sheet ? `${lvl(p.sheet.above, '\u25B4', p.unit)}<br>${lvl(p.sheet.below, '\u25BE', p.unit)}` : '<span class="muted">\u2013</span>');
-const crowdCell = p => (p.crowd ? `<span class="chip gold" title="CFTC positions: speculators sit in the top or bottom tenth of their own history${p.crowd.pct != null ? ` (${p.crowd.pct}th percentile)` : ''}">crowded ${esc(p.crowd.side)}${p.crowd.sym ? ` ${esc(p.crowd.sym)}` : ''}</span>` : '<span class="muted">\u2013</span>');
+const crowdCell = p => (p.crowd ? `<span class="chip gold" title="CFTC positions: speculators sit in the top or bottom tenth of their own history${p.crowd.pct != null ? ` (${p.crowd.pct}th percentile)` : ''}">crowded ${esc(p.crowd.side)}${p.crowd.sym && !p.other ? ` ${esc(p.crowd.sym)}` : ''}</span>` : '<span class="muted">\u2013</span>');
 const callCell = p => (p.call ? `<span class="chip ${p.call === 'LONG' ? 'up' : p.call === 'SHORT' ? 'dn' : ''}">${esc(CALL_WORD[p.call] ?? p.call)}</span>${p.grade && p.call !== 'FLAT' ? ` <span class="muted">${esc(p.grade)}</span>` : ''}` : '<span class="muted">\u2013</span>');
 const row = p => `<tr data-fxm-open="${esc(p.name)}" tabindex="0" title="Open ${esc(p.other ? p.label : `${p.base}/${p.quote}`)} on the Pair page">
 <td data-l="Market"><b>${p.other ? esc(p.label) : `${esc(p.base)}/${esc(p.quote)}`}</b>${p.sheet?.price != null ? `<br><span class="mono muted">${px(p.sheet.price)}</span>` : ''}</td>

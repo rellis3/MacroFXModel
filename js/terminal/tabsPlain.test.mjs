@@ -39,3 +39,8 @@ test('Book: the ranking is only spoken of when it has loaded; a flat score is ca
   assert.match(T(bookSay({ reg, hist: { meanRho: 0.07, rhoN: 30 } })), /about as well as chance/); assert.equal(bookSay({}), null);
 });
 test('never a call to trade', () => assert.doesNotMatch(fs.readFileSync(new URL('./tabsPlain.js', import.meta.url), 'utf8').replace(/\/\/.*/g, ''), /\b(buy|sell|go long|go short|signal)\b/i));
+test('gold up against the Fed story is explained only when the headlines carry a fight, and each story has a short form for Today', async () => {
+  const { newsSay } = await import('./tabsPlain.js'), now = Date.parse('2026-12-31T09:00:00Z'), H = (title, tier = 1) => ({ title, ms: now - 36e5, tier, source: 'x' }), fed = [H('Fed officials backed more aggressive rate hikes'), H('Hawkish Fed minutes lift the dollar')], live = { markets: { GOLD: { chgPct: 1.1, nowU: 1.5 }, SPX500: { chgPct: -0.4, nowU: -0.9 } } };
+  const a = newsSay({ now, live, today: { USD: 1.2 }, news: [...fed, H('Oil prices jump as Houthi threats revive supply fears')] }).rows.find(r => r.k === 'The Fed'), b = newsSay({ now, live, today: { USD: 1.2 }, news: fed }).rows.find(r => r.k === 'The Fed');
+  assert.match(a.text, /may be the stronger pull/); assert.match(a.short, /Gold is up anyway: it usually gains when fighting/); assert.doesNotMatch(b.text, /fighting/); assert.match(b.short, /which is unusual/);
+});

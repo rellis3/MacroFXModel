@@ -24,10 +24,14 @@ test('every sign of shares against yields has its own words, and gold with the d
 test('assets: the movers, how quiet the rest are, and who has had a full range', () => {
   const m = (nowU, chgPct, rangeUsed = 0.4) => ({ nowU, chgPct, rangeUsed }), L = { WTI: m(1.58, 1.93), GOLD: m(0.6, 0.5), EURUSD: m(-0.2, -0.04), GBPUSD: m(-0.3, -0.1), USDJPY: m(0.1, 0.02), NQ: m(0.06, 0.04, 1.1) };
   const x = assetsSay(L); assert.equal(get(x, 'Moving most'), "WTI crude (+1.9%) has moved further from today's open than on a normal day.");
-  assert.match(get(x, 'The rest'), /^Most markets are quiet: 4 of 6/); assert.equal(get(x, 'Range'), "Nasdaq 100 has already covered a normal day's range, high to low.");
+  assert.match(get(x, 'The rest'), /^Most markets are quiet: 4 of 6/); assert.equal(get(x, 'Range'), "Nasdaq 100 has already covered a normal day's range. That counts the whole swing from low to high, not just where price is now.");
   assert.match(get(assetsSay({ ...L, WTI: m(0.7, 0.9) }), 'Moving most'), /^Nothing has moved further/); assert.equal(assetsSay({}), null); assert.equal(assetsHtml(null), '');
 });
 test('no trade words, and both slots are on the page', () => {
   assert.doesNotMatch(fs.readFileSync(new URL('./marketsPlain.js', import.meta.url), 'utf8').replace(/\/\/.*/g, ''), /\b(buy|sell|go long|go short|signal)\b/i);
   assert.match(fs.readFileSync(new URL('./worldBoards.js', import.meta.url), 'utf8'), /data-lnk="world"/); assert.match(fs.readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8'), /data-lnk="assets"/);
+});
+test('World says what has happened since the close it describes', async () => {
+  const { sinceClose } = await import('./marketsPlain.js');
+  assert.equal(sinceClose({ SPX500: { chgPct: -0.4 }, GOLD: { chgPct: 1.1 }, BRENT: { chgPct: 0.2 }, COPPER: { chgPct: 11.29 } }).text, 'US shares are down 0.4%, gold is up 1.1% and copper is up 11.3%.'); assert.equal(sinceClose(null), null);
 });

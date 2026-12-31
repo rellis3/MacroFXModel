@@ -20,6 +20,18 @@ pairs, so the owner can make their own choices. NOT a signal system; trade syste
 - Contradictions fixed: next release, forecast lines (QLIKE), nearest level, size of day, options against the forecast, Fed rate as a range. Today's lines now hold until midnight.
 - Today, Pair and Monitor were viewed with the pushed files and live data, not via the owner's login. The other tabs were not re-read after the fixes.
 
+## The review of 31 Dec: 6.0 out of 10 (measured, not a guess)
+A fresh reviewer read every tab, desktop and phone: `plans/DESK_TERMINAL_REVIEW_2026-12-31.md`. Best: Rates, News, River (7). Worst: OI Replay (3, still loading), Trader's read (3.5), Options (4),
+Changed, Deep dive, Assets, Book & history (4.5). No new score is claimed until another fresh reviewer has looked.
+
+Fixed the same day: "because" is only said of something that moved today; headlines quoting a price more than 3% off are dropped; Today, Assets and Trader's read say what is moving and why; Trading hours and
+holidays on Today; the red dollar-funding tile explains itself; World has a "today so far" line; Chain opens on Live; Changed and Options in plain words, Options shows the live price; Assets cards carry their own
+reason and the QLIKE lines (the grid kept the older lines if it was drawn before they arrived); Deep dive fills its columns; the rank tables on Book & history fold; phone Calendar rows stack.
+
+OI Replay now says what it is for and opens on the linked market.
+Still open from it: Helix Live's log codes; Correlations tables run off a phone; Analytics length; several "walls" and "flips" on
+Options with different names; Chain's Desk watch titles on a phone; "old reading" on Today gives no date.
+
 ## In the middle of
 Only the macro lean backtest (does the lean have value after costs?). Pre-registered in `forge/MACRO_LEAN_BACKTEST_PREREG.md`, NO results seen. Loading is now fast, but the vote
 count (`scripts/macro-lean-backtest/run.py --signals`) hit a 110-second limit. Rerun it in the background with no short limit, then do the full run at below-normal priority.

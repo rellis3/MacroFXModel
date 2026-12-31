@@ -90,8 +90,8 @@ export function leadLine(o) {
  */
 export function plainLead(o) {
   const C = o.core ?? null, H = headline(C, o.now ?? Date.now()), d = dp(H.spot ?? 1), n = o.name ?? 'this market', out = [], em = C?.expectedMove, mn = C ? mainNow(C, o.now ?? Date.now()) : null;
-  const used = fin(o.used) ? (o.used >= 1 ? `It has already covered more than a normal day (${Math.round(o.used * 100)}%).` : `It has covered ${Math.round(o.used * 100)}% of a normal day so far.`) : '';
-  const far = fin(o.today?.opt) ? `Options expect ${n} to move about ${o.today.opt.toFixed(2)}% either way today.` : fin(em?.pct) && fin(mn?.dte) && !mn.over ? `Options expect ${n} to move about ${em.pct.toFixed(1)}% either way over the next ${mn.dte} day${mn.dte === 1 ? '' : 's'}.` : '';
+  const used = fin(o.used) ? (o.used >= 1 ? `It has already covered more than a normal day (${Math.round(o.used * 100)}% of its usual high-to-low range).` : `Today it has covered ${Math.round(o.used * 100)}% of its usual high-to-low range.`) : '';
+  const far = fin(o.today?.opt) ? `Options price an average day of about ${o.today.opt.toFixed(2)}% either way for ${n} over the next month.` : fin(em?.pct) && fin(mn?.dte) && !mn.over ? `Options expect ${n} to move about ${em.pct.toFixed(1)}% either way over the next ${mn.dte} day${mn.dte === 1 ? '' : 's'}.` : '';
   if (far || used) out.push({ key: 'far', text: [far, used].filter(Boolean).join(' ') });
   const f = fundsWords(o.cot), s = skewWords(o.skew);
   const crowd = f?.crowded ? `Big funds are heavily ${f.side} compared with the last three years. If price goes against them they may have to ${f.side === 'long' ? 'sell' : 'buy back'}, which can make that move faster.` : f ? `Big funds are net ${f.side}, but not to an extreme.` : '';
@@ -99,7 +99,7 @@ export function plainLead(o) {
   if (crowd || dear) out.push({ key: 'crowd', text: [crowd, dear].filter(Boolean).join(' ') });
   // a strike further off than options price to the main expiry is not worth a reader's morning: it stays in the figures
   const near = x => !fin(x.pct) || !fin(em?.pct) || Math.abs(x.pct) <= em.pct, w = [H.put, H.call].filter(x => x && near(x)).sort((a, b) => a.price - b.price).map(x => `${px(x.price, d)} (${fin(x.pct) ? sgPct(x.pct) : '\u2013'})`);
-  if (w.length) out.push({ key: 'walls', text: `The biggest option strike${w.length === 1 ? ' in reach is' : 's are'} ${w.join(' and ')}: worth watching, but price often goes straight through.` });
+  if (w.length) out.push({ key: 'walls', text: `The biggest option strike${w.length === 1 ? ' in reach is' : 's in reach are'} ${w.join(' and ')}: worth watching, but price often goes straight through.` });
   return out;
 }
 

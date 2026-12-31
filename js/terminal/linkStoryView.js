@@ -3,7 +3,7 @@
 import { loadStory, storyInputs } from './storyData.js';
 import { EIGHT, sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, CSS } from './linkStoryCore.js';
 import { worldHtml, assetsHtml } from './marketsPlain.js';
-import { newsHtml } from './tabsPlain.js';
+import { newsHtml, newsSay, readHtml } from './tabsPlain.js';
 import { economyLead } from './macroLeadCore.js';
 import { pairName } from './ccyLineView.js';
 import { CHAIN_LINKS } from '../macroChain.js';
@@ -12,6 +12,8 @@ import { CHAIN_LINKS } from '../macroChain.js';
 if (typeof document !== 'undefined' && !globalThis.linkStory) {
   if (!document.getElementById('lnk-css')) { const st = document.createElement('style'); st.id = 'lnk-css'; st.textContent = CSS; document.head.appendChild(st); }
   const vis = e => !!e && e.offsetParent !== null, put = (b, t) => { if (b.lnkHtml !== t || (t && !b.firstChild)) { const op = [...b.querySelectorAll('details')].map(d => d.open); b.innerHTML = t; b.lnkHtml = t; b.querySelectorAll('details').forEach((d, n) => { if (op[n]) d.open = true; }); } b.dataset.done = '1'; }, hosts = () => [...document.querySelectorAll('[data-lnk],[data-ccy-story],[data-new-since],[data-deep-digest]')].filter(b => vis(b.parentElement));
+  // one market's own reason, for its Assets card: only a story told about that market itself. '' keeps the card's own headline line
+  const OWN = { COPPER: 'Copper', WTI: 'Oil', BRENT: 'Oil' }, whyHtml = (n, i) => { const t = i && OWN[n] ? newsSay(i)?.rows?.find(r => r.k === OWN[n])?.short : ''; return t ? `<div class="nt-latest"><span class="muted">why, from today's headlines:</span><div style="font-size:13px">${t}</div></div>` : ''; };
   let pick = null, mb = null, asked = false, wasOpen = null;
   // the Deep dive's two slow reads (long-run value, option skew), asked for once an hour when its digest is on screen
   const X = { at: 0, fv: null, skew: null }, extra = () => { if (Date.now() - X.at < 36e5) return; X.at = Date.now(); for (const [k, u] of [['fv', 'fair-value'], ['skew', 'options-skew']]) fetch(`/api/${u}`, { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(j => { if (j?.ok) { X[k] = j; paint(); } }).catch(() => {}); };
@@ -22,9 +24,11 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
       const k = b.dataset.lnk;
       if (k === 'rates') put(b, meaningHtml(ratesMeaning(i)));
       else if (k === 'data') { const m = board(); put(b, m ? meaningHtml(dataMeaning(i, economyLead({ mb: m, now: i.now }).rows)) : ''); }
-      else if (k === 'world') put(b, worldHtml(i.monitor));
+      else if (k === 'world') put(b, worldHtml(i.monitor, i.live?.open === false ? null : i.live?.markets));
       else if (k === 'news') put(b, newsHtml(i));
-      else if (k === 'assets') put(b, assetsHtml(i.live?.markets));
+      else if (k === 'why') { const t = whyHtml(b.dataset.why, i); if (t) put(b, t); else b.dataset.done = '1'; }
+      else if (k === 'read') put(b, readHtml(i));
+      else if (k === 'assets') put(b, assetsHtml(i.live?.markets, newsSay(i)?.rows));
       else if (k === 'credit') put(b, creditMeaningHtml(i, CHAIN_LINKS));
       else if ('newSince' in b.dataset) { put(b, sinceHtml(sinceYesterday(i))); const r = b.parentElement; if (r?.id === 'changed' && r.firstElementChild !== b) r.prepend(b); }
       else if (b.dataset.deepDigest) { extra(); const legs = (b.dataset.ddLegs || '').split(',').filter(Boolean); put(b, digestHtml(deepDigest({ ...i, inst: b.dataset.deepDigest, name: b.dataset.ddName, legs: legs.length === 2 && legs.every(c => c in i.today) ? legs : null, fv: X.fv, skew: X.skew }), b.dataset.ddName)); }
@@ -46,5 +50,5 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
   });
   addEventListener('marketlive', draw);
   let tm = null; new MutationObserver(() => { if (tm) return; tm = setTimeout(() => { tm = null; if (hosts().some(b => !b.dataset.done) || (globalThis.ccyLine?.pick?.() ?? null) !== wasOpen) draw(); }, 180); }).observe(document.body, { childList: true, subtree: true });
-  globalThis.linkStory = { draw, assetsHtml: () => assetsHtml(storyInputs()?.live?.markets) }; draw();
+  globalThis.linkStory = { draw, whyHtml: n => whyHtml(n, OWN[n] ? storyInputs() : null), assetsHtml: () => { const i = storyInputs(); return assetsHtml(i?.live?.markets, i ? newsSay(i)?.rows : null); } }; draw();
 }
