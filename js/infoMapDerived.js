@@ -758,6 +758,7 @@ export const DERIVED = {
      "js/terminal/regimeBoardView.js",
      "js/terminal/replayViz.js",
      "js/terminal/sinceLast.js",
+     "js/terminal/tabsPlain.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [
@@ -4726,6 +4727,7 @@ export const DERIVED = {
      "js/terminal/spreadsCore.js",
      "js/terminal/spreadsDerived.js",
      "js/terminal/spreadsLibrary.js",
+     "js/terminal/tabsPlain.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/traderReadView.js"
     ],
@@ -4843,6 +4845,7 @@ export const DERIVED = {
      "js/terminal/fxPerfCore.js",
      "js/terminal/fxPerfView.js",
      "js/terminal/linkStoryCore.js",
+     "js/terminal/marketsPlain.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/movedWhyView.js",
      "js/terminal/overnightView.js",

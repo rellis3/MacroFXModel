@@ -45,7 +45,7 @@ Also seen: a news reading said the Fed minutes push back rate CUTS while the pag
 6. One plain answer at the top of every tab. DONE 31 Dec: World, Assets (`js/terminal/marketsPlain.js`), Correlations, Positioning, on top of the ones above. Then News, Insight, Monitor, Analytics and Book & history (`js/terminal/tabsPlain.js`).
 7. DONE 31 Dec: every tab searched for old dates. Only the UK rate figures (17 Dec, bank holiday pause) and River sessions (11 Dec) are over a week old, and both say so.
 8. DONE 31 Dec: podcasts, videos and the Letter all read `/api/helix/core-facts` (QLIKE sizes) and are corrected against it before they are spoken. Two episodes read back clean, with a planted error caught. Added: a size said as "a normal day" is now checked too. Not checked: the finished video files.
-9. Australian release dates (the ABS site refuses us; find a free source).
+9. DONE 31 Dec: the free Nasdaq list already carried them; they were dropped for want of a rating. Inflation 6 Jan and jobs 21 Jan now show (`js/calendarAhead.js` `KNOWN`). About three weeks ahead, no further.
 10. DONE 31 Dec: the 00:30 rebuild froze the live site and it restarted at least seven times. The walks now run in a worker (`js/nightlyWalk.js`) and a timed-out background read no longer stops the server. Check the 1 Jan 00:30 run in the logs: some restarts were a SIGTERM from outside whose sender is not known.
 
 ## Then
