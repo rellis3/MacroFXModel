@@ -219,6 +219,25 @@ Power for cell b uses the rejected slots' count divided by 4 (slots within one e
 series the cell b interval was about ±3.3 bp, wider than the 3 bp bar, so **cell b may be UNDERPOWERED by design**;
 A1 settles that on the real control sample.
 
+### A3 — 2026-12-31 — POST-HOC (results seen)
+
+From the `bug-audit` agent's report on the first full run. It reproduced all 711 trades and every filter value from
+the raw file with separate code (largest return difference 0.0007 bp). Describes and corrects only; no gate line and
+no verdict changes.
+
+1. **Placebo slip fixed.** The draw checked a new slot for overlap against the last 12 slots taken, not against the
+   slots taken that day, so a draw held about 56 overlapping pairs. Fixed to a per-day check and rerun: placebo mean
+   0.49 → 0.50 bp, p95 2.89 → 2.73 bp, the rule's percentile 74.7 → 74.9. Gate line 3 fails both ways.
+2. **Counts the prereg promised and the first run did not print**, now in `results.json`: 37 days where the feed
+   stops before the 22:55 deadline, touching 17 filtered trades. No entry-to-exit path is flat throughout (audit: 0 of
+   711; the script reports the overall share, 1.2% of minutes, and does not assert per path).
+3. **Added, descriptive:** the standalone return of all 1,871 slots that pass the filters, including the 1,160 the rule
+   could not take because a position was open. This is the audit's caution on cell b and is reported beside it.
+4. **Not done, stated:** the decomposition rows are reported against the hour-matched control only, not against a
+   placebo (§6 said both). Slots with a missing filter value (warm-up, before 2017-03-01) are in neither arm, where §3
+   called them rejections. The hour-of-day table's 3 h 55 min hold is cut short by the day's end for entry hours 20 to
+   22. Each per-filter row's control is the slots **that filter alone** rejects.
+
 ---
 
 ## RESULTS

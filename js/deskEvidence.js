@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'dax-evening-flow-net', domain: 'misc', verdict: 'underpowered', date: '2026-12-31', doc: 'forge/DAX_EVENING_FLOW_PREREG.md', also: ['analysis/output/dax-evening-flow/RESULTS.md'],
+    claim: 'The open-source ForexLAB "DAX Evening Flow" EA (preset C01: enter at the open of the 18:00 to 21:00 server-clock hours when price is not stretched, tick activity is quiet and close-location flow is positive; 1.5 ATR profit exit, 4 ATR stop, flat at 22:55) makes money on DE30 after real bid/ask spread.',
+    result: 'UNDERPOWERED (fixed before the run: MDE 4.4 bp vs a 3 bp bar). 711 trades 2017-03 to 2026-08-21, OANDA DE30 M1 bid/ask: net +1.45 bp a trade [-0.83, +3.66], Holm p 0.41; beats 74.9% of 2,000 random evenings matched by year and hour (bar 95%: fails). Before 2020 (never fitted by the authors) +0.87 bp on 199; 2020 on +1.68 on 512. Win rate 53%, profit factor 1.13 against the EA\'s reported 1.61. Trades sum to +10.3% unlevered over 9.8 years vs DE30 buy and hold +144% (no financing charged). Round-trip spread about 1.4 bp, so doubled costs leave about +0.1 bp. 2021 and 2022 lost (-5.8, -7.8 bp); the last three years carry the total. Short-side mirror -4.86 bp on 365. Bug audit rebuilt all 711 trades from raw data: match.',
+    use: 'Not a system and not traded. A page may say "a published DAX evening rule did not show a detectable edge on our data: at most a few basis points a trade, inside one spread"; it may not say the rule loses or that it works. Reopen only on a feed with real traded volume (FDAX futures).',
+    instruments: ['DE30'],
+  },
+  {
+    id: 'dax-evening-flow-filter', domain: 'misc', verdict: 'underpowered', date: '2026-12-31', doc: 'forge/DAX_EVENING_FLOW_PREREG.md', also: ['analysis/output/dax-evening-flow/RESULTS.md'],
+    claim: 'The three filters of the ForexLAB "DAX Evening Flow" EA (price not stretched above its 80-bar mean, quiet tick activity, positive close-location flow over 20 bars) pick DE30 evenings that do better than the same trade taken on the evenings they reject.',
+    result: 'UNDERPOWERED (fixed before the run: MDE 5.2 bp vs a 3 bp bar). Rule\'s 711 trades minus the same trade on the 7,755 rejected evening slots, matched by entry hour: +1.12 bp [-1.49, +3.63], Holm p 0.41; positive in both segments (+0.96 before 2020, +1.16 after), neither clear of zero. The sign depends on the comparison: all 1,871 slots that pass the filters, each traded on its own, average -0.68 bp, which is -0.76 bp against the rejected slots (the 1,160 the rule skipped because a position was open averaged -1.99). Planted +5 bp recovered as +3.4. Descriptive, no placebo: flow filter alone +2.06 bp on 1,141 trades (+2.35 against its own rejects).',
+    use: 'Tick-count activity and close-location flow are not filters on the desk. A page may say "no filter effect was visible on DAX evenings"; it may not say the filters were shown to add nothing below about 5 bp. The flow measure alone is an input a later prereg could name, never a result.',
+    instruments: ['DE30'],
+  },
+  {
     id: 'implied-term-dislocation', domain: 'volatility', verdict: 'underpowered', date: '2026-12-31', doc: 'forge/IMPLIED_TERM_DISLOCATION_PREREG.md', also: ['analysis/output/implied-term-dislocation/RESULTS.md'],
     claim: 'The S&P options market\'s own short- vs longer-dated implied vol (VIX9D / VIX / VIX3M / VIX6M gaps) adds to next-day big-session odds beyond the daily strong control (forecast, realised vol 1/5/22 days, releases, weekday).',
     result: 'Power step only; no implied-vol feature was read. On 1,484 out-of-sample S&P days (2017-10 to 2026-07; big session 21.0%) a planted signal passes the rule (add > 0, 95% range clear of 0, both halves > 0) 3% of the time at +0.3%, 8% at +0.6%, 20% at +1.0% and 38% at +2.0% with 3 random columns (6 columns: 0 / 4 / 4 / 14%); placebo false-pass 0% at both widths. 80% power is not reached even at +2.0%, so the effect size of interest (the intraday gaps\' +0.3 to +1.0%) cannot be detected on daily S&P. Owner 2026-12-31: banked UNDERPOWERED, no real run.',
@@ -7426,6 +7440,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'dax-evening-flow-net': { n: '711 trades on 671 evenings, 20-day blocks', note: 'MDE 4.4 bp vs bar 3 bp: underpowered by design; interval top +3.66 rules out an edge of 4.4 bp or more' },
+  'dax-evening-flow-filter': { n: '711 trades vs 7,755 rejected slots, 20-day blocks', note: 'MDE 5.2 bp vs bar 3 bp: underpowered by design' },
   'implied-term-dislocation': { n: '1,484 test days (day bootstrap)', note: 'Planted-signal power 3/8/20/38% at +0.3/+0.6/+1.0/+2.0% (3 columns); 80% not reached at +2.0%: MDE above 2.0% vs an effect of interest of 0.3-1.0%' },
   'macro-lean-backtest-sameday': { n: '2,067 mornings, 20-session blocks', note: 'MDE 0.033 vs bar 0.05: powered' },
   'macro-lean-backtest-5d': { n: '2,074 overlapping mornings, 20-session blocks', note: 'MDE 0.055 vs bar 0.05; the interval top (-0.022) rules the bar out' },

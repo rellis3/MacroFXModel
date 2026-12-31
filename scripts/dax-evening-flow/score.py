@@ -229,12 +229,15 @@ def placebo(sl, filt, rng, draws=N_PLACEBO):
     want = (filt.entry_st.dt.year * 100 + filt.entry_st.dt.hour).value_counts().to_dict()
     cands = {k: np.flatnonzero(key == k) for k in want}
     means = np.empty(draws)
+    day = t0 // 1440
     for d in range(draws):
-        taken = []
+        taken, by_day = [], {}
         for k, n_k in want.items():
             got = 0
             for i in rng.permutation(cands[k]):
-                if all(t0[i] > t1[j] or t1[i] < t0[j] for j in taken[-12:]):
+                # A3 (post-hoc, bug audit): compare with every slot already taken that DAY, not the last 12 taken
+                if all(t0[i] > t1[j] or t1[i] < t0[j] for j in by_day.get(day[i], ())):
+                    by_day.setdefault(day[i], []).append(i)
                     taken.append(i)
                     got += 1
                     if got == n_k:
@@ -288,6 +291,21 @@ def add_standalone(p, s):
     s["hour"] = s.entry_st.dt.hour
     s["date"] = s.entry_st.dt.normalize()
     return s
+
+
+def protocol_fields(res):
+    """The fields scripts/research_qa.mjs and bank_result.mjs read (research-protocol, results-and-banking.md)."""
+    import datetime
+    c, m_ = res["cells"], res["mde"]
+    cell = lambda name, k, mk: {"name": name, "n": res["filtered"]["n"], "est": c[k]["est_bp"], "lo": c[k]["lo"],
+                                "hi": c[k]["hi"], "mde": m_[mk], "bar": m_["pass_bar_bp"], "p": c[k]["holm_p"],
+                                "unit": "bp per trade, net", "verdict": res["verdict"].lower()}
+    return {"id": "dax-evening-flow", "verdict": res["verdict"].lower(),
+            "ranAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "B": B_BOOT, "prereg": "forge/DAX_EVENING_FLOW_PREREG.md", "branch": "claude/epic-knuth-ubvgu5",
+            "cell_detail": c,
+            "cells": [cell("dax-evening-flow-net", "a_net", "net_bp"),
+                      cell("dax-evening-flow-filter", "b_filter", "filter_bp")]}
 
 
 def main():
@@ -351,6 +369,19 @@ def main():
     res["placebo"] = {"draws": int(len(pl)), "mean_bp": float(np.nanmean(pl)), "sd_bp": float(np.nanstd(pl, ddof=1)),
                       "p95_bp": float(np.nanpercentile(pl, 95)),
                       "real_percentile": float((pl < est_a).mean() * 100)}
+
+    # A3 (post-hoc, descriptive): items the bug audit found unreported
+    day_last = pd.Series(p.st).groupby(p.st // 1440).max()
+    early = set(day_last.index[(day_last % 1440) + 1 - 5 < DEADLINE_MIN])
+    res["early_feed_stop"] = {"days": int(len(early)), "filtered_trades": int(filt.t0.floordiv(1440).isin(early).sum())}
+    passing = s[f_mask & s.sa_bp.notna().to_numpy()]
+    w = passing.hour.value_counts(normalize=True)
+    rej_by_h = s[~f_mask].groupby("hour").sa_bp.mean()
+    res["all_passing_slots_standalone"] = {
+        "n": int(len(passing)), "mean_bp": float(passing.sa_bp.mean()),
+        "diff_vs_rejected_hour_matched_bp": float(passing.sa_bp.mean() - sum(w[h] * rej_by_h[h] for h in w.index)),
+        "skipped_position_open": {"n": int(len(passing) - len(filt)),
+                                  "mean_bp": float(passing[~passing.t0.isin(filt.t0)].sa_bp.mean())}}
 
     seg = {}
     for name, sel in (("P_pre2020", lambda t: t[t.entry_st < SPLIT]), ("F_2020on", lambda t: t[t.entry_st >= SPLIT])):
@@ -418,6 +449,7 @@ def main():
     res["gate"] = gate
     res["verdict"] = ("VALIDATED" if all(gate.values()) else
                       "UNDERPOWERED" if not gate["7_mde_within_bar"] else "NULL")
+    res.update(protocol_fields(res))
     txt = json.dumps(res, indent=1, default=str)
     print(txt)
     if not a.synthetic:

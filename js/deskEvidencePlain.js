@@ -5,6 +5,8 @@
 // should...); 3. no internal label (ids, file names, V3/E1/H3, p75); 4. faithful to the claim, never its result. Drafted 2026-12-21 from each claim and checked by code.
 // Banking a new entry? Add its line here (scripts/bank_result.mjs entries without one fall back to the cleaned claim). Editing a claim? Check its line still fits.
 export const EVIDENCE_PLAIN = {
+  "dax-evening-flow-net": "a published rule for holding the German share index through quiet, steadily rising evenings makes money after the cost of trading",
+  "dax-evening-flow-filter": "three checks on the German share index, that price is not stretched, trading is quiet and recent hours closed near their highs, pick out better evenings than the ones they turn down",
   "es-option-size-implied": "what traders pay for options on the S&P that expire the same day tells you how big the rest of the day's move will be",
   "es-option-size-volume": "unusually busy trading in same-day options on the S&P means a bigger move for the rest of the day",
   "es-option-size-putcall": "when puts outweigh calls in same-day options on the S&P, the rest of the day's move is a different size from usual",

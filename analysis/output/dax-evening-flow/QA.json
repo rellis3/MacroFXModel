@@ -1,0 +1,60 @@
+{
+  "id": "dax-evening-flow",
+  "at": "2026-12-31T21:05:41.802Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [],
+  "inputs": {
+    "prereg": "forge/DAX_EVENING_FLOW_PREREG.md",
+    "preregRegistered": "2026-12-31",
+    "preregFirstCommit": {
+      "sha": "21673958",
+      "date": "2026-12-31T20:13:55Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/dax-evening-flow/results.json",
+    "resultsMd": "analysis/output/dax-evening-flow/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-31T21:04:33Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "underpowered",
+    "verdictSource": "results.json verdict",
+    "seed": 20261231,
+    "B": 2000,
+    "blocks": 58,
+    "bar": 3,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 3,
+    "registeredMdeProse": null,
+    "controls": [
+      "placebo",
+      "control_hour_matched_bp",
+      "positive_control",
+      "planted_bp",
+      "mirror",
+      "3_placebo_p95",
+      "6_positive_control",
+      "control_hour_matched"
+    ],
+    "splits": [
+      "h1_bars",
+      "by_year",
+      "years"
+    ],
+    "latestScoredDate": {
+      "key": "data.to",
+      "date": "2026-08-21"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

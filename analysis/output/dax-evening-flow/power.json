@@ -1,0 +1,24 @@
+{
+ "slug": "dax-evening-flow",
+ "seed": 20261231,
+ "synthetic": false,
+ "stage": "power",
+ "data": {
+  "m1_rows": 2771929,
+  "from": "2016-10-24 09:00:00",
+  "to": "2026-08-21 22:59:00",
+  "h1_bars": 47444,
+  "eligible_slots": 9626,
+  "standalone_trades": 9626,
+  "flat_minute_share": 0.011856364286386844
+ },
+ "power": {
+  "control_sd_bp": 38.12650927728321,
+  "filtered_trades_n": 711,
+  "rejected_slots_n": 7755,
+  "mde_net_bp": 4.408279722479903,
+  "mde_filter_bp": 5.153599785422752,
+  "note": "standalone slots overlap within an evening: effective n taken as n/4",
+  "pass_bar_bp": 3.0
+ }
+}
