@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the point-in-time feature store: features/<id>.parquet from plans/FEATURE_MANIFEST.json.
 
-Step 1 of plans/QUANT_SYSTEM_BUILD_PLAN.md. Every row carries `asof` -- the earliest instant the value
+Step 1 of plans/archive/QUANT_SYSTEM_BUILD_PLAN.md. Every row carries `asof` -- the earliest instant the value
 was knowable -- stamped by the manifest's asofRule. The loader (js/harness/features.mjs) refuses any
 row whose asof precedes its date, so the rules here err late, never early.
 

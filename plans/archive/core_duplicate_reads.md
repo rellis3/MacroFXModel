@@ -1,3 +1,5 @@
+> **Archived 2026-12-31: history, not current guidance.** The plans audit (`plans/PLANS_AUDIT_2026-12-31.md`) found this plan out of date as a whole, and the owner approved moving it here ("1,2 archive"). What is true now: `plans/OWNER_DECISIONS.md`, the code and the generated maps (`PAGE_MAP.md`, `API_MAP.md`, `MODULE_MAP.md`, `DATA_MAP.md`).
+
 # Where the same number is worked out more than once (core brain step 3, 2026-12-04)
 
 Full table from `node scripts/core/duplicate_reads.mjs --md <file>` (static, read-only: follows each analysis route's calls through

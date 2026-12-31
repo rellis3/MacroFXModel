@@ -1,7 +1,7 @@
 # STEP 3 — Meta-labelling on our own forecast (Lesson 03 §01)
 
 *Pre-registered 2026-10-06, before any Step 1, 2 or 3 number was seen. Part of
-`plans/LESSON_TARGET_REBUILD_PLAN.md`. Reads the Step 0 table (and, for 3b, M1 through the causal line engine).
+`plans/archive/LESSON_TARGET_REBUILD_PLAN.md`. Reads the Step 0 table (and, for 3b, M1 through the causal line engine).
 No Vote Atlas input of any kind; earlier meta-label attempts are not priors.*
 
 ## The lesson's target

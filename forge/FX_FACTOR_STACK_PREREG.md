@@ -1,7 +1,7 @@
 # Cross-sectional FX factor stack at one to three months
 
 *Pre-registered 2026-10-17, before any factor score was computed for this study. Step 3 of
-`plans/QUANT_SYSTEM_BUILD_PLAN.md`. Runs through the Part A harness of `forge/HARNESS_REGISTRY_PREREG.md`
+`plans/archive/QUANT_SYSTEM_BUILD_PLAN.md`. Runs through the Part A harness of `forge/HARNESS_REGISTRY_PREREG.md`
 and not otherwise.*
 
 ## Question

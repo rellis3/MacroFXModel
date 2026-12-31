@@ -24059,7 +24059,7 @@ async function _coreCblStore() {
 }
 app.get('/api/core/cb-language', _coreStoreRoute(_coreCblStore));
 // ── dataset: options open interest (js/core/oi.js over KV oi_store + oi_store_cmdty; values copied unchanged, one shape, quality in front) ──
-// The data layer's one read of the 1.4 MB store that 19 readers parse themselves today (plans/core_duplicate_reads.md family 4). Shadow: nothing reads it yet.
+// The data layer's one read of the 1.4 MB store that 19 readers parse themselves today (plans/archive/core_duplicate_reads.md family 4). Shadow: nothing reads it yet.
 let _coreOiCache = { at: 0, body: null };
 async function _coreOiStore() {
   if (_coreOiCache.body && Date.now() - _coreOiCache.at < 5 * 60_000) return _coreOiCache.body;
@@ -33600,7 +33600,7 @@ app.get('/api/bias-engine', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-// ── Bias Engine V2, STORED RECORDS ONLY (plans/BIAS_ENGINE_V2_SPEC.md v1.1) ───────────────────────────────────────────────────
+// ── Bias Engine V2, STORED RECORDS ONLY (plans/archive/BIAS_ENGINE_V2_SPEC.md v1.1) ───────────────────────────────────────────────────
 // V2 wrote one write-once record a weekday (KV bias_engine_v2_<date>, snapshot bias_engine_v2_snap_<date>, index bias_engine_v2_index)
 // until it was switched off on 2026-12-04 (owner: three biases is too many). Its engine and compute were deleted 2026-12-05; the routes
 // below read the stored days only (the V2 panel, the desk-anchor and H2H studies, the scoreboard's existing engine_v2 files).

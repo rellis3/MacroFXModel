@@ -167,7 +167,7 @@ says the same: "Volatility is predictable, returns are not" (`education/VOLATILI
 - **L7 ledger rows:**
   `{asof, model_hash, instrument, horizon, P(up), quantiles, decision, active_hypotheses[], baseline_P, outcome
   (filled at horizon), scores}`.
-  The ledger design follows the write-once, hash-chained record in `plans/SESSION_AWARE_FORECAST_SPEC.md`.
+  The ledger design follows the write-once, hash-chained record in `plans/archive/SESSION_AWARE_FORECAST_SPEC.md`.
 
 ---
 

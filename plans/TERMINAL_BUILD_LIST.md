@@ -93,7 +93,7 @@ One shared player (js/replayVizCore.js pure + js/terminal/replayPlayer.js), prev
 | 3b. Docked time bar (live pill, step, play, heat-strip track of what is recorded, Back to live in six places) | DONE (preview, widget.asof) b925e89e | Added after the owner could not find a way back to live. Headless only. |
 | 1h. Ghost walk event-day filter | TODO | No per-day event calendar is stored to filter on. |
 
-## 7. Flow review (2026-11-16, plans/TERMINAL_FLOW_REVIEW.md)
+## 7. Flow review (2026-11-16, plans/archive/TERMINAL_FLOW_REVIEW.md)
 Decisions needed from the owner are listed at the end of that document (new tab name, asset card click, preview first, how far to take the tab strip, keep Pair favourites).
 | Item | Status | Notes |
 |---|---|---|

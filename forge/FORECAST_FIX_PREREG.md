@@ -1,6 +1,6 @@
 # STEP 1b — Fixing the forecast's leftovers: persistence, weekday, implied vol (Lesson 03 §02)
 
-*Pre-registered 2026-10-06, before any result. Part of `plans/LESSON_TARGET_REBUILD_PLAN.md`. Reads the Step 0 table
+*Pre-registered 2026-10-06, before any result. Part of `plans/archive/LESSON_TARGET_REBUILD_PLAN.md`. Reads the Step 0 table
 (`forge/FORECAST_HISTORY_SPEC.md`). No Vote Atlas input. A **shadow candidate** next to the live export calculation:
 nothing live changes (owner rule: side by side).*
 

@@ -1,7 +1,7 @@
 # STEP A — Pick ONE forecast: head-to-head of every candidate (Lesson 03 §02, Lesson 02 stopping rule)
 
 *Pre-registered 2026-10-06, before any number in this file was computed. Part of
-`plans/LESSON_TARGET_REBUILD_PLAN.md` (END STATE, step A). It ends the forecast work: whatever this picks is the one
+`plans/archive/LESSON_TARGET_REBUILD_PLAN.md` (END STATE, step A). It ends the forecast work: whatever this picks is the one
 set of daily lines; the rest move to an archive menu. No Vote Atlas input.*
 
 ## Why

@@ -10,7 +10,7 @@ outcomes, so the real alignment is never scored) and (c) the synthetic `--selfte
 | ID / ledger id | `growth-inflation-quadrant` (21 scored cells, one prereg; banked as one entry with per-cell lines unless cells split VALIDATED/other, §8) |
 | Branch | `claude/signal-bot-bias-analysis-bwr1qv` |
 | Register row | `plans/RESEARCH_REGISTER.md` → `growth-inflation-quadrant` (maintained by the session owner) |
-| Question source | `plans/DAILY_BIAS_REVIEW.md` §5 test 3; `plans/BIAS_RESEARCH_SYNTHESIS.md` (merged order 6) |
+| Question source | `plans/DAILY_BIAS_REVIEW.md` §5 test 3; `plans/archive/BIAS_RESEARCH_SYNTHESIS.md` (merged order 6) |
 | Data | Macro: ALFRED vintages (FRED API, read-only, free) of PAYEMS, INDPRO, CFNAI, ICSA, CPILFESL, PCEPILFE (observations 1990→, every real-time period since 2000; CFNAI vintages start 2011-05-23, ICSA 2009-05-28) and T5YIE (daily market series, not revised). Cached in `analysis/output/growth-inflation-quadrant/_cache/` (not committed). Prices: feature store OANDA daily closes `features/px_d1_*.parquet` (EURUSD, GBPUSD, AUDUSD, NZDUSD, USDJPY, USDCAD, USDCHF, XAUUSD, NAS100, SPX500), sampled at Friday closes. **No price after 2026-08-21** (lockbox; the loader truncates and asserts, every forward window ends ≤ 2026-08-21). Never R2 (`R2_*` unset in the script). |
 | Seed | `20261115` |
 | Uncertainty | Cluster bootstrap, cluster = calendar half-year (≈ 35 clusters; covers the 8-week overlap and most quadrant spells), B = 2000; p from the bootstrap SE (normal approximation) |

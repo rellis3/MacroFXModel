@@ -173,6 +173,13 @@ joins, mean block 10) passed its own registered gates (realism 88%, oracle FP 0.
 that draws universes (stress, oracle) uses v2 (`scripts/multiverse-engine/generator_v2.py`, `make_draw("V", state)`), and
 says so. Results already banked on the old generator (the swing-book stress, CONTEXT) are not re-labelled; a re-run is a new row.
 
+
+### A7 — 2026-12-31 — PRE-RESULTS (Q7 not yet scored): the lean is switched off
+Owner, 2026-12-31, carrying out the 2026-12-14 decision "how far only, never which way": the chosen path is picked for its shape
+alone, with no outlook lean (`js/multiverseRoutes.js` `LEAN_ON = false`). From 2026-12-31 every snapshot stores pUp = 0.5.
+**Q7a** is scored on the leaning rows stored from 2026-12-12 to 2026-12-30 only, under its own rule (UNDERPOWERED below 300 leaning rows).
+**Q7b** (the line against a flat line) carries on unchanged over its 60 sessions; the line is now the untilted cloud's medoid.
+
 ## RESULTS
 
 2026-12-12, laptop, registered M1 libraries (34 markets; NZDCHF has no M1). Full write-up: `analysis/output/multiverse-engine/RESULTS.md`.

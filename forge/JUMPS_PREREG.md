@@ -1,7 +1,7 @@
 # STEP 2 — Jumps (Lesson 03 §03)
 
 *Pre-registered 2026-10-06, before any Step 1 or Step 2 number was seen. Part of
-`plans/LESSON_TARGET_REBUILD_PLAN.md`. Reads the Step 0 table (`forge/FORECAST_HISTORY_SPEC.md`) and the calendar
+`plans/archive/LESSON_TARGET_REBUILD_PLAN.md`. Reads the Step 0 table (`forge/FORECAST_HISTORY_SPEC.md`) and the calendar
 proxy. No Vote Atlas input; earlier event-layer results are not used as priors.*
 
 ## What the lesson says jumps are for

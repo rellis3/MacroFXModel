@@ -1,3 +1,5 @@
+> **Archived 2026-12-31: history, not current guidance.** The plans audit (`plans/PLANS_AUDIT_2026-12-31.md`) found this plan out of date as a whole, and the owner approved moving it here ("1,2 archive"). What is true now: `plans/OWNER_DECISIONS.md`, the code and the generated maps (`PAGE_MAP.md`, `API_MAP.md`, `MODULE_MAP.md`, `DATA_MAP.md`).
+
 # Desk Terminal flow review
 
 Dated 2026-11-16. Hand-kept. Written for the owner. Read-only review of origin/main: the tab bar in desk-terminal.html, the surface registry (js/terminal/tabRegistry.js, 106 panel rows) and each tab's render code. I could not open a browser, so anything about how it looks or feels is UNVERIFIED and needs an owner click-through (listed at the end).

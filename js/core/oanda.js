@@ -1,7 +1,7 @@
 // js/core/oanda.js: CORE BRAIN, layer 0. THE ONE READ DOOR TO OANDA PRICES: every candle and pricing pull the server makes goes through oandaRead,
 // a drop-in for fetch(url, init).
 //
-// WHY THIS FILE EXISTS (2026-12-05, plans/core_duplicate_reads.md: OANDA candles were pulled by about 48 separate fetch sites in server.js and the
+// WHY THIS FILE EXISTS (2026-12-05, plans/archive/core_duplicate_reads.md: OANDA candles were pulled by about 48 separate fetch sites in server.js and the
 // modules, each with its own URL, granularity, count, timeout and parse). Like js/core/fred.js it changes none of that (owner: "use data in the same
 // way as previously, just coupled"): it returns fetch's own Response untouched, so every reader parses exactly what it parsed before. It adds the
 // one place that sees every price pull (how many, which instrument and granularity, how many failed: transportStats, served at

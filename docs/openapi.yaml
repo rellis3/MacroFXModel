@@ -8341,7 +8341,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Multiverse book river (every open swing-book trade on the same past London sessions: the book's rest of today in R, stop odds, co-movement against independent legs)"
       x-layer: 3
-      x-code: "js/multiverseRoutes.js:307"
+      x-code: "js/multiverseRoutes.js:310"
       x-cadence-hours: 1
       x-read-by: ["js/core/engines.js", "js/terminal/jarvisViewRiver.js", "js/terminal/riverView.js", "multiverse.html"]
       responses:
@@ -8352,7 +8352,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Multiverse cloud (the spread of the rest of today from past London sessions like it; how far, never which way). Carries `junction`: at each fork of the tree, the state each bundle of futures stands i…"
       x-layer: 3
-      x-code: "js/multiverseRoutes.js:235"
+      x-code: "js/multiverseRoutes.js:238"
       x-cadence-hours: 1
       x-read-by: ["js/core/engines.js", "js/core/registry.js", "js/infoMap.js", "js/serviceFlags.js", "js/terminal/jarvisViewRiver.js", "js/terminal/jarvisViewRiver3D.js", "js/terminal/riverDraw.js", "js/terminal/riverTree.js", "js/terminal/riverView.js", "multiverse.html"]
       responses:
@@ -8363,7 +8363,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Multiverse forward record (07:00, 12:00, 15:00 snapshots scored after 22:00 against the clock; prereg Q5)"
       x-layer: 3
-      x-code: "js/multiverseRoutes.js:266"
+      x-code: "js/multiverseRoutes.js:269"
       x-cadence-hours: 72
       x-read-by: ["js/core/engines.js", "js/serviceFlags.js", "multiverse.html"]
       responses:
@@ -8374,7 +8374,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Multiverse scorecard (prereg Q1 realism, Q2 oracle, A2 power, Q3 coverage, Q4 skill from the research outputs, Q5 the forward record)"
       x-layer: 3
-      x-code: "js/multiverseRoutes.js:328"
+      x-code: "js/multiverseRoutes.js:331"
       x-cadence-hours: 72
       x-read-by: ["js/core/engines.js", "js/terminal/jarvisViewScore3D.js", "js/terminal/riverDraw.js", "js/terminal/riverView.js"]
       responses:
@@ -8385,7 +8385,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "/api/multiverse/status"
       x-layer: 0
-      x-code: "js/multiverseRoutes.js:336"
+      x-code: "js/multiverseRoutes.js:339"
       x-read-by: ["js/core/catalogue.js", "js/terminal/jarvisViewRiver.js", "js/terminal/jarvisViewRiver3D.js", "js/terminal/riverView.js", "multiverse.html"]
       responses:
         "200":

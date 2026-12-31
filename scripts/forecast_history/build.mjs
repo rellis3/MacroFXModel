@@ -1,4 +1,4 @@
-// STEP 0 — forecast history table (forge/FORECAST_HISTORY_SPEC.md, plans/LESSON_TARGET_REBUILD_PLAN.md).
+// STEP 0 — forecast history table (forge/FORECAST_HISTORY_SPEC.md, plans/archive/LESSON_TARGET_REBUILD_PLAN.md).
 // One row per instrument per London session: the export calculation point-in-time (walk-forward fold specs) and
 // with today's live spec, plus what the candles did (London 00-22) and jump measures. Reads only; no live edits.
 //   node scripts/forecast_history/build.mjs [fileKey SYM ...]

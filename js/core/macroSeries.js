@@ -1,7 +1,7 @@
 // js/core/macroSeries.js: CORE BRAIN, layer 1. Dataset: MACRO MARKET SERIES (US Treasury tenors, TIPS and breakevens, VIX and VIX3M, HY and IG
 // spreads, the broad dollar, SOFR / IORB / RRP, the ACM term premium, and the OECD 10y and short rates of the other G10), the last 90 observations each.
 //
-// WHY THIS FILE EXISTS (2026-12-04, plans/core_duplicate_reads.md batch D/E). The FRED history cache (KV fredhistory_series_<key>, written by server.js
+// WHY THIS FILE EXISTS (2026-12-04, plans/archive/core_duplicate_reads.md batch D/E). The FRED history cache (KV fredhistory_series_<key>, written by server.js
 // refreshFredHistory every 6h) is read by about a dozen pieces of code (the bias engines' VIX/HY/VIX3M, the macro changes strip, the chain, the risk
 // flags, the drill ...), each parsing its own key. This file is the data layer's one read of it: values copied unchanged, one shape, with the quant
 // check in front. Readers that pull FRED directly (their own freshness) are not this cache and are not switched.

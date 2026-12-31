@@ -1,6 +1,6 @@
 # STEP 1 — The forecast's own record as a sampling distribution (Lesson 01)
 
-*Pre-registered 2026-10-06, before any Step 1 number is computed. Part of `plans/LESSON_TARGET_REBUILD_PLAN.md`.
+*Pre-registered 2026-10-06, before any Step 1 number is computed. Part of `plans/archive/LESSON_TARGET_REBUILD_PLAN.md`.
 Reads only the Step 0 table (`analysis/output/forecast_history/`, spec `forge/FORECAST_HISTORY_SPEC.md`). No Vote Atlas
 input. Descriptive yardstick for Steps 2–3: it has reading rules, not a pass/fail for a strategy.*
 

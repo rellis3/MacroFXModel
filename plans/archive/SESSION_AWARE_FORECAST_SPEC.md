@@ -1,3 +1,5 @@
+> **Archived 2026-12-31: history, not current guidance.** The plans audit (`plans/PLANS_AUDIT_2026-12-31.md`) found this plan out of date as a whole, and the owner approved moving it here ("1,2 archive"). What is true now: `plans/OWNER_DECISIONS.md`, the code and the generated maps (`PAGE_MAP.md`, `API_MAP.md`, `MODULE_MAP.md`, `DATA_MAP.md`).
+
 # Session-aware forecast: shadow specification (v2, reviewed)
 
 **Status:** v2 written 2026-10-10 for owner approval. Nothing is built yet. **No shadow prediction has been logged so far.**

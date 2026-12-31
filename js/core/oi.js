@@ -1,6 +1,6 @@
 // js/core/oi.js: CORE BRAIN, layer 1. Dataset: OPTIONS OPEN INTEREST (CME settlements per market: walls, max pain, gamma, P/C, implied move).
 //
-// WHY THIS FILE EXISTS (2026-12-04, plans/core_duplicate_reads.md family 4; owner: "Lego bricks plugged into an underlying architecture of data").
+// WHY THIS FILE EXISTS (2026-12-04, plans/archive/core_duplicate_reads.md family 4; owner: "Lego bricks plugged into an underlying architecture of data").
 // The OI store (KV oi_store, 1.4 MB: FX, gold, indices; KV oi_store_cmdty: oil, gas, grains, metals) is written by the OI paste/scrape pipeline and
 // read by 19 separate pieces of code (desk, vol forecast zones, OI levels/today, SR zones, hedging, morning brief, the switched-off OI bots ...),
 // each parsing the blob itself. This file is the data layer's ONE read of it: the same fields, values copied unchanged (no maths), one shape, with

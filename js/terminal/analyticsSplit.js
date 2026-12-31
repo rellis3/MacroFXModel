@@ -1,4 +1,4 @@
-// js/terminal/analyticsSplit.js: the Analytics tab in two sections, "Market behaviour" and "The desk's record" (plans/TERMINAL_FLOW_REVIEW.md, item F9).
+// js/terminal/analyticsSplit.js: the Analytics tab in two sections, "Market behaviour" and "The desk's record" (plans/archive/TERMINAL_FLOW_REVIEW.md, item F9).
 // Not a preview: it only groups blocks that were already there (every panel.ana.* surface keeps its id, so the Access page switches work as before).
 // desk-terminal.html draws the whole tab in one go (analytics() sets #ana's innerHTML); this file adds a pill row on top and hides the blocks of the
 // section that is not open. A section shows only if at least one of its blocks is switched on for the session; with one section left there is no pill row.

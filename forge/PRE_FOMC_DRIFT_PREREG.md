@@ -18,7 +18,7 @@
 Lucca & Moench (2015), *The Pre-FOMC Announcement Drift*, Journal of Finance 70(1): the S&P 500 rose about 49 bp on
 average in the 24 hours before scheduled FOMC announcements (1994–2011). That was a large share of the equity premium
 over the period, and there was no comparable move afterwards. Later work reports that the effect weakened after the
-paper's sample. Named in `plans/DIRECTION_RESEARCH_PROGRAMME.md` as P2.
+paper's sample. Named in `plans/archive/DIRECTION_RESEARCH_PROGRAMME.md` as P2.
 
 ## 2. Why it is not already settled
 

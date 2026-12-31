@@ -2,7 +2,7 @@
 
 Committed 2026-10-04 before any number of this test was computed. Results will go in
 `analysis/surfaces/EXHAUSTION_SCHEDULE_RESULTS.md` in a separate commit that cites this one. Plan:
-`plans/ANALYSIS_2_ROADMAP.md` section 4.
+`plans/archive/ANALYSIS_2_ROADMAP.md` section 4.
 
 ## Why
 
