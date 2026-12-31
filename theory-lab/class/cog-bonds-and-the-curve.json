@@ -1,0 +1,3161 @@
+{
+ "slug": "cog-bonds-and-the-curve",
+ "title": "Bonds and the yield curve, with the sums",
+ "lesson": "../cog/lessons/qm-4-fixed-income.html",
+ "minutes": 16,
+ "blurb": "A bond as a list of payments, why yields up means prices down, duration in years, percent and dollars, the four curve shapes and four moves, forward rates and real yields, and what testing found about the folklore.",
+ "sources": [
+  "../cog/lessons/qm-4-fixed-income.html",
+  "education/QUANT_MACRO_COURSE_2026.md: Lessons 4 and 5 (December 2026 edition)",
+  "Federal Reserve: Review of the Supervision and Regulation of Silicon Valley Bank, 28 April 2023",
+  "js/deskEvidence.js: curve-inversion, credit-leads-equities, move-leads-vix, bull-steepener-fx"
+ ],
+ "scenes": [
+  {
+   "title": "An I owe you",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Lend a friend a thousand dollars and you'd want it in writing. When they'd pay it back, and what they'd give you for waiting.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "an I-owe-you you can sell",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "y",
+       "name": "person",
+       "x": 80,
+       "y": 80,
+       "s": 1,
+       "label": "you",
+       "tone": "blue"
+      },
+      {
+       "icon": "f",
+       "name": "govt",
+       "x": 610,
+       "y": 75,
+       "s": 1.1,
+       "label": "the borrower",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "y",
+        "f"
+       ],
+       "tone": "green",
+       "label": "$1000 today"
+      }
+     ]
+    },
+    {
+     "say": "A bond is that piece of paper. The borrower is usually a government or a company. And here's the twist: you can sell the paper to somebody else before it's paid back.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "scroll",
+       "x": 360,
+       "y": 215,
+       "s": 1,
+       "label": "the bond",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "b",
+        "y"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "so",
+       "x": 205,
+       "y": 285,
+       "text": "sell it on?",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The moment you can sell it, it has a price that changes every day. Everything in this class comes from that one fact. By the end you'll be able to say why a safe government bond lost nearly a fifth of its value in 2022, and you'll have done the sum.",
+     "do": [
+      {
+       "pulse": "b"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 400,
+       "text": "a safe bond, a changing price",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A bond is its payments",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's make one up. It pays $50 at the end of each year for three years, and at the end of year three it also gives you back your $1000.",
+     "speak": "Let's make one up. It pays 50 dollars at the end of each year for three years, and at the end of year three it also gives you back your 1000 dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "a bond is a list of payments",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 460,
+       "h": 330,
+       "title": "what it pays, $",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        1300
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1000"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "year 1"
+        ],
+        [
+         2,
+         "year 2"
+        ],
+        [
+         3,
+         "year 3"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         50,
+         "50",
+         "blue"
+        ],
+        [
+         2,
+         50,
+         "50",
+         "blue"
+        ],
+        [
+         3,
+         1050,
+         "1050",
+         "green"
+        ]
+       ],
+       "bw": 56
+      }
+     ]
+    },
+    {
+     "say": "Some words you'll need. The $1000 is the face value. The $50 a year is the coupon, and 50 over 1000 is 5%. The end date is called maturity.",
+     "speak": "Some words you'll need. The 1000 dollars is the face value. The 50 dollars a year is the coupon, and 50 over 1000 is 5 percent. The end date is called maturity.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 550,
+       "y": 85,
+       "w": 205,
+       "h": 70,
+       "text": "face value",
+       "size": 21,
+       "tone": "green",
+       "sub": "$1000 at the end"
+      },
+      {
+       "box": "w2",
+       "x": 550,
+       "y": 180,
+       "w": 205,
+       "h": 70,
+       "text": "coupon",
+       "size": 21,
+       "tone": "blue",
+       "sub": "$50 a year, 5%"
+      },
+      {
+       "box": "w3",
+       "x": 550,
+       "y": 275,
+       "w": 205,
+       "h": 70,
+       "text": "maturity",
+       "size": 21,
+       "tone": "amber",
+       "sub": "3 years"
+      }
+     ]
+    },
+    {
+     "say": "Notice what can change. Nothing on that chart can. The payments are fixed the day the bond is born. So when the news says bonds fell today, it can only mean one thing: people decided to pay less for the same list.",
+     "do": [
+      {
+       "pulse": "b"
+      },
+      {
+       "note": "e",
+       "x": 655,
+       "y": 378,
+       "text": "the list is fixed",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Money later is worth less",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what is the list worth? Start with one payment. If a bank pays 5%, then $47.62 today grows into $50 in a year. So $50 next year is worth $47.62 now.",
+     "speak": "So what is the list worth? Start with one payment. If a bank pays 5 percent, then 47.62 dollars today grows into 50 dollars in a year. So 50 dollars next year is worth 47.62 dollars now.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "money later is worth less today",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "n",
+       "x": 70,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "$47.62",
+       "size": 28,
+       "tone": "green",
+       "sub": "today"
+      },
+      {
+       "box": "l",
+       "x": 500,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "$50",
+       "size": 28,
+       "tone": "blue",
+       "sub": "in a year"
+      },
+      {
+       "arrow": [
+        "n",
+        "l"
+       ],
+       "tone": "amber",
+       "label": "grows 5%"
+      }
+     ]
+    },
+    {
+     "say": "That's all discounting is. Run the film backwards. Divide by 1.05 for each year you have to wait.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 215,
+       "size": 36,
+       "parts": [
+        [
+         "50",
+         "a",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "1.05",
+         "c",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "47.62",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Do that to all three payments and add them up. 47.62, plus 45.35, plus 907.03. It comes to exactly $1000.",
+     "speak": "Do that to all three payments and add them up. 47.62, plus 45.35, plus 907.03. It comes to exactly 1000 dollars.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 270,
+       "w": 150,
+       "h": 64,
+       "text": "47.62",
+       "size": 24,
+       "tone": "blue",
+       "sub": "year 1"
+      },
+      {
+       "box": "a2",
+       "x": 245,
+       "y": 270,
+       "w": 150,
+       "h": 64,
+       "text": "45.35",
+       "size": 24,
+       "tone": "blue",
+       "sub": "year 2"
+      },
+      {
+       "box": "a3",
+       "x": 420,
+       "y": 270,
+       "w": 150,
+       "h": 64,
+       "text": "907.03",
+       "size": 24,
+       "tone": "green",
+       "sub": "year 3"
+      },
+      {
+       "note": "eq",
+       "x": 600,
+       "y": 310,
+       "text": "=",
+       "size": 30
+      },
+      {
+       "note": "s",
+       "x": 625,
+       "y": 310,
+       "text": "$1000",
+       "size": 30,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The rate we used, 5%, is called the yield. It's the one interest rate that turns the list of payments into today's price.",
+     "speak": "The rate we used, 5 percent, is called the yield. It's the one interest rate that turns the list of payments into today's price.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 390,
+       "text": "yield = the rate that links the list to the price",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Yields rise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now something happens. Tomorrow, new bonds just like yours start paying 6%. Yours still pays 5%. You try to sell it. Does a buyer give you more than $1000, or less? Pause and think.",
+     "speak": "Now something happens. Tomorrow, new bonds just like yours start paying 6 percent. Yours still pays 5 percent. You try to sell it. Does a buyer give you more than 1000 dollars, or less? Pause and think.",
+     "ask": {
+      "q": "New bonds pay 6%. Yours pays 5%. Will a buyer pay more than $1000 for yours, or less?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "new bonds now pay 6%",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "o",
+       "x": 90,
+       "y": 90,
+       "w": 260,
+       "h": 100,
+       "text": "your bond",
+       "size": 26,
+       "tone": "blue",
+       "sub": "pays 5%"
+      },
+      {
+       "box": "nw",
+       "x": 450,
+       "y": 90,
+       "w": 260,
+       "h": 100,
+       "text": "a new bond",
+       "size": 26,
+       "tone": "amber",
+       "sub": "pays 6%"
+      }
+     ]
+    },
+    {
+     "say": "Less, of course. Why would anyone pay full price for the worse deal? And we can say how much less. Same list, but now divide by 1.06.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 90,
+       "y": 230,
+       "w": 140,
+       "h": 64,
+       "text": "47.17",
+       "size": 23,
+       "tone": "blue",
+       "sub": "year 1"
+      },
+      {
+       "box": "a2",
+       "x": 250,
+       "y": 230,
+       "w": 140,
+       "h": 64,
+       "text": "44.50",
+       "size": 23,
+       "tone": "blue",
+       "sub": "year 2"
+      },
+      {
+       "box": "a3",
+       "x": 410,
+       "y": 230,
+       "w": 140,
+       "h": 64,
+       "text": "881.60",
+       "size": 23,
+       "tone": "green",
+       "sub": "year 3"
+      },
+      {
+       "note": "dv",
+       "x": 400,
+       "y": 211,
+       "text": "divide by 1.06 for each year of waiting",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It comes to $973.27. You've lost nearly $27, and the borrower hasn't missed a payment. If yields had fallen to 4% instead, the same bond would be worth $1027.75.",
+     "speak": "It comes to 973.27 dollars. You've lost nearly 27 dollars, and the borrower hasn't missed a payment. If yields had fallen to 4 percent instead, the same bond would be worth 1027.75 dollars.",
+     "do": [
+      {
+       "note": "eq",
+       "x": 572,
+       "y": 270,
+       "text": "=",
+       "size": 28
+      },
+      {
+       "note": "s",
+       "x": 592,
+       "y": 270,
+       "text": "$973.27",
+       "size": 28,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "chip": "u",
+       "x": 400,
+       "y": 345,
+       "text": "at 4%: $1027.75",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So there it is, the most useful sentence in the bond market. Yields up, prices down. It isn't a theory, it's division.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 407,
+       "text": "yields up, prices down",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How prices are written",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A quick detour, so a screen doesn't catch you out. Bond prices are quoted for every hundred dollars of face value. A price of 100 is called par.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "reading the screen",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 90,
+       "y": 80,
+       "w": 260,
+       "h": 80,
+       "text": "100 = par",
+       "size": 26,
+       "tone": "blue",
+       "sub": "per $100 of face"
+      }
+     ]
+    },
+    {
+     "say": "And American government bonds don't use ordinary decimals. They count in thirty-seconds, a habit from another century. You might see a price written 99-16+.",
+     "speak": "And American government bonds don't use ordinary decimals. They count in thirty-seconds, a habit from another century. You might see a price written ninety-nine, sixteen, plus.",
+     "do": [
+      {
+       "box": "q",
+       "x": 430,
+       "y": 80,
+       "w": 280,
+       "h": 80,
+       "text": "99-16+",
+       "size": 32,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Read it as 99, and sixteen thirty-seconds. The plus sign adds half of one more. So that's sixteen and a half, divided by 32, which is 0.515625.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 235,
+       "size": 36,
+       "parts": [
+        [
+         "99",
+         "a"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "16.5",
+         "b",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "32",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The price is a shade under 99.52. If you read it as 99.16, you'd be out by more than a third of a point. On ten million dollars of bonds, that's about $35,600 of confusion.",
+     "speak": "The price is a shade under 99.52. If you read it as 99.16, you'd be out by more than a third of a point. On ten million dollars of bonds, that's about 35600 dollars of confusion.",
+     "do": [
+      {
+       "box": "r",
+       "x": 250,
+       "y": 275,
+       "w": 300,
+       "h": 70,
+       "text": "99.515625",
+       "size": 28,
+       "tone": "green"
+      },
+      {
+       "note": "x",
+       "x": 400,
+       "y": 390,
+       "text": "not 99.16",
+       "size": 25,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The seesaw has a length",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a seesaw. Yield on one end, price on the other. Every bond has one. But a short bond has a short plank, and a long bond has a long plank.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "how long is the plank?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "s1",
+       "points": [
+        [
+         90,
+         190
+        ],
+        [
+         270,
+         130
+        ]
+       ],
+       "tone": "blue",
+       "width": 5
+      },
+      {
+       "line": "f1",
+       "points": [
+        [
+         165,
+         195
+        ],
+        [
+         180,
+         160
+        ],
+        [
+         195,
+         195
+        ],
+        [
+         165,
+         195
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "n1",
+       "x": 180,
+       "y": 225,
+       "text": "short bond",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "line": "s2",
+       "points": [
+        [
+         380,
+         235
+        ],
+        [
+         740,
+         115
+        ]
+       ],
+       "tone": "amber",
+       "width": 5
+      },
+      {
+       "line": "f2",
+       "points": [
+        [
+         545,
+         212
+        ],
+        [
+         560,
+         176
+        ],
+        [
+         575,
+         212
+        ],
+        [
+         545,
+         212
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "n2",
+       "x": 560,
+       "y": 255,
+       "text": "long bond",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Push the yield end up by the same amount, and the far end of the long plank swings much further.",
+     "do": [
+      {
+       "pulse": "s2"
+      },
+      {
+       "note": "m1",
+       "x": 90,
+       "y": 115,
+       "text": "small move",
+       "size": 18,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "note": "m2",
+       "x": 690,
+       "y": 95,
+       "text": "big move",
+       "size": 18,
+       "tone": "amber",
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "We want to measure the length of the plank. That number is called duration. It's the most important number on any bond, and people use the word for three slightly different things, so we'll take them one at a time.",
+     "do": [
+      {
+       "box": "a",
+       "x": 70,
+       "y": 300,
+       "w": 200,
+       "h": 80,
+       "text": "1 · years",
+       "size": 24,
+       "tone": "purple",
+       "sub": "when it comes"
+      },
+      {
+       "box": "b",
+       "x": 300,
+       "y": 300,
+       "w": 200,
+       "h": 80,
+       "text": "2 · percent",
+       "size": 24,
+       "tone": "green",
+       "sub": "how far it moves"
+      },
+      {
+       "box": "c",
+       "x": 530,
+       "y": 300,
+       "w": 200,
+       "h": 80,
+       "text": "3 · dollars",
+       "size": 24,
+       "tone": "red",
+       "sub": "what that costs"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Duration in years",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Meaning one. On average, how long do you wait for your money? Take a ten-year bond with a 4% coupon, and look at what each year's payments are worth today.",
+     "speak": "Meaning one. On average, how long do you wait for your money? Take a ten-year bond with a 4 percent coupon, and look at what each year's payments are worth today.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "1 · when does the money come?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 270,
+       "title": "value today of each year's payments, per $100",
+       "xd": [
+        0,
+        11
+       ],
+       "yd": [
+        0,
+        92
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         80,
+         "80"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "year 10"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         3.88,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         3.73,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         3.59,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         3.45,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         3.31,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         3.19,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         3.06,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         2.94,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         2.83,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         70.02,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 34
+      }
+     ]
+    },
+    {
+     "say": "Nearly all the weight sits at the far end, but the coupons pull the balance point in a little. It balances at 8.34 years.",
+     "do": [
+      {
+       "dot": "d",
+       "chart": "c",
+       "at": [
+        8.34,
+        14
+       ],
+       "text": "balance: 8.34 years",
+       "tone": "amber",
+       "dx": -14,
+       "dy": -16,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "A bond with no coupon at all would balance at ten years exactly, because there's only one payment. Give it a fat 8% coupon and it balances at seven and a half. More money early, shorter plank.",
+     "speak": "A bond with no coupon at all would balance at ten years exactly, because there's only one payment. Give it a fat 8 percent coupon and it balances at seven and a half. More money early, shorter plank.",
+     "do": [
+      {
+       "chip": "z",
+       "x": 160,
+       "y": 385,
+       "text": "no coupon: 10.00",
+       "tone": "purple"
+      },
+      {
+       "chip": "y",
+       "x": 400,
+       "y": 385,
+       "text": "4% coupon: 8.34",
+       "tone": "amber"
+      },
+      {
+       "chip": "x",
+       "x": 640,
+       "y": 385,
+       "text": "8% coupon: 7.50",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This version is called Macaulay duration, after the man who worked it out in 1938.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 428,
+       "text": "Macaulay duration, in years",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Duration in percent",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Meaning two is the one people use every day. If yields move by one point, what percent does the price move? You divide the first number by one plus half the yield, because this bond pays twice a year. 8.34 becomes 8.18.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "2 · how far does the price move?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 120,
+       "size": 38,
+       "parts": [
+        [
+         "8.34",
+         "a",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "1.02",
+         "c"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "8.18",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 165,
+       "text": "modified duration",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Call it 8. So the rule of thumb is easy. The price moves by about eight times the change in yield, the other way.",
+     "do": [
+      {
+       "box": "r",
+       "x": 170,
+       "y": 195,
+       "w": 460,
+       "h": 70,
+       "text": "price move = −8 × yield move",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. Yields rise by half a point. Roughly what happens to the price of this ten-year bond? Pause and do it.",
+     "ask": {
+      "q": "Duration is about 8. Yields rise by half a point. What happens to the price?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 315,
+       "text": "yield up 0.5 · duration 8",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Eight times a half is 4. The price falls about 4%. That's a whole year of coupons gone, from a half-point move. The full calculation says 3.99%, so the shortcut is doing very well.",
+     "speak": "Eight times a half is 4. The price falls about 4 percent. That's a whole year of coupons gone, from a half-point move. The full calculation says 3.99 percent, so the shortcut is doing very well.",
+     "do": [
+      {
+       "hide": "h"
+      },
+      {
+       "box": "a",
+       "x": 170,
+       "y": 290,
+       "w": 460,
+       "h": 70,
+       "text": "8 × 0.5 = 4% down",
+       "size": 27,
+       "tone": "red"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 392,
+       "text": "one year of coupons, gone",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two thousand and twenty-two",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the sum I promised you. Over 2022, the ten-year yield in America rose by about two and a quarter points. Duration was about eight. Eight times two and a quarter is 18.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "2022: the sum I promised",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 115,
+       "size": 46,
+       "parts": [
+        [
+         "8",
+         "a",
+         "amber"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "2.25",
+         "b",
+         "red"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "18%",
+         "r",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 160,
+       "text": "duration × yield rise = price fall",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So a bond from the safest borrower on earth lost nearly a fifth of its price. Nobody defaulted. Nobody missed a coupon. It was only division.",
+     "do": [
+      {
+       "icon": "g",
+       "name": "govt",
+       "x": 110,
+       "y": 205,
+       "s": 1.1,
+       "label": "still paying",
+       "tone": "green"
+      },
+      {
+       "box": "p",
+       "x": 290,
+       "y": 205,
+       "w": 180,
+       "h": 100,
+       "text": "100",
+       "size": 27,
+       "tone": "blue",
+       "sub": "price before"
+      },
+      {
+       "box": "p2",
+       "x": 560,
+       "y": 205,
+       "w": 180,
+       "h": 100,
+       "text": "about 82",
+       "size": 27,
+       "tone": "red",
+       "sub": "price after"
+      },
+      {
+       "arrow": [
+        "p",
+        "p2"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Safe from default does not mean safe from yields. Those are two different risks, and duration is the measure of the second.",
+     "do": [
+      {
+       "box": "e",
+       "x": 110,
+       "y": 352,
+       "w": 580,
+       "h": 66,
+       "text": "two risks: will they pay · what is it worth today",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "pulse": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Duration in dollars",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Meaning three is money. Traders count yields in basis points, and one basis point is a hundredth of one percent. So what do you gain or lose when the yield moves by just one?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "3 · what does one basis point cost?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "u",
+       "x": 240,
+       "y": 70,
+       "w": 320,
+       "h": 60,
+       "text": "1 bp = 0.01%",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On a million dollars of ten-year notes, it's about $818. On a million dollars of two-year notes, it's about $190. Same million, same tiny move, more than four times the money.",
+     "speak": "On a million dollars of ten-year notes, it's about 818 dollars. On a million dollars of two-year notes, it's about 190 dollars. Same million, same tiny move, more than four times the money.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 150,
+       "w": 420,
+       "h": 255,
+       "title": "$ per basis point, on $1 million",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        1050
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ]
+       ],
+       "xt": [
+        [
+         0.9,
+         "2-year"
+        ],
+        [
+         2.1,
+         "10-year"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         0.9,
+         190,
+         "$190",
+         "blue"
+        ],
+        [
+         2.1,
+         818,
+         "$818",
+         "red"
+        ]
+       ],
+       "bw": 72
+      }
+     ]
+    },
+    {
+     "say": "That number is called DV01, the dollar value of one basis point. Oh one is how you say it. It's how a professional describes a position, because it turns every bond into the same unit.",
+     "speak": "That number is called D V oh one, the dollar value of one basis point. Oh one is how you say it. It's how a professional describes a position, because it turns every bond into the same unit.",
+     "do": [
+      {
+       "box": "d",
+       "x": 510,
+       "y": 190,
+       "w": 240,
+       "h": 92,
+       "text": "DV01",
+       "size": 26,
+       "tone": "green",
+       "sub": "dollars per 1 bp"
+      }
+     ]
+    },
+    {
+     "say": "So a trader doesn't say, I own ten million of tens. They say, I'm long about eight thousand dollars a basis point.",
+     "do": [
+      {
+       "note": "e",
+       "x": 630,
+       "y": 335,
+       "text": "$10 million of tens:\nabout $8,180 per bp",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the straight line fails",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Duration is a straight line, and the real thing is a curve. Here's the ten-year bond again. The dashed line is what duration predicts. The solid one is the true price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the line and the curve",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 65,
+       "w": 480,
+       "h": 340,
+       "title": "price of a 10-year 4% bond",
+       "xd": [
+        0,
+        8
+       ],
+       "yd": [
+        60,
+        140
+       ],
+       "yt": [
+        [
+         80,
+         "80"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ],
+       "xt": [
+        [
+         2,
+         "2%"
+        ],
+        [
+         4,
+         "4%"
+        ],
+        [
+         6,
+         "6%"
+        ]
+       ]
+      },
+      {
+       "series": "d",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         124.5
+        ],
+        [
+         7,
+         75.5
+        ]
+       ],
+       "tone": "amber",
+       "label": "duration",
+       "lat": [
+        1.55,
+        109
+       ],
+       "dash": true
+      },
+      {
+       "series": "p",
+       "chart": "c",
+       "pts": [
+        [
+         1.0,
+         128.481128720005
+        ],
+        [
+         1.25,
+         125.77514168647275
+        ],
+        [
+         1.5,
+         123.13502461712486
+        ],
+        [
+         1.75,
+         120.55905375124932
+        ],
+        [
+         2.0,
+         118.04555296627042
+        ],
+        [
+         2.25,
+         115.592892397674
+        ],
+        [
+         2.5,
+         113.19948710066927
+        ],
+        [
+         2.75,
+         110.86379575227235
+        ],
+        [
+         3.0,
+         108.58431939254113
+        ],
+        [
+         3.25,
+         106.35960020373142
+        ],
+        [
+         3.5,
+         104.18822032618743
+        ],
+        [
+         3.75,
+         102.06880070981043
+        ],
+        [
+         4.0,
+         99.99999999999997
+        ],
+        [
+         4.25,
+         97.98051345698514
+        ],
+        [
+         4.5,
+         96.00907190750608
+        ],
+        [
+         4.75,
+         94.08444072783725
+        ],
+        [
+         5.0,
+         92.20541885717674
+        ],
+        [
+         5.25,
+         90.37083784045738
+        ],
+        [
+         5.5,
+         88.5795608996682
+        ],
+        [
+         5.75,
+         86.83048203279682
+        ],
+        [
+         6.0,
+         85.12252513954445
+        ],
+        [
+         6.25,
+         83.45464317297967
+        ],
+        [
+         6.5,
+         81.82581731633225
+        ],
+        [
+         6.75,
+         80.23505618415054
+        ],
+        [
+         7.0,
+         78.68139504707166
+        ]
+       ],
+       "tone": "green",
+       "label": "true price",
+       "lat": [
+        2.9,
+        122
+       ]
+      },
+      {
+       "dot": "x",
+       "chart": "c",
+       "at": [
+        4,
+        100
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For small moves you can't tell them apart. For big ones you can. Yields up two points: the line says 84, the truth is 85. Yields down two points: the line says 116, the truth is 118.",
+     "do": [
+      {
+       "box": "u",
+       "x": 565,
+       "y": 90,
+       "w": 190,
+       "h": 80,
+       "text": "up 2 points",
+       "size": 21,
+       "tone": "red",
+       "sub": "85, not 84"
+      },
+      {
+       "box": "v",
+       "x": 565,
+       "y": 190,
+       "w": 190,
+       "h": 80,
+       "text": "down 2 points",
+       "size": 21,
+       "tone": "green",
+       "sub": "118, not 116"
+      }
+     ]
+    },
+    {
+     "say": "That bend is called convexity. For an ordinary bond it's a small kindness. You gain a bit more than the line says, and lose a bit less. The longer the bond, the bigger the bend.",
+     "do": [
+      {
+       "pulse": "p"
+      },
+      {
+       "note": "e",
+       "x": 660,
+       "y": 330,
+       "text": "convexity:\nthe bend",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "March 2023",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's what happens when somebody forgets the seesaw. Silicon Valley Bank took in a flood of deposits, and in 2020 and 2021 it put them into long-dated government-backed bonds, when yields were tiny.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "Silicon Valley Bank, March 2023",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 90,
+       "y": 85,
+       "s": 1.2,
+       "label": "the bank",
+       "tone": "blue"
+      },
+      {
+       "box": "l",
+       "x": 430,
+       "y": 80,
+       "w": 300,
+       "h": 80,
+       "text": "long bonds, tiny yields",
+       "size": 23,
+       "tone": "amber",
+       "sub": "bought 2020 and 2021"
+      },
+      {
+       "arrow": [
+        "b",
+        "l"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then yields rose by several points. You know what that does. But as long as the bank didn't sell, the loss stayed on paper, and the depositors slept well.",
+     "do": [
+      {
+       "box": "p",
+       "x": 430,
+       "y": 190,
+       "w": 300,
+       "h": 64,
+       "text": "a loss, on paper",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "l",
+        "p"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On the 8th of March it announced that it had sold about $21 billion of them, at a loss of $1.8 billion. Now it was real. The next day customers tried to take out about $42 billion.",
+     "speak": "On the eighth of March it announced that it had sold about 21 billion dollars of them, at a loss of 1.8 billion dollars. Now it was real. The next day customers tried to take out about 42 billion dollars.",
+     "do": [
+      {
+       "chip": "d1",
+       "x": 150,
+       "y": 265,
+       "text": "8 March: sold $21bn",
+       "tone": "amber"
+      },
+      {
+       "chip": "d2",
+       "x": 150,
+       "y": 312,
+       "text": "loss: $1.8bn",
+       "tone": "red"
+      },
+      {
+       "chart": "k",
+       "x": 330,
+       "y": 280,
+       "w": 400,
+       "h": 130,
+       "title": "$ billion",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        62
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         0.8,
+         "loss"
+        ],
+        [
+         2.2,
+         "withdrawals"
+        ]
+       ]
+      },
+      {
+       "bars": "b2",
+       "chart": "k",
+       "data": [
+        [
+         0.8,
+         1.8,
+         "1.8",
+         "amber"
+        ],
+        [
+         2.2,
+         42,
+         "42",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "On the 10th it was closed. Not because the bonds were bad. They'd all have been paid in full. It was duration, plus depositors who could leave in an afternoon.",
+     "speak": "On the tenth it was closed. Not because the bonds were bad. They'd all have been paid in full. It was duration, plus depositors who could leave in an afternoon.",
+     "do": [
+      {
+       "chip": "d3",
+       "x": 150,
+       "y": 359,
+       "text": "10 March: closed",
+       "tone": "red"
+      },
+      {
+       "pulse": "b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The curve and its four shapes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far, one bond at a time. Now line them all up, from three months to thirty years, and draw a line through their yields. That line is the yield curve.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the yield curve",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 65,
+       "w": 470,
+       "h": 345,
+       "title": "example yields, %",
+       "xd": [
+        0.5,
+        5.5
+       ],
+       "yd": [
+        2.7,
+        5.7
+       ],
+       "yt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "3M"
+        ],
+        [
+         2,
+         "2Y"
+        ],
+        [
+         3,
+         "5Y"
+        ],
+        [
+         4,
+         "10Y"
+        ],
+        [
+         5,
+         "30Y"
+        ]
+       ]
+      },
+      {
+       "series": "n",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3.6
+        ],
+        [
+         3,
+         4
+        ],
+        [
+         4,
+         4.4
+        ],
+        [
+         5,
+         4.7
+        ]
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Normally it slopes up, because people want more for lending longer. When it's level, it's flat.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 555,
+       "y": 75,
+       "w": 205,
+       "h": 56,
+       "text": "normal: slopes up",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "series": "f",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         4.2
+        ],
+        [
+         2,
+         4.25
+        ],
+        [
+         3,
+         4.25
+        ],
+        [
+         4,
+         4.3
+        ],
+        [
+         5,
+         4.3
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 555,
+       "y": 146,
+       "w": 205,
+       "h": 56,
+       "text": "flat",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "When short yields are above long ones, it's upside down, or inverted. That's usually a market expecting rate cuts.",
+     "do": [
+      {
+       "series": "i",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         5.3
+        ],
+        [
+         2,
+         4.9
+        ],
+        [
+         3,
+         4.3
+        ],
+        [
+         4,
+         4.1
+        ],
+        [
+         5,
+         4.2
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "k3",
+       "x": 555,
+       "y": 217,
+       "w": 205,
+       "h": 56,
+       "text": "inverted: slopes down",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "We measure the slope by subtracting. The ten-year yield minus the two-year yield is called 2s10s. On our normal curve, 4.40 minus 3.60 is 80 basis points.",
+     "speak": "We measure the slope by subtracting. The ten-year yield minus the two-year yield is called twos tens. On our normal curve, 4.40 minus 3.60 is 80 basis points.",
+     "do": [
+      {
+       "note": "m",
+       "x": 657,
+       "y": 325,
+       "text": "2s10s =\n4.40 − 3.60\n= +80 bp",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "pulse": "n"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The awkward one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "And then there's the hump. Low at the front, high in the middle, low again at the back.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "is this curve inverted?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 65,
+       "w": 440,
+       "h": 330,
+       "title": "example yields, %",
+       "xd": [
+        0.5,
+        5.5
+       ],
+       "yd": [
+        3.6,
+        5.1
+       ],
+       "yt": [
+        [
+         4,
+         "4.0"
+        ],
+        [
+         4.5,
+         "4.5"
+        ],
+        [
+         5,
+         "5.0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "3M"
+        ],
+        [
+         2,
+         "2Y"
+        ],
+        [
+         3,
+         "5Y"
+        ],
+        [
+         4,
+         "10Y"
+        ],
+        [
+         5,
+         "30Y"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "series": "h",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         3.9
+        ],
+        [
+         2,
+         4.6
+        ],
+        [
+         3,
+         4.8
+        ],
+        [
+         4,
+         4.5
+        ],
+        [
+         5,
+         4.2
+        ]
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here's a puzzle. The three-month yield is 3.90. The two-year is 4.60. The ten-year is 4.50. Is this curve inverted, yes or no? Pause and do the subtractions.",
+     "ask": {
+      "q": "3-month 3.90, 2-year 4.60, 10-year 4.50. Is this curve inverted?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "chip": "a",
+       "x": 635,
+       "y": 100,
+       "text": "3M: 3.90",
+       "tone": "blue"
+      },
+      {
+       "chip": "b",
+       "x": 635,
+       "y": 145,
+       "text": "2Y: 4.60",
+       "tone": "green"
+      },
+      {
+       "chip": "d",
+       "x": 635,
+       "y": 190,
+       "text": "10Y: 4.50",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It depends who you ask. Ten-year minus two-year is minus 10, so yes. Ten-year minus three-month is plus 60, so no. Same curve, same minute.",
+     "do": [
+      {
+       "box": "x",
+       "x": 530,
+       "y": 235,
+       "w": 220,
+       "h": 70,
+       "text": "10Y − 2Y = −10",
+       "size": 22,
+       "tone": "red",
+       "sub": "inverted"
+      },
+      {
+       "box": "y",
+       "x": 530,
+       "y": 325,
+       "w": 220,
+       "h": 70,
+       "text": "10Y − 3M = +60",
+       "size": 22,
+       "tone": "green",
+       "sub": "not inverted"
+      }
+     ]
+    },
+    {
+     "say": "So when a headline says the curve has inverted, your first question is, which spread?",
+     "do": [
+      {
+       "note": "e",
+       "x": 280,
+       "y": 424,
+       "text": "always ask: which spread?",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four moves, two words",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Curves move, and there are four names for how. They sound like jargon, but they're just two words stuck together.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "four moves, two words",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Bull or bear tells you which way yields went. Bull means yields fell, so bond prices rose. Bear means yields rose.",
+     "do": [
+      {
+       "box": "a",
+       "x": 190,
+       "y": 75,
+       "w": 265,
+       "h": 60,
+       "text": "BULL: yields fell",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 475,
+       "y": 75,
+       "w": 265,
+       "h": 60,
+       "text": "BEAR: yields rose",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Steepener or flattener tells you what happened to the gap. Wider or narrower. Put the two together and you get a grid.",
+     "do": [
+      {
+       "box": "s",
+       "x": 40,
+       "y": 155,
+       "w": 130,
+       "h": 100,
+       "text": "STEEPER",
+       "size": 21,
+       "tone": "amber",
+       "sub": "gap wider"
+      },
+      {
+       "box": "f",
+       "x": 40,
+       "y": 275,
+       "w": 130,
+       "h": 100,
+       "text": "FLATTER",
+       "size": 21,
+       "tone": "blue",
+       "sub": "gap narrower"
+      },
+      {
+       "box": "g1",
+       "x": 190,
+       "y": 155,
+       "w": 265,
+       "h": 100,
+       "text": "bull steepener",
+       "size": 22,
+       "tone": "green",
+       "sub": "short yields fall most"
+      },
+      {
+       "box": "g2",
+       "x": 475,
+       "y": 155,
+       "w": 265,
+       "h": 100,
+       "text": "bear steepener",
+       "size": 22,
+       "tone": "red",
+       "sub": "long yields rise most"
+      },
+      {
+       "box": "g3",
+       "x": 190,
+       "y": 275,
+       "w": 265,
+       "h": 100,
+       "text": "bull flattener",
+       "size": 22,
+       "tone": "green",
+       "sub": "long yields fall most"
+      },
+      {
+       "box": "g4",
+       "x": 475,
+       "y": 275,
+       "w": 265,
+       "h": 100,
+       "text": "bear flattener",
+       "size": 22,
+       "tone": "red",
+       "sub": "short yields rise most"
+      }
+     ]
+    },
+    {
+     "say": "A bear flattener is what you often see when a central bank is raising rates. The front end jumps, the back end follows slowly, and the gap closes.",
+     "do": [
+      {
+       "pulse": "g4"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 412,
+       "text": "direction first, then the gap",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same slope, opposite news",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why bother with two words? Watch. We start at 3.60 and 4.40, a gap of 80. Then one morning the gap is 136. The curve has steepened.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "same slope, opposite news",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 65,
+       "w": 450,
+       "h": 340,
+       "title": "yield, %",
+       "xd": [
+        0.5,
+        2.9
+       ],
+       "yd": [
+        2.3,
+        5.6
+       ],
+       "yt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "2Y"
+        ],
+        [
+         2.2,
+         "10Y"
+        ]
+       ]
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         3.6
+        ],
+        [
+         2.2,
+         4.4
+        ]
+       ],
+       "label": "start: +80",
+       "lat": [
+        2.55,
+        4.4
+       ],
+       "dash": true,
+       "ldy": 5
+      },
+      {
+       "box": "k",
+       "x": 540,
+       "y": 75,
+       "w": 215,
+       "h": 64,
+       "text": "+80 → +136",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It could have happened this way. The two-year fell 93 and the ten-year fell 37. Yields are down. People expect cuts, perhaps because something is breaking.",
+     "do": [
+      {
+       "series": "u",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         2.67
+        ],
+        [
+         2.2,
+         4.03
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "g",
+       "x": 540,
+       "y": 165,
+       "w": 215,
+       "h": 95,
+       "text": "bull steepener",
+       "size": 22,
+       "tone": "green",
+       "sub": "2Y −93 · 10Y −37"
+      }
+     ]
+    },
+    {
+     "say": "Or this way. The two-year rose 27 and the ten-year rose 83. Yields are up. People expect growth, or inflation.",
+     "do": [
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         3.87
+        ],
+        [
+         2.2,
+         5.23
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "r",
+       "x": 540,
+       "y": 285,
+       "w": 215,
+       "h": 95,
+       "text": "bear steepener",
+       "size": 22,
+       "tone": "red",
+       "sub": "2Y +27 · 10Y +83"
+      }
+     ]
+    },
+    {
+     "say": "Both gaps are exactly 136. If all you know is that the curve steepened, you know almost nothing. The word in front carries the news.",
+     "do": [
+      {
+       "pulse": "g"
+      },
+      {
+       "pulse": "r"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 424,
+       "text": "one number, two different mornings",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What cuts are priced in means",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You'll hear that cuts are priced in. Here's where that comes from, and it's the average speed trick again. A ten-year yield is roughly an average over ten years.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "what \"priced in\" means",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "w",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 64,
+       "text": "10 years at 3.5%",
+       "size": 25,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Say ten years pays 3.5%, and two years pays 4.5%. Ten times 3.5 is 35. The first two years use up two times 4.5, which is 9.",
+     "speak": "Say ten years pays 3.5 percent, and two years pays 4.5 percent. Ten times 3.5 is 35. The first two years use up two times 4.5, which is 9.",
+     "do": [
+      {
+       "box": "a",
+       "x": 70,
+       "y": 160,
+       "w": 132,
+       "h": 80,
+       "text": "2 years",
+       "size": 21,
+       "tone": "red",
+       "sub": "4.5% = 9"
+      },
+      {
+       "box": "b",
+       "x": 212,
+       "y": 160,
+       "w": 518,
+       "h": 80,
+       "text": "the other 8 years",
+       "size": 23,
+       "tone": "amber",
+       "sub": "? = 26"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 285,
+       "size": 36,
+       "parts": [
+        [
+         "35",
+         "a",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "9",
+         "b",
+         "red"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "26",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That leaves 26 to spread over the other eight years. 26 over 8 is 3.25%. Exact compounding gives almost the same answer.",
+     "speak": "That leaves 26 to spread over the other eight years. 26 over 8 is 3.25 percent. Exact compounding gives almost the same answer.",
+     "do": [
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 340,
+       "size": 36,
+       "parts": [
+        [
+         "26",
+         "a",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "8",
+         "b"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "3.25%",
+         "c",
+         "green"
+        ]
+       ]
+      },
+      {
+       "sub": "b",
+       "text": "3.25% a year"
+      }
+     ]
+    },
+    {
+     "say": "That's a forward rate. Today's curve is saying four and a half now, three and a quarter later. Those are the cuts, sitting in plain view. It's a price, though, not a promise. It includes extra pay for waiting, and it's often wrong.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 407,
+       "text": "a forward rate: a price, not a promise",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Real yields",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more cut through a yield. If you earn 4.5% and prices rise 2.5%, how much better off are you? About 2%. That's the real yield, what's left after inflation.",
+     "speak": "One more cut through a yield. If you earn 4.5 percent and prices rise 2.5 percent, how much better off are you? About 2 percent. That's the real yield, what's left after inflation.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "what is left after inflation",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 340,
+       "h": 330,
+       "title": "10-year yield, example, %",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        5.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         0.7,
+         4.5,
+         "4.5",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "You can see it traded. America sells inflation-protected bonds, called TIPS, and their yield is the real yield. The difference between the two is what the market needs inflation to be for them to come out level. It's called the breakeven.",
+     "speak": "You can see it traded. America sells inflation-protected bonds, called tips, and their yield is the real yield. The difference between the two is what the market needs inflation to be for them to come out level. It's called the breakeven.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 595,
+       "y": 115,
+       "size": 36,
+       "parts": [
+        [
+         "4.5",
+         "a",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "2.0",
+         "b",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "2.5",
+         "c",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         2.0,
+         "2.0",
+         "green"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         3.3,
+         2.5,
+         "2.5",
+         "amber"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "k1",
+       "x": 440,
+       "y": 150,
+       "w": 310,
+       "h": 70,
+       "text": "real yield 2.0",
+       "size": 22,
+       "tone": "green",
+       "sub": "from TIPS"
+      },
+      {
+       "box": "k2",
+       "x": 440,
+       "y": 235,
+       "w": 310,
+       "h": 70,
+       "text": "breakeven 2.5",
+       "size": 22,
+       "tone": "amber",
+       "sub": "the inflation needed"
+      }
+     ]
+    },
+    {
+     "say": "Why care? Because a 4.5% yield can mean two different worlds. Strong real returns, or just high inflation. Things that pay no income, like gold, are usually compared with the real part. It's a strong habit, not a law, and it has broken down for long stretches.",
+     "speak": "Why care? Because a 4.5 percent yield can mean two different worlds. Strong real returns, or just high inflation. Things that pay no income, like gold, are usually compared with the real part. It's a strong habit, not a law, and it has broken down for long stretches.",
+     "do": [
+      {
+       "pulse": "k1"
+      },
+      {
+       "note": "e",
+       "x": 595,
+       "y": 350,
+       "text": "one yield, two worlds",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Trading the slope, not the direction",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's spend what we've learned. Someone thinks the gap between twos and tens will widen, and has no view on whether yields go up or down. So they own a million dollars of two-year notes, and bet against a million of tens.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "only the slope, please",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 340,
+       "y": 75,
+       "s": 1.2,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 70,
+       "y": 90,
+       "w": 220,
+       "h": 80,
+       "text": "own 2-year",
+       "size": 23,
+       "tone": "green",
+       "sub": "$1 million"
+      },
+      {
+       "box": "b",
+       "x": 510,
+       "y": 90,
+       "w": 220,
+       "h": 80,
+       "text": "bet against 10-year",
+       "size": 22,
+       "tone": "red",
+       "sub": "$1 million"
+      }
+     ]
+    },
+    {
+     "say": "Every yield falls by ten basis points. The slope hasn't moved, so they should be flat. Are they? You have the numbers: 190 and 818. Pause and work it out.",
+     "ask": {
+      "q": "All yields fall 10 basis points. The 2-year leg is $190 per bp, the short 10-year leg is $818. Are they flat?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "chip": "c1",
+       "x": 180,
+       "y": 195,
+       "text": "$190 per bp",
+       "tone": "green"
+      },
+      {
+       "chip": "c2",
+       "x": 620,
+       "y": 195,
+       "text": "$818 per bp",
+       "tone": "red"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 250,
+       "text": "all yields fall 10 bp",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "They're not. The twos make $1,900. The tens cost them $8,180. They're down $6,280 on a view they didn't even have. It was a bet on direction wearing a costume.",
+     "speak": "They're not. The twos make 1900 dollars. The tens cost them 8180 dollars. They're down 6280 dollars on a view they didn't even have. It was a bet on direction wearing a costume.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 230,
+       "w": 220,
+       "h": 60,
+       "text": "+ $1,900",
+       "size": 25,
+       "tone": "green"
+      },
+      {
+       "box": "r2",
+       "x": 510,
+       "y": 230,
+       "w": 220,
+       "h": 60,
+       "text": "− $8,180",
+       "size": 25,
+       "tone": "red"
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 268,
+       "text": "= − $6,280",
+       "size": 25,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "To fix it, make each side worth the same per basis point. 818 divided by 190 is about 4.3. So it takes $4.3 million of twos against $1 million of tens. Now the same ten basis points make $8,170 on one side and cost $8,180 on the other. The two cancel, and only the slope is left.",
+     "speak": "To fix it, make each side worth the same per basis point. 818 divided by 190 is about 4.3. So it takes 4.3 million dollars of twos against 1 million dollars of tens. Now the same ten basis points make 8170 dollars on one side and cost 8180 dollars on the other. The two cancel, and only the slope is left.",
+     "do": [
+      {
+       "hide": "r1"
+      },
+      {
+       "hide": "r2"
+      },
+      {
+       "hide": "r"
+      },
+      {
+       "hide": "c1"
+      },
+      {
+       "hide": "c2"
+      },
+      {
+       "sub": "a",
+       "text": "$4.3 million"
+      },
+      {
+       "chip": "d1",
+       "x": 180,
+       "y": 195,
+       "text": "$817 per bp",
+       "tone": "green"
+      },
+      {
+       "chip": "d2",
+       "x": 620,
+       "y": 195,
+       "text": "$818 per bp",
+       "tone": "red"
+      },
+      {
+       "box": "z1",
+       "x": 70,
+       "y": 230,
+       "w": 220,
+       "h": 60,
+       "text": "+ $8,170",
+       "size": 25,
+       "tone": "green"
+      },
+      {
+       "box": "z2",
+       "x": 510,
+       "y": 230,
+       "w": 220,
+       "h": 60,
+       "text": "− $8,180",
+       "size": 25,
+       "tone": "red"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 268,
+       "text": "almost nothing",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "e",
+       "x": 170,
+       "y": 325,
+       "w": 460,
+       "h": 80,
+       "text": "818 ÷ 190 = 4.3 to 1",
+       "size": 27,
+       "tone": "amber",
+       "sub": "now only the slope counts"
+      },
+      {
+       "pulse": "sc"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What testing found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Bonds come with a lot of folklore, so here's what happened when we tested some. First, the famous one: an inverted curve means trouble. Since 1976 there have been ten separate inversions. Six were followed by a recession within two years. Four weren't.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the folklore, tested",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 70,
+       "w": 480,
+       "h": 74,
+       "text": "inverted, so recession?",
+       "size": 22,
+       "sub": "6 of 10, within two years"
+      }
+     ]
+    },
+    {
+     "say": "As a warning about shares, it came back null. Over the following year they did no reliably worse than normal.",
+     "do": [
+      {
+       "chip": "a2",
+       "x": 655,
+       "y": 107,
+       "text": "null for shares",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, credit spreads, the extra yield risky companies pay. The course, like many people, says credit moves first and shares follow. We looked over more than twenty years and found no lead. They tend to move in the same window.",
+     "do": [
+      {
+       "box": "b",
+       "x": 50,
+       "y": 160,
+       "w": 480,
+       "h": 74,
+       "text": "credit first, then shares?",
+       "size": 22,
+       "sub": "they move together"
+      },
+      {
+       "chip": "b2",
+       "x": 655,
+       "y": 197,
+       "text": "null",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, the MOVE index, which is the fear gauge for bonds. It's said to spike before the VIX, the one for shares. On 5,873 days, twelve versions of the test, none passed. Neither one leads.",
+     "speak": "Third, the Move index, which is the fear gauge for bonds. It's said to spike before the vix, the one for shares. On 5873 days, twelve versions of the test, none passed. Neither one leads.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 250,
+       "w": 480,
+       "h": 74,
+       "text": "MOVE before VIX?",
+       "size": 22,
+       "sub": "0 of 12 tests passed"
+      },
+      {
+       "chip": "c2",
+       "x": 655,
+       "y": 287,
+       "text": "null",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And one could not be settled: whether a bull steepener weakens a currency in the week after. Too small to tell. To be fair, our own audit has since reopened the first two for a better design. So hold them loosely, both ways.",
+     "do": [
+      {
+       "box": "d",
+       "x": 50,
+       "y": 340,
+       "w": 480,
+       "h": 74,
+       "text": "steepener, then currency?",
+       "size": 22,
+       "sub": "too small to tell"
+      },
+      {
+       "chip": "d2",
+       "x": 655,
+       "y": 377,
+       "text": "underpowered",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's gather it up. A bond is a fixed list of payments. When yields go up, the same list is worth less.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "recap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 70,
+       "y": 68,
+       "w": 660,
+       "h": 64,
+       "text": "a fixed list · yields up, prices down",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Duration tells you how much. In years, in percent, and in dollars per basis point. Around eight, for a ten-year.",
+     "do": [
+      {
+       "box": "b",
+       "x": 70,
+       "y": 144,
+       "w": 660,
+       "h": 64,
+       "text": "duration: years, percent, dollars",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The curve has four shapes and four moves. Always ask which spread, and which way yields went.",
+     "do": [
+      {
+       "box": "c",
+       "x": 70,
+       "y": 220,
+       "w": 660,
+       "h": 64,
+       "text": "which spread? · which way did yields go?",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And before you call something a slope trade, or a warning signal, do the sum. One basis point on each side for the first. A proper test for the second.",
+     "do": [
+      {
+       "box": "d",
+       "x": 70,
+       "y": 296,
+       "w": 660,
+       "h": 64,
+       "text": "do the sum before you trust the story",
+       "size": 23,
+       "tone": "purple"
+      },
+      {
+       "pulse": "d"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the calculators, the curve explorer and practice questions. Thanks for watching.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: calculators, curve explorer, practice",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

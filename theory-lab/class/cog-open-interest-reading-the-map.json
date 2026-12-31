@@ -1,0 +1,2750 @@
+{
+ "slug": "cog-open-interest-reading-the-map",
+ "title": "Open interest, part 1 of 2: reading the map",
+ "lesson": "../cog/lessons/open-interest-course.html",
+ "minutes": 17,
+ "blurb": "What open interest counts, how to read the exchange's grid without being fooled by the shading, how to move a futures strike onto your own chart, and walls and max pain worked by hand.",
+ "sources": [
+  "cog/lessons/open-interest-course.html (Lessons 01 to 04)",
+  "education/open-interest-course-notes.md",
+  "CME heatmap grid of 4 August 2025, as reported in the course"
+ ],
+ "scenes": [
+  {
+   "title": "The cloakroom",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Welcome. Picture the cloakroom at a theatre. All evening people walk up to the counter, some to leave a coat, some to collect one.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "crowd",
+       "x": 70,
+       "y": 90,
+       "s": 1.3,
+       "label": "people at the counter",
+       "tone": "blue"
+      },
+      {
+       "box": "rail",
+       "x": 430,
+       "y": 90,
+       "w": 300,
+       "h": 120,
+       "text": "coats on the rail",
+       "size": 24,
+       "sub": "?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You could count two things. How many people came to the counter tonight, or how many coats are hanging up right now. They are different numbers, and they answer different questions. A busy counter can leave the rail exactly as full as it was.",
+     "do": [
+      {
+       "note": "a",
+       "x": 135,
+       "y": 290,
+       "text": "how many came tonight?",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "b",
+       "x": 580,
+       "y": 240,
+       "text": "how many are hanging now?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Markets have the same two numbers. People at the counter is volume. Coats on the rail is open interest, and that is the one we are learning to read.",
+     "do": [
+      {
+       "note": "a2",
+       "x": 135,
+       "y": 325,
+       "text": "= volume",
+       "size": 28,
+       "tone": "blue"
+      },
+      {
+       "note": "b2",
+       "x": 580,
+       "y": 280,
+       "text": "= open interest",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This is part 1 of 2. Today you learn to find the map, read it, and put its levels on your own chart. Part 2 asks whether those levels do anything, and the answer is not the one most people expect.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 380,
+       "w": 330,
+       "h": 46,
+       "text": "part 1: read the map",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 380,
+       "w": 330,
+       "h": 46,
+       "text": "part 2: does it work?",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Volume against open interest",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's be exact. A futures or options contract is an agreement between two people: a buyer, who we say is long, and a seller, who we say is short.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "one contract, two people",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "l",
+       "name": "person",
+       "x": 120,
+       "y": 70,
+       "s": 1,
+       "label": "long: the buyer",
+       "tone": "green"
+      },
+      {
+       "icon": "s",
+       "name": "person",
+       "x": 580,
+       "y": 70,
+       "s": 1,
+       "label": "short: the seller",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "l",
+        "s"
+       ],
+       "label": "one contract"
+      }
+     ]
+    },
+    {
+     "say": "Volume counts the contracts traded today. It starts at zero every morning.",
+     "do": [
+      {
+       "box": "v",
+       "x": 60,
+       "y": 240,
+       "w": 320,
+       "h": 90,
+       "text": "VOLUME",
+       "size": 24,
+       "sub": "traded today, resets daily",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Open interest counts the contracts still open. It doesn't reset. It carries over from day to day until someone closes them, exercises them, or they expire.",
+     "do": [
+      {
+       "box": "o",
+       "x": 420,
+       "y": 240,
+       "w": 320,
+       "h": 90,
+       "text": "OPEN INTEREST",
+       "size": 24,
+       "sub": "still open, carries over",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So volume tells you how busy it was. Open interest tells you how much is still held.",
+     "do": [
+      {
+       "note": "v2",
+       "x": 220,
+       "y": 370,
+       "text": "how busy was it?",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "o2",
+       "x": 580,
+       "y": 370,
+       "text": "how much is still held?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four kinds of trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now watch the open interest number as trades happen. We'll start at 100 contracts, just as an example.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what one trade does to the count",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "oi",
+       "x": 550,
+       "y": 80,
+       "w": 200,
+       "h": 110,
+       "text": "open interest",
+       "size": 22,
+       "sub": "100",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Trade one. A brand new buyer meets a brand new seller. A contract is born. Open interest goes up by one.",
+     "do": [
+      {
+       "box": "a",
+       "x": 50,
+       "y": 80,
+       "w": 440,
+       "h": 60,
+       "text": "new buyer + new seller",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "count": "oi",
+       "from": 100,
+       "to": 101
+      }
+     ]
+    },
+    {
+     "say": "Trade two. Someone who was long gets out, and someone who was short gets out, with each other. That contract is finished. Down by one.",
+     "do": [
+      {
+       "box": "b",
+       "x": 50,
+       "y": 155,
+       "w": 440,
+       "h": 60,
+       "text": "old long out + old short out",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "count": "oi",
+       "from": 101,
+       "to": 100
+      }
+     ]
+    },
+    {
+     "say": "Trade three. An old holder sells to a new buyer. The coat stays on the rail, only the ticket changes hands. Open interest doesn't move.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 230,
+       "w": 440,
+       "h": 60,
+       "text": "old long sells to a new buyer",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "pulse": "oi"
+      }
+     ]
+    },
+    {
+     "say": "Trade four is the same thing on the other side: an old short passes the position to a new seller. No change again. And notice, each of these four added one to volume.",
+     "do": [
+      {
+       "box": "d",
+       "x": 50,
+       "y": 305,
+       "w": 440,
+       "h": 60,
+       "text": "old short hands to a new seller",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "vv",
+       "x": 650,
+       "y": 240,
+       "text": "volume: +4",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "note": "oo",
+       "x": 650,
+       "y": 280,
+       "text": "net change: 0",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the count cannot say",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try one. Overnight, open interest rises by 15,000 contracts, and price went up. A friend says that means 15,000 new buyers. What is missing from that sentence?",
+     "speak": "Try one. Overnight, open interest rises by 15000 contracts, and price went up. A friend says that means 15000 new buyers. What is missing from that sentence?",
+     "ask": {
+      "q": "Open interest rose by 15,000. Is that 15,000 new buyers? What is missing?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "open interest rises by 15,000",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "l",
+       "name": "crowd",
+       "x": 120,
+       "y": 75,
+       "s": 1.1,
+       "label": "15,000 new longs",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The sellers. Every new contract has one long and one short, so 15,000 new contracts is 15,000 new longs and 15,000 new shorts.",
+     "speak": "The sellers. Every new contract has one long and one short, so 15000 new contracts is 15000 new longs and 15000 new shorts.",
+     "do": [
+      {
+       "icon": "s",
+       "name": "crowd",
+       "x": 570,
+       "y": 75,
+       "s": 1.1,
+       "label": "15,000 new shorts",
+       "tone": "red"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 130,
+       "text": "=",
+       "size": 50,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The count can't tell you which side was keener. People guess that from price, and it is a guess. Hold on to that, because it is the crack that runs through this whole subject.",
+     "do": [
+      {
+       "box": "k",
+       "x": 120,
+       "y": 270,
+       "w": 560,
+       "h": 80,
+       "text": "the count never says who wanted it more",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "You will hear four readings. Price up with open interest up: buyers pressing. Price up with it down: shorts buying back. Then the same two upside down for falls.",
+     "do": [
+      {
+       "hide": "k"
+      },
+      {
+       "box": "r1",
+       "x": 50,
+       "y": 240,
+       "w": 340,
+       "h": 58,
+       "text": "price ↑  count ↑  buyers press",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "r2",
+       "x": 410,
+       "y": 240,
+       "w": 340,
+       "h": 58,
+       "text": "price ↑  count ↓  shorts leave",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "r3",
+       "x": 50,
+       "y": 312,
+       "w": 340,
+       "h": 58,
+       "text": "price ↓  count ↑  sellers press",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "r4",
+       "x": 410,
+       "y": 312,
+       "w": 340,
+       "h": 58,
+       "text": "price ↓  count ↓  longs leave",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Treat them as questions. The course suggests the check: sort your own past days into those four piles, and count how often the next day carried on the same way.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 410,
+       "text": "sort the days, then count what came next",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The map itself",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where do you see the numbers? The CME, the big futures exchange in Chicago, publishes a grid called the open interest heatmap. It costs nothing, but you need to make an account.",
+     "speak": "Where do you see the numbers? The C M E, the big futures exchange in Chicago, publishes a grid called the open interest heatmap. It costs nothing, but you need to make an account.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the heatmap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 70,
+       "y": 75,
+       "s": 1,
+       "label": "the CME",
+       "tone": "blue"
+      },
+      {
+       "note": "u",
+       "x": 120,
+       "y": 225,
+       "text": "free, with a login",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "It is a grid of options. Quick reminder. A call gains when price rises above an agreed level, a put gains when it falls below one, and that agreed level is called the strike.",
+     "do": [
+      {
+       "box": "ca",
+       "x": 25,
+       "y": 265,
+       "w": 195,
+       "h": 60,
+       "text": "call: gains above",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "pu",
+       "x": 25,
+       "y": 340,
+       "w": 195,
+       "h": 60,
+       "text": "put: gains below",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Strikes run down the side. Calls in one column, puts in the next. This is the course's example for one expiry date on the euro. The numbers are made up to teach with.",
+     "do": [
+      {
+       "note": "hk",
+       "x": 300,
+       "y": 85,
+       "text": "strike",
+       "size": 17
+      },
+      {
+       "note": "hc",
+       "x": 430,
+       "y": 85,
+       "text": "calls",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "note": "hp",
+       "x": 550,
+       "y": 85,
+       "text": "puts",
+       "size": 17,
+       "tone": "red"
+      },
+      {
+       "note": "k0",
+       "x": 300,
+       "y": 125,
+       "text": "1.1600",
+       "size": 19
+      },
+      {
+       "note": "c0",
+       "x": 430,
+       "y": 125,
+       "text": "8,450",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "p0",
+       "x": 550,
+       "y": 125,
+       "text": "1,200",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "k1",
+       "x": 300,
+       "y": 173,
+       "text": "1.1550",
+       "size": 19
+      },
+      {
+       "note": "c1",
+       "x": 430,
+       "y": 173,
+       "text": "3,100",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "p1",
+       "x": 550,
+       "y": 173,
+       "text": "1,800",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "k2",
+       "x": 300,
+       "y": 221,
+       "text": "1.1500",
+       "size": 19
+      },
+      {
+       "note": "c2",
+       "x": 430,
+       "y": 221,
+       "text": "2,400",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "p2",
+       "x": 550,
+       "y": 221,
+       "text": "2,200",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "k3",
+       "x": 300,
+       "y": 269,
+       "text": "1.1450",
+       "size": 19
+      },
+      {
+       "note": "c3",
+       "x": 430,
+       "y": 269,
+       "text": "1,900",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "p3",
+       "x": 550,
+       "y": 269,
+       "text": "2,600",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "k4",
+       "x": 300,
+       "y": 317,
+       "text": "1.1400",
+       "size": 19
+      },
+      {
+       "note": "c4",
+       "x": 430,
+       "y": 317,
+       "text": "1,100",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "p4",
+       "x": 550,
+       "y": 317,
+       "text": "3,400",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "k5",
+       "x": 300,
+       "y": 365,
+       "text": "1.1350",
+       "size": 19
+      },
+      {
+       "note": "c5",
+       "x": 430,
+       "y": 365,
+       "text": "800",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "p5",
+       "x": 550,
+       "y": 365,
+       "text": "7,800",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The real grid repeats those two columns for every expiry date across the top, with the days left beside each one.",
+     "do": [
+      {
+       "note": "x1",
+       "x": 690,
+       "y": 85,
+       "text": "next expiry →",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "note": "x2",
+       "x": 690,
+       "y": 115,
+       "text": "and the next →",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Run your eye down. One number in the calls stands out, and one in the puts. 8,450 calls at 1.1600, and 7,800 puts at 1.1350. We'll come back to those two all class.",
+     "speak": "Run your eye down. One number in the calls stands out, and one in the puts. 8450 calls at one point one six, and 7800 puts at one point one three five. We'll come back to those two all class.",
+     "do": [
+      {
+       "line": "w1",
+       "points": [
+        [
+         390,
+         143
+        ],
+        [
+         470,
+         143
+        ]
+       ],
+       "width": 4,
+       "tone": "amber"
+      },
+      {
+       "line": "w2",
+       "points": [
+        [
+         510,
+         383
+        ],
+        [
+         590,
+         383
+        ]
+       ],
+       "width": 4,
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 690,
+       "y": 230,
+       "text": "these two\nstand out",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The colour trap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The grid is shaded: a stronger colour means more contracts. Here is a trap that is easy to fall into. Look at these two cells. Same full shade.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "same shade, same size?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 110,
+       "y": 90,
+       "w": 230,
+       "h": 110,
+       "text": "?",
+       "size": 34,
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 460,
+       "y": 90,
+       "w": 230,
+       "h": 110,
+       "text": "?",
+       "size": 34,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now the numbers, from the exchange's own grid of 4 August 2025. One cell held 8,977 contracts. The other held 10.",
+     "speak": "Now the numbers, from the exchange's own grid of 4 August 2025. One cell held 8977 contracts. The other held 10.",
+     "do": [
+      {
+       "hide": "a"
+      },
+      {
+       "hide": "b"
+      },
+      {
+       "box": "a1",
+       "x": 110,
+       "y": 90,
+       "w": 230,
+       "h": 110,
+       "text": "8,977",
+       "size": 34,
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 460,
+       "y": 90,
+       "w": 230,
+       "h": 110,
+       "text": "10",
+       "size": 34,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "How? By default each column is shaded on its own scale. The biggest number in a quiet column gets full colour, even when it is tiny.",
+     "do": [
+      {
+       "note": "a2",
+       "x": 225,
+       "y": 232,
+       "text": "biggest in a busy column",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "b2",
+       "x": 575,
+       "y": 232,
+       "text": "biggest in a quiet column",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So use the shade to find the heavy strikes inside one expiry. To compare one expiry with another, read the numbers.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 90,
+       "y": 290,
+       "w": 620,
+       "h": 54,
+       "text": "inside one expiry: the shade is fine",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "r2",
+       "x": 90,
+       "y": 360,
+       "w": 620,
+       "h": 54,
+       "text": "across expiries: read the numbers",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading the codes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every column sits under a future, and the future has a code. 6EU5 looks like a password, but it is three pieces: the product, the month, the year.",
+     "speak": "Every column sits under a future, and the future has a code. Six E U five looks like a password, but it is three pieces: the product, the month, the year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "cracking the codes",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 54,
+       "parts": [
+        [
+         "6E ",
+         "p",
+         "blue"
+        ],
+        [
+         "U ",
+         "m",
+         "amber"
+        ],
+        [
+         "5",
+         "y",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "6E is the euro future. U is September, because each month has its own letter. And 5 is 2025, though strictly it is any year ending in 5, so check the date printed beside it.",
+     "speak": "Six E is the euro future. U is September, because each month has its own letter. And 5 is 2025, though strictly it is any year ending in 5, so check the date printed beside it.",
+     "do": [
+      {
+       "note": "p",
+       "x": 180,
+       "y": 180,
+       "text": "6E = euro future",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "m",
+       "x": 400,
+       "y": 180,
+       "text": "U = September",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "y",
+       "x": 620,
+       "y": 180,
+       "text": "5 = 2025",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Weekly options count weekdays. WE1Q5: WE is Wednesday, Q is August. So is the 1 the first week, or something else?",
+     "speak": "Weekly options count weekdays. W E one Q five: W E is Wednesday, Q is August. So is the one the first week, or something else?",
+     "ask": {
+      "q": "WE1Q5: Wednesday, August 2025. What does the 1 count?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 255,
+       "size": 54,
+       "parts": [
+        [
+         "WE ",
+         "p",
+         "blue"
+        ],
+        [
+         "1 ",
+         "n",
+         "red"
+        ],
+        [
+         "Q ",
+         "m",
+         "amber"
+        ],
+        [
+         "5",
+         "y",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It counts that weekday. The first Wednesday of August 2025, which was the 6th.",
+     "do": [
+      {
+       "box": "w",
+       "x": 150,
+       "y": 310,
+       "w": 500,
+       "h": 50,
+       "text": "1 = the FIRST Wednesday: 6 August",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And never assume the expiry date. That month the main euro option expired on Friday the 8th, the second Friday, when share traders expect the third. Read the date off the grid.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 402,
+       "text": "main euro option: Friday 8 August 2025",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How old is the number?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The next question to ask of any number is, how old is it? The count is taken after the trading day ends, so it is always about yesterday, or earlier.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the count is always a day behind",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "ax",
+       "points": [
+        [
+         70,
+         220
+        ],
+        [
+         730,
+         220
+        ]
+       ],
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "The exchange puts out a first version at about 06:00 UK time, and a final one at about 16:00.",
+     "speak": "The exchange puts out a first version at about six in the morning U K time, and a final one at about four in the afternoon.",
+     "do": [
+      {
+       "icon": "c1",
+       "name": "clock",
+       "x": 235,
+       "y": 120,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 270,
+       "y": 250,
+       "text": "06:00\nfirst count",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "icon": "c2",
+       "name": "clock",
+       "x": 535,
+       "y": 120,
+       "s": 0.7,
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 570,
+       "y": 250,
+       "text": "16:00\nfinal count",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So if you look at 5 in the morning, the newest number isn't yesterday's. It is from the day before that. And anything opened this morning is in no count at all until tomorrow.",
+     "do": [
+      {
+       "note": "n0",
+       "x": 115,
+       "y": 250,
+       "text": "before 06:00:\ntwo days old",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The exchange has also said these reports change from 1 January 2027, so check the hours for yourself. The habit is what matters: read the date before you read the number.",
+     "do": [
+      {
+       "box": "h",
+       "x": 140,
+       "y": 340,
+       "w": 520,
+       "h": 60,
+       "text": "read the date, then the number",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How much of the market is this?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more bit of honesty before we use it. How much of the currency market is on this map?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "how much can this map see?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "globe",
+       "x": 330,
+       "y": 80,
+       "s": 1.4,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Off the exchange, currencies trade about $9.6 trillion a day. That is the big survey from April 2025.",
+     "speak": "Off the exchange, currencies trade about nine point six trillion dollars a day. That is the big survey from April 2025.",
+     "do": [
+      {
+       "hide": "g"
+      },
+      {
+       "box": "big",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 130,
+       "text": "all currency trading off the exchange",
+       "size": 26,
+       "sub": "$9.6 trillion a day",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The CME's euro future traded 228,964 contracts a day in November 2026, at €125,000 each. Multiply those, and you get about €28.6 billion a day.",
+     "speak": "The C M E's euro future traded 228964 contracts a day in November 2026, at 125000 euros each. Multiply those, and you get about 28 point six billion euros a day.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 240,
+       "w": 460,
+       "h": 80,
+       "text": "228,964 × €125,000",
+       "size": 24,
+       "sub": "≈ €28.6 billion a day",
+       "tone": "amber"
+      },
+      {
+       "line": "sl",
+       "points": [
+        [
+         650,
+         240
+        ],
+        [
+         650,
+         320
+        ]
+       ],
+       "width": 5,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Beside trillions, that is a sliver. So a level on this map is where the listed options sit. It isn't where the whole market stands. We read it because it is the part that gets published, strike by strike.",
+     "do": [
+      {
+       "note": "s",
+       "x": 700,
+       "y": 280,
+       "text": "a sliver",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "k",
+       "x": 60,
+       "y": 355,
+       "w": 680,
+       "h": 56,
+       "text": "worth reading because it is published, strike by strike",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the lines don't fit your chart",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Say you draw 1.1600 on your broker's chart. It will be in the wrong place. The strikes are futures prices, and your chart shows today's price, called spot.",
+     "speak": "Say you draw one point one six on your broker's chart. It will be in the wrong place. The strikes are futures prices, and your chart shows today's price, called spot.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "two prices for the same euro",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "f",
+       "x": 90,
+       "y": 70,
+       "w": 270,
+       "h": 84,
+       "text": "the future",
+       "size": 24,
+       "sub": "1.1520",
+       "tone": "blue"
+      },
+      {
+       "box": "s",
+       "x": 440,
+       "y": 70,
+       "w": 270,
+       "h": 84,
+       "text": "spot, your chart",
+       "size": 24,
+       "sub": "1.1500",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The gap between them is called the basis. Future minus spot. Here it is 0.0020, or 20 pips, a pip being the fourth decimal place.",
+     "speak": "The gap between them is called the basis. Future minus spot. Here it is nought point nought nought two, or 20 pips, a pip being the fourth decimal place.",
+     "do": [
+      {
+       "box": "b",
+       "x": 250,
+       "y": 175,
+       "w": 300,
+       "h": 54,
+       "text": "basis = +20 pips",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why is there a gap? If I buy euros for delivery next month, someone has to hold money until then, and dollars and euros earn different interest. The basis is mostly that interest difference, and it shrinks to nothing by the delivery date.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 90,
+       "y": 250,
+       "w": 620,
+       "h": 180,
+       "title": "the basis runs off to zero",
+       "xd": [
+        0,
+        32
+       ],
+       "yd": [
+        0,
+        26
+       ],
+       "yt": [
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         4,
+         "32 days left"
+        ],
+        [
+         32,
+         "expiry"
+        ]
+       ],
+       "pl": 70,
+       "pr": 50
+      },
+      {
+       "series": "r",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         20.4
+        ],
+        [
+         32,
+         0
+        ]
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You can check it with one line of arithmetic: spot, times the rate gap, times the share of the year. If dollars pay 4% and euros 2%, with 32 days left, 1.15 times 2% times 32 over 360 is about 0.0020. That's our 20 pips, and it is a good way to catch a slip.",
+     "speak": "You can check it with one line of arithmetic: spot, times the rate gap, times the share of the year. If dollars pay 4 percent and euros 2 percent, with 32 days left, one point one five times 2 percent times 32 over 360 is about nought point nought nought two. That's our 20 pips, and it is a good way to catch a slip.",
+     "do": [
+      {
+       "note": "m",
+       "x": 530,
+       "y": 300,
+       "text": "1.15 × 2% × 32/360 ≈ 0.0020",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Converting a strike",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the sum itself. You want to put the 1.1600 strike on your own chart. Step one, write down the future: 1.1520.",
+     "speak": "Now the sum itself. You want to put the one point one six strike on your own chart. Step one, write down the future: one point one five two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "moving a strike onto your chart",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 75,
+       "w": 330,
+       "h": 56,
+       "text": "future  1.1520",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step two, write down your broker's price at the same moment: 1.1500.",
+     "speak": "Step two, write down your broker's price at the same moment: one point one five.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 75,
+       "w": 330,
+       "h": 56,
+       "text": "spot  1.1500",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Step three, subtract. The basis is 0.0020.",
+     "speak": "Step three, subtract. The basis is nought point nought nought two.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 150,
+       "w": 680,
+       "h": 56,
+       "text": "basis = 1.1520 − 1.1500 = 0.0020",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Step four, take that same basis off the strike. 1.1600 minus 0.0020 is 1.1580. Draw the line there, and label it, because in an hour you won't remember which one it was.",
+     "speak": "Step four, take that same basis off the strike. One point one six minus nought point nought nought two is one point one five eight. Draw the line there, and label it, because in an hour you won't remember which one it was.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 225,
+       "w": 680,
+       "h": 56,
+       "text": "level = 1.1600 − 0.0020 = 1.1580",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Your turn, same basis. Where does the other one go, the 1.1350 strike?",
+     "speak": "Your turn, same basis. Where does the other one go, the one point one three five strike?",
+     "ask": {
+      "q": "Basis 20 pips. Where does the 1.1350 strike go on a spot chart?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "e",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 56,
+       "text": "1.1350 → ?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "1.1330. Take the 20 pips off, and that's it. One subtraction, the same for every strike on that future.",
+     "speak": "One point one three three. Take the 20 pips off, and that's it. One subtraction, the same for every strike on that future.",
+     "do": [
+      {
+       "hide": "e"
+      },
+      {
+       "box": "e2",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 56,
+       "text": "1.1350 − 0.0020 = 1.1330",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "note": "k",
+       "x": 400,
+       "y": 405,
+       "text": "one basis, taken off every strike",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A late price ruins the sum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That sum is easy to spoil. Free futures prices on the web usually run at least 10 minutes late. Your broker's price is live.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "one price is old, one is new",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "c",
+       "name": "clock",
+       "x": 130,
+       "y": 65,
+       "s": 0.9,
+       "label": "future: 10 min late",
+       "tone": "red"
+      },
+      {
+       "icon": "b",
+       "name": "bolt",
+       "x": 580,
+       "y": 65,
+       "s": 0.9,
+       "label": "broker: live",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Subtract one from the other, and you get the basis plus whatever the market did in those 10 minutes.",
+     "do": [
+      {
+       "box": "w",
+       "x": 130,
+       "y": 200,
+       "w": 540,
+       "h": 56,
+       "text": "basis + the last 10 minutes",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In the course's worked case the true basis was 20 pips the whole time. Measured the careless way, it came out anywhere from 15 to 28.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 150,
+       "y": 275,
+       "w": 500,
+       "h": 160,
+       "title": "measured basis, pips",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        40
+       ],
+       "pl": 30,
+       "pb": 14
+      },
+      {
+       "bars": "z",
+       "chart": "k",
+       "data": [
+        [
+         0.8,
+         15,
+         "15",
+         "red"
+        ],
+        [
+         2,
+         20,
+         "true: 20",
+         "green"
+        ],
+        [
+         3.2,
+         28,
+         "28",
+         "red"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "The fix is simple. Use two live prices, or two prices that are equally late. The basis hardly moves in 10 minutes. The prices do.",
+     "do": [
+      {
+       "hide": "w"
+      },
+      {
+       "box": "f",
+       "x": 130,
+       "y": 200,
+       "w": 540,
+       "h": 56,
+       "text": "both live, or both equally late",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And use the future named above your column. The next contract along carries three more months of interest. In this example a new 91-day contract starts about 58 pips above spot.",
+     "do": [
+      {
+       "hide": "z"
+      },
+      {
+       "hide": "k"
+      },
+      {
+       "note": "z1",
+       "x": 400,
+       "y": 320,
+       "text": "use the future named on the grid",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "z2",
+       "x": 400,
+       "y": 365,
+       "text": "a fresh 91-day contract: ≈ 58 pips",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The yen is upside down",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One currency needs an extra step. The exchange quotes the yen as dollars for one yen. Your chart shows yen for one dollar. One is the other turned upside down.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the yen: flip it first",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 70,
+       "y": 70,
+       "w": 300,
+       "h": 84,
+       "text": "exchange: 0.006700",
+       "size": 22,
+       "sub": "dollars per yen",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 430,
+       "y": 70,
+       "w": 300,
+       "h": 84,
+       "text": "your chart: 149.72",
+       "size": 22,
+       "sub": "yen per dollar",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So flip first. 1 divided by 0.0067 is 149.25. Your broker says 149.72. The basis is minus 0.47.",
+     "speak": "So flip first. 1 divided by nought point nought nought six seven is 149 point two five. Your broker says 149 point seven two. The basis is minus nought point four seven.",
+     "do": [
+      {
+       "box": "c",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 56,
+       "text": "1 ÷ 0.0067 = 149.25,  minus 149.72 = −0.47",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now a strike of 0.00665. Flip it: 150.38. Then subtract the basis. Taking away a minus means adding, so the level is 150.85.",
+     "speak": "Now a strike of nought point nought nought six six five. Flip it: 150 point three eight. Then subtract the basis. Taking away a minus means adding, so the level is 150 point eight five.",
+     "do": [
+      {
+       "box": "d",
+       "x": 70,
+       "y": 250,
+       "w": 660,
+       "h": 56,
+       "text": "150.38 − (−0.47) = 150.85",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Is a negative basis a mistake? Not here. Dollar rates were above yen rates in this example, so the yen future sits above spot in dollars per yen, and below it once you flip.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "dollar rates higher → negative after the flip",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Get that sign backwards, and every yen line lands in the wrong place. It is worth one slow check.",
+     "do": [
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 370,
+       "y": 365,
+       "s": 0.6,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Walls: the ones that stand out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the map. Let's draw those columns as bars. Calls going up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "finding the walls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 350,
+       "title": "",
+       "xd": [
+        0.4,
+        6.6
+       ],
+       "yd": [
+        -9500,
+        10500
+       ],
+       "xt": [
+        [
+         1,
+         "1.1350"
+        ],
+        [
+         2,
+         "1.1400"
+        ],
+        [
+         3,
+         "1.1450"
+        ],
+        [
+         4,
+         "1.1500"
+        ],
+        [
+         5,
+         "1.1550"
+        ],
+        [
+         6,
+         "1.1600"
+        ]
+       ],
+       "pl": 20,
+       "zero": true
+      },
+      {
+       "bars": "cb",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         800,
+         "800",
+         "blue"
+        ],
+        [
+         2,
+         1100,
+         "1,100",
+         "blue"
+        ],
+        [
+         3,
+         1900,
+         "1,900",
+         "blue"
+        ],
+        [
+         4,
+         2400,
+         "2,400",
+         "blue"
+        ],
+        [
+         5,
+         3100,
+         "3,100",
+         "blue"
+        ],
+        [
+         6,
+         8450,
+         "8,450",
+         "blue"
+        ]
+       ],
+       "bw": 52
+      }
+     ]
+    },
+    {
+     "say": "And puts going down.",
+     "do": [
+      {
+       "bars": "pb",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         -7800,
+         "7,800",
+         "red"
+        ],
+        [
+         2,
+         -3400,
+         "3,400",
+         "red"
+        ],
+        [
+         3,
+         -2600,
+         "2,600",
+         "red"
+        ],
+        [
+         4,
+         -2200,
+         "2,200",
+         "red"
+        ],
+        [
+         5,
+         -1800,
+         "1,800",
+         "red"
+        ],
+        [
+         6,
+         -1200,
+         "1,200",
+         "red"
+        ]
+       ],
+       "bw": 52
+      }
+     ]
+    },
+    {
+     "say": "The tallest call bar has a name, the call wall. The tallest put bar is the put wall. Big just means big next to its neighbours.",
+     "do": [
+      {
+       "note": "w1",
+       "x": 570,
+       "y": 130,
+       "text": "call wall →",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "w2",
+       "x": 240,
+       "y": 375,
+       "text": "← put wall",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The usual rule of thumb: one and a half times the next one is weak, twice is moderate, three times or more is strong. The call wall is 8,450 and the next largest call strike is 3,100. Which is it?",
+     "speak": "The usual rule of thumb: one and a half times the next one is weak, twice is moderate, three times or more is strong. The call wall is 8450 and the next largest call strike is 3100. Which is it?",
+     "ask": {
+      "q": "8,450 against 3,100: weak, moderate or strong?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "r",
+       "x": 255,
+       "y": 130,
+       "text": "1.5× weak · 2× moderate · 3× strong",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "8,450 over 3,100 is about 2.7. So moderate, not strong. And 2.7 only says how far it sticks out. It is not a chance of anything. Nothing about that number says price will stop there.",
+     "speak": "8450 over 3100 is about two point seven. So moderate, not strong. And two point seven only says how far it sticks out. It is not a chance of anything. Nothing about that number says price will stop there.",
+     "do": [
+      {
+       "hide": "r"
+      },
+      {
+       "note": "r2",
+       "x": 255,
+       "y": 130,
+       "text": "8,450 ÷ 3,100 ≈ 2.7: moderate",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Max pain, by hand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The last level has a dramatic name, max pain. It asks a simple question. At which finishing price would the options pay out the least in total?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "max pain on a tiny market",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 68,
+       "text": "which finish costs the option writers least?",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Here is a toy market with three strikes. At 100: 10 calls and 50 puts. At 110: 20 calls and 30 puts. At 120: 60 calls and 10 puts.",
+     "do": [
+      {
+       "note": "h1",
+       "x": 110,
+       "y": 110,
+       "text": "strike",
+       "size": 17
+      },
+      {
+       "note": "h2",
+       "x": 220,
+       "y": 110,
+       "text": "calls",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "note": "h3",
+       "x": 330,
+       "y": 110,
+       "text": "puts",
+       "size": 17,
+       "tone": "red"
+      },
+      {
+       "note": "s0",
+       "x": 110,
+       "y": 143,
+       "text": "100",
+       "size": 21
+      },
+      {
+       "note": "l0",
+       "x": 220,
+       "y": 143,
+       "text": "10",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "p0",
+       "x": 330,
+       "y": 143,
+       "text": "50",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "s1",
+       "x": 110,
+       "y": 181,
+       "text": "110",
+       "size": 21
+      },
+      {
+       "note": "l1",
+       "x": 220,
+       "y": 181,
+       "text": "20",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "p1",
+       "x": 330,
+       "y": 181,
+       "text": "30",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "s2",
+       "x": 110,
+       "y": 219,
+       "text": "120",
+       "size": 21
+      },
+      {
+       "note": "l2",
+       "x": 220,
+       "y": 219,
+       "text": "60",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "p2",
+       "x": 330,
+       "y": 219,
+       "text": "10",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Suppose it finishes at 110. The 10 calls from 100 each earn 10. That's 100. The 10 puts from 120 each earn 10. Another 100. Everything else is worth nothing. Total, 200.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 420,
+       "y": 155,
+       "w": 330,
+       "h": 46,
+       "text": "finish 110:  100 + 100 = 200",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now finish at 100. No call pays. The 30 puts from 110 earn 10 each, that's 300. The 10 puts from 120 earn 20 each, 200 more. Total 500.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 420,
+       "y": 97,
+       "w": 330,
+       "h": 46,
+       "text": "finish 100:  300 + 200 = 500",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your go. It finishes at 120. No put pays. What do the calls cost?",
+     "ask": {
+      "q": "Finish 120. 10 calls struck at 100 and 20 calls struck at 110. What is the total?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "f3",
+       "x": 420,
+       "y": 213,
+       "w": 330,
+       "h": 46,
+       "text": "finish 120:  ?",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The 10 calls from 100 earn 20 each, 200. The 20 calls from 110 earn 10 each, another 200. Total 400. So the cheapest finish is 110, and that is max pain.",
+     "do": [
+      {
+       "hide": "f3"
+      },
+      {
+       "box": "f4",
+       "x": 420,
+       "y": 213,
+       "w": 330,
+       "h": 46,
+       "text": "finish 120:  200 + 200 = 400",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "chart": "k",
+       "x": 150,
+       "y": 275,
+       "w": 500,
+       "h": 165,
+       "title": "total paid out",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        640
+       ],
+       "xt": [
+        [
+         0.8,
+         "100"
+        ],
+        [
+         2,
+         "110"
+        ],
+        [
+         3.2,
+         "120"
+        ]
+       ],
+       "pl": 30,
+       "pt": 26
+      },
+      {
+       "bars": "z",
+       "chart": "k",
+       "data": [
+        [
+         0.8,
+         500,
+         "500",
+         "red"
+        ],
+        [
+         2,
+         200,
+         "200",
+         "green"
+        ],
+        [
+         3.2,
+         400,
+         "400",
+         "red"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The valley has a flat floor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Do the same sum on our euro ladder, with one pip worth $12.50 a contract, and you get this. A valley.",
+     "speak": "Do the same sum on our euro ladder, with one pip worth 12 dollars 50 a contract, and you get this. A valley.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "total payout at each finish, $ million",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 65,
+       "w": 680,
+       "h": 285,
+       "title": "",
+       "xd": [
+        0.7,
+        6.3
+       ],
+       "yd": [
+        0,
+        20
+       ],
+       "xt": [
+        [
+         1,
+         "1.1350"
+        ],
+        [
+         2,
+         "1.1400"
+        ],
+        [
+         3,
+         "1.1450"
+        ],
+        [
+         4,
+         "1.1500"
+        ],
+        [
+         5,
+         "1.1550"
+        ],
+        [
+         6,
+         "1.1600"
+        ]
+       ],
+       "yt": [
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         15,
+         "15"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         17.75
+        ],
+        [
+         2,
+         11.25
+        ],
+        [
+         3,
+         7.5625
+        ],
+        [
+         4,
+         6.6875
+        ],
+        [
+         5,
+         8.6875
+        ],
+        [
+         6,
+         13.75
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The bottom is at 1.1500, where the writers would pay about $6.7 million. That's max pain for this example.",
+     "speak": "The bottom is at one point one five, where the writers would pay about six point seven million dollars. That's max pain for this example.",
+     "do": [
+      {
+       "dot": "d",
+       "chart": "c",
+       "at": [
+        4,
+        6.6875
+       ],
+       "text": "6.7",
+       "tone": "green",
+       "dy": 24
+      }
+     ]
+    },
+    {
+     "say": "But look one strike either side. 7.6 million, and 8.7 million. Not far from it. The floor of the valley is nearly flat.",
+     "speak": "But look one strike either side. Seven point six million, and eight point seven million. Not far from it. The floor of the valley is nearly flat.",
+     "do": [
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        3,
+        7.5625
+       ],
+       "text": "7.6",
+       "tone": "amber",
+       "dy": 24
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        5,
+        8.6875
+       ],
+       "text": "8.7",
+       "tone": "amber",
+       "dy": 24
+      }
+     ]
+    },
+    {
+     "say": "So when somebody gives you max pain as a precise target, remember this picture. And notice what the sum never used: today's price. It only asks about finishes.",
+     "do": [
+      {
+       "box": "k",
+       "x": 120,
+       "y": 372,
+       "w": 560,
+       "h": 56,
+       "text": "a wide, flat floor: not a precise target",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The put-call ratio",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "While the columns are in front of us, one more number you will hear quoted: the put-call ratio. Add up all the puts, add up all the calls, and divide.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "puts divided by calls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 70,
+       "y": 75,
+       "w": 300,
+       "h": 84,
+       "text": "all the puts",
+       "size": 22,
+       "sub": "19,000",
+       "tone": "red"
+      },
+      {
+       "box": "c",
+       "x": 430,
+       "y": 75,
+       "w": 300,
+       "h": 84,
+       "text": "all the calls",
+       "size": 22,
+       "sub": "17,750",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "19,000 over 17,750 is 1.07. A little more in puts than in calls.",
+     "speak": "19000 over 17750 is one point nought seven. A little more in puts than in calls.",
+     "do": [
+      {
+       "box": "r",
+       "x": 200,
+       "y": 180,
+       "w": 400,
+       "h": 56,
+       "text": "19,000 ÷ 17,750 ≈ 1.07",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You'll see tables that say above 1.3 means fear, and below 0.7 means greed. The course is refreshingly blunt here: those bands have no source. They are a habit from share options, and usually from volume, not open interest.",
+     "speak": "You'll see tables that say above one point three means fear, and below nought point seven means greed. The course is refreshingly blunt here: those bands have no source. They are a habit from share options, and usually from volume, not open interest.",
+     "do": [
+      {
+       "box": "f",
+       "x": 70,
+       "y": 262,
+       "w": 320,
+       "h": 56,
+       "text": "above 1.3 = fear?",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "g",
+       "x": 410,
+       "y": 262,
+       "w": 320,
+       "h": 56,
+       "text": "below 0.7 = greed?",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "cross": "f"
+      },
+      {
+       "cross": "g"
+      }
+     ]
+    },
+    {
+     "say": "And think of the two people in every contract. Each open put was bought by someone and written by someone else. A high ratio says there are lots of puts. It doesn't say anyone is frightened.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 365,
+       "text": "lots of puts is not the same as lots of fear",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "k2",
+       "x": 400,
+       "y": 403,
+       "text": "every put has a buyer and a writer",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three lines, three claims",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put it all on the chart. Take our 20 pips off each strike, and we have three lines: 1.1580, 1.1480 and 1.1330. Price is at 1.1400.",
+     "speak": "Put it all on the chart. Take our 20 pips off each strike, and we have three lines: one point one five eight, one point one four eight and one point one three three. Price is at one point one four.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the finished map",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "c",
+       "points": [
+        [
+         60,
+         110
+        ],
+        [
+         470,
+         110
+        ]
+       ],
+       "width": 4,
+       "tone": "red"
+      },
+      {
+       "note": "c1",
+       "x": 150,
+       "y": 90,
+       "text": "1.1580 call wall",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "line": "m",
+       "points": [
+        [
+         60,
+         200
+        ],
+        [
+         470,
+         200
+        ]
+       ],
+       "width": 4,
+       "tone": "purple"
+      },
+      {
+       "note": "m1",
+       "x": 150,
+       "y": 180,
+       "text": "1.1480 max pain",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "line": "p",
+       "points": [
+        [
+         60,
+         345
+        ],
+        [
+         470,
+         345
+        ]
+       ],
+       "width": 4,
+       "tone": "green"
+      },
+      {
+       "note": "p1",
+       "x": 150,
+       "y": 325,
+       "text": "1.1330 put wall",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "line": "px",
+       "points": [
+        [
+         60,
+         282
+        ],
+        [
+         130,
+         270
+        ],
+        [
+         200,
+         290
+        ],
+        [
+         270,
+         274
+        ],
+        [
+         330,
+         282
+        ]
+       ],
+       "width": 3,
+       "tone": "blue"
+      },
+      {
+       "note": "px1",
+       "x": 410,
+       "y": 282,
+       "text": "price 1.1400",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Finding those lines is arithmetic. What people say about them is a claim. The top one stops price. The bottom one holds it up. The middle one pulls it in as expiry gets close.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 500,
+       "y": 80,
+       "w": 265,
+       "h": 60,
+       "text": "claim: it stops price",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "k2",
+       "x": 500,
+       "y": 170,
+       "w": 265,
+       "h": 60,
+       "text": "claim: it pulls price",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "box": "k3",
+       "x": 500,
+       "y": 315,
+       "w": 265,
+       "h": 60,
+       "text": "claim: it holds price up",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Each claim can be counted. Did price finish between the walls? Did it finish nearer to max pain than it started? When it touched a wall, did the wall hold?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 415,
+       "text": "finished inside?   nearer the middle?   did the wall hold?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Those are the right three questions, and we have run versions of them on years of data. That is part 2, along with the reason anyone believed the claims in the first place.",
+     "do": [
+      {
+       "pulse": "k1"
+      },
+      {
+       "pulse": "k2"
+      },
+      {
+       "pulse": "k3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What to keep",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is what to keep. Open interest is coats on the rail, contracts still open. Volume is people at the counter.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what to keep",
+       "size": 28,
+       "tone": "green"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 70,
+       "w": 340,
+       "h": 62,
+       "text": "open interest = still open",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every contract has a buyer and a seller, so the count never says who was keener.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 70,
+       "w": 340,
+       "h": 62,
+       "text": "two sides to every contract",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Read numbers across expiries, not shades. And read the date, because the count is at least a day old.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 150,
+       "w": 340,
+       "h": 62,
+       "text": "numbers, not shades",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 150,
+       "w": 340,
+       "h": 62,
+       "text": "at least a day old",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The level is the strike minus the basis, using two prices from the same moment. For the yen, flip first.",
+     "do": [
+      {
+       "box": "e",
+       "x": 50,
+       "y": 230,
+       "w": 700,
+       "h": 62,
+       "text": "level = strike − (future − spot)",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And a wall or a max pain level is a place on a map. Whether anything happens there is a separate question. See you in part 2.",
+     "do": [
+      {
+       "box": "f",
+       "x": 50,
+       "y": 310,
+       "w": 700,
+       "h": 62,
+       "text": "a level is a place, not a promise",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 410,
+       "text": "next: dealers, gamma and the five frameworks",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

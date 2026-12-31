@@ -52,11 +52,11 @@
     getJSON('class/index.json').then(function (ix) {
       var box = $('#cl-list'); if (!box) return;
       box.hidden = false;
-      // The owner sees three sets, kept apart; a learner is only sent the first (js/learnClasses.js).
-      var set = function (c) { return /^action-/.test(c.slug) ? 1 : /^institutional-/.test(c.slug) ? 2 : 0; };
-      var all = ix && ix.classes || [], names = ['Theory Lab', 'Your own lessons · only you can see these', 'Institutional lessons · only you can see these'], last = -1;
+      // The owner sees four sets, kept apart; a learner is only sent the first (js/learnClasses.js).
+      var set = function (c) { return /^action-/.test(c.slug) ? 1 : /^institutional-/.test(c.slug) ? 2 : /^cog-/.test(c.slug) ? 3 : 0; };
+      var all = ix && ix.classes || [], names = ['Theory Lab', 'Your own lessons · only you can see these', 'Institutional lessons · only you can see these', 'COG hub · only you can see these'], last = -1;
       var many = all.some(function (c) { return set(c) !== 0; });
-      [0, 1, 2].reduce(function (a, k) { return a.concat(all.filter(function (c) { return set(c) === k; })); }, []).forEach(function (c) {
+      [0, 1, 2, 3].reduce(function (a, k) { return a.concat(all.filter(function (c) { return set(c) === k; })); }, []).forEach(function (c) {
         if (many && set(c) !== last) { last = set(c); var h = document.createElement('h2'); h.className = 'cl-group'; h.textContent = names[last]; box.appendChild(h); }
         var a = document.createElement('a'); a.className = 'cl-pick'; a.href = 'class.html?l=' + c.slug;
         a.innerHTML = '<b></b><span></span>'; a.querySelector('b').textContent = c.title; a.querySelector('span').textContent = c.minutes + ' min · ' + c.blurb;

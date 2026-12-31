@@ -1,0 +1,2662 @@
+{
+ "slug": "cog-transatlantic-yield-spread",
+ "title": "The transatlantic yield spread",
+ "lesson": "../cog/lessons/macro-deep-dives.html",
+ "minutes": 17,
+ "blurb": "The gap between US and German ten-year yields: one number with four percentiles, a rule of thumb marked two out of four, the hedged buyer who breaks it, and whether the spread moves first.",
+ "sources": [
+  "../cog/lessons/macro-deep-dives.html",
+  "education/QUANT_MACRO_COURSE_2026.md: Lesson 12 and Reading 1 (December 2026 edition)",
+  "Federal Reserve H.15 (DGS10, EFFR) and Deutsche Bundesbank 10-year yield; ECB deposit facility rate",
+  "js/deskEvidence.js: spread-leads-fx-hours, rates-spread-asset-lead"
+ ],
+ "scenes": [
+  {
+   "title": "Two savings accounts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Welcome. Imagine two banks on the same street. One pays 4% on your savings, and the other pays 3%. Same money, same safety. Where do you go?",
+     "speak": "Welcome. Imagine two banks on the same street. One pays 4 percent on your savings, and the other pays 3 percent. Same money, same safety. Where do you go?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "two banks, one street",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "bank",
+       "x": 110,
+       "y": 90,
+       "s": 1.1,
+       "tone": "blue"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 580,
+       "y": 90,
+       "s": 1.1,
+       "tone": "amber"
+      },
+      {
+       "note": "an",
+       "x": 165,
+       "y": 225,
+       "text": "pays 4%",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "note": "bn",
+       "x": 635,
+       "y": 225,
+       "text": "pays 3%",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now make them two countries. One account is in dollars, and the other is in euros. To move your savings, you have to swap one currency for the other. So the gap in interest might push the exchange rate.",
+     "do": [
+      {
+       "dim": "an"
+      },
+      {
+       "dim": "bn"
+      },
+      {
+       "note": "ad",
+       "x": 165,
+       "y": 265,
+       "text": "in dollars",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "bd",
+       "x": 635,
+       "y": 265,
+       "text": "in euros",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "b",
+        "a"
+       ],
+       "label": "swap euros for dollars",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That small picture is behind one of the most watched numbers in finance. Today we learn how to read it. Then we test how much it really tells you, and the answer may surprise you.",
+     "do": [
+      {
+       "box": "q",
+       "x": 200,
+       "y": 330,
+       "w": 400,
+       "h": 75,
+       "text": "how much does the gap tell us?",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The spread",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Governments borrow for ten years at a time. The yearly rate they pay is called the ten-year yield. The US one is a price for lending in dollars. The German one, called the Bund, is the usual price for lending in euros.",
+     "speak": "Governments borrow for ten years at a time. The yearly rate they pay is called the ten-year yield. The U S one is a price for lending in dollars. The German one, called the Bund, is the usual price for lending in euros.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the transatlantic spread",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "govt",
+       "x": 90,
+       "y": 75,
+       "s": 1,
+       "label": "US 10-year",
+       "tone": "blue"
+      },
+      {
+       "icon": "b",
+       "name": "govt",
+       "x": 610,
+       "y": 75,
+       "s": 1,
+       "label": "German 10-year",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Take the course's dated example, 2 September 2025. The US paid 4.27%. Germany paid 2.79%. What is the gap?",
+     "speak": "Take the course's dated example, 2 September 2025. The U S paid 4.27 percent. Germany paid 2.79 percent. What is the gap?",
+     "ask": {
+      "q": "4.27 minus 2.79. What is the gap?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "an",
+       "x": 140,
+       "y": 230,
+       "text": "4.27%",
+       "size": 32,
+       "tone": "blue"
+      },
+      {
+       "note": "bn",
+       "x": 660,
+       "y": 230,
+       "text": "2.79%",
+       "size": 32,
+       "tone": "amber"
+      },
+      {
+       "box": "s",
+       "x": 290,
+       "y": 190,
+       "w": 220,
+       "h": 90,
+       "text": "the gap",
+       "tone": "green",
+       "sub": "4.27 − 2.79 = ?",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "1.48 percentage points. Traders count in basis points, and one basis point is a hundredth of a percent. So that is 148 basis points. The course prints 149, because it used yields with more decimals.",
+     "do": [
+      {
+       "sub": "s",
+       "text": "1.48 points"
+      },
+      {
+       "note": "bp",
+       "x": 400,
+       "y": 320,
+       "text": "about 149 basis points",
+       "size": 30,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That gap is the transatlantic spread. When it widens, dollars pay more compared with euros. Keep that sentence. It will save you when the signs get confusing.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 390,
+       "text": "wider = dollars now pay more",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the course froze the date",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You may ask why we are using a number from September 2025. The course kept it on purpose. A reading with a date on it can be checked. A page that says the spread is now such and such cannot.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "a date you can check",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "c",
+       "name": "clock",
+       "x": 80,
+       "y": 90,
+       "s": 1.1,
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 260,
+       "y": 90,
+       "w": 440,
+       "h": 70,
+       "text": "149, on 2 September 2025",
+       "tone": "green",
+       "sub": "you can look it up",
+       "size": 24
+      },
+      {
+       "box": "b",
+       "x": 260,
+       "y": 190,
+       "w": 440,
+       "h": 70,
+       "text": "\"149 now\"",
+       "tone": "red",
+       "sub": "when was now?",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The course is honest about another thing. Its older page never said where the weekly history came from. So it calls its own chart a picture, not a checked record.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 310,
+       "text": "\"where did this number come from?\"",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So this site rebuilt the series from public records, the Fed for US yields and the German central bank for the Bund. The low, the high and the average came out close, though not identical. That is what checking looks like. You expect small gaps, and you report them.",
+     "speak": "So this site rebuilt the series from public records, the Fed for U S yields and the German central bank for the Bund. The low, the high and the average came out close, though not identical. That is what checking looks like. You expect small gaps, and you report them.",
+     "do": [
+      {
+       "box": "r",
+       "x": 150,
+       "y": 350,
+       "w": 500,
+       "h": 70,
+       "text": "rebuilt from public data: close, not identical",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Is 149 high or low?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Is 149 a big gap or a small one? On its own, you cannot say. You need to line it up against history. The usual tool is a percentile.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "how unusual is it?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "b",
+       "x": 400,
+       "y": 95,
+       "text": "149: big or small?",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of a school class standing in order of height. If three children out of a hundred are shorter than you, you are at about the third percentile. You are small for that class.",
+     "do": [
+      {
+       "line": "g",
+       "points": [
+        [
+         80,
+         330
+        ],
+        [
+         720,
+         330
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "icon": "p0",
+       "name": "person",
+       "x": 90,
+       "y": 284,
+       "s": 0.5,
+       "tone": "red"
+      },
+      {
+       "icon": "p1",
+       "name": "person",
+       "x": 178,
+       "y": 275,
+       "s": 0.6,
+       "tone": "blue"
+      },
+      {
+       "icon": "p2",
+       "name": "person",
+       "x": 266,
+       "y": 266,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "icon": "p3",
+       "name": "person",
+       "x": 354,
+       "y": 257,
+       "s": 0.79,
+       "tone": "blue"
+      },
+      {
+       "icon": "p4",
+       "name": "person",
+       "x": 442,
+       "y": 248,
+       "s": 0.89,
+       "tone": "blue"
+      },
+      {
+       "icon": "p5",
+       "name": "person",
+       "x": 530,
+       "y": 239,
+       "s": 0.99,
+       "tone": "blue"
+      },
+      {
+       "icon": "p6",
+       "name": "person",
+       "x": 618,
+       "y": 230,
+       "s": 1.09,
+       "tone": "blue"
+      },
+      {
+       "note": "y",
+       "x": 115,
+       "y": 360,
+       "text": "you?",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a percentile is a count. How many readings in the history were lower than today's, divided by how many readings there were. Nothing more mysterious than that.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 410,
+       "text": "percentile = how many were lower / how many in all",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two years back",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the course's weekly history. Look back two years from September 2025. There are 104 weekly readings. In only 3 of them was the spread narrower than on that day.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "look back two years",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 90,
+       "w": 300,
+       "h": 100,
+       "text": "the last two years",
+       "sub": "104 weeks",
+       "size": 24
+      },
+      {
+       "box": "b",
+       "x": 440,
+       "y": 90,
+       "w": 300,
+       "h": 100,
+       "text": "narrower weeks",
+       "tone": "blue",
+       "sub": "3",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Work it out. Three divided by 104.",
+     "ask": {
+      "q": "3 divided by 104. About what percent is that?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 250,
+       "text": "3 / 104 = ?",
+       "size": 34,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "About 3%. So the spread was at the third percentile. Someone reading that would say the spread is almost as low as it ever gets. It sounds like news.",
+     "speak": "About 3 percent. So the spread was at the third percentile. Someone reading that would say the spread is almost as low as it ever gets. It sounds like news.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 250,
+       "text": "3 / 104 = 2.9%: the 3rd percentile",
+       "size": 30,
+       "tone": "green"
+      },
+      {
+       "box": "h",
+       "x": 170,
+       "y": 310,
+       "w": 460,
+       "h": 80,
+       "text": "\"almost as low as it ever gets\"",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three years back",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now do exactly the same thing, but look back three years. Same day, same spread, one more year of history. There are 156 weeks, and in 36 of them the spread was narrower.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "look back three years",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 90,
+       "w": 300,
+       "h": 100,
+       "text": "the last three years",
+       "sub": "156 weeks",
+       "size": 24
+      },
+      {
+       "box": "b",
+       "x": 440,
+       "y": 90,
+       "w": 300,
+       "h": 100,
+       "text": "narrower weeks",
+       "tone": "blue",
+       "sub": "36",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Thirty-six divided by 156. Before I say it, guess. Will the percentile move a little, or a lot?",
+     "ask": {
+      "q": "36 divided by 156. Will the percentile move a little or a lot?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 250,
+       "text": "36 / 156 = ?",
+       "size": 34,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A lot. It is 23%. The spread went from almost as low as it ever gets to a bit below normal. And the spread itself did not move at all.",
+     "speak": "A lot. It is 23 percent. The spread went from almost as low as it ever gets to a bit below normal. And the spread itself did not move at all.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 250,
+       "text": "36 / 156 = 23%: the 23rd percentile",
+       "size": 30,
+       "tone": "green"
+      },
+      {
+       "box": "h",
+       "x": 170,
+       "y": 310,
+       "w": 460,
+       "h": 80,
+       "text": "\"a bit below normal\"",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What walked into the picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What happened? The extra year reached back to the spring of 2023, just after the American bank failures. US yields had dropped, and the spread was very narrow for a while.",
+     "speak": "What happened? The extra year reached back to the spring of 2023, just after the American bank failures. U S yields had dropped, and the spread was very narrow for a while.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what the extra year added",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 255,
+       "title": "the spread, rebuilt from public data",
+       "xd": [
+        2022.6,
+        2025.8
+       ],
+       "yd": [
+        90,
+        235
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150"
+        ],
+        [
+         200,
+         "200"
+        ]
+       ],
+       "xt": [
+        [
+         2023,
+         "2023"
+        ],
+        [
+         2024,
+         "2024"
+        ],
+        [
+         2025,
+         "2025"
+        ]
+       ]
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         2022.67,
+         169
+        ],
+        [
+         2022.72,
+         156
+        ],
+        [
+         2022.78,
+         193
+        ],
+        [
+         2022.84,
+         169
+        ],
+        [
+         2022.9,
+         153
+        ],
+        [
+         2022.95,
+         137
+        ],
+        [
+         2023.01,
+         136
+        ],
+        [
+         2023.07,
+         141
+        ],
+        [
+         2023.13,
+         127
+        ],
+        [
+         2023.18,
+         128
+        ],
+        [
+         2023.24,
+         108
+        ],
+        [
+         2023.3,
+         110
+        ],
+        [
+         2023.36,
+         136
+        ],
+        [
+         2023.41,
+         129
+        ],
+        [
+         2023.47,
+         124
+        ],
+        [
+         2023.53,
+         156
+        ],
+        [
+         2023.59,
+         164
+        ],
+        [
+         2023.64,
+         157
+        ],
+        [
+         2023.7,
+         175
+        ],
+        [
+         2023.76,
+         209
+        ],
+        [
+         2023.82,
+         192
+        ],
+        [
+         2023.87,
+         183
+        ],
+        [
+         2023.93,
+         182
+        ],
+        [
+         2023.99,
+         183
+        ],
+        [
+         2024.05,
+         179
+        ],
+        [
+         2024.1,
+         181
+        ],
+        [
+         2024.16,
+         183
+        ],
+        [
+         2024.22,
+         218
+        ],
+        [
+         2024.28,
+         213
+        ],
+        [
+         2024.33,
+         188
+        ],
+        [
+         2024.39,
+         170
+        ],
+        [
+         2024.45,
+         174
+        ],
+        [
+         2024.51,
+         185
+        ],
+        [
+         2024.56,
+         160
+        ],
+        [
+         2024.62,
+         150
+        ],
+        [
+         2024.68,
+         161
+        ],
+        [
+         2024.74,
+         179
+        ],
+        [
+         2024.79,
+         200
+        ],
+        [
+         2024.85,
+         208
+        ],
+        [
+         2024.91,
+         223
+        ],
+        [
+         2024.97,
+         216
+        ],
+        [
+         2025.02,
+         201
+        ],
+        [
+         2025.08,
+         200
+        ],
+        [
+         2025.14,
+         141
+        ],
+        [
+         2025.19,
+         150
+        ],
+        [
+         2025.25,
+         192
+        ],
+        [
+         2025.31,
+         183
+        ],
+        [
+         2025.37,
+         182
+        ],
+        [
+         2025.42,
+         172
+        ],
+        [
+         2025.48,
+         175
+        ],
+        [
+         2025.54,
+         156
+        ],
+        [
+         2025.6,
+         153
+        ],
+        [
+         2025.65,
+         149
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d",
+       "chart": "c",
+       "at": [
+        2025.67,
+        149
+       ],
+       "text": "149",
+       "dy": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Look back two years, and those weeks are outside the window. Look back three, and they are inside. A whole crowd of very low readings walks into the picture, and suddenly 149 looks tall.",
+     "do": [
+      {
+       "gap": "g3",
+       "chart": "c",
+       "top": [
+        [
+         2022.7,
+         228
+        ],
+        [
+         2023.67,
+         228
+        ]
+       ],
+       "bot": [
+        [
+         2022.7,
+         92
+        ],
+        [
+         2023.67,
+         92
+        ]
+       ],
+       "tone": "red",
+       "op": 0.16
+      },
+      {
+       "note": "w",
+       "x": 245,
+       "y": 350,
+       "text": "only in the 3-year window",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It is like measuring yourself against the class again, but this time a nursery school has joined the line. You did not grow. The line changed.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "you did not grow, the line changed",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Say the window",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are all four. One year, sixth percentile. Two years, third. Three years, twenty-third. All five years or so, twenty-first. One spread, one day, four answers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "one number, four answers",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 460,
+       "h": 290,
+       "title": "percentile of the same 149",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        30
+       ],
+       "xt": [
+        [
+         1,
+         "1 year"
+        ],
+        [
+         2,
+         "2 years"
+        ],
+        [
+         3,
+         "3 years"
+        ],
+        [
+         4,
+         "all"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         6,
+         "6th",
+         "red"
+        ],
+        [
+         2,
+         3,
+         "3rd",
+         "red"
+        ],
+        [
+         3,
+         23,
+         "23rd",
+         "green"
+        ],
+        [
+         4,
+         21,
+         "21st",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Our rebuilt public series gives different digits, but the same jump. So this is not a quirk of one data source. It is how percentiles work.",
+     "do": [
+      {
+       "note": "p",
+       "x": 650,
+       "y": 130,
+       "text": "public data:\n10th, 6th,\n24th, 21st",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So a percentile is a claim about its window as much as about the number. Whenever somebody says a market is at an extreme, ask one thing. An extreme of what?",
+     "do": [
+      {
+       "box": "q",
+       "x": 540,
+       "y": 240,
+       "w": 220,
+       "h": 100,
+       "text": "\"an extreme\nof what?\"",
+       "tone": "amber",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "If you take only one idea from this class, take this one. It works for volatility, for house prices, for anything with a history.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 405,
+       "text": "a percentile without its window is half a sentence",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five years in five bars",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's walk through the history once, because the numbers have reasons. In the second half of 2020, both sides of the Atlantic were fighting the same pandemic. The average gap was about 129.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the average gap, period by period",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 270,
+       "title": "average spread, basis points (course series)",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        235
+       ],
+       "xt": [
+        [
+         1,
+         "2020 H2"
+        ],
+        [
+         2,
+         "2021"
+        ],
+        [
+         3,
+         "2022-23"
+        ],
+        [
+         4,
+         "2024"
+        ],
+        [
+         5,
+         "2025"
+        ]
+       ]
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         129,
+         "129",
+         "blue"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "In 2021 America recovered faster, and investors expected the Fed to raise rates first. The gap grew to about 174.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         174,
+         "174",
+         "amber"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Then both central banks raised rates hard, the Fed by 525 basis points and the European Central Bank by 450. The gap averaged 163, with that deep dip in the spring of 2023.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "c",
+       "data": [
+        [
+         3,
+         163,
+         "163",
+         "blue"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "In 2024 Europe began cutting in June, and the Fed waited until September. The gap averaged 186, the widest of the five. And in 2025 it slid back to about 177.",
+     "do": [
+      {
+       "bars": "b4",
+       "chart": "c",
+       "data": [
+        [
+         4,
+         186,
+         "186",
+         "red"
+        ],
+        [
+         5,
+         177,
+         "177",
+         "amber"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "See the pattern? The spread mostly follows two central banks and two economies. It widens when America is expected to keep rates higher than Europe.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 385,
+       "text": "it tells the story of two central banks",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What pushes the gap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What pushes this gap around? Start with the two central banks. If investors expect the Fed to keep rates higher than Europe does, US yields rise more, and the gap widens.",
+     "speak": "What pushes this gap around? Start with the two central banks. If investors expect the Fed to keep rates higher than Europe does, U S yields rise more, and the gap widens.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what pushes the gap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "govt",
+       "x": 70,
+       "y": 80,
+       "s": 0.9,
+       "label": "central banks",
+       "tone": "amber"
+      },
+      {
+       "note": "a2",
+       "x": 115,
+       "y": 220,
+       "text": "the biggest push",
+       "size": 17,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Next is growth. A faster economy borrows more, and pays more to borrow. Then inflation. Lenders ask for extra when they expect their money to buy less later.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "factory",
+       "x": 260,
+       "y": 80,
+       "s": 0.9,
+       "label": "growth",
+       "tone": "green"
+      },
+      {
+       "icon": "c",
+       "name": "thermo",
+       "x": 450,
+       "y": 80,
+       "s": 0.9,
+       "label": "inflation",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Last is supply and safety. When a government sells a lot of bonds, it may have to pay more. When people are frightened, they rush into safe bonds, and those yields drop.",
+     "do": [
+      {
+       "icon": "d",
+       "name": "shield",
+       "x": 640,
+       "y": 80,
+       "s": 0.9,
+       "label": "supply, safety",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In a panic, does the gap widen or narrow? You cannot say in advance. It depends on which country's bonds people run to first. A list of causes is not a forecast. It is a list of questions to ask when the gap moves, and you can ask them on any day of the week.",
+     "do": [
+      {
+       "box": "q",
+       "x": 150,
+       "y": 280,
+       "w": 500,
+       "h": 80,
+       "text": "causes are questions, not forecasts",
+       "tone": "purple",
+       "size": 25
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From spread to currency",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, what does the spread do to the exchange rate? The course gives a rule of thumb. If the spread widens by 10 basis points, expect EUR/USD to fall by about 1%.",
+     "speak": "Now, what does the spread do to the exchange rate? The course gives a rule of thumb. If the spread widens by 10 basis points, expect euro dollar to fall by about 1 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "a rule of thumb",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 90,
+       "w": 280,
+       "h": 80,
+       "text": "spread +10",
+       "tone": "blue",
+       "sub": "dollars pay more",
+       "size": 24
+      },
+      {
+       "box": "b",
+       "x": 460,
+       "y": 90,
+       "w": 280,
+       "h": 80,
+       "text": "EUR/USD −1%",
+       "tone": "red",
+       "sub": "the euro buys fewer dollars",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "EUR/USD is how many dollars one euro buys. When dollars pay more, the euro should buy fewer of them. That is why the sign flips.",
+     "speak": "euro dollar is how many dollars one euro buys. When dollars pay more, the euro should buy fewer of them. That is why the sign flips.",
+     "do": [
+      {
+       "icon": "e",
+       "name": "coin",
+       "x": 330,
+       "y": 200,
+       "s": 0.8,
+       "tone": "amber",
+       "sym": "€"
+      },
+      {
+       "note": "f",
+       "x": 560,
+       "y": 240,
+       "text": "the sign flips",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Try it. The spread goes from 150 to 165. Those are example numbers. What does the rule say?",
+     "ask": {
+      "q": "The spread widens from 150 to 165. What does the rule say for EUR/USD?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hide": "e"
+      },
+      {
+       "hide": "f"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 250,
+       "text": "150 to 165 = ?",
+       "size": 32,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It widened by 15, so EUR/USD should be about 1.5% lower. If a euro bought $1.10 before, the rule says about $1.08 and a bit.",
+     "speak": "It widened by 15, so euro dollar should be about 1.5 percent lower. If a euro bought one dollar ten before, the rule says about one dollar eight and a bit.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 250,
+       "text": "+15 basis points: EUR/USD about −1.5%",
+       "size": 27,
+       "tone": "green"
+      },
+      {
+       "note": "r2",
+       "x": 400,
+       "y": 295,
+       "text": "1.1000 to about 1.0835",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A rule of thumb is a sketch on a napkin. It is handy, and it needs checking. So the course checked its own, and good for it.",
+     "do": [
+      {
+       "icon": "s",
+       "name": "scales",
+       "x": 350,
+       "y": 325,
+       "s": 0.9,
+       "tone": "purple"
+      },
+      {
+       "note": "n",
+       "x": 470,
+       "y": 375,
+       "text": "now mark the homework",
+       "size": 22,
+       "tone": "purple",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four things that can happen",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before we mark anything, agree on the marks. The spread moves, or it does not. The currency moves, or it does not. That gives four names.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "four names",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 80,
+       "w": 340,
+       "h": 85,
+       "text": "CONFIRMED",
+       "tone": "green",
+       "sub": "both moved, as the rule says",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Confirmed means both moved, the way the rule says. Unconfirmed means the currency moved but the spread did not, so something else is pushing.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 80,
+       "w": 340,
+       "h": 85,
+       "text": "UNCONFIRMED",
+       "tone": "amber",
+       "sub": "only the currency moved",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Waiting means the spread moved, and the currency has not moved yet. Broken means they moved, and the direction was wrong.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 190,
+       "w": 340,
+       "h": 85,
+       "text": "WAITING",
+       "tone": "blue",
+       "sub": "only the spread moved",
+       "size": 22
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 190,
+       "w": 340,
+       "h": 85,
+       "text": "BROKEN",
+       "tone": "red",
+       "sub": "moved the wrong way",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now a question. It is Tuesday evening. The spread has moved, and the euro is flat. You will learn on Wednesday whether it follows. Which name can you write down tonight with certainty?",
+     "ask": {
+      "q": "The spread has moved and the euro is flat. Do you know tonight whether it is only waiting?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 330,
+       "text": "Tuesday night: which one?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Only that it has not moved. The word waiting already assumes that it will. So write waiting in pencil, and use a pen on Wednesday.",
+     "do": [
+      {
+       "pulse": "c"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 385,
+       "text": "\"waiting\" is written in pencil",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Marking the homework, part one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Autumn 2024. US yields rose and the spread widened a lot. The rule said the euro should fall by 6.9%. It fell by 6.0%. That is a good match.",
+     "speak": "Autumn 2024. U S yields rose and the spread widened a lot. The rule said the euro should fall by 6.9 percent. It fell by 6.0 percent. That is a good match.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "four episodes, two that worked",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 500,
+       "h": 300,
+       "title": "autumn 2024, in percent",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        -9,
+        3
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "the rule"
+        ],
+        [
+         2,
+         "EUR/USD"
+        ]
+       ],
+       "zero": true
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         -6.9,
+         "−6.9",
+         "blue"
+        ],
+        [
+         2,
+         -6.0,
+         "−6.0",
+         "amber"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "box": "v",
+       "x": 580,
+       "y": 110,
+       "w": 190,
+       "h": 80,
+       "text": "confirmed",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "First week of March 2025. Germany announced a big spending plan, German yields jumped, and the spread narrowed. The rule said the euro should rise by 4.4%.",
+     "speak": "First week of March 2025. Germany announced a big spending plan, German yields jumped, and the spread narrowed. The rule said the euro should rise by 4.4 percent.",
+     "do": [
+      {
+       "hide": "b"
+      },
+      {
+       "hide": "c"
+      },
+      {
+       "chart": "c2",
+       "x": 50,
+       "y": 70,
+       "w": 500,
+       "h": 300,
+       "title": "first week of March 2025, in percent",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        -3,
+        7
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "the rule"
+        ],
+        [
+         2,
+         "EUR/USD"
+        ]
+       ],
+       "zero": true
+      },
+      {
+       "bars": "b2",
+       "chart": "c2",
+       "data": [
+        [
+         1,
+         4.4,
+         "+4.4",
+         "blue"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "It rose by 4.4%. Two out of two, and the second one is spot on. If I stopped here, you would leave thinking this is a law of nature. Would that be fair?",
+     "speak": "It rose by 4.4 percent. Two out of two, and the second one is spot on. If I stopped here, you would leave thinking this is a law of nature. Would that be fair?",
+     "ask": {
+      "q": "Two out of two. Would it be fair to stop here?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "c2",
+       "data": [
+        [
+         2,
+         4.4,
+         "+4.4",
+         "amber"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "box": "v2",
+       "x": 580,
+       "y": 210,
+       "w": 190,
+       "h": 80,
+       "text": "confirmed",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 410,
+       "text": "stop here, and it looks like a law",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Marking the homework, part two",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "No, because here is April 2025. After the US announced large tariffs, the spread widened sharply. The rule said the euro should fall 6%.",
+     "speak": "No, because here is April 2025. After the U S announced large tariffs, the spread widened sharply. The rule said the euro should fall 6 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "two that broke",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 500,
+       "h": 300,
+       "title": "4 to 11 April 2025, in percent",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        -9,
+        6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "the rule"
+        ],
+        [
+         2,
+         "EUR/USD"
+        ]
+       ],
+       "zero": true
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         -6.0,
+         "−6.0",
+         "blue"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "It rose by 2.8%. This is not a small miss. The direction was wrong.",
+     "speak": "It rose by 2.8 percent. This is not a small miss. The direction was wrong.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         2.8,
+         "+2.8",
+         "red"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "box": "v",
+       "x": 580,
+       "y": 110,
+       "w": 190,
+       "h": 80,
+       "text": "broken",
+       "tone": "red",
+       "sub": "wrong direction",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "And in late summer 2022, the spread narrowed. The rule said up 2.8%. The euro fell 3.8%. Europe had a gas crisis, and that mattered far more than the bond yields.",
+     "speak": "And in late summer 2022, the spread narrowed. The rule said up 2.8 percent. The euro fell 3.8 percent. Europe had a gas crisis, and that mattered far more than the bond yields.",
+     "do": [
+      {
+       "hide": "b"
+      },
+      {
+       "hide": "b1"
+      },
+      {
+       "hide": "c"
+      },
+      {
+       "chart": "c2",
+       "x": 50,
+       "y": 70,
+       "w": 500,
+       "h": 300,
+       "title": "late summer 2022, in percent",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        -6,
+        5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "the rule"
+        ],
+        [
+         2,
+         "EUR/USD"
+        ]
+       ],
+       "zero": true
+      },
+      {
+       "bars": "b2",
+       "chart": "c2",
+       "data": [
+        [
+         1,
+         2.8,
+         "+2.8",
+         "blue"
+        ],
+        [
+         2,
+         -3.8,
+         "−3.8",
+         "red"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "box": "v2",
+       "x": 580,
+       "y": 210,
+       "w": 190,
+       "h": 80,
+       "text": "broken",
+       "tone": "red",
+       "sub": "wrong direction",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "So the score is two out of four, and both misses pointed the wrong way. Four examples picked by hand cannot give you a success rate. But they can stop you from calling this a law.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 410,
+       "text": "2 out of 4: a tendency, not a law",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why was April upside down?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think about why a yield rises. There are two very different reasons. Maybe the economy is strong, and investors want in. That pulls money towards dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "two reasons a yield rises",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 310,
+       "h": 80,
+       "text": "strong economy",
+       "tone": "green",
+       "sub": "people want in",
+       "size": 23
+      },
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 220,
+       "w": 310,
+       "h": 70,
+       "text": "yield up, dollar up",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "a",
+        "a2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Or maybe investors are worried and are selling the bonds. When people sell bonds, the price falls and the yield goes up. If they take their money home, they sell dollars too.",
+     "do": [
+      {
+       "box": "b",
+       "x": 430,
+       "y": 80,
+       "w": 310,
+       "h": 80,
+       "text": "worried sellers",
+       "tone": "red",
+       "sub": "people want out",
+       "size": 23
+      },
+      {
+       "box": "b2",
+       "x": 430,
+       "y": 220,
+       "w": 310,
+       "h": 70,
+       "text": "yield up, dollar down",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "b",
+        "b2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "From the outside, the spread looks the same. It is wider in both cases. A shop with higher prices may be popular, or it may be running out of stock.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 335,
+       "text": "same spread, opposite meaning",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So never stop at how much the spread moved. Ask why it moved. The rule of thumb cannot ask that question. You can.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 390,
+       "text": "ask why, not only how much",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The quiet buyer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There is a second reason the rule breaks, and it is there all the time. Meet a German pension fund. It likes the higher US yield, but it pays its pensioners in euros. It does not want to gamble on the dollar.",
+     "speak": "There is a second reason the rule breaks, and it is there all the time. Meet a German pension fund. It likes the higher U S yield, but it pays its pensioners in euros. It does not want to gamble on the dollar.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the hedged buyer",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "p",
+       "name": "piggy",
+       "x": 70,
+       "y": 80,
+       "s": 1,
+       "label": "pension fund",
+       "tone": "amber",
+       "sym": "€"
+      },
+      {
+       "box": "w",
+       "x": 250,
+       "y": 85,
+       "w": 240,
+       "h": 80,
+       "text": "wants 4.27%",
+       "tone": "green",
+       "size": 23
+      },
+      {
+       "box": "x",
+       "x": 520,
+       "y": 85,
+       "w": 240,
+       "h": 80,
+       "text": "fears the dollar",
+       "tone": "red",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "So it does two things at once. It buys dollars today to pay for the bond. In the same moment, it agrees to sell those dollars back later at a fixed price. This is called a hedge.",
+     "do": [
+      {
+       "box": "b",
+       "x": 90,
+       "y": 240,
+       "w": 260,
+       "h": 75,
+       "text": "buy dollars today",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "s",
+       "x": 450,
+       "y": 240,
+       "w": 260,
+       "h": 75,
+       "text": "sell dollars later",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now look at the exchange rate. One buy order and one sell order of the same size. What is the push?",
+     "ask": {
+      "q": "The fund buys dollars today and agrees to sell the same amount later. How hard does it push the exchange rate?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 365,
+       "text": "buy + sell = ?",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Almost nothing. They cancel out. So billions can flow into US bonds, and the euro hardly feels it. A wide spread does not prove that anyone is pushing the currency.",
+     "speak": "Almost nothing. They cancel out. So billions can flow into U S bonds, and the euro hardly feels it. A wide spread does not prove that anyone is pushing the currency.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 365,
+       "text": "they cancel: almost no push",
+       "size": 28,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the hedge costs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "And the hedge is not free. It costs roughly the gap between the two short-term interest rates. Let's do the sum for the same day, 2 September 2025.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the sum",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 75,
+       "w": 220,
+       "h": 85,
+       "text": "US 10-year",
+       "tone": "blue",
+       "sub": "4.27%",
+       "size": 22
+      },
+      {
+       "box": "d",
+       "x": 540,
+       "y": 75,
+       "w": 220,
+       "h": 85,
+       "text": "German 10-year",
+       "tone": "amber",
+       "sub": "2.79%",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The US overnight rate was 4.33%. The European Central Bank paid 2.00%. So the hedge cost about 2.33 points a year.",
+     "speak": "The U S overnight rate was 4.33 percent. The European Central Bank paid 2.00 percent. So the hedge cost about 2.33 points a year.",
+     "do": [
+      {
+       "box": "b",
+       "x": 290,
+       "y": 75,
+       "w": 220,
+       "h": 85,
+       "text": "cost of the hedge",
+       "tone": "red",
+       "sub": "4.33 − 2.00 = 2.33",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Take the US yield and subtract the cost. 4.27 minus 2.33. What does the fund really earn?",
+     "speak": "Take the U S yield and subtract the cost. 4.27 minus 2.33. What does the fund really earn?",
+     "ask": {
+      "q": "4.27 minus 2.33. Then compare it with the Bund at 2.79. Which is better?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "c",
+       "x": 230,
+       "y": 215,
+       "w": 340,
+       "h": 85,
+       "text": "after the hedge",
+       "tone": "green",
+       "sub": "4.27 − 2.33 = ?",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "a",
+        "c"
+       ]
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "1.94%. And at home the German bond pays 2.79%. The fund is better off by 0.85 points staying at home, even though the spread looked like a gift of 149.",
+     "speak": "1.94 percent. And at home the German bond pays 2.79 percent. The fund is better off by 0.85 points staying at home, even though the spread looked like a gift of 149.",
+     "do": [
+      {
+       "sub": "c",
+       "text": "1.94%"
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 345,
+       "text": "1.94 at the US desk, 2.79 at home",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Real hedges are renewed every few months, and they cost slightly more or less than this. But the size of the lesson is right. The headline yield was not what this buyer would get.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 400,
+       "text": "the headline yield is not the yield you keep",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Slopes, not spreads",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There is a tidy way to see it. For each country, take the long rate and subtract the short rate. That is the slope of its yield curve.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "compare the slopes",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 440,
+       "h": 300,
+       "title": "2 September 2025",
+       "xd": [
+        -0.2,
+        1.45
+       ],
+       "yd": [
+        1.5,
+        5
+       ],
+       "yt": [
+        [
+         2,
+         "2%"
+        ],
+        [
+         3,
+         "3%"
+        ],
+        [
+         4,
+         "4%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "overnight"
+        ],
+        [
+         1,
+         "10 years"
+        ]
+       ],
+       "pr": 16
+      }
+     ]
+    },
+    {
+     "say": "The US line runs from 4.33% down to 4.27%. It is flat. The German line runs from 2.00% up to 2.79%. It climbs.",
+     "speak": "The U S line runs from 4.33 percent down to 4.27 percent. It is flat. The German line runs from 2.00 percent up to 2.79 percent. It climbs.",
+     "do": [
+      {
+       "series": "u",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4.33
+        ],
+        [
+         1,
+         4.27
+        ]
+       ],
+       "tone": "blue",
+       "label": "US: −0.06",
+       "lat": [
+        1,
+        4.27
+       ],
+       "ldx": 30,
+       "ldy": -18
+      },
+      {
+       "series": "g",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         2.0
+        ],
+        [
+         1,
+         2.79
+        ]
+       ],
+       "tone": "amber",
+       "label": "Germany: +0.79",
+       "lat": [
+        1,
+        2.79
+       ],
+       "ldx": 8,
+       "ldy": -18
+      }
+     ]
+    },
+    {
+     "say": "The difference between the slopes is 0.85 against the US. That is the same 0.85 we just found the long way round.",
+     "speak": "The difference between the slopes is 0.85 against the U S. That is the same 0.85 we just found the long way round.",
+     "do": [
+      {
+       "box": "s",
+       "x": 525,
+       "y": 110,
+       "w": 235,
+       "h": 90,
+       "text": "slope gap",
+       "tone": "green",
+       "sub": "−0.06 − 0.79 = −0.85",
+       "size": 20
+      },
+      {
+       "pulse": "s"
+      }
+     ]
+    },
+    {
+     "say": "So hedged buyers follow the slopes, unhedged buyers follow the spread, and the exchange rate mostly feels the second group. One headline number cannot speak for both.",
+     "do": [
+      {
+       "box": "h",
+       "x": 525,
+       "y": 225,
+       "w": 235,
+       "h": 65,
+       "text": "hedged: slopes",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "n",
+       "x": 525,
+       "y": 305,
+       "w": 235,
+       "h": 65,
+       "text": "unhedged: spread",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Does the spread move first?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One claim is left, and it is the exciting one. Big institutions are slow. So, the story goes, the spread moves first, and the currency follows hours or days later. If that is true, you get a head start.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "does it move first?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 260,
+       "h": 75,
+       "text": "spread moves",
+       "tone": "blue",
+       "size": 23
+      },
+      {
+       "box": "b",
+       "x": 480,
+       "y": 80,
+       "w": 260,
+       "h": 75,
+       "text": "currency follows",
+       "tone": "amber",
+       "size": 23
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "hours later?"
+      }
+     ]
+    },
+    {
+     "say": "In February 2026 it looked just like that. The spread moved on a Tuesday, and EUR/USD fell on the Wednesday. The course now files this as a reading, not a lesson, because it was written up after it had worked.",
+     "speak": "In February 2026 it looked just like that. The spread moved on a Tuesday, and euro dollar fell on the Wednesday. The course now files this as a reading, not a lesson, because it was written up after it had worked.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 205,
+       "text": "17 to 18 February 2026: one time it worked",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This site tested it on hourly data from 2012 to 2026. In the same hour, the two do move together, clearly. One hour later, the link is gone.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 235,
+       "w": 400,
+       "h": 190,
+       "title": "strength of the link",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        0.4
+       ],
+       "xt": [
+        [
+         1,
+         "same hour"
+        ],
+        [
+         2,
+         "one hour later"
+        ]
+       ]
+      },
+      {
+       "bars": "bb",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         0.3,
+         "0.30",
+         "green"
+        ],
+        [
+         2,
+         0.015,
+         "0.015",
+         "red"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "We also took 727 times when the spread moved and the currency had not. The next day went the spread's way 52% of the time. That is a coin toss. The verdict is null.",
+     "speak": "We also took 727 times when the spread moved and the currency had not. The next day went the spread's way 52 percent of the time. That is a coin toss. The verdict is null.",
+     "do": [
+      {
+       "box": "n",
+       "x": 500,
+       "y": 260,
+       "w": 250,
+       "h": 100,
+       "text": "NULL",
+       "tone": "red",
+       "sub": "52%: a coin toss",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Remember that when somebody says the currency has not caught up yet. On the day itself, a lead that is about to work and a lead that is about to fail look exactly the same.",
+     "do": [
+      {
+       "note": "w",
+       "x": 625,
+       "y": 395,
+       "text": "\"not yet\" and \"never\"\nlook the same today",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What you take with you",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pack up. The spread is the gap between two ten-year yields. Wider means dollars now pay more. Always give it a date.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "four things to keep",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "a",
+       "x": 60,
+       "y": 95,
+       "text": "1.  wider spread = dollars now pay more",
+       "size": 22,
+       "tone": "blue",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "A percentile belongs to its window. The same 149 was the third percentile over two years, and the twenty-third over three.",
+     "do": [
+      {
+       "note": "b",
+       "x": 60,
+       "y": 160,
+       "text": "2.  no percentile without its window",
+       "size": 22,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The rule of thumb scored two out of four, with two wrong directions. Ask why the yield moved, and remember the quiet hedged buyer.",
+     "do": [
+      {
+       "note": "c",
+       "x": 60,
+       "y": 225,
+       "text": "3.  ask why the yield moved, and who is hedged",
+       "size": 22,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And the spread is a good way to explain a move that is happening now. As a way to see the next one, it did not pass our test.",
+     "do": [
+      {
+       "note": "d",
+       "x": 60,
+       "y": 290,
+       "text": "4.  it explains the hour, it does not predict the next",
+       "size": 22,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Here is your homework. The next time you read that something is at a record or an extreme, find out how far back they looked. You may be surprised how often they do not say. Thank you, and see you next time.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 640,
+       "y": 325,
+       "s": 0.9,
+       "tone": "purple"
+      },
+      {
+       "note": "z",
+       "x": 330,
+       "y": 390,
+       "text": "\"an extreme of what?\"",
+       "size": 27,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

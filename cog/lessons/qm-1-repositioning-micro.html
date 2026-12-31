@@ -13,9 +13,9 @@
   <div class="sl-topbar">
     <a class="sl-back" href="../hub.html">← COG Hub</a>
     <div class="sl-toptitle">Repositioning Your Approach to Financial Markets — Visual Guide</div>
-    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">17</span></div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">19</span></div>
   </div>
-  <div class="sl-fullnote">Prefer the full walk-through, three live charts, and a 5-question self-test?<a href="qm-1-repositioning.html">Read the complete lesson →</a></div>
+  <div class="sl-fullnote">Prefer the full walk-through, three live charts, and a 6-question self-test?<a href="qm-1-repositioning.html">Read the complete lesson →</a></div>
   <div class="sl-progress" id="sl-progress"></div>
 
   <div class="sl-viewport" id="sl-viewport">
@@ -23,7 +23,7 @@
     <section class="sl-slide active" data-slide="1">
       <div class="sl-kicker">Quant &amp; Macro 1 of 6 · Course Notes</div>
       <h1 class="sl-h1">Repositioning Your Approach, or <em>Test It Before You Trade It</em></h1>
-      <p class="sl-lede">Most of a price chart is noise, short-term trading pays a toll on every trade, and the cheapest place to find out an idea is wrong is a spreadsheet, not your account. Course notes: a framework as taught, not a backtested strategy.</p>
+      <p class="sl-lede">Most of a price chart is noise, short-term trading pays a toll on every trade, and the cheapest place to find out an idea is wrong is a spreadsheet, not your account. Course notes: a framework as taught, not a backtested strategy. Updated against the course's December 2026 edition.</p>
     </section>
 
     <section class="sl-slide sl-vark" data-slide="2">
@@ -73,7 +73,41 @@
       <div class="sl-quote">SNR depends on the holding period: short horizons are noise-dominated, longer horizons move through a transition zone into signal-extractable territory.</div>
     </section>
 
-    <section class="sl-slide" data-slide="4">
+    <section class="sl-slide sl-vark" data-slide="4">
+      <div class="sl-kicker">Section 1 · the reason</div>
+      <h2 class="sl-h2">An edge grows with time, noise with its square root</h2>
+  <figure class="tl-picture">
+    <div class="tl-picture-label">Edge in a straight line, noise in a curve that flattens</div>
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chart of expected gain and typical random move against years held, for an edge of 8 percent a year and volatility of 16 percent a year. The random move rises fast then flattens: 16 percent at one year, 32 percent at four years. The expected gain is a straight line: 8 percent at one year, 32 percent at four years. The two lines meet at four years.">
+      <line class="tlp-line" x1="60" y1="200" x2="570" y2="200"/>
+      <line class="tlp-line" x1="60" y1="24" x2="60" y2="200"/>
+      <polyline class="tlp-line red thick" points="60.0,200.0 60.1,197.7 60.6,195.5 61.2,193.2 62.2,191.0 63.5,188.7 65.0,186.5 66.8,184.2 68.9,182.0 71.2,179.7 73.9,177.5 76.8,175.2 80.0,173.0 83.5,170.7 87.2,168.5 91.2,166.2 95.6,164.0 100.1,161.7 105.0,159.5 110.1,157.2 115.6,154.9 121.2,152.7 127.2,150.4 133.5,148.2 140.0,145.9 146.8,143.7 153.9,141.4 161.2,139.2 168.9,136.9 176.8,134.7 185.0,132.4 193.5,130.2 202.2,127.9 211.3,125.7 220.6,123.4 230.1,121.2 240.0,118.9 250.1,116.7 260.6,114.4 271.2,112.1 282.2,109.9 293.5,107.6 305.0,105.4 316.8,103.1 328.9,100.9 341.2,98.6 353.9,96.4 366.8,94.1 380.0,91.9 393.5,89.6 407.2,87.4 421.2,85.1 435.6,82.9 450.1,80.6 465.0,78.4 480.1,76.1 495.6,73.9 511.3,71.6 527.2,69.3 543.5,67.1 560.0,64.8"/>
+      <polyline class="tlp-line green thick" points="60.0,200.0 560.0,48.9"/>
+      <line class="tlp-line dash" x1="160" y1="139.6" x2="160" y2="200"/>
+      <line class="tlp-line dash" x1="460" y1="79.1" x2="460" y2="200"/>
+      <circle class="tlp-red" cx="160" cy="139.6" r="5"/><circle class="tlp-green" cx="160" cy="169.8" r="5"/><circle class="tlp-purple" cx="460" cy="79.1" r="6"/>
+      <text class="tlp-red" x="152" y="129.6" text-anchor="end" font-size="12" font-weight="700">16%</text>
+      <text class="tlp-green" x="170" y="181.8" font-size="12" font-weight="700">8%</text>
+      <text class="tlp-red" x="230" y="86" text-anchor="end" font-size="13" font-weight="700">typical random move</text>
+      <text class="tlp-green" x="330" y="158" font-size="13" font-weight="700">expected gain</text>
+      <text class="tlp-purple" x="398" y="49.1" text-anchor="middle" font-size="12" font-weight="700">equal at 4 years: 32%</text>
+      <text class="tlp-text3" x="60" y="217" text-anchor="middle" font-size="11">0</text>
+      <text class="tlp-text3" x="160" y="217" text-anchor="middle" font-size="11">1 year</text>
+      <text class="tlp-text3" x="460" y="217" text-anchor="middle" font-size="11">4 years</text>
+      <text class="tlp-text3" x="570" y="234" text-anchor="end" font-size="11">time held →</text>
+    </svg>
+    <figcaption>The course's example: an edge of 8% a year in a market with 16% volatility a year. One day sits in the far left corner, where the red curve is already up and the green line has barely left the floor.</figcaption>
+  </figure>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">📅</div><div><h4>One day: ratio 0.03</h4><p>0.03% of edge against a 1.01% random move, about 32 times bigger.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🗓️</div><div><h4>One month: ratio 0.14</h4><p>0.67% of edge against 4.62%.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">⏳</div><div><h4>Hold longer</h4><p>One year gives 0.50, four years gives 1.00, with no more skill.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🎲</div><div><h4>Or make many bets</h4><p>50 independent bets lift the ratio about 7 times. Bets that move together lift it far less.</p></div></div>
+      </div>
+      <div class="sl-quote">Waiting does not create an edge. If the true edge is zero, the ratio is zero after a day and after four years.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
       <div class="sl-kicker">Section 2</div>
       <h2 class="sl-h2">The double penalty on short horizons</h2>
       <p class="sl-sub">Low signal-to-noise <em>and</em> a toll paid on every trade.</p>
@@ -86,7 +120,20 @@
       <div class="sl-note">The course's example: a strategy with 5 bps expected alpha per trade turns into negative expected value as soon as round-trip cost passes 5 bps. Common at high frequency.</div>
     </section>
 
-    <section class="sl-slide" data-slide="5">
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 2 · the habit</div>
+      <h2 class="sl-h2">Same 2 bps, four habits</h2>
+      <p class="sl-sub">The course's example: a round trip costs 2 bps and the whole account is traded each time.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🔥</div><div><h4>Five a day: 25% a year</h4><p>1,250 round trips × 0.02%</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">☀️</div><div><h4>One a day: 5% a year</h4><p>250 round trips × 0.02%</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📆</div><div><h4>One a week: 1% a year</h4><p>52 round trips × 0.02%</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🌙</div><div><h4>One a month: 0.24% a year</h4><p>12 round trips × 0.02%</p></div></div>
+      </div>
+      <div class="sl-callout amber"><div class="sl-callout-label">The double penalty</div><p>The cost per trade never changed. The most frequent trader has the worst ratio of edge to noise and the biggest bill, at the same time.</p></div>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
       <div class="sl-kicker">Section 3</div>
       <h2 class="sl-h2">Move the dials: when do costs stop mattering?</h2>
       <p class="sl-sub">Cost as a share of expected edge against holding period (log scale). Toy model: edge in a straight line, noise with the square root of time. Not fitted to any market.</p>
@@ -122,7 +169,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="6">
+    <section class="sl-slide" data-slide="8">
       <div class="sl-kicker">Section 3 · worked numbers</div>
       <h2 class="sl-h2">Clearing costs is not the same as seeing a signal</h2>
       <p class="sl-sub">k = 4 bps a day, C = 5 bps, σ = 60 bps a day.</p>
@@ -132,10 +179,10 @@
         <div class="sl-ccard green"><span class="sl-ctag green">Break-even on cost</span><ul><li>h* = C ÷ k = 1.25 days</li><li>Past this, the average trade pays its toll</li><li>No margin yet for slippage</li></ul></div>
         <div class="sl-ccard red"><span class="sl-ctag red">A clear signal</span><ul><li>SNR = 1 at h = σ² ÷ k² = 225 days</li><li>Until then the move is mostly noise</li><li>The second threshold comes far later</li></ul></div>
       </div>
-      <div class="sl-callout amber"><div class="sl-callout-label">Where this needs qualifying</div><p>A straight-line edge is a teaching device; real edges decay or saturate. The course states the SNR idea in words; the model only makes the shape visible.</p></div>
+      <div class="sl-callout amber"><div class="sl-callout-label">Where this needs qualifying</div><p>A straight-line edge is a teaching device; real edges decay or saturate. The course shows noise and cost separately; this model is ours and puts them on one chart.</p></div>
     </section>
 
-    <section class="sl-slide" data-slide="7">
+    <section class="sl-slide" data-slide="9">
       <div class="sl-kicker">Section 4</div>
       <h2 class="sl-h2">Two ways to build a strategy</h2>
       <div class="sl-compare">
@@ -150,7 +197,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="8">
+    <section class="sl-slide" data-slide="10">
       <div class="sl-kicker">Section 4 · lifecycles</div>
       <h2 class="sl-h2">Same starting point, very different bills</h2>
       <figure class="tl-picture">
@@ -200,7 +247,7 @@
   </figure>
     </section>
 
-    <section class="sl-slide" data-slide="9">
+    <section class="sl-slide" data-slide="11">
       <div class="sl-kicker">Section 5</div>
       <h2 class="sl-h2">The validation funnel</h2>
       <p class="sl-sub">Course example: 52 → 34 → 13 → 6 → 4. Drag to give every gate the same pass rate, or restore the course's own.</p>
@@ -221,7 +268,7 @@
       <p class="sl-p">$0 lost to the 48 rejected ideas: every gate ran on compute. The intuition path skips the gates: 3 ideas, 3 deployed live untested, 100% of capital exposed.</p>
     </section>
 
-    <section class="sl-slide" data-slide="10">
+    <section class="sl-slide" data-slide="12">
       <div class="sl-kicker">Section 6</div>
       <h2 class="sl-h2">Eleven numbers you know on day one</h2>
       <p class="sl-sub">The systematic practitioner has 11 of 11 from the backtest. The intuition-based trader has 0 of 11 and pays "tuition to the market".</p>
@@ -244,7 +291,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="11">
+    <section class="sl-slide" data-slide="13">
       <div class="sl-kicker">Section 7</div>
       <h2 class="sl-h2">The blindfold problem</h2>
       <p class="sl-sub">The same −15% drawdown, two very different decisions.</p>
@@ -255,7 +302,7 @@
       <div class="sl-quote">The −15% is 15 ÷ 22 ≈ 68% of the way to the historical worst. With the map it is a data point; without it, a verdict.</div>
     </section>
 
-    <section class="sl-slide" data-slide="12">
+    <section class="sl-slide" data-slide="14">
       <div class="sl-kicker">Section 7 · simulation</div>
       <h2 class="sl-h2">Same edge, different luck</h2>
       <p class="sl-sub">Twelve of 1,000 simulated paths of a real edge (10% a year, 12.5% volatility, Sharpe 0.8). Blue is highlighted; amber is the expected path.</p>
@@ -279,7 +326,7 @@
       <p class="sl-p">Simulation assumes independent, normally distributed monthly returns and no costs; real returns are less friendly, so honest drawdown expectations are larger.</p>
     </section>
 
-    <section class="sl-slide" data-slide="13">
+    <section class="sl-slide" data-slide="15">
       <div class="sl-kicker">Section 8 · It actually happened</div>
       <h2 class="sl-h2">Knight Capital, 1 August 2012</h2>
       <div class="sl-callout amber">
@@ -296,7 +343,7 @@
       <div class="sl-callout purple"><div class="sl-callout-label">Where this analogy stops</div><p>This was a deployment and risk-control failure, not a strategy whose backtest misled. The parallel is the bill: a defect first found live costs capital, and at Knight's speed it arrived in minutes, not months.</p></div>
     </section>
 
-    <section class="sl-slide" data-slide="14">
+    <section class="sl-slide" data-slide="16">
       <div class="sl-kicker">Section 9</div>
       <h2 class="sl-h2">Where the course's picture needs qualifying</h2>
       <div class="sl-icard-grid">
@@ -310,10 +357,11 @@
         <span class="sl-stamp-tag">Not tested here</span>
         <span><strong>That longer holding periods are where the net edge is, for the instruments and strategies on the desk.</strong> The course states it as a general principle; no test of it has been run in this repository. A fair test: per-signal gross edge at several fixed holds on held-out data, minus measured round-trip cost, with the pass rule fixed first and every signal tried counted.</span>
       </div>
+      <div class="sl-stamp null" data-evidence="driver-noise-threshold" data-evidence-date="2026-12-25"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Nearest test: does a big enough move in yields, the dollar or risk clear the noise at 2 to 12 months?</strong> 11 assets, judged on 2012 to 2026: null at all four horizons, below zero after costs. It rules out effects about 1.5 times the 8%-on-16% example in every driver, not smaller ones.</span></div>
       <!-- DESK:END -->
     </section>
 
-    <section class="sl-slide" data-slide="15">
+    <section class="sl-slide" data-slide="17">
       <div class="sl-kicker">Section 10</div>
       <h2 class="sl-h2">Quick check</h2>
       <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
@@ -364,7 +412,7 @@
       </div>
     </section>
 
-    <section class="sl-slide sl-vark" data-slide="16">
+    <section class="sl-slide sl-vark" data-slide="18">
       <div class="sl-kicker">Your call</div>
       <div class="tl-drill">
     <div class="tl-drill-label">Scenario drill · an illustrative drawdown</div>
@@ -380,12 +428,12 @@
   </div>
     </section>
 
-    <section class="sl-slide" data-slide="17">
+    <section class="sl-slide" data-slide="19">
       <div class="sl-kicker">Section 11</div>
       <h2 class="sl-h2">What to carry forward</h2>
       <div class="sl-recap">
-        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>At short horizons noise dominates; extending the holding period improves signal extraction (SNR rises with h in the toy model).</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Costs compound at high frequency; the crossover where expected alpha exceeds friction is the minimum viable holding period, h* = C ÷ k in the model.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Edge grows with time, noise with its square root: 0.03 over a day, 0.50 over a year, 1 at four years in the course's example. A longer hold reveals an edge; it does not create one.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Frequency turns a small cost into a large one: 2 bps is 0.24% a year monthly, 25% at five a day. The crossover where expected alpha exceeds friction is the minimum viable holding period, h* = C ÷ k in the model.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Systematic validation costs compute, not capital. Most hypotheses fail; the advantage is finding out before deployment.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Ad-hoc validation destroys time and capital at once (the double negative); a systematic process decouples them.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Eleven backtest statistics turn a drawdown from a verdict into a data point; a real edge dipped 15% in about half of simulated five-year runs.</p></div>
@@ -582,5 +630,6 @@ var QM1 = (function(){
 </script>
 <script src="../../theory-lab/assets/tts.js?v=6" defer></script>
 <script src="../../theory-lab/assets/vark.js?v=2" defer></script>
+<script src="../../theory-lab/assets/verdicts.js" defer></script>
 </body>
 </html>

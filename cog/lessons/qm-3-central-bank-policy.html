@@ -28,7 +28,8 @@
   <p class="tl-dek">How the Fed decides, how it talks, what its dots and balance sheet really say, how the other big central banks differ, and why the tradeable object is always the gap between what the Fed signals and what the market has already priced.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — framework as taught, not a backtested strategy</span>
-    <span>~38 min read</span>
+    <span>~40 min read</span>
+    <span>Updated against the course's December 2026 edition (its Lessons 2 and 3)</span>
     <span>Prereqs: <a href="qm-2-what-moves-markets.html">Lesson 2, part 1</a> and <a href="qm-2b-regimes-and-positioning.html">part 2</a></span>
   </div>
 
@@ -38,15 +39,20 @@
   <div class="tl-callout">
     <strong>Prefer pictures to prose?</strong> Try the <a href="qm-3-central-bank-policy-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
   </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch <a href="../../theory-lab/class.html?l=cog-the-fed-and-liquidity">the The Fed and liquidity, with the sums Class</a>: a teacher explains this lesson while the whiteboard draws it, about 16 minutes.
+  </div>
+  <!-- CLASS:END -->
 
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
       <li>Markets move on <strong>changes in expectations</strong> about the Fed, not on the decisions themselves. Edge, if there is any, is seeing where policy is heading before it is fully priced: what the Fed watches, how its members think, and what their words reveal.</li>
-      <li>The Fed has a <strong>dual mandate</strong> (maximum employment, price stability with a 2% PCE target), 12 FOMC voters out of 19 participants, and 8 scheduled meetings a year. A hawkish-leaning committee tightens faster and higher; dissents map the range of views.</li>
+      <li>The Fed has a <strong>dual mandate</strong> (maximum employment, price stability with a 2% PCE target), 12 FOMC voters out of 19 participants, and 8 scheduled meetings a year. A hawkish-leaning committee tightens faster and higher; dissents map the range of views. It holds the overnight rate inside its range by paying interest on cash left with it (IORB for banks, ON RRP for money funds).</li>
       <li>Communication has a fixed rhythm: <strong>blackout, statement (2:00 pm ET), press conference (2:30 pm ET), minutes three weeks later</strong>. In the statement the <em>change in wording</em> is the signal, so diff it against the last one.</li>
       <li>The dot plot is a set of <strong>conditional projections, not commitments</strong>. The tradeable thing is <em>dots versus market pricing</em>, read with the dispersion and the shift from the last SEP.</li>
-      <li>The balance sheet is liquidity: <code>Net liquidity ≈ Fed balance sheet − TGA − RRP</code>. QE adds reserves gradually; QT can drain them until something breaks suddenly (September 2019). Other central banks differ (ECB, BoJ, BoE, PBoC), and <strong>policy divergence</strong> drives FX.</li>
+      <li>The balance sheet total and the cash in the banking system are two different things, so the course tracks <code>Net liquidity ≈ Fed balance sheet − TGA − RRP</code>: a condition, not a signal. QE adds reserves gradually; QT can drain them until something breaks suddenly (September 2019). Other central banks differ (ECB, BoJ, BoE, PBoC), and <strong>policy divergence</strong> drives FX.</li>
       <li><strong>Real-world episodes:</strong> the 2021-22 pivot from "transitory" to the first hike (16 March 2022) was telegraphed months earlier in the wording; the 17 September 2019 repo spike showed QT hitting scarce reserves; and 22 September 2022 showed policy divergence meeting a Japanese intervention. Course framework throughout; <em>patience is the edge</em> is not itself tested here.</li>
     </ul>
   </div>
@@ -86,7 +92,7 @@
       <line class="tlp-line" x1="510" y1="75" x2="534" y2="75"/><polygon class="tlp-arrow" points="536,75 528,71 528,79"/>
       <rect class="tlp-box red" x="8" y="156" width="624" height="62" rx="8"/>
       <text class="tlp-red" x="320" y="182" text-anchor="middle" font-size="15" font-weight="700">The tradeable object: signalled path  minus  priced path</text>
-      <text class="tlp-text2" x="320" y="204" text-anchor="middle" font-size="12.5">Markets are already pricing the first four boxes. Only a gap between the Fed's path and the market's path is news.</text>
+      <text class="tlp-text2" x="320" y="204" text-anchor="middle" font-size="12.5">Markets already price the first four boxes. Only the gap between the two paths is news.</text>
     </svg>
     <figcaption>Everything in this lesson sits on one chain. The Fed reads the economy, applies a reaction function, speaks and acts, and markets reprice. A move only happens where the Fed's path differs from the one already in prices.</figcaption>
   </figure>
@@ -217,6 +223,17 @@
     </ol>
   </div>
 
+  <h3>How the Fed actually holds the rate inside the range</h3>
+  <p>The FOMC announces a <em>range</em>, but no law makes anyone lend at it. The rate being steered is the <strong>effective Fed funds rate</strong> (EFFR), the average that banks and a few other institutions charge each other for overnight cash. The Fed steers it by offering to pay for cash itself, so nobody has a reason to lend for much less.</p>
+  <div class="tl-table"><table>
+    <tr><th>Lever</th><th>Who can use it</th><th>What it does</th><th>Rate, 27 July 2023 to 18 Sept 2024</th></tr>
+    <tr><td>Discount window, standing repo facility</td><td>Banks and primary dealers, borrowing from the Fed</td><td>A backstop above the market: why pay more elsewhere?</td><td>5.50%</td></tr>
+    <tr><td><strong>IORB</strong>: interest on reserve balances</td><td>Banks</td><td>The magnet. A bank earns this for doing nothing, so it will not lend for much less</td><td>5.40%</td></tr>
+    <tr><td><strong>EFFR</strong>: what the market actually pays</td><td>Banks, and lenders such as the Federal Home Loan Banks</td><td>The result</td><td>5.33% on most days</td></tr>
+    <tr><td><strong>ON RRP</strong>: the overnight reverse repo rate</td><td>Money-market funds and others who cannot earn IORB</td><td>The floor under everyone else</td><td>5.30%</td></tr>
+  </table></div>
+  <p>The target range in that period was 5.25-5.50%. The course describes IORB and ON RRP as the two sides of a corridor. One detail to add from the public record: IORB is a pull, not a lid. EFFR usually sits a little <em>under</em> it, because some lenders cannot earn IORB and accept slightly less from a bank that can. When reserves run short it can break above. On 17 September 2019 EFFR printed 2.30% against a range of 2.00-2.25%, the squeeze described in Section 06.</p>
+
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>The FOMC communication cycle</h2>
   <p>Fed communication follows a fixed rhythm, and each piece has a different weight. In order of importance:</p>
@@ -319,7 +336,7 @@
     </div>
     <div class="tl-eqbuild-step">
       <div class="tl-math">\[ \text{prob} = \color{#10b981}{\frac{\Delta r}{s}} \]</div>
-      <p>Divide by the usual move size \(s\) (25 basis points). That gives a rough probability of one move; above 100% means more than one move is priced. This is a simplification: a meeting mid-month needs day-weighting, and the sign says hike or cut.</p>
+      <p>Divide by the usual move size \(s\) (25 basis points). That gives a rough probability of one move; above 100% means more than one move is priced. This is a simplification: a meeting mid-month needs day-weighting (worked below), and the sign says hike or cut.</p>
     </div>
   </div>
   <div class="tl-eq-break">
@@ -355,6 +372,24 @@
       Probability of one move: <b id="cb3-fut-prob">68%</b> <span id="cb3-fut-note" class="tl-scratch-note">hike</span>
     </div>
     <button type="button" id="cb3-fut-reset" class="tl-scratch-reset-btn">Reset to the example numbers</button>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (the course's example numbers)</div>
+    <h3>A meeting in the middle of the month: weight the days</h3>
+    <p>The contract settles on the <em>average</em> rate over its month. If the decision lands on the 18th and takes effect on the 19th, only 12 days of a 30-day month carry the new rate, so the plain subtraction understates the odds. Contract at 96.08, effective rate today 3.88%.</p>
+    <div class="tl-table"><table>
+      <tr><th>Step</th><th>Sum</th><th>Result</th></tr>
+      <tr><td>Average rate priced for the month</td><td>100 − 96.08</td><td>3.92%</td></tr>
+      <tr><td>What the whole month must add up to</td><td>30 × 3.92</td><td>117.60</td></tr>
+      <tr><td>The first 18 days, already known</td><td>18 × 3.88</td><td>69.84</td></tr>
+      <tr><td>Average left for the last 12 days</td><td>(117.60 − 69.84) ÷ 12</td><td>3.98%</td></tr>
+      <tr><td>Change priced at the meeting</td><td>3.98 − 3.88</td><td>+0.10 points</td></tr>
+      <tr><td>Chance of a quarter-point hike</td><td>0.10 ÷ 0.25</td><td><strong>40%</strong></td></tr>
+    </table></div>
+    <p>Skip the weighting and you get 0.04 ÷ 0.25 = 16%, less than half the real answer. The calculator above does the unweighted version, so use it only when the new rate covers the whole contract month.</p>
+    <p style="margin-bottom:0"><strong>Two cautions.</strong> The 40% assumes the only two outcomes are no change and one quarter point; if a half point is possible, the same price fits many mixes. And a meeting late in the month leaves few days at the new rate, so a tiny price error becomes a large error in the odds. The next month's contract, if it has no meeting of its own, reads cleaner.</p>
   </div>
 
   <h3>Reading the dot plot: a live explorer</h3>
@@ -427,7 +462,7 @@
     <div class="tl-icon-badge red">⚠️</div>
     <div class="tl-box-label">The dot plot's dirty secret</div>
     <h3>A poor track record</h3>
-    <p>In 2020 and early 2021 the median dots showed rates staying near zero for years, with no hike before 2023 at the earliest. The first hike came on 16 March 2022, and by the end of 2022 the target range was 4.25-4.50%. The course notes summarise this as: <em>do not treat dots as commitments</em>. The source also says the 2021 dots showed zero rates through 2024; I could not confirm that exact wording, so the weaker, verified version above is the one to quote.</p>
+    <p>The March 2021 median dots had rates near zero through the end of 2023. The first hike came on 16 March 2022, and by the end of 2022 the target range was 4.25-4.50%. The course notes summarise this as: <em>do not treat dots as commitments</em>. (The older edition of the course said "through 2024". The December 2026 edition corrects it to 2023, which matches the Fed's own table.)</p>
   </div>
 
   <h3>The SEP beyond the dots</h3>
@@ -562,7 +597,7 @@
   <h3>Balance sheet anatomy</h3>
   <figure class="tl-picture">
     <div class="tl-picture-label">What the Fed owns and what it owes</div>
-    <svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two stacked bars drawn at the midpoints of the ranges in the course notes. Assets: Treasuries about 60 to 70 percent, mortgage-backed securities about 25 to 30 percent, loans and other about 5 percent. Liabilities: currency in circulation about 25 percent, bank reserves about 35 to 40 percent, reverse repo about 20 to 25 percent, Treasury General Account about 5 to 10 percent. Reserves plus reverse repo plus the TGA are the liquidity that can flow to markets.">
+    <svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two stacked bars drawn at the midpoints of the ranges in the course notes. Assets: Treasuries about 60 to 70 percent, mortgage-backed securities about 25 to 30 percent, loans and other about 5 percent. Liabilities: currency in circulation about 25 percent, bank reserves about 35 to 40 percent, reverse repo about 20 to 25 percent, Treasury General Account about 5 to 10 percent. Cash can shift between reserves, reverse repo and the TGA; only reserves sit inside the banking system.">
       <text class="tlp-text" x="160" y="22" text-anchor="middle" font-size="14" font-weight="700">Assets (what it owns)</text>
       <rect class="tlp-box blue" x="60" y="34" width="200" height="132" rx="0"/>
       <rect class="tlp-box purple" x="60" y="166" width="200" height="56" rx="0"/>
@@ -585,13 +620,13 @@
       <text class="tlp-text2" x="480" y="203" text-anchor="middle" font-size="12">~20-25%</text>
       <text class="tlp-text2" x="480" y="228" text-anchor="middle" font-size="11.5">TGA ~5-10%</text>
       <path class="tlp-line green" d="M584 86 L600 86 L600 234 L584 234"/>
-      <text class="tlp-green" x="606" y="150" font-size="11.5" font-weight="700" transform="rotate(90 606 150)" text-anchor="middle">reserves + RRP + TGA = liquidity</text>
+      <text class="tlp-green" x="606" y="150" font-size="11.5" font-weight="700" transform="rotate(90 606 150)" text-anchor="middle">cash shifts between these</text>
     </svg>
-    <figcaption>Bar heights use the midpoints of the percentage ranges the course quotes, so they are a sketch of proportions, not an exact balance sheet. The green bracket is the "liquidity" that can flow to markets.</figcaption>
+    <figcaption>Bar heights use the midpoints of the percentage ranges the course quotes, so they are a sketch of proportions, not an exact balance sheet. The green bracket marks the three places cash moves between. Only the reserves block is inside the banking system.</figcaption>
   </figure>
   <ul>
-    <li><strong>Assets (what the Fed owns):</strong> Treasuries about 60-70%; mortgage-backed securities (MBS) about 25-30%; loans and other about 5%. Growing assets = QE = liquidity injection = bullish for risk assets.</li>
-    <li><strong>Liabilities (what the Fed owes):</strong> currency in circulation about 25%; bank reserves about 35-40%; reverse repo (RRP) about 20-25%; Treasury General Account (TGA) about 5-10%. Reserves + RRP + TGA are the "liquidity" that can flow to markets.</li>
+    <li><strong>Assets (what the Fed owns)</strong> are mostly Treasuries and mortgage-backed securities (MBS). QE makes this side grow.</li>
+    <li><strong>Liabilities (what the Fed owes)</strong> say where the cash is. Reserves belong to banks. The reverse repo facility (RRP) holds money funds' spare cash. The Treasury General Account (TGA) is the government's own current account.</li>
   </ul>
 
   <h3>How QE and QT transmit</h3>
@@ -647,8 +682,19 @@
     <div class="tl-fp blue"><div class="tl-fp-term">BS</div><div class="tl-fp-name">The balance sheet</div><div class="tl-fp-desc">Growing = adding liquidity; shrinking = draining it</div></div>
     <div class="tl-fp amber"><div class="tl-fp-term">TGA</div><div class="tl-fp-name">Treasury's account</div><div class="tl-fp-desc">Rising = the Treasury is hoarding cash (drains); falling = it is spending (adds)</div></div>
     <div class="tl-fp amber"><div class="tl-fp-term">RRP</div><div class="tl-fp-name">Idle cash at the Fed</div><div class="tl-fp-desc">Rising = excess cash sitting idle; falling = cash flowing back to markets</div></div>
-    <div class="tl-fp purple"><div class="tl-fp-term">NL</div><div class="tl-fp-name">The result</div><div class="tl-fp-desc">Rising = risk-asset tailwind; falling = headwind (track weekly)</div></div>
+    <div class="tl-fp purple"><div class="tl-fp-term">NL</div><div class="tl-fp-name">The result</div><div class="tl-fp-desc">Rising = easier conditions, as the course reads it; falling = tighter (track weekly)</div></div>
   </div>
+  <h3>One balance sheet, five moves</h3>
+  <p>The new edition's clearest table. Start with an example balance sheet of $8.0 trillion: reserves 3.0, RRP 1.8, TGA 0.6, currency 2.0, other 0.6. Net liquidity is \(8.0 - 0.6 - 1.8 = 5.6\). Now make one move at a time from that same start.</p>
+  <div class="tl-table"><table>
+    <tr><th>Move</th><th>What changes ($tn)</th><th>Balance sheet</th><th>Reserves</th><th>Net liquidity</th></tr>
+    <tr><td>The Fed buys bonds (QE)</td><td>Treasuries +0.5, reserves +0.5</td><td>8.5 (+0.5)</td><td>3.5 (+0.5)</td><td>6.1 (+0.5)</td></tr>
+    <tr><td>Bonds run off, banks' cash pays (QT)</td><td>Treasuries −0.5, reserves −0.5</td><td>7.5 (−0.5)</td><td>2.5 (−0.5)</td><td>5.1 (−0.5)</td></tr>
+    <tr><td><strong>Bonds run off, money funds pay (QT)</strong></td><td>Treasuries −0.5, RRP −0.5</td><td>7.5 (−0.5)</td><td>3.0 (no change)</td><td>5.6 (no change)</td></tr>
+    <tr><td><strong>The Treasury builds up cash</strong></td><td>TGA +0.4, reserves −0.4</td><td>8.0 (no change)</td><td>2.6 (−0.4)</td><td>5.2 (−0.4)</td></tr>
+    <tr><td><strong>Money funds leave the RRP</strong></td><td>RRP −0.4, reserves +0.4</td><td>8.0 (no change)</td><td>3.4 (+0.4)</td><td>6.0 (+0.4)</td></tr>
+  </table></div>
+  <p>In the three bold rows the headline total and bank reserves part company. In every row net liquidity moves by exactly what reserves move by. That is why it is worth tracking: with currency and "other" steady, it is reserves seen from the other side of the ledger.</p>
   <div class="tl-box example">
     <div class="tl-icon-badge purple">🧮</div>
     <div class="tl-box-label">Worked example (illustrative numbers, in $ trillion)</div>
@@ -744,9 +790,9 @@
   </ul>
 
   <!-- DESK:START -->
-  <div class="tl-verdict untested">
-    <span class="tl-verdict-tag">Not tested here</span>
-    <span><strong>"Net liquidity rising = risk-asset tailwind" is a course claim, not a result of this desk's own work.</strong> A related composite (Fed net-liquidity momentum with the yield curve and credit stress) has been tested as a direction signal; see the ledger entries for the macro-confluence tests before quoting any liquidity lean.<div class="tl-howtotest"><strong>How to test it:</strong> take weekly H.4.1 data (balance sheet, TGA, RRP), build the net liquidity change using only values published by each Thursday, and compare the next-week return of the S&amp;P 500 and the dollar when net liquidity rose versus fell. Fix the horizon and the sign in advance, require a placebo from shuffled weeks, and report both halves of the sample; any edge must survive that before it is worth sizing.</div></span>
+  <div class="tl-verdict underpowered" data-evidence="net-liquidity-tailwind-spx" data-evidence-date="2026-10-21">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>"Rising net liquidity is a tailwind for stocks."</strong> 786 Fridays from 2011 to 2026, using only figures published by each date. After a rising 4-week change the S&amp;P 500 averaged +1.09% over the next 4 weeks, against +0.67% after a falling one: a difference of +0.42 points [−0.47, +1.32], inside what shifted dates give by luck. The Nasdaq 100 difference was +0.39 [−0.61, +1.55]. The sign is right, but this sample could only have confirmed a gap of about 2 points. The course's own new edition agrees with the cautious reading: a condition, not a signal.</span>
   </div>
   <div class="tl-desktool">🛠 On the desk: <a href="../../global-liquidity.html">Global liquidity</a> tracks the balance-sheet composite this section describes.</div>
   <!-- DESK:END -->
@@ -771,13 +817,14 @@
   <p>Watch for four BoJ signals: YCC band changes (widening = de facto tightening), FX intervention (by the BoJ or Ministry of Finance), the governor's commentary on inflation expectations, and surprises generally. A removal of YCC would be seismic globally.</p>
 
   <h3>Policy divergence drives FX</h3>
+  <p>Two comparisons sit inside that sentence. First, the <em>gap</em> between two central banks matters, not the level of either rate: both hiking at the same pace gives the pair no push. Second, the gap matters <em>against what was expected</em>. If the market already prices the Fed to end the year 1 point above the ECB and it does, the pair has little left to do. The currency moves when the expected gap changes.</p>
   <details class="tl-section-collapse">
     <summary><h2>Reference table: divergence scenarios</h2></summary>
     <div class="tl-table"><table>
       <tr><th>Scenario</th><th>FX impact</th><th>Example</th></tr>
       <tr><td>Fed hawkish, ECB dovish</td><td>EUR/USD falls</td><td>2022: Fed hiked aggressively, ECB lagged → EUR to parity</td></tr>
       <tr><td>Fed hawkish, BoJ dovish</td><td>USD/JPY rises</td><td>2022-24: differential drove USD/JPY 115 → 150+</td></tr>
-      <tr><td>Fed pauses, others catch up</td><td>USD weakens broadly</td><td>Late 2023: Fed pause while others hiked → DXY declined</td></tr>
+      <tr><td>Fed stops first, the expected gap narrows</td><td>USD weakens broadly</td><td>Nov-Dec 2023: Fed on hold and 2024 cuts being priced → DXY fell</td></tr>
       <tr><td>Synchronized easing</td><td>FX stable, risk assets rally</td><td>2020 coordinated easing</td></tr>
     </table></div>
   </details>
@@ -865,7 +912,7 @@
       <polygon class="tlp-arrow" points="634,140 626,136 626,144"/>
       <text class="tlp-text3" x="8" y="160" font-size="11.5">time →</text>
       <text class="tlp-text2" x="320" y="196" text-anchor="middle" font-size="12.5">Edge insight: if you are not a speed trader, your edge on Fed events is patience.</text>
-      <text class="tlp-text2" x="320" y="216" text-anchor="middle" font-size="12.5">Let algos and fast money establish positions, then decide to follow or fade. Weeks 2-3: the minutes can add a secondary move.</text>
+      <text class="tlp-text2" x="320" y="216" text-anchor="middle" font-size="12.5">Let the fast money settle first. Weeks 2-3: the minutes can add a second move.</text>
     </svg>
     <figcaption>Phase 1 is the algorithmic keyword reaction, high volatility and low signal. Phase 2 is the human read of the full statement and press conference, which can reverse it. The real repositioning by funds takes days.</figcaption>
   </figure>
@@ -965,8 +1012,8 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Know the players.</strong> Committee composition, hawk/dove leanings and dissents matter. The Chair dominates, but a unified committee is more predictable than a divided one.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Language precedes action.</strong> Pivots are telegraphed through word changes ("transitory" to "elevated" to "soon be appropriate to raise"). Diff the statements: the diff is the signal.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Dots are not destiny.</strong> They are conditional projections, not commitments. The tradeable object is dots versus market pricing, read with the dispersion and the shift versus the last SEP.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Balance sheet = liquidity.</strong> Track net liquidity (balance sheet − TGA − RRP) weekly via H.4.1. Rising = risk tailwind; falling = headwind. QT can cause sudden stress when reserves get scarce.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Divergence drives FX.</strong> Monitor relative policy paths; the BoJ is the wildcard.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Follow the cash, not the headline.</strong> The balance sheet total and bank reserves can move apart, so track net liquidity (balance sheet − TGA − RRP) weekly via H.4.1. Treat it as a condition, not a signal. QT can cause sudden stress when reserves get scarce.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Divergence drives FX.</strong> What moves a pair is a change in the <em>expected</em> gap between two central banks; the BoJ is the wildcard.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Patience is edge.</strong> First moves often reverse; wait for the press conference, check cross-asset confirmation, consider waiting days.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>These are framework claims, not validated rules.</strong> The statement is priced within half an hour, and "the first move reverses" has the same base rate as any big day. Stances, members and even regimes (YCC) change, so verify current data.<!-- DESK:START --> Only the post-meeting dollar base rate has survived this desk's tests.<!-- DESK:END --></span></div>
     <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Do not trade the first spike or treat the dots as promises.</strong> Phase 1 is algorithmic and often wrong, and the dots have missed by hundreds of basis points.</span></div>
@@ -977,13 +1024,13 @@
   <details class="tl-quiz">
     <summary>Q1. A futures contract trades at 95.20 and the current effective rate is 4.58%. What does it say about the next meeting?</summary>
     <div class="tl-answer">
-      The implied rate is \(100 - 95.20 = 4.80\%\), which is 22bp above the current rate. Divided by a 25bp move that is 0.88, so the market prices a hike with roughly 88% probability. It is a simplified read (it ignores day-weighting inside the month), but it is the right order of magnitude, and it is the market's number you compare with the dot plot's median.
+      The implied rate is \(100 - 95.20 = 4.80\%\), which is 22bp above the current rate. Divided by a 25bp move that is 0.88, so the market prices a hike with roughly 88% probability. It is a simplified read. It assumes the new rate covers the whole contract month; if the meeting falls mid-month you must weight the days, and the odds can more than double. Either way it is the market's number you compare with the dot plot's median.
     </div>
   </details>
   <details class="tl-quiz">
     <summary>Q2. Why is the dot plot "not a forecast", and how should you use it instead?</summary>
     <div class="tl-answer">
-      Each dot is a conditional projection: where that participant thinks rates should be if the economy evolves as they expect. When the economy surprises, the dots move. The 2020-21 dots showed rates near zero for years, and rates reached 4.25-4.50% by the end of 2022. So use the shift versus the previous SEP, the dispersion, and above all the gap to market pricing.
+      Each dot is a conditional projection: where that participant thinks rates should be if the economy evolves as they expect. When the economy surprises, the dots move. The March 2021 median had rates near zero through 2023, and they reached 4.25-4.50% by the end of 2022. So use the shift versus the previous SEP, the dispersion, and above all the gap to market pricing.
     </div>
   </details>
   <details class="tl-quiz">
@@ -1021,7 +1068,7 @@
       <li>Refet S. Gürkaynak, Brian Sack and Eric Swanson, <em>"Do actions speak louder than words? The response of asset prices to monetary policy actions and statements"</em>, International Journal of Central Banking, 2005 — shows that the statement and guidance move markets independently of the rate decision.</li>
       <li>Arvind Krishnamurthy and Annette Vissing-Jorgensen, <em>"The Effects of Quantitative Easing on Interest Rates"</em>, Brookings Papers on Economic Activity, 2011 — channels through which asset purchases affect yields.</li>
       <li>David O. Lucca and Emanuel Moench, <em>"The Pre-FOMC Announcement Drift"</em>, Journal of Finance, 2015 — the documented positive equity drift ahead of announcements, and the case for treating it as a weak, well-known effect.</li>
-      <li>Colez Trades, Quant &amp; Macro course, Lesson 3 — the framework this lesson restructures.</li>
+      <li>Colez Trades, Quant &amp; Macro course: Lesson 3 of the earlier edition, and Lessons 2 and 3 of the December 2026 edition — the framework this lesson restructures.</li>
     </ul>
   </details>
 

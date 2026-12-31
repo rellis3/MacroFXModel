@@ -1,0 +1,1828 @@
+{
+ "slug": "cog-transatlantic-yield-spread",
+ "hash": "1dd24c54",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 995.985,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.603,
+     "Welcome."
+    ],
+    [
+     3.883,
+     6.336,
+     "Imagine two banks on the same street."
+    ],
+    [
+     6.616,
+     10.712,
+     "One pays 4% on your savings, and the other pays 3%."
+    ],
+    [
+     10.992,
+     12.933,
+     "Same money, same safety."
+    ],
+    [
+     13.213,
+     14.493,
+     "Where do you go?"
+    ]
+   ],
+   "end": 14.493
+  },
+  {
+   "start": 15.243,
+   "sents": [
+    [
+     15.243,
+     17.185,
+     "Now make them two countries."
+    ],
+    [
+     17.465,
+     20.75,
+     "One account is in dollars, and the other is in euros."
+    ],
+    [
+     21.03,
+     24.678,
+     "To move your savings, you have to swap one currency for the other."
+    ],
+    [
+     24.958,
+     28.051,
+     "So the gap in interest might push the exchange rate."
+    ]
+   ],
+   "end": 28.051
+  },
+  {
+   "start": 28.801,
+   "sents": [
+    [
+     28.801,
+     33.025,
+     "That small picture is behind one of the most watched numbers in finance."
+    ],
+    [
+     33.305,
+     35.332,
+     "Today we learn how to read it."
+    ],
+    [
+     35.612,
+     39.815,
+     "Then we test how much it really tells you, and the answer may surprise you."
+    ]
+   ],
+   "end": 39.815
+  },
+  {
+   "start": 41.115,
+   "sents": [
+    [
+     41.115,
+     43.781,
+     "Governments borrow for ten years at a time."
+    ],
+    [
+     44.061,
+     47.176,
+     "The yearly rate they pay is called the ten-year yield."
+    ],
+    [
+     47.456,
+     50.4,
+     "The US one is a price for lending in dollars."
+    ],
+    [
+     50.68,
+     55.011,
+     "The German one, called the Bund, is the usual price for lending in euros."
+    ]
+   ],
+   "end": 55.011
+  },
+  {
+   "start": 55.761,
+   "sents": [
+    [
+     55.761,
+     60.347,
+     "Take the course's dated example, 2 September 2025."
+    ],
+    [
+     60.627,
+     63.379,
+     "The US paid 4.27%."
+    ],
+    [
+     63.659,
+     66.326,
+     "Germany paid 2.79%."
+    ],
+    [
+     66.606,
+     67.993,
+     "What is the gap?"
+    ]
+   ],
+   "end": 67.993,
+   "ask": {
+    "q": "4.27 minus 2.79. What is the gap?",
+    "at": 67.993,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 75.743,
+   "sents": [
+    [
+     75.743,
+     77.961,
+     "1.48 percentage points."
+    ],
+    [
+     78.241,
+     83.148,
+     "Traders count in basis points, and one basis point is a hundredth of a percent."
+    ],
+    [
+     83.428,
+     86.5,
+     "So that is 148 basis points."
+    ],
+    [
+     86.78,
+     91.687,
+     "The course prints 149, because it used yields with more decimals."
+    ]
+   ],
+   "end": 91.687
+  },
+  {
+   "start": 92.437,
+   "sents": [
+    [
+     92.437,
+     94.997,
+     "That gap is the transatlantic spread."
+    ],
+    [
+     95.277,
+     98.306,
+     "When it widens, dollars pay more compared with euros."
+    ],
+    [
+     98.586,
+     100.058,
+     "Keep that sentence."
+    ],
+    [
+     100.338,
+     103.111,
+     "It will save you when the signs get confusing."
+    ]
+   ],
+   "end": 103.111
+  },
+  {
+   "start": 104.411,
+   "sents": [
+    [
+     104.411,
+     109.019,
+     "You may ask why we are using a number from September 2025."
+    ],
+    [
+     109.299,
+     111.326,
+     "The course kept it on purpose."
+    ],
+    [
+     111.606,
+     114.102,
+     "A reading with a date on it can be checked."
+    ],
+    [
+     114.382,
+     117.923,
+     "A page that says the spread is now such and such cannot."
+    ]
+   ],
+   "end": 117.923
+  },
+  {
+   "start": 118.673,
+   "sents": [
+    [
+     118.673,
+     121.148,
+     "The course is honest about another thing."
+    ],
+    [
+     121.428,
+     124.969,
+     "Its older page never said where the weekly history came from."
+    ],
+    [
+     125.249,
+     128.663,
+     "So it calls its own chart a picture, not a checked record."
+    ]
+   ],
+   "end": 128.663
+  },
+  {
+   "start": 129.413,
+   "sents": [
+    [
+     129.413,
+     136.239,
+     "So this site rebuilt the series from public records, the Fed for US yields and the German central bank for the Bund."
+    ],
+    [
+     136.519,
+     140.445,
+     "The low, the high and the average came out close, though not identical."
+    ],
+    [
+     140.725,
+     142.73,
+     "That is what checking looks like."
+    ],
+    [
+     143.01,
+     145.57,
+     "You expect small gaps, and you report them."
+    ]
+   ],
+   "end": 145.57
+  },
+  {
+   "start": 146.87,
+   "sents": [
+    [
+     146.87,
+     150.177,
+     "Is 149 a big gap or a small one?"
+    ],
+    [
+     150.457,
+     152.355,
+     "On its own, you cannot say."
+    ],
+    [
+     152.635,
+     154.918,
+     "You need to line it up against history."
+    ],
+    [
+     155.198,
+     157.502,
+     "The usual tool is a percentile."
+    ]
+   ],
+   "end": 157.502
+  },
+  {
+   "start": 158.252,
+   "sents": [
+    [
+     158.252,
+     161.132,
+     "Think of a school class standing in order of height."
+    ],
+    [
+     161.412,
+     166.233,
+     "If three children out of a hundred are shorter than you, you are at about the third percentile."
+    ],
+    [
+     166.513,
+     168.327,
+     "You are small for that class."
+    ]
+   ],
+   "end": 168.327
+  },
+  {
+   "start": 169.077,
+   "sents": [
+    [
+     169.077,
+     171.231,
+     "So a percentile is a count."
+    ],
+    [
+     171.511,
+     177.015,
+     "How many readings in the history were lower than today's, divided by how many readings there were."
+    ],
+    [
+     177.295,
+     179.493,
+     "Nothing more mysterious than that."
+    ]
+   ],
+   "end": 179.493
+  },
+  {
+   "start": 180.793,
+   "sents": [
+    [
+     180.793,
+     183.353,
+     "Here is the course's weekly history."
+    ],
+    [
+     183.633,
+     187.451,
+     "Look back two years from September 2025."
+    ],
+    [
+     187.731,
+     190.441,
+     "There are 104 weekly readings."
+    ],
+    [
+     190.721,
+     194.198,
+     "In only 3 of them was the spread narrower than on that day."
+    ]
+   ],
+   "end": 194.198
+  },
+  {
+   "start": 194.948,
+   "sents": [
+    [
+     194.948,
+     196.121,
+     "Work it out."
+    ],
+    [
+     196.401,
+     199.047,
+     "Three divided by 104."
+    ]
+   ],
+   "end": 199.047,
+   "ask": {
+    "q": "3 divided by 104. About what percent is that?",
+    "at": 199.047,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 206.797,
+   "sents": [
+    [
+     206.797,
+     208.418,
+     "About 3%."
+    ],
+    [
+     208.698,
+     211.151,
+     "So the spread was at the third percentile."
+    ],
+    [
+     211.431,
+     215.719,
+     "Someone reading that would say the spread is almost as low as it ever gets."
+    ],
+    [
+     215.999,
+     217.663,
+     "It sounds like news."
+    ]
+   ],
+   "end": 217.663
+  },
+  {
+   "start": 218.963,
+   "sents": [
+    [
+     218.963,
+     222.291,
+     "Now do exactly the same thing, but look back three years."
+    ],
+    [
+     222.571,
+     225.643,
+     "Same day, same spread, one more year of history."
+    ],
+    [
+     225.923,
+     230.937,
+     "There are 156 weeks, and in 36 of them the spread was narrower."
+    ]
+   ],
+   "end": 230.937
+  },
+  {
+   "start": 231.687,
+   "sents": [
+    [
+     231.687,
+     234.844,
+     "Thirty-six divided by 156."
+    ],
+    [
+     235.124,
+     236.831,
+     "Before I say it, guess."
+    ],
+    [
+     237.111,
+     239.756,
+     "Will the percentile move a little, or a lot?"
+    ]
+   ],
+   "end": 239.756,
+   "ask": {
+    "q": "36 divided by 156. Will the percentile move a little or a lot?",
+    "at": 239.756,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 247.506,
+   "sents": [
+    [
+     247.506,
+     248.466,
+     "A lot."
+    ],
+    [
+     248.746,
+     250.623,
+     "It is 23%."
+    ],
+    [
+     250.903,
+     254.893,
+     "The spread went from almost as low as it ever gets to a bit below normal."
+    ],
+    [
+     255.173,
+     257.69,
+     "And the spread itself did not move at all."
+    ]
+   ],
+   "end": 257.69
+  },
+  {
+   "start": 258.99,
+   "sents": [
+    [
+     258.99,
+     260.206,
+     "What happened?"
+    ],
+    [
+     260.486,
+     266.651,
+     "The extra year reached back to the spring of 2023, just after the American bank failures."
+    ],
+    [
+     266.931,
+     270.793,
+     "US yields had dropped, and the spread was very narrow for a while."
+    ]
+   ],
+   "end": 270.793
+  },
+  {
+   "start": 271.543,
+   "sents": [
+    [
+     271.543,
+     274.892,
+     "Look back two years, and those weeks are outside the window."
+    ],
+    [
+     275.172,
+     277.391,
+     "Look back three, and they are inside."
+    ],
+    [
+     277.671,
+     283.708,
+     "A whole crowd of very low readings walks into the picture, and suddenly 149 looks tall."
+    ]
+   ],
+   "end": 283.708
+  },
+  {
+   "start": 284.458,
+   "sents": [
+    [
+     284.458,
+     290.069,
+     "It is like measuring yourself against the class again, but this time a nursery school has joined the line."
+    ],
+    [
+     290.349,
+     291.799,
+     "You did not grow."
+    ],
+    [
+     292.079,
+     293.637,
+     "The line changed."
+    ]
+   ],
+   "end": 293.637
+  },
+  {
+   "start": 294.937,
+   "sents": [
+    [
+     294.937,
+     296.494,
+     "Here are all four."
+    ],
+    [
+     296.774,
+     298.907,
+     "One year, sixth percentile."
+    ],
+    [
+     299.187,
+     300.787,
+     "Two years, third."
+    ],
+    [
+     301.067,
+     303.03,
+     "Three years, twenty-third."
+    ],
+    [
+     303.31,
+     305.785,
+     "All five years or so, twenty-first."
+    ],
+    [
+     306.065,
+     308.369,
+     "One spread, one day, four answers."
+    ]
+   ],
+   "end": 308.369
+  },
+  {
+   "start": 309.119,
+   "sents": [
+    [
+     309.119,
+     313.108,
+     "Our rebuilt public series gives different digits, but the same jump."
+    ],
+    [
+     313.388,
+     316.225,
+     "So this is not a quirk of one data source."
+    ],
+    [
+     316.505,
+     318.532,
+     "It is how percentiles work."
+    ]
+   ],
+   "end": 318.532
+  },
+  {
+   "start": 319.282,
+   "sents": [
+    [
+     319.282,
+     323.591,
+     "So a percentile is a claim about its window as much as about the number."
+    ],
+    [
+     323.871,
+     327.733,
+     "Whenever somebody says a market is at an extreme, ask one thing."
+    ],
+    [
+     328.013,
+     329.655,
+     "An extreme of what?"
+    ]
+   ],
+   "end": 329.655
+  },
+  {
+   "start": 330.405,
+   "sents": [
+    [
+     330.405,
+     333.797,
+     "If you take only one idea from this class, take this one."
+    ],
+    [
+     334.077,
+     338.024,
+     "It works for volatility, for house prices, for anything with a history."
+    ]
+   ],
+   "end": 338.024
+  },
+  {
+   "start": 339.324,
+   "sents": [
+    [
+     339.324,
+     342.993,
+     "Let's walk through the history once, because the numbers have reasons."
+    ],
+    [
+     343.273,
+     349.033,
+     "In the second half of 2020, both sides of the Atlantic were fighting the same pandemic."
+    ],
+    [
+     349.313,
+     352.492,
+     "The average gap was about 129."
+    ]
+   ],
+   "end": 352.492
+  },
+  {
+   "start": 353.242,
+   "sents": [
+    [
+     353.242,
+     359.813,
+     "In 2021 America recovered faster, and investors expected the Fed to raise rates first."
+    ],
+    [
+     360.093,
+     363.058,
+     "The gap grew to about 174."
+    ]
+   ],
+   "end": 363.058
+  },
+  {
+   "start": 363.808,
+   "sents": [
+    [
+     363.808,
+     372.683,
+     "Then both central banks raised rates hard, the Fed by 525 basis points and the European Central Bank by 450."
+    ],
+    [
+     372.963,
+     378.808,
+     "The gap averaged 163, with that deep dip in the spring of 2023."
+    ]
+   ],
+   "end": 378.808
+  },
+  {
+   "start": 379.558,
+   "sents": [
+    [
+     379.558,
+     385.382,
+     "In 2024 Europe began cutting in June, and the Fed waited until September."
+    ],
+    [
+     385.662,
+     389.758,
+     "The gap averaged 186, the widest of the five."
+    ],
+    [
+     390.038,
+     395.179,
+     "And in 2025 it slid back to about 177."
+    ]
+   ],
+   "end": 395.179
+  },
+  {
+   "start": 395.929,
+   "sents": [
+    [
+     395.929,
+     397.188,
+     "See the pattern?"
+    ],
+    [
+     397.468,
+     401.18,
+     "The spread mostly follows two central banks and two economies."
+    ],
+    [
+     401.46,
+     405.535,
+     "It widens when America is expected to keep rates higher than Europe."
+    ]
+   ],
+   "end": 405.535
+  },
+  {
+   "start": 406.835,
+   "sents": [
+    [
+     406.835,
+     408.968,
+     "What pushes this gap around?"
+    ],
+    [
+     409.248,
+     411.296,
+     "Start with the two central banks."
+    ],
+    [
+     411.576,
+     417.955,
+     "If investors expect the Fed to keep rates higher than Europe does, US yields rise more, and the gap widens."
+    ]
+   ],
+   "end": 417.955
+  },
+  {
+   "start": 418.705,
+   "sents": [
+    [
+     418.705,
+     420.198,
+     "Next is growth."
+    ],
+    [
+     420.478,
+     423.955,
+     "A faster economy borrows more, and pays more to borrow."
+    ],
+    [
+     424.235,
+     425.729,
+     "Then inflation."
+    ],
+    [
+     426.009,
+     430.062,
+     "Lenders ask for extra when they expect their money to buy less later."
+    ]
+   ],
+   "end": 430.062
+  },
+  {
+   "start": 430.812,
+   "sents": [
+    [
+     430.812,
+     432.924,
+     "Last is supply and safety."
+    ],
+    [
+     433.204,
+     436.852,
+     "When a government sells a lot of bonds, it may have to pay more."
+    ],
+    [
+     437.132,
+     441.292,
+     "When people are frightened, they rush into safe bonds, and those yields drop."
+    ]
+   ],
+   "end": 441.292
+  },
+  {
+   "start": 442.042,
+   "sents": [
+    [
+     442.042,
+     444.687,
+     "In a panic, does the gap widen or narrow?"
+    ],
+    [
+     444.967,
+     446.866,
+     "You cannot say in advance."
+    ],
+    [
+     447.146,
+     450.431,
+     "It depends on which country's bonds people run to first."
+    ],
+    [
+     450.711,
+     453.186,
+     "A list of causes is not a forecast."
+    ],
+    [
+     453.466,
+     458.437,
+     "It is a list of questions to ask when the gap moves, and you can ask them on any day of the week."
+    ]
+   ],
+   "end": 458.437
+  },
+  {
+   "start": 459.737,
+   "sents": [
+    [
+     459.737,
+     462.446,
+     "Now, what does the spread do to the exchange rate?"
+    ],
+    [
+     462.726,
+     464.753,
+     "The course gives a rule of thumb."
+    ],
+    [
+     465.033,
+     470.729,
+     "If the spread widens by 10 basis points, expect EUR/USD to fall by about 1%."
+    ]
+   ],
+   "end": 470.729
+  },
+  {
+   "start": 471.479,
+   "sents": [
+    [
+     471.479,
+     474.572,
+     "EUR/USD is how many dollars one euro buys."
+    ],
+    [
+     474.852,
+     478.095,
+     "When dollars pay more, the euro should buy fewer of them."
+    ],
+    [
+     478.375,
+     480.337,
+     "That is why the sign flips."
+    ]
+   ],
+   "end": 480.337
+  },
+  {
+   "start": 481.087,
+   "sents": [
+    [
+     481.087,
+     482.09,
+     "Try it."
+    ],
+    [
+     482.37,
+     486.53,
+     "The spread goes from 150 to 165."
+    ],
+    [
+     486.81,
+     488.794,
+     "Those are example numbers."
+    ],
+    [
+     489.074,
+     490.738,
+     "What does the rule say?"
+    ]
+   ],
+   "end": 490.738,
+   "ask": {
+    "q": "The spread widens from 150 to 165. What does the rule say for EUR/USD?",
+    "at": 490.738,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 499.488,
+   "sents": [
+    [
+     499.488,
+     504.139,
+     "It widened by 15, so EUR/USD should be about 1.5% lower."
+    ],
+    [
+     504.419,
+     509.517,
+     "If a euro bought $1.10 before, the rule says about $1.08 and a bit."
+    ]
+   ],
+   "end": 509.517
+  },
+  {
+   "start": 510.267,
+   "sents": [
+    [
+     510.267,
+     512.87,
+     "A rule of thumb is a sketch on a napkin."
+    ],
+    [
+     513.15,
+     515.326,
+     "It is handy, and it needs checking."
+    ],
+    [
+     515.606,
+     518.081,
+     "So the course checked its own, and good for it."
+    ]
+   ],
+   "end": 518.081
+  },
+  {
+   "start": 519.381,
+   "sents": [
+    [
+     519.381,
+     522.047,
+     "Before we mark anything, agree on the marks."
+    ],
+    [
+     522.327,
+     524.461,
+     "The spread moves, or it does not."
+    ],
+    [
+     524.741,
+     527.066,
+     "The currency moves, or it does not."
+    ],
+    [
+     527.346,
+     529.01,
+     "That gives four names."
+    ]
+   ],
+   "end": 529.01
+  },
+  {
+   "start": 529.76,
+   "sents": [
+    [
+     529.76,
+     532.896,
+     "Confirmed means both moved, the way the rule says."
+    ],
+    [
+     533.176,
+     538.275,
+     "Unconfirmed means the currency moved but the spread did not, so something else is pushing."
+    ]
+   ],
+   "end": 538.275
+  },
+  {
+   "start": 539.025,
+   "sents": [
+    [
+     539.025,
+     543.099,
+     "Waiting means the spread moved, and the currency has not moved yet."
+    ],
+    [
+     543.379,
+     546.643,
+     "Broken means they moved, and the direction was wrong."
+    ]
+   ],
+   "end": 546.643
+  },
+  {
+   "start": 547.393,
+   "sents": [
+    [
+     547.393,
+     548.737,
+     "Now a question."
+    ],
+    [
+     549.017,
+     550.873,
+     "It is Tuesday evening."
+    ],
+    [
+     551.153,
+     553.841,
+     "The spread has moved, and the euro is flat."
+    ],
+    [
+     554.121,
+     556.639,
+     "You will learn on Wednesday whether it follows."
+    ],
+    [
+     556.919,
+     559.799,
+     "Which name can you write down tonight with certainty?"
+    ]
+   ],
+   "end": 559.799,
+   "ask": {
+    "q": "The spread has moved and the euro is flat. Do you know tonight whether it is only waiting?",
+    "at": 559.799,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 568.549,
+   "sents": [
+    [
+     568.549,
+     570.533,
+     "Only that it has not moved."
+    ],
+    [
+     570.813,
+     573.693,
+     "The word waiting already assumes that it will."
+    ],
+    [
+     573.973,
+     577.471,
+     "So write waiting in pencil, and use a pen on Wednesday."
+    ]
+   ],
+   "end": 577.471
+  },
+  {
+   "start": 578.771,
+   "sents": [
+    [
+     578.771,
+     581.225,
+     "Autumn 2024."
+    ],
+    [
+     581.505,
+     584.641,
+     "US yields rose and the spread widened a lot."
+    ],
+    [
+     584.921,
+     588.483,
+     "The rule said the euro should fall by 6.9%."
+    ],
+    [
+     588.763,
+     591.131,
+     "It fell by 6.0%."
+    ],
+    [
+     591.411,
+     593.033,
+     "That is a good match."
+    ]
+   ],
+   "end": 593.033
+  },
+  {
+   "start": 593.783,
+   "sents": [
+    [
+     593.783,
+     596.791,
+     "First week of March 2025."
+    ],
+    [
+     597.071,
+     601.764,
+     "Germany announced a big spending plan, German yields jumped, and the spread narrowed."
+    ],
+    [
+     602.044,
+     605.585,
+     "The rule said the euro should rise by 4.4%."
+    ]
+   ],
+   "end": 605.585
+  },
+  {
+   "start": 606.335,
+   "sents": [
+    [
+     606.335,
+     608.575,
+     "It rose by 4.4%."
+    ],
+    [
+     608.855,
+     611.522,
+     "Two out of two, and the second one is spot on."
+    ],
+    [
+     611.802,
+     615.471,
+     "If I stopped here, you would leave thinking this is a law of nature."
+    ],
+    [
+     615.751,
+     617.202,
+     "Would that be fair?"
+    ]
+   ],
+   "end": 617.202,
+   "ask": {
+    "q": "Two out of two. Would it be fair to stop here?",
+    "at": 617.202,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 624.502,
+   "sents": [
+    [
+     624.502,
+     627.915,
+     "No, because here is April 2025."
+    ],
+    [
+     628.195,
+     632.27,
+     "After the US announced large tariffs, the spread widened sharply."
+    ],
+    [
+     632.55,
+     635.281,
+     "The rule said the euro should fall 6%."
+    ]
+   ],
+   "end": 635.281
+  },
+  {
+   "start": 636.031,
+   "sents": [
+    [
+     636.031,
+     638.271,
+     "It rose by 2.8%."
+    ],
+    [
+     638.551,
+     640.449,
+     "This is not a small miss."
+    ],
+    [
+     640.729,
+     642.479,
+     "The direction was wrong."
+    ]
+   ],
+   "end": 642.479
+  },
+  {
+   "start": 643.229,
+   "sents": [
+    [
+     643.229,
+     646.727,
+     "And in late summer 2022, the spread narrowed."
+    ],
+    [
+     647.007,
+     649.333,
+     "The rule said up 2.8%."
+    ],
+    [
+     649.613,
+     651.959,
+     "The euro fell 3.8%."
+    ],
+    [
+     652.239,
+     656.207,
+     "Europe had a gas crisis, and that mattered far more than the bond yields."
+    ]
+   ],
+   "end": 656.207
+  },
+  {
+   "start": 656.957,
+   "sents": [
+    [
+     656.957,
+     660.861,
+     "So the score is two out of four, and both misses pointed the wrong way."
+    ],
+    [
+     661.141,
+     664.811,
+     "Four examples picked by hand cannot give you a success rate."
+    ],
+    [
+     665.091,
+     667.629,
+     "But they can stop you from calling this a law."
+    ]
+   ],
+   "end": 667.629
+  },
+  {
+   "start": 668.929,
+   "sents": [
+    [
+     668.929,
+     671.191,
+     "Think about why a yield rises."
+    ],
+    [
+     671.471,
+     673.54,
+     "There are two very different reasons."
+    ],
+    [
+     673.82,
+     677.063,
+     "Maybe the economy is strong, and investors want in."
+    ],
+    [
+     677.343,
+     679.583,
+     "That pulls money towards dollars."
+    ]
+   ],
+   "end": 679.583
+  },
+  {
+   "start": 680.333,
+   "sents": [
+    [
+     680.333,
+     683.554,
+     "Or maybe investors are worried and are selling the bonds."
+    ],
+    [
+     683.834,
+     687.375,
+     "When people sell bonds, the price falls and the yield goes up."
+    ],
+    [
+     687.655,
+     690.685,
+     "If they take their money home, they sell dollars too."
+    ]
+   ],
+   "end": 690.685
+  },
+  {
+   "start": 691.435,
+   "sents": [
+    [
+     691.435,
+     693.952,
+     "From the outside, the spread looks the same."
+    ],
+    [
+     694.232,
+     696.387,
+     "It is wider in both cases."
+    ],
+    [
+     696.667,
+     701.061,
+     "A shop with higher prices may be popular, or it may be running out of stock."
+    ]
+   ],
+   "end": 701.061
+  },
+  {
+   "start": 701.811,
+   "sents": [
+    [
+     701.811,
+     704.371,
+     "So never stop at how much the spread moved."
+    ],
+    [
+     704.651,
+     706.337,
+     "Ask why it moved."
+    ],
+    [
+     706.617,
+     709.262,
+     "The rule of thumb cannot ask that question."
+    ],
+    [
+     709.542,
+     710.566,
+     "You can."
+    ]
+   ],
+   "end": 710.566
+  },
+  {
+   "start": 711.866,
+   "sents": [
+    [
+     711.866,
+     715.877,
+     "There is a second reason the rule breaks, and it is there all the time."
+    ],
+    [
+     716.157,
+     718.269,
+     "Meet a German pension fund."
+    ],
+    [
+     718.549,
+     722.709,
+     "It likes the higher US yield, but it pays its pensioners in euros."
+    ],
+    [
+     722.989,
+     725.399,
+     "It does not want to gamble on the dollar."
+    ]
+   ],
+   "end": 725.399
+  },
+  {
+   "start": 726.149,
+   "sents": [
+    [
+     726.149,
+     728.197,
+     "So it does two things at once."
+    ],
+    [
+     728.477,
+     731.144,
+     "It buys dollars today to pay for the bond."
+    ],
+    [
+     731.424,
+     736.075,
+     "In the same moment, it agrees to sell those dollars back later at a fixed price."
+    ],
+    [
+     736.355,
+     738.061,
+     "This is called a hedge."
+    ]
+   ],
+   "end": 738.061
+  },
+  {
+   "start": 738.811,
+   "sents": [
+    [
+     738.811,
+     740.753,
+     "Now look at the exchange rate."
+    ],
+    [
+     741.033,
+     744.403,
+     "One buy order and one sell order of the same size."
+    ],
+    [
+     744.683,
+     746.113,
+     "What is the push?"
+    ]
+   ],
+   "end": 746.113,
+   "ask": {
+    "q": "The fund buys dollars today and agrees to sell the same amount later. How hard does it push the exchange rate?",
+    "at": 746.113,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 753.863,
+   "sents": [
+    [
+     753.863,
+     755.207,
+     "Almost nothing."
+    ],
+    [
+     755.487,
+     756.98,
+     "They cancel out."
+    ],
+    [
+     757.26,
+     761.612,
+     "So billions can flow into US bonds, and the euro hardly feels it."
+    ],
+    [
+     761.892,
+     765.625,
+     "A wide spread does not prove that anyone is pushing the currency."
+    ]
+   ],
+   "end": 765.625
+  },
+  {
+   "start": 766.925,
+   "sents": [
+    [
+     766.925,
+     768.824,
+     "And the hedge is not free."
+    ],
+    [
+     769.104,
+     772.816,
+     "It costs roughly the gap between the two short-term interest rates."
+    ],
+    [
+     773.096,
+     777.512,
+     "Let's do the sum for the same day, 2 September 2025."
+    ]
+   ],
+   "end": 777.512
+  },
+  {
+   "start": 778.262,
+   "sents": [
+    [
+     778.262,
+     781.825,
+     "The US overnight rate was 4.33%."
+    ],
+    [
+     782.105,
+     785.795,
+     "The European Central Bank paid 2.00%."
+    ],
+    [
+     786.075,
+     789.403,
+     "So the hedge cost about 2.33 points a year."
+    ]
+   ],
+   "end": 789.403
+  },
+  {
+   "start": 790.153,
+   "sents": [
+    [
+     790.153,
+     793.012,
+     "Take the US yield and subtract the cost."
+    ],
+    [
+     793.292,
+     796.023,
+     "4.27 minus 2.33."
+    ],
+    [
+     796.303,
+     798.308,
+     "What does the fund really earn?"
+    ]
+   ],
+   "end": 798.308,
+   "ask": {
+    "q": "4.27 minus 2.33. Then compare it with the Bund at 2.79. Which is better?",
+    "at": 798.308,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 808.058,
+   "sents": [
+    [
+     808.058,
+     809.871,
+     "1.94%."
+    ],
+    [
+     810.151,
+     813.842,
+     "And at home the German bond pays 2.79%."
+    ],
+    [
+     814.122,
+     821.759,
+     "The fund is better off by 0.85 points staying at home, even though the spread looked like a gift of 149."
+    ]
+   ],
+   "end": 821.759
+  },
+  {
+   "start": 822.509,
+   "sents": [
+    [
+     822.509,
+     827.245,
+     "Real hedges are renewed every few months, and they cost slightly more or less than this."
+    ],
+    [
+     827.525,
+     829.851,
+     "But the size of the lesson is right."
+    ],
+    [
+     830.131,
+     833.245,
+     "The headline yield was not what this buyer would get."
+    ]
+   ],
+   "end": 833.245
+  },
+  {
+   "start": 834.545,
+   "sents": [
+    [
+     834.545,
+     836.551,
+     "There is a tidy way to see it."
+    ],
+    [
+     836.831,
+     840.415,
+     "For each country, take the long rate and subtract the short rate."
+    ],
+    [
+     840.695,
+     843.127,
+     "That is the slope of its yield curve."
+    ]
+   ],
+   "end": 843.127
+  },
+  {
+   "start": 843.877,
+   "sents": [
+    [
+     843.877,
+     849.189,
+     "The US line runs from 4.33% down to 4.27%."
+    ],
+    [
+     849.469,
+     850.727,
+     "It is flat."
+    ],
+    [
+     851.007,
+     856.405,
+     "The German line runs from 2.00% up to 2.79%."
+    ],
+    [
+     856.685,
+     857.858,
+     "It climbs."
+    ]
+   ],
+   "end": 857.858
+  },
+  {
+   "start": 858.608,
+   "sents": [
+    [
+     858.608,
+     862.789,
+     "The difference between the slopes is 0.85 against the US."
+    ],
+    [
+     863.069,
+     867.101,
+     "That is the same 0.85 we just found the long way round."
+    ]
+   ],
+   "end": 867.101
+  },
+  {
+   "start": 867.851,
+   "sents": [
+    [
+     867.851,
+     874.763,
+     "So hedged buyers follow the slopes, unhedged buyers follow the spread, and the exchange rate mostly feels the second group."
+    ],
+    [
+     875.043,
+     877.753,
+     "One headline number cannot speak for both."
+    ]
+   ],
+   "end": 877.753
+  },
+  {
+   "start": 879.053,
+   "sents": [
+    [
+     879.053,
+     882.061,
+     "One claim is left, and it is the exciting one."
+    ],
+    [
+     882.341,
+     884.474,
+     "Big institutions are slow."
+    ],
+    [
+     884.754,
+     890.045,
+     "So, the story goes, the spread moves first, and the currency follows hours or days later."
+    ],
+    [
+     890.325,
+     892.586,
+     "If that is true, you get a head start."
+    ]
+   ],
+   "end": 892.586
+  },
+  {
+   "start": 893.336,
+   "sents": [
+    [
+     893.336,
+     897.176,
+     "In February 2026 it looked just like that."
+    ],
+    [
+     897.456,
+     901.189,
+     "The spread moved on a Tuesday, and EUR/USD fell on the Wednesday."
+    ],
+    [
+     901.469,
+     906.781,
+     "The course now files this as a reading, not a lesson, because it was written up after it had worked."
+    ]
+   ],
+   "end": 906.781
+  },
+  {
+   "start": 907.531,
+   "sents": [
+    [
+     907.531,
+     913.121,
+     "This site tested it on hourly data from 2012 to 2026."
+    ],
+    [
+     913.401,
+     916.43,
+     "In the same hour, the two do move together, clearly."
+    ],
+    [
+     916.71,
+     919.014,
+     "One hour later, the link is gone."
+    ]
+   ],
+   "end": 919.014
+  },
+  {
+   "start": 919.764,
+   "sents": [
+    [
+     919.764,
+     925.289,
+     "We also took 727 times when the spread moved and the currency had not."
+    ],
+    [
+     925.569,
+     928.876,
+     "The next day went the spread's way 52% of the time."
+    ],
+    [
+     929.156,
+     930.841,
+     "That is a coin toss."
+    ],
+    [
+     931.121,
+     932.828,
+     "The verdict is null."
+    ]
+   ],
+   "end": 932.828
+  },
+  {
+   "start": 933.578,
+   "sents": [
+    [
+     933.578,
+     937.397,
+     "Remember that when somebody says the currency has not caught up yet."
+    ],
+    [
+     937.677,
+     943.479,
+     "On the day itself, a lead that is about to work and a lead that is about to fail look exactly the same."
+    ]
+   ],
+   "end": 943.479
+  },
+  {
+   "start": 944.779,
+   "sents": [
+    [
+     944.779,
+     946.081,
+     "Let's pack up."
+    ],
+    [
+     946.361,
+     949.347,
+     "The spread is the gap between two ten-year yields."
+    ],
+    [
+     949.627,
+     951.889,
+     "Wider means dollars now pay more."
+    ],
+    [
+     952.169,
+     953.875,
+     "Always give it a date."
+    ]
+   ],
+   "end": 953.875
+  },
+  {
+   "start": 954.625,
+   "sents": [
+    [
+     954.625,
+     957.057,
+     "A percentile belongs to its window."
+    ],
+    [
+     957.337,
+     963.545,
+     "The same 149 was the third percentile over two years, and the twenty-third over three."
+    ]
+   ],
+   "end": 963.545
+  },
+  {
+   "start": 964.295,
+   "sents": [
+    [
+     964.295,
+     968.114,
+     "The rule of thumb scored two out of four, with two wrong directions."
+    ],
+    [
+     968.394,
+     972.149,
+     "Ask why the yield moved, and remember the quiet hedged buyer."
+    ]
+   ],
+   "end": 972.149
+  },
+  {
+   "start": 972.899,
+   "sents": [
+    [
+     972.899,
+     976.653,
+     "And the spread is a good way to explain a move that is happening now."
+    ],
+    [
+     976.933,
+     979.963,
+     "As a way to see the next one, it did not pass our test."
+    ]
+   ],
+   "end": 979.963
+  },
+  {
+   "start": 980.713,
+   "sents": [
+    [
+     980.713,
+     982.419,
+     "Here is your homework."
+    ],
+    [
+     982.699,
+     988.267,
+     "The next time you read that something is at a record or an extreme, find out how far back they looked."
+    ],
+    [
+     988.547,
+     991.321,
+     "You may be surprised how often they do not say."
+    ],
+    [
+     991.601,
+     993.585,
+     "Thank you, and see you next time."
+    ]
+   ],
+   "end": 993.585
+  }
+ ]
+}

@@ -53,3 +53,9 @@ cog/
                    theory-lab/assets/theory.css and glossary.html rather
                    than duplicating them
 ```
+
+## Classes (2026-12-31)
+
+Twelve narrated whiteboard classes teach these pages. They are Theory Lab classes with slugs `cog-*`: script `theory-lab/class/cog-*.json`, narration in R2.
+They are **owner only, always** (`js/learnClasses.js`), because they teach from a paid course licensed to the owner; scripts are in our own words.
+`education/tools/build_class.py` links each one from its `cog/lessons/` page; the hub lists them in teaching order by hand.

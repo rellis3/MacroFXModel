@@ -1,0 +1,1814 @@
+{
+ "slug": "cog-bonds-and-the-curve",
+ "hash": "6d6ece6d",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 990.738,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.077,
+     "Lend a friend a thousand dollars and you'd want it in writing."
+    ],
+    [
+     6.357,
+     9.408,
+     "When they'd pay it back, and what they'd give you for waiting."
+    ]
+   ],
+   "end": 9.408
+  },
+  {
+   "start": 10.158,
+   "sents": [
+    [
+     10.158,
+     12.313,
+     "A bond is that piece of paper."
+    ],
+    [
+     12.593,
+     15.643,
+     "The borrower is usually a government or a company."
+    ],
+    [
+     15.923,
+     20.531,
+     "And here's the twist: you can sell the paper to somebody else before it's paid back."
+    ]
+   ],
+   "end": 20.531
+  },
+  {
+   "start": 21.281,
+   "sents": [
+    [
+     21.281,
+     25.207,
+     "The moment you can sell it, it has a price that changes every day."
+    ],
+    [
+     25.487,
+     28.431,
+     "Everything in this class comes from that one fact."
+    ],
+    [
+     28.711,
+     36.476,
+     "By the end you'll be able to say why a safe government bond lost nearly a fifth of its value in 2022, and you'll have done the sum."
+    ]
+   ],
+   "end": 36.476
+  },
+  {
+   "start": 37.776,
+   "sents": [
+    [
+     37.776,
+     39.269,
+     "Let's make one up."
+    ],
+    [
+     39.549,
+     46.867,
+     "It pays $50 at the end of each year for three years, and at the end of year three it also gives you back your $1000."
+    ]
+   ],
+   "end": 46.867
+  },
+  {
+   "start": 47.617,
+   "sents": [
+    [
+     47.617,
+     49.195,
+     "Some words you'll need."
+    ],
+    [
+     49.475,
+     52.334,
+     "The $1000 is the face value."
+    ],
+    [
+     52.614,
+     57.777,
+     "The $50 a year is the coupon, and 50 over 1000 is 5%."
+    ],
+    [
+     58.057,
+     60.361,
+     "The end date is called maturity."
+    ]
+   ],
+   "end": 60.361
+  },
+  {
+   "start": 61.111,
+   "sents": [
+    [
+     61.111,
+     62.945,
+     "Notice what can change."
+    ],
+    [
+     63.225,
+     65.06,
+     "Nothing on that chart can."
+    ],
+    [
+     65.34,
+     67.964,
+     "The payments are fixed the day the bond is born."
+    ],
+    [
+     68.244,
+     74.601,
+     "So when the news says bonds fell today, it can only mean one thing: people decided to pay less for the same list."
+    ]
+   ],
+   "end": 74.601
+  },
+  {
+   "start": 75.901,
+   "sents": [
+    [
+     75.901,
+     77.885,
+     "So what is the list worth?"
+    ],
+    [
+     78.165,
+     79.829,
+     "Start with one payment."
+    ],
+    [
+     80.109,
+     86.552,
+     "If a bank pays 5%, then $47.62 today grows into $50 in a year."
+    ],
+    [
+     86.832,
+     91.227,
+     "So $50 next year is worth $47.62 now."
+    ]
+   ],
+   "end": 91.227
+  },
+  {
+   "start": 91.977,
+   "sents": [
+    [
+     91.977,
+     93.939,
+     "That's all discounting is."
+    ],
+    [
+     94.219,
+     95.969,
+     "Run the film backwards."
+    ],
+    [
+     96.249,
+     99.875,
+     "Divide by 1.05 for each year you have to wait."
+    ]
+   ],
+   "end": 99.875
+  },
+  {
+   "start": 100.625,
+   "sents": [
+    [
+     100.625,
+     103.42,
+     "Do that to all three payments and add them up."
+    ],
+    [
+     103.7,
+     109.289,
+     "47.62, plus 45.35, plus 907.03."
+    ],
+    [
+     109.569,
+     112.236,
+     "It comes to exactly $1000."
+    ]
+   ],
+   "end": 112.236
+  },
+  {
+   "start": 112.986,
+   "sents": [
+    [
+     112.986,
+     116.143,
+     "The rate we used, 5%, is called the yield."
+    ],
+    [
+     116.423,
+     120.669,
+     "It's the one interest rate that turns the list of payments into today's price."
+    ]
+   ],
+   "end": 120.669
+  },
+  {
+   "start": 121.969,
+   "sents": [
+    [
+     121.969,
+     123.697,
+     "Now something happens."
+    ],
+    [
+     123.977,
+     127.625,
+     "Tomorrow, new bonds just like yours start paying 6%."
+    ],
+    [
+     127.905,
+     130.038,
+     "Yours still pays 5%."
+    ],
+    [
+     130.318,
+     131.769,
+     "You try to sell it."
+    ],
+    [
+     132.049,
+     135.377,
+     "Does a buyer give you more than $1000, or less?"
+    ],
+    [
+     135.657,
+     137.001,
+     "Pause and think."
+    ]
+   ],
+   "end": 137.001,
+   "ask": {
+    "q": "New bonds pay 6%. Yours pays 5%. Will a buyer pay more than $1000 for yours, or less?",
+    "at": 137.001,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 144.751,
+   "sents": [
+    [
+     144.751,
+     146.073,
+     "Less, of course."
+    ],
+    [
+     146.353,
+     149.297,
+     "Why would anyone pay full price for the worse deal?"
+    ],
+    [
+     149.577,
+     151.54,
+     "And we can say how much less."
+    ],
+    [
+     151.82,
+     154.999,
+     "Same list, but now divide by 1.06."
+    ]
+   ],
+   "end": 154.999
+  },
+  {
+   "start": 155.749,
+   "sents": [
+    [
+     155.749,
+     159.567,
+     "It comes to $973.27."
+    ],
+    [
+     159.847,
+     163.965,
+     "You've lost nearly $27, and the borrower hasn't missed a payment."
+    ],
+    [
+     164.245,
+     171.135,
+     "If yields had fallen to 4% instead, the same bond would be worth $1027.75."
+    ]
+   ],
+   "end": 171.135
+  },
+  {
+   "start": 171.885,
+   "sents": [
+    [
+     171.885,
+     175.405,
+     "So there it is, the most useful sentence in the bond market."
+    ],
+    [
+     175.685,
+     177.584,
+     "Yields up, prices down."
+    ],
+    [
+     177.864,
+     179.997,
+     "It isn't a theory, it's division."
+    ]
+   ],
+   "end": 179.997
+  },
+  {
+   "start": 181.297,
+   "sents": [
+    [
+     181.297,
+     184.092,
+     "A quick detour, so a screen doesn't catch you out."
+    ],
+    [
+     184.372,
+     188.169,
+     "Bond prices are quoted for every hundred dollars of face value."
+    ],
+    [
+     188.449,
+     191.009,
+     "A price of 100 is called par."
+    ]
+   ],
+   "end": 191.009
+  },
+  {
+   "start": 191.759,
+   "sents": [
+    [
+     191.759,
+     195.279,
+     "And American government bonds don't use ordinary decimals."
+    ],
+    [
+     195.559,
+     199.357,
+     "They count in thirty-seconds, a habit from another century."
+    ],
+    [
+     199.637,
+     202.794,
+     "You might see a price written 99-16+."
+    ]
+   ],
+   "end": 202.794
+  },
+  {
+   "start": 203.544,
+   "sents": [
+    [
+     203.544,
+     206.701,
+     "Read it as 99, and sixteen thirty-seconds."
+    ],
+    [
+     206.981,
+     209.371,
+     "The plus sign adds half of one more."
+    ],
+    [
+     209.651,
+     217.16,
+     "So that's sixteen and a half, divided by 32, which is 0.515625."
+    ]
+   ],
+   "end": 217.16
+  },
+  {
+   "start": 217.91,
+   "sents": [
+    [
+     217.91,
+     220.961,
+     "The price is a shade under 99.52."
+    ],
+    [
+     221.241,
+     225.849,
+     "If you read it as 99.16, you'd be out by more than a third of a point."
+    ],
+    [
+     226.129,
+     231.846,
+     "On ten million dollars of bonds, that's about $35,600 of confusion."
+    ]
+   ],
+   "end": 231.846
+  },
+  {
+   "start": 233.146,
+   "sents": [
+    [
+     233.146,
+     234.703,
+     "Picture a seesaw."
+    ],
+    [
+     234.983,
+     237.373,
+     "Yield on one end, price on the other."
+    ],
+    [
+     237.653,
+     239.359,
+     "Every bond has one."
+    ],
+    [
+     239.639,
+     243.671,
+     "But a short bond has a short plank, and a long bond has a long plank."
+    ]
+   ],
+   "end": 243.671
+  },
+  {
+   "start": 244.421,
+   "sents": [
+    [
+     244.421,
+     249.712,
+     "Push the yield end up by the same amount, and the far end of the long plank swings much further."
+    ]
+   ],
+   "end": 249.712
+  },
+  {
+   "start": 250.462,
+   "sents": [
+    [
+     250.462,
+     252.745,
+     "We want to measure the length of the plank."
+    ],
+    [
+     253.025,
+     255.137,
+     "That number is called duration."
+    ],
+    [
+     255.417,
+     262.713,
+     "It's the most important number on any bond, and people use the word for three slightly different things, so we'll take them one at a time."
+    ]
+   ],
+   "end": 262.713
+  },
+  {
+   "start": 264.013,
+   "sents": [
+    [
+     264.013,
+     265.207,
+     "Meaning one."
+    ],
+    [
+     265.487,
+     268.175,
+     "On average, how long do you wait for your money?"
+    ],
+    [
+     268.455,
+     274.002,
+     "Take a ten-year bond with a 4% coupon, and look at what each year's payments are worth today."
+    ]
+   ],
+   "end": 274.002
+  },
+  {
+   "start": 274.752,
+   "sents": [
+    [
+     274.752,
+     279.701,
+     "Nearly all the weight sits at the far end, but the coupons pull the balance point in a little."
+    ],
+    [
+     279.981,
+     282.584,
+     "It balances at 8.34 years."
+    ]
+   ],
+   "end": 282.584
+  },
+  {
+   "start": 283.334,
+   "sents": [
+    [
+     283.334,
+     289.009,
+     "A bond with no coupon at all would balance at ten years exactly, because there's only one payment."
+    ],
+    [
+     289.289,
+     293.491,
+     "Give it a fat 8% coupon and it balances at seven and a half."
+    ],
+    [
+     293.771,
+     295.883,
+     "More money early, shorter plank."
+    ]
+   ],
+   "end": 295.883
+  },
+  {
+   "start": 296.633,
+   "sents": [
+    [
+     296.633,
+     302.671,
+     "This version is called Macaulay duration, after the man who worked it out in 1938."
+    ]
+   ],
+   "end": 302.671
+  },
+  {
+   "start": 303.971,
+   "sents": [
+    [
+     303.971,
+     306.893,
+     "Meaning two is the one people use every day."
+    ],
+    [
+     307.173,
+     310.885,
+     "If yields move by one point, what percent does the price move?"
+    ],
+    [
+     311.165,
+     316.52,
+     "You divide the first number by one plus half the yield, because this bond pays twice a year."
+    ],
+    [
+     316.8,
+     319.339,
+     "8.34 becomes 8.18."
+    ]
+   ],
+   "end": 319.339
+  },
+  {
+   "start": 320.089,
+   "sents": [
+    [
+     320.089,
+     321.305,
+     "Call it 8."
+    ],
+    [
+     321.585,
+     323.697,
+     "So the rule of thumb is easy."
+    ],
+    [
+     323.977,
+     328.137,
+     "The price moves by about eight times the change in yield, the other way."
+    ]
+   ],
+   "end": 328.137
+  },
+  {
+   "start": 328.887,
+   "sents": [
+    [
+     328.887,
+     329.996,
+     "Your turn."
+    ],
+    [
+     330.276,
+     332.409,
+     "Yields rise by half a point."
+    ],
+    [
+     332.689,
+     335.761,
+     "Roughly what happens to the price of this ten-year bond?"
+    ],
+    [
+     336.041,
+     337.513,
+     "Pause and do it."
+    ]
+   ],
+   "end": 337.513,
+   "ask": {
+    "q": "Duration is about 8. Yields rise by half a point. What happens to the price?",
+    "at": 337.513,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 345.263,
+   "sents": [
+    [
+     345.263,
+     347.183,
+     "Eight times a half is 4."
+    ],
+    [
+     347.463,
+     349.81,
+     "The price falls about 4%."
+    ],
+    [
+     350.09,
+     353.503,
+     "That's a whole year of coupons gone, from a half-point move."
+    ],
+    [
+     353.783,
+     358.818,
+     "The full calculation says 3.99%, so the shortcut is doing very well."
+    ]
+   ],
+   "end": 358.818
+  },
+  {
+   "start": 360.118,
+   "sents": [
+    [
+     360.118,
+     362.059,
+     "Now the sum I promised you."
+    ],
+    [
+     362.339,
+     368.249,
+     "Over 2022, the ten-year yield in America rose by about two and a quarter points."
+    ],
+    [
+     368.529,
+     370.598,
+     "Duration was about eight."
+    ],
+    [
+     370.878,
+     373.459,
+     "Eight times two and a quarter is 18."
+    ]
+   ],
+   "end": 373.459
+  },
+  {
+   "start": 374.209,
+   "sents": [
+    [
+     374.209,
+     378.519,
+     "So a bond from the safest borrower on earth lost nearly a fifth of its price."
+    ],
+    [
+     378.799,
+     380.441,
+     "Nobody defaulted."
+    ],
+    [
+     380.721,
+     382.599,
+     "Nobody missed a coupon."
+    ],
+    [
+     382.879,
+     384.585,
+     "It was only division."
+    ]
+   ],
+   "end": 384.585
+  },
+  {
+   "start": 385.335,
+   "sents": [
+    [
+     385.335,
+     388.365,
+     "Safe from default does not mean safe from yields."
+    ],
+    [
+     388.645,
+     392.783,
+     "Those are two different risks, and duration is the measure of the second."
+    ]
+   ],
+   "end": 392.783
+  },
+  {
+   "start": 394.083,
+   "sents": [
+    [
+     394.083,
+     395.918,
+     "Meaning three is money."
+    ],
+    [
+     396.198,
+     401.617,
+     "Traders count yields in basis points, and one basis point is a hundredth of one percent."
+    ],
+    [
+     401.897,
+     405.438,
+     "So what do you gain or lose when the yield moves by just one?"
+    ]
+   ],
+   "end": 405.438
+  },
+  {
+   "start": 406.188,
+   "sents": [
+    [
+     406.188,
+     410.839,
+     "On a million dollars of ten-year notes, it's about $818."
+    ],
+    [
+     411.119,
+     415.663,
+     "On a million dollars of two-year notes, it's about $190."
+    ],
+    [
+     415.943,
+     419.676,
+     "Same million, same tiny move, more than four times the money."
+    ]
+   ],
+   "end": 419.676
+  },
+  {
+   "start": 420.426,
+   "sents": [
+    [
+     420.426,
+     424.842,
+     "That number is called DV01, the dollar value of one basis point."
+    ],
+    [
+     425.122,
+     426.999,
+     "Oh one is how you say it."
+    ],
+    [
+     427.279,
+     432.506,
+     "It's how a professional describes a position, because it turns every bond into the same unit."
+    ]
+   ],
+   "end": 432.506
+  },
+  {
+   "start": 433.256,
+   "sents": [
+    [
+     433.256,
+     436.456,
+     "So a trader doesn't say, I own ten million of tens."
+    ],
+    [
+     436.736,
+     440.341,
+     "They say, I'm long about eight thousand dollars a basis point."
+    ]
+   ],
+   "end": 440.341
+  },
+  {
+   "start": 441.641,
+   "sents": [
+    [
+     441.641,
+     445.268,
+     "Duration is a straight line, and the real thing is a curve."
+    ],
+    [
+     445.548,
+     447.745,
+     "Here's the ten-year bond again."
+    ],
+    [
+     448.025,
+     450.713,
+     "The dashed line is what duration predicts."
+    ],
+    [
+     450.993,
+     453.276,
+     "The solid one is the true price."
+    ]
+   ],
+   "end": 453.276
+  },
+  {
+   "start": 454.026,
+   "sents": [
+    [
+     454.026,
+     456.543,
+     "For small moves you can't tell them apart."
+    ],
+    [
+     456.823,
+     458.573,
+     "For big ones you can."
+    ],
+    [
+     458.853,
+     463.119,
+     "Yields up two points: the line says 84, the truth is 85."
+    ],
+    [
+     463.399,
+     469.095,
+     "Yields down two points: the line says 116, the truth is 118."
+    ]
+   ],
+   "end": 469.095
+  },
+  {
+   "start": 469.845,
+   "sents": [
+    [
+     469.845,
+     472.043,
+     "That bend is called convexity."
+    ],
+    [
+     472.323,
+     475.011,
+     "For an ordinary bond it's a small kindness."
+    ],
+    [
+     475.291,
+     478.491,
+     "You gain a bit more than the line says, and lose a bit less."
+    ],
+    [
+     478.771,
+     481.224,
+     "The longer the bond, the bigger the bend."
+    ]
+   ],
+   "end": 481.224
+  },
+  {
+   "start": 482.524,
+   "sents": [
+    [
+     482.524,
+     485.617,
+     "Here's what happens when somebody forgets the seesaw."
+    ],
+    [
+     485.897,
+     496.137,
+     "Silicon Valley Bank took in a flood of deposits, and in 2020 and 2021 it put them into long-dated government-backed bonds, when yields were tiny."
+    ]
+   ],
+   "end": 496.137
+  },
+  {
+   "start": 496.887,
+   "sents": [
+    [
+     496.887,
+     499.277,
+     "Then yields rose by several points."
+    ],
+    [
+     499.557,
+     501.263,
+     "You know what that does."
+    ],
+    [
+     501.543,
+     506.578,
+     "But as long as the bank didn't sell, the loss stayed on paper, and the depositors slept well."
+    ]
+   ],
+   "end": 506.578
+  },
+  {
+   "start": 507.328,
+   "sents": [
+    [
+     507.328,
+     514.603,
+     "On the 8th of March it announced that it had sold about $21 billion of them, at a loss of $1.8 billion."
+    ],
+    [
+     514.883,
+     516.419,
+     "Now it was real."
+    ],
+    [
+     516.699,
+     520.752,
+     "The next day customers tried to take out about $42 billion."
+    ]
+   ],
+   "end": 520.752
+  },
+  {
+   "start": 521.502,
+   "sents": [
+    [
+     521.502,
+     523.379,
+     "On the 10th it was closed."
+    ],
+    [
+     523.659,
+     525.793,
+     "Not because the bonds were bad."
+    ],
+    [
+     526.073,
+     528.078,
+     "They'd all have been paid in full."
+    ],
+    [
+     528.358,
+     532.241,
+     "It was duration, plus depositors who could leave in an afternoon."
+    ]
+   ],
+   "end": 532.241
+  },
+  {
+   "start": 533.541,
+   "sents": [
+    [
+     533.541,
+     535.717,
+     "So far, one bond at a time."
+    ],
+    [
+     535.997,
+     541.138,
+     "Now line them all up, from three months to thirty years, and draw a line through their yields."
+    ],
+    [
+     541.418,
+     543.509,
+     "That line is the yield curve."
+    ]
+   ],
+   "end": 543.509
+  },
+  {
+   "start": 544.259,
+   "sents": [
+    [
+     544.259,
+     547.949,
+     "Normally it slopes up, because people want more for lending longer."
+    ],
+    [
+     548.229,
+     549.979,
+     "When it's level, it's flat."
+    ]
+   ],
+   "end": 549.979
+  },
+  {
+   "start": 550.729,
+   "sents": [
+    [
+     550.729,
+     554.91,
+     "When short yields are above long ones, it's upside down, or inverted."
+    ],
+    [
+     555.19,
+     558.07,
+     "That's usually a market expecting rate cuts."
+    ]
+   ],
+   "end": 558.07
+  },
+  {
+   "start": 558.82,
+   "sents": [
+    [
+     558.82,
+     561.103,
+     "We measure the slope by subtracting."
+    ],
+    [
+     561.383,
+     565.329,
+     "The ten-year yield minus the two-year yield is called 2s10s."
+    ],
+    [
+     565.609,
+     570.303,
+     "On our normal curve, 4.40 minus 3.60 is 80 basis points."
+    ]
+   ],
+   "end": 570.303
+  },
+  {
+   "start": 571.603,
+   "sents": [
+    [
+     571.603,
+     573.267,
+     "And then there's the hump."
+    ],
+    [
+     573.547,
+     576.661,
+     "Low at the front, high in the middle, low again at the back."
+    ]
+   ],
+   "end": 576.661
+  },
+  {
+   "start": 577.411,
+   "sents": [
+    [
+     577.411,
+     578.777,
+     "Here's a puzzle."
+    ],
+    [
+     579.057,
+     581.489,
+     "The three-month yield is 3.90."
+    ],
+    [
+     581.769,
+     583.817,
+     "The two-year is 4.60."
+    ],
+    [
+     584.097,
+     586.123,
+     "The ten-year is 4.50."
+    ],
+    [
+     586.403,
+     588.921,
+     "Is this curve inverted, yes or no?"
+    ],
+    [
+     589.201,
+     591.249,
+     "Pause and do the subtractions."
+    ]
+   ],
+   "end": 591.249,
+   "ask": {
+    "q": "3-month 3.90, 2-year 4.60, 10-year 4.50. Is this curve inverted?",
+    "at": 591.249,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 600.999,
+   "sents": [
+    [
+     600.999,
+     602.769,
+     "It depends who you ask."
+    ],
+    [
+     603.049,
+     606.185,
+     "Ten-year minus two-year is minus 10, so yes."
+    ],
+    [
+     606.465,
+     609.687,
+     "Ten-year minus three-month is plus 60, so no."
+    ],
+    [
+     609.967,
+     611.78,
+     "Same curve, same minute."
+    ]
+   ],
+   "end": 611.78
+  },
+  {
+   "start": 612.53,
+   "sents": [
+    [
+     612.53,
+     617.074,
+     "So when a headline says the curve has inverted, your first question is, which spread?"
+    ]
+   ],
+   "end": 617.074
+  },
+  {
+   "start": 618.374,
+   "sents": [
+    [
+     618.374,
+     620.891,
+     "Curves move, and there are four names for how."
+    ],
+    [
+     621.171,
+     624.627,
+     "They sound like jargon, but they're just two words stuck together."
+    ]
+   ],
+   "end": 624.627
+  },
+  {
+   "start": 625.377,
+   "sents": [
+    [
+     625.377,
+     628.215,
+     "Bull or bear tells you which way yields went."
+    ],
+    [
+     628.495,
+     631.588,
+     "Bull means yields fell, so bond prices rose."
+    ],
+    [
+     631.868,
+     633.788,
+     "Bear means yields rose."
+    ]
+   ],
+   "end": 633.788
+  },
+  {
+   "start": 634.538,
+   "sents": [
+    [
+     634.538,
+     637.738,
+     "Steepener or flattener tells you what happened to the gap."
+    ],
+    [
+     638.018,
+     639.767,
+     "Wider or narrower."
+    ],
+    [
+     640.047,
+     642.437,
+     "Put the two together and you get a grid."
+    ]
+   ],
+   "end": 642.437
+  },
+  {
+   "start": 643.187,
+   "sents": [
+    [
+     643.187,
+     647.603,
+     "A bear flattener is what you often see when a central bank is raising rates."
+    ],
+    [
+     647.883,
+     651.872,
+     "The front end jumps, the back end follows slowly, and the gap closes."
+    ]
+   ],
+   "end": 651.872
+  },
+  {
+   "start": 653.172,
+   "sents": [
+    [
+     653.172,
+     655.007,
+     "Why bother with two words?"
+    ],
+    [
+     655.287,
+     656.076,
+     "Watch."
+    ],
+    [
+     656.356,
+     659.791,
+     "We start at 3.60 and 4.40, a gap of 80."
+    ],
+    [
+     660.071,
+     663.335,
+     "Then one morning the gap is 136."
+    ],
+    [
+     663.615,
+     665.343,
+     "The curve has steepened."
+    ]
+   ],
+   "end": 665.343
+  },
+  {
+   "start": 666.093,
+   "sents": [
+    [
+     666.093,
+     667.927,
+     "It could have happened this way."
+    ],
+    [
+     668.207,
+     671.813,
+     "The two-year fell 93 and the ten-year fell 37."
+    ],
+    [
+     672.093,
+     673.565,
+     "Yields are down."
+    ],
+    [
+     673.845,
+     677.045,
+     "People expect cuts, perhaps because something is breaking."
+    ]
+   ],
+   "end": 677.045
+  },
+  {
+   "start": 677.795,
+   "sents": [
+    [
+     677.795,
+     678.947,
+     "Or this way."
+    ],
+    [
+     679.227,
+     683.024,
+     "The two-year rose 27 and the ten-year rose 83."
+    ],
+    [
+     683.304,
+     684.733,
+     "Yields are up."
+    ],
+    [
+     685.013,
+     687.531,
+     "People expect growth, or inflation."
+    ]
+   ],
+   "end": 687.531
+  },
+  {
+   "start": 688.281,
+   "sents": [
+    [
+     688.281,
+     691.374,
+     "Both gaps are exactly 136."
+    ],
+    [
+     691.654,
+     695.366,
+     "If all you know is that the curve steepened, you know almost nothing."
+    ],
+    [
+     695.646,
+     697.993,
+     "The word in front carries the news."
+    ]
+   ],
+   "end": 697.993
+  },
+  {
+   "start": 699.293,
+   "sents": [
+    [
+     699.293,
+     701.426,
+     "You'll hear that cuts are priced in."
+    ],
+    [
+     701.706,
+     705.397,
+     "Here's where that comes from, and it's the average speed trick again."
+    ],
+    [
+     705.677,
+     709.069,
+     "A ten-year yield is roughly an average over ten years."
+    ]
+   ],
+   "end": 709.069
+  },
+  {
+   "start": 709.819,
+   "sents": [
+    [
+     709.819,
+     714.789,
+     "Say ten years pays 3.5%, and two years pays 4.5%."
+    ],
+    [
+     715.069,
+     717.715,
+     "Ten times 3.5 is 35."
+    ],
+    [
+     717.995,
+     721.813,
+     "The first two years use up two times 4.5, which is 9."
+    ]
+   ],
+   "end": 721.813
+  },
+  {
+   "start": 722.563,
+   "sents": [
+    [
+     722.563,
+     725.763,
+     "That leaves 26 to spread over the other eight years."
+    ],
+    [
+     726.043,
+     729.265,
+     "26 over 8 is 3.25%."
+    ],
+    [
+     729.545,
+     732.467,
+     "Exact compounding gives almost the same answer."
+    ]
+   ],
+   "end": 732.467
+  },
+  {
+   "start": 733.217,
+   "sents": [
+    [
+     733.217,
+     734.796,
+     "That's a forward rate."
+    ],
+    [
+     735.076,
+     738.767,
+     "Today's curve is saying four and a half now, three and a quarter later."
+    ],
+    [
+     739.047,
+     741.607,
+     "Those are the cuts, sitting in plain view."
+    ],
+    [
+     741.887,
+     743.977,
+     "It's a price, though, not a promise."
+    ],
+    [
+     744.257,
+     747.543,
+     "It includes extra pay for waiting, and it's often wrong."
+    ]
+   ],
+   "end": 747.543
+  },
+  {
+   "start": 748.843,
+   "sents": [
+    [
+     748.843,
+     750.72,
+     "One more cut through a yield."
+    ],
+    [
+     751.0,
+     756.44,
+     "If you earn 4.5% and prices rise 2.5%, how much better off are you?"
+    ],
+    [
+     756.72,
+     758.299,
+     "About 2%."
+    ],
+    [
+     758.579,
+     761.651,
+     "That's the real yield, what's left after inflation."
+    ]
+   ],
+   "end": 761.651
+  },
+  {
+   "start": 762.401,
+   "sents": [
+    [
+     762.401,
+     764.022,
+     "You can see it traded."
+    ],
+    [
+     764.302,
+     769.742,
+     "America sells inflation-protected bonds, called TIPS, and their yield is the real yield."
+    ],
+    [
+     770.022,
+     775.227,
+     "The difference between the two is what the market needs inflation to be for them to come out level."
+    ],
+    [
+     775.507,
+     777.193,
+     "It's called the breakeven."
+    ]
+   ],
+   "end": 777.193
+  },
+  {
+   "start": 777.943,
+   "sents": [
+    [
+     777.943,
+     779.031,
+     "Why care?"
+    ],
+    [
+     779.311,
+     782.916,
+     "Because a 4.5% yield can mean two different worlds."
+    ],
+    [
+     783.196,
+     786.14,
+     "Strong real returns, or just high inflation."
+    ],
+    [
+     786.42,
+     790.985,
+     "Things that pay no income, like gold, are usually compared with the real part."
+    ],
+    [
+     791.265,
+     795.511,
+     "It's a strong habit, not a law, and it has broken down for long stretches."
+    ]
+   ],
+   "end": 795.511
+  },
+  {
+   "start": 796.811,
+   "sents": [
+    [
+     796.811,
+     798.88,
+     "Now let's spend what we've learned."
+    ],
+    [
+     799.16,
+     805.048,
+     "Someone thinks the gap between twos and tens will widen, and has no view on whether yields go up or down."
+    ],
+    [
+     805.328,
+     810.021,
+     "So they own a million dollars of two-year notes, and bet against a million of tens."
+    ]
+   ],
+   "end": 810.021
+  },
+  {
+   "start": 810.771,
+   "sents": [
+    [
+     810.771,
+     813.374,
+     "Every yield falls by ten basis points."
+    ],
+    [
+     813.654,
+     816.449,
+     "The slope hasn't moved, so they should be flat."
+    ],
+    [
+     816.729,
+     817.731,
+     "Are they?"
+    ],
+    [
+     818.011,
+     821.958,
+     "You have the numbers: 190 and 818."
+    ],
+    [
+     822.238,
+     823.923,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 823.923,
+   "ask": {
+    "q": "All yields fall 10 basis points. The 2-year leg is $190 per bp, the short 10-year leg is $818. Are they flat?",
+    "at": 823.923,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 834.673,
+   "sents": [
+    [
+     834.673,
+     835.804,
+     "They're not."
+    ],
+    [
+     836.084,
+     838.644,
+     "The twos make $1,900."
+    ],
+    [
+     838.924,
+     842.465,
+     "The tens cost them $8,180."
+    ],
+    [
+     842.745,
+     847.503,
+     "They're down $6,280 on a view they didn't even have."
+    ],
+    [
+     847.783,
+     850.535,
+     "It was a bet on direction wearing a costume."
+    ]
+   ],
+   "end": 850.535
+  },
+  {
+   "start": 851.285,
+   "sents": [
+    [
+     851.285,
+     854.783,
+     "To fix it, make each side worth the same per basis point."
+    ],
+    [
+     855.063,
+     859.842,
+     "818 divided by 190 is about 4.3."
+    ],
+    [
+     860.122,
+     864.815,
+     "So it takes $4.3 million of twos against $1 million of tens."
+    ],
+    [
+     865.095,
+     873.906,
+     "Now the same ten basis points make $8,170 on one side and cost $8,180 on the other."
+    ],
+    [
+     874.186,
+     877.023,
+     "The two cancel, and only the slope is left."
+    ]
+   ],
+   "end": 877.023
+  },
+  {
+   "start": 878.323,
+   "sents": [
+    [
+     878.323,
+     882.419,
+     "Bonds come with a lot of folklore, so here's what happened when we tested some."
+    ],
+    [
+     882.699,
+     886.049,
+     "First, the famous one: an inverted curve means trouble."
+    ],
+    [
+     886.329,
+     890.638,
+     "Since 1976 there have been ten separate inversions."
+    ],
+    [
+     890.918,
+     893.99,
+     "Six were followed by a recession within two years."
+    ],
+    [
+     894.27,
+     895.379,
+     "Four weren't."
+    ]
+   ],
+   "end": 895.379
+  },
+  {
+   "start": 896.129,
+   "sents": [
+    [
+     896.129,
+     898.924,
+     "As a warning about shares, it came back null."
+    ],
+    [
+     899.204,
+     902.831,
+     "Over the following year they did no reliably worse than normal."
+    ]
+   ],
+   "end": 902.831
+  },
+  {
+   "start": 903.581,
+   "sents": [
+    [
+     903.581,
+     907.357,
+     "Second, credit spreads, the extra yield risky companies pay."
+    ],
+    [
+     907.637,
+     911.69,
+     "The course, like many people, says credit moves first and shares follow."
+    ],
+    [
+     911.97,
+     915.085,
+     "We looked over more than twenty years and found no lead."
+    ],
+    [
+     915.365,
+     917.605,
+     "They tend to move in the same window."
+    ]
+   ],
+   "end": 917.605
+  },
+  {
+   "start": 918.355,
+   "sents": [
+    [
+     918.355,
+     921.832,
+     "Third, the MOVE index, which is the fear gauge for bonds."
+    ],
+    [
+     922.112,
+     925.163,
+     "It's said to spike before the VIX, the one for shares."
+    ],
+    [
+     925.443,
+     930.819,
+     "On 5,873 days, twelve versions of the test, none passed."
+    ],
+    [
+     931.099,
+     932.677,
+     "Neither one leads."
+    ]
+   ],
+   "end": 932.677
+  },
+  {
+   "start": 933.427,
+   "sents": [
+    [
+     933.427,
+     938.206,
+     "And one could not be settled: whether a bull steepener weakens a currency in the week after."
+    ],
+    [
+     938.486,
+     940.001,
+     "Too small to tell."
+    ],
+    [
+     940.281,
+     944.718,
+     "To be fair, our own audit has since reopened the first two for a better design."
+    ],
+    [
+     944.998,
+     947.345,
+     "So hold them loosely, both ways."
+    ]
+   ],
+   "end": 947.345
+  },
+  {
+   "start": 948.645,
+   "sents": [
+    [
+     948.645,
+     950.117,
+     "Let's gather it up."
+    ],
+    [
+     950.397,
+     952.722,
+     "A bond is a fixed list of payments."
+    ],
+    [
+     953.002,
+     955.882,
+     "When yields go up, the same list is worth less."
+    ]
+   ],
+   "end": 955.882
+  },
+  {
+   "start": 956.632,
+   "sents": [
+    [
+     956.632,
+     958.701,
+     "Duration tells you how much."
+    ],
+    [
+     958.981,
+     962.309,
+     "In years, in percent, and in dollars per basis point."
+    ],
+    [
+     962.589,
+     964.531,
+     "Around eight, for a ten-year."
+    ]
+   ],
+   "end": 964.531
+  },
+  {
+   "start": 965.281,
+   "sents": [
+    [
+     965.281,
+     967.691,
+     "The curve has four shapes and four moves."
+    ],
+    [
+     967.971,
+     970.958,
+     "Always ask which spread, and which way yields went."
+    ]
+   ],
+   "end": 970.958
+  },
+  {
+   "start": 971.708,
+   "sents": [
+    [
+     971.708,
+     975.911,
+     "And before you call something a slope trade, or a warning signal, do the sum."
+    ],
+    [
+     976.191,
+     978.857,
+     "One basis point on each side for the first."
+    ],
+    [
+     979.137,
+     981.185,
+     "A proper test for the second."
+    ]
+   ],
+   "end": 981.185
+  },
+  {
+   "start": 981.935,
+   "sents": [
+    [
+     981.935,
+     986.629,
+     "The full lesson has the calculators, the curve explorer and practice questions."
+    ],
+    [
+     986.909,
+     988.338,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 988.338
+  }
+ ]
+}

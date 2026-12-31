@@ -1,0 +1,2888 @@
+{
+ "slug": "cog-macro-regimes",
+ "title": "Macro regimes: naming the season",
+ "lesson": "../cog/lessons/qm-6-cross-asset.html",
+ "minutes": 17,
+ "blurb": "Two questions make four boxes. Why the one called deflation usually is not, why the leans are averages and stagflation has no answer for bonds, a dial that was red every day, and what testing found.",
+ "sources": [
+  "../cog/lessons/qm-6-cross-asset.html",
+  "education/QUANT_MACRO_COURSE_2026.md: Lessons 9 and 11 (December 2026 edition)",
+  "FRED: CPIAUCNS, DGS10, SP500, DTWEXBGS",
+  "js/deskEvidence.js: growth-inflation-quadrant-usd, growth-inflation-quadrant-gold, growth-inflation-quadrant-idx, credit-leads-equities, move-leads-vix"
+ ],
+ "scenes": [
+  {
+   "title": "What season is it?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Welcome. Before you choose a coat, you look out of the window. You ask what season it is, and that tells you roughly what to expect. It does not tell you whether it will rain at three o'clock.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what season is it?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "u",
+       "name": "umbrella",
+       "x": 80,
+       "y": 110,
+       "s": 1.2,
+       "label": "coat or T-shirt?",
+       "tone": "blue"
+      },
+      {
+       "icon": "c",
+       "name": "clock",
+       "x": 560,
+       "y": 110,
+       "s": 1.2,
+       "label": "rain at 3pm?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A macro regime is a season for the economy. Macro just means the big picture, the whole economy at once. In this class we learn how to name the season, and what the name can and cannot tell you.",
+     "do": [
+      {
+       "cross": "c"
+      },
+      {
+       "box": "b",
+       "x": 270,
+       "y": 130,
+       "w": 240,
+       "h": 90,
+       "text": "macro regime",
+       "tone": "amber",
+       "sub": "= the season",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The ideas come from C.OG's macro course, in its December 2026 edition. Where the course says something, I will say so. Where this site tested it, I will tell you what we found, including when we found nothing.",
+     "speak": "The ideas come from C O G's macro course, in its December 2026 edition. Where the course says something, I will say so. Where this site tested it, I will tell you what we found, including when we found nothing.",
+     "do": [
+      {
+       "icon": "s",
+       "name": "scroll",
+       "x": 120,
+       "y": 320,
+       "s": 0.7,
+       "tone": "purple"
+      },
+      {
+       "note": "n1",
+       "x": 210,
+       "y": 340,
+       "text": "the course says...",
+       "size": 22,
+       "tone": "purple",
+       "anchor": "start"
+      },
+      {
+       "note": "n2",
+       "x": 210,
+       "y": 380,
+       "text": "our tests found...",
+       "size": 22,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two questions, four boxes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The whole map comes from two questions. First, is growth speeding up or slowing down? Growth means how fast the economy is making and selling things.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "two questions",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 90,
+       "y": 90,
+       "s": 1.1,
+       "label": "growth",
+       "tone": "green"
+      },
+      {
+       "note": "q1",
+       "x": 145,
+       "y": 255,
+       "text": "speeding up,\nor slowing down?",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Second, is inflation rising or falling? Inflation is how fast prices are climbing.",
+     "do": [
+      {
+       "icon": "h",
+       "name": "thermo",
+       "x": 290,
+       "y": 90,
+       "s": 1.1,
+       "label": "inflation",
+       "tone": "red"
+      },
+      {
+       "note": "q2",
+       "x": 345,
+       "y": 255,
+       "text": "rising,\nor falling?",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two questions with two answers each. How many combinations is that? Take a second.",
+     "ask": {
+      "q": "Two questions, two answers each. How many boxes?",
+      "wait": 5
+     },
+     "do": [
+      {
+       "note": "m",
+       "x": 620,
+       "y": 150,
+       "text": "2 answers x 2 answers",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "mq",
+       "x": 620,
+       "y": 200,
+       "text": "= ?",
+       "size": 36,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four. So the map has four boxes, and every month of history lands in one of them. Simple maps are useful, as long as you remember they leave things out. A map of the underground does not show the hills.",
+     "do": [
+      {
+       "hide": "mq"
+      },
+      {
+       "note": "m4",
+       "x": 620,
+       "y": 200,
+       "text": "= 4 boxes",
+       "size": 32,
+       "tone": "green"
+      },
+      {
+       "box": "a1",
+       "x": 510,
+       "y": 250,
+       "w": 100,
+       "h": 60,
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "box": "a2",
+       "x": 630,
+       "y": 250,
+       "w": 100,
+       "h": 60,
+       "text": "",
+       "tone": "amber"
+      },
+      {
+       "box": "a3",
+       "x": 510,
+       "y": 330,
+       "w": 100,
+       "h": 60,
+       "text": "",
+       "tone": "blue"
+      },
+      {
+       "box": "a4",
+       "x": 630,
+       "y": 330,
+       "w": 100,
+       "h": 60,
+       "text": "",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Direction, not level",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One trap before we fill the boxes. The questions are about direction, not level. Let me show you with a business survey called the ISM, where anything over 50 means more firms are growing than shrinking.",
+     "speak": "One trap before we fill the boxes. The questions are about direction, not level. Let me show you with a business survey called the I S M, where anything over 50 means more firms are growing than shrinking.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "direction, not level",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 80,
+       "w": 430,
+       "h": 300,
+       "title": "survey score (example)",
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        45,
+        65
+       ],
+       "yt": [
+        [
+         50,
+         "50"
+        ],
+        [
+         55,
+         "55"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "Jan"
+        ],
+        [
+         3,
+         "Apr"
+        ],
+        [
+         6,
+         "Jul"
+        ]
+       ],
+       "pr": 26
+      },
+      {
+       "series": "l50",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         50
+        ],
+        [
+         6,
+         50
+        ]
+       ],
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Say the score slides from 60 to 55 in six months. These are example numbers. Is growth speeding up or slowing down?",
+     "ask": {
+      "q": "The score fell from 60 to 55, and 50 is the growth line. Speeding up or slowing down?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "series": "l",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         60
+        ],
+        [
+         1,
+         59.6
+        ],
+        [
+         2,
+         58.5
+        ],
+        [
+         3,
+         57.8
+        ],
+        [
+         4,
+         56.6
+        ],
+        [
+         5,
+         55.9
+        ],
+        [
+         6,
+         55
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "q",
+       "x": 640,
+       "y": 160,
+       "text": "60 to 55:\nup or down?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Slowing down. The economy is still growing, because 55 is above 50. But it is growing less briskly than before, and that is what the map asks.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "a",
+       "x": 520,
+       "y": 110,
+       "w": 240,
+       "h": 70,
+       "text": "level: still growing",
+       "size": 21
+      },
+      {
+       "box": "b",
+       "x": 520,
+       "y": 210,
+       "w": 240,
+       "h": 70,
+       "text": "direction: slowing",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "pulse": "b"
+      }
+     ]
+    },
+    {
+     "say": "It is like a car going from sixty miles an hour to fifty-five. You are still moving forward. You have also taken your foot off the pedal.",
+     "do": [
+      {
+       "note": "k",
+       "x": 640,
+       "y": 330,
+       "text": "still moving,\nfoot off the pedal",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three friendly boxes, one trap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now fill the boxes. Growth speeding up and inflation falling is called Goldilocks. Not too hot, not too cold.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the four boxes",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "tl",
+       "x": 170,
+       "y": 62,
+       "text": "inflation falling",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "note": "tr",
+       "x": 410,
+       "y": 62,
+       "text": "inflation rising",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "g",
+       "x": 60,
+       "y": 80,
+       "w": 220,
+       "h": 140,
+       "text": "GOLDILOCKS",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "icon": "i1",
+       "name": "up",
+       "x": 600,
+       "y": 90,
+       "s": 0.9,
+       "label": "growth up",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Growth speeding up and inflation rising is Reflation. The economy is running hot, and prices follow.",
+     "do": [
+      {
+       "box": "r",
+       "x": 300,
+       "y": 80,
+       "w": 220,
+       "h": 140,
+       "text": "REFLATION",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "pulse": "i1"
+      }
+     ]
+    },
+    {
+     "say": "Growth slowing and inflation rising is Stagflation. That word is stagnation and inflation squashed together. It is the uncomfortable one.",
+     "do": [
+      {
+       "box": "s",
+       "x": 300,
+       "y": 240,
+       "w": 220,
+       "h": 140,
+       "text": "STAGFLATION",
+       "tone": "red",
+       "size": 24
+      },
+      {
+       "icon": "i2",
+       "name": "down",
+       "x": 600,
+       "y": 270,
+       "s": 0.9,
+       "label": "growth down",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And growth slowing with inflation falling is what the course calls Deflation, or risk-off. Hold on to that name, because it is wrong, and the course says so itself.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 240,
+       "w": 220,
+       "h": 140,
+       "text": "DEFLATION",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "pulse": "d"
+      },
+      {
+       "note": "w",
+       "x": 170,
+       "y": 415,
+       "text": "wrong name?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Falling inflation is not falling prices",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is why. Deflation means prices fall. But inflation can fall while prices keep going up. Let's do it with a real shopping basket.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "one basket, three years",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "p",
+       "name": "cash",
+       "x": 60,
+       "y": 90,
+       "s": 1,
+       "label": "a $100 basket",
+       "tone": "green",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "Say your basket cost $100 in June 2021. Over the next year US prices rose 9.1%. So the basket cost $109.10.",
+     "speak": "Say your basket cost one hundred dollars in June 2021. Over the next year U S prices rose 9.1 percent. So the basket cost 109 dollars and 10 cents.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 230,
+       "y": 90,
+       "w": 150,
+       "h": 90,
+       "text": "June 2021",
+       "sub": "$100.00",
+       "size": 20
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 90,
+       "w": 150,
+       "h": 90,
+       "text": "June 2022",
+       "tone": "red",
+       "sub": "$109.10",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ]
+      },
+      {
+       "note": "i1",
+       "x": 400,
+       "y": 215,
+       "text": "inflation 9.1%",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In the following year, inflation came down to 3.0%. That is a huge fall in inflation. So did the basket get cheaper? Work it out.",
+     "speak": "In the following year, inflation came down to 3.0 percent. That is a huge fall in inflation. So did the basket get cheaper? Work it out.",
+     "ask": {
+      "q": "Inflation fell from 9.1% to 3.0%. Did the $109.10 basket get cheaper?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "b3",
+       "x": 610,
+       "y": 90,
+       "w": 150,
+       "h": 90,
+       "text": "June 2023",
+       "tone": "amber",
+       "sub": "?",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "b2",
+        "b3"
+       ]
+      },
+      {
+       "note": "i2",
+       "x": 590,
+       "y": 215,
+       "text": "inflation 3.0%",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "No. Take $109.10 and add 3.0%, and you get about $112.40. Inflation fell by two thirds, and the basket still went up.",
+     "speak": "No. Take 109 dollars and 10 cents and add 3.0 percent, and you get about 112 dollars and 40 cents. Inflation fell by two thirds, and the basket still went up.",
+     "do": [
+      {
+       "sub": "b3",
+       "text": "$112.40"
+      },
+      {
+       "note": "s",
+       "x": 400,
+       "y": 275,
+       "text": "109.10 x 1.03 = 112.40",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "When inflation falls but prices keep rising, the proper word is disinflation. Prices climb the stairs more slowly. They do not come back down.",
+     "do": [
+      {
+       "box": "dd",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 90,
+       "text": "DISINFLATION",
+       "tone": "blue",
+       "sub": "prices still rise, only more slowly",
+       "size": 28
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "So rename the box",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Real deflation, where the general price level falls, is rare. It happened in the US in 2009. In July of that year, prices were 2.1% lower than a year before.",
+     "speak": "Real deflation, where the general price level falls, is rare. It happened in the U S in 2009. In July of that year, prices were 2.1 percent lower than a year before.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "rename the fourth box",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "d",
+       "x": 60,
+       "y": 240,
+       "w": 220,
+       "h": 140,
+       "text": "DEFLATION",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "icon": "ic",
+       "name": "ice",
+       "x": 330,
+       "y": 250,
+       "s": 0.9,
+       "label": "July 2009: −2.1%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But look at the examples usually put in this box, such as 2015 and 2016. Growth cooled and inflation was low. Prices in general were not falling. So cross out the old label.",
+     "do": [
+      {
+       "cross": "d"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 120,
+       "text": "2015 to 2016: low inflation, not falling prices",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "When you see deflation on this map, read disinflation. It is a small fix, but it stops a big mistake. A chart of falling inflation is not a chart of falling prices.",
+     "do": [
+      {
+       "box": "n",
+       "x": 500,
+       "y": 240,
+       "w": 250,
+       "h": 140,
+       "text": "DISINFLATION",
+       "tone": "blue",
+       "sub": "both are cooling",
+       "size": 24
+      },
+      {
+       "hide": "ic"
+      },
+      {
+       "arrow": [
+        "d",
+        "n"
+       ],
+       "label": "read it as",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What each season tends to favour",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What do people do with the map? They ask which assets have tended to do well in each box. In Goldilocks, that has been shares and riskier bonds. Companies grow, and nobody is worried about rate rises.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what has tended to do well",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "g",
+       "x": 60,
+       "y": 80,
+       "w": 220,
+       "h": 140,
+       "text": "GOLDILOCKS",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "note": "g1",
+       "x": 170,
+       "y": 190,
+       "text": "shares, riskier bonds",
+       "size": 17,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In Reflation, it has been things you can touch, like oil and metals. In the disinflation box, it has been government bonds, because falling rates push their prices up.",
+     "do": [
+      {
+       "box": "r",
+       "x": 300,
+       "y": 80,
+       "w": 220,
+       "h": 140,
+       "text": "REFLATION",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "d",
+       "x": 60,
+       "y": 240,
+       "w": 220,
+       "h": 140,
+       "text": "DEFLATION",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "note": "r1",
+       "x": 410,
+       "y": 190,
+       "text": "oil, metals",
+       "size": 17,
+       "tone": "amber"
+      },
+      {
+       "note": "d1",
+       "x": 170,
+       "y": 350,
+       "text": "government bonds",
+       "size": 17,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In Stagflation, it has been cash and real assets such as gold and energy. Shares suffer from weak growth, and bonds suffer from inflation.",
+     "do": [
+      {
+       "box": "s",
+       "x": 300,
+       "y": 240,
+       "w": 220,
+       "h": 140,
+       "text": "STAGFLATION",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "note": "s1",
+       "x": 410,
+       "y": 350,
+       "text": "cash, gold, energy",
+       "size": 17,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The course calls these the places an allocator starts. An allocator is someone who divides a big pot of money between assets. Start is the important word.",
+     "do": [
+      {
+       "icon": "al",
+       "name": "person",
+       "x": 600,
+       "y": 130,
+       "s": 1.1,
+       "label": "the allocator",
+       "tone": "purple"
+      },
+      {
+       "note": "al2",
+       "x": 655,
+       "y": 320,
+       "text": "a place to START",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "An average is not an instruction",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is why these lists are not orders. Suppose one box has come round five times. These numbers are made up. Four times, shares went up nicely. Once, they fell 25%.",
+     "speak": "Here is why these lists are not orders. Suppose one box has come round five times. These numbers are made up. Four times, shares went up nicely. Once, they fell 25 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what an average hides",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 80,
+       "w": 460,
+       "h": 330,
+       "title": "shares in one box (example)",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        -32,
+        28
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "zero": true
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         20,
+         "+20"
+        ],
+        [
+         2,
+         15,
+         "+15"
+        ],
+        [
+         3,
+         12,
+         "+12"
+        ],
+        [
+         4,
+         -25,
+         "−25"
+        ],
+        [
+         5,
+         18,
+         "+18"
+        ]
+       ],
+       "bw": 44
+      }
+     ]
+    },
+    {
+     "say": "Add them up. 20 plus 15 plus 12 plus 18 is 65. Take away 25, and you have 40. Divide by five, and the average is 8%.",
+     "speak": "Add them up. 20 plus 15 plus 12 plus 18 is 65. Take away 25, and you have 40. Divide by five, and the average is 8 percent.",
+     "do": [
+      {
+       "note": "s1",
+       "x": 655,
+       "y": 130,
+       "text": "20+15+12+18 = 65",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "s2",
+       "x": 655,
+       "y": 175,
+       "text": "65 − 25 = 40",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "s3",
+       "x": 655,
+       "y": 220,
+       "text": "40 / 5 = +8%",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The average is true. But nobody lived through the average. If you followed it in the fourth case, you lost a quarter of your money in the good season.",
+     "do": [
+      {
+       "pulse": "b"
+      },
+      {
+       "box": "k",
+       "x": 540,
+       "y": 280,
+       "w": 230,
+       "h": 100,
+       "text": "no single cycle\nis the average",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So the leans are averages over many cycles. They are not instructions for this one.",
+     "do": [
+      {
+       "series": "av",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         8
+        ],
+        [
+         5.5,
+         8
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Seasons change",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Seasons do not last. The course puts a lot of weight on the change from one box to the next, and it lists warnings for each step.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "watching for the change",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 90,
+       "w": 210,
+       "h": 80,
+       "text": "GOLDILOCKS",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "b",
+       "x": 540,
+       "y": 90,
+       "w": 210,
+       "h": 80,
+       "text": "REFLATION",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take Goldilocks turning into Reflation. The course's warnings are wages rising faster, raw materials getting dearer, and investors expecting more inflation.",
+     "do": [
+      {
+       "icon": "w",
+       "name": "cash",
+       "x": 110,
+       "y": 220,
+       "s": 0.7,
+       "label": "wages",
+       "tone": "red"
+      },
+      {
+       "icon": "o",
+       "name": "barrel",
+       "x": 365,
+       "y": 220,
+       "s": 0.7,
+       "label": "raw materials",
+       "tone": "red"
+      },
+      {
+       "icon": "p",
+       "name": "thermo",
+       "x": 620,
+       "y": 220,
+       "s": 0.7,
+       "label": "expected inflation",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Those are sensible things to watch. Notice what they have in common, though. Each one is the season already changing. They are the first leaves falling, not a calendar that tells you the date.",
+     "do": [
+      {
+       "note": "l",
+       "x": 400,
+       "y": 345,
+       "text": "the first leaves, not a calendar",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The course does not show how often those warnings were false, and this site has not tested the list. Treat it as a checklist for noticing.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 250,
+       "y": 375,
+       "w": 300,
+       "h": 55,
+       "text": "not tested here",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The box with no answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Look at bonds for a moment. A long bond is a long promise of fixed payments. When interest rates fall, that promise is worth more. When they rise, it is worth less. Traders call this sensitivity duration.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "bonds and the trapped bank",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "scroll",
+       "x": 80,
+       "y": 90,
+       "s": 1,
+       "label": "a long bond",
+       "tone": "blue"
+      },
+      {
+       "box": "u",
+       "x": 250,
+       "y": 85,
+       "w": 220,
+       "h": 60,
+       "text": "rates fall: price up",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "dn",
+       "x": 250,
+       "y": 165,
+       "w": 220,
+       "h": 60,
+       "text": "rates rise: price down",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "In three boxes the map gives you a lean on duration. In stagflation, the course refuses to. It just says complex. Why would that be? Think about the central bank's problem.",
+     "ask": {
+      "q": "Growth is falling and prices are rising. Should the central bank cut or raise?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "sg",
+       "x": 530,
+       "y": 85,
+       "w": 230,
+       "h": 140,
+       "text": "STAGFLATION",
+       "tone": "red",
+       "sub": "bonds: ?",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "It is trapped. If it cuts rates to help growth, inflation gets worse. If it raises rates to fight inflation, growth gets worse.",
+     "do": [
+      {
+       "icon": "cb",
+       "name": "govt",
+       "x": 345,
+       "y": 270,
+       "s": 0.9,
+       "label": "central bank",
+       "tone": "amber"
+      },
+      {
+       "box": "ct",
+       "x": 70,
+       "y": 280,
+       "w": 170,
+       "h": 80,
+       "text": "cut",
+       "tone": "green",
+       "sub": "inflation worse",
+       "size": 20
+      },
+      {
+       "box": "rs",
+       "x": 560,
+       "y": 280,
+       "w": 170,
+       "h": 80,
+       "text": "raise",
+       "tone": "red",
+       "sub": "growth worse",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "cb",
+        "ct"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "cb",
+        "rs"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Bonds would gain from the cut and lose from the raise. Nobody can tell you in advance which one comes. So the honest answer is that the map has no answer here.",
+     "do": [
+      {
+       "sub": "sg",
+       "text": "bonds: no answer"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 425,
+       "text": "an honest map leaves a blank",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Real life: 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real season. In 2022 inflation was high and growth was slowing. US consumer prices were rising 9.1% a year by June. The course files it as partly stagflation.",
+     "speak": "Now a real season. In 2022 inflation was high and growth was slowing. U S consumer prices were rising 9.1 percent a year by June. The course files it as partly stagflation.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "2022",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "9.1% in June",
+       "tone": "red"
+      },
+      {
+       "box": "sg",
+       "x": 50,
+       "y": 250,
+       "w": 190,
+       "h": 90,
+       "text": "STAGFLATION",
+       "tone": "red",
+       "sub": "partly",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The Fed chose to fight inflation. It raised rates seven times. So the ten-year US yield went from about 1.6% to about 3.9%.",
+     "speak": "The Fed chose to fight inflation. It raised rates seven times. So the ten-year U S yield went from about 1.6 percent to about 3.9 percent.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 280,
+       "y": 70,
+       "w": 480,
+       "h": 250,
+       "title": "US 10-year yield, 2022",
+       "xd": [
+        0,
+        12
+       ],
+       "yd": [
+        1,
+        4.6
+       ],
+       "yt": [
+        [
+         2,
+         "2%"
+        ],
+        [
+         3,
+         "3%"
+        ],
+        [
+         4,
+         "4%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "Jan"
+        ],
+        [
+         6,
+         "Jun"
+        ],
+        [
+         12,
+         "Dec"
+        ]
+       ],
+       "pr": 26
+      },
+      {
+       "series": "y",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         1.63
+        ],
+        [
+         1,
+         1.79
+        ],
+        [
+         2,
+         1.83
+        ],
+        [
+         3,
+         2.32
+        ],
+        [
+         4,
+         2.89
+        ],
+        [
+         5,
+         2.85
+        ],
+        [
+         6,
+         2.98
+        ],
+        [
+         7,
+         2.67
+        ],
+        [
+         8,
+         3.15
+        ],
+        [
+         9,
+         3.83
+        ],
+        [
+         10,
+         4.1
+        ],
+        [
+         11,
+         3.68
+        ],
+        [
+         12,
+         3.88
+        ]
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Bond prices fell hard, and the S&P 500 fell 19% as well. The usual cushion did not work. When shares fell, bonds fell with them.",
+     "speak": "Bond prices fell hard, and the S and P 500 fell 19 percent as well. The usual cushion did not work. When shares fell, bonds fell with them.",
+     "do": [
+      {
+       "box": "sh",
+       "x": 300,
+       "y": 340,
+       "w": 210,
+       "h": 70,
+       "text": "shares",
+       "tone": "red",
+       "sub": "−19%",
+       "size": 20
+      },
+      {
+       "box": "bo",
+       "x": 540,
+       "y": 340,
+       "w": 210,
+       "h": 70,
+       "text": "bonds",
+       "tone": "red",
+       "sub": "fell too",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "That is the season where a map with one honest blank beats a map with four confident answers. Notice too that I told you this story afterwards. Living through it, people argued about the box all year.",
+     "do": [
+      {
+       "pulse": "sg"
+      },
+      {
+       "note": "af",
+       "x": 145,
+       "y": 385,
+       "text": "named afterwards",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Real life: autumn 2023",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A year later came a friendlier season. In October 2023 the ten-year US yield touched 4.98%. Shares were falling, and plenty of people expected a recession.",
+     "speak": "A year later came a friendlier season. In October 2023 the ten-year U S yield touched 4.98 percent. Shares were falling, and plenty of people expected a recession.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "autumn 2023",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 440,
+       "h": 300,
+       "title": "US 10-year yield, late 2023",
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        3.6,
+        5.3
+       ],
+       "yt": [
+        [
+         4,
+         "4%"
+        ],
+        [
+         4.5,
+         "4.5%"
+        ],
+        [
+         5,
+         "5%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "Oct"
+        ],
+        [
+         2.4,
+         "Nov"
+        ],
+        [
+         4.4,
+         "Dec"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "series": "y",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4.69
+        ],
+        [
+         1.2,
+         4.98
+        ],
+        [
+         1.6,
+         4.84
+        ],
+        [
+         2,
+         4.77
+        ],
+        [
+         2.2,
+         4.57
+        ],
+        [
+         3,
+         4.44
+        ],
+        [
+         4,
+         4.22
+        ],
+        [
+         4.8,
+         4.04
+        ],
+        [
+         5.8,
+         3.88
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then the news changed. Inflation was around 3% and still easing, and the economy kept growing. In December the Fed's own projections showed three rate cuts for the next year.",
+     "speak": "Then the news changed. Inflation was around 3 percent and still easing, and the economy kept growing. In December the Fed's own projections showed three rate cuts for the next year.",
+     "do": [
+      {
+       "icon": "g",
+       "name": "factory",
+       "x": 540,
+       "y": 75,
+       "s": 0.7,
+       "label": "still growing",
+       "tone": "green"
+      },
+      {
+       "icon": "h",
+       "name": "thermo",
+       "x": 670,
+       "y": 75,
+       "s": 0.7,
+       "label": "cooling",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Growth holding up, inflation cooling. Which box is that?",
+     "ask": {
+      "q": "Growth is holding up and inflation is cooling. Which box?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 655,
+       "y": 215,
+       "text": "which box?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Goldilocks. The ten-year yield fell to 3.88% by the end of the year. The S&P 500 rose about 16% from its low in late October.",
+     "speak": "Goldilocks. The ten-year yield fell to 3.88 percent by the end of the year. The S and P 500 rose about 16 percent from its low in late October.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "gl",
+       "x": 530,
+       "y": 190,
+       "w": 240,
+       "h": 80,
+       "text": "GOLDILOCKS",
+       "tone": "green",
+       "size": 26
+      },
+      {
+       "box": "sp",
+       "x": 530,
+       "y": 295,
+       "w": 240,
+       "h": 75,
+       "text": "S&P 500",
+       "tone": "green",
+       "sub": "about +16%",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Shares and bonds rose together, just as they had fallen together in 2022. The box fitted well. But again, we are choosing a tidy example after the event.",
+     "do": [
+      {
+       "pulse": "gl"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 410,
+       "text": "a tidy example, chosen afterwards",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Naming the season with a sum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How would you name the season without arguing? Write a rule before you look. Here is the shape of the course's rule, with example numbers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "a rule, written first",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "sc",
+       "name": "scroll",
+       "x": 50,
+       "y": 70,
+       "s": 0.8,
+       "label": "the rule",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "For growth, take the average survey score over the last three months. Subtract the average over the last twelve. Say that is 52 minus 55.",
+     "ask": {
+      "q": "52 minus 55. Positive or negative, and what does it say about growth?",
+      "wait": 5
+     },
+     "do": [
+      {
+       "box": "g",
+       "x": 190,
+       "y": 80,
+       "w": 250,
+       "h": 90,
+       "text": "3-month less 12-month",
+       "tone": "green",
+       "sub": "52 − 55 = ?",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Minus three. Recent months are weaker than the past year, so growth is slowing.",
+     "do": [
+      {
+       "sub": "g",
+       "text": "52 − 55 = −3"
+      },
+      {
+       "box": "g2",
+       "x": 500,
+       "y": 80,
+       "w": 240,
+       "h": 90,
+       "text": "growth",
+       "tone": "red",
+       "sub": "slowing",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "g",
+        "g2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For inflation, take today's yearly rate and subtract the rate three months ago. Say 3.1% now against 3.4% then. That is −0.3, so inflation is falling.",
+     "speak": "For inflation, take today's yearly rate and subtract the rate three months ago. Say 3.1 percent now against 3.4 percent then. That is minus 0.3, so inflation is falling.",
+     "do": [
+      {
+       "box": "i",
+       "x": 190,
+       "y": 200,
+       "w": 250,
+       "h": 90,
+       "text": "now less 3 months ago",
+       "tone": "amber",
+       "sub": "3.1 − 3.4 = −0.3",
+       "size": 20
+      },
+      {
+       "box": "i2",
+       "x": 500,
+       "y": 200,
+       "w": 240,
+       "h": 90,
+       "text": "inflation",
+       "tone": "blue",
+       "sub": "falling",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "i",
+        "i2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Growth slowing and inflation falling. That is the disinflation box. No opinion was needed, and somebody else would get the same answer.",
+     "do": [
+      {
+       "box": "o",
+       "x": 500,
+       "y": 340,
+       "w": 240,
+       "h": 80,
+       "text": "DISINFLATION",
+       "tone": "blue",
+       "size": 26
+      },
+      {
+       "arrow": [
+        "i2",
+        "o"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "ad",
+       "x": 330,
+       "y": 380,
+       "text": "slowing + falling",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Too close to call",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Rules have a weakness, and it is worth seeing. Suppose the inflation score wobbles just around zero. One month it is −0.1, the next it is +0.1, then −0.1 again. These are example numbers.",
+     "speak": "Rules have a weakness, and it is worth seeing. Suppose the inflation score wobbles just around zero. One month it is minus 0.1, the next it is plus 0.1, then minus 0.1 again. These are example numbers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "too close to call",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 80,
+       "w": 460,
+       "h": 280,
+       "title": "inflation score (example)",
+       "xd": [
+        0.4,
+        6.6
+       ],
+       "yd": [
+        -0.6,
+        0.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "zero": true
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         -0.1,
+         "−0.1"
+        ],
+        [
+         2,
+         0.1,
+         "+0.1"
+        ],
+        [
+         3,
+         -0.1,
+         "−0.1"
+        ],
+        [
+         4,
+         0.1,
+         "+0.1"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "A strict rule changes the season every month. Goldilocks, Reflation, Goldilocks, Reflation. Has the economy really changed four times?",
+     "ask": {
+      "q": "The score hops across zero every month. Has the season really changed four times?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "f1",
+       "x": 540,
+       "y": 90,
+       "w": 220,
+       "h": 55,
+       "text": "GOLDILOCKS",
+       "tone": "green",
+       "size": 19
+      },
+      {
+       "box": "f2",
+       "x": 540,
+       "y": 155,
+       "w": 220,
+       "h": 55,
+       "text": "REFLATION",
+       "tone": "amber",
+       "size": 19
+      },
+      {
+       "box": "f3",
+       "x": 540,
+       "y": 220,
+       "w": 220,
+       "h": 55,
+       "text": "GOLDILOCKS",
+       "tone": "green",
+       "size": 19
+      },
+      {
+       "box": "f4",
+       "x": 540,
+       "y": 285,
+       "w": 220,
+       "h": 55,
+       "text": "REFLATION",
+       "tone": "amber",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Of course not. That is just wobble. So put a band around zero, and only change the name when the score leaves the band.",
+     "do": [
+      {
+       "hide": "f1"
+      },
+      {
+       "hide": "f2"
+      },
+      {
+       "hide": "f3"
+      },
+      {
+       "hide": "f4"
+      },
+      {
+       "gap": "bd",
+       "chart": "c",
+       "top": [
+        [
+         0.5,
+         0.25
+        ],
+        [
+         6.5,
+         0.25
+        ]
+       ],
+       "bot": [
+        [
+         0.5,
+         -0.25
+        ],
+        [
+         6.5,
+         -0.25
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "b1",
+       "x": 655,
+       "y": 130,
+       "text": "inside the band:\nkeep the old name",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now say month five comes in at +0.5. That is outside the band, so the name changes once, and it means something.",
+     "speak": "Now say month five comes in at plus 0.5. That is outside the band, so the name changes once, and it means something.",
+     "do": [
+      {
+       "bars": "b5",
+       "chart": "c",
+       "data": [
+        [
+         5,
+         0.5,
+         "+0.5",
+         "red"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "note": "b2",
+       "x": 655,
+       "y": 250,
+       "text": "outside the band:\nchange it",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The price is that you are a little late. You always pay for calm with some delay. Choose the width of the band before you look, never after.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 405,
+       "text": "calmer, but later",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two maps with the same names",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is a trap that catches careful people. The course builds its boxes from economic data, such as surveys, jobs and prices. Those arrive monthly, late, and are often revised.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "same names, two maps",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "factory",
+       "x": 90,
+       "y": 80,
+       "s": 0.9,
+       "tone": "green"
+      },
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 200,
+       "w": 280,
+       "h": 100,
+       "text": "from economic data",
+       "tone": "green",
+       "sub": "slow, revised",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Other tools, including one on this site, guess the box from market prices. They use bond yields, credit spreads and volatility. Those arrive every second.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "up",
+       "x": 550,
+       "y": 80,
+       "s": 0.9,
+       "tone": "amber"
+      },
+      {
+       "box": "m2",
+       "x": 460,
+       "y": 200,
+       "w": 280,
+       "h": 100,
+       "text": "from market prices",
+       "tone": "amber",
+       "sub": "fast, jumpy",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Both print the word Goldilocks. They can disagree on the same day, and neither is broken. One describes the economy. The other describes what investors think of it.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 335,
+       "w": 280,
+       "h": 60,
+       "text": "GOLDILOCKS",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "w2",
+       "x": 460,
+       "y": 335,
+       "w": 280,
+       "h": 60,
+       "text": "STAGFLATION",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "note": "ne",
+       "x": 400,
+       "y": 365,
+       "text": "not equal",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So whenever someone tells you the regime, ask one question. Built from what?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 425,
+       "text": "\"built from what?\"",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four wrong labels on the dashboard",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That question matters for data too. The course has a dashboard of 36 numbers to watch. In the new edition it checked its own codes, and four were wrong or out of date. Good for them for saying so.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "36 dials, 4 wrong labels",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 60,
+       "y": 70,
+       "s": 0.8,
+       "tone": "amber"
+      },
+      {
+       "note": "w1",
+       "x": 160,
+       "y": 110,
+       "text": "36 series, 4 with a bad code",
+       "size": 22,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Two had simply stopped. One measured bank stress using LIBOR, a borrowing rate that no longer exists. The other was a gold price that the data site withdrew.",
+     "speak": "Two had simply stopped. One measured bank stress using lie-bore, a borrowing rate that no longer exists. The other was a gold price that the data site withdrew.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 50,
+       "y": 170,
+       "w": 330,
+       "h": 70,
+       "text": "bank stress (TED spread)",
+       "sub": "stopped with LIBOR",
+       "size": 19
+      },
+      {
+       "box": "b2",
+       "x": 50,
+       "y": 260,
+       "w": 330,
+       "h": 70,
+       "text": "gold price code",
+       "sub": "withdrawn in 2022",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "One was labelled government debt in emerging markets, but it tracks company debt.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 420,
+       "y": 170,
+       "w": 330,
+       "h": 70,
+       "text": "\"EM government\" spread",
+       "sub": "really company debt",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "And one was labelled DXY, the famous dollar index, but it is a different dollar index altogether. That one is sneaky, so let's look closer.",
+     "speak": "And one was labelled D X Y, the famous dollar index, but it is a different dollar index altogether. That one is sneaky, so let's look closer.",
+     "do": [
+      {
+       "box": "b4",
+       "x": 420,
+       "y": 260,
+       "w": 330,
+       "h": 70,
+       "text": "\"DXY\"",
+       "tone": "red",
+       "sub": "really the broad dollar",
+       "size": 19
+      },
+      {
+       "pulse": "b4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The dial that was always red",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "DXY measures the dollar against six currencies. The Fed's broad index uses many more, and it runs on a different scale. In December 2026 it stood at about 125.",
+     "speak": "D X Y measures the dollar against six currencies. The Fed's broad index uses many more, and it runs on a different scale. In December 2026 it stood at about 125.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "right rule, wrong dial",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 80,
+       "w": 460,
+       "h": 320,
+       "title": "Fed broad dollar, year ends",
+       "xd": [
+        2019.6,
+        2026.4
+       ],
+       "yd": [
+        95,
+        135
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         120,
+         "120"
+        ],
+        [
+         130,
+         "130"
+        ]
+       ],
+       "xt": [
+        [
+         2020,
+         "2020"
+        ],
+        [
+         2022,
+         "2022"
+        ],
+        [
+         2024,
+         "2024"
+        ],
+        [
+         2026,
+         "2026"
+        ]
+       ]
+      },
+      {
+       "series": "l",
+       "chart": "c",
+       "pts": [
+        [
+         2020,
+         111.3
+        ],
+        [
+         2021,
+         115.3
+        ],
+        [
+         2022,
+         121.4
+        ],
+        [
+         2023,
+         118.4
+        ],
+        [
+         2024,
+         129.3
+        ],
+        [
+         2025,
+         119.7
+        ],
+        [
+         2026,
+         125.4
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now suppose your rule says that DXY above 105 means a strong dollar. You feed it the broad index by mistake. What happens?",
+     "speak": "Now suppose your rule says that D X Y above 105 means a strong dollar. You feed it the broad index by mistake. What happens?",
+     "ask": {
+      "q": "The rule fires above 105. The index has stayed above 110 since 2020. What happens?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "series": "r",
+       "chart": "c",
+       "pts": [
+        [
+         2019.7,
+         105
+        ],
+        [
+         2026.3,
+         105
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "note": "q",
+       "x": 655,
+       "y": 150,
+       "text": "rule: above 105\n= strong dollar",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It fires every single day. The alarm is always red, and nothing on the screen looks broken. This site made exactly that mistake once, so it is an easy one to make.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "warn",
+       "x": 605,
+       "y": 215,
+       "s": 0.9,
+       "label": "red every day",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A check that is always on tells you nothing. When a dial never moves, suspect the wiring before you believe it.",
+     "do": [
+      {
+       "note": "z",
+       "x": 655,
+       "y": 380,
+       "text": "suspect the wiring",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who moves first? Nobody, that we can find",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The course also teaches an order. One market moves first, then the next, like dominoes. If that were true, the first one would be a gift. You could watch it and wait.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "do the dominoes fall in order?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "d",
+       "name": "domino",
+       "x": 340,
+       "y": 70,
+       "s": 1.1,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One version says credit moves before shares. Credit here means the extra interest that companies pay to borrow. This site tested it over 22 years, looking one to twenty trading days ahead.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 210,
+       "w": 260,
+       "h": 70,
+       "text": "credit before shares?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Verdict: null. Null means we looked and did not find it. They move in the same window. A later review said riskier bonds need a longer history, so read it as not shown, rather than disproved.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 480,
+       "y": 210,
+       "w": 260,
+       "h": 70,
+       "text": "NULL",
+       "tone": "red",
+       "sub": "same window",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ],
+       "label": "tested",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Another version says bond volatility moves before share volatility. On daily data from 2002 to 2026, that was null too. Both jump on the same day.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 60,
+       "y": 320,
+       "w": 260,
+       "h": 70,
+       "text": "bond vol before share vol?",
+       "tone": "amber",
+       "size": 18
+      },
+      {
+       "box": "v2",
+       "x": 480,
+       "y": 320,
+       "w": 260,
+       "h": 70,
+       "text": "NULL",
+       "tone": "red",
+       "sub": "same day",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "v1",
+        "v2"
+       ],
+       "label": "tested",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When everybody agrees",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The course has another idea. When shares, bonds, currencies and volatility all tell the same story, it calls that coherence. Think of four witnesses who describe the same accident.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "four witnesses",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "lw1",
+       "x": 110,
+       "y": 85,
+       "text": "shares",
+       "size": 18
+      },
+      {
+       "icon": "w1",
+       "name": "person",
+       "x": 70,
+       "y": 105,
+       "s": 0.8,
+       "tone": "green"
+      },
+      {
+       "note": "lw2",
+       "x": 290,
+       "y": 85,
+       "text": "bonds",
+       "size": 18
+      },
+      {
+       "icon": "w2",
+       "name": "person",
+       "x": 250,
+       "y": 105,
+       "s": 0.8,
+       "tone": "blue"
+      },
+      {
+       "note": "lw3",
+       "x": 470,
+       "y": 85,
+       "text": "currencies",
+       "size": 18
+      },
+      {
+       "icon": "w3",
+       "name": "person",
+       "x": 430,
+       "y": 105,
+       "s": 0.8,
+       "tone": "amber"
+      },
+      {
+       "note": "lw4",
+       "x": 650,
+       "y": 85,
+       "text": "volatility",
+       "size": 18
+      },
+      {
+       "icon": "w4",
+       "name": "person",
+       "x": 610,
+       "y": 105,
+       "s": 0.8,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It sounds as if you should be surer when they agree. But are they four witnesses? What if all four read the same newspaper that morning?",
+     "ask": {
+      "q": "If all four witnesses read the same newspaper, do you have four pieces of evidence?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "np",
+       "x": 280,
+       "y": 250,
+       "w": 240,
+       "h": 70,
+       "text": "the same newspaper",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "np",
+        "w1"
+       ],
+       "dash": true
+      },
+      {
+       "arrow": [
+        "np",
+        "w2"
+       ],
+       "dash": true
+      },
+      {
+       "arrow": [
+        "np",
+        "w3"
+       ],
+       "dash": true
+      },
+      {
+       "arrow": [
+        "np",
+        "w4"
+       ],
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Then you have closer to one piece of evidence, heard four times. This site checked, on about 700 agreeing days. The next day's calls were right about as often as on any other day.",
+     "do": [
+      {
+       "note": "r",
+       "x": 400,
+       "y": 365,
+       "text": "after an agreeing day: no better than usual",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Officially that test is underpowered, but it did rule out a large improvement. So agreement describes the day well. It is not a reason to feel twice as sure.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 400,
+       "y": 410,
+       "text": "describes the day, does not double the evidence",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Does the season tell you what comes next?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last test, and the most important. If you name the box correctly today, does it tell you where the dollar, gold or shares go over the next few weeks?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "does the box forecast?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 60,
+       "y": 90,
+       "w": 220,
+       "h": 100,
+       "text": "today's box",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "box": "n",
+       "x": 520,
+       "y": 90,
+       "w": 220,
+       "h": 100,
+       "text": "next weeks",
+       "tone": "blue",
+       "sub": "?",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "b",
+        "n"
+       ],
+       "label": "?"
+      }
+     ]
+    },
+    {
+     "say": "This site rebuilt the map using only the data known on each day. That matters. Economic figures get revised later, and a test that uses the revised ones is cheating without meaning to.",
+     "do": [
+      {
+       "box": "r",
+       "x": 60,
+       "y": 240,
+       "w": 320,
+       "h": 80,
+       "text": "numbers as first known",
+       "tone": "green",
+       "sub": "not as later revised",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The verdict is underpowered. That is not the same as null. It means the test was too small to tell a modest effect from luck. For the dollar, a big effect was ruled out, and the small estimate pointed the wrong way.",
+     "do": [
+      {
+       "sub": "n",
+       "text": "cannot tell"
+      },
+      {
+       "box": "u",
+       "x": 420,
+       "y": 240,
+       "w": 320,
+       "h": 80,
+       "text": "UNDERPOWERED",
+       "tone": "purple",
+       "sub": "too small to tell",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So use the box as a description of where we are. It helps you explain the news, and ask better questions. It has not earned the right to be a forecast. That may feel like a let-down. I think it is a relief, because you can stop hunting for a signal in it and use it for what it does well.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 365,
+       "text": "a description: yes",
+       "size": 26,
+       "tone": "green"
+      },
+      {
+       "note": "f",
+       "x": 400,
+       "y": 405,
+       "text": "a forecast: not shown",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What you take with you",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pack up. Two questions make four boxes. Is growth speeding up or slowing, and is inflation rising or falling. Direction, not level.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "four things to keep",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 60,
+       "y": 95,
+       "text": "1.  two questions, four boxes: direction, not level",
+       "size": 22,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Read deflation as disinflation. Our basket went from $109.10 to $112.40 while inflation was falling.",
+     "speak": "Read deflation as disinflation. Our basket went from 109 dollars and 10 cents to 112 dollars and 40 cents while inflation was falling.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 60,
+       "y": 160,
+       "text": "2.  \"deflation\" usually means disinflation",
+       "size": 22,
+       "tone": "blue",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The lists of what does well are averages, not instructions, and stagflation has no answer for bonds.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 60,
+       "y": 225,
+       "text": "3.  leans are averages, and one box is blank",
+       "size": 22,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And ask what a regime was built from, because a wrong dial can stay red for years.",
+     "do": [
+      {
+       "note": "n4",
+       "x": 60,
+       "y": 290,
+       "text": "4.  always ask: built from what?",
+       "size": 22,
+       "tone": "purple",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Here is something to try. Next time you read that inflation is falling, say out loud what prices are doing. If you can say it without mixing them up, this class has done its job. Well done, and see you in the next one.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 620,
+       "y": 320,
+       "s": 0.9,
+       "tone": "green"
+      },
+      {
+       "note": "e",
+       "x": 340,
+       "y": 385,
+       "text": "\"inflation is falling\" ... and prices?",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

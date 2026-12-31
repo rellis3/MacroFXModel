@@ -17,7 +17,8 @@
   <p class="tl-dek">Applied lesson notes on the plumbing of macro markets — signal vs. noise, the capital-flow hierarchy, central bank mechanics, fixed income, currencies, and cross-asset synthesis — kept as a study reference, not a validated trading system.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — applied practice, not from-scratch derivation</span>
-    <span>~3 min read</span>
+    <span>~4 min read</span>
+    <span>Updated 31 Dec 2026 against the course's December 2026 edition (13 lessons and 2 readings)</span>
     <span>Prereqs: <a href="data-foundations.html">Data Foundations</a></span>
   </div>
 
@@ -26,15 +27,15 @@
     <ul>
       <li>Markets are noisiest at short horizons and clearest at long ones — signal-to-noise improves with holding period, while transaction-cost drag compounds against you at high frequency, so the two effects stack against short-term trading.</li>
       <li>Systematic validation (hypothesis → in-sample → out-of-sample → walk-forward → small live size) fails most ideas <em>before</em> capital is at risk; ad-hoc/intuition-based trading fails ideas <em>with</em> capital already deployed — a "double negative" of lost time and lost money.</li>
-      <li>Policy decisions cascade through a capital-flow hierarchy — central banks → government bonds → currencies → equities → credit — with information degrading and lag increasing at each step down; most retail activity happens at the noisiest, most crowded bottom rungs.</li>
-      <li>Central banks are readable: dual-mandate reaction functions, FOMC statement/press-conference/minutes language shifts, the dot plot (a conditional projection, not a forecast), and the balance sheet (QE/QT, net liquidity ≈ balance sheet − TGA − RRP) all telegraph policy before it happens.</li>
-      <li>Bond math is mechanical and leads the other asset classes: price and yield move inversely by definition, duration converts yield moves into price moves, the yield curve encodes recession expectations, and credit spreads plus real yields (TIPS) explain moves in gold, growth stocks, and FX that look mysterious from the equity side alone.</li>
+      <li>The course draws a capital-flow hierarchy: central banks → government bonds → currencies → equities → credit. It is a good map of who reacts to whom. It is not a timetable: the desk's tests found these markets moving in the same window, not one after another.</li>
+      <li>Central banks are readable: dual-mandate reaction functions, FOMC statement/press-conference/minutes language shifts, the dot plot (a conditional projection, not a forecast), and the balance sheet (QE/QT, net liquidity ≈ balance sheet − TGA − RRP) all help you read what the Fed is likely to do. They are clues, not promises, and net liquidity is "a condition, not a signal".</li>
+      <li>Bond math is mechanical: price and yield move inversely by definition, duration converts yield moves into price moves, the yield curve carries rate expectations, and credit spreads and real yields (TIPS) help describe moves in gold, growth stocks and FX. Describing is not leading: "credit moves before equities" was tested here and not found.</li>
       <li>The cross-asset synthesis lesson's own verdict: understanding this framework is not the same as having an edge — markets are efficient at short horizons, and the institutional edge is data infrastructure, systematic implementation, longer time horizons, and the discipline to test before trading, not discretionary daily macro calls.</li>
     </ul>
   </div>
 
   <div class="tl-callout">
-    <strong>A note on the numbers in this file.</strong> The specific correlations, percentages and figures throughout these lessons are <em>exemplar data</em> representing typical historical ranges, as the lesson material itself states. Actual values vary by time period, market regime and measurement methodology. The relationships and mechanisms described are well-established; treat exact figures as illustrative until verified against current data.
+    <strong>A note on the numbers in this file.</strong> The specific correlations, percentages and figures throughout these lessons are <em>exemplar data</em> representing typical historical ranges, as the lesson material itself states. Actual values vary by time period, market regime and measurement methodology. The mechanisms are standard textbook ones; whether they forecast anything is a separate question, answered in each lesson's test boxes. Treat exact figures as illustrative until verified against current data.
   </div>
 
   <div class="tl-section-mark"><span>The course</span></div>
@@ -47,7 +48,7 @@
     </a>
     <a class="tl-card" href="qm-2-what-moves-markets.html">
       <div class="tl-card-toprow"><div class="tl-card-num">Lesson 2 · part 1 · ~18 min</div><span class="tl-pill blue tl-diff-pill">Intermediate</span></div>
-      <h3>What Moves Markets: The Flow Hierarchy and Rates</h3><p>Who moves first when capital moves: the hierarchy from central banks down to credit, and how interest-rate differentials pull money between currencies.</p>
+      <h3>What Moves Markets: The Flow Hierarchy and Rates</h3><p>How capital moves between markets: the hierarchy from central banks down to credit, and how interest-rate differentials pull money between currencies.</p>
     </a>
     <a class="tl-card" href="qm-2b-regimes-and-positioning.html">
       <div class="tl-card-toprow"><div class="tl-card-num">Lesson 2 · part 2 · ~25 min</div><span class="tl-pill blue tl-diff-pill">Intermediate</span></div>
@@ -59,7 +60,7 @@
     </a>
     <a class="tl-card" href="qm-4-fixed-income.html">
       <div class="tl-card-toprow"><div class="tl-card-num">Lesson 4 · ~39 min</div><span class="tl-pill blue tl-diff-pill">Intermediate</span></div>
-      <h3>Fixed Income Fundamentals for Traders</h3><p>Bond maths, duration and convexity, the yield curve, credit spreads, TIPS and real yields, and why yields drive FX and lead equities.</p>
+      <h3>Fixed Income Fundamentals for Traders</h3><p>Bond maths, duration and convexity, the yield curve, credit spreads, TIPS and real yields, and how yields link to FX and equities.</p>
     </a>
     <a class="tl-card" href="qm-5-currency-flows.html">
       <div class="tl-card-toprow"><div class="tl-card-num">Lesson 5 · ~38 min</div><span class="tl-pill blue tl-diff-pill">Intermediate</span></div>
@@ -67,19 +68,40 @@
     </a>
     <a class="tl-card" href="qm-6-cross-asset.html">
       <div class="tl-card-toprow"><div class="tl-card-num">Lesson 6 · part 1 · ~27 min</div><span class="tl-pill blue tl-diff-pill">Intermediate</span></div>
-      <h3>Cross-Asset Synthesis: The Framework</h3><p>The institutional cross-asset framework: regime quadrants, the macro dashboard, lead-lag and divergences, and correlation regimes.</p>
+      <h3>Cross-Asset Synthesis: The Framework</h3><p>The institutional cross-asset framework: regime quadrants, the macro dashboard and its four wrong data codes, divergences, and correlation regimes.</p>
     </a>
     <a class="tl-card" href="qm-6b-episodes-and-implementation.html">
       <div class="tl-card-toprow"><div class="tl-card-num">Lesson 6 · part 2 · ~22 min</div><span class="tl-pill blue tl-diff-pill">Intermediate</span></div>
-      <h3>Cross-Asset Synthesis: Episodes and Implementation</h3><p>Three case studies (2022, Q4 2023, March 2023), expressing a view across the capital structure, and where edge actually lives.</p>
+      <h3>Cross-Asset Synthesis: Episodes and Implementation</h3><p>Three case studies (2022, Q4 2023, March 2023), the four strategy families, expressing a view across the capital structure, and where edge actually lives.</p>
     </a>
   </div>
+
+  <div class="tl-section-mark"><span>The new edition</span></div>
+  <h2>Where the course's 13 lessons live here</h2>
+  <p>The course now has 13 shorter lessons and two readings. These pages keep their old names and numbers, so use this table to find a lesson by its new number.</p>
+  <div class="tl-symbols"><table>
+    <tr><td>1. Why Macro Comes First</td><td><a href="qm-1-repositioning.html">Lesson 1: Repositioning</a>, and the hierarchy in <a href="qm-2-what-moves-markets.html">Lesson 2, part 1</a></td></tr>
+    <tr><td>2. The Federal Reserve</td><td><a href="qm-3-central-bank-policy.html">Lesson 3: Central Bank Policy</a></td></tr>
+    <tr><td>3. Liquidity And The Other Central Banks</td><td><a href="qm-3-central-bank-policy.html">Lesson 3: Central Bank Policy</a>, and liquidity regimes in <a href="qm-2b-regimes-and-positioning.html">Lesson 2, part 2</a></td></tr>
+    <tr><td>4. Bonds: Price, Yield And Duration</td><td><a href="qm-4-fixed-income.html">Lesson 4: Fixed Income</a></td></tr>
+    <tr><td>5. The Yield Curve, Real Yields And Credit</td><td><a href="qm-4-fixed-income.html">Lesson 4: Fixed Income</a></td></tr>
+    <tr><td>6. Currencies: Structure And Drivers</td><td><a href="qm-5-currency-flows.html">Lesson 5: Currency Markets</a></td></tr>
+    <tr><td>7. The Dollar, Carry And Funding Stress</td><td><a href="qm-5-currency-flows.html">Lesson 5: Currency Markets</a>, and carry in <a href="qm-2-what-moves-markets.html">Lesson 2, part 1</a></td></tr>
+    <tr><td>8. Risk Appetite, Flows And Positioning</td><td><a href="qm-2b-regimes-and-positioning.html">Lesson 2, part 2: Regimes and Positioning</a></td></tr>
+    <tr><td>9. Macro Regimes</td><td><a href="qm-6-cross-asset.html">Lesson 6, part 1: The Framework</a></td></tr>
+    <tr><td>10. Three Episodes</td><td><a href="qm-6b-episodes-and-implementation.html">Lesson 6, part 2: Episodes</a></td></tr>
+    <tr><td>11. From View To Position</td><td><a href="qm-6b-episodes-and-implementation.html">Lesson 6, part 2: Implementation</a>; its dashboard is in <a href="qm-6-cross-asset.html">part 1</a></td></tr>
+    <tr><td>12. The Transatlantic Yield Spread</td><td><a href="macro-deep-dives.html">Macro Deep Dives</a>, section 2</td></tr>
+    <tr><td>13. Reading The Options Market: Five Lenses</td><td><a href="cross-asset-options-diagnostic.html">Cross-Asset Options Diagnostic</a></td></tr>
+    <tr><td>Reading 1. February 2026, the spread</td><td><a href="macro-deep-dives.html">Macro Deep Dives</a>, section 3</td></tr>
+    <tr><td>Reading 2. April 2026, options</td><td><a href="cross-asset-options-diagnostic.html">Cross-Asset Options Diagnostic</a>, from section 2</td></tr>
+  </table></div>
 
   <div class="tl-section-mark"><span>The lookup</span></div>
   <h2>Course reference</h2>
   <div class="tl-grid">
     <a class="tl-card" href="qm-reference.html">
-      <div class="tl-card-toprow"><div class="tl-card-num">Reference · ~5 min</div><span class="tl-pill blue tl-diff-pill">Lookup</span></div>
+      <div class="tl-card-toprow"><div class="tl-card-num">Reference · ~7 min</div><span class="tl-pill blue tl-diff-pill">Lookup</span></div>
       <h3>Formulas, data sources, daily scans</h3><p>Every formula in one place, the data sources and tools the course names, the daily scans as taught, the key takeaways and the topics flagged for later.</p>
     </a>
   </div>

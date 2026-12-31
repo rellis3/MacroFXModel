@@ -13,7 +13,7 @@
   <div class="sl-topbar">
     <a class="sl-back" href="../hub.html">← COG Hub</a>
     <div class="sl-toptitle">Central Bank Policy Deep Dive — Visual Guide</div>
-    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">20</span></div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">23</span></div>
   </div>
   <div class="sl-fullnote">Prefer the full text, the reference tables, a live futures calculator and a 6-question self-test?<a href="qm-3-central-bank-policy.html">Read the complete lesson →</a></div>
   <div class="sl-progress" id="sl-progress"></div>
@@ -63,7 +63,7 @@
       <line class="tlp-line" x1="510" y1="75" x2="534" y2="75"/><polygon class="tlp-arrow" points="536,75 528,71 528,79"/>
       <rect class="tlp-box red" x="8" y="156" width="624" height="62" rx="8"/>
       <text class="tlp-red" x="320" y="182" text-anchor="middle" font-size="15" font-weight="700">The tradeable object: signalled path  minus  priced path</text>
-      <text class="tlp-text2" x="320" y="204" text-anchor="middle" font-size="12.5">Markets are already pricing the first four boxes. Only a gap between the Fed's path and the market's path is news.</text>
+      <text class="tlp-text2" x="320" y="204" text-anchor="middle" font-size="12.5">Markets already price the first four boxes. Only the gap between the two paths is news.</text>
     </svg>
     <figcaption>Everything in this lesson sits on one chain. The Fed reads the economy, applies a reaction function, speaks and acts, and markets reprice. A move only happens where the Fed's path differs from the one already in prices.</figcaption>
   </figure>
@@ -137,6 +137,19 @@
 
     <section class="sl-slide" data-slide="6">
       <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">How the Fed holds the rate in its range</h2>
+      <p class="sl-sub">It pays for cash itself, so nobody lends for much less. Rates shown: 27 July 2023 to 18 September 2024, range 5.25-5.50%.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🧱</div><div><h4>5.50% · the backstop</h4><p>Discount window and standing repo facility: borrow from the Fed rather than pay more elsewhere.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🧲</div><div><h4>5.40% · IORB</h4><p>Interest on reserve balances. Banks earn it for doing nothing, so it pulls market rates toward it.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🎯</div><div><h4>5.33% · EFFR</h4><p>The effective Fed funds rate: what the overnight market actually paid on most days.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🪵</div><div><h4>5.30% · ON RRP</h4><p>The overnight reverse repo rate: the floor for money funds, which cannot earn IORB.</p></div></div>
+      </div>
+      <p class="sl-p">IORB is a pull, not a lid. On 17 September 2019, with reserves scarce, EFFR printed 2.30% against a 2.00-2.25% range.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
       <h2 class="sl-h2">The communication cycle, day by day</h2>
       <p class="sl-sub">Drag the day. Quiet before, loud for ninety minutes, then a long digestion.</p>
       <div class="sl-card">
@@ -159,8 +172,8 @@
       <p class="sl-p">The course puts the blackout 10-14 days before; the Fed's rule is the second Saturday before the meeting, which for a Wednesday decision is 11 days. Speeches just before it are the last chance to signal.</p>
     </section>
 
-    <section class="sl-slide" data-slide="7">
-      <div class="sl-kicker">Section 5</div>
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
       <h2 class="sl-h2">Reading the statement, the presser and the minutes</h2>
       <div class="sl-card">
         <div class="sl-card-label"><i></i>Three documents, three habits</div>
@@ -184,8 +197,8 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="8">
-      <div class="sl-kicker">Section 6</div>
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 7</div>
       <h2 class="sl-h2">Dots versus the market: what the futures say</h2>
       <p class="sl-sub">The market's side of the comparison comes straight from a futures price. Edit the numbers.</p>
       <div class="sl-card">
@@ -205,11 +218,24 @@
         </div>
         <button type="button" class="sl-reset-btn" id="cb3-fut-reset">Reset to the example</button>
       </div>
-      <p class="sl-p">Probability ≈ (implied − current) / 0.25. A simplification (it ignores day-weighting inside the month), but the right order of magnitude. FedWatch, futures and OIS are the three tools.</p>
+      <p class="sl-p">Probability ≈ (implied − current) / 0.25, if the new rate covers the whole month. FedWatch, futures and OIS are the three tools.</p>
     </section>
 
-    <section class="sl-slide" data-slide="9">
-      <div class="sl-kicker">Section 7</div>
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">A mid-month meeting: weight the days</h2>
+      <p class="sl-sub">The contract settles on the month's average rate. Example: price 96.08, rate today 3.88%, 30-day month, new rate from the 19th.</p>
+      <div class="sl-row"><div class="sl-box">Month must total 30 × 3.92 = 117.60</div><div class="sl-arrow">−</div><div class="sl-box">18 known days 18 × 3.88 = 69.84</div><div class="sl-arrow">=</div><div class="sl-box amber">47.76 for the last 12 days</div></div>
+      <div class="sl-row"><div class="sl-box amber">47.76 ÷ 12 = 3.98%</div><div class="sl-arrow">→</div><div class="sl-box">+0.10 points</div><div class="sl-arrow">→</div><div class="sl-box green">0.10 ÷ 0.25 = 40%</div></div>
+      <div class="sl-quote">Without the weighting you would have said 0.04 ÷ 0.25 = 16%.</div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>It assumes only two outcomes, no change or one quarter point. And a meeting late in the month leaves few days at the new rate, so the next month's contract reads cleaner.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 9</div>
       <h2 class="sl-h2">The dot plot is a conditional projection</h2>
       <p class="sl-sub">Nineteen illustrative dots. Move the median and the market line; stretch the dispersion.</p>
       <div class="sl-card">
@@ -241,8 +267,8 @@
       <p class="sl-p">Dots are conditional ("if the economy evolves as I expect"). The shift versus the previous SEP is the signal, not the level. Dispersion shows how much weight the median deserves. Illustrative numbers; the reaction line is the course framework, not a tested rule.</p>
     </section>
 
-    <section class="sl-slide" data-slide="10">
-      <div class="sl-kicker">Section 8 · It actually happened</div>
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 10 · It actually happened</div>
       <h2 class="sl-h2">Language first, action later: 2021-22</h2>
       <div class="sl-callout amber">
         <div class="sl-callout-label">It actually happened</div>
@@ -260,9 +286,9 @@
       <p class="sl-p">The dots had shown rates near zero for years; by the end of 2022 the range was 4.25-4.50%. Dots are not destiny. Also in the Fedspeak toolkit: the "data dependent" decoder (ask <em>which data</em>), trial balloons (a lesser voice or a journalist floats an idea), and clustering (several officials using the same new phrase).</p>
     </section>
 
-    <section class="sl-slide" data-slide="11">
-      <div class="sl-kicker">Section 9</div>
-      <h2 class="sl-h2">The balance sheet is liquidity</h2>
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">The balance sheet and the cash inside it</h2>
       <p class="sl-sub">From about $900 billion before 2008 to nearly $9 trillion at the 2022 peak.</p>
       <div class="sl-compare">
         <div class="sl-ccard green">
@@ -287,8 +313,45 @@
       <div class="sl-quote">Net liquidity ≈ Fed balance sheet − TGA − RRP. Even during QT, a TGA drawdown or a falling RRP can mean it is rising: track the composite, weekly, via H.4.1 each Thursday.</div>
     </section>
 
-    <section class="sl-slide" data-slide="12">
-      <div class="sl-kicker">Section 10</div>
+    <section class="sl-slide" data-slide="14">
+      <div class="sl-kicker">Section 12</div>
+      <h2 class="sl-h2">One balance sheet, five moves</h2>
+      <p class="sl-sub">Example start, in $ trillion: balance sheet 8.0, reserves 3.0, RRP 1.8, TGA 0.6, net liquidity 5.6. One move at a time.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-tabs">
+          <button class="sl-tab active" data-panel="cb3-mv-1">Fed buys</button>
+          <button class="sl-tab" data-panel="cb3-mv-2">Runoff, banks pay</button>
+          <button class="sl-tab" data-panel="cb3-mv-3">Runoff, funds pay</button>
+          <button class="sl-tab" data-panel="cb3-mv-4">Treasury saves</button>
+          <button class="sl-tab" data-panel="cb3-mv-5">Funds leave RRP</button>
+        </div>
+        <div class="sl-panel active" id="cb3-mv-1">
+          <div class="sl-row"><div class="sl-box green">Total 8.5 (+0.5)</div><div class="sl-box green">Reserves 3.5 (+0.5)</div><div class="sl-box green">Net liquidity 6.1 (+0.5)</div></div>
+          <div class="sl-verdict">Treasuries +0.5, paid for with new reserves. The total and the cash rise together.</div>
+        </div>
+        <div class="sl-panel" id="cb3-mv-2">
+          <div class="sl-row"><div class="sl-box red">Total 7.5 (−0.5)</div><div class="sl-box red">Reserves 2.5 (−0.5)</div><div class="sl-box red">Net liquidity 5.1 (−0.5)</div></div>
+          <div class="sl-verdict">Bonds mature and the replacement is paid for out of bank reserves. QT as most people picture it.</div>
+        </div>
+        <div class="sl-panel" id="cb3-mv-3">
+          <div class="sl-row"><div class="sl-box red">Total 7.5 (−0.5)</div><div class="sl-box">Reserves 3.0 (same)</div><div class="sl-box">Net liquidity 5.6 (same)</div></div>
+          <div class="sl-verdict">Same runoff, but money funds pay from the RRP. The headline shrinks and banks feel nothing.</div>
+        </div>
+        <div class="sl-panel" id="cb3-mv-4">
+          <div class="sl-row"><div class="sl-box">Total 8.0 (same)</div><div class="sl-box red">Reserves 2.6 (−0.4)</div><div class="sl-box red">Net liquidity 5.2 (−0.4)</div></div>
+          <div class="sl-verdict">Taxes and bond sales fill the TGA. The headline is flat while cash leaves the banks.</div>
+        </div>
+        <div class="sl-panel" id="cb3-mv-5">
+          <div class="sl-row"><div class="sl-box">Total 8.0 (same)</div><div class="sl-box green">Reserves 3.4 (+0.4)</div><div class="sl-box green">Net liquidity 6.0 (+0.4)</div></div>
+          <div class="sl-verdict">Money funds move cash out of the RRP into bills and banks. More reserves, same headline.</div>
+        </div>
+      </div>
+      <p class="sl-p">In three of the five, the total and reserves part company. In all five, net liquidity moves by exactly what reserves move by.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="15">
+      <div class="sl-kicker">Section 13</div>
       <h2 class="sl-h2">How fast does QT drain reserves?</h2>
       <p class="sl-sub">Illustrative start: balance sheet $7.0T, reserves $3.4T, RRP $0.5T, TGA fixed at $0.8T.</p>
       <div class="sl-card">
@@ -331,8 +394,8 @@
       <p class="sl-p">The 17 September 2019 repo spike came after the Fed had ended its runoff: QE is gradual, QT can be sudden. The $3 trillion line is the course's rule of thumb; in 2019 reserves were far lower (roughly $1.4 trillion), so the threshold moves.</p>
     </section>
 
-    <section class="sl-slide" data-slide="13">
-      <div class="sl-kicker">Section 11</div>
+    <section class="sl-slide" data-slide="16">
+      <div class="sl-kicker">Section 14</div>
       <h2 class="sl-h2">Other central banks, and policy divergence</h2>
       <div class="sl-icard-grid">
         <div class="sl-icard"><div class="sl-icard-badge">🇪🇺</div><div><h4>ECB</h4><p>Single mandate (price stability); manages fragmentation risk across about 20 economies.</p></div></div>
@@ -345,14 +408,14 @@
           <ul>
             <li>Fed hawkish, ECB dovish: EUR/USD falls (2022: to parity)</li>
             <li>Fed hawkish, BoJ dovish: USD/JPY rises (115 to 150+)</li>
-            <li>Fed pauses, others catch up: USD weakens broadly</li>
+            <li>Fed stops first, expected gap narrows: USD weakens broadly</li>
             <li>Synchronized easing: FX stable, risk assets rally</li>
           </ul></div>
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="14">
-      <div class="sl-kicker">Section 12</div>
+    <section class="sl-slide" data-slide="17">
+      <div class="sl-kicker">Section 15</div>
       <h2 class="sl-h2">Divergence in the data: the Fed against the ECB, 2022-23</h2>
       <p class="sl-sub">Policy rates at the end of each quarter, from the decisions themselves.</p>
       <div class="sl-card">
@@ -381,8 +444,8 @@
       <p class="sl-p">EUR/USD touched parity on 12 July 2022, for the first time since 2002, between the June and September points. The framework reads the direction of change in the gap; it describes a mechanism, not a trade rule.</p>
     </section>
 
-    <section class="sl-slide" data-slide="15">
-      <div class="sl-kicker">Section 13</div>
+    <section class="sl-slide" data-slide="18">
+      <div class="sl-kicker">Section 16</div>
       <h2 class="sl-h2">Trading around Fed events: patience is the edge</h2>
       <p class="sl-sub">Fed events are high volatility, not necessarily high edge. Sitting out is valid.</p>
       <div class="sl-row"><div class="sl-box red">Phase 1 · 2:00-2:05<br>algorithmic, often wrong</div><div class="sl-arrow">→</div><div class="sl-box amber">Phase 2 · 2:05-4:00<br>humans digest, can reverse</div><div class="sl-arrow">→</div><div class="sl-box blue">Day 1-2<br>reversals, digestion</div><div class="sl-arrow">→</div><div class="sl-box green">Days 3-5<br>true repositioning</div></div>
@@ -395,18 +458,18 @@
     </section>
 
     <!-- DESK:START -->
-    <section class="sl-slide" data-slide="16">
-      <div class="sl-kicker">Section 14</div>
+    <section class="sl-slide" data-slide="19">
+      <div class="sl-kicker">Section 17</div>
       <h2 class="sl-h2">What the desk's tests say about these claims</h2>
       <div class="sl-stamp null" data-evidence="cb-tone-direction" data-evidence-date="2026-08-20"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>The statement is priced in half an hour.</strong> 82 meetings: first-30-minute reaction vs next-day dollar, sign agreement 46%, t = 0.32. Tone is not a next-day lean.</span></div>
       <div class="sl-stamp context" data-evidence="fed-two-moves" data-evidence-date="2026-09-17"><span class="sl-stamp-tag">Desk data: base rate</span><span><strong>"The first move reverses"</strong> has the same base rate as any big day: 2-year 38% vs 39%, 10-year 50% vs 45%, dollar 48% vs 40%, S&amp;P 500 45% vs 51%.</span></div>
       <div class="sl-stamp validated" data-evidence="post-fomc-usd-drift" data-evidence-date="2026-08-20"><span class="sl-stamp-tag">Desk test: held up</span><span><strong>Post-FOMC dollar drift:</strong> 81 meetings, +26bp over five sessions, 65% positive vs 49% on other windows; beat 10,000 placebos and held in both halves. A base rate, not forward-proven.</span></div>
-      <div class="sl-stamp untested"><span class="sl-stamp-tag">Not tested here</span><span><strong>"Net liquidity rising = risk tailwind"</strong> is a course claim, not a result of this desk's own work.</span></div>
+      <div class="sl-stamp underpowered" data-evidence="net-liquidity-tailwind-spx" data-evidence-date="2026-10-21"><span class="sl-stamp-tag">Desk test: too small to tell</span><span><strong>"Rising net liquidity is a tailwind for stocks":</strong> 786 Fridays, S&amp;P 500 +0.42 points better over the next 4 weeks [−0.47, +1.32]. Right sign, but not separable from luck. A condition, not a signal.</span></div>
     </section>
     <!-- DESK:END -->
 
-    <section class="sl-slide" data-slide="17">
-      <div class="sl-kicker">Section 15</div>
+    <section class="sl-slide" data-slide="20">
+      <div class="sl-kicker">Section 18</div>
       <h2 class="sl-h2">Where this needs qualifying</h2>
       <div class="sl-callout amber">
         <div class="sl-callout-label">Where this needs qualifying</div>
@@ -418,8 +481,8 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="18">
-      <div class="sl-kicker">Section 16</div>
+    <section class="sl-slide" data-slide="21">
+      <div class="sl-kicker">Section 19</div>
       <h2 class="sl-h2">Quick check</h2>
       <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
 
@@ -438,7 +501,7 @@
         <button class="sl-quiz-opt" data-correct="true">As conditional projections: compare with market pricing, the shift from the last SEP and the dispersion</button>
         <button class="sl-quiz-opt">As a commitment of where rates will be</button>
         <button class="sl-quiz-opt">As a forecast of the next meeting only</button>
-        <div class="sl-quiz-explain">Dots say where each member thinks rates should go if the economy evolves as they expect. When it surprises, they move. The 2020-21 dots showed rates near zero for years; the range reached 4.25-4.50% by the end of 2022.</div>
+        <div class="sl-quiz-explain">Dots say where each member thinks rates should go if the economy evolves as they expect. When it surprises, they move. The March 2021 median showed rates near zero through 2023; the range reached 4.25-4.50% by the end of 2022.</div>
       </div>
 
       <div class="sl-quiz-q" data-q="3">
@@ -469,7 +532,7 @@
       </div>
     </section>
 
-    <section class="sl-slide sl-vark" data-slide="19">
+    <section class="sl-slide sl-vark" data-slide="22">
       <div class="sl-kicker">Your call</div>
       <div class="tl-drill" data-date="2022-09-22">
     <div class="tl-drill-label">Scenario drill · 22 September 2022</div>
@@ -485,16 +548,16 @@
   </div>
     </section>
 
-    <section class="sl-slide" data-slide="20">
-      <div class="sl-kicker">Section 17</div>
+    <section class="sl-slide" data-slide="23">
+      <div class="sl-kicker">Section 20</div>
       <h2 class="sl-h2">What to carry forward</h2>
       <div class="sl-recap">
         <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Markets move on changes in expectations. The tradeable object is the gap between the Fed's signalled path and the priced path.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Know the players: dual mandate, 12 voters of 19, hawk-dove tilt, dissents. The Chair dominates; a unified committee is more predictable.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>The cycle is blackout, statement (2:00 pm ET), presser (2:30 pm ET), minutes three weeks later. Language precedes action: diff the statements.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Dots are conditional projections, not commitments. Compare with futures-implied pricing (implied = 100 − price), the shift from the last SEP and the dispersion.</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Balance sheet = liquidity: net liquidity ≈ balance sheet − TGA − RRP, tracked weekly. QT can turn sudden when reserves get scarce (September 2019).</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>Divergence drives FX, the BoJ is the wildcard, and patience is edge: do not chase the first spike, and size for event risk.<!-- DESK:START --> Only the post-meeting dollar base rate has survived this desk's tests.<!-- DESK:END --></p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Follow the cash, not the headline: net liquidity ≈ balance sheet − TGA − RRP, tracked weekly, a condition and not a signal. QT can turn sudden when reserves get scarce (September 2019).</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>A change in the expected gap between two central banks drives FX, the BoJ is the wildcard, and patience is edge: do not chase the first spike, and size for event risk.<!-- DESK:START --> Only the post-meeting dollar base rate has survived this desk's tests.<!-- DESK:END --></p></div>
       </div>
       <div class="sl-callout green">
         <div class="sl-callout-label">What this now lets you do</div>

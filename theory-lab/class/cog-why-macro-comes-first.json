@@ -1,0 +1,3127 @@
+{
+ "slug": "cog-why-macro-comes-first",
+ "title": "Why macro comes first",
+ "lesson": "../cog/lessons/qm-1-repositioning.html",
+ "minutes": 17,
+ "blurb": "Why most of a price chart is noise, how time and many bets bring an edge out of it, what a trading habit costs, and why you test an idea before you trade it. C.OG's course framework, with our own test of where it stops.",
+ "sources": [
+  "cog/lessons/qm-1-repositioning.html",
+  "js/deskEvidence.js: driver-noise-threshold",
+  "FRED DEXUSEU (EUR/USD noon rates, 2021 to 2022)",
+  "SEC, In the Matter of Knight Capital Americas LLC, Release 34-70694, 16 October 2013"
+ ],
+ "scenes": [
+  {
+   "title": "What is all that wiggling?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Open any price chart, and it never sits still. Up, down, up again, all day long. It looks as if something important is happening every minute.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what is all that wiggling?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "ch",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 220,
+       "title": "a price, minute by minute",
+       "xd": [
+        0,
+        20
+       ],
+       "yd": [
+        -1,
+        10
+       ]
+      },
+      {
+       "series": "p",
+       "chart": "ch",
+       "pts": [
+        [
+         0,
+         0.9
+        ],
+        [
+         1,
+         0.5
+        ],
+        [
+         2,
+         -0.3
+        ],
+        [
+         3,
+         2.8
+        ],
+        [
+         4,
+         1.9
+        ],
+        [
+         5,
+         0.8
+        ],
+        [
+         6,
+         3.1
+        ],
+        [
+         7,
+         2.9
+        ],
+        [
+         8,
+         2.1
+        ],
+        [
+         9,
+         4.2
+        ],
+        [
+         10,
+         4.2
+        ],
+        [
+         11,
+         3.4
+        ],
+        [
+         12,
+         6.3
+        ],
+        [
+         13,
+         3.9
+        ],
+        [
+         14,
+         4.5
+        ],
+        [
+         15,
+         7.5
+        ],
+        [
+         16,
+         5.1
+        ],
+        [
+         17,
+         5.7
+        ],
+        [
+         18,
+         8.8
+        ],
+        [
+         19,
+         6.5
+        ],
+        [
+         20,
+         7.4
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Most of the time, nothing important is happening. People are buying and selling for their own reasons, and the price jiggles. The hard part of trading is telling that jiggle from a real move.",
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 325,
+       "w": 320,
+       "h": 85,
+       "text": "mostly jiggle",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This class follows the first lesson of C.OG's course. It answers three questions. Why does time help you? What does a trading habit really cost? And where should you find out that an idea is wrong?",
+     "speak": "This class follows the first lesson of Cog's course. It answers three questions. Why does time help you? What does a trading habit really cost? And where should you find out that an idea is wrong?",
+     "do": [
+      {
+       "box": "a",
+       "x": 420,
+       "y": 325,
+       "w": 320,
+       "h": 85,
+       "text": "time, cost, testing",
+       "size": 24,
+       "sub": "three questions",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The owner and the dog",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture someone walking a dog across a park. The owner walks slowly, in a straight line, towards the far gate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the owner and the dog",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "ch",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 270,
+       "title": "",
+       "xd": [
+        0,
+        20
+       ],
+       "yd": [
+        -2,
+        12
+       ],
+       "pt": 20
+      },
+      {
+       "series": "o",
+       "chart": "ch",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         1.4
+        ],
+        [
+         2,
+         1.8
+        ],
+        [
+         3,
+         2.2
+        ],
+        [
+         4,
+         2.6
+        ],
+        [
+         5,
+         3.0
+        ],
+        [
+         6,
+         3.4
+        ],
+        [
+         7,
+         3.8
+        ],
+        [
+         8,
+         4.2
+        ],
+        [
+         9,
+         4.6
+        ],
+        [
+         10,
+         5.0
+        ],
+        [
+         11,
+         5.4
+        ],
+        [
+         12,
+         5.8
+        ],
+        [
+         13,
+         6.2
+        ],
+        [
+         14,
+         6.6
+        ],
+        [
+         15,
+         7.0
+        ],
+        [
+         16,
+         7.4
+        ],
+        [
+         17,
+         7.8
+        ],
+        [
+         18,
+         8.2
+        ],
+        [
+         19,
+         8.6
+        ],
+        [
+         20,
+         9.0
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "note": "on",
+       "chart": "ch",
+       "at": [
+        16.5,
+        4.6
+       ],
+       "text": "the owner",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The dog is on a long lead. It runs left, it runs right, it chases a leaf. Watch the dog for two seconds and you learn nothing about where the pair are going.",
+     "do": [
+      {
+       "series": "d",
+       "chart": "ch",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         3.0461
+        ],
+        [
+         2,
+         0.6851
+        ],
+        [
+         3,
+         1.3758
+        ],
+        [
+         4,
+         4.0964
+        ],
+        [
+         5,
+         3.0581
+        ],
+        [
+         6,
+         1.6149
+        ],
+        [
+         7,
+         5.1966
+        ],
+        [
+         8,
+         4.7329
+        ],
+        [
+         9,
+         3.2562
+        ],
+        [
+         10,
+         4.8912
+        ],
+        [
+         11,
+         7.3057
+        ],
+        [
+         12,
+         4.1393
+        ],
+        [
+         13,
+         5.9504
+        ],
+        [
+         14,
+         7.7959
+        ],
+        [
+         15,
+         7.1454
+        ],
+        [
+         16,
+         5.3994
+        ],
+        [
+         17,
+         9.6993
+        ],
+        [
+         18,
+         8.1823
+        ],
+        [
+         19,
+         7.5402
+        ],
+        [
+         20,
+         8.8386
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "dn",
+       "chart": "ch",
+       "at": [
+        2.6,
+        6.6
+       ],
+       "text": "the dog",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The owner is what traders call the signal. That's the real, slow push on a price. The dog is the noise, the random movement around it.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 365,
+       "w": 330,
+       "h": 60,
+       "text": "owner = signal",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "n",
+       "x": 410,
+       "y": 365,
+       "w": 330,
+       "h": 60,
+       "text": "dog = noise",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The dog isn't lying to you. It just isn't telling you anything. And if you only look at the park for two seconds, the dog is nearly all you see.",
+     "do": [
+      {
+       "pulse": "n"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who moves the owner?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what is the owner, in a real market? This is where the word macro comes in. Macro is short for macroeconomics, the big picture of a whole economy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "who moves the owner?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "globe",
+       "x": 345,
+       "y": 70,
+       "s": 1.0,
+       "tone": "blue"
+      },
+      {
+       "note": "gl",
+       "x": 240,
+       "y": 95,
+       "text": "the whole\neconomy",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three slow things do most of the pushing. Growth, which means how much people are making and spending. Inflation, which means how fast prices are rising. And interest rates, the cost of borrowing money.",
+     "do": [
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 80,
+       "y": 240,
+       "s": 0.9,
+       "label": "growth",
+       "tone": "green"
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 355,
+       "y": 240,
+       "s": 0.9,
+       "label": "inflation",
+       "tone": "red"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 630,
+       "y": 240,
+       "s": 0.9,
+       "label": "interest rates",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "g",
+        "f"
+       ]
+      },
+      {
+       "arrow": [
+        "g",
+        "th"
+       ]
+      },
+      {
+       "arrow": [
+        "g",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "None of these change by the minute. They shift over months. A fund doesn't move billions because of a five minute candle. It moves because the outlook changed, and then it can take weeks to do it.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "they change over months, not minutes",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's the whole reason for the title. The slow push comes from macro, so the course starts there and works down to the chart.",
+     "do": [
+      {
+       "pulse": "g"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why noise cancels",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, why does time help? Let's flip a coin. Heads, you take a step right. Tails, a step left.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why noise cancels",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "co",
+       "name": "coin",
+       "x": 60,
+       "y": 85,
+       "s": 0.7,
+       "tone": "amber"
+      },
+      {
+       "icon": "pp",
+       "name": "person",
+       "x": 365,
+       "y": 85,
+       "s": 0.7
+      },
+      {
+       "line": "fl",
+       "points": [
+        [
+         150,
+         162
+        ],
+        [
+         650,
+         162
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "After one flip, you're one step from the start. After four flips, are you four steps away? Usually not, because some lefts cancel some rights.",
+     "do": [
+      {
+       "move": "pp",
+       "x": 425,
+       "y": 85
+      },
+      {
+       "chart": "ch",
+       "x": 120,
+       "y": 190,
+       "w": 560,
+       "h": 235,
+       "title": "typical distance from the start, in steps",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        0,
+        5.2
+       ]
+      },
+      {
+       "bars": "b1",
+       "chart": "ch",
+       "data": [
+        [
+         1,
+         1,
+         "1",
+         "red"
+        ],
+        [
+         2,
+         2,
+         "2",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "note": "x1",
+       "chart": "ch",
+       "at": [
+        1,
+        0
+       ],
+       "text": "1 flip",
+       "size": 16,
+       "dy": 13
+      },
+      {
+       "note": "x2",
+       "chart": "ch",
+       "at": [
+        2,
+        0
+       ],
+       "text": "4 flips",
+       "size": 16,
+       "dy": 13
+      }
+     ]
+    },
+    {
+     "say": "On average you're about two steps away. After nine flips, about three. After sixteen flips, about four.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "ch",
+       "data": [
+        [
+         3,
+         3,
+         "3",
+         "red"
+        ],
+        [
+         4,
+         4,
+         "4",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "note": "x3",
+       "chart": "ch",
+       "at": [
+        3,
+        0
+       ],
+       "text": "9 flips",
+       "size": 16,
+       "dy": 13
+      },
+      {
+       "note": "x4",
+       "chart": "ch",
+       "at": [
+        4,
+        0
+       ],
+       "text": "16 flips",
+       "size": 16,
+       "dy": 13
+      }
+     ]
+    },
+    {
+     "say": "Look at the pattern. Sixteen flips, but only four steps. The distance grows with the square root of the number of flips, and four is the square root of sixteen.",
+     "do": [
+      {
+       "note": "sq",
+       "x": 738,
+       "y": 300,
+       "text": "√16 = 4",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Prices behave roughly like that too. Four times as long gives you only twice the random wobble.",
+     "do": [
+      {
+       "pulse": "sq"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A straight line and a curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An edge is different. An edge means a small, real advantage, a gain you'd expect on average. And an edge doesn't cancel, because it pushes the same way every day.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a straight line and a curve",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "ch",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 320,
+       "title": "percent gained or moved",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        0,
+        45
+       ],
+       "yt": [
+        [
+         16,
+         "16"
+        ],
+        [
+         32,
+         "32"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1 year"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4 years"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take the course's example. An edge worth 8% a year. Double the time and you double the gain, so it's a straight line.",
+     "speak": "Take the course's example. An edge worth 8 percent a year. Double the time and you double the gain, so it's a straight line.",
+     "do": [
+      {
+       "series": "e",
+       "chart": "ch",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         5,
+         40
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "en",
+       "chart": "ch",
+       "at": [
+        3.0,
+        15
+       ],
+       "text": "expected gain",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now the market around it. It typically swings about 16% in a year, up or down. That swing is called volatility. Because it grows with the square root of time, it draws a curve that starts fast and then flattens.",
+     "speak": "Now the market around it. It typically swings about 16 percent in a year, up or down. That swing is called volatility. Because it grows with the square root of time, it draws a curve that starts fast and then flattens.",
+     "do": [
+      {
+       "series": "n",
+       "chart": "ch",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         0.01,
+         1.6
+        ],
+        [
+         0.04,
+         3.2
+        ],
+        [
+         0.09,
+         4.8
+        ],
+        [
+         0.16,
+         6.4
+        ],
+        [
+         0.25,
+         8.0
+        ],
+        [
+         0.4,
+         10.1193
+        ],
+        [
+         0.6,
+         12.3935
+        ],
+        [
+         0.8,
+         14.3108
+        ],
+        [
+         1.0,
+         16.0
+        ],
+        [
+         1.25,
+         17.8885
+        ],
+        [
+         1.5,
+         19.5959
+        ],
+        [
+         1.75,
+         21.166
+        ],
+        [
+         2.0,
+         22.6274
+        ],
+        [
+         2.25,
+         24.0
+        ],
+        [
+         2.5,
+         25.2982
+        ],
+        [
+         2.75,
+         26.533
+        ],
+        [
+         3.0,
+         27.7128
+        ],
+        [
+         3.25,
+         28.8444
+        ],
+        [
+         3.5,
+         29.9333
+        ],
+        [
+         3.75,
+         30.9839
+        ],
+        [
+         4.0,
+         32.0
+        ],
+        [
+         4.25,
+         32.9848
+        ],
+        [
+         4.5,
+         33.9411
+        ],
+        [
+         4.75,
+         34.8712
+        ],
+        [
+         5.0,
+         35.7771
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "nn",
+       "chart": "ch",
+       "at": [
+        1.9,
+        28.5
+       ],
+       "text": "typical random move",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Look at the left edge of the picture. Right at the start, the red curve has already shot up, and the green line has barely left the floor. That corner is where day trading lives.",
+     "do": [
+      {
+       "note": "cr",
+       "chart": "ch",
+       "at": [
+        0.12,
+        38
+       ],
+       "text": "days live here",
+       "size": 18,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "line": "cl",
+       "points": [
+        [
+         130,
+         172
+        ],
+        [
+         112,
+         300
+        ]
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then the green line catches up. They meet at four years, at 32% each. Only after that is the edge bigger than the typical swing.",
+     "speak": "Then the green line catches up. They meet at four years, at 32 percent each. Only after that is the edge bigger than the typical swing.",
+     "do": [
+      {
+       "dot": "d",
+       "chart": "ch",
+       "at": [
+        4,
+        32
+       ],
+       "dx": -6,
+       "dy": -24,
+       "size": 18,
+       "anchor": "end",
+       "text": "equal at 4 years",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One day, worked out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put numbers on that left corner. How big is this edge in a single day, and how big is the noise?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one day, worked out",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "e",
+       "x": 60,
+       "y": 85,
+       "w": 325,
+       "h": 110,
+       "text": "the edge, one day",
+       "size": 22,
+       "sub": "?",
+       "tone": "green"
+      },
+      {
+       "box": "n",
+       "x": 415,
+       "y": 85,
+       "w": 325,
+       "h": 110,
+       "text": "the noise, one day",
+       "size": 22,
+       "sub": "?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A year has about 252 trading days. The edge adds up evenly, so we just divide. 8% divided by 252 is about 0.03%.",
+     "speak": "A year has about 252 trading days. The edge adds up evenly, so we just divide. 8 percent divided by 252 is about 0.03 percent.",
+     "do": [
+      {
+       "eq": "q1",
+       "x": 222,
+       "y": 235,
+       "size": 24,
+       "parts": [
+        [
+         "8% ÷ 252 = ",
+         null
+        ],
+        [
+         "0.03%",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "sub": "e",
+       "text": "0.03%"
+      }
+     ]
+    },
+    {
+     "say": "The noise goes with the square root. The square root of 252 is about 15.9. So 16% divided by 15.9 is about 1%.",
+     "speak": "The noise goes with the square root. The square root of 252 is about 15.9. So 16 percent divided by 15.9 is about 1 percent.",
+     "do": [
+      {
+       "eq": "q2",
+       "x": 577,
+       "y": 235,
+       "size": 24,
+       "parts": [
+        [
+         "16% ÷ √252 = ",
+         null
+        ],
+        [
+         "1.01%",
+         "r",
+         "red"
+        ]
+       ]
+      },
+      {
+       "sub": "n",
+       "text": "1.01%"
+      }
+     ]
+    },
+    {
+     "say": "Before I tell you, have a guess. On a single day, how many times bigger is the noise than the edge?",
+     "ask": {
+      "q": "On one day, how many times bigger is the noise than the edge?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "gq",
+       "x": 400,
+       "y": 320,
+       "text": "noise is how many times bigger?",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "About 32 times. One day of a genuinely good edge is about thirty parts dog and one part owner.",
+     "do": [
+      {
+       "hide": "gq"
+      },
+      {
+       "box": "r",
+       "x": 180,
+       "y": 295,
+       "w": 440,
+       "h": 105,
+       "text": "about 32 times bigger",
+       "size": 26,
+       "sub": "1.01% against 0.03%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And remember, this is a good edge. Making 8% a year from skill alone would be an excellent result.",
+     "speak": "And remember, this is a good edge. Making 8 percent a year from skill alone would be an excellent result.",
+     "do": [
+      {
+       "pulse": "r"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Edge against noise, by holding time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do that sum for longer holding periods. Divide the gain by the noise, and you get one number. Higher is better.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "edge against noise, by holding time",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "ch",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 290,
+       "title": "expected gain ÷ typical random move",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        0,
+        1.2
+       ]
+      },
+      {
+       "bars": "b1",
+       "chart": "ch",
+       "data": [
+        [
+         1,
+         0.0315,
+         "0.03",
+         "red"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x1",
+       "chart": "ch",
+       "at": [
+        1,
+        0
+       ],
+       "text": "one day",
+       "size": 18,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "One day gives 0.03. One month gives 0.14. Better, but still tiny.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "ch",
+       "data": [
+        [
+         2,
+         0.144,
+         "0.14",
+         "red"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x2",
+       "chart": "ch",
+       "at": [
+        2,
+        0
+       ],
+       "text": "one month",
+       "size": 18,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "One year gives 0.5. The swing is still twice the size of the gain. Four years gives exactly 1.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "ch",
+       "data": [
+        [
+         3,
+         0.5,
+         "0.50",
+         "amber"
+        ],
+        [
+         4,
+         1,
+         "1.00",
+         "green"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x3",
+       "chart": "ch",
+       "at": [
+        3,
+        0
+       ],
+       "text": "one year",
+       "size": 18,
+       "dy": 14
+      },
+      {
+       "note": "x4",
+       "chart": "ch",
+       "at": [
+        4,
+        0
+       ],
+       "text": "four years",
+       "size": 18,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "Nothing about the skill changed between those bars. Same edge, same market. The only thing that changed is how long you let it work.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 405,
+       "text": "same skill, different holding time",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What a winning day tells you",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's what that means for your own results. Suppose you really do have this edge. What's the chance that tomorrow is an up day?",
+     "ask": {
+      "q": "With a real 8% a year edge, what is the chance tomorrow is an up day?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what a winning day tells you",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "d",
+       "name": "dice",
+       "x": 340,
+       "y": 110,
+       "s": 1.2,
+       "label": "tomorrow",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "About 51%. It's almost a coin flip. Those are our own numbers, and they assume tidy, bell-shaped returns.",
+     "speak": "About 51 percent. It's almost a coin flip. Those are our own numbers, and they assume tidy, bell-shaped returns.",
+     "do": [
+      {
+       "hide": "d"
+      },
+      {
+       "chart": "ch",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 260,
+       "title": "chance of being ahead, with a real edge",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        110
+       ],
+       "yt": [
+        [
+         50,
+         "50"
+        ]
+       ]
+      },
+      {
+       "bars": "b1",
+       "chart": "ch",
+       "data": [
+        [
+         1,
+         51,
+         "51%",
+         "red"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "note": "x1",
+       "chart": "ch",
+       "at": [
+        1,
+        0
+       ],
+       "text": "after a day",
+       "size": 18,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "After a year, about 69%. After four years, about 84%. So even with a real edge, nearly one year in three loses money.",
+     "speak": "After a year, about 69 percent. After four years, about 84 percent. So even with a real edge, nearly one year in three loses money.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "ch",
+       "data": [
+        [
+         2,
+         69,
+         "69%",
+         "amber"
+        ],
+        [
+         3,
+         84,
+         "84%",
+         "green"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "note": "x2",
+       "chart": "ch",
+       "at": [
+        2,
+        0
+       ],
+       "text": "after a year",
+       "size": 18,
+       "dy": 14
+      },
+      {
+       "note": "x3",
+       "chart": "ch",
+       "at": [
+        3,
+        0
+       ],
+       "text": "after four years",
+       "size": 18,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "Now turn it round. If a good trader wins 51 days in a hundred and a lucky one wins 50, can you tell them apart in a week? You can't. A good week proves nothing, and a bad week proves nothing either.",
+     "do": [
+      {
+       "box": "m",
+       "x": 110,
+       "y": 360,
+       "w": 580,
+       "h": 65,
+       "text": "one good week proves nothing",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The second way out: many bets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There is another way to beat the noise. Instead of waiting longer, make many separate bets, so the luck in one cancels the luck in another.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the second way out: many bets",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "dice",
+       "x": 90,
+       "y": 90,
+       "s": 0.8,
+       "label": "one bet",
+       "tone": "red"
+      },
+      {
+       "icon": "b1",
+       "name": "dice",
+       "x": 330,
+       "y": 85,
+       "s": 0.42,
+       "tone": "green"
+      },
+      {
+       "icon": "b2",
+       "name": "dice",
+       "x": 390,
+       "y": 85,
+       "s": 0.42,
+       "tone": "green"
+      },
+      {
+       "icon": "b3",
+       "name": "dice",
+       "x": 450,
+       "y": 85,
+       "s": 0.42,
+       "tone": "green"
+      },
+      {
+       "icon": "b4",
+       "name": "dice",
+       "x": 330,
+       "y": 137,
+       "s": 0.42,
+       "tone": "green"
+      },
+      {
+       "icon": "b5",
+       "name": "dice",
+       "x": 390,
+       "y": 137,
+       "s": 0.42,
+       "tone": "green"
+      },
+      {
+       "icon": "b6",
+       "name": "dice",
+       "x": 450,
+       "y": 137,
+       "s": 0.42,
+       "tone": "green"
+      },
+      {
+       "note": "mb",
+       "x": 410,
+       "y": 200,
+       "text": "many bets",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A casino does this. It has a small edge on every spin and thousands of spins a night. Fifty separate bets improve your ratio by the square root of fifty, which is about 7 times.",
+     "do": [
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 610,
+       "y": 90,
+       "s": 0.8,
+       "label": "the casino",
+       "tone": "amber"
+      },
+      {
+       "box": "s7",
+       "x": 60,
+       "y": 240,
+       "w": 320,
+       "h": 90,
+       "text": "50 separate bets",
+       "size": 22,
+       "sub": "7 times better",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But they must be truly separate. If you buy ten technology shares, you haven't made ten bets. You've made something close to one bet, ten times over.",
+     "do": [
+      {
+       "box": "one",
+       "x": 420,
+       "y": 240,
+       "w": 320,
+       "h": 90,
+       "text": "10 tech shares",
+       "size": 22,
+       "sub": "close to one bet",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And it doesn't take much overlap to spoil it. Give those fifty bets a small average correlation of 0.1, which means they lean the same way just a little. The improvement drops from 7 times to about 2.9.",
+     "do": [
+      {
+       "sub": "s7",
+       "text": "only 2.9 times better"
+      },
+      {
+       "note": "co",
+       "x": 220,
+       "y": 360,
+       "text": "if they overlap a little (0.1)",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And every one of those bets has to be paid for. Which brings us to costs.",
+     "do": [
+      {
+       "icon": "ca",
+       "name": "cash",
+       "x": 550,
+       "y": 350,
+       "s": 0.6,
+       "sym": "$",
+       "tone": "amber"
+      },
+      {
+       "note": "cb",
+       "x": 450,
+       "y": 382,
+       "text": "50 bets, 50 bills",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The toll on every trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of a motorway with a toll booth. You pay to get on, and it doesn't matter whether your trip was worth it. Trading is the same.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the toll on every trade",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "rd",
+       "points": [
+        [
+         60,
+         190
+        ],
+        [
+         740,
+         190
+        ]
+       ]
+      },
+      {
+       "icon": "bo",
+       "name": "house",
+       "x": 350,
+       "y": 75,
+       "s": 0.8,
+       "tone": "amber"
+      },
+      {
+       "chip": "car",
+       "x": 110,
+       "y": 172,
+       "text": "trade",
+       "tone": "blue"
+      },
+      {
+       "move": "car",
+       "x": 680,
+       "y": 172
+      }
+     ]
+    },
+    {
+     "say": "The spread is the gap between the price you can buy at and the price you can sell at. You lose it the moment you're in.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 220,
+       "w": 330,
+       "h": 85,
+       "text": "spread",
+       "size": 20,
+       "sub": "buy high, sell lower",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Slippage is the price moving while your order is being filled. Market impact is your own order pushing the price away from you, which matters if you're big.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 220,
+       "w": 330,
+       "h": 85,
+       "text": "slippage",
+       "size": 20,
+       "sub": "it moves while you wait",
+       "tone": "red"
+      },
+      {
+       "box": "s3",
+       "x": 60,
+       "y": 325,
+       "w": 330,
+       "h": 85,
+       "text": "market impact",
+       "size": 20,
+       "sub": "your order moves it",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And opportunity cost is your money sitting in a trade that does nothing, when it could be somewhere better.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 410,
+       "y": 325,
+       "w": 330,
+       "h": 85,
+       "text": "opportunity cost",
+       "size": 20,
+       "sub": "money stuck doing nothing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Going in and coming out again is called a round trip. The tolls look small. A round trip in a big market might cost 0.02% of the trade. The question is how often you drive through.",
+     "speak": "Going in and coming out again is called a round trip. The tolls look small. A round trip in a big market might cost 0.02 percent of the trade. The question is how often you drive through.",
+     "do": [
+      {
+       "pulse": "bo"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What a habit costs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So let's use that figure, 0.02% a round trip, and put the whole account in each time. That's the course's example.",
+     "speak": "So let's use that figure, 0.02 percent a round trip, and put the whole account in each time. That's the course's example.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what a habit costs",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "ch",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 290,
+       "title": "cost of the habit, percent a year",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        0,
+        30
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Once a month is 12 round trips. That's 0.24% a year. You'd hardly notice. Once a week, about 1%.",
+     "speak": "Once a month is 12 round trips. That's 0.24 percent a year. You'd hardly notice. Once a week, about 1 percent.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "ch",
+       "data": [
+        [
+         1,
+         0.24,
+         "0.24%",
+         "green"
+        ],
+        [
+         2,
+         1.04,
+         "1%",
+         "green"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x1",
+       "chart": "ch",
+       "at": [
+        1,
+        0
+       ],
+       "text": "monthly",
+       "size": 18,
+       "dy": 14
+      },
+      {
+       "note": "x2",
+       "chart": "ch",
+       "at": [
+        2,
+        0
+       ],
+       "text": "weekly",
+       "size": 18,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "Now you try one. Five round trips a day, 250 days a year. What does that cost in a year?",
+     "ask": {
+      "q": "Five round trips a day at 0.02% each, 250 days. What is the yearly cost?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "q",
+       "chart": "ch",
+       "at": [
+        4,
+        14
+       ],
+       "text": "?",
+       "size": 46,
+       "tone": "purple"
+      },
+      {
+       "note": "x4",
+       "chart": "ch",
+       "at": [
+        4,
+        0
+       ],
+       "text": "five a day",
+       "size": 18,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "Five times 250 is 1,250 trips. Times 0.02% is 25% a year. And once a day is 5%.",
+     "speak": "Five times 250 is 1250 trips. Times 0.02 percent is 25 percent a year. And once a day is 5 percent.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "bars": "b2",
+       "chart": "ch",
+       "data": [
+        [
+         3,
+         5,
+         "5%",
+         "amber"
+        ],
+        [
+         4,
+         25,
+         "25%",
+         "red"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x3",
+       "chart": "ch",
+       "at": [
+        3,
+        0
+       ],
+       "text": "daily",
+       "size": 18,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "The toll never changed. Only the habit did. Put it beside our 8% edge. At this cost, 400 round trips a year eats the whole 8%, and that's fewer than two a day.",
+     "speak": "The toll never changed. Only the habit did. Put it beside our 8 percent edge. At this cost, 400 round trips a year eats the whole 8 percent, and that's fewer than two a day.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 405,
+       "text": "400 round trips a year = the whole 8% edge",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The double penalty",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put the two halves together. Along the bottom, how long you hold. On the left, day trades. On the right, trades held for months.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the double penalty",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "ax",
+       "points": [
+        [
+         80,
+         375
+        ],
+        [
+         730,
+         375
+        ]
+       ]
+      },
+      {
+       "note": "l1",
+       "x": 170,
+       "y": 400,
+       "text": "minutes",
+       "size": 20
+      },
+      {
+       "note": "l2",
+       "x": 400,
+       "y": 400,
+       "text": "weeks",
+       "size": 20
+      },
+      {
+       "note": "l3",
+       "x": 630,
+       "y": 400,
+       "text": "months",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "On the left, noise is huge compared with your edge. That's penalty one.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 50,
+       "y": 80,
+       "w": 240,
+       "h": 85,
+       "text": "mostly noise",
+       "size": 22,
+       "sub": "penalty one",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On the left, you also pay the toll most often. That's penalty two. Both land on the same person at the same time.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 50,
+       "y": 185,
+       "w": 240,
+       "h": 85,
+       "text": "the biggest bill",
+       "size": 22,
+       "sub": "penalty two",
+       "tone": "red"
+      },
+      {
+       "icon": "w",
+       "name": "person",
+       "x": 135,
+       "y": 290,
+       "s": 0.7,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Move to the right, and both get easier together. Less noise for the same edge, and fewer tolls.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 510,
+       "y": 80,
+       "w": 240,
+       "h": 85,
+       "text": "the edge shows",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "g2",
+       "x": 510,
+       "y": 185,
+       "w": 240,
+       "h": 85,
+       "text": "few tolls",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "move": "w",
+       "x": 595,
+       "y": 290
+      }
+     ]
+    },
+    {
+     "say": "That doesn't mean nobody can trade fast. Some firms do it very well, with tiny costs and thousands of separate bets. It means a person paying normal costs, with a few trades, is playing the hardest version of the game.",
+     "do": [
+      {
+       "note": "hv",
+       "x": 400,
+       "y": 175,
+       "text": "the hardest\nversion of\nthe game",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How long must you hold?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a sum you can do for any idea. The idea makes 4 units a day, on average. A round trip costs 5 units. A unit here is a basis point, one hundredth of a percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how long must you hold?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "g",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 85,
+       "text": "gain per day",
+       "size": 22,
+       "sub": "4 units",
+       "tone": "green"
+      },
+      {
+       "box": "k",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 85,
+       "text": "cost to get in and out",
+       "size": 22,
+       "sub": "5 units",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Break-even is the cost divided by the daily gain. 5 divided by 4 is one and a quarter days. Close it any sooner and, on average, you've worked for nothing.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 205,
+       "size": 32,
+       "parts": [
+        [
+         "5 ÷ 4 = ",
+         null
+        ],
+        [
+         "1.25 days",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "qn",
+       "x": 400,
+       "y": 245,
+       "text": "break-even",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Hold for five days instead. The gain is 4 times 5, which is 20. Take off the cost of 5, and you keep 15.",
+     "do": [
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 300,
+       "size": 32,
+       "parts": [
+        [
+         "4 × 5 − 5 = ",
+         null
+        ],
+        [
+         "15",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now be honest about the noise. If the market wobbles 60 units a day, then over five days it wobbles about 134. So you expect to make 15, inside a swing of 134.",
+     "do": [
+      {
+       "box": "n",
+       "x": 150,
+       "y": 345,
+       "w": 500,
+       "h": 70,
+       "text": "15 of gain inside 134 of noise",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So break-even isn't a target. It's the floor. Below it, the idea can't pay, whatever the chart looks like.",
+     "do": [
+      {
+       "hide": "qn"
+      },
+      {
+       "note": "fl",
+       "x": 400,
+       "y": 245,
+       "text": "the floor, not the target",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: the euro in 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a real owner and dog. On the first of November 2021, one euro bought about 1.16 dollars. By the 27th of September 2022, it bought 0.96. That's a fall of about 17%.",
+     "speak": "Here's a real owner and dog. On the first of November 2021, one euro bought about 1.16 dollars. By the 27th of September 2022, it bought 0.96. That's a fall of about 17 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: the euro in 2022",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "ch",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 255,
+       "title": "dollars for one euro",
+       "xd": [
+        0,
+        12
+       ],
+       "yd": [
+        0.93,
+        1.2
+       ],
+       "yt": [
+        [
+         0.96,
+         "0.96"
+        ],
+        [
+         1.16,
+         "1.16"
+        ]
+       ],
+       "xt": [
+        [
+         0.4,
+         "Nov 21"
+        ],
+        [
+         6,
+         "May 22"
+        ],
+        [
+         11,
+         "Sep 22"
+        ]
+       ],
+       "pl": 52,
+       "pr": 30
+      },
+      {
+       "series": "e",
+       "chart": "ch",
+       "pts": [
+        [
+         0.0,
+         1.1591
+        ],
+        [
+         0.2301,
+         1.159
+        ],
+        [
+         0.4602,
+         1.1421
+        ],
+        [
+         0.6903,
+         1.126
+        ],
+        [
+         0.9204,
+         1.1261
+        ],
+        [
+         1.1506,
+         1.1282
+        ],
+        [
+         1.3807,
+         1.1298
+        ],
+        [
+         1.6108,
+         1.1298
+        ],
+        [
+         1.8409,
+         1.1329
+        ],
+        [
+         2.071,
+         1.129
+        ],
+        [
+         2.3011,
+         1.1328
+        ],
+        [
+         2.7613,
+         1.131
+        ],
+        [
+         2.9915,
+         1.1212
+        ],
+        [
+         3.2216,
+         1.1434
+        ],
+        [
+         3.4517,
+         1.1306
+        ],
+        [
+         3.9119,
+         1.1224
+        ],
+        [
+         4.142,
+         1.086
+        ],
+        [
+         4.3721,
+         1.0979
+        ],
+        [
+         4.6022,
+         1.1048
+        ],
+        [
+         4.8323,
+         1.0977
+        ],
+        [
+         5.0625,
+         1.0992
+        ],
+        [
+         5.2926,
+         1.0875
+        ],
+        [
+         5.5227,
+         1.0785
+        ],
+        [
+         5.7528,
+         1.0703
+        ],
+        [
+         5.9829,
+         1.0521
+        ],
+        [
+         6.213,
+         1.0559
+        ],
+        [
+         6.4431,
+         1.042
+        ],
+        [
+         6.6732,
+         1.0668
+        ],
+        [
+         7.1335,
+         1.0699
+        ],
+        [
+         7.3636,
+         1.0436
+        ],
+        [
+         7.8238,
+         1.0601
+        ],
+        [
+         8.284,
+         1.0088
+        ],
+        [
+         8.5141,
+         1.016
+        ],
+        [
+         8.7442,
+         1.0211
+        ],
+        [
+         8.9744,
+         1.027
+        ],
+        [
+         9.2045,
+         1.0207
+        ],
+        [
+         9.4346,
+         1.0186
+        ],
+        [
+         9.6647,
+         0.9936
+        ],
+        [
+         9.8948,
+         1.0
+        ],
+        [
+         10.355,
+         1.0129
+        ],
+        [
+         10.5851,
+         1.0003
+        ],
+        [
+         10.8153,
+         0.9623
+        ],
+        [
+         10.8481,
+         0.9616
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d1",
+       "chart": "ch",
+       "at": [
+        0,
+        1.1591
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d2",
+       "chart": "ch",
+       "at": [
+        10.848126232741617,
+        0.9616
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The owner was easy to name. American interest rates were rising much faster than European ones, and Europe had an energy crisis. Both changed slowly, over months.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 470,
+       "y": 105,
+       "s": 0.55,
+       "tone": "amber"
+      },
+      {
+       "icon": "f",
+       "name": "fire",
+       "x": 540,
+       "y": 105,
+       "s": 0.55,
+       "tone": "red"
+      },
+      {
+       "note": "bn",
+       "x": 665,
+       "y": 122,
+       "text": "rates\nand energy",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But along the way, the euro went up in 18 of those 47 weeks. Anybody watching five minute candles had plenty of reasons to buy. The dog was very busy that year.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 355,
+       "w": 680,
+       "h": 65,
+       "text": "down 17%, yet up in 18 of 47 weeks",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It's a tidy example, and we're choosing it afterwards. Nobody could see the finish in November. The point is only this. The big move had a slow cause, and the slow cause wasn't in the candles.",
+     "do": [
+      {
+       "pulse": "m"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where do you find out you are wrong?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most ideas are wrong. That's normal, for everyone. So what matters is where you find out.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where do you find out you are wrong?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "i1",
+       "name": "bolt",
+       "x": 70,
+       "y": 95,
+       "s": 0.6,
+       "label": "an idea",
+       "tone": "amber"
+      },
+      {
+       "icon": "i2",
+       "name": "bolt",
+       "x": 70,
+       "y": 260,
+       "s": 0.6,
+       "label": "an idea",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Trader one tests on past data first. In the course's example, a bad idea is caught in about two weeks, and it has cost nothing but time.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 220,
+       "y": 85,
+       "w": 300,
+       "h": 85,
+       "text": "test on past data",
+       "size": 22,
+       "sub": "about 2 weeks",
+       "tone": "green"
+      },
+      {
+       "box": "c1",
+       "x": 570,
+       "y": 85,
+       "w": 170,
+       "h": 85,
+       "text": "cost",
+       "size": 22,
+       "sub": "$0",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "i1",
+        "t1"
+       ]
+      },
+      {
+       "arrow": [
+        "t1",
+        "c1"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Trader two goes straight to a live account. The same bad idea takes about six months to give itself away, and the account is down 22% by then.",
+     "speak": "Trader two goes straight to a live account. The same bad idea takes about six months to give itself away, and the account is down 22 percent by then.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 220,
+       "y": 250,
+       "w": 300,
+       "h": 85,
+       "text": "trade it live",
+       "size": 22,
+       "sub": "about 6 months",
+       "tone": "red"
+      },
+      {
+       "box": "c2",
+       "x": 570,
+       "y": 250,
+       "w": 170,
+       "h": 85,
+       "text": "cost",
+       "size": 22,
+       "sub": "−22%",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "i2",
+        "t2"
+       ]
+      },
+      {
+       "arrow": [
+        "t2",
+        "c2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Count what happens over a year. At two weeks each, one person can check about 26 ideas. The other checks two. That's thirteen times as many chances to find a good one.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 370,
+       "y": 195,
+       "text": "about 26 ideas a year",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 370,
+       "y": 360,
+       "text": "2 ideas a year",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The course's example starts with 52 ideas. After three rounds of testing, four go live, and they start small. Forty-eight were thrown away, and none of them lost any money.",
+     "do": [
+      {
+       "note": "fu",
+       "x": 400,
+       "y": 410,
+       "text": "52 ideas → 48 thrown away free → 4 go live",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: Knight Capital",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What does it look like when you find the fault live? The first of August 2012. Knight Capital was one of the biggest share trading firms in America.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Knight Capital, 2012",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "k",
+       "name": "govt",
+       "x": 70,
+       "y": 75,
+       "s": 0.9,
+       "label": "Knight Capital",
+       "tone": "blue"
+      },
+      {
+       "icon": "cl",
+       "name": "clock",
+       "x": 345,
+       "y": 75,
+       "s": 0.9,
+       "label": "1 August 2012"
+      }
+     ]
+    },
+    {
+     "say": "That morning it put new software on its eight servers. Seven got the new code. One was missed, and it still had an old routine that nobody used any more.",
+     "do": [
+      {
+       "box": "s0",
+       "x": 60,
+       "y": 225,
+       "w": 72,
+       "h": 55,
+       "text": "1",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "s1",
+       "x": 146,
+       "y": 225,
+       "w": 72,
+       "h": 55,
+       "text": "2",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "s2",
+       "x": 232,
+       "y": 225,
+       "w": 72,
+       "h": 55,
+       "text": "3",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "s3",
+       "x": 318,
+       "y": 225,
+       "w": 72,
+       "h": 55,
+       "text": "4",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "s4",
+       "x": 404,
+       "y": 225,
+       "w": 72,
+       "h": 55,
+       "text": "5",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "s5",
+       "x": 490,
+       "y": 225,
+       "w": 72,
+       "h": 55,
+       "text": "6",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "s6",
+       "x": 576,
+       "y": 225,
+       "w": 72,
+       "h": 55,
+       "text": "7",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "s7",
+       "x": 662,
+       "y": 225,
+       "w": 72,
+       "h": 55,
+       "text": "8",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "sn",
+       "x": 698,
+       "y": 300,
+       "text": "missed",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The market opened, and the old routine woke up. It fired off orders nobody wanted, in about 150 different shares.",
+     "do": [
+      {
+       "icon": "fi",
+       "name": "fire",
+       "x": 653,
+       "y": 75,
+       "s": 0.9,
+       "label": "orders pour out",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It ran for about 45 minutes. It cost more than $400 million. Within days, the firm needed rescue money to survive.",
+     "speak": "It ran for about 45 minutes. It cost more than 400 million dollars. Within days, the firm needed rescue money to survive.",
+     "do": [
+      {
+       "box": "l",
+       "x": 150,
+       "y": 325,
+       "w": 480,
+       "h": 95,
+       "text": "45 minutes",
+       "size": 26,
+       "sub": "more than $400 million",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now, that was a software fault, not a bad trading idea. But the shape of the bill is the same. The first real test was the live market, and the live market charges for lessons.",
+     "do": [
+      {
+       "pulse": "l"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Testing takes the blindfold off",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a second gift from testing. Imagine two traders who are both down 15%. Same number on the screen.",
+     "speak": "There's a second gift from testing. Imagine two traders who are both down 15 percent. Same number on the screen.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "testing takes the blindfold off",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "p1",
+       "name": "person",
+       "x": 165,
+       "y": 85,
+       "s": 0.9,
+       "label": "tested",
+       "tone": "green"
+      },
+      {
+       "icon": "p2",
+       "name": "person",
+       "x": 545,
+       "y": 85,
+       "s": 0.9,
+       "label": "not tested",
+       "tone": "red"
+      },
+      {
+       "box": "m",
+       "x": 310,
+       "y": 100,
+       "w": 180,
+       "h": 75,
+       "text": "−15%",
+       "size": 32,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The first one looks up the past record. The worst fall in the test was 22%. There were eight falls like today's, and all eight recovered. So 15% is unpleasant, but it's inside the map.",
+     "speak": "The first one looks up the past record. The worst fall in the test was 22 percent. There were eight falls like today's, and all eight recovered. So 15 percent is unpleasant, but it's inside the map.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 45,
+       "y": 240,
+       "w": 335,
+       "h": 110,
+       "text": "worst before: −22%",
+       "size": 22,
+       "sub": "8 of 8 recovered",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The second one has nothing to compare it with. Is this normal? Is it broken? What would you do in that chair, and what would you wish you knew?",
+     "ask": {
+      "q": "You are down 15% with no tested history. What do you wish you knew?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 240,
+       "w": 335,
+       "h": 110,
+       "text": "worst before: ?",
+       "size": 22,
+       "sub": "normal, or broken?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "You'd wish you knew what a bad patch usually looks like. Without that, people quit near the bottom, or hang on to something that really is broken. They can't tell which one they're in.",
+     "do": [
+      {
+       "pulse": "b2"
+      }
+     ]
+    },
+    {
+     "say": "One warning. The past worst isn't a guarantee. Eight out of eight doesn't promise the ninth.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 395,
+       "text": "a map, not a promise",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where this idea stops",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the honest part. It's easy to hear all this and decide, so I'll just hold for longer and it will work out. That's the trap.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where this idea stops",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 345,
+       "y": 70,
+       "s": 0.9,
+       "label": "the trap",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Our table started by assuming an edge of 8%. If your real edge is zero, then zero times four years is still zero. Time helps you see an edge. It never makes one.",
+     "speak": "Our table started by assuming an edge of 8 percent. If your real edge is zero, then zero times four years is still zero. Time helps you see an edge. It never makes one.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 215,
+       "size": 32,
+       "parts": [
+        [
+         "0% × 4 years = ",
+         null
+        ],
+        [
+         "0%",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And knowing that macro drives prices is not the same as knowing what comes next. We tested one version of that.",
+     "do": [
+      {
+       "box": "bt",
+       "x": 50,
+       "y": 260,
+       "w": 320,
+       "h": 95,
+       "text": "our test",
+       "size": 21,
+       "sub": "11 markets, 2012 to 2026",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "We asked whether a big move in interest rates, the dollar or risk appetite tells you where a market goes over the next two to twelve months. We found nothing, at all four time spans we checked.",
+     "do": [
+      {
+       "box": "r",
+       "x": 430,
+       "y": 260,
+       "w": 320,
+       "h": 95,
+       "text": "big macro move, then?",
+       "size": 21,
+       "sub": "nothing found",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "bt",
+        "r"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That test rules out a large effect across the board. It couldn't rule out a small one, or one in a single market. So macro explains a lot, after the fact. Using it to predict still has to be earned, one tested idea at a time.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 400,
+       "text": "explains a lot, predicts only if tested",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pull it together. Prices have a slow owner and a busy dog. The owner is mostly macro: growth, inflation and interest rates.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 58,
+       "text": "1. slow signal, busy noise",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "An edge grows with time. Noise grows only with the square root of time. In one day, a good edge is buried about 32 to one.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 147,
+       "w": 680,
+       "h": 58,
+       "text": "2. time favours the edge, if there is one",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Costs don't care whether you were right. Five round trips a day can cost 25% a year.",
+     "speak": "Costs don't care whether you were right. Five round trips a day can cost 25 percent a year.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 219,
+       "w": 680,
+       "h": 58,
+       "text": "3. count the tolls before you count the wins",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And find your mistakes on past data, where they're free, not in a live account.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 60,
+       "y": 291,
+       "w": 680,
+       "h": 58,
+       "text": "4. test first, trade small, trade later",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Last question. Someone shows you a brilliant month and asks if they've found an edge. What two things do you ask them first?",
+     "ask": {
+      "q": "Someone shows you one brilliant month. What two things do you ask first?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 395,
+       "text": "one brilliant month: what do you ask?",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Ask how many separate bets it was, and what it made after costs. One month is mostly dog. In the next class we follow the owner, and see who moves first when the news breaks.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "a",
+       "x": 400,
+       "y": 395,
+       "text": "how many separate bets? after costs?",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2848 @@
+{
+ "slug": "cog-open-interest-dealers-and-frameworks",
+ "title": "Open interest, part 2 of 2: dealers, gamma and the five frameworks",
+ "lesson": "../cog/lessons/open-interest-course.html",
+ "minutes": 17,
+ "blurb": "Delta and gamma from nothing, why the same pile of options can be a brake or an accelerator, the course's five frameworks with the win rate each one needs, and what happened when we tested them.",
+ "sources": [
+  "cog/lessons/open-interest-course.html (Lessons 05 and 06)",
+  "education/open-interest-course-notes.md",
+  "js/deskEvidence.js: wall-placebo, oi-strike-cross-section-hist-q1, expiry-cut-pin, oi-max-pain, gamma-regime-trades-fx, gex-range-es, gex-range-iv",
+  "SEC, Staff Report on Equity and Options Market Structure Conditions in Early 2021 (14 October 2021)"
+ ],
+ "scenes": [
+  {
+   "title": "Wall or trampoline?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Welcome back. In part 1 we found the biggest pile of calls on the map: 8,450 of them, at 1.1600. People call it a wall, and they say price will stop there.",
+     "speak": "Welcome back. In part 1 we found the biggest pile of calls on the map: 8450 of them, at one point one six. People call it a wall, and they say price will stop there.",
+     "do": [
+      {
+       "box": "pile",
+       "x": 300,
+       "y": 70,
+       "w": 200,
+       "h": 90,
+       "text": "8,450 calls",
+       "size": 26,
+       "sub": "at 1.1600",
+       "tone": "amber"
+      },
+      {
+       "note": "w",
+       "x": 590,
+       "y": 115,
+       "text": "\"a wall\"",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But why would a pile of paper stop a price? Nobody is standing at 1.1600 with a stop sign. If there is a force, something has to be buying or selling.",
+     "speak": "But why would a pile of paper stop a price? Nobody is standing at one point one six with a stop sign. If there is a force, something has to be buying or selling.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 90,
+       "y": 240,
+       "s": 1,
+       "label": "who is trading?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The usual answer is: the dealers. Banks and trading firms who hold options and keep adjusting their protection. That is a real thing, and it follows a rule you can work out.",
+     "do": [
+      {
+       "icon": "d",
+       "name": "bank",
+       "x": 350,
+       "y": 240,
+       "s": 1,
+       "label": "the dealers",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "d",
+        "pile"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "What I want to show you today is that the same rule can make that pile a wall or a trampoline. And the number on the map can't tell you which.",
+     "do": [
+      {
+       "note": "w1",
+       "x": 650,
+       "y": 260,
+       "text": "a brake?",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "note": "w2",
+       "x": 650,
+       "y": 310,
+       "text": "or an accelerator?",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A dealer does not want to bet",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with an ordinary bookmaker. A good one doesn't care who wins the race. If too much money comes in on one horse, they lay some of it off, and live on the small margin.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "a dealer is a careful bookmaker",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "scales",
+       "x": 350,
+       "y": 70,
+       "s": 1.1,
+       "label": "keep both sides level",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "An options dealer thinks the same way. A customer wants a call, so the dealer sells one. Now the dealer loses if price goes up. They never wanted that bet.",
+     "do": [
+      {
+       "box": "a",
+       "x": 50,
+       "y": 240,
+       "w": 330,
+       "h": 70,
+       "text": "sells a call to a customer",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "a2",
+       "x": 215,
+       "y": 335,
+       "text": "loses if price rises",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So they buy some of the future itself. If price goes up, the future gains what the option loses. That protection is called a hedge.",
+     "do": [
+      {
+       "box": "c",
+       "x": 420,
+       "y": 240,
+       "w": 330,
+       "h": 70,
+       "text": "buys some of the future",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "a",
+        "c"
+       ]
+      },
+      {
+       "note": "c2",
+       "x": 585,
+       "y": 335,
+       "text": "gains if price rises",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "How much of the future? That is the whole question, and the answer has a name: delta.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 400,
+       "text": "how much? = delta",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Delta: how much of a future",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Delta says how much of one future an option behaves like right now. Zero means it barely moves with the price. One means it moves exactly like the future.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "delta = the share of one future",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 65,
+       "w": 680,
+       "h": 290,
+       "title": "",
+       "xd": [
+        -300,
+        300
+       ],
+       "yd": [
+        0,
+        1.12
+       ],
+       "yt": [
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         -150,
+         "150 pips below"
+        ],
+        [
+         0,
+         "the strike"
+        ],
+        [
+         150,
+         "150 above"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         -300,
+         0.0074
+        ],
+        [
+         -280,
+         0.0114
+        ],
+        [
+         -260,
+         0.0173
+        ],
+        [
+         -240,
+         0.0255
+        ],
+        [
+         -220,
+         0.0368
+        ],
+        [
+         -200,
+         0.052
+        ],
+        [
+         -180,
+         0.0717
+        ],
+        [
+         -160,
+         0.0966
+        ],
+        [
+         -140,
+         0.1275
+        ],
+        [
+         -120,
+         0.1646
+        ],
+        [
+         -100,
+         0.2081
+        ],
+        [
+         -80,
+         0.2577
+        ],
+        [
+         -60,
+         0.3128
+        ],
+        [
+         -40,
+         0.3725
+        ],
+        [
+         -20,
+         0.4354
+        ],
+        [
+         0,
+         0.5
+        ],
+        [
+         20,
+         0.5646
+        ],
+        [
+         40,
+         0.6275
+        ],
+        [
+         60,
+         0.6872
+        ],
+        [
+         80,
+         0.7423
+        ],
+        [
+         100,
+         0.7919
+        ],
+        [
+         120,
+         0.8354
+        ],
+        [
+         140,
+         0.8725
+        ],
+        [
+         160,
+         0.9034
+        ],
+        [
+         180,
+         0.9283
+        ],
+        [
+         200,
+         0.948
+        ],
+        [
+         220,
+         0.9632
+        ],
+        [
+         240,
+         0.9745
+        ],
+        [
+         260,
+         0.9827
+        ],
+        [
+         280,
+         0.9886
+        ],
+        [
+         300,
+         0.9926
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here is our 1.1600 call with 5 days left, using a simple pricing rule. Far below the strike it is a long shot. 150 pips under, its delta is about 0.11.",
+     "speak": "Here is our one point one six call with 5 days left, using a simple pricing rule. Far below the strike it is a long shot. 150 pips under, its delta is about nought point one one.",
+     "do": [
+      {
+       "dot": "a",
+       "chart": "c",
+       "at": [
+        -150,
+        0.111
+       ],
+       "text": "0.11",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Right at the strike, it could go either way, and delta is a half. 150 pips above, it is nearly certain to pay, and delta is about 0.89.",
+     "speak": "Right at the strike, it could go either way, and delta is a half. 150 pips above, it is nearly certain to pay, and delta is about nought point eight nine.",
+     "do": [
+      {
+       "dot": "b",
+       "chart": "c",
+       "at": [
+        0,
+        0.5
+       ],
+       "text": "0.50",
+       "tone": "amber",
+       "dx": -26
+      },
+      {
+       "dot": "d",
+       "chart": "c",
+       "at": [
+        150,
+        0.889
+       ],
+       "text": "0.89",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On the euro future, one pip is worth $12.50 a contract. So what does a call with a delta of a half gain when price rises one pip?",
+     "speak": "On the euro future, one pip is worth 12 dollars 50 a contract. So what does a call with a delta of a half gain when price rises one pip?",
+     "ask": {
+      "q": "One pip is $12.50 on one future. What does a 0.50-delta call gain per pip?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 150,
+       "y": 378,
+       "w": 500,
+       "h": 50,
+       "text": "one pip = $12.50.  Half a future = ?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Half of it, $6.25. And so a dealer who sold that call buys half a future to stay level.",
+     "speak": "Half of it, 6 dollars 25. And so a dealer who sold that call buys half a future to stay level.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "q2",
+       "x": 150,
+       "y": 378,
+       "w": 500,
+       "h": 50,
+       "text": "0.50 × $12.50 = $6.25",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Gamma: the hedge goes stale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the catch. Look at that curve again. When price moves, delta moves. So a hedge that was right this morning is wrong this afternoon.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the hedge goes stale",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "m",
+       "x": 60,
+       "y": 80,
+       "w": 310,
+       "h": 80,
+       "text": "this morning",
+       "size": 22,
+       "sub": "delta 0.50",
+       "tone": "blue"
+      },
+      {
+       "box": "n",
+       "x": 430,
+       "y": 80,
+       "w": 310,
+       "h": 80,
+       "text": "after a 100-pip rise",
+       "size": 22,
+       "sub": "delta 0.79",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "m",
+        "n"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "How fast delta changes is called gamma. If delta is your speed, gamma is how hard you are pressing the pedal. A big gamma means a small move in price leaves the dealer with a lot of work to do.",
+     "do": [
+      {
+       "box": "g",
+       "x": 200,
+       "y": 190,
+       "w": 400,
+       "h": 60,
+       "text": "gamma = how fast delta changes",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Delta tells the dealer how much to hold. Gamma tells the dealer how much to trade when price moves. And trading is what might push a market.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 60,
+       "y": 290,
+       "w": 330,
+       "h": 70,
+       "text": "delta: how much to hold",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "g2",
+       "x": 410,
+       "y": 290,
+       "w": 330,
+       "h": 70,
+       "text": "gamma: how much to trade",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Gamma is biggest at the strike, where the outcome is most in doubt. Far away on either side, the answer is nearly settled, so there is little to adjust.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 405,
+       "text": "biggest at the strike, small far away",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The seller chases the price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's follow a dealer who sold the call. Price rises. Delta goes up. The hedge is now too small, so they buy more of the future.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "dealer SOLD the call",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "u",
+       "name": "up",
+       "x": 60,
+       "y": 75,
+       "s": 0.9,
+       "label": "price rises",
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 330,
+       "y": 90,
+       "w": 380,
+       "h": 70,
+       "text": "buys more",
+       "size": 26,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "u",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Price falls. Delta comes down. They hold too much, so they sell some.",
+     "do": [
+      {
+       "icon": "d",
+       "name": "down",
+       "x": 60,
+       "y": 215,
+       "s": 0.9,
+       "label": "price falls",
+       "tone": "red"
+      },
+      {
+       "box": "s",
+       "x": 330,
+       "y": 230,
+       "w": 380,
+       "h": 70,
+       "text": "sells some",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "d",
+        "s"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "See the pattern? They buy when it is going up, and sell when it is going down. They push the same way price is already moving. On its own, that is an accelerator.",
+     "do": [
+      {
+       "box": "k",
+       "x": 130,
+       "y": 345,
+       "w": 540,
+       "h": 70,
+       "text": "trades WITH the move: an accelerator",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The owner leans against it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now flip it. This time a customer sold the call, and the dealer bought it. The dealer gains when price rises, so to stay level they hold a short position in the future.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "dealer OWNS the call",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "o",
+       "x": 200,
+       "y": 75,
+       "w": 400,
+       "h": 54,
+       "text": "hedge = short the future",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Price rises, delta goes up, and the short has to get bigger. So what does this dealer do in a rally, buy or sell?",
+     "ask": {
+      "q": "The dealer OWNS the calls and price rises. Do they buy or sell the future?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "icon": "u",
+       "name": "up",
+       "x": 60,
+       "y": 150,
+       "s": 0.8,
+       "label": "price rises",
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 330,
+       "y": 155,
+       "w": 380,
+       "h": 64,
+       "text": "buys, or sells?",
+       "size": 24,
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "u",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "They sell. And when price falls, they buy some back.",
+     "do": [
+      {
+       "hide": "b"
+      },
+      {
+       "box": "b2",
+       "x": 330,
+       "y": 155,
+       "w": 380,
+       "h": 64,
+       "text": "sells",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "icon": "d",
+       "name": "down",
+       "x": 60,
+       "y": 265,
+       "s": 0.8,
+       "label": "price falls",
+       "tone": "red"
+      },
+      {
+       "box": "s",
+       "x": 330,
+       "y": 270,
+       "w": 380,
+       "h": 64,
+       "text": "buys",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "d",
+        "s"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Every trade is against the move. That is a brake. Same call, same strike, same delta, same size. The only thing that changed is which side of the contract the dealer is on.",
+     "do": [
+      {
+       "box": "k",
+       "x": 130,
+       "y": 378,
+       "w": 540,
+       "h": 56,
+       "text": "trades AGAINST the move: a brake",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Our 8,450 calls, in contracts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put real sizes on it, with the pile from part 1. 8,450 calls, 5 days left, and a dealer who sold them all.",
+     "speak": "Let's put real sizes on it, with the pile from part 1. 8450 calls, 5 days left, and a dealer who sold them all.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the seller hedges 8,450 calls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 65,
+       "w": 700,
+       "h": 285,
+       "title": "futures held as a hedge",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        10200
+       ],
+       "yt": [
+        [
+         4225,
+         "half"
+        ],
+        [
+         8450,
+         "all"
+        ]
+       ],
+       "xt": [
+        [
+         0.8,
+         "1.1550"
+        ],
+        [
+         2,
+         "1.1600 the strike"
+        ],
+        [
+         3.2,
+         "1.1700"
+        ]
+       ],
+       "pl": 56
+      }
+     ]
+    },
+    {
+     "say": "At 1.1550, 50 pips under the strike, delta is about 0.34. So the hedge is 34% of 8,450. About 2,890 futures.",
+     "speak": "At one point one five five, 50 pips under the strike, delta is about nought point three four. So the hedge is 34 percent of 8450. About 2890 futures.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         0.8,
+         2891,
+         "2,891",
+         "blue"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Now price reaches the strike. Before I draw the bar, think about it. Is the dealer's buying finished at the strike, or not?",
+     "ask": {
+      "q": "At the strike, is the seller's hedge finished? How many of the 8,450 do they hold?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 180,
+       "y": 375,
+       "w": 440,
+       "h": 50,
+       "text": "finished at the strike?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Not finished. Half done. Delta is 0.50, so they hold 4,225. And this is where they trade the most: about 274 more futures for every 10 pips.",
+     "speak": "Not finished. Half done. Delta is nought point five nought, so they hold 4225. And this is where they trade the most: about 274 more futures for every 10 pips.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         4225,
+         "4,225",
+         "amber"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 378,
+       "text": "fastest here: ≈ 274 futures per 10 pips",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "100 pips above the strike they hold about 6,690, and they are still buying roughly 190 for every 10 pips. The buying goes straight through the strike and out the other side.",
+     "speak": "100 pips above the strike they hold about 6690, and they are still buying roughly 190 for every 10 pips. The buying goes straight through the strike and out the other side.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "c",
+       "data": [
+        [
+         3.2,
+         6692,
+         "6,692",
+         "green"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 415,
+       "text": "and still buying 100 pips above",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "So what would make a wall?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This matters, because you may meet an old explanation. It says price stops at a wall because the dealers have finished hedging and the buying dries up. Our sum just showed that isn't so. They are only half way.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "an old explanation, and why it fails",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "o",
+       "x": 110,
+       "y": 75,
+       "w": 580,
+       "h": 64,
+       "text": "\"the buying is finished at the strike\"",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "cross": "o"
+      }
+     ]
+    },
+    {
+     "say": "The course used to teach that version, and the author has withdrawn it. I like that. It is what you want from a teacher.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 175,
+       "text": "withdrawn by its own author, December 2026",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So where could real resistance come from? From the other dealer. The one who owns the calls, and sells into the rise, all the way up and past the strike.",
+     "do": [
+      {
+       "box": "r",
+       "x": 110,
+       "y": 220,
+       "w": 580,
+       "h": 64,
+       "text": "resistance = owners SELLING into the rise",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then a wall needs one extra fact to be a wall: the dealers must own those options. If they sold them, the same pile is a trampoline.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 325,
+       "w": 330,
+       "h": 70,
+       "text": "dealers own them: brake",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 325,
+       "w": 330,
+       "h": 70,
+       "text": "dealers sold them: accelerator",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The put wall is the mirror image. As price falls into it, dealers who own the puts buy, and that would be support. Dealers who sold them sell, and push it on down. So the tidy picture, a floor below and a ceiling above, needs dealers to own both piles.",
+     "do": [
+      {
+       "note": "p",
+       "x": 400,
+       "y": 425,
+       "text": "a floor AND a ceiling needs them to own both",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Long gamma, short gamma",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Traders have short names for those two dealers. Owning options is called long gamma. Having sold them is called short gamma.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "two names worth knowing",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "l",
+       "x": 50,
+       "y": 75,
+       "w": 340,
+       "h": 64,
+       "text": "LONG gamma",
+       "size": 26,
+       "sub": "owns options",
+       "tone": "blue"
+      },
+      {
+       "box": "s",
+       "x": 410,
+       "y": 75,
+       "w": 340,
+       "h": 64,
+       "text": "SHORT gamma",
+       "size": 26,
+       "sub": "sold options",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Long gamma dealers sell rises and buy dips. If they are big enough, they calm a market down.",
+     "do": [
+      {
+       "note": "l1",
+       "x": 220,
+       "y": 170,
+       "text": "sells rises, buys dips",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "chart": "c1",
+       "x": 50,
+       "y": 195,
+       "w": 340,
+       "h": 150,
+       "title": "",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        -3,
+        3
+       ],
+       "pl": 16,
+       "pt": 14,
+       "pb": 14
+      },
+      {
+       "series": "a",
+       "chart": "c1",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0.6
+        ],
+        [
+         2,
+         -0.3
+        ],
+        [
+         3,
+         0.5
+        ],
+        [
+         4,
+         -0.4
+        ],
+        [
+         5,
+         0.4
+        ],
+        [
+         6,
+         -0.2
+        ],
+        [
+         7,
+         0.5
+        ],
+        [
+         8,
+         -0.3
+        ],
+        [
+         9,
+         0.3
+        ],
+        [
+         10,
+         0.1
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Short gamma dealers buy rises and sell dips. They stretch a move, in either direction.",
+     "do": [
+      {
+       "note": "s1",
+       "x": 580,
+       "y": 170,
+       "text": "buys rises, sells dips",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "chart": "c2",
+       "x": 410,
+       "y": 195,
+       "w": 340,
+       "h": 150,
+       "title": "",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        -3,
+        3
+       ],
+       "pl": 16,
+       "pt": 14,
+       "pb": 14
+      },
+      {
+       "series": "b",
+       "chart": "c2",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0.8
+        ],
+        [
+         2,
+         0.1
+        ],
+        [
+         3,
+         1.4
+        ],
+        [
+         4,
+         0.4
+        ],
+        [
+         5,
+         -1
+        ],
+        [
+         6,
+         -2
+        ],
+        [
+         7,
+         -0.6
+        ],
+        [
+         8,
+         0.9
+        ],
+        [
+         9,
+         2.1
+        ],
+        [
+         10,
+         2.5
+        ]
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Notice the word if. Dealer hedging is one stream of trading in a very big river. These little sketches show the idea, not a measurement.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 390,
+       "text": "a sketch of the idea, not a measurement",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One map, three answers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So which side are the dealers on? Go back to the map and look for it. Calls, puts, strikes, contracts. There is no column for who holds them.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "who holds them? the map has no column for it",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "m",
+       "x": 50,
+       "y": 80,
+       "w": 220,
+       "h": 60,
+       "text": "strike",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "n",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 60,
+       "text": "contracts",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "o",
+       "x": 530,
+       "y": 80,
+       "w": 220,
+       "h": 60,
+       "text": "held by: ?",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Anyone who shows you dealer gamma has made an assumption. Take our example grid, with price at 1.1420, and ask what dealers do if it rises 10 pips.",
+     "speak": "Anyone who shows you dealer gamma has made an assumption. Take our example grid, with price at one point one four two, and ask what dealers do if it rises 10 pips.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 172,
+       "text": "price rises 10 pips from 1.1420. What do dealers do?",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "If they own everything, they sell about 840 futures. A brake.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 205,
+       "w": 680,
+       "h": 54,
+       "text": "own every option:  sell 842  →  brake",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If they sold everything, they buy about 840. An accelerator.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 272,
+       "w": 680,
+       "h": 54,
+       "text": "sold every option:  buy 842  →  accelerator",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The best known method was built for American shares. It assumes they own the calls and sold the puts. On that, they buy about 180. A mild push.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 339,
+       "w": 680,
+       "h": 54,
+       "text": "own calls, sold puts:  buy 179  →  mild push",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Same map. Three answers. And for currency futures, the course says, nobody publishes which one is nearer the truth.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 422,
+       "text": "same map, three answers",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The flip level",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You may also see a chart with a line on it called the gamma flip. Below it dealers speed things up, above it they slow things down.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the gamma flip",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "f",
+       "points": [
+        [
+         80,
+         220
+        ],
+        [
+         720,
+         220
+        ]
+       ],
+       "width": 4,
+       "tone": "amber"
+      },
+      {
+       "note": "a",
+       "x": 250,
+       "y": 150,
+       "text": "above: a brake",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "b",
+       "x": 250,
+       "y": 290,
+       "text": "below: an accelerator",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On our example, with the share market's assumption, that line comes out at 1.1489.",
+     "speak": "On our example, with the share market's assumption, that line comes out at one point one four eight nine.",
+     "do": [
+      {
+       "note": "f1",
+       "x": 610,
+       "y": 195,
+       "text": "1.1489",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now change the assumption. Say the dealers sold every option. Where does the line go?",
+     "ask": {
+      "q": "If dealers sold every option, where is the flip level?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 430,
+       "y": 265,
+       "w": 320,
+       "h": 56,
+       "text": "if they sold everything?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It vanishes. They are short gamma at every price, so there is nothing to flip. Nothing on the map changed, only what we assumed about it.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "hide": "f"
+      },
+      {
+       "hide": "f1"
+      },
+      {
+       "hide": "a"
+      },
+      {
+       "hide": "b"
+      },
+      {
+       "box": "q2",
+       "x": 150,
+       "y": 130,
+       "w": 500,
+       "h": 64,
+       "text": "an accelerator at every price",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "note": "q3",
+       "x": 400,
+       "y": 250,
+       "text": "nothing to flip",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the level is only as good as the guess underneath it. If somebody shows you a flip level and doesn't say what they assumed, that is the first question to ask.",
+     "do": [
+      {
+       "box": "k",
+       "x": 130,
+       "y": 360,
+       "w": 540,
+       "h": 60,
+       "text": "\"what did you assume about who holds them?\"",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A real one: GameStop, January 2021",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is why this matters in real life. In January 2021 the share price of GameStop went from about $17 to about $348 in under four weeks.",
+     "speak": "Here is why this matters in real life. In January 2021 the share price of GameStop went from about 17 dollars to about 348 dollars in under four weeks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "GameStop, January 2021",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 90,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "4 January",
+       "size": 22,
+       "sub": "≈ $17",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 480,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "27 January",
+       "size": 22,
+       "sub": "≈ $348",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A popular story was a gamma squeeze. People buy lots of calls, dealers are short those calls, so dealers must buy the shares, and up it goes.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 195,
+       "w": 680,
+       "h": 56,
+       "text": "the story: dealers sold calls, so they had to buy",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The American regulator, the SEC, looked at who held what, which you and I can't do from a public count. In its October 2021 report, its staff said they did not find evidence of a gamma squeeze. Dealers, on balance, had been buying calls, not selling them.",
+     "speak": "The American regulator, the S E C, looked at who held what, which you and I can't do from a public count. In its October 2021 report, its staff said they did not find evidence of a gamma squeeze. Dealers, on balance, had been buying calls, not selling them.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 268,
+       "w": 680,
+       "h": 56,
+       "text": "SEC staff: dealers were net BUYERS of calls",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Some academics have argued with that report since, so it isn't the last word. But look at the shape of the argument. Everything turned on who held the options, and that is exactly the column our map doesn't have.",
+     "do": [
+      {
+       "note": "u",
+       "x": 400,
+       "y": 355,
+       "text": "later academic work disputes it",
+       "size": 19
+      },
+      {
+       "note": "k",
+       "x": 400,
+       "y": 400,
+       "text": "it all turned on who held them",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Near expiry, gamma gathers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more piece, time. You will hear that gamma explodes near expiry. Half true. Here is gamma across prices with 5 days left. A low, wide hill.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "gamma near expiry",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 60,
+       "w": 700,
+       "h": 270,
+       "title": "change in delta per 10 pips",
+       "xd": [
+        -300,
+        300
+       ],
+       "yd": [
+        0,
+        0.085
+       ],
+       "yt": [
+        [
+         0.03,
+         "0.03"
+        ],
+        [
+         0.07,
+         "0.07"
+        ]
+       ],
+       "xt": [
+        [
+         -150,
+         "150 below"
+        ],
+        [
+         0,
+         "the strike"
+        ],
+        [
+         150,
+         "150 above"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         -300,
+         0.0017
+        ],
+        [
+         -280,
+         0.0024
+        ],
+        [
+         -260,
+         0.0035
+        ],
+        [
+         -240,
+         0.0048
+        ],
+        [
+         -220,
+         0.0065
+        ],
+        [
+         -200,
+         0.0086
+        ],
+        [
+         -180,
+         0.0111
+        ],
+        [
+         -160,
+         0.0139
+        ],
+        [
+         -140,
+         0.017
+        ],
+        [
+         -120,
+         0.0202
+        ],
+        [
+         -100,
+         0.0233
+        ],
+        [
+         -80,
+         0.0263
+        ],
+        [
+         -60,
+         0.0288
+        ],
+        [
+         -40,
+         0.0308
+        ],
+        [
+         -20,
+         0.032
+        ],
+        [
+         0,
+         0.0324
+        ],
+        [
+         20,
+         0.032
+        ],
+        [
+         40,
+         0.0308
+        ],
+        [
+         60,
+         0.0288
+        ],
+        [
+         80,
+         0.0263
+        ],
+        [
+         100,
+         0.0233
+        ],
+        [
+         120,
+         0.0202
+        ],
+        [
+         140,
+         0.017
+        ],
+        [
+         160,
+         0.0139
+        ],
+        [
+         180,
+         0.0111
+        ],
+        [
+         200,
+         0.0086
+        ],
+        [
+         220,
+         0.0065
+        ],
+        [
+         240,
+         0.0048
+        ],
+        [
+         260,
+         0.0035
+        ],
+        [
+         280,
+         0.0024
+        ],
+        [
+         300,
+         0.0017
+        ]
+       ],
+       "tone": "blue",
+       "label": "5 days",
+       "lat": [
+        -105,
+        0.026
+       ],
+       "ldx": -30
+      }
+     ]
+    },
+    {
+     "say": "And here it is with 1 day left. At the strike, it is more than twice as tall. From 30 days down to 1, the peak grows about five and a half times.",
+     "do": [
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         -300,
+         0.0
+        ],
+        [
+         -290,
+         0.0
+        ],
+        [
+         -280,
+         0.0
+        ],
+        [
+         -270,
+         0.0
+        ],
+        [
+         -260,
+         0.0
+        ],
+        [
+         -250,
+         0.0
+        ],
+        [
+         -240,
+         1e-05
+        ],
+        [
+         -230,
+         1e-05
+        ],
+        [
+         -220,
+         2e-05
+        ],
+        [
+         -210,
+         5e-05
+        ],
+        [
+         -200,
+         0.0001
+        ],
+        [
+         -190,
+         0.00019
+        ],
+        [
+         -180,
+         0.00034
+        ],
+        [
+         -170,
+         0.00061
+        ],
+        [
+         -160,
+         0.00105
+        ],
+        [
+         -150,
+         0.00176
+        ],
+        [
+         -140,
+         0.00284
+        ],
+        [
+         -130,
+         0.00444
+        ],
+        [
+         -120,
+         0.00671
+        ],
+        [
+         -110,
+         0.00982
+        ],
+        [
+         -100,
+         0.01389
+        ],
+        [
+         -90,
+         0.01901
+        ],
+        [
+         -80,
+         0.02518
+        ],
+        [
+         -70,
+         0.03227
+        ],
+        [
+         -60,
+         0.04001
+        ],
+        [
+         -50,
+         0.04798
+        ],
+        [
+         -40,
+         0.05568
+        ],
+        [
+         -30,
+         0.06251
+        ],
+        [
+         -20,
+         0.06789
+        ],
+        [
+         -10,
+         0.07135
+        ],
+        [
+         0,
+         0.07253
+        ],
+        [
+         10,
+         0.07135
+        ],
+        [
+         20,
+         0.06789
+        ],
+        [
+         30,
+         0.06251
+        ],
+        [
+         40,
+         0.05568
+        ],
+        [
+         50,
+         0.04798
+        ],
+        [
+         60,
+         0.04001
+        ],
+        [
+         70,
+         0.03227
+        ],
+        [
+         80,
+         0.02518
+        ],
+        [
+         90,
+         0.01901
+        ],
+        [
+         100,
+         0.01389
+        ],
+        [
+         110,
+         0.00982
+        ],
+        [
+         120,
+         0.00671
+        ],
+        [
+         130,
+         0.00444
+        ],
+        [
+         140,
+         0.00284
+        ],
+        [
+         150,
+         0.00176
+        ],
+        [
+         160,
+         0.00105
+        ],
+        [
+         170,
+         0.00061
+        ],
+        [
+         180,
+         0.00034
+        ],
+        [
+         190,
+         0.00019
+        ],
+        [
+         200,
+         0.0001
+        ],
+        [
+         210,
+         5e-05
+        ],
+        [
+         220,
+         2e-05
+        ],
+        [
+         230,
+         1e-05
+        ],
+        [
+         240,
+         1e-05
+        ],
+        [
+         250,
+         0.0
+        ],
+        [
+         260,
+         0.0
+        ],
+        [
+         270,
+         0.0
+        ],
+        [
+         280,
+         0.0
+        ],
+        [
+         290,
+         0.0
+        ],
+        [
+         300,
+         0.0
+        ]
+       ],
+       "tone": "red",
+       "label": "1 day",
+       "lat": [
+        50,
+        0.066
+       ],
+       "ldx": 18
+      }
+     ]
+    },
+    {
+     "say": "Now look out at the edges, 150 pips away. A huge wall sits there, with one day to go. Does it matter more than it did last week, or less?",
+     "ask": {
+      "q": "Big wall 150 pips away, one day to expiry. Does it matter more than last week, or less?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 120,
+       "y": 350,
+       "w": 560,
+       "h": 50,
+       "text": "a big wall 150 pips away, 1 day left?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Less. Its gamma has fallen from about 0.015 to about 0.002. The hedging doesn't grow everywhere. It gathers at whatever strike price is sitting on, and leaves the rest.",
+     "speak": "Less. Its gamma has fallen from about nought point nought one five to about nought point nought nought two. The hedging doesn't grow everywhere. It gathers at whatever strike price is sitting on, and leaves the rest.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "q2",
+       "x": 120,
+       "y": 350,
+       "w": 560,
+       "h": 50,
+       "text": "0.015 → 0.002: it matters less",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "k",
+       "x": 400,
+       "y": 422,
+       "text": "gamma gathers, it does not swell everywhere",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five frameworks, five claims",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the course's five frameworks. I'll give each one as a claim, with the thing it needs to be true. The first is the range. Price bounces between the put wall and the call wall. It needs dealers to own the options at both.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "each framework needs something to be true",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 70,
+       "w": 340,
+       "h": 54,
+       "text": "1. bounce between walls",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "a2",
+       "x": 580,
+       "y": 97,
+       "text": "needs: dealers OWN them",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second is the magnet. In the last two days, price drifts to max pain. It needs a pull to exist. The best known evidence for one is from American shares, on expiry day.",
+     "do": [
+      {
+       "box": "b",
+       "x": 50,
+       "y": 138,
+       "w": 340,
+       "h": 54,
+       "text": "2. drift to max pain",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "note": "b2",
+       "x": 580,
+       "y": 165,
+       "text": "needs: a pull at all",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The third is the break. Price goes through a wall, and dealers chase it. That needs dealers to have sold them.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 206,
+       "w": 340,
+       "h": 54,
+       "text": "3. the wall breaks and runs",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "c2",
+       "x": 580,
+       "y": 233,
+       "text": "needs: dealers SOLD them",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fourth isn't a trade, it is a filter. Only take your usual setups when a wall agrees. And the fifth is the daily routine of drawing the map, which we did in part 1.",
+     "do": [
+      {
+       "box": "d",
+       "x": 50,
+       "y": 274,
+       "w": 340,
+       "h": 54,
+       "text": "4. a filter on your setups",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "d2",
+       "x": 580,
+       "y": 301,
+       "text": "needs: the same as 1",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "e",
+       "x": 50,
+       "y": 342,
+       "w": 340,
+       "h": 54,
+       "text": "5. the daily routine",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "e2",
+       "x": 580,
+       "y": 369,
+       "text": "needs: 15 minutes",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now put the first and the third side by side. One needs the dealers to own that wall, the other needs them to have sold it. The same dealers can't do both. If you switch from one story to the other after the wall breaks, you can never be wrong, and you never learn anything.",
+     "do": [
+      {
+       "pulse": "a"
+      },
+      {
+       "pulse": "c"
+      },
+      {
+       "note": "k",
+       "x": 400,
+       "y": 424,
+       "text": "1 and 3 need opposite things from the same wall",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What each one has to beat",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A claim needs a pass mark. For a trade, it is the break-even win rate: what you risk, divided by risk plus reward.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the pass mark",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 90,
+       "size": 32,
+       "parts": [
+        [
+         "break-even",
+         "b",
+         "amber"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "risk",
+         "r",
+         "red"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(risk + reward)",
+         "w",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In the course's range example you risk 30 pips to make 140. What is the pass mark?",
+     "ask": {
+      "q": "Risk 30 pips to make 140. What win rate breaks even?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 140,
+       "w": 680,
+       "h": 54,
+       "text": "range:  risk 30, make 140  →  ?",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "30 over 170, about 18%. It has to work a bit more than one time in 6, before costs. That sounds easy, and that is the danger. A good ratio is not an edge. You still have to count.",
+     "speak": "30 over 170, about 18 percent. It has to work a bit more than one time in 6, before costs. That sounds easy, and that is the danger. A good ratio is not an edge. You still have to count.",
+     "do": [
+      {
+       "hide": "a"
+      },
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 140,
+       "w": 680,
+       "h": 54,
+       "text": "range:  30 ÷ 170 ≈ 18%",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The magnet example risks 55 to make 65. That needs about 46%, nearly a coin toss.",
+     "speak": "The magnet example risks 55 to make 65. That needs about 46 percent, nearly a coin toss.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 207,
+       "w": 680,
+       "h": 54,
+       "text": "magnet:  55 ÷ 120 ≈ 46%",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And the break example risks 30 to make 50. About 38%.",
+     "speak": "And the break example risks 30 to make 50. About 38 percent.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 54,
+       "text": "break:  30 ÷ 80 ≈ 38%",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "k",
+       "x": 400,
+       "y": 375,
+       "text": "a good ratio is not an edge",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How you would tell a brake from a trampoline",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The course does something useful here. It gives you the test. If dealers brake a market, the last days before expiry should be narrow, and finish near the big strike. If they accelerate it, wide, and finish far away.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what would we see?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 70,
+       "w": 330,
+       "h": 60,
+       "text": "brake: narrow, ends near it",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 70,
+       "w": 330,
+       "h": 60,
+       "text": "accelerator: wide, ends away",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Its simulated example ran one path three ways. With owners, a range of 89 pips. With no dealers at all, 133. With sellers, 227.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 110,
+       "y": 150,
+       "w": 580,
+       "h": 210,
+       "title": "high to low over five days, pips (simulated)",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        275
+       ],
+       "xt": [
+        [
+         0.8,
+         "dealers own"
+        ],
+        [
+         2,
+         "no dealers"
+        ],
+        [
+         3.2,
+         "dealers sold"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "bars": "z",
+       "chart": "c",
+       "data": [
+        [
+         0.8,
+         89,
+         "89",
+         "blue"
+        ],
+        [
+         2,
+         133,
+         "133",
+         "amber"
+        ],
+        [
+         3.2,
+         227,
+         "227",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "And if real expiries look no different from any other week, the big strike told you nothing. That third answer is the one people forget to allow for.",
+     "do": [
+      {
+       "box": "k",
+       "x": 110,
+       "y": 380,
+       "w": 580,
+       "h": 50,
+       "text": "no difference = the strike told you nothing",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our own tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So, what happens in real data? We tested this on our own desk. First, walls. When price touches a big strike, does it turn more often than at an ordinary made-up level nearby?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "we counted",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 56,
+       "text": "does a wall turn price more than a made-up level?",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "No. The difference was within about 2 percentage points either way, and could easily be zero. We say null, which means no effect was found at the size that would matter.",
+     "do": [
+      {
+       "note": "a2",
+       "x": 400,
+       "y": 150,
+       "text": "null: within ±2.1 points of a made-up level",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Does a bigger pile hold better? Across about 30,000 first touches in nine markets, the smallest strikes held 48.5% of the time. The largest held 48.5% of the time.",
+     "speak": "Does a bigger pile hold better? Across about 30000 first touches in nine markets, the smallest strikes held 48 point five percent of the time. The largest held 48 point five percent of the time.",
+     "do": [
+      {
+       "box": "b",
+       "x": 50,
+       "y": 180,
+       "w": 700,
+       "h": 56,
+       "text": "does a bigger pile hold better?",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "b2",
+       "x": 400,
+       "y": 260,
+       "text": "smallest 48.5%   largest 48.5%:  null",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The magnet? In the last two hours before 1,180 expiries, the drift toward the biggest strike was one hundredth of a normal day's move. Null.",
+     "speak": "The magnet? In the last two hours before 1180 expiries, the drift toward the biggest strike was one hundredth of a normal day's move. Null.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 290,
+       "w": 700,
+       "h": 56,
+       "text": "does price drift to the big strike at expiry?",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "c2",
+       "x": 400,
+       "y": 370,
+       "text": "one hundredth of a day's move:  null",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And trading the brake or accelerator call on three currency pairs lost money after costs, over about 2,000 trades. Null again.",
+     "speak": "And trading the brake or accelerator call on three currency pairs lost money after costs, over about 2000 trades. Null again.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 412,
+       "text": "trading the gamma call on 3 currency pairs:  null",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What survives",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Is anything left? One thing, and it is modest. On the S&P 500, days with dealers estimated long gamma did have smaller ranges than expected. That is about the size of the day, never the direction.",
+     "speak": "Is anything left? One thing, and it is modest. On the S and P 500, days with dealers estimated long gamma did have smaller ranges than expected. That is about the size of the day, never the direction.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what survives",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 60,
+       "text": "S&P 500: long gamma days ran quieter",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Even there, once we allowed for the price of options, most of it went away. And on currencies we didn't find it.",
+     "do": [
+      {
+       "note": "a2",
+       "x": 400,
+       "y": 165,
+       "text": "mostly explained by option prices already",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "a3",
+       "x": 400,
+       "y": 195,
+       "text": "not found on currencies",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Does that mean dealers don't hedge? No, they do. It means a public count, with no names on it, wasn't enough to tell us what price does next.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 235,
+       "w": 680,
+       "h": 60,
+       "text": "the hedging is real. The map cannot see its direction.",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So use the map to describe where contracts are, and be suspicious of anyone, including us, who turns it into a promise. If you want to test it on your market, write down the framework, the setup, the three levels that morning, and the result. 30 rows will teach you more than I can.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 320,
+       "w": 150,
+       "h": 60,
+       "text": "framework",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "d",
+       "x": 237,
+       "y": 320,
+       "w": 150,
+       "h": 60,
+       "text": "setup",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "e",
+       "x": 414,
+       "y": 320,
+       "w": 150,
+       "h": 60,
+       "text": "levels",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "f",
+       "x": 591,
+       "y": 320,
+       "w": 150,
+       "h": 60,
+       "text": "result",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "note": "g",
+       "x": 400,
+       "y": 412,
+       "text": "then count 30 of them",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What to keep",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To finish. Delta is how much of a future an option acts like. Gamma is how fast that changes.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what to keep",
+       "size": 28,
+       "tone": "green"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 68,
+       "w": 700,
+       "h": 54,
+       "text": "delta = how much.  gamma = how fast it changes",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At the strike the hedge is half done, not finished.",
+     "do": [
+      {
+       "box": "b",
+       "x": 50,
+       "y": 136,
+       "w": 700,
+       "h": 54,
+       "text": "at the strike the hedge is only half done",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Dealers who own the options lean against price. Dealers who sold them push it along.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 204,
+       "w": 340,
+       "h": 54,
+       "text": "own: a brake",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 204,
+       "w": 340,
+       "h": 54,
+       "text": "sold: an accelerator",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The count can't tell you which, so every dealer gamma number carries a guess. Ask what the guess is.",
+     "do": [
+      {
+       "box": "e",
+       "x": 50,
+       "y": 272,
+       "w": 700,
+       "h": 54,
+       "text": "the count never says which side they are on",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And when we counted, walls, bigger walls and max pain all came back null. Know where the levels are, by all means. Just don't expect them to hold for you because the pile is big. Thanks for watching.",
+     "do": [
+      {
+       "box": "f",
+       "x": 50,
+       "y": 340,
+       "w": 700,
+       "h": 54,
+       "text": "walls and max pain, tested here: null",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 422,
+       "text": "full lesson: Open Interest, Applied Practice",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
