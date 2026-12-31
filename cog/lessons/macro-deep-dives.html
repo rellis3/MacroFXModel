@@ -6,6 +6,19 @@
 <title>Macro Deep Dives — COG Hub — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../theory-lab/assets/theory.css">
+<style>
+/* Local extension: the shared stylesheet only styles two-column symbol
+   legends (.tl-symbols). This page is dense with wide multi-column
+   reference tables, so it adds a generic table wrapper in the same
+   dark-theme language (same CSS variables) rather than duplicating or
+   fighting the shared sheet. */
+.tl-table{overflow-x:auto;margin:14px 0;border:1px solid var(--border);border-radius:var(--r)}
+.tl-table table{width:100%;border-collapse:collapse;font-size:13px}
+.tl-table th{background:var(--s2);color:var(--text);text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--border2);font-weight:600;white-space:nowrap}
+.tl-table td{padding:7px 10px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+.tl-table tr:last-child td{border-bottom:none}
+.tl-table tbody tr:hover{background:var(--s1)}
+</style>
 </head>
 <body>
 <div id="page">
@@ -15,13 +28,14 @@
   <h1 class="tl-title">Macro Deep Dives</h1>
   <p class="tl-dek">Three lesson modules on reading, validating, and trading macro regimes through the rates
     market: the six macro driver families and the growth/inflation regime framework, the US 10-year vs German
-    Bund yield spread that leads EUR/USD by days to months, and a live 17–18 Feb 2026 case study where the spread
-    moved a full trading session before the currency caught up. Section 03 is the course's
-    <strong>December 2026 edition</strong>, which reclassifies that case study as a <em>reading</em> rather
-    than a lesson and sets out what one episode can and cannot establish.</p>
+    Bund yield spread and its link to EUR/USD, and a 17–18 Feb 2026 case study in which the spread moved a
+    session before the currency did. All three sections follow the course's <strong>December 2026
+    edition</strong>, in which the spread is Lesson 12 and the case study is a <em>reading</em>, not a
+    lesson.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — applied macro-regime &amp; yield-spread trading frameworks</span>
     <span>~30 min read</span>
+    <span>Updated 31 Dec 2026 against the course's December 2026 edition (Lesson 12, Lesson 9 and Reading 1)</span>
     <span>Prereqs: The Taylor Rule, Interest Rate Parity &amp; the Carry Trade</span>
   </div>
 
@@ -29,19 +43,22 @@
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
       <li>Six macro driver families (growth, inflation, policy, liquidity, sentiment, flows) combine into a
-        four-quadrant growth×inflation regime — Goldilocks, Reflation, Stagflation, Deflation/Risk-off — and the
-        <strong>transition</strong> between regimes, not the regime itself, carries the highest-value signal.</li>
+        four-quadrant growth×inflation regime — Goldilocks, Reflation, Stagflation, Deflation/Risk-off. The fourth is usually <strong>disinflation</strong>
+        (inflation falling, prices still rising), and the asset leans are averages, not instructions.</li>
       <li>Regime detection uses <strong>rate of change, not levels</strong>, and any systematic edge — mean
         reversion, momentum, stat arb, or lead-lag — must clear the same validation gauntlet: in-sample →
         walk-forward → out-of-sample → Monte Carlo → sensitivity → paper trade, with walk-forward efficiency
         (OOS/IS) above 0.5.</li>
-      <li>The <strong>US 10Y − German Bund yield spread</strong> is the fundamental anchor for EUR/USD: because
-        institutional flows (carry → funds → pensions → reserves → corporates) take days to quarters to execute,
-        the yield move happens first and the FX adjustment follows.</li>
-      <li><strong>Spread momentum, not just level, is the tradable signal</strong> — a widening spread that keeps
-        widening implies more USD strength ahead as slower capital catches up. As of 02 Sep 2025 the spread sat at
-        149 bps, only the 21st percentile of its 5-year range, after narrowing 78 bps from the Dec-2024 peak.</li>
-      <li>A live 17–18 Feb 2026 case study shows the mechanism firing in real time: the DE−US spread fell all
+      <li>The <strong>US 10Y − German Bund yield spread</strong> says how much more a ten-year US bond pays
+        than a German one. It moves with EUR/USD <em>in the same hour</em>. The course teaches that it also
+        leads; the desk's tests did not find a lead.</li>
+      <li><strong>A percentile is a claim about its window.</strong> On 2 Sep 2025 the spread was 149 bps. That
+        same number is the 6th, 3rd, 23rd or 21st percentile, depending only on whether you look back one, two,
+        three or five years. Always state the window.</li>
+      <li>The course scores its own rule of thumb (1 bp of spread is worth about 0.1% on EUR/USD) on four
+        episodes: <strong>right in two, wrong sign in two</strong>. One reason is hedged buyers, who care about
+        the difference in curve <em>slopes</em> and leave the exchange rate alone.</li>
+      <li>The 17–18 Feb 2026 case study: the DE−US spread fell all
         through Tuesday while EUR/USD ranged and mean-reverted; the currency didn't capitulate until Wednesday —
         a <strong>~24-hour lead</strong> between the rates move and the FX confirmation. The refreshed edition
         labels it an <em>illustration</em>: the episode was written up because it worked, "about 24 hours" is
@@ -77,16 +94,14 @@
     define the regime quadrant (§1.3); the other four modulate how a regime expresses itself.</p>
 
   <h3>1.2 The yield curve as economic barometer</h3>
-  <p>The yield curve encodes market expectations about future growth, inflation, and monetary policy. Its shape
-    is one of the most powerful predictive signals in macro finance. <strong>Term spread</strong> =
+  <p>The yield curve encodes market expectations about future growth, inflation, and monetary policy. <strong>Term spread</strong> =
     <code>Yield(10Y) − Yield(2Y)</code>.</p>
   <div class="tl-symbols"><table>
     <tr><td>Steep (normal)</td><td>Expansion expected, positive carry. Asset map: cyclicals, banks,
       duration.</td></tr>
     <tr><td>Flat</td><td>Transition period, uncertainty — 6–12 months pre-slowdown. Asset map: quality,
       cash.</td></tr>
-    <tr><td>Inverted</td><td>Recession signal, rate cuts expected — <strong>12–24 months pre-recession</strong>.
-      Asset map: duration, defensives; avoid cyclicals.</td></tr>
+    <tr><td>Inverted</td><td>Recession signal, rate cuts expected — the course says <strong>12–24 months ahead</strong>. Asset map: duration, defensives; avoid cyclicals.</td></tr>
     <tr><td>Bear steepening</td><td>Rising long rates, inflation fears. Asset map: commodities, TIPS; avoid
       growth.</td></tr>
     <tr><td>Bull steepening</td><td>Rate cuts, early recovery. Asset map: risk assets, small cap.</td></tr>
@@ -97,6 +112,14 @@
     <p>Bear steepening = long end rises (inflation fear); bull steepening = short end falls (cuts arriving). Same
       shape change, opposite cause, opposite asset map.</p>
   </div>
+  <!-- DESK:START -->
+  <div class="tl-verdict null" data-evidence="curve-inversion" data-evidence-date="2026-10-01">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>Inversion as a recession alarm.</strong> Ten inversion episodes on record; a recession followed within
+      24 months in 6 of them, range 31% to 83%. <em>An audit reopened this verdict because ten cases cannot settle it
+      either way, so read it as "too few cases", not "disproved".</em></span>
+  </div>
+  <!-- DESK:END -->
 
   <h3>1.3 The growth–inflation quadrant (regime classification)</h3>
   <p>Every macro environment can be classified into one of four regimes along two dimensions: <strong>growth
@@ -107,7 +130,7 @@
       stocks, EM. UW: commodities, gold, cash.</td></tr>
     <tr><td>Growth rising, Inflation rising</td><td><strong>REFLATION</strong> — OW: commodities, value, TIPS,
       energy. UW: duration, growth stocks, bonds.</td></tr>
-    <tr><td>Growth falling, Inflation falling</td><td><strong>DEFLATION / RISK-OFF</strong> — OW: duration,
+    <tr><td>Growth falling, Inflation falling</td><td><strong>DEFLATION / RISK-OFF</strong> (usually disinflation) — OW: duration,
       quality, USD, defensives. UW: cyclicals, EM, high yield.</td></tr>
     <tr><td>Growth falling, Inflation rising</td><td><strong>STAGFLATION</strong> — OW: gold, energy, cash,
       TIPS. UW: equities, bonds, credit.</td></tr>
@@ -117,11 +140,22 @@
       central banks stay accommodative; risk assets thrive.</li>
     <li><strong>Reflation</strong> — expansion with building price pressures; central banks begin tightening;
       real assets and value outperform.</li>
-    <li><strong>Deflation / risk-off</strong> — contraction with falling prices; flight to safety dominates;
-      central banks cut aggressively.</li>
+    <li><strong>Deflation / risk-off</strong> — growth and inflation both falling; flight to safety dominates;
+      central banks cut. The name misleads: in most of its examples inflation fell but prices did not, which is
+      <strong>disinflation</strong>. Real deflation, a falling price level, is rare.</li>
     <li><strong>Stagflation</strong> — the worst environment: weak growth with persistent inflation leaves
-      central banks trapped; real assets and cash are the only refuge.</li>
+      central banks trapped. It is the one box with <strong>no duration answer</strong>: if the bank
+      cuts, inflation gets worse; if it raises, growth does. So nobody can say in advance whether long bonds help.</li>
   </ul>
+  <p><strong>Averages, not instructions.</strong> The overweight and underweight lists describe what tended to
+    happen across decades. Any single episode can go the other way.</p>
+  <!-- DESK:START -->
+  <div class="tl-verdict underpowered" data-evidence="growth-inflation-quadrant-usd" data-evidence-date="2026-11-15">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>Does the quadrant say what the dollar does next?</strong> UNDERPOWERED, and the same for gold and the
+      index. Use it to describe where we are, not to forecast.</span>
+  </div>
+  <!-- DESK:END -->
 
   <h3>1.4 Regime detection framework</h3>
   <p><strong>Core principle: use rate of change, not levels</strong> — we care about trajectory, not absolute
@@ -148,8 +182,8 @@
     fred.stlouisfed.org or the <code>fredapi</code> Python package.</p>
 
   <h3>1.5 Regime transition signals</h3>
-  <p><strong>Regime transitions are often more important than the regime itself.</strong> Early detection of
-    transitions provides the highest-value trading signals.</p>
+  <p>The course puts more weight on the change of regime than on the regime. The warnings below are its list of
+    what to watch. They have not been scored here as signals.</p>
   <div class="tl-symbols"><table>
     <tr><td>Goldilocks → Reflation</td><td>Early warnings: wage growth accelerating, commodity prices rising,
       breakevens widening. Duration: 3–6 months. Shift: rotate Growth→Value, add commodities, reduce
@@ -165,8 +199,7 @@
   <div class="tl-box intuition">
     <div class="tl-icon-badge blue">💡</div>
     <div class="tl-box-label">Revision point</div>
-    <p>Stagflation→deflation is the fastest transition and is credit-driven — the early warnings are
-      <strong>market prices</strong> (credit spreads, breakevens), not survey data.</p>
+    <p>Stagflation→deflation is the fastest transition as taught. Its warnings are mostly <strong>market prices</strong> (credit spreads, breakevens), which you see daily, while survey data arrives monthly.</p>
   </div>
 
   <h3>1.6 Historical asset performance by regime (1970–2024, annualised)</h3>
@@ -182,15 +215,14 @@
     <tr><td>USD index</td><td>Goldilocks −3.2% · Reflation +0.8% · Stagflation +2.4% · Deflation
       <strong>+7.1%</strong></td></tr>
   </table></div>
-  <p><em>Regimes classified using ISM and CPI momentum. Past performance is not indicative of future results
-    (per the lesson).</em></p>
+  <p><em>Regimes classified using ISM and CPI momentum. These are the earlier edition's figures; the source series were not named, so they have not been checked here.</em></p>
   <p><strong>Key facts to remember:</strong> each asset has one standout regime — equities in goldilocks,
     duration in deflation, commodities in reflation, gold in stagflation, USD in deflation/risk-off.
     <strong>FX relevance:</strong> the USD's best regime is deflation/risk-off (+7.1%) and its worst is
     goldilocks (−3.2%).</p>
 
   <h3>1.7 Entry models — the four systematic strategy families</h3>
-  <p>Different market inefficiencies require different exploitation methods.</p>
+  <p>Different market inefficiencies call for different methods, and the first two <strong>fail in opposite conditions</strong>. Mean reversion earns small amounts in quiet ranges and loses heavily when the regime changes. Momentum loses small amounts in quiet ranges and earns when the regime changes. So the regime decides which of the two has the wind behind it.</p>
 
   <div class="tl-icard-grid">
     <div class="tl-icard"><div class="tl-icon-badge blue">⟲</div><h4>Mean reversion</h4><p>Extreme deviations from a central tendency tend to revert — z-score/RSI/Bollinger entries, best in range-bound, low-vol regimes.</p></div>
@@ -216,15 +248,20 @@
     <code>Spread = β₀ + β₁·Asset₁ − Asset₂ + ε</code>. Key requirements: <strong>cointegration (not just
     correlation)</strong>, an economic linkage explaining the relationship, sufficient liquidity in both legs.</p>
   <p><strong>⏱ Lead–lag relationships</strong> — information doesn't propagate instantly; some
-    assets/sectors/markets lead others. Common pairs: copper → equities (industrial demand); credit → equity
-    (credit often leads turning points); large cap → small cap (information flows to less liquid); futures →
+    assets/sectors/markets lead others. Pairs the course names: copper → equities (industrial demand); credit → equity; large cap → small cap (information flows to less liquid); futures →
     cash (informed traders use leveraged markets first). Measure: cross-correlation
     <code>ρ(lag) = Corr(Xₜ, Yₜ₊ₗₐ𝒈)</code>. <strong>Validation required:</strong> Granger causality testing,
     out-of-sample stability, and an economic rationale for the lead.</p>
+  <!-- DESK:START -->
+  <div class="tl-verdict null" data-evidence="credit-leads-equities" data-evidence-date="2026-10-19">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>Credit → equity: NULL.</strong> Twelve cells, every interval across zero: they move in the same window.
+      <em>Reopened by an audit because high-yield spreads need a longer history, so read it as "not shown".</em></span>
+  </div>
+  <!-- DESK:END -->
 
   <h3>1.8 Validation framework — rigorous strategy testing</h3>
-  <p>"The quantitative structure that separates robust strategies from data-mined illusions. Every edge must
-    survive this gauntlet."</p>
+  <p>The steps that separate a robust strategy from one that only fits its own history.</p>
   <p>Pipeline (in order): 1. <strong>In-sample dev</strong> — build and optimise on training data.
     2. <strong>Walk-forward</strong> — rolling optimisation + test windows. 3. <strong>Out-of-sample</strong> —
     final holdout test (never touched). 4. <strong>Monte Carlo</strong> — assess robustness via simulation.
@@ -260,193 +297,185 @@
     set.</p>
 
   <div class="tl-section-mark"><span>Section 02</span></div>
-  <h2>Lesson 2 — The Transatlantic Yield Spread (US 10Y vs. German Bund)</h2>
-  <p>"The most important spread in global macro, and why it leads EUR/USD."</p>
+  <h2>Lesson 12 — The Transatlantic Yield Spread (US 10Y vs. German Bund)</h2>
+  <p>A ten-year US government bond and a ten-year German one are both about as safe as their currency gets. The
+    gap between what they pay is the price of choosing dollars over euros for ten years. That gap is the spread.</p>
 
-  <h3>2.1 Snapshot (data through 02 Sep 2025)</h3>
+  <h3>2.1 The snapshot, kept at 2 September 2025 on purpose</h3>
   <ul>
-    <li>US 10Y yield: <strong>4.27%</strong> (▲ 7 bps) · German 10Y: <strong>2.79%</strong> (▲ 16 bps)</li>
-    <li>Spread: <strong>+149 bps</strong> (▼ 9 bps) — <strong>21st percentile</strong> vs. 5-year history</li>
-    <li>5-year range: <strong>min 101 bps (2023-04-24)</strong> · <strong>max 227 bps (2024-12-24)</strong> ·
-      <strong>mean 169 bps</strong></li>
-    <li>2025 regime: <strong>narrowing</strong> — down 78 bps from the Dec-2024 peak. Markets pricing ECB cuts
-      slower than previously expected while the Fed stays on hold.</li>
+    <li>US 10Y <strong>4.27%</strong>, German 10Y <strong>2.79%</strong>, spread <strong>+149 bps</strong>
+      (4.27 − 2.79 = 1.48, and 148.5 before the yields were rounded).</li>
+    <li>Daily range over the course's sample: low <strong>101</strong> (24 Apr 2023), high <strong>227</strong>
+      (24 Dec 2024), average <strong>169</strong>.</li>
   </ul>
-
-  <h3>2.2 The core principle — why the spread leads EUR/USD</h3>
-  <p>Capital flows to where it earns the highest risk-adjusted return. When US yields rise relative to German
-    yields, holding dollars becomes more attractive than holding euros. Global investors — pension funds,
-    sovereign wealth funds, reserve managers, hedge funds — shift portfolios accordingly, creating structural
-    USD demand that persists until the differential changes.</p>
-  <p><strong>The key insight: portfolio flows take time to execute.</strong> Large institutions don't move
-    billions overnight — they announce strategic changes, execute over weeks or months, and their flows show up
-    in the currency market <em>after</em> the yield move that triggered them. <strong>This is why the spread
-    leads.</strong></p>
-
-  <h3>2.3 The five transmission channels (memorise, with timescales)</h3>
-  <div class="tl-symbols"><table>
-    <tr><td>1. Carry trade</td><td>Hours to days — speculative capital borrows the low-yield currency (EUR) to
-      buy USD assets; hedge funds/prop desks execute within hours.</td></tr>
-    <tr><td>2. Fixed-income reallocation</td><td>1–4 weeks — bond fund managers shift allocations toward the
-      higher yield as they rebalance and handle redemptions.</td></tr>
-    <tr><td>3. Pension &amp; insurance flows</td><td>2–6 months — liability-driven investors: higher US yields
-      mean fewer dollars needed to fund future USD liabilities; investment-committee speed.</td></tr>
-    <tr><td>4. Reserve manager behaviour</td><td>Quarters — central banks hold ~60% of reserves in USD; higher
-      US yields justify higher allocations; slow but enormous notional.</td></tr>
-    <tr><td>5. Corporate treasury</td><td>Variable (months) — multinationals repatriate offshore earnings,
-      choose funding currency; depends on corporate cash cycles.</td></tr>
-  </table></div>
-  <p>Ordered fast → slow: <strong>Carry, Funds, Pensions, Reserves, Corporates.</strong></p>
-  <p><strong>The lead-lag chain:</strong> Fed hawkish signal → US yields rise → spread widens → carry trades
-    (days) → fund flows (weeks) → real money (months) → EUR/USD falls → trend persists → until the spread
-    reverses.</p>
-  <p><strong>The trading edge:</strong> because institutional flows take time, a sustained spread move predicts
-    <em>continued</em> EUR/USD movement even after the initial FX reaction. <strong>Spread momentum — not just
-    level — is the powerful signal</strong>: a widening spread that keeps widening implies more USD strength
-    ahead as slower capital catches up.</p>
-
-  <div class="tl-solid amber"><strong>The tradable signal:</strong> it's the spread's <em>momentum</em>, not its level, that matters most — a widening spread that keeps widening implies more USD strength still ahead as the slower legs of institutional capital (funds, pensions, reserves, corporates) keep catching up.</div>
-  <div class="tl-callout">
-    <strong>Carry-trade mechanics live one lesson over.</strong> Channel #1 above is exactly the covered/uncovered
-    interest-rate-parity trade: borrow the low-yield currency, hold the high-yield one, and the expected-return
-    condition (and its violation) is what the <a href="../../theory-lab/lessons/interest-rate-parity.html">Interest Rate Parity</a> lesson
-    derives from scratch. This lesson treats the carry trade as an observed transmission channel with a
-    timescale; it doesn't re-derive the parity condition underneath it.
-  </div>
-
-  <h3>2.4 Practical applications — why the relationship is useful</h3>
-  <ol>
-    <li><strong>Observable in real time.</strong> Unlike GDP, inflation expectations, or current account data,
-      the spread updates tick-by-tick. A spread gap on a Fed statement tells you — immediately — that
-      USD-supportive flows are coming.</li>
-    <li><strong>It provides lead time.</strong> The lag between spread and FX creates a window to position ahead
-      of slower institutional flows.</li>
-    <li><strong>It validates or rejects FX moves.</strong> EUR/USD moves sharply <em>without</em> spread
-      confirmation → likely positioning/technicals/noise → tends to reverse (mean-reversion opportunity). Move
-      <em>with</em> spread confirmation → fundamental backing, more likely to persist.</li>
-    <li><strong>It warns of regime changes.</strong> Prolonged divergence (spread widening for months but
-      EUR/USD no longer falling) suggests the move is fully priced, other factors are offsetting, or a reversal
-      is coming. Non-confirmation = "the easy money in the trend is over."</li>
-    <li><strong>It works in both directions.</strong> Symmetric: spread narrowing → capital flows out of USD
-      into EUR-denominated assets → EUR strengthens.</li>
-  </ol>
-  <div class="tl-symbols"><table>
-    <tr><td>High volatility / news-driven</td><td>Hours to 1–2 days — fast money dominates, quick
-      repricing.</td></tr>
-    <tr><td>Trending market</td><td>1–2 weeks — institutional flows build gradually.</td></tr>
-    <tr><td>Range-bound / low vol</td><td>2–4 weeks — flows sluggish, need accumulation.</td></tr>
-    <tr><td>Regime change</td><td>1–3 months — strategic reallocations take time.</td></tr>
-  </table></div>
-  <p>Pattern: <strong>more volatility ⇒ shorter lead.</strong></p>
-
-  <h3>2.5 Deep mechanics — from yield to FX, step by step</h3>
-  <p>Scenario: Fed signals fewer rate cuts than expected.</p>
-  <ul>
-    <li><strong>T+0</strong> — Powell suggests inflation is stickier; markets reprice; US 2Y jumps 15 bps within
-      minutes.</li>
-    <li><strong>T+0 → 1hr</strong> — term structure adjusts: US 10Y +8–10 bps; Bunds unchanged (no catalyst);
-      spread widens 8–10 bps.</li>
-    <li><strong>T+1hr → 1 day</strong> — fast money moves: macro funds and CTAs short EUR/USD for carry and
-      momentum; −50–80 pips. The "obvious" quick move.</li>
-    <li><strong>T+1 day → 1 week</strong> — asset managers rebalance Bunds → Treasuries; each purchase buys USD
-      / sells EUR; EUR/USD drifts lower.</li>
-    <li><strong>T+1 week → 1 month</strong> — real money (pensions, insurers) executes strategic rebalancing;
-      large flows spread over weeks; <strong>EUR/USD grinds lower even as news flow quiets.</strong></li>
-    <li><strong>T+1 month+</strong> — new equilibrium; the spread move is fully reflected; the trade is "done"
-      until the next catalyst.</li>
-  </ul>
-  <div class="tl-steps">
-    <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>T+0</h4><p>Powell suggests inflation is stickier; markets reprice; US 2Y jumps 15 bps within minutes.</p></div></div>
-    <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>T+0 → 1hr</h4><p>Term structure adjusts: US 10Y +8–10 bps; Bunds unchanged; spread widens 8–10 bps.</p></div></div>
-    <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>T+1hr → 1 day</h4><p>Fast money moves: macro funds and CTAs short EUR/USD for carry and momentum; −50–80 pips — the "obvious" quick move.</p></div></div>
-    <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>T+1 day → 1 week</h4><p>Asset managers rebalance Bunds → Treasuries; each purchase buys USD / sells EUR; EUR/USD drifts lower.</p></div></div>
-    <div class="tl-step"><div class="tl-step-num">5</div><div class="tl-step-body"><h4>T+1 week → 1 month</h4><p>Real money (pensions, insurers) executes strategic rebalancing over weeks; EUR/USD grinds lower even as news flow quiets.</p></div></div>
-    <div class="tl-step"><div class="tl-step-num">6</div><div class="tl-step-body"><h4>T+1 month+</h4><p>New equilibrium; the spread move is fully reflected; the trade is "done" until the next catalyst.</p></div></div>
-  </div>
-
-  <p><strong>Key insight:</strong> EUR/USD keeps falling long after the initial reaction. Traders who understand
-    this can hold through the "boring" period — the flows are still coming.</p>
-
-  <h3>2.6 Why the 10-year specifically?</h3>
-  <ul>
-    <li><strong>Duration sweet spot</strong> — long enough to reflect policy expectations, short enough to be
-      liquid; the benchmark for institutional fixed income.</li>
-    <li><strong>Real-money benchmark</strong> — pensions and insurers benchmark to 10Y; their rebalancing moves
-      10Y-duration assets; this is where the big flows are.</li>
-    <li><strong>Global comparability</strong> — every major country has a liquid 10Y; the German Bund is the
-      European risk-free rate.</li>
-  </ul>
-  <p><strong>Refinement:</strong> the <strong>2Y spread</strong> is more sensitive to near-term policy and often
-    leads the 10Y. Advanced practitioners watch both: <strong>2Y for direction, 10Y for magnitude.</strong></p>
-
-  <h3>2.7 When the relationship breaks down (limitations)</h3>
-  <div class="tl-symbols"><table>
-    <tr><td>Risk-off events (Lehman, COVID)</td><td>USD rallies as safe haven regardless of yields; the spread
-      can narrow (Treasuries rally) while USD still strengthens. Liquidity preference dominates yield
-      preference; the relationship resumes once panic subsides.</td></tr>
-    <tr><td>Central bank intervention (e.g. Japan's JPY interventions 2022–24)</td><td>Policy flows overwhelm
-      fundamental flows; the relationship temporarily breaks.</td></tr>
-    <tr><td>Extreme positioning</td><td>If everyone is already short EUR, further spread widening may not push
-      EUR lower — no one left to sell. The positioning overhang absorbs the signal. <strong>Monitor CFTC
-      data.</strong></td></tr>
-    <tr><td>Geopolitical shocks (e.g. Ukraine invasion)</td><td>FX moves for non-yield reasons (energy security,
-      trade, growth); the FX move may <em>lead</em> the spread — <strong>causality temporarily
-      reverses.</strong></td></tr>
-  </table></div>
+  <p>The new edition does not update these. Its reason is worth copying: you can check a dated reading, and you
+    cannot check one that says "now". It is not today's spread.</p>
   <div class="tl-box pitfall">
-    <div class="tl-icon-badge red">⚠️</div>
-    <div class="tl-box-label">Critical rule</div>
-    <p>Never treat the spread–FX relationship as mechanical. It's a <strong>tendency, not a law</strong>. When
-      correlation breaks down, ask why — the answer often reveals important information about market regime and
-      sentiment.</p>
+    <div class="tl-icon-badge amber">⚠️</div>
+    <div class="tl-box-label">Where the numbers come from</div>
+    <p style="margin-bottom:0">The course says its original page never named the source of the weekly spread series, so treat its chart
+      as a picture and not a checked record. This page rebuilt the series from public data (the Fed's H.15 less
+      the Bundesbank's 10-year yield). The rebuild gives a low of 95 on 25 April 2023, a high of 227 on 19
+      December 2024 and an average of 170: close, but not identical.</p>
   </div>
 
-  <h3>2.8 What moves the spread itself (upstream drivers)</h3>
-  <ul>
-    <li><strong>Monetary policy</strong> — Fed vs. ECB rate paths; divergence = widening; the primary
-      medium-term driver.</li>
-    <li><strong>Growth differential</strong> — stronger US growth pushes US yields higher; watch relative
-      PMIs.</li>
-    <li><strong>Inflation gap</strong> — higher US breakevens vs. Europe widen nominal spreads; inflation
-      surprise = spread move.</li>
-    <li><strong>Safe-haven flows</strong> — risk-off → Bund outperformance (European safe haven) → spread
-      narrows temporarily.</li>
-    <li><strong>Supply dynamics</strong> — heavy Treasury issuance vs. Bund scarcity affects relative pricing;
-      fiscal policy matters.</li>
-    <li><strong>Hedging costs</strong> — wide differentials make FX hedging expensive, reducing cross-border
-      demand for higher-yielding bonds (a dampening feedback).</li>
-  </ul>
+  <h3>2.2 One number, four percentiles</h3>
+  <p>A percentile answers "how much of my history was below this?" So the answer depends on which history you
+    chose. Here is the same reading, 148.5 bps, against four look-backs of the course's weekly series:</p>
+  <div class="tl-table"><table>
+    <thead><tr><th>Look back</th><th>Lowest</th><th>Highest</th><th>Average</th><th>Weeks that were narrower</th><th>Percentile</th></tr></thead>
+    <tbody>
+      <tr><td>1 year</td><td>135.5</td><td>220.3</td><td>182.2</td><td>3 of 52</td><td><strong>6th</strong></td></tr>
+      <tr><td>2 years</td><td>135.5</td><td>220.3</td><td>183.2</td><td>3 of 104</td><td><strong>3rd</strong></td></tr>
+      <tr><td>3 years</td><td>107.9</td><td>220.3</td><td>170.1</td><td>36 of 156</td><td><strong>23rd</strong></td></tr>
+      <tr><td>All, just over 5 years</td><td>102.9</td><td>220.3</td><td>168.6</td><td>57 of 268</td><td><strong>21st</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p>Do one by hand: 36 ÷ 156 = 0.23, so the 23rd percentile. Nothing about the spread changed between the
+    second row and the third. The window reached back to spring 2023, when the spread was very narrow after the
+    bank failures, and "about as low as it gets" became "a bit below average".</p>
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Carry this one everywhere</div>
+    <p style="margin-bottom:0"><strong>A percentile is a claim about its window.</strong> "The 21st percentile" is half a sentence.
+      "The 21st percentile of the last 268 weeks" is a whole one. The rebuilt public series gives 10th, 6th, 24th
+      and 21st: different digits, the same jump.</p>
+  </div>
+
+  <h3>2.3 Five periods, 2020 to 2025</h3>
+  <div class="tl-table"><table>
+    <thead><tr><th>Period</th><th>Low</th><th>High</th><th>Average</th><th>What happened</th></tr></thead>
+    <tbody>
+      <tr><td>2020, from late July</td><td>103</td><td>152</td><td>129</td><td>Both central banks eased into the same shock. The ECB did <em>not</em> cut: its deposit rate was already −0.50%, so it bought bonds instead</td></tr>
+      <tr><td>2021</td><td>148</td><td>201</td><td>174</td><td>The US recovered faster, and markets priced the Fed to move first</td></tr>
+      <tr><td>2022–23</td><td>108</td><td>202</td><td>163</td><td>Fed +525 bps, ECB +450 bps. EUR/USD fell below 1.00 for the first time since 2002</td></tr>
+      <tr><td>2024</td><td>150</td><td>220</td><td>186</td><td>The ECB cut from June, the Fed waited until September. The widest daily reading, 227, came in December</td></tr>
+      <tr><td>2025, to 2 Sep</td><td>136</td><td>215</td><td>177</td><td>The gap narrowed back to 149 as German yields rose</td></tr>
+    </tbody>
+  </table></div>
+  <p>Weekly lows and highs in basis points, as the course prints them. Daily extremes are wider. Two of the
+    course's currency notes do not fit their row: EUR/USD at 1.08 was May 2020, before its 2020 row starts, and
+    the 1.02 low came on 13 January 2025, not in 2024 (the 2024 low at noon New York was 1.035).</p>
+
+  <h3>2.4 Why the spread should matter, and what "should" hides</h3>
+  <p>The course's mechanism: when US bonds pay more than German ones, some investors sell euros to buy dollars and
+    collect the higher yield. Big institutions are slow, so their orders are spread over time.</p>
+  <div class="tl-symbols"><table>
+    <tr><td>1. Carry trade</td><td>Hours to days. Funds borrow euros at the lower rate to hold dollars.</td></tr>
+    <tr><td>2. Fixed-income reallocation</td><td>1–4 weeks. Bond managers shift towards the higher yield.</td></tr>
+    <tr><td>3. Pension &amp; insurance flows</td><td>2–6 months. They match long-dated promises and move at the speed of an
+      investment committee.</td></tr>
+    <tr><td>4. Reserve managers</td><td>Quarters. Central banks hold very large amounts and change slowly.</td></tr>
+    <tr><td>5. Corporate treasury</td><td>Variable, often months. Companies bring profits home and choose where to borrow.</td></tr>
+  </table></div>
+  <p>From this the course concludes that the spread leads the currency, and gives lead times: hours to 1–2 days
+    when news is driving, 1–2 weeks in a trend, 2–4 weeks in a quiet range, 1–3 months in a change of regime.
+    <strong>The steps are reasonable. The conclusion does not follow from them.</strong> Currency traders know about slow buyers
+    too, and can move the price before those buyers arrive. Whether a lead is left over is a question for data
+    (§3.10), and on this desk's data it was not.</p>
+  <!-- DESK:START -->
+  <div class="tl-verdict null" data-evidence="rates-spread-asset-lead" data-evidence-date="2026-10-18">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>Yield spreads leading prices: NULL.</strong> Five designs, 34 assets, each against a shifted placebo. No cell
+      survived, even at zero cost. A pair that had been led by its spread did not keep being led.</span>
+  </div>
+  <!-- DESK:END -->
   <div class="tl-callout">
-    <strong>The mechanism behind "Fed vs. ECB rate paths."</strong> This lesson treats each central bank's rate
-    path as an observed input to trade around. The prior question — what actually generates that rate path in
-    the first place — is derived separately in the <a href="../../theory-lab/lessons/taylor-rule.html">Taylor Rule</a> lesson: a
-    committee's policy rate as a function of its inflation gap and output gap. A widening gap between one
-    economy's Taylor-implied-minus-actual rate and another's is a candidate <em>leading</em> explanation for why
-    this spread might be about to move, before the spread itself has visibly shifted. That lesson works through
-    this exact connection; it isn't re-derived here.
+    <strong>Carry-trade mechanics live one lesson over.</strong> Channel 1 is the uncovered interest-rate-parity trade: borrow the
+    low-yield currency, hold the high-yield one. The <a href="../../theory-lab/lessons/interest-rate-parity.html">Interest Rate Parity</a> lesson
+    derives the condition it bets against.
   </div>
 
-  <h3>2.9 Bottom line + key takeaways (as given)</h3>
-  <p>The yield spread is the fundamental anchor for EUR/USD — it tells you where capital wants to go, and
-    because institutional flows take time, it provides early warning of currency moves. Use it to validate
-    trades, time entries, and identify regime changes. Not right 100% of the time, but over the medium term it's
-    the closest thing to a fundamental "compass" for the world's most traded pair.</p>
+  <h3>2.5 The rule of thumb, and four cases</h3>
+  <p>The rule: <strong>10 bps wider ≈ 1% lower EUR/USD</strong>, and 10 bps narrower ≈ 1% higher. As a sum: change in the
+    spread in points × 10, with the sign turned round.</p>
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (illustrative numbers)</div>
+    <p>The spread goes from 150 to 165 bps. That is +0.15 points. 0.15 × 10 = 1.5, turn the sign round: the rule says
+      EUR/USD should be about <strong>1.5% lower</strong>. From 1.1000 that is about 1.0835.</p>
+    <p style="margin-bottom:0">Now compare with what the currency did. There are four possible answers:</p>
+  </div>
+  <div class="tl-symbols"><table>
+    <tr><td>Confirmed</td><td>The spread moved and the currency moved the way the rule says.</td></tr>
+    <tr><td>Unconfirmed</td><td>The currency moved and the spread did not. Something else is driving it.</td></tr>
+    <tr><td>Waiting</td><td>The spread moved and the currency has not, yet.</td></tr>
+    <tr><td>Broken</td><td>They moved the wrong way round. Stop using the rule and ask why.</td></tr>
+  </table></div>
+  <p>"Waiting" and "broken" can look the same on the day. You only learn which it was afterwards.</p>
+
+  <h3>2.6 The course marks its own rule: two out of four</h3>
+  <div class="tl-table"><table>
+    <thead><tr><th>Episode</th><th>What the rule said</th><th>What EUR/USD did</th><th>Case</th></tr></thead>
+    <tbody>
+      <tr><td>Sep–Dec 2024</td><td>−6.9%</td><td>−6.0%</td><td>Confirmed</td></tr>
+      <tr><td>First week of March 2025</td><td>+4.4%</td><td>+4.4%</td><td>Confirmed</td></tr>
+      <tr><td>4–11 April 2025</td><td>−6.0%</td><td>+2.8%</td><td><strong>Broken</strong>: wrong direction</td></tr>
+      <tr><td>Aug–Sep 2022</td><td>+2.8%</td><td>−3.8%</td><td><strong>Broken</strong>: wrong direction</td></tr>
+    </tbody>
+  </table></div>
+  <p>Both misses got the <em>direction</em> wrong, not just the size. In April 2025 the spread widened because
+    investors were selling Treasuries and dollars together after the tariff news. A wider spread then was a
+    sign of worry about the US, not of demand for its bonds. In late summer 2022 the euro fell on the gas
+    crisis while the spread narrowed.</p>
+  <p>Public data gives the same four signs, but not the same sizes, and the 2022 episode depends heavily on the
+    exact end date. Four hand-picked episodes are examples, not a hit rate.</p>
+
+  <h3>2.7 Why hedged buyers break it</h3>
+  <p>Many European pension funds and insurers buy US bonds but do not want the currency risk. So they buy dollars
+    today and, in the same deal, agree to sell them back later. The purchase and the forward sale cancel:
+    <strong>the bond is bought, and the exchange rate hardly notices.</strong></p>
+  <p>That hedge has a price: roughly the gap between the two countries' <em>short-term</em> rates. Take the
+    snapshot date, 2 September 2025, with public rates:</p>
+  <div class="tl-steps">
+    <div class="tl-step"><div class="tl-step-num">1</div><div class="tl-step-body"><h4>The tempting number</h4><p>US 10-year 4.27% against the Bund's 2.79%. It looks like 1.48 points extra.</p></div></div>
+    <div class="tl-step"><div class="tl-step-num">2</div><div class="tl-step-body"><h4>The cost of the hedge</h4><p>US overnight rate 4.33% less the ECB deposit rate 2.00% = 2.33 points a year.</p></div></div>
+    <div class="tl-step"><div class="tl-step-num">3</div><div class="tl-step-body"><h4>What is left</h4><p>4.27 − 2.33 = <strong>1.94%</strong>, which is 0.85 <em>less</em> than the Bund pays.</p></div></div>
+    <div class="tl-step"><div class="tl-step-num">4</div><div class="tl-step-body"><h4>The same answer from the slopes</h4><p>US 10-year less overnight: 4.27 − 4.33 = −0.06. German: 2.79 − 2.00 = +0.79. Difference: −0.85.</p></div></div>
+  </div>
+  <p>So a hedged buyer compares the two <strong>slopes</strong>, not the spread. On the day the spread stood at a
+    healthy-looking 149 bps, the hedged buyer earned less in New York than at home. A wide spread does not
+    prove that money is crossing the Atlantic. (Real hedges roll every few months and cost slightly more or
+    less than this.)</p>
+  <p><strong>Other times it breaks:</strong></p>
+  <div class="tl-symbols"><table>
+    <tr><td>Risk-off events (Lehman, COVID)</td><td>The dollar rises as a safe haven while Treasuries rally and the
+      spread narrows.</td></tr>
+    <tr><td>Central bank intervention</td><td>Official buying or selling swamps the rest, as in Japan in 2022–24.</td></tr>
+    <tr><td>Extreme positioning</td><td>If everyone is already short the euro, there is nobody left to sell. CFTC data shows
+      it, with a delay.</td></tr>
+    <tr><td>Geopolitical shocks (Ukraine 2022)</td><td>The currency moves on energy or trade, and may move before the
+      spread.</td></tr>
+  </table></div>
+
+  <h3>2.8 What moves the spread itself, and why the 10-year</h3>
   <ul>
-    <li>The spread leads EUR/USD because institutional flows take weeks–months; the yield move happens first,
-      the FX adjustment follows.</li>
-    <li>Five transmission channels: carry (days), fund flows (weeks), pensions (months), reserve managers
-      (quarters), corporates (variable).</li>
-    <li><strong>Spread momentum matters as much as level.</strong></li>
-    <li>Use the spread to validate FX moves: no confirmation = often noise; confirmation = the move has legs.</li>
-    <li>Watch for breakdowns: risk-off, intervention, extreme positioning.</li>
-    <li>As of 02 Sep 2025: 149 bps (21st percentile) — relatively narrow, suggesting limited EUR downside unless
-      the spread widens again.</li>
+    <li><strong>Monetary policy</strong>: the expected paths of the Fed and the ECB. The main medium-term driver.</li>
+    <li><strong>Growth gap</strong>: stronger US growth lifts US yields.</li>
+    <li><strong>Inflation gap</strong>: higher expected US inflation widens the nominal spread.</li>
+    <li><strong>Safe-haven flows</strong>: these can push either bond's yield down first, so the sign is not fixed.</li>
+    <li><strong>Supply</strong>: heavy Treasury issuance against scarce Bunds.</li>
+    <li><strong>Hedging costs</strong>: when short rates are far apart, hedged buyers step back (§2.7).</li>
+  </ul>
+  <p>The 10-year is used because it is liquid, both countries have one, and long-term investors are measured
+    against it. The 2-year spread reacts more to the next few policy meetings. The course's shorthand is 2-year
+    for direction and 10-year for size, which has not been tested here.</p>
+  <div class="tl-callout">
+    <strong>What sets each central bank's path?</strong> The <a href="../../theory-lab/lessons/taylor-rule.html">Taylor Rule</a> lesson
+    writes a policy rate as a function of the inflation gap and the output gap.
+  </div>
+
+  <h3>2.9 Bottom line</h3>
+  <ul>
+    <li>The spread is a good <strong>description</strong>: it helps explain a EUR/USD move that has just happened.</li>
+    <li>As a <strong>forecast</strong> it failed the course's own small test half the time, and the desk's large one.</li>
+    <li>Quote it with a date, a window and a source.</li>
+    <li>A gap between spread and currency is a question ("what else is going on?"), not an answer.</li>
   </ul>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Lesson 3 / Reading 1 — The Spread Moved First (17–18 Feb 2026)</h2>
-  <p>A real-time example of the yield spread leading EUR/USD by ~24 hours — and, in the December 2026 edition,
-    an explicit account of what one episode can and cannot establish.</p>
+  <p>One episode in which the yield spread moved about 24 hours before EUR/USD, and, in the December 2026 edition, an explicit account of what one episode can and cannot establish.</p>
 
   <div class="tl-box intuition">
     <div class="tl-icon-badge blue">📘</div>
@@ -454,8 +483,7 @@
     <p>The course renumbered this page as <strong>Reading 1 of 2, Part 5 (Readings)</strong> and retitled it
       <em>The Spread Moved First, 17 To 18 February 2026</em>. Its own opening line is the thing to carry away:
       <strong>"This is a reading, not a lesson."</strong> It records what one relationship did over two trading
-      days, written at the time by someone watching it happen. The two days below are unchanged from the
-      earlier edition; everything the refresh adds is a limit on how far they go.</p>
+      days, written at the time by someone watching it happen. The two days below are unchanged from the earlier edition; everything the refresh adds is a limit on how far they go.</p>
   </div>
 
   <h3>3.1 Before you read — the sign convention</h3>
@@ -508,7 +536,7 @@
 
       <line x1="20" y1="240" x2="620" y2="240" style="stroke:var(--border);stroke-width:1"/>
       <line x1="20" y1="200" x2="620" y2="200" style="stroke:var(--text3);stroke-dasharray:3,3"/>
-      <text x="624" y="204" fill="var(--text3)" font-size="9" font-family="'DM Mono',monospace">Mon close (no move yet)</text>
+      <text x="616" y="215" text-anchor="end" fill="var(--text3)" font-size="9" font-family="'DM Mono',monospace">Mon close (no move yet)</text>
 
       <rect x="20" y="20" width="240" height="220" style="fill:var(--amber);opacity:.10"/>
       <rect x="260" y="20" width="360" height="220" style="fill:var(--green);opacity:.10"/>
@@ -599,8 +627,8 @@
     <li><strong>Watch for divergence.</strong> When the spread moves but EUR/USD doesn't respond, pay attention.
       The bigger the divergence, the more likely a snapback. <em>Refreshed-edition caveat:</em> this one is
       given as a <strong>rule of thumb drawn from episodes like this one</strong>, and the course itself has a
-      week — April 2025 — in which a large divergence resolved <strong>the other way</strong>. Run §2's
-      breakdown checks before treating a gap as a lead.</li>
+      week — April 2025 — in which a large divergence resolved <strong>the other way</strong>. Run §2.7's
+      breakdown checks before reading anything into a gap.</li>
     <li><strong>Don't fight the spread.</strong> Long EUR/USD into a falling spread = fighting institutional
       capital flows. You might be right on short-term price action, but the fundamental current is against
       you.</li>
@@ -651,7 +679,7 @@
   <p>New in the refreshed edition, and placed immediately after that closing line.</p>
   <div class="tl-symbols"><table>
     <tr><td>It shows the mechanism at work</td><td>Rates moved, the currency waited, then it followed — the
-      order §2 describes, seen on a screen.</td></tr>
+      order §2.4 describes, seen on a screen.</td></tr>
     <tr><td>It cannot show how often</td><td><strong>The episode was written up because it worked.</strong> The
       course set the same idea against four episodes and found <strong>two in which the currency went the
       other way</strong>.</td></tr>
@@ -679,7 +707,8 @@
       The next 20 sessions' range after a divergence was −0.51 ATR [−1.21, +0.19] and +0.16 [−0.86, +1.16]
       against matched days. The gap does halve within 20 sessions 64–71% of the time — but which leg gives is a
       coin toss: the pair reversing toward the spread happened 48% / 39% against 49% / 50%
-      unconditionally.</span>
+      unconditionally. <em>An audit later reopened this one: the sample is too small to rule an effect out, so read it as
+      "too small to tell".</em></span>
   </div>
   <div class="tl-verdict null" data-evidence="spread-divergence-range" data-evidence-date="2026-09-27">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
@@ -687,7 +716,7 @@
       +0.132 [0.071, 0.198] wider against an hour-of-day-matched control, real in both halves — but the
       pre-registered mirror (spot moves, the spread doesn't) is <strong>larger</strong> at +0.164. What widens
       the tape is a big move in <em>either</em> leg: volatility clustering, which was already known, not the
-      disagreement.</span>
+      disagreement. <em>Reopened by an audit over its design, so treat the sizes as provisional.</em></span>
   </div>
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">🚫</div>
@@ -704,29 +733,34 @@
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>Key facts — quick revision sheet</h2>
   <div class="tl-symbols"><table>
-    <tr><td>Yield curve</td><td>Term spread = 10Y − 2Y; inversion leads recession by 12–24 months.</td></tr>
+    <tr><td>Yield curve</td><td>Term spread = 10Y − 2Y; the course says inversion comes 12–24 months before recession; only ten US cases
+      exist, and six were followed by one within 24 months.</td></tr>
     <tr><td>Regime framework</td><td>Four regimes = growth trajectory × inflation trajectory; <strong>rate of
       change, not levels</strong>; threshold at zero (or percentiles).</td></tr>
     <tr><td>Regime performance</td><td>Best asset per regime: goldilocks→equities (+15.2%),
       reflation→commodities (+18.7%), stagflation→gold (+21.4%), deflation→duration (+11.4%) and USD
       (+7.1%).</td></tr>
-    <tr><td>Transitions</td><td>Fastest regime transition: stagflation→deflation (1–3 months,
-      credit-led).</td></tr>
-    <tr><td>Entry models</td><td>Four entry-model families: mean reversion, momentum/trend, stat arb, lead-lag.
+    <tr><td>Transitions</td><td>Fastest regime transition: stagflation→deflation (1–3 months, as taught).</td></tr>
+    <tr><td>Entry models</td><td>Four entry-model families: mean reversion, momentum/trend, stat arb, lead-lag. The
+      first two fail in opposite conditions.
       Stat arb needs cointegration, not correlation. Lead-lag needs Granger causality, OOS stability, economic
       rationale.</td></tr>
     <tr><td>Validation</td><td>WFE = OOS/IS; target &gt; 0.5; &lt; 0.3 = severe overfitting.</td></tr>
-    <tr><td>Yield spread snapshot</td><td>US–DE 10Y spread (Sep 2025): 149 bps, 21st percentile; 5Y range
-      101–227, mean 169.</td></tr>
+    <tr><td>Yield spread snapshot</td><td>US–DE 10Y spread on 2 Sep 2025: 149 bps. 6th / 3rd / 23rd / 21st percentile of 1 / 2 / 3 / 5
+      years. Daily range 101–227, average 169.</td></tr>
+    <tr><td>Rule of thumb</td><td>10 bps wider ≈ 1% lower EUR/USD. Right in two of the course's four episodes, wrong direction in
+      the other two.</td></tr>
+    <tr><td>Hedged buyers</td><td>They compare curve slopes, not the spread. On 2 Sep 2025: 1.94% hedged against 2.79% at
+      home.</td></tr>
     <tr><td>Transmission channels</td><td>Five FX transmission channels, fast→slow: carry (hours–days), fund
       reallocation (weeks), pensions/insurance (2–6 months), reserve managers (quarters), corporate treasury
-      (variable). ~60% of global reserves are USD.</td></tr>
-    <tr><td>Lead time</td><td>Lead time compresses as volatility rises: hours–2 days (news-driven) up to 1–3
-      months (regime change).</td></tr>
-    <tr><td>Tenor choice</td><td>2Y for direction, 10Y for magnitude.</td></tr>
+      (variable).</td></tr>
+    <tr><td>Lead time</td><td>As taught: hours–2 days (news-driven) up to 1–3 months (regime change). No lead was found in
+      the desk's tests (§3.10).</td></tr>
+    <tr><td>Tenor choice</td><td>2Y for direction, 10Y for magnitude (the course's shorthand, untested).</td></tr>
     <tr><td>Breakdowns</td><td>Four breakdown modes: risk-off (safe-haven USD), CB intervention, extreme
       positioning (watch CFTC), geopolitical shocks (causality can reverse).</td></tr>
-    <tr><td>Case study</td><td>Feb 2026 case study: spread led EUR/USD by ~24 hours; max divergence at Tuesday
+    <tr><td>Case study</td><td>Feb 2026 case study: spread moved ~24 hours before EUR/USD; max divergence at Tuesday
       close; Wednesday selloff closed the gap. Tuesday was the <strong>waiting</strong> case, Wednesday
       <strong>confirmed</strong> — and the label is only available afterwards.</td></tr>
     <tr><td>Sign convention</td><td>US−DE widening = DE−US falling = <strong>"dollars now pay
@@ -741,9 +775,7 @@
     <div class="tl-box-label">Real-time implementation notes — using the lessons live</div>
     <h3>What this repo actually has built, and what it doesn't</h3>
     <p><strong>Daily routine:</strong> know the current regime quadrant (monthly data), the current spread
-      level/percentile and its recent momentum (daily), and current volatility conditions (to estimate expected
-      lead time from the §2.4 table). <strong>Before any EUR/USD entry:</strong> check the spread. Direction
-      aligned → fundamental backing. Diverging → caution, or treat as a §2.4-point-3 mean-reversion setup.
+      level and percentile with its window stated (daily), and current volatility. <strong>Before any EUR/USD entry:</strong> check the spread. Aligned or diverging, it is context for the write-up: neither has been shown to say what comes next.
       <strong>Divergence watchlist:</strong> spread moving while spot ranges = the Lesson 3 setup — read it as
       <em>description only</em>. The desk tested "the bigger the divergence, the closer the snapback" and the 52
       biggest divergences went the <em>other</em> way (§3.10); the course's own April 2025 week did too.
@@ -836,15 +868,16 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Six driver families feed one regime quadrant.</strong> Growth, inflation, policy, liquidity, sentiment and flows combine into a four-quadrant growth×inflation regime (Goldilocks/Reflation/Stagflation/Deflation) — and the <em>transition</em> between regimes, not the regime itself, carries the highest-value signal.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Six driver families feed one regime quadrant.</strong> Growth, inflation, policy, liquidity, sentiment and flows combine into a four-quadrant growth×inflation regime (Goldilocks/Reflation/Stagflation/Deflation). The fourth is usually disinflation, the leans are averages, and stagflation is the one box with no duration answer.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Detect regime by rate of change, not level.</strong> A 55 ISM falling from 60 is deteriorating growth even though the level is still expansionary — trajectory is what the framework scores.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The US10Y−Bund spread is EUR/USD's fundamental anchor.</strong> Because institutional flows (carry → funds → pensions → reserves → corporates) take days to quarters to fully execute, the yield move happens first and the FX adjustment follows.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Spread momentum, not just level, is the tradable signal.</strong> A widening spread that keeps widening implies more USD strength still ahead as slower capital keeps catching up.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Feb 2026 case study showed the mechanism firing live.</strong> The DE−US spread fell all through Tuesday while EUR/USD ranged and mean-reverted; the currency didn't capitulate until Wednesday — a ~24-hour lead between the rates move and the FX confirmation.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A percentile is a claim about its window.</strong> The same 149 bps is the 6th, 3rd, 23rd or 21st percentile of one, two, three or five years. State the window every time.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Hedged buyers look at slopes, not the spread.</strong> On 2 September 2025 a hedged Treasury paid a European 1.94% against 2.79% for a Bund, and hedged buying leaves the exchange rate alone anyway.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The rule of thumb scored two out of four.</strong> 10 bps for 1% was right in late 2024 and March 2025, and pointed the wrong way in April 2025 and in late summer 2022.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Feb 2026 case study is one episode of the order the course describes.</strong> The DE−US spread fell all through Tuesday while EUR/USD ranged and mean-reverted; the currency didn't capitulate until Wednesday — about 24 hours later.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>One episode is an illustration, not a measurement.</strong> The refreshed edition says it plainly: the case was written up because it worked, "about 24 hours" is one observation rather than the lead, and the same idea set against four episodes found two where the currency went the other way. On the Tuesday evening, "waiting" and "broken" looked identical.</span></div>
     <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Desk test: the spread does not announce the move.</strong> Hourly bars 2012–2026, 61k hours: the same-hour correlation is −0.30 and stable, but +1h reads −0.015 against a 0.013 placebo and +2h to +48h are zero. The reading's own divergence setup (727 of them) went the spread's way 52% [48–56] of the next 24 hours, identical to the aligned control — and the 52 biggest divergences went the other way (35%, −0.47σ). Two sibling studies on the 20-session punishment and the next few hours' range are null as well (§3.10).</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The relationship is a tendency, not a law.</strong> It breaks down in risk-off events (safe-haven USD demand), central bank intervention, extreme positioning, and geopolitical shocks — when correlation breaks, ask why rather than trusting the signal mechanically.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>None of this is a validated edge yet.</strong> Every systematic idea here (mean reversion, momentum, stat arb, lead-lag) must clear in-sample → walk-forward → out-of-sample → Monte Carlo → sensitivity → paper trade with WFE &gt; 0.5 before it's trusted; per the repo notes above, the coupling/regime infrastructure exists, but the formal Granger-causality test and a real walk-forward OOS run on it do not yet.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>None of this is a validated edge yet.</strong> Every systematic idea here (mean reversion, momentum, stat arb, lead-lag) must clear in-sample → walk-forward → out-of-sample → Monte Carlo → sensitivity → paper trade with WFE &gt; 0.5 before it's trusted; per the repo notes above, the coupling/regime infrastructure exists, and the leads tested so far came back null.</span></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
@@ -866,7 +899,7 @@
       Deflation/Risk-off (OW duration/quality/USD/defensives, UW cyclicals/EM/high yield); Growth falling +
       Inflation rising = Stagflation (OW gold/energy/cash/TIPS, UW equities/bonds/credit). Best for USD:
       Deflation/risk-off (+7.1% historically). Best for gold: Stagflation (+21.4%). Best for duration: Deflation
-      (+11.4%).</div>
+      (+11.4%). These are long-run averages as the course gives them, not instructions.</div>
   </details>
   <details class="tl-quiz">
     <summary>Q3. Why does the framework use rate of change rather than levels?</summary>
@@ -879,14 +912,14 @@
     <div class="tl-answer">Steep/normal (expansion expected — cyclicals, banks, duration); Flat (transition,
       6–12 months pre-slowdown — quality, cash); Inverted (recession signal — duration, defensives, avoid
       cyclicals); Bear steepening (rising long rates/inflation fears — commodities, TIPS, avoid growth); Bull
-      steepening (rate cuts/early recovery — risk assets, small cap). Inversion leads recession by 12–24
-      months.</div>
+      steepening (rate cuts/early recovery — risk assets, small cap). The course says inversion comes 12–24
+      months before recession. On the US record, six of ten inversions were followed by one within 24 months, and ten
+      cases cannot pin that down.</div>
   </details>
   <details class="tl-quiz">
     <summary>Q5. Which regime transition is fastest, what are its early warnings, and what's the prescribed positioning shift?</summary>
     <div class="tl-answer">Stagflation → Deflation, 1–3 months (often rapid), credit-driven. Early warnings:
-      credit spreads widening, inflation expectations falling, PMIs contracting (market prices lead, not survey
-      data). Positioning shift: add duration aggressively, quality over junk, reduce commodities.</div>
+      credit spreads widening, inflation expectations falling, PMIs contracting. Positioning shift, as taught: add duration aggressively, quality over junk, reduce commodities.</div>
   </details>
   <details class="tl-quiz">
     <summary>Q6. Write the growth-score and inflation-score constructions (weights and momentum windows).</summary>
@@ -917,28 +950,28 @@
     <summary>Q10. State the five spread→FX transmission channels in speed order with actors and timescales.</summary>
     <div class="tl-answer">1. Carry trade (hours–days, hedge funds/prop desks). 2. Fixed-income reallocation
       (1–4 weeks, bond fund managers). 3. Pension &amp; insurance flows (2–6 months, liability-driven
-      investors). 4. Reserve manager behaviour (quarters, central banks — ~60% of reserves in USD). 5. Corporate
+      investors). 4. Reserve manager behaviour (quarters, central banks). 5. Corporate
       treasury (variable, months — multinationals).</div>
   </details>
   <details class="tl-quiz">
     <summary>Q11. Why the 10Y tenor specifically (three reasons)? What is the 2Y refinement?</summary>
-    <div class="tl-answer">Duration sweet spot (long enough for policy expectations, short enough to be
-      liquid); real-money benchmark (pensions/insurers benchmark to 10Y); global comparability (every major
-      country has a liquid 10Y; the Bund is the European risk-free rate). The 2Y refinement: it's more sensitive
-      to near-term policy and often leads the 10Y — "2Y for direction, 10Y for magnitude."</div>
+    <div class="tl-answer">It is liquid; both countries have one; and long-term investors are measured against it.
+      The 2Y refinement: it reacts more to the next few policy meetings. "2Y for direction, 10Y for magnitude" is
+      the course's shorthand and has not been tested here.</div>
   </details>
   <details class="tl-quiz">
-    <summary>Q12. Give the four conditions under which the spread–FX relationship breaks down and what dominates in each.</summary>
+    <summary>Q12. Give the conditions under which the spread–FX relationship breaks down and what dominates in each.</summary>
     <div class="tl-answer">Risk-off events (Lehman, COVID) — USD rallies as safe haven regardless of yields,
       liquidity preference dominates. Central bank intervention (e.g. Japan's JPY interventions 2022–24) —
       policy flows overwhelm fundamental flows. Extreme positioning — an overhang of existing short EUR absorbs
       the signal; monitor CFTC data. Geopolitical shocks (e.g. Ukraine invasion) — FX moves for non-yield
-      reasons and causality can temporarily reverse.</div>
+      reasons and the currency may move first. And quietly, all the time: hedged buyers, whose bond
+      purchases do not move the exchange rate.</div>
   </details>
   <details class="tl-quiz">
     <summary>Q13. What are the six upstream drivers of the spread itself?</summary>
     <div class="tl-answer">Monetary policy (Fed vs. ECB paths), growth differential (relative PMIs), inflation
-      gap (breakevens), safe-haven flows (risk-off narrows the spread via Bund outperformance), supply dynamics
+      gap (breakevens), safe-haven flows (either bond can rally first, so the sign varies), supply dynamics
       (Treasury issuance vs. Bund scarcity), and hedging costs (wide differentials dampen cross-border demand —
       a self-limiting feedback).</div>
   </details>
@@ -974,10 +1007,10 @@
       misspecify most periods.</div>
   </details>
   <details class="tl-quiz">
-    <summary>Q17. Numbers check: spread level/percentile/range/mean as of Sep 2025; USD reserve share; typical lead times by market condition.</summary>
-    <div class="tl-answer">Spread (Sep 2025): 149 bps, 21st percentile of the 5-year range (101–227 bps, mean
-      169 bps). USD reserve share: ~60% of global FX reserves. Lead times: high-vol/news-driven = hours to 1–2
-      days; trending market = 1–2 weeks; range-bound/low vol = 2–4 weeks; regime change = 1–3 months.</div>
+    <summary>Q17. The spread was 149 bps on 2 September 2025. What percentile was that?</summary>
+    <div class="tl-answer">It depends on the window, so the question is incomplete. One year: 6th (3 of 52 weeks were
+      narrower). Two years: 3rd (3 of 104). Three years: 23rd (36 of 156). All 268 weeks: 21st (57 of 268). The jump
+      from 3rd to 23rd comes entirely from the window reaching back to spring 2023.</div>
   </details>
   <details class="tl-quiz">
     <summary>Q18. The Fed's daily record for 13–20 Feb 2026: what does it confirm about the case study, and what can it not show?</summary>
@@ -987,6 +1020,18 @@
       yield is not in these series), anything between one noon and the next, or the intraday pattern the note
       is actually about: noon Tuesday to noon Wednesday is only 21 pips, with most of the move landing in the
       following 24 hours.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q19. The spread widens by 20 bps and EUR/USD rises 1%. What did the rule of thumb say, which case is this, and what would you ask?</summary>
+    <div class="tl-answer">0.20 × 10 = 2, sign turned round: the rule said about −2%. The currency rose, so this is
+      <strong>broken</strong>, not waiting. Ask why US yields rose. If investors were selling Treasuries and dollars together, as in
+      April 2025, the wider spread was a sign of worry and not of demand.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q20. An example: US 10-year 4.5%, US short rate 4.0%, Bund 2.5%, euro short rate 1.5%. What does a hedged European buyer earn on the Treasury, and is it better than the Bund?</summary>
+    <div class="tl-answer">The hedge costs 4.0 − 1.5 = 2.5 points. 4.5 − 2.5 = 2.0%, which is 0.5 below the Bund's 2.5%. The slopes
+      agree: US 4.5 − 4.0 = 0.5, German 2.5 − 1.5 = 1.0, difference −0.5. The spread was a full 2 points, and the hedged
+      buyer still stays at home.</div>
   </details>
 
   <div class="tl-footer-nav">

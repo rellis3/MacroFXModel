@@ -1,0 +1,2938 @@
+{
+ "slug": "cog-five-lenses-on-options",
+ "title": "Five lenses on the options market",
+ "lesson": "../cog/lessons/cross-asset-options-diagnostic.html",
+ "minutes": 17,
+ "blurb": "Where, how much, when, rich or cheap, which way: five questions that read an options market, a yearly volatility turned into a day by hand, and one real reading from April 2026 taken apart.",
+ "sources": [
+  "cog/lessons/cross-asset-options-diagnostic.html",
+  "education/QUANT_MACRO_COURSE_2026.md (Lesson 13 and Reading 2)",
+  "js/deskEvidence.js: wall-placebo, skew-fade, iv-over-rv-wider",
+  "CME rule filing on serial SOFR option expiry; Federal Reserve 2026 meeting calendar"
+ ],
+ "scenes": [
+  {
+   "title": "What an insurance price tells you",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you want to know how worried a town is about flooding. You could ask people. Or you could look at what they are paying for flood insurance.",
+     "do": [
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 90,
+       "y": 80,
+       "s": 1.2,
+       "label": "the town",
+       "tone": "blue"
+      },
+      {
+       "icon": "u",
+       "name": "umbrella",
+       "x": 560,
+       "y": 80,
+       "s": 1.2,
+       "label": "flood insurance",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "h",
+        "u"
+       ],
+       "label": "what do they pay?"
+      }
+     ]
+    },
+    {
+     "say": "The price won't tell you whether it will rain. It tells you how much people will pay in case it does. And if insurance for one street, or one week, costs far more than the rest, that is worth a closer look.",
+     "do": [
+      {
+       "box": "a",
+       "x": 130,
+       "y": 270,
+       "w": 540,
+       "h": 60,
+       "text": "the price of worry, not a weather forecast",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Options are the insurance market of finance. Today we learn to read them with five questions, taken from C.OG's course. Then we'll watch one real reading, on one real day, and pull it apart.",
+     "speak": "Options are the insurance market of finance. Today we learn to read them with five questions, taken from the C O G course. Then we'll watch one real reading, on one real day, and pull it apart.",
+     "do": [
+      {
+       "box": "b",
+       "x": 130,
+       "y": 355,
+       "w": 540,
+       "h": 54,
+       "text": "five questions, then one real day",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two kinds of option",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A quick reminder first. A call is an option that pays if price ends above an agreed level. A put pays if price ends below one. That agreed level is called the strike.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "a one-minute reminder",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "k",
+       "points": [
+        [
+         60,
+         200
+        ],
+        [
+         740,
+         200
+        ]
+       ],
+       "width": 4,
+       "tone": "amber"
+      },
+      {
+       "note": "k1",
+       "x": 400,
+       "y": 182,
+       "text": "the strike",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "c",
+       "x": 80,
+       "y": 85,
+       "w": 240,
+       "h": 64,
+       "text": "a CALL pays up here",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "p",
+       "x": 80,
+       "y": 250,
+       "w": 240,
+       "h": 64,
+       "text": "a PUT pays down here",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Every option also has an end date, the expiry. After that it is worth what it is worth, and it's gone.",
+     "do": [
+      {
+       "icon": "e",
+       "name": "clock",
+       "x": 560,
+       "y": 75,
+       "s": 0.8,
+       "label": "expiry",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And you pay for it up front. The more price is expected to swing around before the expiry, the more it costs, whichever kind you buy. That last sentence is the key to everything today.",
+     "do": [
+      {
+       "box": "m",
+       "x": 130,
+       "y": 350,
+       "w": 540,
+       "h": 60,
+       "text": "bigger expected swings → dearer options",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The five questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are the five, and the order matters. One. Where are people positioned?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "five questions, in order",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 56,
+       "text": "1. WHERE?   open interest",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two. How much movement is being paid for?",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 140,
+       "w": 680,
+       "h": 56,
+       "text": "2. HOW MUCH?   implied volatility",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three. When is it expected?",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 210,
+       "w": 680,
+       "h": 56,
+       "text": "3. WHEN?   term structure",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Four. Is that price rich or cheap, compared with its own past?",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 56,
+       "text": "4. RICH OR CHEAP?   volatility cone",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Five. Which way are people paying up for? Each one covers a blind spot in the one before it. Let's take them in turn.",
+     "do": [
+      {
+       "box": "e",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 56,
+       "text": "5. WHICH WAY?   skew",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One: where?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Open interest is the number of contracts still open at each strike. So you can see where the crowd is standing. Say you find 40,000 puts at one strike, far below today's price.",
+     "speak": "Open interest is the number of contracts still open at each strike. So you can see where the crowd is standing. Say you find 40000 puts at one strike, far below today's price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "1. where?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 250,
+       "y": 70,
+       "w": 300,
+       "h": 80,
+       "text": "40,000 puts",
+       "size": 26,
+       "sub": "far below today",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A friend says: big money is betting on a crash. Can you think of another reason somebody would hold those puts?",
+     "ask": {
+      "q": "40,000 puts far below the price. A bet on a crash, or what else could it be?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 150,
+       "y": 185,
+       "w": 500,
+       "h": 54,
+       "text": "a bet on a crash. Or what else?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "There are at least three more. A fund that owns shares, buying insurance. One leg of a bigger trade, where another option cancels most of it. Or something a bank is left holding after selling a product to clients.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 190,
+       "w": 340,
+       "h": 56,
+       "text": "a bet on a fall",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 190,
+       "w": 340,
+       "h": 56,
+       "text": "insurance on shares held",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "c",
+       "x": 50,
+       "y": 260,
+       "w": 340,
+       "h": 56,
+       "text": "one leg of a bigger trade",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 260,
+       "w": 340,
+       "h": 56,
+       "text": "left over from a product",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So question one shows size and place. It never shows intent. That is why it comes first, and why you can't stop there.",
+     "do": [
+      {
+       "box": "k",
+       "x": 130,
+       "y": 350,
+       "w": 540,
+       "h": 60,
+       "text": "size and place, not intent",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two: how much?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If you know an option's price, you can work backwards to how much movement it assumes. That number is implied volatility, or IV for short.",
+     "speak": "If you know an option's price, you can work backwards to how much movement it assumes. That number is implied volatility, or I V for short.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "2. how much?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 80,
+       "w": 300,
+       "h": 70,
+       "text": "the option's price",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 450,
+       "y": 80,
+       "w": 300,
+       "h": 70,
+       "text": "implied volatility",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read it as a width. A bigger IV means the market is charging for a wider spread of outcomes.",
+     "speak": "Read it as a width. A bigger I V means the market is charging for a wider spread of outcomes.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 120,
+       "y": 170,
+       "w": 560,
+       "h": 170,
+       "title": "",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        1.1
+       ],
+       "pt": 14,
+       "pb": 14,
+       "pl": 16
+      },
+      {
+       "series": "n",
+       "chart": "c",
+       "pts": [
+        [
+         -3.0,
+         0.0
+        ],
+        [
+         -2.8,
+         0.0
+        ],
+        [
+         -2.6,
+         0.0001
+        ],
+        [
+         -2.4,
+         0.0003
+        ],
+        [
+         -2.2,
+         0.0012
+        ],
+        [
+         -2.0,
+         0.0039
+        ],
+        [
+         -1.8,
+         0.0111
+        ],
+        [
+         -1.6,
+         0.0286
+        ],
+        [
+         -1.4,
+         0.0657
+        ],
+        [
+         -1.2,
+         0.1353
+        ],
+        [
+         -1.0,
+         0.2494
+        ],
+        [
+         -0.8,
+         0.4111
+        ],
+        [
+         -0.6,
+         0.6065
+        ],
+        [
+         -0.4,
+         0.8007
+        ],
+        [
+         -0.2,
+         0.946
+        ],
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.2,
+         0.946
+        ],
+        [
+         0.4,
+         0.8007
+        ],
+        [
+         0.6,
+         0.6065
+        ],
+        [
+         0.8,
+         0.4111
+        ],
+        [
+         1.0,
+         0.2494
+        ],
+        [
+         1.2,
+         0.1353
+        ],
+        [
+         1.4,
+         0.0657
+        ],
+        [
+         1.6,
+         0.0286
+        ],
+        [
+         1.8,
+         0.0111
+        ],
+        [
+         2.0,
+         0.0039
+        ],
+        [
+         2.2,
+         0.0012
+        ],
+        [
+         2.4,
+         0.0003
+        ],
+        [
+         2.6,
+         0.0001
+        ],
+        [
+         2.8,
+         0.0
+        ],
+        [
+         3.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "label": "low IV",
+       "lat": [
+        0.75,
+        0.7
+       ],
+       "ldx": 45
+      },
+      {
+       "series": "w",
+       "chart": "c",
+       "pts": [
+        [
+         -3.0,
+         0.022
+        ],
+        [
+         -2.8,
+         0.0329
+        ],
+        [
+         -2.6,
+         0.0478
+        ],
+        [
+         -2.4,
+         0.0677
+        ],
+        [
+         -2.2,
+         0.0931
+        ],
+        [
+         -2.0,
+         0.1247
+        ],
+        [
+         -1.8,
+         0.1623
+        ],
+        [
+         -1.6,
+         0.2056
+        ],
+        [
+         -1.4,
+         0.2532
+        ],
+        [
+         -1.2,
+         0.3033
+        ],
+        [
+         -1.0,
+         0.3533
+        ],
+        [
+         -0.8,
+         0.4004
+        ],
+        [
+         -0.6,
+         0.4412
+        ],
+        [
+         -0.4,
+         0.473
+        ],
+        [
+         -0.2,
+         0.4931
+        ],
+        [
+         0.0,
+         0.5
+        ],
+        [
+         0.2,
+         0.4931
+        ],
+        [
+         0.4,
+         0.473
+        ],
+        [
+         0.6,
+         0.4412
+        ],
+        [
+         0.8,
+         0.4004
+        ],
+        [
+         1.0,
+         0.3533
+        ],
+        [
+         1.2,
+         0.3033
+        ],
+        [
+         1.4,
+         0.2532
+        ],
+        [
+         1.6,
+         0.2056
+        ],
+        [
+         1.8,
+         0.1623
+        ],
+        [
+         2.0,
+         0.1247
+        ],
+        [
+         2.2,
+         0.0931
+        ],
+        [
+         2.4,
+         0.0677
+        ],
+        [
+         2.6,
+         0.0478
+        ],
+        [
+         2.8,
+         0.0329
+        ],
+        [
+         3.0,
+         0.022
+        ]
+       ],
+       "tone": "red",
+       "label": "high IV",
+       "lat": [
+        2.0,
+        0.26
+       ],
+       "ldx": 10
+      }
+     ]
+    },
+    {
+     "say": "And please remember what sort of number it is. It is a price, not a forecast. Anyone can overpay for insurance, and people pay more for insurance when they are nervous, right or wrong.",
+     "do": [
+      {
+       "box": "k",
+       "x": 130,
+       "y": 360,
+       "w": 540,
+       "h": 60,
+       "text": "a price, not a forecast",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Turn a year into a day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "IV is always quoted for a year, which is hard to feel. So let's turn it into a day. Take an IV of 20%.",
+     "speak": "I V is always quoted for a year, which is hard to feel. So let's turn it into a day. Take an I V of 20 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "from a year to a day",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 54,
+       "text": "one year:  ±20%",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "There are about 252 trading days in a year. Do we divide by 252? No, because ups and downs partly cancel. Width grows with the square root of time.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 137,
+       "w": 680,
+       "h": 54,
+       "text": "width grows with the SQUARE ROOT of time",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The square root of 252 is about 15.87. Call it 16. So one day is 20 divided by 15.87, which is about 1.26%.",
+     "speak": "The square root of 252 is about fifteen point eight seven. Call it 16. So one day is 20 divided by fifteen point eight seven, which is about one point two six percent.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 204,
+       "w": 680,
+       "h": 54,
+       "text": "one day:  20 ÷ 15.87 ≈ ±1.26%",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For a month of 21 trading days, it is 20 times the square root of 21 over 252, about 5.8%.",
+     "speak": "For a month of 21 trading days, it is 20 times the square root of 21 over 252, about five point eight percent.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 271,
+       "w": 680,
+       "h": 54,
+       "text": "one month:  20 × √(21/252) ≈ ±5.8%",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. An option on some share has an IV of 32%. Roughly how big is one ordinary day?",
+     "speak": "Your turn. An option on some share has an I V of 32 percent. Roughly how big is one ordinary day?",
+     "ask": {
+      "q": "IV is 32%. Divide by about 16. How big is one day?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "e",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 54,
+       "text": "IV 32%:  one day ≈ ?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "About 2%. Divide by 16, and any IV turns into something you can picture.",
+     "speak": "About 2 percent. Divide by 16, and any I V turns into something you can picture.",
+     "do": [
+      {
+       "hide": "e"
+      },
+      {
+       "box": "e2",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 54,
+       "text": "IV 32%:  32 ÷ 16 = about 2% a day",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the width means",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What does plus or minus 1.26% promise? Less than people think. If moves follow the bell curve, about two days in three land inside it.",
+     "speak": "What does plus or minus one point two six percent promise? Less than people think. If moves follow the bell curve, about two days in three land inside it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "two days in three",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 90,
+       "y": 65,
+       "w": 620,
+       "h": 250,
+       "title": "",
+       "xd": [
+        -3.6,
+        3.6
+       ],
+       "yd": [
+        0,
+        1.1
+       ],
+       "xt": [
+        [
+         -1,
+         "−1.26%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1.26%"
+        ]
+       ],
+       "pl": 16
+      },
+      {
+       "gap": "g",
+       "chart": "c",
+       "top": [
+        [
+         -1.0,
+         0.6065
+        ],
+        [
+         -0.9,
+         0.667
+        ],
+        [
+         -0.8,
+         0.7261
+        ],
+        [
+         -0.7,
+         0.7827
+        ],
+        [
+         -0.6,
+         0.8353
+        ],
+        [
+         -0.5,
+         0.8825
+        ],
+        [
+         -0.4,
+         0.9231
+        ],
+        [
+         -0.3,
+         0.956
+        ],
+        [
+         -0.2,
+         0.9802
+        ],
+        [
+         -0.1,
+         0.995
+        ],
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.1,
+         0.995
+        ],
+        [
+         0.2,
+         0.9802
+        ],
+        [
+         0.3,
+         0.956
+        ],
+        [
+         0.4,
+         0.9231
+        ],
+        [
+         0.5,
+         0.8825
+        ],
+        [
+         0.6,
+         0.8353
+        ],
+        [
+         0.7,
+         0.7827
+        ],
+        [
+         0.8,
+         0.7261
+        ],
+        [
+         0.9,
+         0.667
+        ],
+        [
+         1.0,
+         0.6065
+        ]
+       ],
+       "bot": [
+        [
+         -1.0,
+         0
+        ],
+        [
+         -0.9,
+         0
+        ],
+        [
+         -0.8,
+         0
+        ],
+        [
+         -0.7,
+         0
+        ],
+        [
+         -0.6,
+         0
+        ],
+        [
+         -0.5,
+         0
+        ],
+        [
+         -0.4,
+         0
+        ],
+        [
+         -0.3,
+         0
+        ],
+        [
+         -0.2,
+         0
+        ],
+        [
+         -0.1,
+         0
+        ],
+        [
+         0.0,
+         0
+        ],
+        [
+         0.1,
+         0
+        ],
+        [
+         0.2,
+         0
+        ],
+        [
+         0.3,
+         0
+        ],
+        [
+         0.4,
+         0
+        ],
+        [
+         0.5,
+         0
+        ],
+        [
+         0.6,
+         0
+        ],
+        [
+         0.7,
+         0
+        ],
+        [
+         0.8,
+         0
+        ],
+        [
+         0.9,
+         0
+        ],
+        [
+         1.0,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.3
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         -3.6,
+         0.0015
+        ],
+        [
+         -3.4,
+         0.0031
+        ],
+        [
+         -3.2,
+         0.006
+        ],
+        [
+         -3.0,
+         0.0111
+        ],
+        [
+         -2.8,
+         0.0198
+        ],
+        [
+         -2.6,
+         0.034
+        ],
+        [
+         -2.4,
+         0.0561
+        ],
+        [
+         -2.2,
+         0.0889
+        ],
+        [
+         -2.0,
+         0.1353
+        ],
+        [
+         -1.8,
+         0.1979
+        ],
+        [
+         -1.6,
+         0.278
+        ],
+        [
+         -1.4,
+         0.3753
+        ],
+        [
+         -1.2,
+         0.4868
+        ],
+        [
+         -1.0,
+         0.6065
+        ],
+        [
+         -0.8,
+         0.7261
+        ],
+        [
+         -0.6,
+         0.8353
+        ],
+        [
+         -0.4,
+         0.9231
+        ],
+        [
+         -0.2,
+         0.9802
+        ],
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.2,
+         0.9802
+        ],
+        [
+         0.4,
+         0.9231
+        ],
+        [
+         0.6,
+         0.8353
+        ],
+        [
+         0.8,
+         0.7261
+        ],
+        [
+         1.0,
+         0.6065
+        ],
+        [
+         1.2,
+         0.4868
+        ],
+        [
+         1.4,
+         0.3753
+        ],
+        [
+         1.6,
+         0.278
+        ],
+        [
+         1.8,
+         0.1979
+        ],
+        [
+         2.0,
+         0.1353
+        ],
+        [
+         2.2,
+         0.0889
+        ],
+        [
+         2.4,
+         0.0561
+        ],
+        [
+         2.6,
+         0.034
+        ],
+        [
+         2.8,
+         0.0198
+        ],
+        [
+         3.0,
+         0.0111
+        ],
+        [
+         3.2,
+         0.006
+        ],
+        [
+         3.4,
+         0.0031
+        ],
+        [
+         3.6,
+         0.0015
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "i",
+       "x": 400,
+       "y": 240,
+       "text": "2 in 3",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So about one day in three lands outside, in perfectly normal times. A bigger day than the width isn't a shock. It is Tuesday.",
+     "do": [
+      {
+       "note": "o1",
+       "x": 175,
+       "y": 190,
+       "text": "1 in 3 is\noutside",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "o2",
+       "x": 630,
+       "y": 190,
+       "text": "and that is\nnormal",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And real markets have fatter edges than the bell curve, so the very big days turn up more often than this picture says.",
+     "do": [
+      {
+       "box": "k",
+       "x": 130,
+       "y": 345,
+       "w": 540,
+       "h": 60,
+       "text": "real markets: more very big days than this",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three: when?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Question two gave us one number. But options exist for many expiry dates, and each has its own IV. Line them up by date, and you get the term structure.",
+     "speak": "Question two gave us one number. But options exist for many expiry dates, and each has its own I V. Line them up by date, and you get the term structure.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "3. when?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 270,
+       "title": "IV by expiry (made-up numbers)",
+       "xd": [
+        0,
+        8
+       ],
+       "yd": [
+        8,
+        26
+       ],
+       "yt": [
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1 mo"
+        ],
+        [
+         3,
+         "3 mo"
+        ],
+        [
+         5,
+         "5 mo"
+        ],
+        [
+         7,
+         "7 mo"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "Usually it slopes gently upward. Nothing special, just more time, and more that nobody knows.",
+     "do": [
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         11
+        ],
+        [
+         2,
+         12
+        ],
+        [
+         3.5,
+         12.8
+        ],
+        [
+         5,
+         13.5
+        ],
+        [
+         7.5,
+         14.3
+        ]
+       ],
+       "tone": "blue",
+       "label": "normal",
+       "lat": [
+        6.9,
+        14.2
+       ],
+       "ldy": 20
+      }
+     ]
+    },
+    {
+     "say": "Sometimes it is upside down, with the nearest dates dearest. That is what stress looks like. Everyone wants cover for this week.",
+     "do": [
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         24
+        ],
+        [
+         2,
+         20.5
+        ],
+        [
+         3.5,
+         18.5
+        ],
+        [
+         5,
+         17.3
+        ],
+        [
+         7.5,
+         16.5
+        ]
+       ],
+       "tone": "red",
+       "label": "stress",
+       "lat": [
+        1.5,
+        21.8
+       ],
+       "ldx": 30
+      }
+     ]
+    },
+    {
+     "say": "And sometimes there is a step. Flat, then a jump at one date. If one week of insurance costs far more than the week before, what would you guess is in it?",
+     "ask": {
+      "q": "Insurance jumps in price at one particular date. What is probably in that window?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hide": "b"
+      },
+      {
+       "series": "d",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         11
+        ],
+        [
+         2.6,
+         11.6
+        ],
+        [
+         3.2,
+         18.5
+        ],
+        [
+         7.5,
+         19.5
+        ]
+       ],
+       "tone": "amber",
+       "label": "a step",
+       "lat": [
+        4.4,
+        19
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "An event with a date on it. A central bank meeting, an election, a company's results. The options market is marking its calendar, and you can read the mark, even though nobody has said a word.",
+     "do": [
+      {
+       "box": "k",
+       "x": 130,
+       "y": 355,
+       "w": 540,
+       "h": 56,
+       "text": "a step = an event with a date on it",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How big is the step?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There is a sum that goes with a step, and it is a good one. Say options ending just before an event have an IV of 20%. Options ending just after it, in 30 days, have an IV of 25%. How big a move is being paid for on the event day itself?",
+     "speak": "There is a sum that goes with a step, and it is a good one. Say options ending just before an event have an I V of 20 percent. Options ending just after it, in 30 days, have an I V of 25 percent. How big a move is being paid for on the event day itself?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "pulling the event out",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 68,
+       "w": 340,
+       "h": 56,
+       "text": "before the event:  IV 20%",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 68,
+       "w": 340,
+       "h": 56,
+       "text": "after it, 30 days:  IV 25%",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It is tempting to say 5%, the gap. But that's two yearly numbers, and widths don't subtract like that. Their squares do.",
+     "speak": "It is tempting to say 5 percent, the gap. But that's two yearly numbers, and widths don't subtract like that. Their squares do.",
+     "do": [
+      {
+       "box": "q",
+       "x": 50,
+       "y": 140,
+       "w": 700,
+       "h": 52,
+       "text": "25 − 20 = 5?   No. Subtract the squares.",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So 25 squared is 625. Take away 20 squared, 400. That leaves 225.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 205,
+       "w": 700,
+       "h": 52,
+       "text": "25² − 20² = 625 − 400 = 225",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Those are still yearly, and we only have 30 days out of 365. 225 times 30, over 365, is about 18.5. Take the square root, and you get about 4.3%.",
+     "speak": "Those are still yearly, and we only have 30 days out of 365. 225 times 30, over 365, is about eighteen point five. Take the square root, and you get about four point three percent.",
+     "do": [
+      {
+       "box": "d",
+       "x": 50,
+       "y": 270,
+       "w": 700,
+       "h": 52,
+       "text": "225 × 30/365 ≈ 18.5,  and √18.5 ≈ 4.3",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So the market is paying for a move of roughly 4.3%, up or down, on that one day. That's what a step is worth, if the event really is the only difference between the two dates. Keep that sum handy. We'll need it in a few minutes.",
+     "speak": "So the market is paying for a move of roughly four point three percent, up or down, on that one day. That's what a step is worth, if the event really is the only difference between the two dates. Keep that sum handy. We'll need it in a few minutes.",
+     "do": [
+      {
+       "box": "k",
+       "x": 110,
+       "y": 340,
+       "w": 580,
+       "h": 58,
+       "text": "the event: about ±4.3% on one day",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four: rich or cheap?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So is an IV of 18.6 high or low? On its own you can't say. It is like asking whether 18 degrees is warm. In January, yes. In July, no.",
+     "speak": "So is an I V of eighteen point six high or low? On its own you can't say. It is like asking whether 18 degrees is warm. In January, yes. In July, no.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "4. rich or cheap?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 150,
+       "y": 62,
+       "s": 0.7,
+       "label": "is 18.6 warm?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So compare it with its own past. Rank today's number against, say, the last month, and ask what share of days were lower. That rank is a percentile. Draw it for every expiry, and you have a volatility cone.",
+     "do": [
+      {
+       "box": "a",
+       "x": 290,
+       "y": 85,
+       "w": 450,
+       "h": 60,
+       "text": "percentile: what share of days were lower?",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Let me make one up. Over the last month, IV ran from 17 to 29, spread fairly evenly. Today, 18.6. That is near the bottom, so it looks cheap.",
+     "speak": "Let me make one up. Over the last month, I V ran from 17 to 29, spread fairly evenly. Today, eighteen point six. That is near the bottom, so it looks cheap.",
+     "do": [
+      {
+       "line": "r1",
+       "points": [
+        [
+         300,
+         215
+        ],
+        [
+         720,
+         215
+        ]
+       ],
+       "width": 6,
+       "tone": "blue"
+      },
+      {
+       "note": "l1",
+       "x": 300,
+       "y": 240,
+       "text": "17",
+       "size": 18
+      },
+      {
+       "note": "l2",
+       "x": 720,
+       "y": 240,
+       "text": "29",
+       "size": 18
+      },
+      {
+       "note": "d1",
+       "x": 356,
+       "y": 190,
+       "text": "18.6: near the bottom",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "line": "m1",
+       "points": [
+        [
+         356,
+         200
+        ],
+        [
+         356,
+         230
+        ]
+       ],
+       "width": 5,
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 150,
+       "y": 235,
+       "text": "last month",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now stretch the window. Suppose most of the last year was quieter, and sat between 12 and 18. Same 18.6, and now it is higher than most days. Same number. Opposite answer.",
+     "speak": "Now stretch the window. Suppose most of the last year was quieter, and sat between 12 and 18. Same eighteen point six, and now it is higher than most days. Same number. Opposite answer.",
+     "do": [
+      {
+       "line": "r2",
+       "points": [
+        [
+         300,
+         315
+        ],
+        [
+         640,
+         315
+        ]
+       ],
+       "width": 6,
+       "tone": "purple"
+      },
+      {
+       "note": "l3",
+       "x": 300,
+       "y": 340,
+       "text": "12",
+       "size": 18
+      },
+      {
+       "note": "l4",
+       "x": 640,
+       "y": 340,
+       "text": "18",
+       "size": 18
+      },
+      {
+       "note": "d2",
+       "x": 664,
+       "y": 290,
+       "text": "18.6: above most days",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "line": "m2",
+       "points": [
+        [
+         664,
+         300
+        ],
+        [
+         664,
+         330
+        ]
+       ],
+       "width": 5,
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 150,
+       "y": 315,
+       "text": "most of the year",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So whenever somebody gives you a percentile, ask: against what window? If they can't say, it isn't a reading yet.",
+     "do": [
+      {
+       "box": "k",
+       "x": 150,
+       "y": 378,
+       "w": 500,
+       "h": 52,
+       "text": "\"against what window?\"",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five: which way?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last question. So far we haven't asked about direction. Take one expiry, and look at the IV of options at different strikes. Usually it isn't flat.",
+     "speak": "Last question. So far we haven't asked about direction. Take one expiry, and look at the I V of options at different strikes. Usually it isn't flat.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "5. which way?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 90,
+       "y": 60,
+       "w": 620,
+       "h": 260,
+       "title": "IV at three strikes (example)",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        17,
+        24.5
+       ],
+       "yt": [
+        [
+         18,
+         "18"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         22,
+         "22"
+        ]
+       ],
+       "xt": [
+        [
+         0.8,
+         "far-down put"
+        ],
+        [
+         2,
+         "middle"
+        ],
+        [
+         3.2,
+         "far-up call"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "In our example, options in the middle, near today's price, have an IV of 20. Far-down puts, 22.5. Far-up calls, 19.5.",
+     "speak": "In our example, options in the middle, near today's price, have an I V of 20. Far-down puts, 22 point five. Far-up calls, nineteen point five.",
+     "do": [
+      {
+       "dot": "m",
+       "chart": "c",
+       "at": [
+        2,
+        20
+       ],
+       "text": "20.0",
+       "tone": "amber"
+      },
+      {
+       "dot": "p",
+       "chart": "c",
+       "at": [
+        0.8,
+        22.5
+       ],
+       "text": "22.5",
+       "tone": "red"
+      },
+      {
+       "dot": "d",
+       "chart": "c",
+       "at": [
+        3.2,
+        19.5
+       ],
+       "text": "19.5",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Join them up, and traders call it the smile, though this one is more of a smirk. The puts are dearer. People are paying up for cover against a fall.",
+     "do": [
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         0.8,
+         22.5
+        ],
+        [
+         1.2,
+         21.5
+        ],
+        [
+         1.6,
+         20.6
+        ],
+        [
+         2,
+         20
+        ],
+        [
+         2.4,
+         19.7
+        ],
+        [
+         2.8,
+         19.55
+        ],
+        [
+         3.2,
+         19.5
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Careful, though. It tells you which side people are paying for. It doesn't tell you which way price will go. Homes by a river have dear flood cover, and most years they don't flood.",
+     "do": [
+      {
+       "box": "k",
+       "x": 130,
+       "y": 350,
+       "w": 540,
+       "h": 60,
+       "text": "which side is dear, not which way it goes",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A smile from two numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You'll hear that shape quoted as two numbers, so let's learn to unpack them. First, the risk reversal. Call IV minus put IV. Here, 19.5 minus 22.5, which is minus 3.",
+     "speak": "You'll hear that shape quoted as two numbers, so let's learn to unpack them. First, the risk reversal. Call I V minus put I V. Here, nineteen point five minus 22 point five, which is minus 3.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "two numbers make the shape",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 65,
+       "w": 700,
+       "h": 54,
+       "text": "risk reversal = 19.5 − 22.5 = −3.0",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Negative means the puts are dearer. Second, the butterfly. Average the two sides, then take off the middle. 21 minus 20, which is 1. That says both ends together cost extra: big moves either way are being paid for.",
+     "do": [
+      {
+       "box": "b",
+       "x": 50,
+       "y": 130,
+       "w": 700,
+       "h": 54,
+       "text": "butterfly = (22.5 + 19.5)/2 − 20 = 1.0",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now go backwards. Someone gives you a middle of 20, a risk reversal of minus 3, and a butterfly of 1. Start at the middle and add the butterfly. 21 for both sides.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 205,
+       "w": 700,
+       "h": 54,
+       "text": "both sides:  20 + 1 = 21",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then split the risk reversal, half each way. The put gets one and a half more, 22.5. The call gets one and a half less, 19.5. We're back where we started.",
+     "speak": "Then split the risk reversal, half each way. The put gets one and a half more, 22 point five. The call gets one and a half less, nineteen point five. We're back where we started.",
+     "do": [
+      {
+       "box": "d",
+       "x": 50,
+       "y": 270,
+       "w": 340,
+       "h": 54,
+       "text": "put:  21 + 1.5 = 22.5",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "e",
+       "x": 410,
+       "y": 270,
+       "w": 340,
+       "h": 54,
+       "text": "call:  21 − 1.5 = 19.5",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "You try. Middle 10, risk reversal plus 1, butterfly a half. What are the put and the call?",
+     "ask": {
+      "q": "Middle 10, risk reversal +1, butterfly 0.5. What are the put IV and the call IV?",
+      "wait": 12
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 50,
+       "y": 350,
+       "w": 700,
+       "h": 54,
+       "text": "middle 10, risk reversal +1, butterfly 0.5  →  ?",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Both sides start at 10.5. The risk reversal is positive, so the call is dearer. Call 11, put 10. This crowd is paying up for a rise.",
+     "speak": "Both sides start at ten point five. The risk reversal is positive, so the call is dearer. Call 11, put 10. This crowd is paying up for a rise.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "q2",
+       "x": 50,
+       "y": 350,
+       "w": 700,
+       "h": 54,
+       "text": "10.5 each, then call 11, put 10",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The trap in interest rates",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One trap before the real example. Interest rate futures are quoted upside down. The price is 100 minus the interest rate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "rate futures are upside down",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 95,
+       "size": 36,
+       "parts": [
+        [
+         "price",
+         "p",
+         "blue"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "100",
+         "h",
+         "amber"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "interest rate",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So a price of 96.35 means a rate of 3.65%.",
+     "speak": "So a price of 96 point three five means a rate of three point six five percent.",
+     "do": [
+      {
+       "box": "a",
+       "x": 200,
+       "y": 145,
+       "w": 400,
+       "h": 56,
+       "text": "100 − 96.35 = 3.65%",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If rates fall, that price goes up. So a call on it, which pays when price rises, is really a bet on which way for rates?",
+     "ask": {
+      "q": "Price = 100 minus the rate. A call pays when price rises. Which way have rates gone?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "b",
+       "x": 200,
+       "y": 220,
+       "w": 400,
+       "h": 56,
+       "text": "a call pays when rates …?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Down. So when calls are the dear side here, people are paying for rate cuts. Read it like a share chart, and you get the whole story backwards.",
+     "do": [
+      {
+       "hide": "b"
+      },
+      {
+       "box": "b2",
+       "x": 200,
+       "y": 220,
+       "w": 400,
+       "h": 56,
+       "text": "a call pays when rates FALL",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 355,
+       "y": 310,
+       "s": 0.9,
+       "label": "check the sign first",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One real day: 21 April 2026",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the five questions on a real day. The course includes a research note dated 21 April 2026, kept as it was written. It looked at options on American interest rates, and on the Nasdaq share index.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "21 April 2026",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "r",
+       "x": 50,
+       "y": 70,
+       "w": 340,
+       "h": 56,
+       "text": "interest rate options",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "n",
+       "x": 410,
+       "y": 70,
+       "w": 340,
+       "h": 56,
+       "text": "Nasdaq options",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In rates, it saw steps. The IV jumped at the options named July, and again at October. The skew leaned towards rate cuts. That lean was near its strongest of the month, yet the overall level of IV was ordinary.",
+     "speak": "In rates, it saw steps. The I V jumped at the options named July, and again at October. The skew leaned towards rate cuts. That lean was near its strongest of the month, yet the overall level of I V was ordinary.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 50,
+       "y": 140,
+       "w": 340,
+       "h": 50,
+       "text": "steps at two dates",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 50,
+       "y": 200,
+       "w": 340,
+       "h": 50,
+       "text": "paying for rate cuts",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "r3",
+       "x": 50,
+       "y": 260,
+       "w": 340,
+       "h": 50,
+       "text": "IV level: ordinary",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In the Nasdaq, it saw a smooth line. No steps. The IV was at about the 30th percentile of the month. And less demand than usual for downside cover.",
+     "speak": "In the Nasdaq, it saw a smooth line. No steps. The I V was at about the 30th percentile of the month. And less demand than usual for downside cover.",
+     "do": [
+      {
+       "box": "n1",
+       "x": 410,
+       "y": 140,
+       "w": 340,
+       "h": 50,
+       "text": "no steps at all",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "n2",
+       "x": 410,
+       "y": 200,
+       "w": 340,
+       "h": 50,
+       "text": "soft demand for cover",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "n3",
+       "x": 410,
+       "y": 260,
+       "w": 340,
+       "h": 50,
+       "text": "≈ 30th percentile: cheap",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Same economy, same calendar, two moods. One market was marking its diary. The other was whistling. The note's view was that rates were pricing a risk that shares were ignoring.",
+     "do": [
+      {
+       "box": "k",
+       "x": 90,
+       "y": 340,
+       "w": 620,
+       "h": 60,
+       "text": "one market marks its diary, the other whistles",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "We checked the diary",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It is a lovely story, so let's do what you should always do with a lovely story. Check it. The note said those steps were the July and October Fed meetings.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "when does the option die?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "ax",
+       "points": [
+        [
+         60,
+         180
+        ],
+        [
+         740,
+         180
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "m1",
+       "x": 130,
+       "y": 215,
+       "text": "16-17 June\nFed meets",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "note": "m2",
+       "x": 620,
+       "y": 215,
+       "text": "28-29 July\nFed meets",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "line": "t1",
+       "points": [
+        [
+         130,
+         168
+        ],
+        [
+         130,
+         192
+        ]
+       ],
+       "width": 5,
+       "tone": "green"
+      },
+      {
+       "line": "t2",
+       "points": [
+        [
+         620,
+         168
+        ],
+        [
+         620,
+         192
+        ]
+       ],
+       "width": 5,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But when does the July option stop trading? By the exchange's rule, on the Friday before the third Wednesday of the month. In July 2026 that is the 10th.",
+     "do": [
+      {
+       "line": "t3",
+       "points": [
+        [
+         430,
+         150
+        ],
+        [
+         430,
+         192
+        ]
+       ],
+       "width": 5,
+       "tone": "amber"
+      },
+      {
+       "note": "o",
+       "x": 430,
+       "y": 125,
+       "text": "July option dies: 10 July",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The Fed met on the 28th and 29th. The option was already gone. It can't insure you against a storm that comes after the policy ends.",
+     "do": [
+      {
+       "box": "a",
+       "x": 80,
+       "y": 282,
+       "w": 640,
+       "h": 50,
+       "text": "gone 18 days before the July meeting",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "What it did cover was the June meeting. The October one has the same problem: it ended on the 16th, before that month's meeting, so the one it covers is September. The steps may well be real, and pinned to the wrong meetings.",
+     "do": [
+      {
+       "pulse": "m1"
+      },
+      {
+       "icon": "ok",
+       "name": "umbrella",
+       "x": 95,
+       "y": 90,
+       "s": 0.7,
+       "tone": "green"
+      },
+      {
+       "note": "okt",
+       "x": 170,
+       "y": 125,
+       "text": "covered",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And the size? The note spoke of a move of 40 to 50 hundredths of a percent. Put its own numbers through our sum: 55 against 40, with 80 days to run. You get about 18. Still a real event, but less than half as big.",
+     "do": [
+      {
+       "box": "z",
+       "x": 80,
+       "y": 342,
+       "w": 640,
+       "h": 50,
+       "text": "√((55² − 40²) × 80/365) ≈ 18, not 40 to 50",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "None of that makes the note worthless. It makes it a normal piece of work, which somebody then checked. The habit to take away: check when the option dies before you name the event.",
+     "do": [
+      {
+       "box": "b",
+       "x": 80,
+       "y": 402,
+       "w": 640,
+       "h": 42,
+       "text": "check the expiry before you name the event",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Whose numbers are these?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The note is honest about something else. Its percentiles were read off charts by eye. One person, one day, one 30-day window.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "how solid is it?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 90,
+       "y": 75,
+       "s": 1,
+       "label": "one reader",
+       "tone": "blue"
+      },
+      {
+       "icon": "c",
+       "name": "clock",
+       "x": 350,
+       "y": 75,
+       "s": 1,
+       "label": "one day",
+       "tone": "purple"
+      },
+      {
+       "icon": "w",
+       "name": "thermo",
+       "x": 610,
+       "y": 75,
+       "s": 1,
+       "label": "one window",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It then gave odds to four explanations. The favourite, that the rates market was right and shares were asleep, got 45%.",
+     "speak": "It then gave odds to four explanations. The favourite, that the rates market was right and shares were asleep, got 45 percent.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 90,
+       "y": 215,
+       "w": 620,
+       "h": 150,
+       "title": "the author's own weights, %",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        0,
+        62
+       ],
+       "xt": [
+        [
+         1,
+         "shares right"
+        ],
+        [
+         2,
+         "rates right"
+        ],
+        [
+         3,
+         "both right"
+        ],
+        [
+         4,
+         "link broken"
+        ]
+       ],
+       "pl": 20,
+       "pt": 38
+      },
+      {
+       "bars": "b",
+       "chart": "k",
+       "data": [
+        [
+         1,
+         20,
+         "20",
+         "blue"
+        ],
+        [
+         2,
+         45,
+         "45",
+         "amber"
+        ],
+        [
+         3,
+         25,
+         "25",
+         "blue"
+        ],
+        [
+         4,
+         10,
+         "10",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Those are the author's own weights, and he says others could choose different ones. Notice that the favourite, at 45%, is still more likely wrong than right.",
+     "speak": "Those are the author's own weights, and he says others could choose different ones. Notice that the favourite, at 45 percent, is still more likely wrong than right.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "45% for the favourite = 55% for something else",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Six ways to be wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the part I'd most like you to copy. The note ends with six ways it could be wrong, and what to watch for each. One. Nasdaq options may be cheap simply because so many funds sell them, not because anyone feels calm.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "six ways to be wrong",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 68,
+       "w": 340,
+       "h": 62,
+       "text": "1. cheap because of sellers",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two. The meetings pass quietly, and the extra price just melts away.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 68,
+       "w": 340,
+       "h": 62,
+       "text": "2. the event passes quietly",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three. Rates do move, but for a reason shares like, such as falling inflation. Nothing spreads.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 144,
+       "w": 340,
+       "h": 62,
+       "text": "3. rates move, shares don't mind",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Four. Everything gets stressed at once: gold, currencies, credit. Then the trade might work, but for a different reason, and you'd have learned the wrong lesson.",
+     "do": [
+      {
+       "box": "d",
+       "x": 410,
+       "y": 144,
+       "w": 340,
+       "h": 62,
+       "text": "4. right for the wrong reason",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Five. It is noise. Gaps between two markets happen all the time, and if you go looking for one, you will find one. So try a 60-day or a 90-day window, and see if it is still there.",
+     "do": [
+      {
+       "box": "e",
+       "x": 50,
+       "y": 220,
+       "w": 340,
+       "h": 62,
+       "text": "5. you found what you looked for",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And six. The idea is right, and the costs eat it.",
+     "do": [
+      {
+       "box": "f",
+       "x": 410,
+       "y": 220,
+       "w": 340,
+       "h": 62,
+       "text": "6. right, but costs ate it",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "k",
+       "x": 110,
+       "y": 320,
+       "w": 580,
+       "h": 60,
+       "text": "write these BEFORE you find out",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our own tests say",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That note is one day, and one day can't test an idea. We haven't tested its call. But we have tested some of the pieces. Question one, the big strikes. Do they hold price better than made-up levels? No. Null.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what we have tested",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 68,
+       "w": 700,
+       "h": 54,
+       "text": "1. big strikes hold price better?   null",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Question five, skew. If the options lean against a move, is that move more likely to fail? About 38 to 41% failed with the skew against them or without. No difference. Null.",
+     "speak": "Question five, skew. If the options lean against a move, is that move more likely to fail? Roughly 4 in 10 failed, whichever way the skew leaned. No difference. Null.",
+     "do": [
+      {
+       "box": "b",
+       "x": 50,
+       "y": 136,
+       "w": 700,
+       "h": 54,
+       "text": "5. skew picks which moves fail?   null",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And question four has a surprise. When options on American shares look very dear against recent actual movement, people often say: too much fear, things will calm down. What do you think happened next?",
+     "ask": {
+      "q": "Options look very dear against recent movement. Are the next days calmer, or wilder?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 50,
+       "y": 204,
+       "w": 700,
+       "h": 54,
+       "text": "4. very dear options: calmer next?",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Wilder, on average. After 88 such days, the next week's range on the Nasdaq ran wider than normal, by about 0.4 of an average day's range. That one held up in our testing.",
+     "speak": "Wilder, on average. After 88 such days, the next week's range on the Nasdaq ran wider than normal, by about nought point four of an average day's range. That one held up in our testing.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "q2",
+       "x": 50,
+       "y": 204,
+       "w": 700,
+       "h": 54,
+       "text": "4. very dear options:  WIDER days followed",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So the price of insurance did say something about how big the storm might be. It said nothing about which way the wind would blow. That fits everything we've done today.",
+     "do": [
+      {
+       "box": "k",
+       "x": 110,
+       "y": 300,
+       "w": 580,
+       "h": 60,
+       "text": "useful for size, not for direction",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What to keep",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's close. Five questions, in order. Where, how much, when, rich or cheap, which way.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what to keep",
+       "size": 28,
+       "tone": "green"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 68,
+       "w": 700,
+       "h": 54,
+       "text": "where · how much · when · rich or cheap · which way",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "IV is a price and a width. Divide by 16 to feel one day.",
+     "speak": "I V is a price and a width. Divide by 16 to feel one day.",
+     "do": [
+      {
+       "box": "b",
+       "x": 50,
+       "y": 136,
+       "w": 340,
+       "h": 54,
+       "text": "IV ÷ 16 = one day",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A percentile means nothing until you know its window, so always ask how far back it looks.",
+     "do": [
+      {
+       "box": "c",
+       "x": 410,
+       "y": 136,
+       "w": 340,
+       "h": 54,
+       "text": "percentile of what window?",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Skew shows which side is dear, not where price is going. And check when the option dies before you name the event.",
+     "do": [
+      {
+       "box": "d",
+       "x": 50,
+       "y": 204,
+       "w": 340,
+       "h": 54,
+       "text": "dear side, not direction",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "e",
+       "x": 410,
+       "y": 204,
+       "w": 340,
+       "h": 54,
+       "text": "when does it expire?",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And before you trust your own reading, write down the ways it could be wrong. That is the real lesson in that note. Thanks for watching.",
+     "do": [
+      {
+       "box": "f",
+       "x": 50,
+       "y": 280,
+       "w": 700,
+       "h": 60,
+       "text": "write down how you could be wrong",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 390,
+       "text": "full lesson: Cross-Asset Options Diagnostic",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

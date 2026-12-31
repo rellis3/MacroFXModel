@@ -28,7 +28,8 @@
   <p class="tl-dek">Most of what you see in a price chart is noise, short-term trading pays friction on every trade, and the cheapest place to find out an idea is wrong is a spreadsheet, not your account. This lesson is the case for testing before trading.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — framework as taught, not a backtested strategy</span>
-    <span>~22 min read</span>
+    <span>~25 min read</span>
+    <span>Updated against the course's December 2026 edition</span>
     <span>Prereqs: none</span>
   </div>
 
@@ -42,8 +43,8 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li><strong>Noise dominates short horizons.</strong> Many kinds of participant, with different horizons and mandates, generate price moves that are essentially random. The signal-to-noise ratio (SNR) improves as the holding period lengthens.</li>
-      <li><strong>Friction is the second penalty.</strong> Spread, slippage and market impact are paid per trade, so short holding periods meet low SNR <em>and</em> high cost. The holding period where expected edge first exceeds cost is the minimum viable holding period.</li>
+      <li><strong>Noise dominates short horizons.</strong> Many kinds of participant, with different horizons and mandates, generate price moves that are essentially random. An edge grows with time while noise grows only with its square root: in the course's example (8% a year, 16% volatility) one day's random move is about 32 times the edge, and the two are equal only after four years.</li>
+      <li><strong>Friction is the second penalty.</strong> Costs are paid per trade, so short holding periods meet low SNR <em>and</em> high cost. The same 2 bps round trip costs 5% a year traded once a day and 0.24% once a month. The holding period where expected edge first exceeds cost is the minimum viable holding period.</li>
       <li><strong>Testing before trading decouples time from capital.</strong> A systematic process (hypothesis, in-sample, out-of-sample, walk-forward, small live size) fails most ideas for the price of compute. Trading on intuition fails the same ideas with real money already deployed.</li>
       <li><strong>Know the numbers before you need them.</strong> A backtest gives you eleven statistics (CAGR, Sharpe, max drawdown and so on) before day one. Without them, an ordinary −15% drawdown looks like a verdict on the strategy.</li>
       <li><strong>Real-world episode:</strong> Knight Capital, 1 August 2012, found a software defect in the live market rather than before it, and lost more than $400 million in about 45 minutes. It was an operations failure, not a strategy that failed validation, but the cost structure is the same: a defect found live is paid for in capital.</li>
@@ -122,8 +123,48 @@
     <tr><td><strong>&gt; 1 (high)</strong></td><td>Signal dominates</td><td>Exploitable patterns emerge and can be measured.</td></tr>
   </table></div>
   <p>
-    The crucial fact is that SNR is not a fixed property of a market. It <strong>varies with the holding period</strong>. Short horizons are noise-dominated; longer horizons move through a transition zone into signal-extractable territory. Extending the holding period improves signal-extraction potential. Section 04 builds a small model that shows <em>why</em>, and lets you move the dials.
+    Nobody can measure SNR directly. What can be worked out is how it <strong>changes with the holding period</strong>, and that is enough to be useful.
   </p>
+
+  <h3>Why time favours the signal</h3>
+  <p>
+    An edge adds up in a straight line: twice the time, twice the expected gain. Random movement does not, because up days and down days partly cancel. It grows with the <em>square root</em> of time: four times the time, only twice the wobble. The December 2026 edition puts numbers on this with an example edge of 8% a year in a market with 16% annual volatility.
+  </p>
+  <figure class="tl-picture">
+    <div class="tl-picture-label">Edge in a straight line, noise in a curve that flattens</div>
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chart of expected gain and typical random move against years held, for an edge of 8 percent a year and volatility of 16 percent a year. The random move rises fast then flattens: 16 percent at one year, 32 percent at four years. The expected gain is a straight line: 8 percent at one year, 32 percent at four years. The two lines meet at four years.">
+      <line class="tlp-line" x1="60" y1="200" x2="570" y2="200"/>
+      <line class="tlp-line" x1="60" y1="24" x2="60" y2="200"/>
+      <polyline class="tlp-line red thick" points="60.0,200.0 60.1,197.7 60.6,195.5 61.2,193.2 62.2,191.0 63.5,188.7 65.0,186.5 66.8,184.2 68.9,182.0 71.2,179.7 73.9,177.5 76.8,175.2 80.0,173.0 83.5,170.7 87.2,168.5 91.2,166.2 95.6,164.0 100.1,161.7 105.0,159.5 110.1,157.2 115.6,154.9 121.2,152.7 127.2,150.4 133.5,148.2 140.0,145.9 146.8,143.7 153.9,141.4 161.2,139.2 168.9,136.9 176.8,134.7 185.0,132.4 193.5,130.2 202.2,127.9 211.3,125.7 220.6,123.4 230.1,121.2 240.0,118.9 250.1,116.7 260.6,114.4 271.2,112.1 282.2,109.9 293.5,107.6 305.0,105.4 316.8,103.1 328.9,100.9 341.2,98.6 353.9,96.4 366.8,94.1 380.0,91.9 393.5,89.6 407.2,87.4 421.2,85.1 435.6,82.9 450.1,80.6 465.0,78.4 480.1,76.1 495.6,73.9 511.3,71.6 527.2,69.3 543.5,67.1 560.0,64.8"/>
+      <polyline class="tlp-line green thick" points="60.0,200.0 560.0,48.9"/>
+      <line class="tlp-line dash" x1="160" y1="139.6" x2="160" y2="200"/>
+      <line class="tlp-line dash" x1="460" y1="79.1" x2="460" y2="200"/>
+      <circle class="tlp-red" cx="160" cy="139.6" r="5"/><circle class="tlp-green" cx="160" cy="169.8" r="5"/><circle class="tlp-purple" cx="460" cy="79.1" r="6"/>
+      <text class="tlp-red" x="152" y="129.6" text-anchor="end" font-size="12" font-weight="700">16%</text>
+      <text class="tlp-green" x="170" y="181.8" font-size="12" font-weight="700">8%</text>
+      <text class="tlp-red" x="230" y="86" text-anchor="end" font-size="13" font-weight="700">typical random move</text>
+      <text class="tlp-green" x="330" y="158" font-size="13" font-weight="700">expected gain</text>
+      <text class="tlp-purple" x="398" y="49.1" text-anchor="middle" font-size="12" font-weight="700">equal at 4 years: 32%</text>
+      <text class="tlp-text3" x="60" y="217" text-anchor="middle" font-size="11">0</text>
+      <text class="tlp-text3" x="160" y="217" text-anchor="middle" font-size="11">1 year</text>
+      <text class="tlp-text3" x="460" y="217" text-anchor="middle" font-size="11">4 years</text>
+      <text class="tlp-text3" x="570" y="234" text-anchor="end" font-size="11">time held →</text>
+    </svg>
+    <figcaption>The course's example: an edge of 8% a year in a market with 16% volatility a year. One day sits in the far left corner, where the red curve is already up and the green line has barely left the floor.</figcaption>
+  </figure>
+  <div class="tl-table"><table>
+    <tr><th>Holding period</th><th>Expected gain</th><th>Typical random move</th><th>Gain ÷ random move</th></tr>
+    <tr><td>One day</td><td>0.03%</td><td>1.01%</td><td><strong>0.03</strong></td></tr>
+    <tr><td>One month</td><td>0.67%</td><td>4.62%</td><td><strong>0.14</strong></td></tr>
+    <tr><td>One year</td><td>8.00%</td><td>16.00%</td><td><strong>0.50</strong></td></tr>
+    <tr><td>Four years</td><td>32.00%</td><td>32.00%</td><td><strong>1.00</strong></td></tr>
+  </table></div>
+  <p>
+    Over one day the random move is about 32 times the edge, so a winning day says almost nothing about whether you were right. There are two ways out. One is to <strong>hold longer</strong>, which improves the ratio with no improvement in skill. The other is to make <strong>very many independent bets</strong>: 50 of them lift the ratio about 7 times (\(\sqrt{50} \approx 7.1\)). The word doing the work is <em>independent</em>. By this page's own arithmetic, if those 50 bets share an average correlation of just 0.1, the lift is about 2.9 times, not 7. The many-bets route also pays costs on every one of them, which is the next section.
+  </p>
+  <div class="tl-solid amber">
+    <strong>Waiting does not create an edge.</strong> The table starts by assuming 8% a year is there. If the true edge is zero, the ratio is zero after one day and after four years. A longer hold helps you see an edge you have. It cannot give you one.
+  </div>
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
     <p>Imagine listening for one quiet song in a crowded playground. For one second all you hear is shouting (noise). If you listen for a whole minute, the shouting jumbles together into a background hum, and the song, which keeps repeating, starts to stand out. Holding a trade longer is like listening longer.</p>
@@ -132,7 +173,7 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>Friction: the second penalty on short horizons</h2>
   <p>
-    Noise is only half of why short-term trading is hard. The other half is cost. Institutions reach markets through prime brokerage, whose cost structures differ materially from retail execution. At short horizons, costs compound geometrically across four components: <strong>spread</strong> (the gap between buy and sell prices), <strong>slippage</strong> (the price moves while your order is working), <strong>market impact</strong> (your own order moves the price against you) and <strong>opportunity cost</strong> (capital tied up in a trade that does not pay).
+    Noise is only half of why short-term trading is hard. The other half is cost, which comes in four parts: <strong>spread</strong> (the gap between buy and sell prices), <strong>slippage</strong> (the price moves while your order is working), <strong>market impact</strong> (your own order moves the price against you) and <strong>opportunity cost</strong> (capital tied up in a trade that does not pay).
   </p>
   <div class="tl-icard-grid">
     <div class="tl-icard"><h4>↔ Spread</h4><p>Pay the ask to buy, receive the bid to sell. The gap is a toll, charged on every round trip.</p></div>
@@ -148,14 +189,28 @@
       A strategy with 5 basis points (0.05%) of expected alpha per trade is only profitable if each round trip costs <em>less than</em> 5 bps. At a cost of 4 bps it keeps +1 bp a trade; at 6 bps it loses 1 bp a trade, and because costs are certain while the alpha is only expected, the strategy has negative expected value from the first trade. At high trading frequency, where each trade carries a small edge but the cost is still paid in full, this is the common outcome: the edge is real and the strategy still loses money.
     </p>
   </div>
+  <h3>What a trading habit costs</h3>
+  <p>
+    The other way to see it is over a year. Take a round trip that costs 2 bps, with the whole account traded each time (the course's example):
+  </p>
+  <div class="tl-table"><table>
+    <tr><th>Habit</th><th>Round trips a year</th><th>Cost a year</th></tr>
+    <tr><td>Five a day</td><td>1,250</td><td><strong>25.0%</strong></td></tr>
+    <tr><td>One a day</td><td>250</td><td><strong>5.0%</strong></td></tr>
+    <tr><td>One a week</td><td>52</td><td><strong>1.0%</strong></td></tr>
+    <tr><td>One a month</td><td>12</td><td><strong>0.24%</strong></td></tr>
+  </table></div>
+  <p>
+    The cost per trade is identical in every row. Only the habit changed. Set it beside the 8% edge above: at 2 bps a time, 400 round trips a year use up all of it.
+  </p>
   <div class="tl-solid red">
-    <strong>The double penalty.</strong> Short horizons suffer <em>both</em> low SNR (noise dominates) <em>and</em> high transaction-cost impact. The two compound: with little signal to find and a fixed toll to pay on each attempt, extracting alpha at short horizons is exceptionally difficult. The holding period where expected alpha first exceeds friction is the <strong>minimum viable holding period</strong> for any strategy.
+    <strong>The double penalty.</strong> Short horizons suffer <em>both</em> low SNR (noise dominates) <em>and</em> high transaction-cost impact. The first table shows one, the second shows the other, and the same short-term trader sits in the worst row of both. The holding period where expected alpha first exceeds friction is the <strong>minimum viable holding period</strong> for any strategy.
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
   <h2>The maths: a toy model of signal, noise and cost</h2>
   <p>
-    The course states the SNR idea and the break-even idea in words. To see them move together, here is a deliberately simple model, built for teaching and <strong>not taken from the course or fitted to any market</strong>. It assumes the edge accumulates in a straight line with time held, while the random wobble accumulates only with the square root of time.
+    The course shows noise and cost in two separate tables. To see them move together, here is a deliberately simple model, built for teaching and <strong>not taken from the course or fitted to any market</strong>. It uses the same two rules: edge in a straight line, noise with the square root of time.
   </p>
   <div class="tl-eqbuild">
     <div class="tl-eqbuild-label">Watch the formula build</div>
@@ -170,7 +225,7 @@
     </div>
     <div class="tl-eqbuild-step">
       <div class="tl-math">\[ \text{SNR}(h) = \frac{E(h)^2}{N(h)^2} = \color{#fbbf24}{\frac{k^2}{\sigma^2}}\,h \]</div>
-      <p>Power is squared size, so SNR is the signal squared over the noise squared. The edge grows with \(h\) and the noise only with \(\sqrt{h}\), so SNR rises in proportion to the holding period. This is the maths behind "longer holding periods improve signal extraction".</p>
+      <p>Power is squared size, so SNR is the signal squared over the noise squared. The edge grows with \(h\) and the noise only with \(\sqrt{h}\), so SNR rises in proportion to the holding period. The table in Section 02 shows the plain ratio before squaring: 0.50 at one year is 0.25 in power terms. Both reach 1 at the same moment.</p>
     </div>
     <div class="tl-eqbuild-step">
       <div class="tl-math">\[ \text{net}(h) = k\,h - \color{#fbbf24}{C} \]</div>
@@ -313,7 +368,7 @@
     <tr><td>Strategies tested per year</td><td>50+</td><td>2–3</td></tr>
     <tr><td>Cost of a failed strategy</td><td>Time only</td><td>Time + money</td></tr>
   </table></div>
-  <p>The last two rows are the compounding ones. A process that rejects an idea in two weeks tests about twenty-five times as many ideas a year as one that needs six months, and since most ideas fail, the testing rate matters more than the quality of any single idea.</p>
+  <p>The last two rows are the compounding ones. Taken one at a time, two weeks per idea allows about 26 tests a year against 2 at six months each, thirteen times as many (the 50+ assumes some run side by side). Since most ideas fail, the testing rate matters more than the quality of any single idea.</p>
 
   <h3>The two lifecycles, week by week</h3>
   <figure class="tl-picture">
@@ -545,6 +600,7 @@
     <div class="tl-box-label">Common pitfalls</div>
     <ul>
       <li><strong>Treating the example numbers as measurements.</strong> 52 → 34 → 13 → 6 → 4, "6 months" and "−22%" are teaching figures. Your funnel will have its own rates.</li>
+      <li><strong>Reading "hold longer" as "hold longer and it will work".</strong> The square-root rule improves the odds of a real edge showing. It does nothing for an idea that has none.</li>
       <li><strong>Equating "passed the funnel" with "has an edge".</strong> More hypotheses means more lucky survivors. See the Multiple Testing lesson.</li>
       <li><strong>Treating the break-even holding period as the target.</strong> At \(h^*\) a trade only pays its costs, with no margin for slippage, and the move is still mostly noise.</li>
       <li><strong>Reading simulated drawdowns as a ceiling.</strong> The simulation above uses well-behaved returns. Real strategies have fatter tails and clustered losses, so the true worst case is deeper than a Gaussian simulation suggests.</li>
@@ -553,6 +609,7 @@
   </div>
   <!-- DESK:START -->
   <div class="tl-verdict untested"><span class="tl-verdict-tag">Not tested here</span><span><strong>"Longer holding periods are where the edge is, net of costs, for the instruments and strategies on the desk."</strong> The course states it as a general principle; no test of it has been run in this repository, and the course's funnel rates (65%, 38%, 46%, 67%) have not been checked against any real research pipeline.<div class="tl-howtotest"><strong>How to test it:</strong> take each candidate signal, record its per-trade gross edge at several fixed holding periods on a held-out sample, subtract the measured round-trip cost, and fix the pass rule (net edge above zero with a confidence interval that excludes it) before looking. Count every signal tried, not only the survivors.</div></span></div>
+  <div class="tl-verdict null" data-evidence="driver-noise-threshold" data-evidence-date="2026-12-25"><span class="tl-verdict-tag">Desk test: nothing found</span><span><strong>The nearest thing we have tested: does a big enough move in a macro driver clear the noise at 2 to 12 months?</strong> For 11 assets and three drivers (the 2-year yield gap, the dollar, risk) we learned the smallest useful driver move on past data, then judged it on later years, 2012 to 2026. All four horizons came back null, and all four are below zero after costs. The test was strong enough to rule out effects about 1.5 times the size of the 8%-on-16% example in every driver, not smaller ones. So the table is right as arithmetic; a longer hold did not turn these drivers into a signal.</span></div>
   <!-- DESK:END -->
 
   <div class="tl-drill">
@@ -571,8 +628,8 @@
   <div class="tl-section-mark"><span>Section 11</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Signal vs noise.</strong> At short horizons noise dominates; extending the holding period improves signal extraction. In the toy model, SNR rises in proportion to \(h\).</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Transaction cost drag.</strong> Costs compound at high frequencies; the crossover point of alpha versus friction sets the minimum viable holding period (\(h^* = C/k\) in the model). Short horizons pay both penalties.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Signal vs noise.</strong> Edge grows with time, noise with its square root. At 8% a year on 16% volatility the ratio is 0.03 over a day, 0.50 over a year and 1 only at four years. A longer hold reveals an edge; it does not create one.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Transaction cost drag.</strong> Frequency turns a small cost into a large one: 2 bps a round trip is 0.24% a year monthly and 25% a year at five a day. The crossover of alpha and friction sets the minimum viable holding period (\(h^* = C/k\) in the model).</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Systematic validation.</strong> Walk-forward testing costs compute, not capital. Most hypotheses fail; the advantage is discovering the failure <em>before</em> deployment.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The double negative.</strong> Ad-hoc validation risks destroying time and capital at the same time; systematic approaches decouple them, so failed strategies consume only time.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Know your numbers first.</strong> Eleven statistics from the backtest turn a drawdown from a verdict into a data point. In the simulation, a real edge dipped 15% in about half of all five-year runs.</span></div>
@@ -601,6 +658,11 @@
   <details class="tl-quiz">
     <summary>Q5. In the simulation, a strategy with a genuine Sharpe ratio of 0.8 dips 15% in about half of five-year runs. What does that say about judging a strategy by its recent live drawdown?</summary>
     <div class="tl-answer">A drawdown of that size is the normal price of a real edge over a modest sample, so it carries little information about whether the edge is gone. With only one live path, the intuition-based trader cannot separate "unlucky run of a good strategy" from "broken strategy", which is why invalidation takes about six months of live trading in the course's example, against about two weeks when the test runs on history.</div>
+  </details>
+
+  <details class="tl-quiz">
+    <summary>Q6. An edge of 8% a year in a market with 16% volatility: what is the ratio of expected gain to typical random move after one year, when does it reach 1, and what is it if the edge is really zero?</summary>
+    <div class="tl-answer">After one year it is \(8/16 = 0.50\). After \(t\) years the gain is \(8t\) and the random move \(16\sqrt{t}\), so the ratio is \(0.5\sqrt{t}\), which reaches 1 at \(t = 4\) years. If the true edge is zero the ratio is zero at every horizon: time helps you see an edge, it does not supply one.</div>
   </details>
 
   <details class="tl-section-collapse">
@@ -641,7 +703,7 @@
     <a href="qm-2-what-moves-markets.html">Lesson 2: What Moves Markets →</a>
   </div>
   <!-- DESK:START -->
-  <p class="tl-hint">Raw notes for this lesson: education/QUANT_MACRO_LESSONS_1-6.md, section Lesson 1.</p>
+  <p class="tl-hint">Raw notes for this lesson: education/QUANT_MACRO_COURSE_2026.md, Lesson 1 (December 2026 edition), and education/QUANT_MACRO_LESSONS_1-6.md, Lesson 1 (the earlier edition: funnel, eleven metrics, blindfold).</p>
   <!-- DESK:END -->
 </div>
 <script>
@@ -835,5 +897,6 @@ var QM1 = (function(){
 <script src="../../theory-lab/assets/progress.js?v=1" defer></script>
 <script src="../../theory-lab/assets/tts.js?v=6" defer></script>
 <script src="../../theory-lab/assets/vark.js?v=2" defer></script>
+<script src="../../theory-lab/assets/verdicts.js" defer></script>
 </body>
 </html>

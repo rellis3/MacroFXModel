@@ -28,7 +28,8 @@
   <p class="tl-dek">How the largest market on earth is organised, what moves a currency at each horizon, and why carry, the dollar and dollar funding all behave differently once calm turns to stress.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — framework as taught, not a backtested strategy</span>
-    <span>~38 min read</span>
+    <span>~39 min read</span>
+    <span>Updated against the course's December 2026 edition (its Lessons 6 and 7)</span>
     <span>Prereqs: <a href="qm-4-fixed-income.html">Lesson 4, Fixed Income</a></span>
     <span>Difficulty: Intermediate</span>
   </div>
@@ -46,7 +47,7 @@
       <li>FX is the world's largest market (about $7.5 trillion a day in the survey the course quotes, with the dollar on one side of about 88% of trades), so it is liquid, hard to manipulate and quick to price information. For an equity trader it is the <strong>transmission mechanism</strong> from central-bank policy to every other asset.</li>
       <li>What moves a currency depends on the horizon. Over <strong>weeks to months</strong> the dominant driver is the <strong>rate differential</strong> (policy divergence); in a fear spike <strong>risk sentiment overrides it</strong> and the havens (USD, JPY, CHF) are bid whatever the rates say.</li>
       <li>The <strong>Dollar Smile</strong>: the dollar is strong at both extremes (US exceptionalism on the left, global panic on the right) and weak in the middle (synchronised growth). Ask <em>why</em> the dollar is strong, because the answer changes what it means for other assets.</li>
-      <li><strong>Carry</strong> earns the interest-rate gap in calm markets and gives it back in lumps: with spot risk, a 10% fall in a currency yielding 9.9% more cancels a full year of carry, and leverage multiplies both sides. Unwinds are reflexive, so JPY strength in a risk-off is the tell.</li>
+      <li><strong>Carry</strong> earns the interest-rate gap in calm markets and gives it back in lumps: in the course's example a year of 9.9% carry is wiped out by a 9.0% fall in the currency you hold, and leverage multiplies both sides. Unwinds are reflexive, so JPY strength in a risk-off is the tell.</li>
       <li>The <strong>cross-currency basis</strong> is the premium paid to swap into dollars. A negative basis that widens fast means dollar scarcity. The course's guideposts for EUR/USD run from 0 to −20 bps (normal) to below −100 bps (crisis).</li>
       <li><strong>Central banks can slow a move, not reverse a trend</strong> that fundamentals support. <strong>Real-world episodes:</strong> the 5 August 2024 yen carry unwind, the March 2020 dollar squeeze, and Japan's yen interventions of 2022–2024.</li>
     </ul>
@@ -93,7 +94,7 @@
     Every asset price is quoted in some currency, and every cross-border investment is a currency position as well as an asset position. A fund that buys Japanese stocks is also long or short the yen. That is why policy divergence between central banks shows up in exchange rates first and in stocks later: a currency is the cheapest, deepest place for large, sophisticated players to express a view on macro.
   </p>
   <p>
-    The course puts FX at <strong>Level 3 of its hierarchy</strong>: it often moves before equities fully price information, it reveals risk sentiment (JPY strength, EM weakness and basis blowouts have preceded VIX spikes), and it feeds straight into earnings (dollar strength hurts US multinationals' foreign earnings and helps importers). This lesson builds the map in the order a trader needs it: the plumbing, the personalities, the drivers by horizon, the dollar, then the three stress mechanisms (carry, the basis, intervention).
+    The course puts FX at <strong>Level 3 of its hierarchy</strong>: it argues that FX often moves before equities, that it reveals risk sentiment (JPY strength, EM weakness and basis blowouts), and that it feeds straight into earnings (dollar strength hurts US multinationals' foreign earnings and helps importers). This lesson builds the map in the order a trader needs it: the plumbing, the personalities, the drivers by horizon, the dollar, then the three stress mechanisms (carry, the basis, intervention). The "moves before" part is a claim about timing. Treat it as a claim, not a finding.<!-- DESK:START --> The one version tested here, the basis in Section 06, did not lead.<!-- DESK:END -->
   </p>
   <p><em>Course note: FX relationships are well-established but regime-varying. Dynamics can shift rapidly during intervention, crisis or regime change.</em></p>
 
@@ -113,14 +114,20 @@
     <tr><td>OTC</td><td>Over-the-counter: decentralised, no single exchange. The size makes it liquid and efficient: harder to manipulate and faster to price information, so FX moves tend to be large sophisticated players repositioning on macro.</td></tr>
   </table></div>
 
+  <h3>First skill: read the pair the right way round</h3>
+  <p>A currency has no price on its own. A pair is a fraction: the first currency (the <em>base</em>) priced in the second (the <em>quote</em>). The number rising always means the first one is getting stronger.</p>
+  <div class="tl-table"><table>
+    <tr><th>Quote</th><th>Read it as</th><th>Number rises</th><th>So for the dollar</th></tr>
+    <tr><td>EUR/USD = 1.0850</td><td>1 euro costs 1.0850 dollars</td><td>Euro stronger</td><td>Weaker</td></tr>
+    <tr><td>USD/JPY = 150.00</td><td>1 dollar costs 150 yen</td><td>Dollar stronger</td><td>Stronger</td></tr>
+    <tr><td>AUD/USD = 0.6500</td><td>1 Aussie costs 0.65 dollars</td><td>Aussie stronger</td><td>Weaker</td></tr>
+    <tr><td>USD/MXN = 17.00</td><td>1 dollar costs 17 pesos</td><td>Dollar stronger</td><td>Stronger</td></tr>
+  </table></div>
+  <p>So on a day the dollar rises against everything, EUR/USD falls and USD/JPY climbs. Nothing disagrees; the dollar is on opposite sides of the fraction. (Most pairs put USD first. EUR, GBP, AUD and NZD put it second, by old convention and nothing deeper.)</p>
+  <p>The percentages flip too. If USD/JPY drops from 150 to 135, the dollar has lost 10%, but the yen has gained \(150/135 - 1 = 11.1\%\). Same trade, two numbers, because each side measures from its own starting point. This matters for carry in Section 05.</p>
+
   <details class="tl-section-collapse">
-    <summary><h2>Reference: quoting conventions, participants and instruments</h2></summary>
-    <h3>Quoting conventions</h3>
-    <ul>
-      <li>Always pairs. <strong>EUR/USD = 1.0850</strong> means 1 euro buys 1.0850 dollars. The first currency is the <em>base</em>, the second the <em>quote</em>; the number rising means the base is strengthening.</li>
-      <li><strong>USD/JPY = 150.00</strong> means 1 dollar buys 150 yen. Rising means the USD is strengthening and the yen weakening.</li>
-      <li>Most pairs quote USD first, but EUR, GBP, AUD and NZD quote USD second. That is historical convention, not logic.</li>
-    </ul>
+    <summary><h2>Reference: participants and instruments</h2></summary>
     <h3>Participants</h3>
     <div class="tl-table"><table>
       <tr><th>Participant</th><th>What they do</th></tr>
@@ -262,7 +269,7 @@
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>What moves currencies: the answer depends on the horizon</h2>
   <p>
-    "Why did the euro move?" has no single answer, because the dominant driver changes with the time scale. The course sorts them into four horizons, and the useful point is where the <em>signal-to-noise</em> is best: weeks to months, where rate differentials and relative growth do the work.
+    "Why did the euro move?" has no single answer, because the dominant driver changes with the time scale. The course sorts them into four horizons, and the useful point is where the <em>signal-to-noise</em> is best: weeks to months, where rate differentials and relative growth do the work. The common mistake is the wrong lens for the horizon: explaining a 20-minute drop with the current account, or a two-year trend with one headline.
   </p>
 
   <figure class="tl-picture">
@@ -325,7 +332,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="regime-divergence-fx" data-evidence-date="2026-09-20">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>Policy divergence as a trading setup.</strong> Two economies in different growth and inflation regimes (labels for USD, GBP, EUR and CAD, 2008–2026): in diverging months against aligned months, EUR/USD's range was +0.03pp [−0.48, +0.52] and GBP/USD's −0.33pp [−0.86, +0.23], and return differences were all through zero. State the two regimes as the backdrop of a pair; never call divergence a setup.</span>
+    <span><strong>Policy divergence as a trading setup.</strong> Two economies in different growth and inflation regimes (labels for USD, GBP, EUR and CAD, 2008–2026): in diverging months against aligned months, EUR/USD's range was +0.03pp [−0.48, +0.52] and GBP/USD's −0.33pp [−0.86, +0.23], and return differences were all through zero. State the two regimes as the backdrop of a pair; never call divergence a setup. A later audit of the test's design reopened it, so this is the current verdict and not the last word.</span>
   </div>
   <!-- DESK:END -->
 
@@ -414,16 +421,18 @@
 })();</script>
 
   <div class="tl-table"><table>
-    <tr><th>Regime</th><th>Characteristics</th><th>USD</th></tr>
-    <tr><td>Left side: US exceptionalism</td><td>US growth &gt; rest of world, Fed hawkish, differentials favour USD</td><td><strong>Strong</strong></td></tr>
-    <tr><td>Middle: synchronised global growth</td><td>Global growth strong, risk appetite high, carry works</td><td><strong>Weak</strong></td></tr>
-    <tr><td>Right side: global risk-off</td><td>Panic, VIX spiking, flight to safety</td><td><strong>Strong</strong></td></tr>
+    <tr><th>Regime</th><th>Why the dollar is there</th><th>What other assets tend to do</th><th>What ends it</th></tr>
+    <tr><td><strong>Left: US exceptionalism</strong><br>Dollar strong</td><td>US growth beats the rest, the Fed is more hawkish, the rate gap favours USD</td><td>US shares can hold up; EM and exporters feel pressure; gold struggles against higher yields</td><td>US data weaken or the rest of the world catches up, and the rate gap closes</td></tr>
+    <tr><td><strong>Middle: synchronised growth</strong><br>Dollar weak</td><td>Everyone is growing, risk appetite is high, nobody needs the haven</td><td>Carry works; EM and commodities do well; volatility is low</td><td>Either end takes over</td></tr>
+    <tr><td><strong>Right: global risk-off</strong><br>Dollar strong</td><td>Fear, forced selling, a scramble for dollars</td><td>Almost everything falls together; yen and franc tend to rise too; funding tightens</td><td>The panic passes, usually once central banks supply dollars. If the US economy is weak by then, the dollar can fall quickly</td></tr>
   </table></div>
 
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">Same strong dollar, opposite meaning</div>
-    <p><strong>2022 was left-side strength:</strong> a hawkish Fed and wide differentials. The dollar index peaked near 114 in late September 2022. <strong>March 2020 was right-side strength:</strong> panic, with the dollar surging even though the US was a pandemic epicentre (Section 06 tells that story). A strong dollar is the same on the screen and very different in what it implies for other assets.</p>
+    <p><strong>2022 was left-side strength.</strong> The Fed raised rates by 4.25 points in the year and the rate gap pulled money in. The dollar index peaked near 114 in late September. The tell was the yen: it <em>fell</em>, because Japan kept rates near zero. What ended it was the gap: by November the market expected smaller hikes.</p>
+    <p><strong>March 2020 was right-side strength.</strong> US rates were being cut to zero, so the rate gap explains nothing. The dollar rose because everyone needed it at once (Section 06). What ended it was supply: Fed swap lines on 15 and 19 March, and the dollar index peaked around the 20th.</p>
+    <p style="margin-bottom:0">One warning about the table. Even havens can lose to a dollar squeeze. The yen jumped in early March 2020, to about 102 per dollar, then gave it back, to about 111, as the scramble for dollars peaked.</p>
   </div>
 
   <h3>Dollar strength: good or bad for risk assets? It depends on the driver</h3>
@@ -459,7 +468,7 @@
   <div class="tl-section-mark"><span>Section 05</span></div>
   <h2>Carry trades: mechanics and risks</h2>
   <p>
-    A carry trade borrows a low-yielding <strong>funding</strong> currency and invests in a high-yielding one. The example the course gives: borrow JPY at 0.1%, invest in MXN at 10%, and collect about <strong>9.9%</strong> a year. The exposure is the spot rate, because you owe yen and hold pesos: a 10% fall in the peso exceeds a year's carry. This is the classic "pennies in front of a steamroller".
+    A carry trade borrows a low-yielding <strong>funding</strong> currency and invests in a high-yielding one. The example the course gives: borrow JPY at 0.1%, invest in MXN at 10%, and collect about <strong>9.9%</strong> a year. The exposure is the spot rate, because you owe yen and hold pesos: a 9.0% fall in the peso wipes out the whole year. This is the classic "pennies in front of a steamroller".
   </p>
 
   <figure class="tl-picture">
@@ -498,7 +507,7 @@
     </div>
     <div class="tl-eqbuild-step">
       <div class="tl-math">\[ s^{*} = \color{#10b981}{-(i_h - i_f)} \]</div>
-      <p>Set \(R = 0\) and solve: the break-even spot move is minus the differential. A fall in the high-yielder bigger than the gap, in one year, loses money before costs.</p>
+      <p>Set \(R = 0\) and solve: the break-even spot move is minus the differential. A fall in the high-yielder bigger than the gap, in one year, loses money before costs. This is the quick version. The exact break-even is a little nearer, because the interest you earned is in the falling currency too (worked below: 9.0%, not 9.9%).</p>
     </div>
   </div>
 
@@ -561,7 +570,7 @@
     <div class="tl-readout">Carry earned = <b id="cy-carry">+9.90%</b> · Spot P&amp;L = <b id="cy-spot">−10.00%</b> · <strong>Net on equity = <b id="cy-total">−0.10%</b></strong></div>
     <div class="tl-readout">Break-even spot move = <b id="cy-bev">−9.9%</b> · This move erases <b id="cy-years">1.01 years</b> of carry</div>
     <div class="tl-hint" id="cy-verdict">The spot move has eaten the carry: the position is behind.</div>
-    <div class="tl-chart-caption">The line is \(L\,[(i_h-i_f)+s]\) before transaction costs and margin interest. It starts on the course's JPY/MXN numbers (differential 9.9%, no leverage, a 10% peso fall). Raise the leverage and the line steepens through the break-even point: the same gap pays more in calm and the same crash costs more in stress. Slide the spot move to the right of the dashed line and every year looks easy, which is exactly why carry attracts leverage.</div>
+    <div class="tl-chart-caption">The line is the quick sum \(L\,[(i_h-i_f)+s]\), before transaction costs and margin interest. It is slightly kind: with the interest converted back as well, the break-even on these numbers is −9.0%, not −9.9%. It starts on the course's JPY/MXN numbers (differential 9.9%, no leverage, a 10% peso fall). Raise the leverage and the line steepens through the break-even point: the same gap pays more in calm and the same crash costs more in stress. Slide the spot move to the right of the dashed line and every year looks easy, which is exactly why carry attracts leverage.</div>
   </div>
   <script>(function(){
   var ds = document.getElementById('cy-d'); if (!ds) return;
@@ -593,18 +602,19 @@
     <div class="tl-icon-badge purple">🧪</div>
     <div class="tl-box-label">Try it yourself</div>
     <h3>The course's JPY/MXN trade, worked through</h3>
-    <div class="tl-predict" data-answer="9.9" data-tol="0.2" data-unit="%">
+    <div class="tl-predict" data-answer="9.0" data-tol="0.15" data-unit="%">
       <div class="tl-predict-q"><strong>Predict first.</strong> You borrow yen at 0.1% and hold pesos at 10%, unlevered. How big a peso fall over the year just cancels the carry? Lock in a guess before reading on.</div>
-      <div class="tl-predict-reveal"><p><strong>9.9%.</strong> The break-even spot move is minus the differential: \(10\% - 0.1\% = 9.9\%\). A 10% peso fall therefore leaves you at \(9.9 - 10 = -0.1\%\), a year of risk for nothing. The next step is what happens when you lever it.</p></div>
+      <div class="tl-predict-reveal"><p><strong>9.0%.</strong> Most people say 9.9%, the interest gap. But the interest is paid in pesos, so it falls with them. Borrow 100 of yen: you owe 100.1. Your pesos grow to 110. You break even when \(110 \times (1 - f) = 100.1\), so \(f = 9.9/110 = 9.0\%\).</p></div>
     </div>
-    <p>Differential \(= 10\% - 0.1\% = 9.9\%\). With no leverage and a 10% peso fall:</p>
+    <p>Differential \(= 10\% - 0.1\% = 9.9\%\). With no leverage and a 10% peso fall, the quick sum says:</p>
     <div class="tl-math">\[ R = 1 \times (9.9\% - 10\%) = -0.1\% \]</div>
     <div class="tl-eq-break">
       <div class="tl-eq-chip c1"><code>9.9%</code><span>the year of carry collected</span></div>
       <div class="tl-eq-chip c2"><code>−10%</code><span>the spot loss, same size as the carry</span></div>
       <div class="tl-eq-chip c4"><code>−0.1%</code><span>the net: a whole year's yield erased by one move</span></div>
     </div>
-    <p>Now run it at \(L = 5\). Carry becomes \(5 \times 9.9\% = +49.5\%\) of equity, the 10% fall costs \(5 \times 10\% = -50.0\%\), and the net is \(-0.5\%\). In a harsher 15% fall the net is \(5\times(9.9-15) = -25.5\%\). The same trade that looked like a steady 49.5% a year loses a quarter of the equity in one move, and the spot loss alone is half of it.</p>
+    <p>Now run it at \(L = 5\). Carry becomes \(5 \times 9.9\% = +49.5\%\) of equity, the 10% fall costs \(5 \times 10\% = -50.0\%\), and the net is \(-0.5\%\). In a harsher 15% fall the net is \(5\times(9.9-15) = -25.5\%\). The same trade that looked like a steady 49.5% a year loses a quarter of the equity in one move, and the spot loss alone is three quarters of it.</p>
+    <p style="margin-bottom:0"><strong>Quick sum or exact?</strong> The quick sum adds the two percentages. Done exactly, a 10% fall leaves \(110 \times 0.90 = 99.0\) against 100.1 owed: −1.1% unlevered, −5.5% at 5×. Use the quick sum for feel, the exact one for a break-even. The interest builds up a day at a time; one bad week in the peso can cancel a year of it.</p>
   </div>
 
   <div class="tl-fade">
@@ -620,7 +630,7 @@
     </div>
     <div class="tl-fade-round">
       <h4>Round 3 · on your own</h4>
-      <p>Borrow EUR at 2.0%, invest in MXN at 9.0%, \(L = 6\), MXN down 12%. Differential <span class="tl-blank" data-answer="7" data-tol="0.05" data-unit="%"></span>; net on equity <span class="tl-blank" data-answer="-30" data-tol="0.1" data-unit="%"></span>; break-even spot move <span class="tl-blank" data-answer="-7" data-tol="0.05" data-unit="%"></span>.</p>
+      <p>Borrow EUR at 2.0%, invest in MXN at 9.0%, \(L = 6\), MXN down 12%. Differential <span class="tl-blank" data-answer="7" data-tol="0.05" data-unit="%"></span>; net on equity <span class="tl-blank" data-answer="-30" data-tol="0.1" data-unit="%"></span>; break-even spot move by the quick sum <span class="tl-blank" data-answer="-7" data-tol="0.05" data-unit="%"></span>.</p>
     </div>
   </div>
 
@@ -710,9 +720,9 @@
     <span class="tl-verdict-tag">Desk data: base rate</span>
     <span><strong>The carry-unwind shape (yen firming while US yields rise) is too rare to score.</strong> There were <strong>35 episodes in 18 years</strong>, too few to score; five sessions later USD/JPY was higher 47% of the time, EUR/JPY 62%, AUD/JPY 47%. The shape can be described; nothing can be claimed about the week after.</span>
   </div>
-  <div class="tl-verdict underpowered" data-evidence="fx-factor-book-v2" data-evidence-date="2026-09-27">
+  <div class="tl-verdict underpowered" data-evidence="g10-carry-book-a0" data-evidence-date="2026-12-12">
     <span class="tl-verdict-tag">Desk test: too small to tell</span>
-    <span><strong>The desk's G10 carry basket, and overlays such as a risk-off gate on carry.</strong> Out of sample (5.7 years, 7 USD crosses) the carry basket shows a Sharpe of +0.61, about 1.5 standard errors (the standard error of a Sharpe ratio on that sample is 0.41) and sitting in the 2021–26 rate-divergence era; in-sample it was −0.12. None of the overlay variants could be told apart from noise, and the risk-off gate ran with a design flaw, so the idea was not tested as meant. Do not cite the basket's out-of-sample Sharpe as an edge.</span>
+    <span><strong>A G10 carry basket: hold the three highest-rate currencies against the three lowest, monthly, 2005 to 2026.</strong> After measured spreads it earned +2.5% a year, a Sharpe ratio (return per unit of risk) of +0.24 [−0.20, +0.68], with a worst fall of 33% and a worst three months of −23% in 2008. Random rankings did as well often enough that this cannot be told from luck. With a retail broker's overnight markup the Sharpe is −0.05. The shape is the lesson: small, slow gains and one very large hole.</span>
   </div>
   <!-- DESK:END -->
 
@@ -865,7 +875,7 @@
       The Federal Reserve responded. On 15 March, with the Bank of Canada, Bank of England, Bank of Japan, ECB and Swiss National Bank, it cut the price of its standing dollar swap lines and began weekly 84-day operations. On 19 March it opened temporary swap lines with nine more central banks (Australia, Brazil, Denmark, South Korea, Mexico, Norway, New Zealand, Singapore and Sweden). The basis then normalised quickly. The Fed had in effect backstopped global dollar funding.
     </p>
     <p style="margin-bottom:0">
-      <!-- DESK:START -->On the desk's own futures-implied build the March 2020 lows were −110 bps for EUR, −87 for GBP, −246 for JPY and −132 for CHF. <!-- DESK:END -->The lesson in the course's words: the basis warned of dollar stress before other indicators, and its normalisation showed that the intervention was working.
+      <!-- DESK:START -->On the desk's own futures-implied build the March 2020 lows were −110 bps for EUR, −87 for GBP, −246 for JPY and −132 for CHF. <!-- DESK:END -->The course reads this as the basis warning before other gauges. That is one episode. What it shows clearly is the second half: when the swap lines opened the basis came back, so it is a good gauge of whether the fix is working.
     </p>
   </div>
   <div class="tl-chain">
@@ -890,7 +900,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="basis-stress-usd" data-evidence-date="2026-10-22">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>"A basis moving 20–30 bps in a day signals funding stress emerging", scored as dollar strength over the next 5 days.</strong> On the EUR and GBP basis built from CME futures, 1,830 days from 2016 to 2026: r +0.018 [−0.030, +0.071], inside the shift placebo, and only 5 days met the literal 20 bps threshold. The same-day correlation with the dollar was only +0.017. The yen and the franc were tested too and agree (see the ledger). A widening day was not an early warning of dollar strength.</span>
+    <span><strong>"A basis moving 20–30 bps in a day signals funding stress emerging", scored as dollar strength over the next 5 days.</strong> On the EUR and GBP basis built from CME futures, 1,830 days from 2016 to 2026: r +0.018 [−0.030, +0.071], inside the shift placebo, and only 5 days met the literal 20 bps threshold. The same-day correlation with the dollar was only +0.017. The yen and the franc were tested too and agree (see the ledger). A widening day was not an early warning of dollar strength. A later audit of the test's design reopened it, so this is the current verdict and not the last word.</span>
   </div>
   <div class="tl-verdict null" data-evidence="basis-stress-fxvol" data-evidence-date="2026-10-22">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
@@ -1038,7 +1048,7 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>FX for the non-FX trader</h2>
   <p>
-    You do not need to trade currencies to use them. FX often moves before equities fully price information, and several of its patterns are early readings of risk.
+    You do not need to trade currencies to use them. Several FX patterns are quick readings of what kind of day it is. The course presents some of them as early warnings; read them as a second opinion on today, since the lead has not been shown.
   </p>
   <div class="tl-chain">
     <div class="tl-chain-link"><b>Central-bank policy</b>Divergence in rates and guidance</div>
@@ -1053,7 +1063,7 @@
   <h3>The FX signal table</h3>
   <div class="tl-table"><table>
     <tr><th>Signal</th><th>Watch</th><th>Implication</th></tr>
-    <tr><td>Risk-off warning</td><td>JPY strengthening sharply, especially vs AUD</td><td>Carry unwinding; risk assets likely to follow</td></tr>
+    <tr><td>Risk-off warning</td><td>JPY strengthening sharply, especially vs AUD</td><td>Carry unwinding; check whether risk assets are selling too</td></tr>
     <tr><td>Dollar funding stress</td><td>Cross-currency basis widening rapidly</td><td>Global liquidity tightening; credit stress possible</td></tr>
     <tr><td>EM contagion</td><td>Broad EM FX weakness, especially "fragile" currencies</td><td>Risk-off spreading; may hit DM</td></tr>
     <tr><td>China sentiment</td><td>AUD weakness, CNY fixing surprises</td><td>Growth concerns; commodities and EM exposed</td></tr>
@@ -1105,13 +1115,13 @@
   <div class="tl-section-mark"><span>Section 10</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>FX is the transmission mechanism.</strong> Policy divergence flows through currencies to global assets, often before equities price it.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>FX is the transmission mechanism.</strong> Policy divergence flows through currencies to global assets. That FX moves <em>first</em> is the course's claim, not a tested result.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Rate differentials dominate the medium term</strong> (weeks to months), but <strong>risk sentiment overrides in stress</strong>.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Dollar Smile:</strong> strong at both extremes, weak in synchronised growth. Know the regime, and ask why the dollar is strong.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The Dollar Smile:</strong> strong at both extremes, weak in synchronised growth. Know the regime, ask why the dollar is strong, and know what would end it: a closing rate gap on the left, a supply of dollars on the right.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Cross-currency basis equals funding stress.</strong> A fast widening of a negative basis marks dollar scarcity; speed matters more than level.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>EM FX is the canary:</strong> it often leads broader risk moves. Use FX to confirm equity views; a divergence between FX and equities is a warning.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>EM FX is the canary, says the course.</strong> Take it as a cross-check, not a forecast. Use FX to confirm equity views; a divergence between FX and equities is a warning.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Intervention has limits.</strong> It slows a move and hurts speculators, but cannot fight fundamentals forever. The basis guideposts and the "50–80%" differential figure are ranges, not laws.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Carry works until it doesn't.</strong> Unwinds are violent and reflexive; JPY strength in a risk-off is the unwind signal. Leverage turns a year of yield into one move's loss.<!-- DESK:START --> The carry basket's out-of-sample record here is too small to tell.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Carry works until it doesn't.</strong> Unwinds are violent and reflexive; JPY strength in a risk-off is the unwind signal. A 9.0% fall erases a year of 9.9% carry, and leverage turns that into most of an account.<!-- DESK:START --> The carry basket's out-of-sample record here is too small to tell.<!-- DESK:END --></span></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 11</span></div>
@@ -1131,7 +1141,7 @@
   <details class="tl-quiz">
     <summary>Q3. You borrow JPY at 0.1% and hold MXN at 10%, leveraged 5×. The peso falls 10% over the year. What is the spot P&amp;L on equity, the carry, and the net? What fall would take the net to zero?</summary>
     <div class="tl-answer">
-      Carry \(= 5\times 9.9\% = +49.5\%\), spot \(= 5\times(-10\%) = -50.0\%\), net \(= -0.5\%\). The net is zero at a spot move of \(-9.9\%\), the negative of the differential, whatever the leverage (leverage scales both sides equally, so it changes the size of the gain or loss, not the break-even). The sharp edge of leverage is that the loss is five times bigger on the way to a margin call.
+      Carry \(= 5\times 9.9\% = +49.5\%\), spot \(= 5\times(-10\%) = -50.0\%\), net \(= -0.5\%\). On that quick sum the net is zero at a spot move of \(-9.9\%\). Exactly, it is \(-9.0\%\), because the interest is earned in the falling pesos: \(110 \times 0.91 = 100.1\). Either way the break-even is the same whatever the leverage (leverage scales both sides equally, so it changes the size of the gain or loss, not the break-even). The sharp edge of leverage is that the loss is five times bigger on the way to a margin call.
     </div>
   </details>
   <details class="tl-quiz">
@@ -1156,6 +1166,7 @@
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
+    <li>Colez Trades, <em>Quant &amp; Macro course</em>, Lesson 5 of the earlier edition, and Lessons 6 and 7 of the December 2026 edition — the framework taught here.</li>
     <li>Bank for International Settlements, <em>Triennial Central Bank Survey of foreign exchange and OTC derivatives markets</em> — the source of the daily-turnover and dollar-share figures; later surveys update them.</li>
     <li>Craig Burnside, Martin Eichenbaum, Isaac Kleshchelski and Sergio Rebelo, <em>"Do Peso Problems Explain the Returns to the Carry Trade?"</em>, Review of Financial Studies, 2011 — why carry earns a premium and what the crash risk looks like.</li>
     <li>Markus Brunnermeier, Stefan Nagel and Lasse Pedersen, <em>"Carry Trades and Currency Crashes"</em>, NBER Macroeconomics Annual, 2008 — carry, funding liquidity and sudden unwinds.</li>

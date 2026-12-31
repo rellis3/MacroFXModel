@@ -1,0 +1,2592 @@
+{
+ "slug": "cog-three-episodes-and-a-position",
+ "title": "Three episodes and a position",
+ "lesson": "../cog/lessons/qm-6b-episodes-and-implementation.html",
+ "minutes": 17,
+ "blurb": "The 2022 storm, the late 2023 calm and one weekend in March 2023, with the sums. Then what turns a view into a position, and why two families of strategy fail in opposite weather.",
+ "sources": [
+  "../cog/lessons/qm-6b-episodes-and-implementation.html",
+  "education/QUANT_MACRO_COURSE_2026.md: Lessons 10 and 11 (December 2026 edition)",
+  "Federal Reserve: FOMC statements 2022, Summary of Economic Projections 13 December 2023, Bank Term Funding Program 12 March 2023",
+  "FRED: DGS2, DGS10, VIXCLS, SP500",
+  "js/deskEvidence.js: move-leads-vix, credit-leads-equities, rates-spread-asset-lead, trend-following-fx, coherence-conviction"
+ ],
+ "scenes": [
+  {
+   "title": "Three stories and one position",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Welcome back. A pilot learns from three kinds of flight. The long storm you could see coming, the smooth flight, and the engine that fails with no warning.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "three flights",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "umbrella",
+       "x": 90,
+       "y": 90,
+       "s": 1.1,
+       "label": "the long storm",
+       "tone": "blue"
+      },
+      {
+       "icon": "b",
+       "name": "rocket",
+       "x": 345,
+       "y": 90,
+       "s": 1.1,
+       "label": "the smooth flight",
+       "tone": "green"
+      },
+      {
+       "icon": "c",
+       "name": "warn",
+       "x": 600,
+       "y": 90,
+       "s": 1.1,
+       "label": "the sudden failure",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Today we look at three stretches of market history that match. 2022, the end of 2023, and one weekend in March 2023. Then we ask what it takes to turn an opinion into a position.",
+     "do": [
+      {
+       "note": "a2",
+       "x": 145,
+       "y": 270,
+       "text": "2022",
+       "size": 28,
+       "tone": "blue"
+      },
+      {
+       "note": "b2",
+       "x": 400,
+       "y": 270,
+       "text": "late 2023",
+       "size": 28,
+       "tone": "green"
+      },
+      {
+       "note": "c2",
+       "x": 655,
+       "y": 270,
+       "text": "March 2023",
+       "size": 28,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A position just means money placed on a view. And one warning before we start. All three stories are told afterwards, when the ending is known. That always makes them look easier than they were.",
+     "do": [
+      {
+       "box": "w",
+       "x": 200,
+       "y": 330,
+       "w": 400,
+       "h": 70,
+       "text": "told with the ending known",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2022: the storm",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Late in 2021, US prices were climbing fast. For months the Fed had called this transitory, meaning it would pass. On 30 November 2021 its chair said it was time to retire that word.",
+     "speak": "Late in 2021, U S prices were climbing fast. For months the Fed had called this transitory, meaning it would pass. On 30 November 2021 its chair said it was time to retire that word.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "2022: the storm",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "m",
+       "name": "megaphone",
+       "x": 70,
+       "y": 80,
+       "s": 1,
+       "tone": "amber"
+      },
+      {
+       "note": "w",
+       "x": 330,
+       "y": 130,
+       "text": "\"transitory\"",
+       "size": 32,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then the Fed raised its rate seven times in one year. A basis point is one hundredth of one percent, so 25 basis points is a quarter of a percent. Here are the seven steps.",
+     "do": [
+      {
+       "dim": "w"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 190,
+       "w": 700,
+       "h": 235,
+       "title": "each rise in 2022, in basis points",
+       "xd": [
+        0.4,
+        7.6
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         50,
+         "50"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Mar"
+        ],
+        [
+         2,
+         "May"
+        ],
+        [
+         3,
+         "Jun"
+        ],
+        [
+         4,
+         "Jul"
+        ],
+        [
+         5,
+         "Sep"
+        ],
+        [
+         6,
+         "Nov"
+        ],
+        [
+         7,
+         "Dec"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         25,
+         "25",
+         "amber"
+        ],
+        [
+         2,
+         50,
+         "50",
+         "amber"
+        ],
+        [
+         3,
+         75,
+         "75",
+         "red"
+        ],
+        [
+         4,
+         75,
+         "75",
+         "red"
+        ],
+        [
+         5,
+         75,
+         "75",
+         "red"
+        ],
+        [
+         6,
+         75,
+         "75",
+         "red"
+        ],
+        [
+         7,
+         50,
+         "50",
+         "amber"
+        ]
+       ],
+       "bw": 54
+      }
+     ]
+    },
+    {
+     "say": "Can you add them up? Twenty-five, fifty, four lots of seventy-five, and fifty.",
+     "ask": {
+      "q": "25, 50, then 75 four times, then 50. What is the total?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 610,
+       "y": 130,
+       "text": "total = ?",
+       "size": 30,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Four seventy-fives are 300. Add 25 and two fifties, and you get 425. That is four and a quarter percentage points in nine months. Nothing about it was sudden. Every meeting date was on a calendar, and each rise was announced out loud.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "s",
+       "x": 610,
+       "y": 115,
+       "text": "300 + 25 + 100",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "s2",
+       "x": 610,
+       "y": 152,
+       "text": "= 425 basis points",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why did the safe half fall too?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Many savers hold sixty parts shares and forty parts bonds. The idea is a seesaw. When shares go down, bonds go up, and the ride stays gentle.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the 60/40 seesaw",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "s",
+       "name": "scales",
+       "x": 335,
+       "y": 75,
+       "s": 1.3,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 70,
+       "y": 100,
+       "w": 190,
+       "h": 80,
+       "text": "60 shares",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "box": "b",
+       "x": 540,
+       "y": 100,
+       "w": 190,
+       "h": 80,
+       "text": "40 bonds",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "But a bond is a fixed promise. When new bonds pay more, the old promise is worth less. A rough rule is that a ten-year bond loses about 8% for each point that yields rise.",
+     "speak": "But a bond is a fixed promise. When new bonds pay more, the old promise is worth less. A rough rule is that a ten-year bond loses about 8 percent for each point that yields rise.",
+     "do": [
+      {
+       "box": "r",
+       "x": 70,
+       "y": 250,
+       "w": 300,
+       "h": 80,
+       "text": "yield up 1 point",
+       "tone": "red",
+       "sub": "price down about 8%",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "In 2022 the ten-year yield rose from about 1.6% to about 3.9%. Call it two and a quarter points. So how much did the bond lose?",
+     "speak": "In 2022 the ten-year yield rose from about 1.6 percent to about 3.9 percent. Call it two and a quarter points. So how much did the bond lose?",
+     "ask": {
+      "q": "About 8% lost for each point, and 2.25 points. Roughly how much?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "y",
+       "x": 430,
+       "y": 250,
+       "w": 300,
+       "h": 80,
+       "text": "yield up 2.25 points",
+       "tone": "red",
+       "sub": "price down ?",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "r",
+        "y"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 18%. The S&P 500 fell 19% in the same year. Both ends of the seesaw went down together.",
+     "speak": "About 18 percent. The S and P 500 fell 19 percent in the same year. Both ends of the seesaw went down together.",
+     "do": [
+      {
+       "sub": "y",
+       "text": "8 x 2.25 = 18% down"
+      },
+      {
+       "move": "a",
+       "x": 70,
+       "y": 150
+      },
+      {
+       "move": "b",
+       "x": 540,
+       "y": 150
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 385,
+       "text": "shares −19%, long bonds about −18%",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The seesaw works when the worry is growth. It breaks when the worry is inflation, because higher rates hurt both sides.",
+     "do": [
+      {
+       "note": "z2",
+       "x": 400,
+       "y": 422,
+       "text": "the cushion fails when inflation is the worry",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Late 2023: everybody agrees",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the smooth flight. By 19 October 2023 the ten-year yield had climbed to 4.98%. Shares were falling as well. But there was a clue.",
+     "speak": "Now the smooth flight. By 19 October 2023 the ten-year yield had climbed to 4.98 percent. Shares were falling as well. But there was a clue.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "late 2023",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 440,
+       "h": 290,
+       "title": "US 10-year yield",
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        3.6,
+        5.3
+       ],
+       "yt": [
+        [
+         4,
+         "4%"
+        ],
+        [
+         4.5,
+         "4.5%"
+        ],
+        [
+         5,
+         "5%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "Oct"
+        ],
+        [
+         2.4,
+         "Nov"
+        ],
+        [
+         4.4,
+         "Dec"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "series": "y",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4.69
+        ],
+        [
+         1.2,
+         4.98
+        ]
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Company borrowing costs, over and above the government's, rose only a little. When investors fear a recession, that gap usually jumps. So this looked like a rates problem, not a growth problem.",
+     "do": [
+      {
+       "box": "cl",
+       "x": 530,
+       "y": 80,
+       "w": 240,
+       "h": 90,
+       "text": "credit gap",
+       "tone": "green",
+       "sub": "only a small rise",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "On 1 November the Fed held steady. Two days later a weak jobs report came out, and yields dropped. On 13 December the Fed's own projections pointed to three cuts the next year.",
+     "do": [
+      {
+       "series": "y2",
+       "chart": "c",
+       "pts": [
+        [
+         1.2,
+         4.98
+        ],
+        [
+         1.6,
+         4.84
+        ],
+        [
+         2,
+         4.77
+        ],
+        [
+         2.2,
+         4.57
+        ],
+        [
+         3,
+         4.44
+        ],
+        [
+         4,
+         4.22
+        ],
+        [
+         4.8,
+         4.04
+        ],
+        [
+         5.8,
+         3.88
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "f",
+       "x": 530,
+       "y": 190,
+       "w": 240,
+       "h": 90,
+       "text": "the Fed",
+       "tone": "blue",
+       "sub": "three cuts pencilled in",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "By the end of the year the ten-year yield was 3.88%. Shares were up about 16% from the late October low, and volatility had halved. Everything told the same story.",
+     "speak": "By the end of the year the ten-year yield was 3.88 percent. Shares were up about 16 percent from the late October low, and volatility had halved. Everything told the same story.",
+     "do": [
+      {
+       "box": "sh",
+       "x": 530,
+       "y": 300,
+       "w": 240,
+       "h": 80,
+       "text": "shares",
+       "tone": "green",
+       "sub": "about +16%",
+       "size": 22
+      },
+      {
+       "note": "co",
+       "x": 270,
+       "y": 400,
+       "text": "every market, one story",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The course calls this coherence. It is a good word for the picture. When this site tested whether agreement makes the next day's calls better, it found no useful improvement.",
+     "do": [
+      {
+       "note": "co2",
+       "x": 270,
+       "y": 430,
+       "text": "a description, not extra evidence",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "March 2023: the bank",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the engine failure. Silicon Valley Bank looked after money for young technology firms. It had put a lot of that money into long bonds, bought when rates were low.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "March 2023",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "f",
+       "name": "crowd",
+       "x": 70,
+       "y": 90,
+       "s": 1,
+       "label": "depositors",
+       "tone": "blue"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 350,
+       "y": 90,
+       "s": 1,
+       "label": "the bank",
+       "tone": "amber"
+      },
+      {
+       "icon": "l",
+       "name": "scroll",
+       "x": 630,
+       "y": 90,
+       "s": 1,
+       "label": "long bonds",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "f",
+        "b"
+       ],
+       "label": "cash"
+      },
+      {
+       "arrow": [
+        "b",
+        "l"
+       ],
+       "label": "buys"
+      }
+     ]
+    },
+    {
+     "say": "You already know what happened next, because we just did the sum. Rates went up, so those bonds were worth less. Nothing goes wrong as long as nobody needs the money back.",
+     "do": [
+      {
+       "cross": "l"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 250,
+       "text": "fine, as long as nobody asks for the money",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of owning a house worth less than you paid. You can live in it happily. It only hurts if you are forced to sell.",
+     "do": [
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 70,
+       "y": 300,
+       "s": 0.8,
+       "tone": "purple"
+      },
+      {
+       "note": "h2",
+       "x": 180,
+       "y": 340,
+       "text": "a paper loss, until you must sell",
+       "size": 22,
+       "tone": "purple",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "On 8 March 2023 the bank was forced. It sold bonds, lost about $1.8 billion, and asked investors for new money. Depositors looked at each other.",
+     "speak": "On 8 March 2023 the bank was forced. It sold bonds, lost about 1.8 billion dollars, and asked investors for new money. Depositors looked at each other.",
+     "do": [
+      {
+       "box": "e",
+       "x": 520,
+       "y": 290,
+       "w": 230,
+       "h": 90,
+       "text": "8 March",
+       "tone": "red",
+       "sub": "$1.8bn loss, now real",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Forty-eight hours",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On Thursday 9 March, customers asked for about $42 billion in a single day. The bank's shares fell by about 60%.",
+     "speak": "On Thursday 9 March, customers asked for about 42 billion dollars in a single day. The bank's shares fell by about 60 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "five days",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 25,
+       "y": 90,
+       "w": 155,
+       "h": 90,
+       "text": "Thu 9 March",
+       "tone": "red",
+       "sub": "$42bn asked for",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "On Friday 10 March the authorities closed it. Traders had been betting on higher rates. Now they rushed to bet on cuts.",
+     "do": [
+      {
+       "box": "b",
+       "x": 222,
+       "y": 90,
+       "w": 155,
+       "h": 90,
+       "text": "Fri 10 March",
+       "tone": "red",
+       "sub": "bank closed",
+       "size": 17
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On Sunday 12 March a second bank, Signature, was closed. That evening the Fed announced a rescue programme, and the government said every depositor at both banks would be paid.",
+     "do": [
+      {
+       "box": "c",
+       "x": 419,
+       "y": 90,
+       "w": 155,
+       "h": 90,
+       "text": "Sun 12 March",
+       "tone": "amber",
+       "sub": "rescue announced",
+       "size": 17
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On Monday 13 March the two-year yield fell more than half a point in a day. It went from 5.05% on Wednesday to 4.03%. Over three trading days, that is just over one full point.",
+     "speak": "On Monday 13 March the two-year yield fell more than half a point in a day. It went from 5.05 percent on Wednesday to 4.03 percent. Over three trading days, that is just over one full point.",
+     "do": [
+      {
+       "box": "d",
+       "x": 616,
+       "y": 90,
+       "w": 155,
+       "h": 90,
+       "text": "Mon 13 March",
+       "tone": "blue",
+       "sub": "2-year at 4.03%",
+       "size": 17
+      },
+      {
+       "arrow": [
+        "c",
+        "d"
+       ]
+      },
+      {
+       "chart": "ch",
+       "x": 200,
+       "y": 210,
+       "w": 400,
+       "h": 215,
+       "title": "US 2-year yield",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        3.7,
+        5.4
+       ],
+       "yt": [
+        [
+         4,
+         "4%"
+        ],
+        [
+         5,
+         "5%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "Wed"
+        ],
+        [
+         1,
+         "Thu"
+        ],
+        [
+         2,
+         "Fri"
+        ],
+        [
+         3,
+         "Mon"
+        ]
+       ],
+       "pr": 26
+      },
+      {
+       "series": "s",
+       "chart": "ch",
+       "pts": [
+        [
+         0,
+         5.05
+        ],
+        [
+         1,
+         4.9
+        ],
+        [
+         2,
+         4.6
+        ],
+        [
+         3,
+         4.03
+        ]
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now, picture somebody who reviews their view every Friday afternoon. They would have missed the whole rescue. In a crisis, a weekly habit is too slow, and an alert is worth more than a report.",
+     "do": [
+      {
+       "icon": "k",
+       "name": "clock",
+       "x": 80,
+       "y": 235,
+       "s": 0.8,
+       "label": "every Friday?",
+       "tone": "amber"
+      },
+      {
+       "note": "kk",
+       "x": 695,
+       "y": 250,
+       "text": "too slow\nfor this",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The shock did travel. The next weekend, on 19 March, UBS agreed to take over another troubled bank, Credit Suisse. And on 22 March the Fed raised its rate again, by a quarter of a point. A rescue for banks did not mean the inflation fight was over.",
+     "speak": "The shock did travel. The next weekend, on 19 March, U B S agreed to take over another troubled bank, Credit Suisse. And on 22 March the Fed raised its rate again, by a quarter of a point. A rescue for banks did not mean the inflation fight was over.",
+     "do": [
+      {
+       "note": "cs",
+       "x": 695,
+       "y": 335,
+       "text": "19 March:\nCredit Suisse",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "note": "fd",
+       "x": 695,
+       "y": 392,
+       "text": "22 March:\nFed +25",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A bond at two prices",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The rescue is worth slowing down for. It was called the Bank Term Funding Program, or BTFP. The clever part fits in two words. At par.",
+     "speak": "The rescue is worth slowing down for. It was called the Bank Term Funding Program, or B T F P. The clever part fits in two words. At par.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "at par",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "govt",
+       "x": 340,
+       "y": 75,
+       "s": 1.1,
+       "label": "the Fed",
+       "tone": "amber"
+      },
+      {
+       "note": "p",
+       "x": 400,
+       "y": 250,
+       "text": "par = the amount printed on the bond",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Take an example. A bank holds a bond that will repay $100 in ten years, and pays 1.5% a year until then. New bonds now pay 4%. What would you give for the old one?",
+     "speak": "Take an example. A bank holds a bond that will repay 100 dollars in ten years, and pays 1.5 percent a year until then. New bonds now pay 4 percent. What would you give for the old one?",
+     "ask": {
+      "q": "The old bond pays 1.5% and new ones pay 4%. Would you pay the full $100 for the old one?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hide": "p"
+      },
+      {
+       "box": "b",
+       "x": 60,
+       "y": 230,
+       "w": 230,
+       "h": 90,
+       "text": "old bond: $100 face",
+       "tone": "blue",
+       "sub": "pays 1.5% a year",
+       "size": 21
+      },
+      {
+       "box": "n",
+       "x": 60,
+       "y": 340,
+       "w": 230,
+       "h": 80,
+       "text": "new bond",
+       "tone": "green",
+       "sub": "pays 4% a year",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Less than $100. Working it through, about $80. So if customers want $100 back and the bank sells this bond, it is $20 short.",
+     "speak": "Less than 100 dollars. Working it through, about 80 dollars. So if customers want 100 dollars back and the bank sells this bond, it is 20 dollars short.",
+     "do": [
+      {
+       "box": "m",
+       "x": 330,
+       "y": 230,
+       "w": 200,
+       "h": 90,
+       "text": "sell it",
+       "tone": "red",
+       "sub": "about $80",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "b",
+        "m"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Under the programme, the bank could hand over that same bond and borrow the full $100 for up to a year. No sale. No loss today. And no reason to queue outside.",
+     "speak": "Under the programme, the bank could hand over that same bond and borrow the full 100 dollars for up to a year. No sale. No loss today. And no reason to queue outside.",
+     "do": [
+      {
+       "box": "l",
+       "x": 560,
+       "y": 230,
+       "w": 200,
+       "h": 90,
+       "text": "borrow on it",
+       "tone": "green",
+       "sub": "$100, up to a year",
+       "size": 22
+      },
+      {
+       "note": "l2",
+       "x": 660,
+       "y": 350,
+       "text": "no forced sale",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Did the bond become worth $100? No. It was still an $80 bond. The programme bought time, and the bank paid interest for it. It was a bridge, not a gift. The bridge closed to new traffic a year later, in March 2024.",
+     "speak": "Did the bond become worth 100 dollars? No. It was still an 80 dollars bond. The programme bought time, and the bank paid interest for it. It was a bridge, not a gift. The bridge closed to new traffic a year later, in March 2024.",
+     "do": [
+      {
+       "note": "br",
+       "x": 545,
+       "y": 405,
+       "text": "still worth about $80: a bridge, not a gift",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who moved first?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The course draws two lessons from that week. Credit moved before shares, and bond volatility moved before share volatility. Volatility just means how violently prices are swinging.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "who moved first?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 300,
+       "h": 80,
+       "text": "credit, then shares?",
+       "tone": "amber",
+       "size": 23
+      },
+      {
+       "box": "b",
+       "x": 440,
+       "y": 80,
+       "w": 300,
+       "h": 80,
+       "text": "bond swings, then share swings?",
+       "tone": "amber",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Look at the daily record. On that Thursday the bank's shares crashed, the cost of insuring banks jumped, and share volatility rose. All on the same day. A daily chart cannot show you which came first.",
+     "do": [
+      {
+       "box": "d",
+       "x": 230,
+       "y": 200,
+       "w": 340,
+       "h": 80,
+       "text": "Thursday 9 March",
+       "tone": "red",
+       "sub": "all on the same day",
+       "size": 23
+      },
+      {
+       "arrow": [
+        "a",
+        "d"
+       ]
+      },
+      {
+       "arrow": [
+        "b",
+        "d"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But maybe the rule holds in general. This site checked both across more than twenty years. The verdict is null for both. We looked, and no usable lead was there.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 210,
+       "y": 325,
+       "text": "credit before shares: NULL",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 590,
+       "y": 325,
+       "text": "bond vol before share vol: NULL",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One caution about our own work. The credit test used safer company bonds, and a review said it needs riskier ones over a longer history. So read that one as not shown.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 210,
+       "y": 358,
+       "text": "(not shown, rather than disproved)",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the bond volatility result? Drop March 2023 from the test and it hardly changes. One vivid week is a story. It takes hundreds of weeks to make a rule.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 415,
+       "text": "one vivid week is a story, not a rule",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the three have in common",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put the three side by side. In 2022 there were months to react. In late 2023, weeks. In March 2023, about two days.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "three speeds",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 75,
+       "w": 440,
+       "h": 290,
+       "title": "time to react (rough, in days)",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        280
+       ],
+       "xt": [
+        [
+         1,
+         "2022"
+        ],
+        [
+         2,
+         "late 2023"
+        ],
+        [
+         3,
+         "Mar 2023"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         240,
+         "months",
+         "blue"
+        ],
+        [
+         2,
+         45,
+         "weeks",
+         "green"
+        ],
+        [
+         3,
+         4,
+         "2 days",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "So the same person needs three habits. A slow review for the season, a regular look for the trend, and an alarm for the accident.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 530,
+       "y": 85,
+       "w": 230,
+       "h": 65,
+       "text": "a slow review",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "h2",
+       "x": 530,
+       "y": 170,
+       "w": 230,
+       "h": 65,
+       "text": "a regular look",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "h3",
+       "x": 530,
+       "y": 255,
+       "w": 230,
+       "h": 65,
+       "text": "an alarm",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And remember what we cannot see from here. We picked three episodes because they are famous. Nobody writes chapters about the weeks when the alarm rang and nothing happened.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 405,
+       "text": "where are the false alarms?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From a view to a position",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suppose you now have a view. You think growth is slowing. That is an opinion. It is not a position yet, any more than being hungry is a recipe.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "opinion is not a recipe",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 60,
+       "y": 80,
+       "s": 1,
+       "label": "\"growth is slowing\"",
+       "tone": "amber"
+      },
+      {
+       "note": "q",
+       "x": 300,
+       "y": 130,
+       "text": "= a position?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You have to write down three things first. What would show you are wrong. How much you will risk. And how long you will wait.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "a",
+       "x": 250,
+       "y": 80,
+       "w": 480,
+       "h": 60,
+       "text": "1.  what would show I am wrong?",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "b",
+       "x": 250,
+       "y": 155,
+       "w": 480,
+       "h": 60,
+       "text": "2.  how much will I risk?",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "c",
+       "x": 250,
+       "y": 230,
+       "w": 480,
+       "h": 60,
+       "text": "3.  how long will I wait?",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Look at the second one with a sum. These are example numbers. You have $10,000, and you decide that being wrong may cost 1%. How many dollars is that?",
+     "speak": "Look at the second one with a sum. These are example numbers. You have 10000 dollars, and you decide that being wrong may cost 1 percent. How many dollars is that?",
+     "ask": {
+      "q": "1% of $10,000. How much may you lose if you are wrong?",
+      "wait": 5
+     },
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 320,
+       "w": 200,
+       "h": 85,
+       "text": "pot: $10,000",
+       "sub": "1% = ?",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One hundred dollars. Now, say the price that proves you wrong is 2% away. So $100 is 2% of what amount? It is $5,000. That is the size.",
+     "speak": "One hundred dollars. Now, say the price that proves you wrong is 2 percent away. So 100 dollars is 2 percent of what amount? It is 5000 dollars. That is the size.",
+     "do": [
+      {
+       "sub": "s1",
+       "text": "1% = $100"
+      },
+      {
+       "box": "s2",
+       "x": 300,
+       "y": 320,
+       "w": 200,
+       "h": 85,
+       "text": "wrong at: 2% away",
+       "sub": "100 / 0.02",
+       "size": 20
+      },
+      {
+       "box": "s3",
+       "x": 540,
+       "y": 320,
+       "w": 200,
+       "h": 85,
+       "text": "size",
+       "tone": "green",
+       "sub": "$5,000",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Notice the order. The point where you are wrong comes first, and the size falls out of it. Most beginners do it the other way round.",
+     "do": [
+      {
+       "pulse": "a"
+      },
+      {
+       "pulse": "s3"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 430,
+       "text": "wrong first, size second",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One view, or three?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One view can be placed in many ways. If you think growth is slowing, you might hold government bonds. You might hold a safe currency. Or you might sell shares.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "one view, three doors",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 60,
+       "y": 140,
+       "s": 0.9,
+       "label": "one view",
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 430,
+       "y": 75,
+       "w": 300,
+       "h": 60,
+       "text": "hold government bonds",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "b",
+       "x": 430,
+       "y": 150,
+       "w": 300,
+       "h": 60,
+       "text": "hold a safe currency",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "c",
+       "x": 430,
+       "y": 225,
+       "w": 300,
+       "h": 60,
+       "text": "sell shares",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "p",
+        "a"
+       ]
+      },
+      {
+       "arrow": [
+        "p",
+        "b"
+       ]
+      },
+      {
+       "arrow": [
+        "p",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each door has its own extra risk behind it. The bond cares about inflation. The currency cares about another country as well. Shares care about company profits.",
+     "do": [
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 315,
+       "text": "each door hides a second risk",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now suppose you use all three, and risk $100 on each. These are example numbers. If growth turns out strong, how much do you lose?",
+     "speak": "Now suppose you use all three, and risk 100 dollars on each. These are example numbers. If growth turns out strong, how much do you lose?",
+     "ask": {
+      "q": "Three positions, $100 at risk on each, and all from one view. The view is wrong. What do you lose?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 345,
+       "w": 320,
+       "h": 75,
+       "text": "$100 on each of three",
+       "sub": "wrong about growth = ?",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Probably close to $300. You felt spread out, but you made one bet three times. So count the views, not the positions.",
+     "speak": "Probably close to 300 dollars. You felt spread out, but you made one bet three times. So count the views, not the positions.",
+     "do": [
+      {
+       "sub": "s",
+       "text": "loss: up to $300"
+      },
+      {
+       "box": "v",
+       "x": 420,
+       "y": 345,
+       "w": 310,
+       "h": 75,
+       "text": "count views,\nnot positions",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four families",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If you turn views into rules, the rules fall into families. The course gives four. Here is the first. Mean reversion bets that a stretched price snaps back, like a rubber band.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "four families of rules",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 80,
+       "w": 340,
+       "h": 85,
+       "text": "MEAN REVERSION",
+       "tone": "blue",
+       "sub": "the rubber band",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "The second is momentum. It bets that what is moving keeps moving, like a heavy train. News spreads slowly, so trends can last.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 80,
+       "w": 340,
+       "h": 85,
+       "text": "MOMENTUM",
+       "tone": "amber",
+       "sub": "the heavy train",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "The third is statistical arbitrage. Two things are tied together, like a dog on a lead with its owner. The gap may stretch, but the lead pulls it back.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 185,
+       "w": 340,
+       "h": 85,
+       "text": "STATISTICAL ARBITRAGE",
+       "tone": "green",
+       "sub": "the dog and its owner",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Careful with that one. Two strangers can walk the same way for a while. That is correlation. You need the actual lead between them, and the technical word for it is cointegration.",
+     "do": [
+      {
+       "note": "cx",
+       "x": 220,
+       "y": 300,
+       "text": "needs a real lead, not just the same path",
+       "size": 17,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The fourth is lead and lag. One market hears the news first, and another follows. You have just seen how two famous versions of that did when we tested them.",
+     "do": [
+      {
+       "box": "d",
+       "x": 410,
+       "y": 185,
+       "w": 340,
+       "h": 85,
+       "text": "LEAD AND LAG",
+       "tone": "purple",
+       "sub": "who hears it first",
+       "size": 23
+      },
+      {
+       "note": "dx",
+       "x": 580,
+       "y": 300,
+       "text": "popular, and hard to prove",
+       "size": 17,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Each family has a reason to work, and each has a way to die. The next picture is the one I would like you to remember.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 385,
+       "text": "every family has a way to die",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which is the better record?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are two traders, with ten trades each. These are example numbers. Anna wins nine times, one dollar each time. Then she loses twelve dollars once.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "two records",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "person",
+       "x": 70,
+       "y": 75,
+       "s": 0.7,
+       "label": "Anna",
+       "tone": "blue"
+      },
+      {
+       "chart": "ca",
+       "x": 180,
+       "y": 70,
+       "w": 560,
+       "h": 150,
+       "title": "Anna",
+       "xd": [
+        0.4,
+        10.6
+       ],
+       "yd": [
+        -14,
+        14
+       ],
+       "zero": true
+      },
+      {
+       "bars": "ba",
+       "chart": "ca",
+       "data": [
+        [
+         1,
+         1,
+         ""
+        ],
+        [
+         2,
+         1,
+         ""
+        ],
+        [
+         3,
+         1,
+         ""
+        ],
+        [
+         4,
+         1,
+         ""
+        ],
+        [
+         5,
+         1,
+         ""
+        ],
+        [
+         6,
+         1,
+         ""
+        ],
+        [
+         7,
+         1,
+         ""
+        ],
+        [
+         8,
+         1,
+         ""
+        ],
+        [
+         9,
+         1,
+         ""
+        ],
+        [
+         10,
+         -12,
+         "−12"
+        ]
+       ],
+       "bw": 30
+      }
+     ]
+    },
+    {
+     "say": "Ben loses one dollar nine times. Then he wins twelve dollars once.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "person",
+       "x": 70,
+       "y": 255,
+       "s": 0.7,
+       "label": "Ben",
+       "tone": "amber"
+      },
+      {
+       "chart": "cb",
+       "x": 180,
+       "y": 245,
+       "w": 560,
+       "h": 150,
+       "title": "Ben",
+       "xd": [
+        0.4,
+        10.6
+       ],
+       "yd": [
+        -14,
+        14
+       ],
+       "zero": true
+      },
+      {
+       "bars": "bb",
+       "chart": "cb",
+       "data": [
+        [
+         1,
+         -1,
+         ""
+        ],
+        [
+         2,
+         -1,
+         ""
+        ],
+        [
+         3,
+         -1,
+         ""
+        ],
+        [
+         4,
+         -1,
+         ""
+        ],
+        [
+         5,
+         -1,
+         ""
+        ],
+        [
+         6,
+         -1,
+         ""
+        ],
+        [
+         7,
+         -1,
+         ""
+        ],
+        [
+         8,
+         -1,
+         ""
+        ],
+        [
+         9,
+         -1,
+         ""
+        ],
+        [
+         10,
+         12,
+         "+12"
+        ]
+       ],
+       "bw": 30
+      }
+     ]
+    },
+    {
+     "say": "Anna is right 90% of the time. Ben is right 10% of the time. Who made money?",
+     "speak": "Anna is right 90 percent of the time. Ben is right 10 percent of the time. Who made money?",
+     "ask": {
+      "q": "Anna is right nine times in ten. Ben is right once. Who ends up ahead?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 425,
+       "text": "90% right, or 10% right?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Ben. Anna made nine and lost twelve, so she is down three dollars. Ben lost nine and made twelve, so he is up three.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "ra",
+       "x": 400,
+       "y": 425,
+       "text": "Anna: 9 − 12 = −3",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "note": "rb",
+       "x": 640,
+       "y": 425,
+       "text": "Ben: +3",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "They fail in opposite weather",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Anna is mean reversion. In quiet markets the rubber band keeps snapping back, and she collects small wins. Then one day the band breaks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "opposite weather",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 250,
+       "title": "money made (illustration)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        -9,
+        9
+       ],
+       "xt": [
+        [
+         2.5,
+         "quiet"
+        ],
+        [
+         7.5,
+         "the regime changes"
+        ]
+       ],
+       "zero": true
+      },
+      {
+       "gap": "g",
+       "chart": "c",
+       "top": [
+        [
+         5,
+         9
+        ],
+        [
+         10,
+         9
+        ]
+       ],
+       "bot": [
+        [
+         5,
+         -9
+        ],
+        [
+         10,
+         -9
+        ]
+       ],
+       "tone": "red",
+       "op": 0.1
+      },
+      {
+       "series": "m",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0.9
+        ],
+        [
+         2,
+         1.8
+        ],
+        [
+         3,
+         2.6
+        ],
+        [
+         4,
+         3.5
+        ],
+        [
+         5,
+         4.2
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         7,
+         -3
+        ],
+        [
+         8,
+         -5
+        ],
+        [
+         10,
+         -5.4
+        ]
+       ],
+       "tone": "blue",
+       "label": "mean reversion",
+       "lat": [
+        2.3,
+        4.4
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Ben is momentum. In quiet markets he keeps getting fooled, and he bleeds a little every week. When the regime changes and a long trend starts, he earns it all back and more.",
+     "do": [
+      {
+       "series": "n",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         -0.8
+        ],
+        [
+         2,
+         -1.6
+        ],
+        [
+         3,
+         -2.3
+        ],
+        [
+         4,
+         -3
+        ],
+        [
+         5,
+         -3.4
+        ],
+        [
+         6,
+         -1
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         5
+        ],
+        [
+         10,
+         6.2
+        ]
+       ],
+       "tone": "amber",
+       "label": "momentum",
+       "lat": [
+        2.3,
+        -4.8
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That is why the course wants you to know the season. It tells you which family has the wind behind it. It does not promise that either one pays.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 350,
+       "text": "the season tells you who has the wind",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And be careful with the word when. You usually learn that the season changed after Anna has had her bad week. That is the price of her job, and it should be in her plan from the start.",
+     "do": [
+      {
+       "pulse": "m"
+      },
+      {
+       "note": "z2",
+       "x": 400,
+       "y": 395,
+       "text": "plan for the bad week before it comes",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What this site found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So do these families work? This site has tried hard to find bond yields that move first, with prices following. It used five designs on 34 markets, mostly currencies. The verdict is null. Not one version survived.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what our tests found",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 50,
+       "y": 80,
+       "w": 440,
+       "h": 75,
+       "text": "yields first, then prices?",
+       "tone": "purple",
+       "sub": "5 designs, 34 markets",
+       "size": 21
+      },
+      {
+       "box": "a2",
+       "x": 560,
+       "y": 80,
+       "w": 180,
+       "h": 75,
+       "text": "NULL",
+       "tone": "red",
+       "size": 26
+      },
+      {
+       "arrow": [
+        "a",
+        "a2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On momentum, a basket of currencies alone showed nothing. A wider basket of many kinds of market did a little better, but it barely beat simply holding. That test is older, and its record is incomplete, so I hold it loosely.",
+     "do": [
+      {
+       "box": "b",
+       "x": 50,
+       "y": 185,
+       "w": 440,
+       "h": 75,
+       "text": "momentum on currencies?",
+       "tone": "amber",
+       "sub": "an older test, loosely held",
+       "size": 21
+      },
+      {
+       "box": "b2",
+       "x": 560,
+       "y": 185,
+       "w": 180,
+       "h": 75,
+       "text": "NULL",
+       "tone": "red",
+       "size": 26
+      },
+      {
+       "arrow": [
+        "b",
+        "b2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Does that mean the ideas are rubbish? No. It means the simple public version does not pay by itself. That is what you should expect, because everybody can read the same chapter.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 310,
+       "text": "the simple public version is not enough",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The honest use of the four families is as labels. They tell you what a strategy is betting on, and which day will hurt it.",
+     "do": [
+      {
+       "note": "z2",
+       "x": 400,
+       "y": 365,
+       "text": "use the families as labels",
+       "size": 25,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The toll road",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There is one more thing between a good idea and a good result. Think of a road with a toll booth at both ends. You pay when you go in, and you pay when you come out.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the toll road",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "t1",
+       "name": "coin",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "toll to enter",
+       "tone": "amber",
+       "sym": "$"
+      },
+      {
+       "icon": "t2",
+       "name": "coin",
+       "x": 650,
+       "y": 80,
+       "s": 0.9,
+       "label": "toll to leave",
+       "tone": "amber",
+       "sym": "$"
+      },
+      {
+       "arrow": [
+        "t1",
+        "t2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Say a rule makes $10 a trade before costs, and each round trip costs $4. It trades 200 times a year. These are example numbers. What is left?",
+     "speak": "Say a rule makes 10 dollars a trade before costs, and each round trip costs 4 dollars. It trades 200 times a year. These are example numbers. What is left?",
+     "ask": {
+      "q": "$10 made and $4 paid, 200 times. What is left at the end of the year?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 240,
+       "w": 200,
+       "h": 80,
+       "text": "before costs",
+       "tone": "green",
+       "sub": "$10 x 200 = $2,000",
+       "size": 19
+      },
+      {
+       "box": "b",
+       "x": 300,
+       "y": 240,
+       "w": 200,
+       "h": 80,
+       "text": "tolls",
+       "tone": "red",
+       "sub": "$4 x 200 = $800",
+       "size": 19
+      },
+      {
+       "box": "c",
+       "x": 540,
+       "y": 240,
+       "w": 200,
+       "h": 80,
+       "text": "left over",
+       "tone": "amber",
+       "sub": "?",
+       "size": 19
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Two thousand less eight hundred leaves $1,200. Forty percent of the profit went to the toll. If the rule only made $4 a trade, all of it would go.",
+     "speak": "Two thousand less eight hundred leaves 1200 dollars. Forty percent of the profit went to the toll. If the rule only made 4 dollars a trade, all of it would go.",
+     "do": [
+      {
+       "sub": "c",
+       "text": "$1,200"
+      },
+      {
+       "note": "p",
+       "x": 400,
+       "y": 365,
+       "text": "40% of the profit was toll",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How to test your own idea",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suppose you have a rule of your own. Treat it like a new recipe. You would not open a restaurant because one dinner went well.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "test it like a recipe",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "d",
+       "name": "fire",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "one good dinner",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First, write the rule down before you look. Then try it on one part of history, and check it on a part you have not touched.",
+     "do": [
+      {
+       "box": "a",
+       "x": 210,
+       "y": 80,
+       "w": 260,
+       "h": 70,
+       "text": "1.  write it first",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "b",
+       "x": 490,
+       "y": 80,
+       "w": 270,
+       "h": 70,
+       "text": "2.  unseen data",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Next, take off the costs. Then count how many versions you tried. If you try twenty rules on pure luck, about one will look good at the usual one in twenty standard.",
+     "do": [
+      {
+       "box": "c",
+       "x": 210,
+       "y": 175,
+       "w": 260,
+       "h": 70,
+       "text": "3.  take off costs",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "d2",
+       "x": 490,
+       "y": 175,
+       "w": 270,
+       "h": 70,
+       "text": "4.  count your tries",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "note": "n",
+       "x": 485,
+       "y": 275,
+       "text": "20 tries on luck: about 1 looks good",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Last, ask what the boring choice would have made. If doing nothing did as well, you have built a hobby, not an edge.",
+     "do": [
+      {
+       "box": "e",
+       "x": 210,
+       "y": 310,
+       "w": 550,
+       "h": 70,
+       "text": "5.  did it beat doing nothing?",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Most ideas fail this list. That is the list doing its job, and it is far cheaper to fail here than with money.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 415,
+       "text": "fail on paper, not with money",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What you take with you",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pack up. In 2022 the Fed raised rates by 425 basis points, and shares and bonds fell together, because the worry was inflation.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "four things to keep",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "a",
+       "x": 60,
+       "y": 95,
+       "text": "1.  bonds cushion growth scares, not inflation scares",
+       "size": 22,
+       "tone": "blue",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "In March 2023 a bank died in days, and the rescue worked by valuing bonds at par. A bridge, not a gift.",
+     "do": [
+      {
+       "note": "b",
+       "x": 60,
+       "y": 160,
+       "text": "2.  a paper loss becomes real when you must sell",
+       "size": 22,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "One episode is a story, not a rule. The two famous leads from that week did not show up over twenty years.",
+     "do": [
+      {
+       "note": "c",
+       "x": 60,
+       "y": 225,
+       "text": "3.  one vivid week is not a rule",
+       "size": 22,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And a win rate tells you which family you are in, not whether you are making money. Anna was right nine times in ten, and she lost.",
+     "do": [
+      {
+       "note": "d",
+       "x": 60,
+       "y": 290,
+       "text": "4.  Anna was right 90% of the time, and lost",
+       "size": 22,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Try this today. Take any strategy you have heard about and ask one question. Which kind of day would hurt it most? If nobody can tell you, that is your answer. Thanks for coming.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 640,
+       "y": 320,
+       "s": 0.9,
+       "tone": "purple"
+      },
+      {
+       "note": "z",
+       "x": 340,
+       "y": 385,
+       "text": "\"which day would hurt it most?\"",
+       "size": 25,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

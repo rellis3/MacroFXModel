@@ -13,9 +13,9 @@
   <div class="sl-topbar">
     <a class="sl-back" href="../hub.html">← COG Hub</a>
     <div class="sl-toptitle">What Moves Markets, Part 2 — Visual Guide</div>
-    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">12</span></div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">13</span></div>
   </div>
-  <div class="sl-fullnote">Prefer the full derivation, live calculators, and a 4-question self-test?<a href="qm-2b-regimes-and-positioning.html">Read the complete lesson →</a></div>
+  <div class="sl-fullnote">Prefer the full derivation, live calculators, and a 5-question self-test?<a href="qm-2b-regimes-and-positioning.html">Read the complete lesson →</a></div>
   <div class="sl-progress" id="sl-progress"></div>
 
 
@@ -24,7 +24,7 @@
     <section class="sl-slide active" data-slide="1">
       <div class="sl-kicker">Quant &amp; Macro · Lesson 2, part 2 of 2</div>
       <h1 class="sl-h1">What Moves Markets, Part 2: <em>Regimes, Liquidity and Positioning</em></h1>
-      <p class="sl-lede">Risk regimes switch correlations on and off, liquidity sets the tide, institutions trade on a calendar, and crowded positioning decides how violently news lands. Part 2 of 2. A course-notes framework, not a backtested strategy.</p>
+      <p class="sl-lede">Risk regimes switch correlations on and off, liquidity sets the tide, institutions trade on a calendar, and crowded positioning decides how violently news lands. Part 2 of 2. A course-notes framework, not a backtested strategy. Updated against the course's December 2026 edition.</p>
       <div class="sl-recap">
         <div class="sl-recap-row"><div class="sl-recap-num">01</div><p><strong>Recap of part 1.</strong> Policy cascades from central banks to bonds, FX, equities and credit; check the levels above your asset.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Rate gaps pull capital across borders; the carry trade earns steadily and a 10% yen rally erases about two years of a 4.9% carry.</p></div>
@@ -98,6 +98,23 @@
     </section>
 
     <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 1 · the third case</div>
+      <h2 class="sl-h2">Sometimes stocks and bonds fall together</h2>
+      <p class="sl-sub">Risk-off is not one thing. Ask what the fear is about.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard green"><span class="sl-ctag green">Growth scare</span><ul><li>Stocks fall</li><li>Treasuries rise</li><li>Gold and the dollar tend to rise</li><li>The bond half cushions a 60/40 fund</li></ul></div>
+        <div class="sl-ccard red"><span class="sl-ctag red">Inflation or rates scare</span><ul><li>Stocks fall</li><li>Treasuries fall too</li><li>The dollar tends to rise; gold can go either way</li><li>Almost nothing cushions the fund</li></ul></div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened · 2022</div>
+        <p>The S&amp;P 500 returned −18.1% and the broad US bond index about −13%. A 60/40 mix: 0.6 × −18.1 + 0.4 × −13 = about −16%. Higher rates cut the price of a bond directly, and of a share too, because future profits are worth less today.</p>
+      </div>
+      <!-- DESK:START -->
+      <p class="sl-note">On our data, spells of stocks and bonds falling together have usually been short: 71 since 2008, half of them over within 5 sessions.</p>
+      <!-- DESK:END -->
+    </section>
+
+    <section class="sl-slide" data-slide="5">
       <div class="sl-kicker">Section 2</div>
       <h2 class="sl-h2">In stress, everything becomes one asset</h2>
       <p class="sl-sub">Ten equal assets: σ<sub>p</sub>/σ = √((1 + (N − 1)ρ) / N). Drag the average correlation.</p>
@@ -132,7 +149,7 @@
       <p class="sl-p">March 2020: correlations above 0.9 within 48 hours. 2022: the −0.30 stock-bond correlation flipped to +0.40. Two assets with equal weights and volatilities keep 59.2% of one asset's volatility at −0.30 and 83.7% at +0.40.</p>
     </section>
 
-    <section class="sl-slide" data-slide="5">
+    <section class="sl-slide" data-slide="6">
       <div class="sl-kicker">Section 3</div>
       <h2 class="sl-h2">The daily risk dashboard: three flags and you cut</h2>
       <p class="sl-sub">Four checks from the course. If three or more flash, reduce gross exposure before analysing individual positions.</p>
@@ -158,7 +175,7 @@
       <p class="sl-note">Thresholds are the course's (VIX bands 15 / 25 / 35, term-structure 0.9, CDX 20 bps) except the correlation cut at 0, which is mine. The course writes the term-structure test as "VIX1/VIX2 below 0.9"; here it is second month ÷ front month, so below 1 is backwardation (fear).</p>
     </section>
 
-    <section class="sl-slide" data-slide="6">
+    <section class="sl-slide" data-slide="7">
       <div class="sl-kicker">Section 4 · It actually happened</div>
       <h2 class="sl-h2">March 2020: fundamentals said sell, liquidity said buy</h2>
       <div class="sl-row">
@@ -177,7 +194,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="7">
+    <section class="sl-slide" data-slide="8">
       <div class="sl-kicker">Section 5</div>
       <h2 class="sl-h2">The institutional calendar: forced trades</h2>
       <p class="sl-sub">A 60/40 fund after a strong stock month is overweight equities and has to sell: w′ = w(1 + r<sub>E</sub>) / (w(1 + r<sub>E</sub>) + (1 − w)(1 + r<sub>B</sub>)).</p>
@@ -193,13 +210,13 @@
         </div>
       </div>
       <div class="sl-icard-grid">
-        <div class="sl-icard"><div class="sl-icard-badge">📅</div><div><h4>OpEx</h4><p>The third Friday (always the 15th to the 21st). Pin risk and dealer hedging dominate; real moves often come the week after.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📅</div><div><h4>OpEx</h4><p>The third Friday (always the 15th to the 21st). As taught: pin risk and dealer hedging dominate, and real moves come the week after.</p></div></div>
         <div class="sl-icard"><div class="sl-icard-badge">🍂</div><div><h4>Seasonality</h4><p>September historically weakest; November–December strong; quarter-end window dressing. The "why" matters less than the "what", says the course.</p></div></div>
       </div>
-      <p class="sl-note">The course says stocks +5% against flat bonds gives "62/38". The arithmetic gives 61.2/38.8; 62/38 needs about +8.8%.</p>
+      <p class="sl-note">A fund that starts at $10bn now has $6.3bn of stocks in $10.3bn. Target 60% is $6.18bn, so it sells $120m. The better stocks did, the more it must sell. (The course's first edition rounded this to 62/38; the new one gives 61.2%.)</p>
     </section>
 
-    <section class="sl-slide" data-slide="8">
+    <section class="sl-slide" data-slide="9">
       <div class="sl-kicker">Section 6</div>
       <h2 class="sl-h2">Positioning is potential energy</h2>
       <p class="sl-sub">News explains moves afterwards. Crowding tells you how far a move can run once a catalyst arrives. COT index I = 100 × (x − x<sub>min</sub>) / (x<sub>max</sub> − x<sub>min</sub>).</p>
@@ -229,7 +246,7 @@
       </div>
     </section>
 
-    <section class="sl-slide" data-slide="9">
+    <section class="sl-slide" data-slide="10">
       <div class="sl-kicker">Section 7</div>
       <h2 class="sl-h2">Where this needs qualifying<!-- DESK:START -->, and what this desk found<!-- DESK:END --></h2>
       <div class="sl-callout amber">
@@ -239,12 +256,13 @@
       <!-- DESK:START -->
       <div class="sl-stamp validated" data-evidence="vix-inversion" data-evidence-date="2026-09-17"><span class="sl-stamp-tag">Desk test: held up</span><span><strong>VIX above VIX3M:</strong> next-5-session range wider, SPX500 +0.76 ATR, NAS100 +0.82 (86 entries). Range, not direction.</span></div>
       <div class="sl-stamp null" data-evidence="month-end-rebalance" data-evidence-date="2026-09-19"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Month-end selling after strong months:</strong> last three sessions +0.11% (interval −0.32 to +0.50) over 229 months. No drag to trade.</span></div>
+      <div class="sl-stamp null" data-evidence="expiry-cut-pin" data-evidence-date="2026-12-22"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Price is pulled to the biggest strike into expiry:</strong> +0.010 of a normal day's move (interval −0.027 to +0.047), 1,180 expiries, ten markets. S&amp;P index and single-stock options not tested.</span></div>
       <div class="sl-stamp null" data-evidence="cot-positioning-factor" data-evidence-date="2026-08-22"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Crowded positioning predicts direction:</strong> pooled out-of-sample rank-correlation −0.0317, p = 0.094, fail. Positioning says who must act, not which way.</span></div>
       <div class="sl-stamp underpowered" data-evidence="net-liquidity-tailwind-spx" data-evidence-date="2026-10-21"><span class="sl-stamp-tag">Desk test: too small to tell</span><span><strong>Net liquidity as a tailwind:</strong> +0.42 pp over 4 weeks, interval −0.47 to +1.32, inside the placebo. Context, not a forecast.</span></div>
       <!-- DESK:END -->
     </section>
 
-    <section class="sl-slide" data-slide="10">
+    <section class="sl-slide" data-slide="11">
       <div class="sl-kicker">Section 8</div>
       <h2 class="sl-h2">Quick check</h2>
       <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
@@ -285,9 +303,18 @@
         <button class="sl-quiz-opt">Fundamentals always lose to liquidity, so trading on data is pointless</button>
         <div class="sl-quiz-explain">The index rose roughly 45% by early June while the second quarter was the worst on record for GDP, and vaccine results came only in November. "Almost always" is a rule of thumb, not a law.</div>
       </div>
+
+      <div class="sl-quiz-q" data-q="5">
+        <div class="sl-quiz-num">Question 5</div>
+        <h4>Stocks fall hard and Treasury prices fall with them. What kind of fear is that most likely to be?</h4>
+        <button class="sl-quiz-opt" data-correct="true">Inflation or higher rates, or a scramble for cash: the bond half gives no shelter</button>
+        <button class="sl-quiz-opt">A growth scare, because money always runs to Treasuries</button>
+        <button class="sl-quiz-opt">Risk-on, because Treasury prices fall in risk-on</button>
+        <div class="sl-quiz-explain">In a growth scare Treasuries usually rise. When rates are the worry, higher yields hurt bonds and shares at once, as in 2022.</div>
+      </div>
     </section>
 
-    <section class="sl-slide sl-vark" data-slide="11">
+    <section class="sl-slide sl-vark" data-slide="12">
 
       <div class="sl-kicker">Your call</div>
 
@@ -306,16 +333,16 @@
 
     </section>
 
-    <section class="sl-slide" data-slide="12">
+    <section class="sl-slide" data-slide="13">
       <div class="sl-kicker">Section 9</div>
       <h2 class="sl-h2">What to carry forward</h2>
       <div class="sl-recap">
-        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Know your regime: correlations spike in stress (ten assets: 61% of one asset's volatility at 0.3, 95% at 0.9). Three or more daily warnings means cut gross exposure first.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Know your regime: correlations spike in stress (ten assets: 61% of one asset's volatility at 0.3, 95% at 0.9). On the course's checklist, three or more daily warnings means cut gross exposure first. Ask what the fear is about: when it is rates, bonds fall too.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Liquidity sets the tide (March 2020). Track the Fed balance sheet, RRP and TGA weekly; do not fight the flow.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Flows are mechanical: month-end, OpEx, reconstitution. A 60/40 fund after +5% stocks sells about 1.2% of the portfolio. Do not be the liquidity for a forced trade unless you are paid.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Position before narrative: crowding plus a catalyst means a violent move, and crowding tells you how violent, not which way.</p></div>
 <!-- DESK:START -->
-        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>On this desk's data, crowded positioning predicting direction and a month-end drag both came back null. The mechanisms are real; the trades are not shown.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>On this desk's data, crowded positioning predicting direction, a month-end drag and a pull to the biggest strike all came back null. The mechanisms are real; the trades are not shown.</p></div>
 <!-- DESK:END -->
       </div>
       <div class="sl-callout green">

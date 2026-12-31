@@ -13,15 +13,15 @@
   <div class="sl-topbar">
     <a class="sl-back" href="../hub.html">← COG Hub</a>
     <div class="sl-toptitle">Cross-Asset Synthesis, Part 2 — Visual Guide</div>
-    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">11</span></div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">12</span></div>
   </div>
-  <div class="sl-fullnote">Prefer the full tables, the equation build-ups and a 4-question self-test?<a href="qm-6b-episodes-and-implementation.html">Read the complete lesson →</a></div>
+  <div class="sl-fullnote">Prefer the full tables, the equation build-ups and a 6-question self-test?<a href="qm-6b-episodes-and-implementation.html">Read the complete lesson →</a></div>
   <div class="sl-progress" id="sl-progress"></div>
 
   <div class="sl-viewport" id="sl-viewport">
 
     <section class="sl-slide active" data-slide="1">
-      <div class="sl-kicker">Quant &amp; Macro 6 of 6 · Part 2 of 2 · Course Notes</div>
+      <div class="sl-kicker">Quant &amp; Macro 6 of 6 · Part 2 of 2 · Course Notes · updated for the December 2026 edition</div>
       <h1 class="sl-h1">Cross-Asset Synthesis, Part 2: <em>Episodes and Implementation</em></h1>
       <p class="sl-lede">The framework from part 1 meets real history: the 2022 bear market, the Q4 2023 everything rally and March 2023. Then how one view is expressed and sized, and where edge actually lives. It is a framework as taught, not a backtested strategy.</p>
     </section>
@@ -30,8 +30,8 @@
       <div class="sl-kicker">Part 1 in brief</div>
       <h2 class="sl-h2">What part 1 gave you</h2>
       <div class="sl-recap">
-        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>The layers (rates, credit, FX, equities, volatility) price one macro story at different speeds. Agreeing layers are coherent; disagreeing layers mean investigate. The order is a hypothesis.</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Growth × inflation gives four regimes; the money is in detecting transitions early. Dashboards suit weeks to months, with real-time alerts for stress signals only.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>The layers (rates, credit, FX, equities, volatility) react to one macro story. Agreeing layers are coherent; disagreeing layers mean investigate. The order is a hypothesis.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Growth × inflation gives four regimes, whose leans are averages, not instructions. Dashboards suit weeks to months, with real-time alerts for stress signals only.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Correlations are variables: stock-bond is negative when growth fears dominate and positive when inflation fears do, and heads towards 1 in a liquidity crisis.</p></div>
       </div>
     </section>
@@ -39,7 +39,7 @@
     <section class="sl-slide sl-vark" data-slide="3">
       <div class="sl-kicker">The whole part</div>
   <figure class="tl-picture">
-    <div class="tl-picture-label">Who moved first? The order changes with the episode</div>
+    <div class="tl-picture-label">The order the course gives, by episode</div>
     <svg viewBox="0 0 600 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three rows of numbered boxes showing the order in which markets moved: in 2022 rates, then FX, then credit, then equities; in late 2023 rates, then credit, then FX, then equities; in March 2023 credit first, then rate volatility, then equity volatility.">
       <text class="tlp-text" x="14" y="38" font-size="13" font-weight="700">2022 bear market</text>
       <rect class="tlp-box blue" x="170" y="18" width="96" height="32" rx="6"/><text class="tlp-text" x="218" y="39" text-anchor="middle" font-size="12">1 Rates</text>
@@ -57,16 +57,16 @@
       <rect class="tlp-box amber" x="382" y="138" width="96" height="32" rx="6"/><text class="tlp-text" x="430" y="159" text-anchor="middle" font-size="12">3 VIX</text>
       <text class="tlp-text3" x="488" y="159" font-size="11">2Y yield collapses</text>
     </svg>
-    <figcaption>The order is read from the course's own episode write-ups (the notes' "key lesson" for each). It is a description of three cases, not a law.</figcaption>
+    <figcaption>The order is read from the course's own episode write-ups (the notes' "key lesson" for each). It describes three cases as told afterwards; daily data cannot confirm the March 2023 order.</figcaption>
   </figure>
     </section>
 
     <section class="sl-slide" data-slide="4">
       <div class="sl-kicker">Section 1 · It actually happened</div>
-      <h2 class="sl-h2">2022: every signal visible, equities last</h2>
+      <h2 class="sl-h2">2022: seven hikes, and the hedge broke</h2>
       <div class="sl-callout amber">
         <div class="sl-callout-label">It actually happened</div>
-        <p>Powell retired "transitory" on 30 November 2021. The 2-year yield rose, real yields climbed from about −1% towards zero, the Nasdaq corrected in January, Russia invaded Ukraine on 24 February, the Fed's first hike came on 16 March, bigger hikes followed in May and June, and the S&amp;P 500 ended about a quarter off its peak by October. Figures: the course's, approximate.</p>
+        <p>Powell retired "transitory" on 30 November 2021. The 2-year yield rose, real yields climbed from about −1% towards zero, the Nasdaq corrected in January, Russia invaded Ukraine on 24 February, the Fed's first hike came on 16 March, six more followed, 425 basis points in nine months (25, 50, 75, 75, 75, 75, 50), and the S&amp;P 500 ended about a quarter off its peak by October. Figures: the course's, approximate.</p>
       </div>
       <div class="sl-chain">
         <div class="sl-chain-link shock"><b>Nov 2021</b>"Transitory" retired; 2Y rises</div>
@@ -85,7 +85,7 @@
       <h2 class="sl-h2">Q4 2023: peak coherence</h2>
       <div class="sl-callout amber">
         <div class="sl-callout-label">It actually happened</div>
-        <p>In October 2023 the 10-year hit about 5% and the S&amp;P fell about 10% from July, yet credit spreads barely widened: a rates-driven sell-off that credit did not confirm. After a soft inflation read, a Fed hold on 1 November with Powell less hawkish than feared, and weak payrolls on 3 November, yields fell and everything rallied.</p>
+        <p>In October 2023 the 10-year hit about 5% and the S&amp;P fell about 10% from July, yet credit spreads barely widened: a rates-driven sell-off that credit did not confirm. After a soft inflation read, a Fed hold on 1 November with Powell less hawkish than feared, and weak payrolls on 3 November, yields fell and everything rallied. On 13 December the Fed's projections showed a median of three cuts for 2024.</p>
       </div>
       <div class="sl-chain">
         <div class="sl-chain-link shock"><b>Oct</b>10Y ~5%; HY not confirming</div>
@@ -101,21 +101,24 @@
 
     <section class="sl-slide" data-slide="6">
       <div class="sl-kicker">Section 3 · It actually happened</div>
-      <h2 class="sl-h2">March 2023: credit led, and a weekly review missed it</h2>
+      <h2 class="sl-h2">March 2023: a bank run, answered at par</h2>
       <div class="sl-callout amber">
         <div class="sl-callout-label">It actually happened</div>
         <p>Silvergate announced its liquidation on 8 March; after that day's close Silicon Valley Bank disclosed a $1.8 billion securities loss and a capital raise. Its stock fell about 60% on 9 March, with about $42 billion of withdrawal attempts in a day. The FDIC took SVB on 10 March. On Sunday 12 March Signature was closed and the Fed announced the Bank Term Funding Program. The Fed still hiked 25 bps on 22 March.</p>
       </div>
       <div class="sl-chain">
-        <div class="sl-chain-link"><b>9 Mar</b>Bank CDS spike first</div>
+        <div class="sl-chain-link"><b>9 Mar</b>SVB shares −60%; bank CDS spike</div>
         <div class="sl-chain-arrow">→</div>
-        <div class="sl-chain-link concept"><b>★ MOVE leads VIX</b>A rates crisis; the 2Y collapses ~100 bps</div>
+        <div class="sl-chain-link concept"><b>★ A rates crisis</b>MOVE and VIX jump; the 2Y falls 102 bps in three sessions</div>
         <div class="sl-chain-arrow">→</div>
-        <div class="sl-chain-link shock"><b>10 to 12 Mar</b>FDIC seizure; BTFP firewall</div>
+        <div class="sl-chain-link shock"><b>10 to 12 Mar</b>FDIC seizure; BTFP lends at par</div>
         <div class="sl-chain-arrow">→</div>
         <div class="sl-chain-link end"><b>13 to 22 Mar</b>Stabilise; 2Y whipsaws</div>
       </div>
-      <p class="sl-p"><strong>Lesson:</strong> hiking to emergency cuts priced in about 48 hours; crisis signals need real-time alerts on credit stress, rate volatility and inversion. The 2Y level figures (5.05% on 8 March, 4.03% on 13 March, 3.92% on 20 March) are FRED DGS2 closes.</p>
+      <p class="sl-p"><strong>Lesson:</strong> hiking to emergency cuts priced in about 48 hours; crisis signals need real-time alerts. <strong>Why par mattered:</strong> a bond with face value $100 and a market price near $80 could be pledged at $100, so a bank could borrow for up to a year instead of selling at a loss. The 2Y level figures (5.05% on 8 March, 4.03% on 13 March, 3.92% on 20 March) are FRED DGS2 closes.</p>
+      <!-- DESK:START -->
+      <div class="sl-stamp null" data-evidence="move-leads-vix" data-evidence-date="2026-12-18"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>The course says MOVE led VIX and credit led equities.</strong> On daily closes from 2002 to 2026, MOVE before VIX passed 0 of 12 cells; they move on the same day. Credit before equities was not found either (Part 1).</span></div>
+      <!-- DESK:END -->
     </section>
 
     <section class="sl-slide" data-slide="7">
@@ -149,6 +152,21 @@
 
     <section class="sl-slide" data-slide="8">
       <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">Four families, and two that fail in opposite weather</h2>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">⟲</div><div><h4>Mean reversion</h4><p>A stretched price comes back. Best in quiet ranges; hurt badly when the regime changes.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">↗</div><div><h4>Momentum</h4><p>Winners keep winning. Best in long trends; bleeds slowly in chop.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">⇌</div><div><h4>Statistical arbitrage</h4><p>Two linked securities keep a stable gap. Correlation is not enough: the gap itself must be stable.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">⏱</div><div><h4>Lead-lag</h4><p>News reaches one market first. Needs a reason, and to hold outside the sample that found it.</p></div></div>
+      </div>
+      <div class="sl-quote">Nine wins of 1 and one loss of 12 is a 90% win rate and a total of −3. Nine losses of 1 and one win of 12 is a 10% win rate and a total of +3. A win rate tells you the family, not the profit.</div>
+      <!-- DESK:START -->
+      <div class="sl-stamp null" data-evidence="rates-spread-asset-lead" data-evidence-date="2026-10-18"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Lead-lag, tested broadly:</strong> yield spreads and short-rate futures against 34 assets in five designs. No cell survived, even at zero cost.</span></div>
+      <!-- DESK:END -->
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 6</div>
       <h2 class="sl-h2">Implementation reality: where edge actually lives</h2>
       <div class="sl-compare">
         <div class="sl-ccard red">
@@ -179,16 +197,10 @@
         <div class="sl-box green">4 Test first</div><div class="sl-arrow">→</div>
         <div class="sl-box amber">5 Humility</div>
       </div>
-      <!-- DESK:START -->
-      <div class="sl-stamp untested">
-        <span class="sl-stamp-tag">Not tested here</span>
-        <span><strong>Nothing in this lesson has been tested on this desk.</strong> A fair test picks one strategy family, fixes the rules first, runs walk-forward with costs and a held-out period, and corrects for every variant tried.</span>
-      </div>
-      <!-- DESK:END -->
     </section>
 
-    <section class="sl-slide" data-slide="9">
-      <div class="sl-kicker">Section 6</div>
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 7</div>
       <h2 class="sl-h2">Quick check</h2>
       <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
 
@@ -227,31 +239,49 @@
         <button class="sl-quiz-opt">Knowing the regime name earlier than anyone</button>
         <div class="sl-quiz-explain">Markets are efficient at short horizons. Even the sources of edge the course names must be tested before they are trusted.</div>
       </div>
+
+      <div class="sl-quiz-q" data-q="5">
+        <div class="sl-quiz-num">Question 5</div>
+        <h4>A strategy wins nine trades in ten. What do you know?</h4>
+        <button class="sl-quiz-opt" data-correct="true">Probably its family (mean reversion), but not whether it makes money</button>
+        <button class="sl-quiz-opt">It is profitable</button>
+        <button class="sl-quiz-opt">It will work in every regime</button>
+        <div class="sl-quiz-explain">Nine wins of 1 and one loss of 12 total −3. You need the size of the losses, and mean reversion's big loss comes when the regime changes.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="6">
+        <div class="sl-quiz-num">Question 6</div>
+        <h4>Under the BTFP, what could a bank borrow against a bond with face value $100 and market price $80?</h4>
+        <button class="sl-quiz-opt" data-correct="true">$100, for up to a year</button>
+        <button class="sl-quiz-opt">$80, its market price</button>
+        <button class="sl-quiz-opt">Nothing: the Fed bought the bonds outright</button>
+        <div class="sl-quiz-explain">Collateral was valued at par. It bought time; the bond was still worth $80.</div>
+      </div>
     </section>
 
-    <section class="sl-slide sl-vark" data-slide="10">
+    <section class="sl-slide sl-vark" data-slide="11">
       <div class="sl-kicker">Your call</div>
       <div class="tl-drill" data-date="2023-03-10">
     <div class="tl-drill-label">Scenario drill · 10 March 2023</div>
     <h3>A bank has just failed, and you are short the front end</h3>
     <p>The Fed is in the middle of a hiking cycle, and the market expected a 25 to 50 basis point hike on 22 March. You hold a short position in the 2-year Treasury, sized in calm conditions for a market that is still pricing hikes. Silicon Valley Bank was taken over by the FDIC this morning. The 2-year yield has dropped sharply, regional-bank credit has been under stress since Thursday, and rate volatility is jumping. It is Friday close and the weekend is ahead. What do you do?</p>
     <ol class="tl-drill-options">
-      <li data-verdict="bad">Hold the short. One bank is not the system, and the Fed's hiking path is still intact.<div class="tl-drill-why">Credit moved first and rate volatility is spiking, which is the lesson's signal that the regime is shifting from "hiking" towards "emergency cuts priced". A position sized for calm rates volatility is now much too large for the new volatility, and the weekend is a gap risk in which policy can change the picture.</div></li>
+      <li data-verdict="bad">Hold the short. One bank is not the system, and the Fed's hiking path is still intact.<div class="tl-drill-why">Bank credit is under stress and rate volatility is spiking, both signs that the regime may be shifting from "hiking" towards "emergency cuts priced". A position sized for calm rates volatility is now much too large for the new volatility, and the weekend is a gap risk in which policy can change the picture.</div></li>
       <li data-verdict="bad">Add to the short: yields have fallen too far, too fast and will snap back.<div class="tl-drill-why">It is a fade of a move in a stress event with a policy response not yet known. If the authorities stabilise things the yields may bounce, but if they do not you are adding to a loser in the fastest market in years. Adding is a view on timing you cannot support.</div></li>
-      <li data-verdict="good">Cut the position well down before the weekend, treat it as a possible regime break, and rebuild only when the policy response and credit signals confirm.<div class="tl-drill-why">This respects both lessons of the episode: credit and rate volatility led, and a regime shift can arrive in 48 hours. Reducing is not a bet on the new direction; it is admitting your sizing assumed a world that may have just ended. You can re-enter once more layers agree.</div></li>
+      <li data-verdict="good">Cut the position well down before the weekend, treat it as a possible regime break, and rebuild only when the policy response and credit signals confirm.<div class="tl-drill-why">This respects the lesson of the episode: a regime shift can arrive in 48 hours, over a weekend, by announcement. Reducing is not a bet on the new direction; it is admitting your sizing assumed a world that may have just ended. You can re-enter once more layers agree.</div></li>
       <li data-verdict="ok">Flip to a large long in 2-year Treasuries to ride the flight to safety.<div class="tl-drill-why">The direction of the next few days was plausible, but it is a full-size bet on one outcome in a gap-prone weekend, and the 2-year whipsawed afterwards. Right direction for the wrong reason can still be wrongly sized.</div></li>
     </ol>
     <div class="tl-drill-outcome"><p><strong>What happened.</strong> On Sunday 12 March regulators closed Signature Bank, and the Federal Reserve announced the Bank Term Funding Program, lending to banks against Treasuries and other eligible securities valued at par; depositors at the failed banks were protected. The 2-year yield fell much further on Monday 13 March and stayed very volatile, and the Fed raised rates by 25 basis points on 22 March.</p><p class="tl-drill-sources">Sources: <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20230312a.htm">Federal Reserve Board press release, 12 March 2023 (Bank Term Funding Program)</a>; <a href="https://www.federalreserve.gov/publications/files/svb-review-20230428.pdf">Board of Governors, Review of the Federal Reserve's Supervision and Regulation of Silicon Valley Bank, 28 April 2023</a>.</p></div>
   </div>
     </section>
 
-    <section class="sl-slide" data-slide="11">
-      <div class="sl-kicker">Section 7</div>
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 8</div>
       <h2 class="sl-h2">What to carry forward</h2>
       <div class="sl-recap">
-        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Three episodes are three stories, not a test: in 2022 rates led and the stock-bond hedge broke; Q4 2023 was peak coherence; in March 2023 credit led and a weekly review would have missed it.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Three episodes are three stories, not a test: in 2022 seven hikes broke the stock-bond hedge; in late 2023 every market agreed; in March 2023 a bank run was over before a weekly review. The leads the course draws from them were not found on long histories.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Express the view with the cleanest instrument, then size it by target risk over volatility times correlation, with a hard cap.</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Time horizon is the edge: daily discretionary macro is extremely hard. Longer horizons, systematic rules and patience, tested before trusted.<!-- DESK:START --> Nothing here is tested on this desk.<!-- DESK:END --></p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Time horizon is the edge: daily discretionary macro is extremely hard. Longer horizons, systematic rules and patience, tested before trusted. Know which strategy family you are in, because mean reversion and momentum fail in opposite conditions.</p></div>
       </div>
       <div class="sl-callout green">
         <div class="sl-callout-label">What this now lets you do</div>
@@ -260,7 +290,7 @@
       <div class="sl-teaser">
         <div class="sl-teaser-label">Next in this series</div>
         <h3>Course reference: formulas, data sources, daily scans</h3>
-        <p>The appendices to all six lessons gathered in one place: the formulas, the named data sources and the daily scans, for looking things up.</p>
+        <p>The appendices to the course gathered in one place: the formulas, the named data sources and the daily scans, for looking things up.</p>
         <div class="sl-teaser-btns">
           <a class="sl-btn" href="qm-reference.html">Open the reference →</a>
           <a class="sl-btn ghost" href="qm-6b-episodes-and-implementation.html">Read the full lesson →</a>

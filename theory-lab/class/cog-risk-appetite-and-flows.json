@@ -1,0 +1,2693 @@
+{
+ "slug": "cog-risk-appetite-and-flows",
+ "title": "Risk appetite, forced flows and crowds",
+ "lesson": "../cog/lessons/qm-2b-regimes-and-positioning.html",
+ "minutes": 17,
+ "blurb": "What markets do when investors feel brave or scared, the third case where stocks and bonds fall together, why your spread of assets can melt, who is forced to trade at month-end, and what a crowd tells you. C.OG's course framework, with our own test results.",
+ "sources": [
+  "cog/lessons/qm-2b-regimes-and-positioning.html",
+  "js/deskEvidence.js: stock-bond-flip, vix-inversion, net-liquidity-tailwind-spx, month-end-rebalance, forecast-miss-month-end-fx, cot-positioning-factor",
+  "FRED SP500, DGS10, DEXUSEU (March 2020)",
+  "S&P 500 2022 total return; Bloomberg US Aggregate 2022 return (rounded)",
+  "Federal Reserve press release, 23 March 2020",
+  "SEC staff report on equity and options market structure in early 2021 (GameStop)"
+ ],
+ "scenes": [
+  {
+   "title": "The mood in the room",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Some days, every market seems to agree. Shares up in New York, up in Tokyo, up in London. Then one morning they all fall together, and people say the mood has changed.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the mood in the room",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "up",
+       "x": 90,
+       "y": 85,
+       "s": 1.0,
+       "label": "brave",
+       "tone": "green"
+      },
+      {
+       "icon": "b",
+       "name": "down",
+       "x": 610,
+       "y": 85,
+       "s": 1.0,
+       "label": "scared",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That mood has a name. Risk appetite. It means how willing investors are, today, to own things that might lose money.",
+     "do": [
+      {
+       "box": "r",
+       "x": 210,
+       "y": 235,
+       "w": 380,
+       "h": 75,
+       "text": "risk appetite",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In this class, from C.OG's course, we'll look at three things that push prices around, whatever the news says. The mood. The people who are forced to trade. And the crowd that's all leaning one way.",
+     "speak": "In this class, from Cog's course, we'll look at three things that push prices around, whatever the news says. The mood. The people who are forced to trade. And the crowd that's all leaning one way.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 60,
+       "y": 345,
+       "w": 215,
+       "h": 70,
+       "text": "the mood",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "x2",
+       "x": 293,
+       "y": 345,
+       "w": 215,
+       "h": 70,
+       "text": "forced trades",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "x3",
+       "x": 525,
+       "y": 345,
+       "w": 215,
+       "h": 70,
+       "text": "the crowd",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Risk-on and risk-off",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of a school playground. When the sun's out, everyone is on the climbing frame. When thunder rumbles, they all run for the same doorway.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "risk-on and risk-off",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 90,
+       "y": 85,
+       "s": 1.0,
+       "label": "sun: go and play",
+       "tone": "green"
+      },
+      {
+       "icon": "bo",
+       "name": "bolt",
+       "x": 350,
+       "y": 85,
+       "s": 1.0,
+       "label": "thunder",
+       "tone": "amber"
+      },
+      {
+       "icon": "ho",
+       "name": "house",
+       "x": 610,
+       "y": 85,
+       "s": 1.0,
+       "label": "run for the door",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "cr",
+        "bo"
+       ]
+      },
+      {
+       "arrow": [
+        "bo",
+        "ho"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Risk-on is the sunny playground. Investors want growth, so they buy shares, company debt and the currencies of fast growing countries.",
+     "do": [
+      {
+       "box": "on",
+       "x": 60,
+       "y": 250,
+       "w": 330,
+       "h": 95,
+       "text": "risk-on",
+       "size": 24,
+       "sub": "buy what can grow",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Risk-off is the rush for the door. They sell those things, and buy whatever feels safe. The places they run to are called havens.",
+     "do": [
+      {
+       "box": "of",
+       "x": 410,
+       "y": 250,
+       "w": 330,
+       "h": 95,
+       "text": "risk-off",
+       "size": 24,
+       "sub": "buy what feels safe",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And here's why it matters. In a rush, people don't choose carefully. They sell good things and bad things together. So for a while, the mood matters more than the company.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 390,
+       "text": "in a rush, good and bad get sold together",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who goes where",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the usual risk-off list. On the left, what gets sold. Shares, oil, risky company debt, and the Australian dollar, because Australia sells raw materials to a growing world.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "who goes where",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "l",
+       "x": 215,
+       "y": 80,
+       "text": "sold",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 105,
+       "w": 310,
+       "h": 55,
+       "text": "shares",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 310,
+       "h": 55,
+       "text": "oil",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 239,
+       "w": 310,
+       "h": 55,
+       "text": "risky company debt",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "a4",
+       "x": 60,
+       "y": 306,
+       "w": 310,
+       "h": 55,
+       "text": "Australian dollar",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On the right, what gets bought. American government bonds, called Treasuries. The Japanese yen, the Swiss franc, gold, and plain dollars.",
+     "do": [
+      {
+       "note": "r",
+       "x": 585,
+       "y": 80,
+       "text": "bought",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "box": "b1",
+       "x": 430,
+       "y": 105,
+       "w": 310,
+       "h": 55,
+       "text": "Treasuries",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 430,
+       "y": 172,
+       "w": 310,
+       "h": 55,
+       "text": "yen and Swiss franc",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "b3",
+       "x": 430,
+       "y": 239,
+       "w": 310,
+       "h": 55,
+       "text": "gold",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "b4",
+       "x": 430,
+       "y": 306,
+       "w": 310,
+       "h": 55,
+       "text": "dollar cash",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Risk-on is the same picture with the arrows turned round. Now look at the list again. Which single pair would show you the mood, by putting one from each side together?",
+     "ask": {
+      "q": "Which currency pair would show you the mood on one chart?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 400,
+       "text": "one from the left, one from the right?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The course's answer is AUD/JPY. Australian dollars, sold in a scare. Yen, bought in a scare. So when people are frightened, that pair tends to fall on both sides at once.",
+     "speak": "The course's answer is Aussie yen. Australian dollars, sold in a scare. Yen, bought in a scare. So when people are frightened, that pair tends to fall on both sides at once.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "an",
+       "x": 400,
+       "y": 400,
+       "text": "AUD/JPY: a mood ring for the market",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "pulse": "a4"
+      },
+      {
+       "pulse": "b2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the yen?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You might wonder why a scare in New York should lift the Japanese yen. It's about borrowing.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why the yen?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "j",
+       "name": "bank",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "borrow yen, cheap",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For years, interest rates in Japan were close to zero. So traders borrowed yen, swapped it into another currency that paid more, and pocketed the difference. That's called the carry trade.",
+     "do": [
+      {
+       "icon": "h",
+       "name": "piggy",
+       "x": 600,
+       "y": 80,
+       "s": 0.9,
+       "label": "earn 5% elsewhere",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "j",
+        "h"
+       ],
+       "label": "sell yen",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It works nicely while nothing happens. Then there's a scare. Everyone wants out on the same day. And to get out, they have to buy back the yen they borrowed.",
+     "do": [
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 350,
+       "y": 215,
+       "s": 0.85,
+       "label": "a scare",
+       "tone": "red"
+      },
+      {
+       "box": "bb",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 70,
+       "text": "everyone must buy yen back at once",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the yen can jump, not because Japan did anything, but because thousands of people are closing the same trade. Remember that shape. A forced buyer in a hurry. We'll meet it twice more today.",
+     "do": [
+      {
+       "pulse": "bb"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two gauges for fear",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do you read the mood without guessing? The course uses a few gauges. The best known is the VIX. It's worked out from the price of insurance on American shares.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two gauges for fear",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 60,
+       "y": 85,
+       "s": 0.9,
+       "label": "the VIX",
+       "tone": "red"
+      },
+      {
+       "chart": "ch",
+       "x": 200,
+       "y": 75,
+       "w": 540,
+       "h": 170,
+       "title": "VIX level",
+       "xd": [
+        0,
+        45
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "pb": 30
+      }
+     ]
+    },
+    {
+     "say": "Below 15 is calm. 15 to 25 is normal. 25 to 35 is worried. Above 35 is panic.",
+     "do": [
+      {
+       "line": "v0",
+       "points": [
+        [
+         297,
+         200
+        ],
+        [
+         399,
+         200
+        ]
+       ],
+       "width": 9,
+       "tone": "green"
+      },
+      {
+       "line": "v1",
+       "points": [
+        [
+         405,
+         200
+        ],
+        [
+         508,
+         200
+        ]
+       ],
+       "width": 9,
+       "tone": "blue"
+      },
+      {
+       "line": "v2",
+       "points": [
+        [
+         514,
+         200
+        ],
+        [
+         616,
+         200
+        ]
+       ],
+       "width": 9,
+       "tone": "amber"
+      },
+      {
+       "line": "v3",
+       "points": [
+        [
+         622,
+         200
+        ],
+        [
+         725,
+         200
+        ]
+       ],
+       "width": 9,
+       "tone": "red"
+      },
+      {
+       "note": "z1",
+       "chart": "ch",
+       "at": [
+        7,
+        0.45
+       ],
+       "text": "calm",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "note": "z2",
+       "chart": "ch",
+       "at": [
+        20,
+        0.45
+       ],
+       "text": "normal",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "note": "z3",
+       "chart": "ch",
+       "at": [
+        30,
+        0.45
+       ],
+       "text": "worried",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "note": "z4",
+       "chart": "ch",
+       "at": [
+        40.5,
+        0.45
+       ],
+       "text": "panic",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "k1",
+       "chart": "ch",
+       "at": [
+        15,
+        0
+       ],
+       "text": "15",
+       "size": 16,
+       "dy": 14
+      },
+      {
+       "note": "k2",
+       "chart": "ch",
+       "at": [
+        25,
+        0
+       ],
+       "text": "25",
+       "size": 16,
+       "dy": 14
+      },
+      {
+       "note": "k3",
+       "chart": "ch",
+       "at": [
+        35,
+        0
+       ],
+       "text": "35",
+       "size": 16,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "The number means something you can picture. It's a yearly swing, in percent. To turn it into a day, divide by about 16. So a VIX of 16 says, expect moves of roughly 1% a day. What does a VIX of 32 say?",
+     "speak": "The number means something you can picture. It's a yearly swing, in percent. To turn it into a day, divide by about 16. So a VIX of 16 says, expect moves of roughly 1 percent a day. What does a VIX of 32 say?",
+     "ask": {
+      "q": "A VIX of 16 means about 1% a day. What does a VIX of 32 mean?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "eq": "e1",
+       "x": 220,
+       "y": 295,
+       "size": 26,
+       "parts": [
+        [
+         "16 ÷ 16 = ",
+         null
+        ],
+        [
+         "1% a day",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "eq": "e2",
+       "x": 580,
+       "y": 295,
+       "size": 26,
+       "parts": [
+        [
+         "32 ÷ 16 = ",
+         null
+        ],
+        [
+         "?",
+         "r",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 2% a day. Twice the swing.",
+     "speak": "About 2 percent a day. Twice the swing.",
+     "do": [
+      {
+       "hide": "e2"
+      },
+      {
+       "eq": "e3",
+       "x": 580,
+       "y": 295,
+       "size": 26,
+       "parts": [
+        [
+         "32 ÷ 16 = ",
+         null
+        ],
+        [
+         "2% a day",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The second gauge is the extra interest that risky companies pay over the government. The course calls it calm when that's under 3.5%, and stressed above 5%. If both gauges are up, the mood has really changed.",
+     "speak": "The second gauge is the extra interest that risky companies pay over the government. The course calls it calm when that's under 3.5 percent, and stressed above 5 percent. If both gauges are up, the mood has really changed.",
+     "do": [
+      {
+       "box": "cs",
+       "x": 140,
+       "y": 345,
+       "w": 520,
+       "h": 75,
+       "text": "extra interest on risky debt",
+       "size": 22,
+       "sub": "calm under 3.5%, stressed over 5%",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The third case",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far it's a neat story with two moods. In a scare, shares fall and government bonds rise. That's the reason so many people hold both. One catches the other.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the third case",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "s",
+       "name": "scales",
+       "x": 340,
+       "y": 75,
+       "s": 1.1,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 100,
+       "w": 220,
+       "h": 80,
+       "text": "shares",
+       "size": 22,
+       "sub": "fall",
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 520,
+       "y": 100,
+       "w": 220,
+       "h": 80,
+       "text": "bonds",
+       "size": 22,
+       "sub": "rise",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But the December 2026 edition of the course makes a big point of a third case. Sometimes they both fall. To see why, ask what people are scared of.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 225,
+       "text": "scared of what?",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "If they're scared of a recession, they want safety. Bonds go up. But what if they're scared of inflation, and higher interest rates?",
+     "do": [
+      {
+       "box": "g",
+       "x": 60,
+       "y": 265,
+       "w": 325,
+       "h": 85,
+       "text": "fear of recession",
+       "size": 22,
+       "sub": "bonds go up",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Higher rates push down the price of a bond. We saw that last time. And they push down the price of a share too, because future profits are worth less. One cause, and it hits both.",
+     "do": [
+      {
+       "box": "i",
+       "x": 415,
+       "y": 265,
+       "w": 325,
+       "h": 85,
+       "text": "fear of inflation",
+       "size": 22,
+       "sub": "both go down",
+       "tone": "red"
+      },
+      {
+       "hide": "b"
+      },
+      {
+       "box": "bn",
+       "x": 520,
+       "y": 100,
+       "w": 220,
+       "h": 80,
+       "text": "bonds",
+       "size": 22,
+       "sub": "fall too",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In that case the dollar often rises, gold can go either way, and the usual shelter leaks.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 395,
+       "text": "the shelter leaks",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "2022 was that third case for a whole year. Inflation was the worry, and the Fed was raising rates quickly.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: 2022",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "ch",
+       "x": 60,
+       "y": 75,
+       "w": 400,
+       "h": 290,
+       "title": "2022, return in percent",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        -24,
+        4
+       ],
+       "zero": true
+      }
+     ]
+    },
+    {
+     "say": "The S&P 500 lost 18.1%, counting dividends. American bonds, the safe half, lost about 13%.",
+     "speak": "The S and P 500 lost 18.1 percent, counting dividends. American bonds, the safe half, lost about 13 percent.",
+     "do": [
+      {
+       "bars": "b",
+       "chart": "ch",
+       "data": [
+        [
+         1,
+         -18.1,
+         "−18.1%",
+         "red"
+        ],
+        [
+         2,
+         -13,
+         "−13%",
+         "red"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x1",
+       "chart": "ch",
+       "at": [
+        1,
+        2
+       ],
+       "text": "shares",
+       "size": 17
+      },
+      {
+       "note": "x2",
+       "chart": "ch",
+       "at": [
+        2,
+        2
+       ],
+       "text": "bonds",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "Lots of savers hold 60% shares and 40% bonds. Work out their year. 60% of minus 18.1, plus 40% of minus 13. Try it.",
+     "speak": "Lots of savers hold 60 percent shares and 40 percent bonds. Work out their year. 60 percent of minus 18.1, plus 40 percent of minus 13. Try it.",
+     "ask": {
+      "q": "60% in shares at −18.1%, 40% in bonds at −13%. What did the mix return?",
+      "wait": 12
+     },
+     "do": [
+      {
+       "note": "w",
+       "x": 605,
+       "y": 110,
+       "text": "60% shares, 40% bonds",
+       "size": 20
+      },
+      {
+       "box": "q",
+       "x": 490,
+       "y": 140,
+       "w": 250,
+       "h": 75,
+       "text": "their year?",
+       "size": 22,
+       "sub": "?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "0.6 times 18.1 is about 10.9. 0.4 times 13 is 5.2. Add them, and the fund lost about 16%.",
+     "speak": "0.6 times 18.1 is about 10.9. 0.4 times 13 is 5.2. Add them, and the fund lost about 16 percent.",
+     "do": [
+      {
+       "note": "w1",
+       "x": 615,
+       "y": 250,
+       "text": "0.6 × 18.1 = 10.9",
+       "size": 20
+      },
+      {
+       "note": "w2",
+       "x": 615,
+       "y": 285,
+       "text": "0.4 × 13 = 5.2",
+       "size": 20
+      },
+      {
+       "sub": "q",
+       "text": "about −16%"
+      },
+      {
+       "bars": "b2",
+       "chart": "ch",
+       "data": [
+        [
+         3,
+         -16.1,
+         "−16%",
+         "red"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x3",
+       "chart": "ch",
+       "at": [
+        3,
+        2
+       ],
+       "text": "60/40",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "The safe half was supposed to soften the fall. It took it from 18 down to 16. In a normal scare, bonds would have gone up. That year they were hit by the very same thing.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 400,
+       "text": "the cushion was hit by the same thing",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Nine days in March 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The third case can also turn up for a few days, inside an ordinary panic. March 2020. The virus was spreading, and shares were falling fast.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "nine days in March 2020",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c1",
+       "x": 50,
+       "y": 75,
+       "w": 340,
+       "h": 235,
+       "title": "S&P 500, 9 March = 100",
+       "xd": [
+        0,
+        7
+       ],
+       "yd": [
+        80,
+        110
+       ],
+       "yt": [
+        [
+         85,
+         "85"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "9 Mar"
+        ],
+        [
+         7,
+         "18"
+        ]
+       ],
+       "pr": 24
+      },
+      {
+       "series": "s",
+       "chart": "c1",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         104.9396
+        ],
+        [
+         2,
+         99.8114
+        ],
+        [
+         3,
+         90.3181
+        ],
+        [
+         4,
+         98.706
+        ],
+        [
+         5,
+         86.877
+        ],
+        [
+         6,
+         92.0857
+        ],
+        [
+         7,
+         87.3129
+        ]
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "From the 9th to the 18th, the S&P 500 dropped another 12.7%. In a scare like that, everybody expected Treasuries to rise. For the first weeks they had.",
+     "speak": "From the 9th to the 18th, the S and P 500 dropped another 12.7 percent. In a scare like that, everybody expected Treasuries to rise. For the first weeks they had.",
+     "do": [
+      {
+       "note": "d",
+       "x": 300,
+       "y": 150,
+       "text": "−12.7%",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then they stopped. The ten year yield went up, from 0.54% to 1.18%. And remember, when a yield goes up, the bond's price goes down. The thing people call the safest asset in the world was being sold.",
+     "speak": "Then they stopped. The ten year yield went up, from 0.54 percent to 1.18 percent. And remember, when a yield goes up, the bond's price goes down. The thing people call the safest asset in the world was being sold.",
+     "do": [
+      {
+       "chart": "c2",
+       "x": 410,
+       "y": 75,
+       "w": 340,
+       "h": 235,
+       "title": "10-year yield, percent",
+       "xd": [
+        0,
+        7
+       ],
+       "yd": [
+        0.4,
+        1.4
+       ],
+       "yt": [
+        [
+         0.54,
+         "0.54"
+        ],
+        [
+         1.18,
+         "1.18"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "9 Mar"
+        ],
+        [
+         7,
+         "18"
+        ]
+       ],
+       "pl": 48,
+       "pr": 24
+      },
+      {
+       "series": "y",
+       "chart": "c2",
+       "pts": [
+        [
+         0,
+         0.54
+        ],
+        [
+         1,
+         0.76
+        ],
+        [
+         2,
+         0.82
+        ],
+        [
+         3,
+         0.88
+        ],
+        [
+         4,
+         0.94
+        ],
+        [
+         5,
+         0.73
+        ],
+        [
+         6,
+         1.02
+        ],
+        [
+         7,
+         1.18
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Why would anyone sell it? Because they needed cash that day. Losses had to be paid. So they sold whatever they could sell quickly, and that was Treasuries.",
+     "do": [
+      {
+       "box": "ca",
+       "x": 120,
+       "y": 335,
+       "w": 560,
+       "h": 75,
+       "text": "when you need cash, you sell what you can",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "There it is again. Not a decision about value, but a forced trade, in a hurry.",
+     "do": [
+      {
+       "pulse": "ca"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What are they afraid of?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's turn that into a habit. Shares are down 2% today. You check one other thing. Government bonds.",
+     "speak": "Let's turn that into a habit. Shares are down 2 percent today. You check one other thing. Government bonds.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what are they afraid of?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "s",
+       "x": 250,
+       "y": 80,
+       "w": 300,
+       "h": 80,
+       "text": "shares today",
+       "size": 24,
+       "sub": "−2%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On Monday, bonds are up. On Thursday, shares fall again, and bonds are down too. What's the fear on each day?",
+     "ask": {
+      "q": "Shares fall on both days. Monday bonds rise, Thursday bonds fall. What is the fear each day?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 215,
+       "w": 325,
+       "h": 85,
+       "text": "Monday",
+       "size": 22,
+       "sub": "bonds up",
+       "tone": "green"
+      },
+      {
+       "box": "t2",
+       "x": 415,
+       "y": 215,
+       "w": 325,
+       "h": 85,
+       "text": "Thursday",
+       "size": 22,
+       "sub": "bonds down",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "s",
+        "m"
+       ]
+      },
+      {
+       "arrow": [
+        "s",
+        "t2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Monday looks like a growth scare. People ran to safety. Thursday looks like a rates scare, or a scramble for cash.",
+     "do": [
+      {
+       "box": "ma",
+       "x": 60,
+       "y": 320,
+       "w": 325,
+       "h": 60,
+       "text": "worry: growth",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "ta",
+       "x": 415,
+       "y": 320,
+       "w": 325,
+       "h": 60,
+       "text": "worry: rates, or cash",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One day is only a hint. In our own data since 2008, spells of falling together were usually short. There were 71 of them, and half were over within five trading days.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 415,
+       "text": "71 spells since 2008, half gone in 5 days",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ten friends with umbrellas",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the bigger problem with moods. Imagine ten friends, and each gets rained on at a different time. Someone always has a dry coat to lend. That's what spreading your money is meant to do.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "ten friends with umbrellas",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "u0",
+       "name": "umbrella",
+       "x": 62,
+       "y": 85,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "u1",
+       "name": "umbrella",
+       "x": 132,
+       "y": 85,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "u2",
+       "name": "umbrella",
+       "x": 202,
+       "y": 85,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "u3",
+       "name": "umbrella",
+       "x": 272,
+       "y": 85,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "u4",
+       "name": "umbrella",
+       "x": 342,
+       "y": 85,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "u5",
+       "name": "umbrella",
+       "x": 412,
+       "y": 85,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "u6",
+       "name": "umbrella",
+       "x": 482,
+       "y": 85,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "u7",
+       "name": "umbrella",
+       "x": 552,
+       "y": 85,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "u8",
+       "name": "umbrella",
+       "x": 622,
+       "y": 85,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "u9",
+       "name": "umbrella",
+       "x": 692,
+       "y": 85,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 160,
+       "text": "rain at different times: somebody is dry",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then one storm hits all ten at once. They're still ten people. But for today, they might as well be one.",
+     "do": [
+      {
+       "icon": "w",
+       "name": "bolt",
+       "x": 60,
+       "y": 195,
+       "s": 0.8,
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 420,
+       "y": 235,
+       "text": "one storm: ten friends act like one",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "How closely two things move together is called correlation. Zero means they ignore each other. One means they move in step. Below zero, one tends to rise when the other falls.",
+     "do": [
+      {
+       "line": "ax",
+       "points": [
+        [
+         80,
+         330
+        ],
+        [
+         720,
+         330
+        ]
+       ]
+      },
+      {
+       "note": "k0",
+       "x": 80,
+       "y": 352,
+       "text": "0",
+       "size": 18
+      },
+      {
+       "note": "k1",
+       "x": 720,
+       "y": 352,
+       "text": "1",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "The course uses three bands. 0.2 to 0.4 is normal. 0.5 to 0.7 is stress. And 0.8 or more is a crisis, when almost everything moves as one.",
+     "do": [
+      {
+       "line": "b1",
+       "points": [
+        [
+         208,
+         322
+        ],
+        [
+         336,
+         322
+        ]
+       ],
+       "width": 10,
+       "tone": "green"
+      },
+      {
+       "line": "b2",
+       "points": [
+        [
+         400,
+         322
+        ],
+        [
+         528,
+         322
+        ]
+       ],
+       "width": 10,
+       "tone": "amber"
+      },
+      {
+       "line": "b3",
+       "points": [
+        [
+         592,
+         322
+        ],
+        [
+         720,
+         322
+        ]
+       ],
+       "width": 10,
+       "tone": "red"
+      },
+      {
+       "note": "l1",
+       "x": 272,
+       "y": 295,
+       "text": "normal",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "l2",
+       "x": 464,
+       "y": 295,
+       "text": "stress",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "note": "l3",
+       "x": 656,
+       "y": 295,
+       "text": "crisis",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "cn",
+       "x": 400,
+       "y": 400,
+       "text": "correlation: how closely things move together",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How the protection melts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's see what that costs you. Ten assets, equal shares of your money, and each one is just as jumpy as the others. How jumpy is the whole pot, compared with holding just one?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how the protection melts",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "ch",
+       "x": 60,
+       "y": 75,
+       "w": 400,
+       "h": 290,
+       "title": "swing of the pot, one asset = 100",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        118
+       ]
+      }
+     ]
+    },
+    {
+     "say": "There's a short sum for it. Take the correlation, times nine, add one, divide by ten. Then take the square root. The nine is there because each asset has nine partners.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 615,
+       "y": 120,
+       "size": 24,
+       "parts": [
+        [
+         "√( (1 + 9 × ",
+         null
+        ],
+        [
+         "c",
+         "c",
+         "purple"
+        ],
+        [
+         ") ÷ 10 )",
+         null
+        ]
+       ]
+      },
+      {
+       "note": "fn",
+       "x": 615,
+       "y": 160,
+       "text": "c = correlation",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "On a normal day, the correlation is 0.3. Nine times that is 2.7. Add one, 3.7. Divide by ten, 0.37. The square root is about 0.61. So the pot swings 61% as much as a single asset. That's real protection.",
+     "speak": "On a normal day, the correlation is 0.3. Nine times that is 2.7. Add one, 3.7. Divide by ten, 0.37. The square root is about 0.61. So the pot swings 61 percent as much as a single asset. That's real protection.",
+     "do": [
+      {
+       "note": "s1",
+       "x": 615,
+       "y": 210,
+       "text": "√0.37 = 0.61",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "bars": "b1",
+       "chart": "ch",
+       "data": [
+        [
+         1,
+         60.8,
+         "61",
+         "green"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x1",
+       "chart": "ch",
+       "at": [
+        1,
+        0
+       ],
+       "text": "normal, 0.3",
+       "size": 17,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "Now a crisis, 0.9. The same sum gives 0.91, and the square root of that is about 0.95.",
+     "do": [
+      {
+       "note": "s2",
+       "x": 615,
+       "y": 255,
+       "text": "√0.91 = 0.95",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "bars": "b2",
+       "chart": "ch",
+       "data": [
+        [
+         2.6,
+         95.4,
+         "95",
+         "red"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "x2",
+       "chart": "ch",
+       "at": [
+        2.6,
+        0
+       ],
+       "text": "crisis, 0.9",
+       "size": 17,
+       "dy": 14
+      }
+     ]
+    },
+    {
+     "say": "The ten assets are still there. The protection is almost gone, from 39% down to 5%. And it goes on the one day you needed it.",
+     "speak": "The ten assets are still there. The protection is almost gone, from 39 percent down to 5 percent. And it goes on the one day you needed it.",
+     "do": [
+      {
+       "box": "m",
+       "x": 495,
+       "y": 295,
+       "w": 245,
+       "h": 70,
+       "text": "39% → 5%",
+       "size": 21,
+       "sub": "protection left",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The water in the tub",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's one more part to the mood, and it's how much money is sloshing around. Think of a bath full of toys. Raise the water, and every toy goes up, the good ones and the broken ones.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the water in the tub",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "central bank",
+       "tone": "blue"
+      },
+      {
+       "line": "tub",
+       "points": [
+        [
+         260,
+         95
+        ],
+        [
+         275,
+         240
+        ],
+        [
+         525,
+         240
+        ],
+        [
+         540,
+         95
+        ]
+       ]
+      },
+      {
+       "line": "wa",
+       "points": [
+        [
+         268,
+         175
+        ],
+        [
+         532,
+         175
+        ]
+       ],
+       "width": 4,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "When a central bank buys bonds with new money, that's quantitative easing, QE for short. It fills the bath. When it lets those bonds run off, that's tightening, and it drains.",
+     "speak": "When a central bank buys bonds with new money, that's quantitative easing, Q E for short. It fills the bath. When it lets those bonds run off, that's tightening, and it drains.",
+     "do": [
+      {
+       "hide": "wa"
+      },
+      {
+       "line": "wb",
+       "points": [
+        [
+         263,
+         125
+        ],
+        [
+         537,
+         125
+        ]
+       ],
+       "width": 5,
+       "tone": "blue"
+      },
+      {
+       "icon": "d",
+       "name": "down",
+       "x": 640,
+       "y": 80,
+       "s": 0.9,
+       "label": "draining",
+       "tone": "red"
+      },
+      {
+       "note": "fi",
+       "x": 400,
+       "y": 208,
+       "text": "filling",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On the 23rd of March 2020, the Fed promised to buy as much as was needed. The S&P 500 closed that day at its low. The economy still had its worst quarter on record to come. By early June, shares were about 45% higher.",
+     "speak": "On the 23rd of March 2020, the Fed promised to buy as much as was needed. The S and P 500 closed that day at its low. The economy still had its worst quarter on record to come. By early June, shares were about 45 percent higher.",
+     "do": [
+      {
+       "box": "e",
+       "x": 110,
+       "y": 265,
+       "w": 580,
+       "h": 75,
+       "text": "23 March 2020: the low",
+       "size": 22,
+       "sub": "then up about 45% by early June",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It's a striking story. It's also one story, and governments were spending heavily at the same time. The course itself calls liquidity a condition, not a signal.",
+     "do": [
+      {
+       "note": "c1",
+       "x": 400,
+       "y": 370,
+       "text": "\"a condition, not a signal\"",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Our own test agrees with that caution. Over 786 weeks, shares did slightly better after the water rose. But the difference was small enough to be luck. So it's background. Nobody should trade the bath.",
+     "do": [
+      {
+       "note": "c2",
+       "x": 400,
+       "y": 410,
+       "text": "our test: too small to tell from luck",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who has to trade today?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, forced trades. Some of the biggest buyers and sellers in the world don't have a view at all. They have a rule.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "who has to trade today?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "scroll",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "a rule, not a view",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Take a pension fund worth 10 billion dollars. Its rule says 60% shares and 40% bonds. So 6 billion in shares, and 4 billion in bonds.",
+     "speak": "Take a pension fund worth 10 billion dollars. Its rule says 60 percent shares and 40 percent bonds. So 6 billion in shares, and 4 billion in bonds.",
+     "do": [
+      {
+       "box": "s",
+       "x": 240,
+       "y": 85,
+       "w": 235,
+       "h": 85,
+       "text": "shares",
+       "size": 22,
+       "sub": "$6.0 billion",
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 505,
+       "y": 85,
+       "w": 235,
+       "h": 85,
+       "text": "bonds",
+       "size": 22,
+       "sub": "$4.0 billion",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Shares have a good month, up 5%. Bonds don't move. Now the shares are worth 6.3 billion, and the whole fund is worth 10.3 billion.",
+     "speak": "Shares have a good month, up 5 percent. Bonds don't move. Now the shares are worth 6.3 billion, and the whole fund is worth 10.3 billion.",
+     "do": [
+      {
+       "count": "s",
+       "from": 6.0,
+       "to": 6.3,
+       "dp": 1,
+       "pre": "$",
+       "suf": " billion"
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 220,
+       "size": 28,
+       "parts": [
+        [
+         "6.3 ÷ 10.3 = ",
+         null
+        ],
+        [
+         "61.2%",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The rule says 60%. How much should be in shares now? 60% of 10.3 billion. And how much does the fund have to sell?",
+     "speak": "The rule says 60 percent. How much should be in shares now? 60 percent of 10.3 billion. And how much does the fund have to sell?",
+     "ask": {
+      "q": "The fund holds $6.3 billion in shares and may hold $6.18 billion. How much must it sell?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 265,
+       "size": 28,
+       "parts": [
+        [
+         "60% of 10.3 = ",
+         null
+        ],
+        [
+         "6.18",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 320,
+       "text": "so it must sell ... ?",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "6.3 minus 6.18 is 0.12 billion, or 120 million dollars. It sells shares and buys bonds, just because shares did well. And the better they did, the more it has to sell.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "m",
+       "x": 160,
+       "y": 300,
+       "w": 480,
+       "h": 75,
+       "text": "sell $120 million of shares",
+       "size": 24,
+       "sub": "buy bonds with it",
+       "tone": "red"
+      },
+      {
+       "note": "m2",
+       "x": 400,
+       "y": 410,
+       "text": "the winners get sold, by rule",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Does month-end show up in prices?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Add up thousands of funds with the same rule. You'd expect shares to sag at the end of a strong month. It's a lovely idea. Does it happen?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "does month-end show up in prices?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "thousands of funds",
+       "tone": "amber"
+      },
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 345,
+       "y": 80,
+       "s": 0.9,
+       "label": "the same rule"
+      },
+      {
+       "icon": "q",
+       "name": "down",
+       "x": 630,
+       "y": 80,
+       "s": 0.9,
+       "label": "shares sag?",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "cr",
+        "sc"
+       ]
+      },
+      {
+       "arrow": [
+        "sc",
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "We checked 229 months of the S&P 500. After the strongest months, the last three days came out at plus 0.11%. That's nothing. If anything, it's the wrong way round.",
+     "speak": "We checked 229 months of the S and P 500. After the strongest months, the last three days came out at plus 0.11 percent. That's nothing. If anything, it's the wrong way round.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 235,
+       "w": 330,
+       "h": 95,
+       "text": "after strong months",
+       "size": 21,
+       "sub": "last 3 days: +0.11%",
+       "tone": "red"
+      },
+      {
+       "cross": "q"
+      }
+     ]
+    },
+    {
+     "say": "So the sum is right, the fund does sell. But everybody knows it's coming, and the market seems to have it covered. A real mechanism isn't the same thing as a trade.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 375,
+       "text": "a real mechanism is not a trade",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One thing did show up. Currencies move further around the turn of the month. On those four days, dollar pairs ranged about 7% beyond our normal forecast. How far, that is. Not which way.",
+     "speak": "One thing did show up. Currencies move further around the turn of the month. On those four days, dollar pairs ranged about 7 percent beyond our normal forecast. How far, that is. Not which way.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 235,
+       "w": 330,
+       "h": 95,
+       "text": "currencies at month-end",
+       "size": 21,
+       "sub": "about 7% wider days",
+       "tone": "green"
+      },
+      {
+       "note": "m2",
+       "x": 400,
+       "y": 415,
+       "text": "how far, not which way",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Everyone on one side of the boat",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the crowd. Picture a small boat with forty people on it, spread out evenly. Someone shouts, look, a dolphin. The boat rocks a little.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "everyone on one side of the boat",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b1",
+       "name": "ship",
+       "x": 90,
+       "y": 85,
+       "s": 1.1,
+       "label": "spread out",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now put all forty on the left rail before anyone shouts. It takes one more person, or one loud noise, and the whole thing goes over.",
+     "do": [
+      {
+       "icon": "b2",
+       "name": "ship",
+       "x": 580,
+       "y": 85,
+       "s": 1.1,
+       "label": "all on one rail",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In markets, that's called positioning. It means who already owns what. If everyone who wants to buy has already bought, who's left to push the price up? And if something frightens them, they'll all want the same exit.",
+     "do": [
+      {
+       "box": "p",
+       "x": 60,
+       "y": 245,
+       "w": 680,
+       "h": 70,
+       "text": "positioning = who already owns what",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One place to look is a weekly American report called the Commitments of Traders. It shows how big speculators are leaning in futures markets. It's free.",
+     "do": [
+      {
+       "note": "ct",
+       "x": 400,
+       "y": 350,
+       "text": "the Commitments of Traders report",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But be careful what you ask of it. The lean tells you how hard the boat could tip. It doesn't tell you when, or who'll shout.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 400,
+       "text": "how hard it could tip, not when",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: GameStop",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "January 2021. GameStop, an American chain of video game shops. Many funds were sure it would fail, so they sold it short. That means borrowing shares, selling them, and hoping to buy them back cheaper.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "GameStop, January 2021",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "GameStop",
+       "tone": "amber"
+      },
+      {
+       "box": "sh",
+       "x": 250,
+       "y": 95,
+       "w": 490,
+       "h": 75,
+       "text": "short: borrow it, sell it, buy it back later",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So many had done it that more shares were sold short than were free to trade. Over 100%. Everyone was on one rail.",
+     "speak": "So many had done it that more shares were sold short than were free to trade. Over 100 percent. Everyone was on one rail.",
+     "do": [
+      {
+       "box": "on",
+       "x": 250,
+       "y": 190,
+       "w": 490,
+       "h": 70,
+       "text": "more than 100% sold short",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then small investors started buying. The price rose. A short seller loses money when that happens, and can be told to pay up or get out. Getting out means buying. Which pushes the price up. Which forces out the next one.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 50,
+       "y": 295,
+       "w": 200,
+       "h": 65,
+       "text": "price rises",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "l2",
+       "x": 300,
+       "y": 295,
+       "w": 200,
+       "h": 65,
+       "text": "shorts must buy",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "l1",
+        "l2"
+       ]
+      },
+      {
+       "arrow": [
+        "l2",
+        "l1"
+       ],
+       "bend": -26,
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "It closed near 17 dollars on the first trading day of January. On the 27th, it closed near 348. About twenty times higher, in under four weeks. And it sold the same games in the same shops.",
+     "do": [
+      {
+       "box": "r",
+       "x": 550,
+       "y": 295,
+       "w": 205,
+       "h": 65,
+       "text": "$17 → $348",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "m",
+       "x": 400,
+       "y": 420,
+       "text": "the size came from the crowd, not the news",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's an extreme case, so don't use it as your yardstick. But it's the forced buyer again, for the third time today.",
+     "do": [
+      {
+       "pulse": "l2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Does the crowd tell you which way?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the tempting next step. If the crowd is leaning hard one way, bet the other way. It sounds clever. Does it work?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "does the crowd tell you which way?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "c",
+       "name": "crowd",
+       "x": 90,
+       "y": 80,
+       "s": 1.0,
+       "label": "crowd leans left",
+       "tone": "red"
+      },
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 610,
+       "y": 80,
+       "s": 1.0,
+       "label": "bet the other way?",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "We tested it. Eight markets, with weekly reports, and the scoring done on 2018 to 2026. Did an extreme lean tell you which way the price went next?",
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 240,
+       "w": 305,
+       "h": 85,
+       "text": "our test",
+       "size": 21,
+       "sub": "8 markets, 2018 to 2026",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It didn't pass. And the markets disagreed with each other. Gold went a little one way, the pound went the other.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 435,
+       "y": 240,
+       "w": 305,
+       "h": 85,
+       "text": "which way next?",
+       "size": 21,
+       "sub": "did not pass",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "t1",
+        "t2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That fits the boat. Being crowded tells you a move could be violent. It doesn't tell you who gets hurt first. So a crowded trade is a reason to be smaller, not a reason to be clever.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 385,
+       "text": "crowded: be smaller, not cleverer",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our testing found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put our own results side by side, because the pattern is worth seeing. First, what held up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our testing found",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "h1",
+       "x": 220,
+       "y": 85,
+       "text": "held up: how far",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "h2",
+       "x": 580,
+       "y": 85,
+       "text": "did not: which way",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "When the VIX for the next month climbs above the VIX for three months, people are paying more for protection now than for later. We found that over the next five days, prices moved further than usual. That happened in shares, in gold and in the yen.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 110,
+       "w": 320,
+       "h": 80,
+       "text": "near-term fear on top",
+       "size": 21,
+       "sub": "wider next 5 days",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And currencies at month-end, wider again. Both of those are about how far.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 205,
+       "w": 320,
+       "h": 80,
+       "text": "currencies at month-end",
+       "size": 21,
+       "sub": "wider days",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now the ones that failed. Shares sagging at month-end. The crowd telling you the direction. Both are about which way.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 420,
+       "y": 110,
+       "w": 320,
+       "h": 80,
+       "text": "shares sag at month-end",
+       "size": 21,
+       "sub": "no",
+       "tone": "red"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 205,
+       "w": 320,
+       "h": 80,
+       "text": "bet against the crowd",
+       "size": 21,
+       "sub": "no",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So here's the honest use of all this. The mood, the calendar and the crowd can help you judge how rough the sea might be. None of them, in our tests, told us which way the boat would go.",
+     "do": [
+      {
+       "box": "m",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 85,
+       "text": "how rough, not which way",
+       "size": 24,
+       "sub": "use it for size, not for direction",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One board to finish. First, read the mood. Risk-on or risk-off. And in a scare, ask what they're scared of, because in the third case bonds fall too.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 58,
+       "text": "1. what are they scared of?",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, don't trust your spread of assets on the worst day. Correlation rises, and protection melts.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 147,
+       "w": 680,
+       "h": 58,
+       "text": "2. protection melts in a crisis",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third, know who's forced to trade. A fund with a rule. A borrower of yen. A short seller being squeezed.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 219,
+       "w": 680,
+       "h": 58,
+       "text": "3. who is forced to trade?",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And fourth, know where the crowd is leaning. It tells you how hard, not which way.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 60,
+       "y": 291,
+       "w": 680,
+       "h": 58,
+       "text": "4. crowded means violent, not down or up",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Last one. Shares fall 3%. Bonds fall as well. The yen jumps. What two things might be going on?",
+     "speak": "Last one. Shares fall 3 percent. Bonds fall as well. The yen jumps. What two things might be going on?",
+     "ask": {
+      "q": "Shares down 3%, bonds down too, yen up sharply. What two things might be going on?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 395,
+       "text": "shares down, bonds down, yen up",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Bonds falling says it isn't a simple run to safety. It could be fear of higher rates, or a scramble for cash. And the yen says borrowed trades are being closed in a hurry. You can't be certain, but now you know what to look at next.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "a",
+       "x": 400,
+       "y": 395,
+       "text": "a rates scare or a cash scramble, and forced exits",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

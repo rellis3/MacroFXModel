@@ -171,7 +171,8 @@ other 0.6); net liquidity 5.6.
 | Treasury Builds Cash | reserves −0.4, TGA +0.4 | 8.0 (no change) | 2.6 (−0.4) | 5.2 (−0.4) |
 | Funds Leave The Facility | reserves +0.4, RRP −0.4 | 8.0 (no change) | 3.4 (+0.4) | 6.0 (+0.4) |
 
-Two of the five change the total and leave reserves alone, or vice versa. Composition: Treasuries ~60-70%,
+In three of the five the total and the reserves part company (Run Off, Funds Pay; Treasury Builds Cash; Funds Leave The
+Facility). (Corrected 2026-12-31: this note first said two.) Composition: Treasuries ~60-70%,
 MBS ~25-30%, loans/other ~5%; currency ~25%, reserves ~35-40%, RRP ~20-25%, TGA ~5-10%.
 
 **Policy divergence is the FX driver** (chapter 7): what moves a currency is the *gap* between two central
@@ -437,6 +438,9 @@ borrow against maturity value instead of selling at a loss.
 | MOVE | ~120 | ~180 (spiked before VIX) | ~140 |
 | VIX | ~19 | ~26 | ~22 |
 
+> ⚠️ **Checked against FRED, 2026-12-31.** Closing 2Y: 5.05% (8 Mar), 4.03% (13 Mar), 3.92% (20 Mar); 4.17% is the 21 March
+> close. The table's 20 March 10Y and VIX also look like 21 March values (FRED: 3.47% and 24.15). Our pages use the FRED figures.
+
 The course's three observations: **credit led** (bank CDS and sub debt moved before equity on 9 March);
 **MOVE led VIX**; **the 2Y move was historic**.
 
@@ -638,6 +642,11 @@ fitted to that history, and has to be tried on days it has not seen."*
 > version, it needs its own prereg and the same mirror.
 
 ### Reading 2 — Rates, Duration And Equity Options, April 2026 (10 chapters, 12 figures)
+
+> ⚠️ **Our check, 2026-12-31: the event dates do not fit.** CME SOFR options stop trading on the Friday before the third
+> Wednesday of the contract month, so SR3N26 ended on 10 July 2026 and SR3V26 on 16 October, both BEFORE the 28-29 July and
+> 27-28 October FOMC meetings the note ties them to. They span the June and September meetings. And its own numbers (55 against
+> 40 bp, 80 days) imply about an 18 bp event, not 40-50.
 
 Follows Lesson 13. A research note of 21 April 2026 taking the five lenses to three CME products on one day:
 **SR3** (3M SOFR options), **TN** (10Y Ultra), **NQ** (Nasdaq-100). Reference futures that day: SR3M6 96.35,

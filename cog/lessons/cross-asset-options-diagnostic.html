@@ -13,9 +13,9 @@
   <div class="tl-glosslink">🔎 <a href="../../theory-lab/glossary.html">Notation Glossary</a> — what RR, BF, CVOL and the rest actually mean</div>
   <div class="tl-kicker">Course Notes · Lesson 8 of 10</div>
   <h1 class="tl-title">Cross-Asset Options Diagnostic</h1>
-  <p class="tl-dek">Three of the most liquid listed options markets — SOFR futures, 10-Year note futures, Nasdaq-100 futures — price the same macro world through three different lenses, and on the reference date they disagree. This lesson is one analyst's five-step method for reading that disagreement, not a trade to copy.</p>
+  <p class="tl-dek">Three of the most liquid listed options markets — SOFR futures, 10-Year note futures, Nasdaq-100 futures — price the same macro world through three different lenses, and on the reference date they disagree. This lesson is one analyst's five-question method for reading that disagreement, not a trade to copy.</p>
   <div class="tl-meta">
-    <span class="tl-status course">COURSE NOTES — external lecture, recorded faithfully</span>
+    <span class="tl-status course">COURSE NOTES — updated against the course's December 2026 edition</span>
     <span>~23 min read</span>
     <span>Prereqs: Open Interest — Applied Practice</span>
   </div>
@@ -23,34 +23,25 @@
   <div class="tl-tldr">
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
-      <li>The lesson teaches a <strong>five-lens framework</strong>, read in a fixed order because each lens needs the one before it to be interpretable: <strong>Open Interest</strong> (where is the positioning?) → <strong>CVOL</strong> (how much risk overall?) → <strong>term structure</strong> (when is the risk?) → <strong>vol cones</strong> (rich or cheap vs history?) → <strong>skew</strong> (which way — the lens that reveals intent).</li>
+      <li>The lesson teaches a <strong>five-lens framework</strong>, read in a fixed order because each lens needs the one before it to be interpretable: <strong>Open Interest</strong> (where is the positioning?) → <strong>implied volatility</strong> (how much risk overall? here read off CME's CVOL index) → <strong>term structure</strong> (when is the risk?) → <strong>vol cones</strong> (rich or cheap vs history?) → <strong>skew</strong> (which way — the lens that reveals intent).</li>
       <li>It is applied to three products on one reference date (21 Apr 2026): <strong>SR3</strong> (3-Month SOFR futures options — front-end Fed-path rates), <strong>TN</strong> (10-Year Ultra T-Note futures options — duration), and <strong>NQ</strong> (E-mini Nasdaq-100 futures options — concentrated equity/AI-capex exposure).</li>
       <li>Open Interest shows <em>scale</em>, not intent, and is deliberately lens one, not lens five — a big OI block could be an outright bet, a hedge, a spread leg, or structured-product residue. CVOL is a uniform 30-day constant-maturity IV index, comparable across time and (each vs its own history) across products, but blind to where in the calendar the risk sits.</li>
-      <li>Term structure separates smooth contango (normal) from steps/humps (the market naming a specific event — here, the July and October FOMC meetings show up as a step in SR3 and nowhere in TN or NQ). Vol cones convert an absolute level into a percentile rank against a product's own 30-day distribution, resolving whether an elevated reading is actually rich or just fair value in context.</li>
+      <li>Term structure separates smooth contango (normal) from steps/humps (the market naming a specific event — the note sees steps in SR3, which it ties to the July and October Fed meetings, and none in TN or NQ; our date check in &sect;5 questions that tie). Vol cones convert an absolute level into a percentile rank against a product's own 30-day distribution, which says rich, fair or cheap <em>against that window</em> and nothing more.</li>
       <li>Skew splits into risk reversal (RR = 25&Delta; call IV &minus; 25&Delta; put IV, direction) and butterfly (BF = avg(wing IVs) &minus; ATM IV, convexity/fat tails). SR3's sign convention inverts the usual intuition: price = 100 &minus; rate, so a positive SR3 RR means <em>dovish</em> scenarios are bid, not hawkish.</li>
-      <li>Run through all five lenses, SR3 reads as event-rich and directionally biased but fairly priced (not panicking), TN reads as neutral and OTC-driven, and NQ reads as quiet and structurally cheap. The source analyst's own weighted read is that this is the rates market pricing a real, under-hedged risk that the equity options market is currently asleep to — presented here as one analyst's documented judgment call, not this repository's view or a signal it endorses.</li>
+      <li>Run through all five lenses, SR3 reads as event-rich and directionally biased but fairly priced (not panicking), TN reads as neutral and OTC-driven, and NQ reads as quiet and structurally cheap. The source analyst's own weighted read is that this is the rates market pricing a real, under-hedged risk that the equity options market is currently asleep to — one day, read by eye, with the author's own weights. The note itself lists six ways it could be wrong.</li>
     </ul>
   </div>
 
   <div class="tl-section-mark"><span>Section 01</span></div>
-  <h2>0. One-paragraph summary of the lesson</h2>
+  <h2>0. Where this comes from, and what changed</h2>
   <p>
-    Three of the most liquid listed derivatives markets — SR3 (3-Month SOFR
-    options), TN (10-Year Ultra T-Note options), NQ (E-mini Nasdaq-100 options)
-    — price the same macro through three different lenses, and on 21 Apr 2026
-    they disagree. Read through a five-lens diagnostic (open interest &rarr;
-    CVOL &rarr; term structure &rarr; vol cones &rarr; skew), SR3 is event-rich
-    (step-function vol at the July and October FOMC windows, dovish skew near
-    its 90th percentile, fat tails at the event contracts, fairly priced vs its
-    own history), TN is neutral (sparse listed OI, smooth contango, mild
-    parallel lift — the real 10Y vol flow is OTC swaptions), and NQ is quiet
-    (ATM vol ~30th percentile of its 1-month distribution, smooth term
-    structure straight through the FOMC dates, put demand softer than
-    average). The source analyst's central observation is that the rates
-    options market is paying up for specific, identifiable scenarios that the
-    equity options market is not pricing at all. The lesson's stated
-    objective is situational awareness &mdash; a method for reading what the
-    options complex implies &mdash; not a trade prescription.
+    The December 2026 edition of the course splits this material in two. Its
+    <strong>Lesson 13</strong> teaches the five questions on their own. Its
+    <strong>Reading 2</strong> is the research note of 21 April 2026 that applies them
+    to three products, kept as it was written. This page holds both: the method in
+    &sect;1, and the note as a worked example from &sect;2 on. The new edition is
+    clearer on two things, both added below: implied volatility is a <em>price</em>
+    you can turn into a daily width, and the smile can be rebuilt from two numbers.
   </p>
 
   <div class="tl-box intuition">
@@ -82,37 +73,30 @@
     <div class="tl-icard">
       <div class="tl-icon-badge blue">📍</div>
       <h4>01 · Open Interest</h4>
-      <p>WHERE is the positioning? Scale by strike/expiry — ambiguous on direction alone.</p>
+      <p>WHERE is the positioning? Scale by strike and expiry. Blind to direction: a big put block could be a bet, a hedge, one leg of a spread, or left over from a structured product.</p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge green">📏</div>
-      <h4>02 · CVOL</h4>
-      <p>HOW MUCH risk overall? 30-day constant-maturity IV, comparable across products.</p>
+      <h4>02 · Implied volatility</h4>
+      <p>HOW MUCH risk overall? Read here off CVOL, CME's 30-day index. Blind to where in the calendar the risk sits.</p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge purple">📅</div>
       <h4>03 · Term structure</h4>
-      <p>WHEN is the risk? Steps/humps in the forward calendar = event pricing.</p>
+      <p>WHEN is the risk? A step or a hump in the calendar suggests an event is being priced. Blind to whether the price is high.</p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge amber">📈</div>
       <h4>04 · Vol cones</h4>
-      <p>RICH or CHEAP? Today's vol vs its own historical distribution, as a percentile.</p>
+      <p>RICH or CHEAP? Today's vol against its own past, as a percentile. Only as good as the window chosen.</p>
     </div>
     <div class="tl-icard">
       <div class="tl-icon-badge red">🧭</div>
       <h4>05 · Skew (RR + BF)</h4>
-      <p>WHICH WAY? The directional signal — the lens that reveals intent.</p>
+      <p>WHICH WAY? Which side of the options is dearer. It shows what is being paid for, not what will happen.</p>
     </div>
   </div>
 
-  <div class="tl-symbols"><table>
-    <tr><td>01 &middot; Open Interest</td><td><strong>WHERE</strong> is the positioning? Scale by strike/expiry, gamma walls. Ambiguous on direction &mdash; a big put block could be a bet, a hedge, a spread leg, or structured-product residue.</td></tr>
-    <tr><td>02 &middot; CVOL aggregate</td><td><strong>HOW MUCH</strong> risk overall? 30-day constant-maturity IV, comparable across asset classes. Blind to <em>where in the curve</em> risk sits.</td></tr>
-    <tr><td>03 &middot; Term structure</td><td><strong>WHEN</strong> is the risk? Where in the forward calendar risk concentrates. Steps/humps = event pricing. Week-on-week overlay turns a snapshot into a flow.</td></tr>
-    <tr><td>04 &middot; Vol cones</td><td><strong>RICH or CHEAP?</strong> Today's vol vs its own historical distribution, per tenor &rarr; percentile rank. Resolves whether hedging is expensive.</td></tr>
-    <tr><td>05 &middot; Skew (RR + BF)</td><td><strong>WHICH WAY?</strong> The directional signal &mdash; which tail is bid, and whether fat tails are priced. "The lens that reveals intent."</td></tr>
-  </table></div>
   <p><strong>Framework principle (memorise):</strong> any single lens misleads.</p>
   <ul>
     <li>OI without skew &rarr; wrong direction read.</li>
@@ -120,6 +104,62 @@
     <li>Term structure without cones &rarr; treats elevated vol as expensive when it may be fair value in context.</li>
     <li>All five together = minimum viable diagnostic.</li>
   </ul>
+
+  <h3>Implied volatility is a width, and a price</h3>
+  <p>
+    Implied volatility (IV) is the volatility that makes a pricing formula match the
+    option's market price. Read it as the <em>width</em> of the range of outcomes the
+    market is charging for. It is what people pay, not a forecast of what will happen.
+  </p>
+  <p>
+    It is quoted per year. To get a shorter width, multiply by the square root of the
+    share of the year. With 252 trading days, one day is about <strong>divide by
+    16</strong> (&radic;252 = 15.87):
+  </p>
+  <div class="tl-math">
+    <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);white-space:pre-wrap;line-height:1.7">Example: IV 20%
+one year               ±20.0%
+one month (21 days)    20 × √(21/252) = ±5.8%
+one day                20 ÷ 15.87     = ±1.26%</pre>
+  </div>
+  <p>
+    Each figure is one standard deviation. If moves followed the bell curve, about two
+    in three outcomes would land inside it, so about one in three lands outside.
+  </p>
+
+  <h3>The smile from two numbers</h3>
+  <p>
+    Options on the same expiry do not all carry the same IV. Plot IV against strike and
+    the line usually bends or tilts: the <strong>smile</strong>. Two numbers rebuild it.
+    "25&Delta;" means an option that moves about a quarter as much as the future.
+  </p>
+  <div class="tl-math">
+    <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);white-space:pre-wrap;line-height:1.7">Risk reversal  RR = 25Δ call IV − 25Δ put IV        which side is dearer
+Butterfly      BF = average of the two − ATM IV     how dear both sides are
+
+put  = ATM + BF − RR/2
+call = ATM + BF + RR/2
+
+Example: ATM 20.0, RR −3.0, BF 1.0
+put  = 20 + 1 + 1.5 = 22.5
+call = 20 + 1 − 1.5 = 19.5
+check: 19.5 − 22.5 = −3.0   and   (22.5 + 19.5)/2 − 20 = 1.0</pre>
+  </div>
+  <div class="tl-chart">
+    <div class="tl-chart-label">The example smile: ATM 20.0, RR −3.0, BF 1.0</div>
+    <svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A smile drawn through three points of implied volatility: the 25-delta put at 22.5 percent, at the money at 20.0 percent, and the 25-delta call at 19.5 percent. The put side is highest.">
+      <line x1="60" y1="190" x2="520" y2="190" style="stroke:var(--border2)"/>
+      <path d="M110,55 C190,85 230,125 290,130 C350,135 400,144 470,145" style="fill:none;stroke:var(--blue);stroke-width:2.5"/>
+      <g fill="var(--blue)"><circle cx="110" cy="55" r="5"/><circle cx="290" cy="130" r="5"/><circle cx="470" cy="145" r="5"/></g>
+      <g font-family="'DM Mono',monospace" font-size="13" fill="var(--text)" text-anchor="middle">
+        <text x="110" y="38">22.5%</text><text x="290" y="113">20.0%</text><text x="470" y="128">19.5%</text>
+      </g>
+      <g font-family="'DM Sans',sans-serif" font-size="12" fill="var(--text3)" text-anchor="middle">
+        <text x="110" y="210">25Δ put</text><text x="290" y="210">at the money</text><text x="470" y="210">25Δ call</text>
+      </g>
+    </svg>
+    <div class="tl-chart-caption">An example, not market data. The negative risk reversal tilts the line toward the puts: the downside is the side being paid up for. The positive butterfly lifts both ends relative to the middle on average.</div>
+  </div>
 
   <div class="tl-section-mark"><span>Section 03</span></div>
   <h2>2. The three products &amp; critical conventions</h2>
@@ -184,7 +224,6 @@
   <h2>4. Lens 02 &mdash; CVOL readings</h2>
   <h3>Concept primer (as taught)</h3>
   <ul>
-    <li><strong>IV is a price, not a forecast</strong> &mdash; the vol number that reproduces the quoted option price; the width of the future-outcome distribution the market currently charges for. 20% annualised IV on a $100 underlying &asymp; &plusmn;20%/yr 1&sigma; &asymp; &plusmn;1.25%/day.</li>
     <li><strong>CVOL</strong> = CME's constant-maturity 30-day IV index family, uniform methodology across products &rArr; today's CVOL comparable to last week's, and across products (each vs its own history).</li>
   </ul>
   <h3>The headline: an inverted yield-vol curve</h3>
@@ -235,23 +274,44 @@
     <li>The lifts are <strong>structural</strong>: present for weeks, widened over the last 5 sessions (7-day overlay sits below today at every tenor, biggest gap at the July contract).</li>
     <li>Quantified: ~<strong>15 bp excess vol</strong> at the event contracts vs adjacent expiries &rArr; the market prices those meetings as plausibly delivering a <strong>&plusmn;40&ndash;50 bp rate move on the day</strong> &mdash; consistent with surprise hike <em>or</em> surprise cut, not with "unchanged." As the source puts it: "the market expects at least one of those two meetings to deliver news."</li>
   </ul>
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Our check on this reading</div>
+    <h3>The dates do not line up with the expiry rule</h3>
+    <p>
+      CME's rule ends trading in a monthly SOFR option on the Friday before the third
+      Wednesday of its month. By that rule the July 2026 option died on <strong>10
+      July</strong> and the October one on <strong>16 October</strong>. The Fed met on
+      28&ndash;29 July and 27&ndash;28 October, after both had gone. The meetings inside
+      the extra life of those two contracts were <strong>16&ndash;17 June</strong> and
+      <strong>15&ndash;16 September</strong>. So the steps may be real while the
+      note's labels are one meeting late.
+    </p>
+    <p style="margin-bottom:0">
+      The size does not follow either. If the step is 55 bp against 40 bp a year, with 80
+      days to run, the extra width is &radic;((55&sup2; &minus; 40&sup2;) &times; 80/365)
+      &asymp; <strong>18 bp</strong> for the event, not 40 to 50. Treat both as
+      questions for the note. The habit to keep: <strong>check when the option dies
+      before you name the event it is pricing.</strong>
+    </p>
+  </div>
   <h3>TN and NQ &mdash; silence</h3>
   <ul>
     <li>TN: smooth contango 5.5 (OTNM6) &rarr; 7.2 (OTNZ6); week-on-week <strong>parallel</strong> lift ~+0.1 pt; no event signature.</li>
     <li>NQ: smooth contango 19.8 (NQM6) &rarr; 22.3 (NQH7); ~flat on the week; <strong>no kink at NQU26</strong> &mdash; the contract containing the July FOMC. Labelled by the source "complacent / ignoring rates events."</li>
   </ul>
   <h3>Summary table (21 Apr 2026)</h3>
-  <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px">
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px">
     <thead><tr style="text-align:left;border-bottom:1.5px solid var(--border)"><th style="padding:8px 6px">Product</th><th style="padding:8px 6px">Front vol</th><th style="padding:8px 6px">Back vol</th><th style="padding:8px 6px">Shape</th><th style="padding:8px 6px">7-day change</th><th style="padding:8px 6px">Event pricing</th></tr></thead>
     <tbody style="color:var(--text2)">
     <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 6px">SR3</td><td style="padding:8px 6px">28 bp (SR3M6)</td><td style="padding:8px 6px">~85 bp (2y+)</td><td style="padding:8px 6px">Step function</td><td style="padding:8px 6px">+3 to +8 bp</td><td style="padding:8px 6px"><strong style="color:var(--text)">STRONG &middot; FOMC</strong></td></tr>
     <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 6px">TN</td><td style="padding:8px 6px">5.5 (OTNM6)</td><td style="padding:8px 6px">7.2 (OTNZ6)</td><td style="padding:8px 6px">Smooth contango</td><td style="padding:8px 6px">+0.1 parallel</td><td style="padding:8px 6px">NONE</td></tr>
     <tr><td style="padding:8px 6px">NQ</td><td style="padding:8px 6px">19.8 (NQM6)</td><td style="padding:8px 6px">22.3 (NQH7)</td><td style="padding:8px 6px">Smooth contango</td><td style="padding:8px 6px">~flat</td><td style="padding:8px 6px">NONE</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>
-    The SR3-steps vs NQ-smooth contrast through the same calendar is, in the
-    source's words, "the report's central observation."
+    The SR3-steps vs NQ-smooth contrast through the same calendar is what the
+    note builds its argument on.
   </p>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -280,6 +340,12 @@
     </tbody>
   </table>
   <p>
+    <strong>These percentiles were read off charts by eye, against one 30-day
+    window.</strong> A percentile is only as good as its window: the same 18.59 could
+    rank differently against 60 or 90 days. The note says this about itself (failure
+    mode 5 in &sect;11).
+  </p>
+  <p>
     (TN cone not shown as primary in the source; extrapolated from TYVY as
     "likely mid-quartile / neutral by proxy.")
   </p>
@@ -293,12 +359,11 @@
   <div class="tl-section-mark"><span>Section 08</span></div>
   <h2>7. Lens 05 &mdash; Skew readings</h2>
   <h3>Concept primer &mdash; decomposing the smile</h3>
-  <p>The smile is a <strong>shape</strong>, not a price. Two numbers summarise it:</p>
-  <ul>
-    <li><strong>Risk reversal (RR) = 25&Delta; call IV &minus; 25&Delta; put IV.</strong> Which wing is bid? Positive = calls/upside bid; negative = puts/downside bid. <em>Direction.</em></li>
-    <li><strong>Butterfly (BF) = avg(wing IVs) &minus; ATM IV.</strong> How fat are the tails vs ATM, direction-agnostic? <em>Convexity.</em></li>
-  </ul>
-  <p>Read together they describe the whole smile; separately each is half a story.</p>
+  <p>
+    The two numbers from &sect;1. A positive risk reversal means calls are dearer, a
+    negative one means puts are. A high butterfly means large moves either way cost
+    extra. Read them together: separately each is half the smile.
+  </p>
 
   <div class="tl-box pitfall">
     <div class="tl-icon-badge red">⚠️</div>
@@ -630,37 +695,34 @@
     QuikStrike charts (precision: bp-vol for rates, vol-point for equity).
   </p>
 
+  <!-- DESK:START -->
   <div class="tl-box repo">
     <div class="tl-icon-badge green">🧩</div>
     <div class="tl-box-label">Where this connects to MacroFXModel</div>
-    <h3>A method to study, not a signal wired into anything here</h3>
+    <h3>We hold some of these lenses, and tested parts of them</h3>
     <p>
-      This repo has no options-pricing or listed-options-data module of any
-      kind &mdash; no CVOL feed, no OI matrix, no skew/RR-BF computation.
-      This lesson is course material to study, exactly like the other raw
-      lecture notes in <code>education/</code>. Per <code>CLAUDE.md</code>'s
-      own discipline, the closest existing parallel is the <strong>vol
-      cone</strong> idea in &sect;6: this repo's own &sigma; series (HV20 /
-      Yang-Zhang / GARCH from <code>js/volBacktestEngine.js</code>) plotted
-      against its own rolling percentile bands is a documented candidate
-      brick (see <code>education/cross-asset-options-diagnostic-notes.md</code>
-      &sect;14) &mdash; the cone <em>method</em> applied to this repo's FX vol,
-      independent of CME data, not yet built. Nothing about the &sect;9
-      regime weights or the &sect;10 forward scenarios has been tested here;
-      they are recorded as one analyst's documented judgment on one date, for
-      study, not as validated forward guidance this repo stands behind.
+      The repo now reads open interest (<code>js/oi.js</code>), CME's CVOL history
+      (<code>js/cvolLoader.js</code>) and option settlements
+      (<code>js/ivMetrics.js</code>). It has not tested this note's April 2026 read, its
+      weights or its scenarios. What it has tested nearby:
     </p>
+    <ul style="margin-bottom:0">
+      <li><strong>Lens 1, walls:</strong> NULL. Big strikes behave like ordinary levels (wall-placebo).</li>
+      <li><strong>Lens 5, skew:</strong> NULL for choosing which moves to fade: 37.5% / 40.1% of fades worked with skew against the move, by half of the sample, and 38.1% / 41.0% with it (skew-fade, 8,611 touches).</li>
+      <li><strong>Rich options:</strong> VALIDATED, and the opposite of "over-insured, so it calms down". When the VIX was far above recent actual volatility, the Nasdaq's next five days ran <em>wider</em>, by 0.38 of an average day's range [0.11, 0.62] (iv-over-rv-wider). That is about size, not direction.</li>
+    </ul>
   </div>
+  <!-- DESK:END -->
 
   <div class="tl-section-mark"><span>Section 13</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Read the five lenses in order, never in isolation.</strong> Open Interest (where) → CVOL (how much) → term structure (when) → vol cones (rich or cheap) → skew (which way). Any single lens misleads on its own.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Read the five lenses in order, never in isolation.</strong> Open interest (where) → implied volatility (how much) → term structure (when) → vol cones (rich or cheap) → skew (which way). Any single lens misleads on its own.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>On 21 Apr 2026 the three products disagreed.</strong> SR3 read event-rich and directionally biased but fairly priced; TN read neutral and OTC-driven; NQ read quiet and structurally cheap — the same macro world, three different lenses.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>SR3's sign convention inverts the usual intuition.</strong> Price = 100 − rate, so a positive SR3 risk reversal means dovish scenarios are bid, not hawkish — failing to invert the sign flips the entire rates read.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Vol cones resolve "is this level actually expensive?"</strong> An absolute vol reading means little on its own — converting it to a percentile against the product's own 30-day history is what tells you rich, cheap, or fair.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The regime read (B, 45%) is one analyst's judgment call, not a tested forecast.</strong> The source's own framing is explicit: reasonable observers could weight the four hypotheses differently, and none of it has been run through this repo's own out-of-sample discipline.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Nothing here is wired into this repo, and nothing has been tested.</strong> This repo has no options-pricing or listed-options-data module of any kind — no CVOL feed, no OI matrix, no skew computation. This is course material to study, not a signal or forecast this repo endorses or validates.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>IV is a width and a price, not a forecast.</strong> Divide a yearly figure by about 16 for a day: 20% is ±1.26%. A cone then ranks it against its own past, and that rank is only as good as the window.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The regime read (B, 45%) is one analyst's judgment call, not a tested forecast.</strong> The source's own framing is explicit: reasonable observers could weight the four hypotheses differently, and it is one day read by one person.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Name the ways you could be wrong before you act.</strong> The note lists six, each with something to watch. That habit is worth more than its view. Checking when each option expires belongs on the list too.</span></div>
   </div>
 
   <div class="tl-footer-nav">

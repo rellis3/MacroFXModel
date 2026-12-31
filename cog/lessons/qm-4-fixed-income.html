@@ -32,7 +32,8 @@
   <p class="tl-dek">Why a bond's price and yield are the same fact seen from two ends, how duration turns a yield move into a price move, and what the curve, credit spreads and real yields are saying before stocks, gold and currencies catch up.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — framework as taught, not a backtested strategy</span>
-    <span>~39 min read</span>
+    <span>~41 min read</span>
+    <span>Updated against the course's December 2026 edition (its Lessons 4 and 5)</span>
     <span>Level: Intermediate (the duration and convexity maths in Section 03 leans Advanced)</span>
     <span>Prereqs: <a href="qm-3-central-bank-policy.html">Central Bank Policy</a></span>
   </div>
@@ -51,7 +52,7 @@
       <li><strong>Duration</strong> is the bond's sensitivity to yields: price change \(\approx -D \times \Delta y\). A 10-year note with \(D\approx 8\) loses about 4% when yields rise half a point. <strong>Convexity</strong> is the curvature that makes that estimate slightly too gloomy for rises and too small for falls.</li>
       <li><strong>The yield curve</strong> (yield against maturity) encodes what the market expects for policy, growth and inflation. The course teaches that an inversion (2Y above 10Y) has preceded every US recession in 50+ years, with a variable 6 to 24 month lead.</li>
       <li><strong>Credit spreads</strong> are the fear gauge, <strong>real yields</strong> (TIPS) are the opportunity cost of holding gold and growth stocks, and <strong>2-year yield differentials</strong> are the course's main fundamental driver of currencies.</li>
-      <!-- DESK:START --><li>Where the desk has tested these as <em>predictors</em>, they came back null: an inverted curve did not separate equity returns from a control, credit did not lead equities at 1 to 20 sessions, and yield moves did not forecast FX or index direction. The relationships are real in the same window; the "bonds first" lead is not established.</li><!-- DESK:END -->
+      <!-- DESK:START --><li>Where the desk has tested these as <em>predictors</em>, they came back null: an inverted curve did not separate equity returns from a control, credit did not lead equities at 1 to 20 sessions, MOVE (bond volatility) did not lead the VIX, and yield moves did not forecast FX direction. They move together, in the same window. The "bonds first" lead is not established.</li><!-- DESK:END -->
       <li><strong>Real-world episode:</strong> in 2022 the 10-year yield rose from about 1.5% to about 4.2% (the course's rounded numbers). Duration arithmetic on a 10-year note gives roughly a 20% loss, in the same year real yields crushed gold and growth stocks. In March 2023 the same maths broke a bank: Silicon Valley Bank was forced to sell long bonds bought when yields were low.</li>
     </ul>
   </div>
@@ -152,6 +153,17 @@
     <tr><td>105</td><td>Premium</td><td>Yield &lt; coupon</td><td>Capital loss at maturity (pay 105, receive 100)</td></tr>
   </table></div>
 
+  <h3>A bond is its payments</h3>
+  <p>The new edition starts here, and it makes everything after it easier. Take an example bond that pays $50 a year for three years and returns $1,000 at the end. Discount each payment at the market's yield, once per year of waiting, and add them up. That sum <em>is</em> the price.</p>
+  <div class="tl-table"><table>
+    <tr><th>Market yield</th><th>Year 1: $50</th><th>Year 2: $50</th><th>Year 3: $1,050</th><th>Price</th></tr>
+    <tr><td>4%</td><td>$48.08</td><td>$46.23</td><td>$933.45</td><td><strong>$1,027.75</strong>, a premium</td></tr>
+    <tr><td>5%</td><td>$47.62</td><td>$45.35</td><td>$907.03</td><td><strong>$1,000.00</strong>, par</td></tr>
+    <tr><td>6%</td><td>$47.17</td><td>$44.50</td><td>$881.60</td><td><strong>$973.27</strong>, a discount</td></tr>
+  </table></div>
+  <p>Nobody votes on the $973.27. Pay that, and these three payments earn a buyer the same 6% a new bond would.</p>
+  <p><strong>How Treasuries are quoted.</strong> Per 100 of face value, in 32nds of a point, not decimals. A <code>+</code> adds half a 32nd. So <code>99-16+</code> is \(99 + 16/32 + 1/64 = 99.515625\), or $995.16 per $1,000 of face. Reading 99-16 as 99.16 is a third of a point wrong.</p>
+
   <p>
     <strong>Headline translation.</strong> "The 10-year yield hits 4.5%" means investors now demand 4.5% to hold 10-year Treasuries.
     If yesterday it was 4.3%, yields rose and prices fell: people already holding the bond lost money, and new buyers get a better
@@ -236,24 +248,6 @@
     <div class="tl-eq-chip c4"><code>Δy</code><span>the yield change as a decimal, so +1 percentage point is 0.01</span></div>
   </div>
 
-  <div class="tl-formula-parts">
-    <div class="tl-fp blue">
-      <div class="tl-fp-term">−D Δy</div>
-      <div class="tl-fp-name">Duration term</div>
-      <div class="tl-fp-desc">The straight-line estimate. Sign follows the yield move; size scales with maturity.</div>
-    </div>
-    <div class="tl-fp green">
-      <div class="tl-fp-term">½ C (Δy)²</div>
-      <div class="tl-fp-name">Convexity term</div>
-      <div class="tl-fp-desc">The correction for the curve's bend. Always positive for ordinary bonds, so it favours the holder.</div>
-    </div>
-    <div class="tl-fp purple">
-      <div class="tl-fp-term">ΔP/P</div>
-      <div class="tl-fp-name">The price change</div>
-      <div class="tl-fp-desc">The sum of the two. The bigger the yield move, the more the second term matters.</div>
-    </div>
-  </div>
-
   <div class="tl-symbols"><table>
     <tr><td>\(P\)</td><td>The bond's price, with face value 100.</td></tr>
     <tr><td>\(y\)</td><td>The yield to maturity, annualised.</td></tr>
@@ -274,6 +268,21 @@
     cuts the price by 0.94%, 3.90% and 7.73%. The course's rounded durations are fine for the 2Y and 10Y; the 30Y's 18 depends on the coupon (a 3% coupon 30-year bond is nearer 19.7), so
     read "~18" as a typical value, not a constant.
   </p>
+
+  <h3>Three durations, one idea</h3>
+  <p>"Duration" is used for three related numbers. They are easy to mix up, and only one of them is a percentage.</p>
+  <ul>
+    <li><strong>Macaulay duration</strong> is the average wait, in years, for the bond's money, weighting each payment by its present value. Picture the payments as weights along a ruler: it is the point where the ruler balances.</li>
+    <li><strong>Modified duration</strong> is Macaulay divided by one plus the yield per period. It is the "% price move per point of yield" number, the \(D\) used on this page.</li>
+    <li><strong>DV01</strong> (dollar duration) turns that into money: the gain or loss for one basis point. \(\text{DV01} = D \times \text{position value} \times 0.0001\).</li>
+  </ul>
+  <div class="tl-table"><table>
+    <tr><th>10-year bond at a 4% yield</th><th>Macaulay</th><th>Modified</th><th>Price</th></tr>
+    <tr><td>No coupon</td><td>10.00 years</td><td>9.80</td><td>67.30</td></tr>
+    <tr><td>4% coupon</td><td>8.34 years</td><td>8.18</td><td>100.00</td></tr>
+    <tr><td>8% coupon</td><td>7.50 years</td><td>7.35</td><td>132.70</td></tr>
+  </table></div>
+  <p>All three mature on the same day. Bigger coupons put more weight early, so the balance point slides toward today. Only the bond with no coupon has a duration equal to its maturity. In money, at a 4% yield $1 million of the 4% 10-year moves about <strong>$818</strong> per basis point, and $1 million of a 4% 2-year about <strong>$190</strong>. Section 04 spends those two numbers.</p>
 
   <div class="tl-eli5">
     <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
@@ -478,20 +487,21 @@
     The course's line is that this is "the bond market talking, and it's usually smarter than the stock market".
   </p>
 
-  <div class="tl-table"><table>
-    <tr><th>Shape</th><th>What it looks like</th><th>As the course reads it</th></tr>
-    <tr><td>Normal (upward)</td><td>Long yields above short</td><td>Healthy economy expected; growth and inflation anticipated</td></tr>
-    <tr><td>Flat</td><td>Little difference across maturities</td><td>Uncertainty; often a transition phase</td></tr>
-    <tr><td>Inverted</td><td>Short rates above long</td><td>Recession signal; the market expects cuts</td></tr>
-    <tr><td>Humped</td><td>The middle maturities highest</td><td>Rare; policy transition or unusual conditions</td></tr>
-  </table></div>
-
   <div class="tl-math">\[ \text{2s10s} = y_{10\text{Y}} - y_{2\text{Y}} \]</div>
   <div class="tl-eq-break">
     <div class="tl-eq-chip c1"><code>2s10s</code><span>the most-watched curve spread, quoted in basis points; negative means inverted</span></div>
     <div class="tl-eq-chip c2"><code>y₁₀</code><span>the 10-year Treasury yield</span></div>
     <div class="tl-eq-chip c3"><code>y₂</code><span>the 2-year Treasury yield, the market's read of the policy path</span></div>
   </div>
+
+  <div class="tl-table"><table>
+    <tr><th>Shape (example yields, %)</th><th>3M</th><th>2Y</th><th>5Y</th><th>10Y</th><th>30Y</th><th>2s10s</th><th>3M–10Y</th><th>As the course reads it</th></tr>
+    <tr><td>Normal (upward)</td><td>3.00</td><td>3.60</td><td>4.00</td><td>4.40</td><td>4.70</td><td>+80</td><td>+140</td><td>Healthy economy expected</td></tr>
+    <tr><td>Flat</td><td>4.20</td><td>4.25</td><td>4.25</td><td>4.30</td><td>4.30</td><td>+5</td><td>+10</td><td>Uncertainty; often a transition phase</td></tr>
+    <tr><td>Inverted</td><td>5.30</td><td>4.90</td><td>4.30</td><td>4.10</td><td>4.20</td><td>−80</td><td>−120</td><td>Recession warning; the market expects cuts</td></tr>
+    <tr><td>Humped</td><td>3.90</td><td>4.60</td><td>4.80</td><td>4.50</td><td>4.20</td><td><strong>−10</strong></td><td><strong>+60</strong></td><td>Rare; policy transition</td></tr>
+  </table></div>
+  <p>The humped row is the useful one. 2s10s says inverted, 3M–10Y says it slopes up, and both are right about the same curve. So never say "the curve is inverted" without saying which spread you mean.</p>
 
   <div class="tl-chart interactive">
     <div class="tl-chart-label">Curve-shape explorer: pick a shape, then move the short and long ends</div>
@@ -611,19 +621,37 @@
     <p>Normally you get paid more to lend money for a long time than for a short time, like a bigger prize for waiting longer. When the curve inverts, lenders accept less for the long wait, because they think times will be bad later and the grown-ups in charge of rates will have to cut them. So a "backwards" curve is the market whispering that it expects trouble.</p>
   </div>
 
+  <h3>What a long yield is made of: the forward rate</h3>
+  <p>Step 3 of the chain can be done as a sum. A 10-year yield is roughly the average of the short rates expected over those ten years, plus a <strong>term premium</strong>, the extra pay for tying money up. Say the 10-year yields 3.5% and the 2-year 4.5%.</p>
+  <div class="tl-math">\[ \frac{10 \times 3.5 - 2 \times 4.5}{8} = \frac{35.0 - 9.0}{8} = 3.25\% \]</div>
+  <p>Two years at 4.5% use up 9.0 of the 35.0 points. The other eight years must supply 26.0, which is 3.25% a year. That is a <strong>forward rate</strong>: the rate already built into today's prices for years 3 to 10. When someone says "cuts are priced in", this is the number behind the phrase. It is a rounded sum (compounding gives 3.25% too, to two decimals) and it includes the term premium, so it is not a pure forecast.</p>
+
   <h3>Key spreads and curve moves</h3>
   <ul>
     <li><strong>2s10s:</strong> the most popular measure; negative means inverted; watched by media and the Fed.</li>
     <li><strong>3M–10Y:</strong> some research says it has better recession-predictive power; the Fed's preferred measure.</li>
     <li><strong>2s30s:</strong> the very long end; more volatile, and it can diverge from 2s10s.</li>
   </ul>
+  <p>All four moves below start from the same example curve, 2s10s at +80 bp.</p>
   <div class="tl-table"><table>
-    <tr><th>Move</th><th>What's happening</th><th>Signal (as taught)</th></tr>
-    <tr><td>Bull steepener</td><td>Short rates fall faster than long</td><td>Fed cuts being priced; early recession or crisis response</td></tr>
-    <tr><td>Bear steepener</td><td>Long rates rise faster than short</td><td>Growth or inflation expectations rising; recovery or inflation fear</td></tr>
-    <tr><td>Bull flattener</td><td>Long rates fall faster than short</td><td>Flight to quality; growth fears; long bonds as haven</td></tr>
-    <tr><td>Bear flattener</td><td>Short rates rise faster than long</td><td>Fed tightening; hikes expected to slow the economy; inversion risk</td></tr>
+    <tr><th>Move</th><th>2Y</th><th>10Y</th><th>2s10s after</th><th>What it is usually said to mean</th></tr>
+    <tr><td><strong>Bull steepener</strong></td><td>−93 bp</td><td>−37 bp</td><td>+136, steeper</td><td>Fed cuts being priced; early recession or crisis response</td></tr>
+    <tr><td><strong>Bear steepener</strong></td><td>+27 bp</td><td>+83 bp</td><td>+136, steeper</td><td>Growth or inflation expectations rising</td></tr>
+    <tr><td><strong>Bull flattener</strong></td><td>−27 bp</td><td>−83 bp</td><td>+24, flatter</td><td>Flight to quality; growth fears</td></tr>
+    <tr><td><strong>Bear flattener</strong></td><td>+93 bp</td><td>+37 bp</td><td>+24, flatter</td><td>Fed tightening; inversion risk</td></tr>
   </table></div>
+  <p>The first two rows end at the same slope, +136, and one is a market pricing trouble while the other is a market pricing growth. The slope alone cannot tell them apart. <em>Bull</em> or <em>bear</em> says which way yields went (bull means bond prices rose). <em>Steeper</em> or <em>flatter</em> says what happened to the gap. You need both words.</p>
+  <!-- DESK:START -->
+  <div class="tl-verdict underpowered" data-evidence="bull-steepener-fx" data-evidence-date="2026-12-07">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>Does a bull steepening weaken that country's currency over the next week?</strong> 579 separate setups in six markets averaged −0.047 volatility units, with an interval of [−0.167, +0.065] that includes zero, and only 3 of 6 markets pointed the claimed way. Use the four names to describe a day, not to call a currency.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <h3>Sizing a curve trade so only the slope matters</h3>
+  <p>This is where DV01 earns its place. Suppose someone expects the curve to steepen, so they hold 2-years and are short 10-years. With $1 million on each side, a parallel rise of 10 bp loses about $1,900 on the twos and makes about $8,180 on the short tens. That is a bet on the <em>level</em> of yields wearing a curve trade's name.</p>
+  <div class="tl-math">\[ \frac{\$818}{\$190} \approx 4.3 \quad\Rightarrow\quad \$4.3\text{m of 2-years against } \$1\text{m of 10-years} \]</div>
+  <p>Now each leg moves about the same per basis point: \(4.3 \times 190 = \$817\) against $818. If both yields rise 10 bp the legs cancel. If only the 10-year rises 10 bp, the pair makes about $8,180. What is left is the slope. (Example at par and a 4% yield. The match drifts as yields move, so real books re-check it.)</p>
 
   <details class="tl-section-collapse">
   <summary><h2>Curve to equity positioning (as taught)</h2></summary>
@@ -650,7 +678,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="curve-inversion" data-evidence-date="2026-10-01">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>curve-inversion: NULL for the tradeable half.</strong> 12,581 daily 10y-minus-2y observations (1976 to 2026) collapse to <strong>ten</strong> inversion episodes. A recession within 24 months followed <strong>6 of 10 (60%, 95% interval 31% to 83%)</strong>, an interval that contains a coin flip; within 12 months only 3 of 10. Forward Nasdaq returns against a month-matched control did not separate at any horizon, and steepening episodes did <em>worse</em> than inversions, so curve shape is not what divides the periods. The recession association can be quoted descriptively, always with the denominator.</span>
+    <span><strong>curve-inversion: NULL for the tradeable half.</strong> 12,581 daily 10y-minus-2y observations (1976 to 2026) collapse to <strong>ten</strong> inversion episodes. A recession within 24 months followed <strong>6 of 10 (60%, 95% interval 31% to 83%)</strong>, an interval that contains a coin flip; within 12 months only 3 of 10. Forward Nasdaq returns against a month-matched control did not separate at any horizon, and steepening episodes did <em>worse</em> than inversions, so curve shape is not what divides the periods. The recession association can be quoted descriptively, always with the denominator. A later audit of the test's design reopened it, so this is the current verdict and not the last word.</span>
   </div>
   <!-- DESK:END -->
 
@@ -674,12 +702,12 @@
   </table></div>
 
   <p><strong>Why credit is supposed to lead equities (the course's reasoning).</strong> Bond investors are more institutional, more downside-focused and less swayed by narrative. Bonds have a defined downside (paid back or not), which breeds natural scepticism,
-  and credit liquidity can seize faster, giving early signals. The classic pattern as taught: spreads start widening, equities ignore it for days or weeks, then equities sell off. Watching credit is advance warning.</p>
+  and credit liquidity can seize faster, giving early signals. The pattern as taught: spreads widen, equities ignore it for days or weeks, then equities sell off. It is a sensible story. It is also a claim about timing, and timing can be tested.<!-- DESK:START --> We tested it, and the lead was not there (the box below).<!-- DESK:END --></p>
 
   <div class="tl-box scenario">
     <div class="tl-icon-badge amber">🎯</div>
     <div class="tl-box-label">The course's 2007 example</div>
-    <p>High-yield spreads began widening significantly in summer 2007; equities made new highs in October 2007. Credit warned for months before the 2008 collapse.</p>
+    <p>High-yield spreads began widening significantly in summer 2007; equities made new highs in October 2007. One episode, picked because it fits, shows that a lead <em>can</em> happen. It does not show that it usually does.</p>
   </div>
 
   <div class="tl-table"><table>
@@ -691,8 +719,8 @@
     <tr><td>&gt; 800</td><td>Crisis: distress, defaults expected</td></tr>
   </table></div>
   <p>
-    The course's bands leave 700 to 800 bp unlabelled; read it as between stressed and crisis. And the course's own rule: <strong>direction and speed matter more than level.</strong> +50 bp in a week is more significant than a slow drift,
-    and +20 bp in a single day often precedes equity volatility.
+    The course's bands leave 700 to 800 bp unlabelled; read it as between stressed and crisis. And the course's own rule: <strong>direction and speed matter more than level.</strong> +50 bp in a week is more significant than a slow drift.
+    The course adds that +20 bp in a single day often comes before equity volatility; read that as a sign of stress today, not a forecast.
   </p>
 
   <div class="tl-chart interactive">
@@ -786,7 +814,7 @@
   <ol>
     <li><strong>Daily:</strong> HY spread level and direction; a widening trend is a caution for equity longs.</li>
     <li><strong>Divergence alert:</strong> equities rally while spreads widen; be sceptical of the rally.</li>
-    <li><strong>Speed:</strong> +20 bp in a day often precedes equity volatility.</li>
+    <li><strong>Speed:</strong> +20 bp in a day is a stressed market now.</li>
     <li><strong>Confirmation:</strong> add equity risk preferably when credit is stable or tightening.</li>
   </ol>
   </details>
@@ -794,7 +822,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict null" data-evidence="credit-leads-equities" data-evidence-date="2026-10-19">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>credit-leads-equities: NULL.</strong> Credit and equities agree in the same window, but on 22 years of Moody's Baa-minus-Aaa and Baa-over-Treasury spreads, widening was <em>not</em> followed by lower Nasdaq or S&amp;P returns, or more volatility than persistence predicts, at 1, 5 or 20 sessions (every interval across zero, twelve scored cells, none surviving false-discovery control, and a lagged placebo looked the same). One descriptive leg is worth more data: ICE high-yield spread widening followed by higher next-week realised volatility, but only three years of history exist, so it is not yet a finding. The 2007 example is one episode.</span>
+    <span><strong>credit-leads-equities: NULL.</strong> Credit and equities agree in the same window, but on 22 years of Moody's Baa-minus-Aaa and Baa-over-Treasury spreads, widening was <em>not</em> followed by lower Nasdaq or S&amp;P returns, or more volatility than persistence predicts, at 1, 5 or 20 sessions (every interval across zero, twelve scored cells, none surviving false-discovery control, and a lagged placebo looked the same). One descriptive leg is worth more data: ICE high-yield spread widening followed by higher next-week realised volatility, but only three years of history exist, so it is not yet a finding. A later audit of the test's design reopened it, so this is the current verdict and not the last word. What it already rules out is writing "credit moves first" as a fact.</span>
   </div>
   <!-- DESK:END -->
 
@@ -954,6 +982,7 @@
   </table></div>
   <p>
     Correlation is not constant: differentials typically explain a significant portion of FX variance, but the strength varies, and in risk-off the safe-haven flows can override differentials.
+    The new edition checks its own rule of thumb for this (ten times the change in the US-German 10-year spread, sign reversed, against EUR/USD). It was right in 2 of 4 episodes, and both misses had the wrong <em>sign</em>.
   </p>
 
   <details class="tl-section-collapse">
@@ -1028,10 +1057,16 @@
     <tr><th>MOVE level</th><th>Read (as taught)</th></tr>
     <tr><td>&lt; 80</td><td>Low volatility: calm bond market, stable rate expectations</td></tr>
     <tr><td>80–120</td><td>Normal uncertainty range</td></tr>
-    <tr><td>120–150</td><td>Elevated: rising rate uncertainty; watch for equity spillover</td></tr>
-    <tr><td>&gt; 150</td><td>High stress: bond turmoil; equities typically follow</td></tr>
+    <tr><td>120–150</td><td>Elevated: rising rate uncertainty</td></tr>
+    <tr><td>&gt; 150</td><td>High stress: bond turmoil, usually with equity stress at the same time</td></tr>
   </table></div>
-  <p>The course adds that MOVE spikes often precede VIX spikes, and that March 2023 (the Silicon Valley Bank failure) saw MOVE at extremes before equities fully reacted. These are the course's observations, not tested here.</p>
+  <p>The course adds that MOVE often spikes before the VIX, and points to March 2023 (the Silicon Valley Bank failure). That week is one episode.</p>
+  <!-- DESK:START -->
+  <div class="tl-verdict null" data-evidence="move-leads-vix" data-evidence-date="2026-12-18">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>MOVE does not lead the VIX.</strong> 5,873 days from 2002 to 2026, at 1, 5 and 20 days ahead: 0 of 12 pre-registered checks passed. The two rise and fall <em>together</em> (same-day correlation +0.24, and +0.34 in the recent half). Read a high MOVE as "bonds are stressed today", not as "stocks are next".</span>
+  </div>
+  <!-- DESK:END -->
   </details>
 
   <h3>The bond-first framework and the 5-minute scan</h3>
@@ -1042,7 +1077,7 @@
       <li><strong>What are yields doing?</strong> Rising is a headwind for growth and long-duration assets.</li>
       <li><strong>What is the curve saying?</strong> Flattening or inverting means caution.</li>
       <li><strong>What are credit spreads doing?</strong> Widening is a risk-off warning.</li>
-      <li><strong>What is MOVE doing?</strong> Elevated means expect equity volatility.</li>
+      <li><strong>What is MOVE doing?</strong> Elevated means rates are uncertain now, and equity volatility is usually up with it.</li>
       <li><strong>Any divergence?</strong> Bonds warning while stocks rally means be sceptical.</li>
     </ol>
     <p><strong>The daily 5-minute fixed-income scan</strong> (the course says this context "shapes the entire trading day"):</p>
@@ -1058,9 +1093,9 @@
   </div>
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="yields-to-fx-direction" data-evidence-date="2026-08-23">
+  <div class="tl-verdict null" data-evidence="yields-to-fx-direction" data-evidence-date="2026-11-28">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>yields-to-fx-direction: NULL.</strong> Yield moves did not predict the next-period direction of FX or indices; the relationship is real only in the same bar. The five-question scan above describes the market's current state; as a forecast of where a pair or an index goes next it is not supported by the desk's tests, and the claim that credit moves first is not settled either (credit-leads-equities: banked null, reopened by a code audit, Section 05).</span>
+    <span><strong>Yield moves did not say where a currency goes next.</strong> In the same bar the link is real (USD/JPY against the 10-year, +0.50). Looking ahead, 3 of 378 currency checks passed, against about 19 expected from luck alone (exploratory, re-run in November 2026 after fixing two date errors). So the scan above describes the market now. It is not a forecast.</span>
   </div>
   <!-- DESK:END -->
 
@@ -1131,13 +1166,13 @@
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Price and yield are opposites.</strong> Master this or nothing else makes sense. A fixed coupon plus a falling price is a rising yield, by arithmetic.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Duration is rate sensitivity.</strong> \(\Delta P/P \approx -D\,\Delta y\); a 10-year note loses about 4% when yields rise half a point. Growth stocks are long-duration assets, which explains much of 2022.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Duration is rate sensitivity.</strong> \(\Delta P/P \approx -D\,\Delta y\); a 10-year note loses about 4% when yields rise half a point. DV01 is the same fact in money per basis point, and it is how two bonds are sized against each other. Growth stocks are long-duration assets, which explains much of 2022.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Convexity is the correction.</strong> The curve bends above the duration line, so duration overstates losses and understates gains, and the error grows with the size of the move and the length of the bond.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Real yield = nominal − breakeven.</strong> Decompose every nominal move: gold and growth stocks respond to the real yield, so a nominal rise that is all breakeven is a different story.</span></div>
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Read direction and speed.</strong> For credit spreads, +50 bp in a week matters more than a slow drift; for the curve, the shape and the move (steepener or flattener, bull or bear) carry the message.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Read direction and speed.</strong> For credit spreads, +50 bp in a week matters more than a slow drift; for the curve, name the spread you mean and use both words of the move (bull or bear, steepener or flattener).</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The curve is a warning, not a timer.</strong> The course says inversion preceded every US recession in 50+ years, with a variable 6 to 24 month lead; that is a handful of episodes, and the claim does not run forward with certainty.<!-- DESK:START --> The desk's pre-registered test found six recessions in ten inversions and no separation of equity returns from a control.<!-- DESK:END --></span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Rate differentials drive FX in the same window, with exceptions.</strong> The 2-year spread is the course's key metric, but haven flows, intervention, balance-of-payments crises and extreme positioning can override it.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"Bonds lead, equities follow" is a framework, not a result.</strong> The cascade and the 5-minute scan describe the state of the market today; they have not been shown to forecast tomorrow's move.<!-- DESK:START --> The desk's tests of credit leading equities and of yields predicting FX and index direction both came back null.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"Bonds lead, equities follow" is a framework, not a result.</strong> The cascade and the 5-minute scan describe the state of the market today; they have not been shown to forecast tomorrow's move.<!-- DESK:START --> The desk's tests of credit leading equities, MOVE leading the VIX and yields predicting FX direction all came back null.<!-- DESK:END --></span></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 11</span></div>
@@ -1183,7 +1218,7 @@
   <details class="tl-section-collapse">
   <summary><h2>Further reading</h2></summary>
   <ul class="tl-refs">
-    <li>Colez Trades, <em>Quant &amp; Macro course</em>, Lesson 4 — the framework taught here: bond maths, the curve, credit spreads, TIPS, yields and FX, and bonds leading equities.</li>
+    <li>Colez Trades, <em>Quant &amp; Macro course</em>, Lesson 4 of the earlier edition, and Lessons 4 and 5 of the December 2026 edition — the framework taught here: bond maths, the curve, credit spreads, TIPS, yields and FX, and bonds leading equities.</li>
     <li>Frank J. Fabozzi, <em>Fixed Income Mathematics</em> — the standard reference for price, yield, duration and convexity formulas.</li>
     <li>Bruce Tuckman and Angel Serrat, <em>Fixed Income Securities: Tools for Today's Markets</em>, Wiley — duration, convexity and the term structure from a practitioner's angle.</li>
     <li>Arturo Estrella and Frederic S. Mishkin, <em>The Yield Curve as a Predictor of U.S. Recessions</em>, Current Issues in Economics and Finance, Federal Reserve Bank of New York, 1996 — the research behind the recession-warning claim, including the case for the 3-month to 10-year spread.</li>

@@ -36,8 +36,9 @@
   <p class="tl-dek">How risk regimes, central-bank liquidity and scheduled institutional flows push prices, and why positioning decides how violently news lands. Part 2 of 2 of Lesson 2; part 1 covered the flow hierarchy and rates.</p>
   <div class="tl-meta">
     <span class="tl-status course">COURSE NOTES — framework as taught, not a backtested strategy</span>
-    <span>~25 min read</span>
+    <span>~28 min read</span>
     <span>Prereqs: <a href="qm-2-what-moves-markets.html">Lesson 2, part 1: The Flow Hierarchy and Rates</a></span>
+    <span>Updated against the course's December 2026 edition</span>
   </div>
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
@@ -64,6 +65,7 @@
     <div class="tl-tldr-label">TL;DR</div>
     <ul>
       <li>Markets switch between risk-on and risk-off, and in stress correlations converge towards 1: ten assets that diversify to about 61% of one asset's volatility at a correlation of 0.3 only get to 95% at 0.9. Check the regime (VIX level and structure, credit spreads, yen and franc, stock-bond correlation) before the trade thesis.</li>
+      <li><strong>There is a third case.</strong> When the worry is inflation or interest rates, stocks and Treasuries fall together and the usual shelter leaks. In 2022 the S&amp;P 500 lost 18.1% and US bonds about 13%.</li>
       <li>Liquidity, not just fundamentals, sets the tide. The course case is March 2020: the worst quarter of GDP on record, yet equities bottomed on the day the Fed promised to buy in the amounts needed (the press called it unlimited QE).</li>
       <li>Institutions rebalance, expire options and window-dress on a calendar, and mandates force them to. A 60/40 fund whose stocks gain 5% against flat bonds drifts to 61.2/38.8 and must sell about 1.2% of the portfolio. Know the calendar so you are not the liquidity for someone's forced trade.</li>
       <li>News explains moves after the fact; positioning tells you how violently a move can happen. Crowding is stored energy and a catalyst releases it. <strong>Real-world episode:</strong> GameStop, January 2021, short interest above 100% of the float and a price that rose many-fold in weeks with the business unchanged.</li>
@@ -131,7 +133,37 @@
     <tr><td>Carry trades</td><td>Strategy</td><td class="qmw-up" id="qmw-reg-r10">▲ profitable</td><td id="qmw-reg-s10">Stated</td></tr>
   </table></div>
   <p class="tl-hint">Green: moves with the regime's winners (or is the regime's signature, like the VIX). Red: the side being sold. "Stated" means the course says it; "Mirror" means I inferred it as the opposite of the stated list.</p>
-  <div class="tl-hint" id="qmw-reg-note">Risk-on: VIX below about 18, credit spreads tightening, EM outperforming developed markets. Stock and bond prices can even fall together if rates are normalising higher.</div>
+  <div class="tl-hint" id="qmw-reg-note">Risk-on: VIX below about 18, credit spreads tightening, EM outperforming developed markets. If stocks and bonds are falling together, this is neither regime: see the third case below.</div>
+
+  <h3>The third case: stocks and bonds fall together</h3>
+  <p>
+    The table assumes the fear is about <strong>growth</strong>. Then investors want safety, and a government bond is safe. But sometimes the fear is <strong>inflation or higher interest rates</strong>. Higher rates cut the price of a bond directly, and they cut the price of a share too, because future profits are worth less today. Now both halves of a balanced fund fall for the same reason.
+  </p>
+  <div class="tl-table"><table>
+    <tr><th></th><th>Growth scare</th><th>Inflation or rates scare</th></tr>
+    <tr><td>Stocks</td><td class="qmw-down">▼ fall</td><td class="qmw-down">▼ fall</td></tr>
+    <tr><td>Treasuries</td><td class="qmw-up">▲ rise</td><td class="qmw-down">▼ fall</td></tr>
+    <tr><td>Dollar</td><td class="qmw-up">▲ tends to rise</td><td class="qmw-up">▲ tends to rise</td></tr>
+    <tr><td>Gold</td><td class="qmw-up">▲ tends to rise</td><td>either way</td></tr>
+    <tr><td>Does a 60/40 mix protect you?</td><td>Partly</td><td>Hardly at all</td></tr>
+  </table></div>
+  <div class="tl-story">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>2022, when the safe half was not safe</h3>
+    <p>
+      Inflation was the worry and the Fed was raising rates fast. The S&amp;P 500 returned −18.1% including dividends, and the broad US bond index lost about 13%. A simple 60/40 mix comes out near \(0.6 \times (-18.1) + 0.4 \times (-13) = -16.1\%\). The bonds barely helped.
+    </p>
+    <p style="margin-bottom:0">
+      It also happens for days inside an ordinary panic. From 9 to 18 March 2020 the S&amp;P 500 fell 12.7% while the 10-year Treasury yield <em>rose</em> from 0.54% to 1.18%, so Treasuries fell as well. Everyone was selling whatever they could to raise cash. (Yields and index: FRED daily data.)
+    </p>
+  </div>
+  <p>So "risk-off" is not enough of an answer. Ask <strong>what the fear is about</strong>. Whether bonds rise or fall on a bad day for stocks is the quickest clue.</p>
+  <!-- DESK:START -->
+  <div class="tl-verdict context" data-evidence="stock-bond-flip" data-evidence-date="2026-09-17">
+    <span class="tl-verdict-tag">Context, not a signal</span>
+    <span><strong>How long does "falling together" last?</strong> By a 20-day measure, 71 episodes since 2008, taking up 17% of days. Half were over within 5 sessions. Only 36 were clean enough to study, too few to say what tends to follow.</span>
+  </div>
+  <!-- DESK:END -->
 
   <h3>The correlation problem</h3>
   <p>
@@ -309,7 +341,7 @@
   <div class="tl-section-mark"><span>Section 02</span></div>
   <h2>Central-bank liquidity regimes</h2>
   <p>
-    The course calls liquidity the dominant variable in modern markets: <em>"don't fight the Fed" isn't wisdom, it's mathematics.</em> Liquidity is the amount of money in the financial system. More money means higher asset prices; less means lower.
+    The course calls liquidity the dominant variable in modern markets: <em>"don't fight the Fed" isn't wisdom, it's mathematics.</em> Liquidity is the amount of money in the financial system. The idea is that more of it tends to lift asset prices and less of it weighs on them. The December 2026 edition is more careful, and calls net liquidity "a condition, not a signal".
   </p>
   <div class="tl-box intuition">
     <div class="tl-icon-badge blue">💡</div>
@@ -455,7 +487,7 @@
     <div class="tl-box-label">Try it yourself</div>
     <h3>How big is the month-end sale?</h3>
     <p>
-      The course's example is stocks +5% against flat bonds and a drift to "62/38". Doing the arithmetic gives a slightly smaller drift, so the calculator starts there. Set the three inputs and read what a fund of any size has to trade.
+      Take the course's example: a $10bn fund, $6bn in stocks and $4bn in bonds. Stocks gain 5%, bonds are flat. Now it holds $6.3bn of stocks in a $10.3bn fund, which is 61.2%. The target is 60% of $10.3bn, or $6.18bn, so it sells <strong>$120m</strong> of stocks and buys $120m of bonds. The better stocks did, the more it must sell. The calculator starts there; set the three inputs yourself.
     </p>
     <div class="tl-controls">
       <div class="tl-control">
@@ -477,13 +509,13 @@
     <div class="tl-readout">
       Equity return needed for equities to drift 5 points above target (bonds as set): <b id="qmw-reb-need">23.81%</b>
     </div>
-    <div class="tl-hint">With the course's numbers (+5% stocks, flat bonds), the weight reaches 61.2/38.8, not 62/38. A 62/38 split needs about +8.8% for equities, and the 65% of the course's "rally to 65%" needs +23.8%. The direction and the mechanism are unchanged; only the size is smaller than the notes suggest.</div>
+    <div class="tl-hint">The first edition of the course rounded this drift to 62/38. The December 2026 edition gives 61.2%, which is right: 62/38 would need stocks to gain about 8.8%, and the 65% mentioned above needs +23.8% in one month against flat bonds. The $120m is 1.2% of the $10bn the fund started with and 1.17% of the $10.3bn it has now.</div>
   </div>
 
   <h3>Options expiration</h3>
   <ul>
     <li>Monthly options expire on the third Friday.</li>
-    <li><strong>Pin risk.</strong> Prices gravitate towards strikes with high open interest into expiry. This is hedging mechanics, not news.</li>
+    <li><strong>Pin risk (as taught).</strong> Prices are said to gravitate towards strikes with high open interest into expiry, through hedging rather than news.<!-- DESK:START --> We did not find this in the markets we tested; see below.<!-- DESK:END --></li>
     <li><strong>Gamma squeeze.</strong> Dealer hedging near expiry can amplify moves in either direction, in self-reinforcing loops.</li>
   </ul>
   <p>
@@ -526,7 +558,7 @@
       <div class="tl-readout">
         Third Friday (OpEx): <b id="qmw-cal-third">Friday 16 October</b> · last three trading days: <b id="qmw-cal-mend">28–30 October</b>
       </div>
-      <div class="tl-readout" id="qmw-cal-today">Third Friday: monthly options expire (OpEx). Pin risk and dealer hedging dominate; real moves often come the week after.</div>
+      <div class="tl-readout" id="qmw-cal-today">Third Friday: monthly options expire (OpEx). As taught: pin risk and dealer hedging dominate, and real moves often come the week after.</div>
       <div class="tl-legend"><span><i style="background:var(--blue);opacity:.5"></i> OpEx week (Monday to third Friday)</span><span><i style="background:var(--blue)"></i> third Friday</span><span><i style="background:var(--amber)"></i> last three weekday trading days</span></div>
       <div class="tl-chart-caption">
         The calendar is real arithmetic; the flows it points to are the course's account. Whether those flows move prices is a separate, testable question, taken up in the verdict below.
@@ -541,10 +573,22 @@
     <span class="tl-verdict-tag">Desk test: nothing found</span>
     <span><strong>"After a strong month, rebalancing sells stocks in the last two or three sessions."</strong> SPX500 2007 to 2026, 229 months: after top-quintile months the last three sessions returned +0.11% (interval −0.32 to +0.50), negative 47% of the time. After bottom-quintile months they returned +0.65%; in ordinary months −0.06%. No month-end drag to trade or to warn about. The mechanism is arithmetic; its price footprint, on this test, is not visible.</span>
   </div>
+  <div class="tl-verdict validated" data-evidence="forecast-miss-month-end-fx" data-evidence-date="2026-10-27">
+    <span class="tl-verdict-tag">Desk test: held up</span>
+    <span><strong>Currencies do move more at month-end.</strong> On the last two and first two sessions of a month, seven dollar pairs ranged about 7% beyond our forecast. That is how far they travel, not which way.</span>
+  </div>
+  <div class="tl-verdict null" data-evidence="expiry-cut-pin" data-evidence-date="2026-12-22">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>"Price is pulled to the biggest strike into expiry."</strong> 1,180 CME option expiries in ten markets: the drift towards the strike in the last two hours was +0.010 of a normal day's move, interval −0.027 to +0.047. The options on the S&amp;P 500 index itself and on single stocks were not tested.</span>
+  </div>
+  <div class="tl-verdict underpowered" data-evidence="opex-cycle-range" data-evidence-date="2026-10-19">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>"The week after OpEx is the wilder one."</strong> 124 monthly cycles on four US indices: ranges in the week after were a little wider than in the week before (+0.055 in log terms), but the interval, −0.014 to +0.124, includes zero.</span>
+  </div>
   <div class="tl-verdict untested">
     <span class="tl-verdict-tag">Not tested here</span>
-    <span><strong>OpEx pin risk, the week-after-OpEx effect, September weakness and the year-end rally.</strong> Taught as patterns; none has a registered test here.
-    <div class="tl-howtotest"><strong>How to test it:</strong> compare OpEx-week and next-week ranges since 2007 with matched ordinary weeks; for seasonality, rank September and November–December against the other months with a multiple-comparison correction across all twelve. Gate: the effect holds in both halves and survives that correction.</div></span>
+    <span><strong>September weakness and the year-end rally.</strong> Taught as patterns; neither has a registered test here.
+    <div class="tl-howtotest"><strong>How to test it:</strong> rank September and November–December against the other months with a multiple-comparison correction across all twelve. Gate: the effect holds in both halves and survives that correction.</div></span>
   </div>
   <!-- DESK:END -->
 
@@ -747,11 +791,12 @@
   <div class="tl-section-mark"><span>Section 07</span></div>
   <h2>Key Takeaways</h2>
   <div class="tl-takeaways">
-    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Know your regime.</strong> Risk-on and risk-off are distinct states; correlations rise in stress (ten assets: 61% of one asset's volatility at 0.3, 95% at 0.9). Check VIX structure and credit spreads daily; three or more warnings means cut gross exposure before analysing single positions.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Know your regime.</strong> Risk-on and risk-off are distinct states; correlations rise in stress (ten assets: 61% of one asset's volatility at 0.3, 95% at 0.9). Check VIX structure and credit spreads daily; on the course's checklist, three or more warnings means cut gross exposure before analysing single positions.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Ask what the fear is about.</strong> In a growth scare Treasuries usually rise and cushion stocks. In an inflation or rates scare both fall, as in 2022, and the cushion is gone.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Liquidity sets the tide.</strong> Track the Fed balance sheet, the RRP and the TGA weekly, and do not fight the flow. March 2020 is the flagship case.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Flows are mechanical.</strong> Month-end, OpEx and reconstitution create forced trades. A 60/40 fund after a +5% equity month sells about 1.2% of its portfolio. Do not provide liquidity to scheduled flows unless you are paid to.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Position before narrative.</strong> Extreme positioning plus a catalyst makes a violent move. Check COT, flows and options positioning before trading headlines.</span></div>
-    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The figures are exemplars.</strong> Correlations, QE magnitudes and regime thresholds are typical ranges from the course, not constants. The month-end example also drifts to 61.2/38.8, not 62/38.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The figures are exemplars.</strong> Correlations, QE magnitudes and regime thresholds are typical ranges from the course, not constants.</span></div>
     <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The mechanisms are real; the trades are not shown.</strong> Whether crowded positioning predicts direction and whether a month-end drag exists are separate questions from whether the mechanisms exist, and the course states them as lessons, not as measured results.<!-- DESK:START --> On this desk's data each of those came back null; see the verdict boxes above.<!-- DESK:END --></span></div>
   </div>
 
@@ -772,13 +817,20 @@
   <details class="tl-quiz">
     <summary>Q3. A 60/40 fund's stocks gain 5% in a month while bonds are flat. What weights does it hold, and what does it have to trade?</summary>
     <div class="tl-answer">
-      The equity sleeve is \(0.60 \times 1.05 = 0.63\), the bond sleeve is 0.40, the total is 1.03, so equities are \(0.63/1.03 = 61.17\%\) and bonds 38.83%. The fund sells \(61.17 - 60 = 1.17\%\) of the portfolio, about $1.17bn on $100bn, selling winners and buying losers. The course's example rounds the drift to 62/38, which would take about an 8.8% equity gain.<!-- DESK:START --> On this desk's data, though, the last three sessions after the strongest months did not show a drag (+0.11%, interval −0.32% to +0.50%), so the mechanism is real arithmetic without a visible footprint.<!-- DESK:END -->
+      The equity sleeve is \(0.60 \times 1.05 = 0.63\), the bond sleeve is 0.40, the total is 1.03, so equities are \(0.63/1.03 = 61.17\%\) and bonds 38.83%. The fund sells \(61.17 - 60 = 1.17\%\) of the portfolio, about $1.17bn on $100bn, selling winners and buying losers. For a fund that began at $10bn, that is $120m. The first edition of the course rounded the drift to 62/38, which would take about an 8.8% equity gain; the new edition gives 61.2%.<!-- DESK:START --> On this desk's data, though, the last three sessions after the strongest months did not show a drag (+0.11%, interval −0.32% to +0.50%), so the mechanism is real arithmetic without a visible footprint.<!-- DESK:END -->
     </div>
   </details>
   <details class="tl-quiz">
     <summary>Q4. The same jobs report is written up as "Stocks rally on strong jobs data" one day and "Stocks fall on hot jobs" another. What question do professionals ask instead, and what does a crowded position tell you?</summary>
     <div class="tl-answer">
       They ask how the market is positioned and whether the news will force repositioning, because a headline is written after the move and has no predictive value on its own. A crowded position tells you how violent a move can be once a catalyst arrives (the magnitude scales with the crowding, as in GameStop), not which way. Positioning says who has to act if they are wrong, not what the market does next.<!-- DESK:START --> This desk's one registered test of crowded positioning as a direction signal was a null.<!-- DESK:END -->
+    </div>
+  </details>
+
+  <details class="tl-quiz">
+    <summary>Q5. Stocks are down 2% today. On day A, Treasury prices are up. On day B, they are down as well. What is each day telling you, and which one hurts a 60/40 fund more?</summary>
+    <div class="tl-answer">
+      Day A looks like a growth scare: money is leaving stocks for the safety of government bonds, so the bond half cushions the fall. Day B looks like an inflation or rates scare (or a scramble for cash, as in mid-March 2020): higher yields push both prices down, so nothing cushions. Day B hurts the 60/40 fund more. One day is only a hint; the course's advice is to check the stock-bond correlation over a recent window.
     </div>
   </details>
 
@@ -844,7 +896,7 @@
       ['▲ profitable', '▼ unwind', 0, 'Stated', 'Stated']
     ];
     var NOTE = {
-      on: 'Risk-on: VIX below about 18, credit spreads tightening, EM outperforming developed markets. Stock and bond prices can even fall together if rates are normalising higher.',
+      on: 'Risk-on: VIX below about 18, credit spreads tightening, EM outperforming developed markets. If stocks and bonds are falling together, this is neither regime: see the third case below.',
       off: 'Risk-off: capital exits equities, EM, credit, oil and the Australian dollar for Treasuries, yen, franc, gold and dollar cash. Gold and Treasuries both rising is the classic flight to quality.'
     };
     function set(mode){
@@ -987,7 +1039,7 @@
       $('qmw-cal-third').textContent = 'Friday ' + tf + ' ' + MN[m - 1];
       $('qmw-cal-mend').textContent = me[0] + '–' + me[2] + ' ' + MN[m - 1];
       var parts = [];
-      if (d === tf) parts.push('Third Friday: monthly options expire (OpEx). Pin risk and dealer hedging dominate; real moves often come the week after.');
+      if (d === tf) parts.push('Third Friday: monthly options expire (OpEx). As taught: pin risk and dealer hedging dominate, and real moves often come the week after.');
       else if (d >= tf - 4 && d < tf) parts.push('OpEx week: hedging flows, not information. Reduce directional bets into Friday.');
       else if (d > tf && d <= tf + 7) parts.push('The week after OpEx: the course says real moves often happen now.');
       if (me.indexOf(d) >= 0) parts.push('Month-end window (last three trading days): after a strong month, rebalancing from equities into bonds can lean against the rally. Do not chase breakouts.');
