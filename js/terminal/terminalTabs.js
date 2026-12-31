@@ -1127,9 +1127,9 @@ async function drawThesisReality(box, date = null, auto = false) {
   const [r, sc, ruEnv] = await Promise.all([getJson(`/api/thesis-reality${date ? `?date=${date}` : ''}`), date && !auto ? null : getJson('/api/desk-score'), getJson('/api/core/range-used').catch(() => null)]);
   const t = r?.tally, d = r?.day;
   // WHY THIS RANGE FIGURE IS NOT THE SITE'S 50% (2026-12-29: "32% · calibrated ≈ 50%" here, 52% on Markets, the reason only on Record). This record scores the
-  // forecaster's older median line (hl_median), which runs wide; the site's range figures use the fitted median (the core's range-used check counts both). Both are said where either is printed.
+  // forecaster's older median line (hl_median), which runs wide; the site's range figures use the QLIKE lines' normal range since 2026-12-30, the fitted median only where they do not cover a market (the core's range-used check counts both). Both are said where either is printed.
   const ruChk = (ruEnv?.data ?? ruEnv)?.check, fitPct = Number.isFinite(ruChk?.fitted?.share) ? `${Math.round(ruChk.fitted.share * 100)}%` : null;
-  const rangeWhy = `This is the forecaster's older median line, which runs wide${Number.isFinite(ruChk?.older?.share) ? ` (the core counts it exceeded on ${Math.round(ruChk.older.share * 100)}% of its market-days)` : ''}. The site's figure is the fitted median line${fitPct ? `: exceeded on ${fitPct} of ${Number(ruChk.fitted.n).toLocaleString('en-GB')} market-days (target 50%)` : ' (target 50%)'}, the one on Markets, Assets.`;
+  const rangeWhy = `This is the forecaster's older median line, which runs wide${Number.isFinite(ruChk?.older?.share) ? ` (the core counts it exceeded on ${Math.round(ruChk.older.share * 100)}% of its market-days)` : ''}. The site's figures use the QLIKE lines since 30 Dec 2026. Before that they used the fitted median line${fitPct ? `: exceeded on ${fitPct} of ${Number(ruChk.fitted.n).toLocaleString('en-GB')} market-days (target 50%)` : ' (target 50%)'}.`;
   // 25 December and 1 January have no session: the newest day is never one of them by default (site review, 2026-12-27: the panel opened on Christmas Day as a wall of
   // dashes, called "a counted day"). Picked by hand it still opens, and says the markets were closed.
   const shutDay = d ? boardClosed(d.date) : null;
