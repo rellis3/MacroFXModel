@@ -6,7 +6,7 @@
 Cut on 2026-12-31 from 787 lines (owner: "yes cut the 787-line rules file down"), so that sessions stop choosing
 between conflicting versions. Only rules still in force are here, each in one place. The full old text is
 `plans/archive/RULES_FILE_FULL_2026-12-31.md` (history, never guidance). The environment variable table is now
-`MD files/ENV_VARS.md`; the module map is `MODULE_MAP.md` (generated; the old hand-kept brick registry is archived); the layered core is
+`MD files/ENV_VARS.md`; the data map is `DATA_MAP.md` (generated); the module map is `MODULE_MAP.md` (generated; the old hand-kept brick registry is archived); the layered core is
 `plans/CORE_BRAIN_ARCHITECTURE.md`. Taken out as retired: the Level/Vote Atlas pair checklist and live-parity notes
 (those bots were deleted on 2026-12-06), the volatility-bot plan and COG band notes and the HMM service notes (bots
 off, 2026-12-03), and the resolved `_resolvePython` history.
