@@ -96,7 +96,7 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
     if (mode === 'score') {
       data = await getJson('/api/multiverse/scorecard'); full = null; $('#rv-st').textContent = '';
       const F = (data?.forward?.days ?? []).filter(d => Number.isFinite(d.skillRange)), left = (data?.need ?? 60) - F.length, by = F.length ? doneBy(F.at(-1).date, left) : null, wf = data?.walkforward;
-      $('#rv-words').textContent = data?.ok ? `The same for every market. ${scorecardWords(data)}${wf?.start && wf?.end ? ` The history checks use sessions from ${wf.start} to ${wf.end}.` : ''}${F.length ? ` The live record's last scored day is ${F.at(-1).date}${by ? `; at one session a weekday it is complete around ${by}` : ''}.` : ''}` : (data?.error ?? ''); paint(); return;
+      $('#rv-words').textContent = data?.ok ? `The same for every market. ${scorecardWords(data)}${wf?.start && wf?.end ? ` The history checks use sessions from ${wf.start} to ${wf.end}.` : ''}${F.length ? ` The live record's last scored day is ${F.at(-1).date}${by ? `; at one session a weekday it is complete around ${by}` : ''}.` : ''}` : (data?.error ?? ''); say(null, $('#rv-words').textContent); $('#rv-words').textContent = ''; paint(); return;
     }
     if (mode === 'book') {
       data = await getJson('/api/multiverse/book'); full = null; $('#rv-st').textContent = '';
@@ -104,7 +104,7 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
       if (data?.ok) data.legs = (data.legs ?? []).map(l => ({ ...l, inst: LIB_OF[l.inst] ?? l.inst }));
       $('#rv-words').textContent = data?.ok ? `The same for every market. ${bookWords(data)} "Effective" is the number of sessions the weighting leaves; each past session is used twice, once mirrored, so it can be higher than the count of sessions.` : (data?.error ?? '');
       if (data?.ok && data.legs.length) { const f = v => fmtPrice(v, v), R = v => (Number.isFinite(v) ? `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}R` : '–'); $('#rv-legs').hidden = false; $('#rv-legs').innerHTML = `<summary>All ${data.legs.length} trades: entry, stop, price now, size and result so far</summary><div class="muted"><span>trade</span><span>entry</span><span>stop</span><span>now</span><span title="The share of a full position the book holds in this trade">size</span><span title="The result so far as if the trade were held at full size">so far, at full size</span><span title="The same result times the size: what it adds to the book. The picture and the figures above use this one">in the book</span></div>${data.legs.map(l => `<div><span>${l.side > 0 ? 'long' : 'short'} ${esc(l.inst)}</span><span>${f(l.entry)}</span><span>${f(l.stop)}</span><span>${f(l.price)}</span><span>×${Number.isFinite(l.size) ? l.size : 1}</span><span>${R(l.openR / (l.size || 1))}</span><span>${R(l.openR)}</span></div>`).join('')}`; }
-      paint(); return;
+      say(null, $('#rv-words').textContent); $('#rv-words').textContent = ''; paint(); return;
     }
     pick = -1; $('#rv-why').style.display = 'none';
     data = await getJson(`/api/multiverse/cloud?inst=${encodeURIComponent(inst)}&levels=${lv}&paths=160${mode === 'live' ? '' : `&at=${mode}`}`);
