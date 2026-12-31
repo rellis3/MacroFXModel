@@ -52,3 +52,31 @@ from the baseline (214) is read on the laptop with the assistant message just be
 
 Ties go to the earlier letter that fits. Sorted by readers given only this table, the owner message and the assistant message
 before it. Reported as totals per cause (excluding X), with the share of X as the match's precision. Owner words stay on the laptop.
+
+### Result (sorted 2026-12-31)
+
+196 flagged messages (the baseline's flags up to the moment it was taken, 13:40 UTC) were sorted by two readers, 98 each, given
+only the table above and the two texts. 61 of the 196 codes are marked low confidence. A hand check of 14 codes agreed with 13;
+the one disagreement was a new request coded as a fault.
+
+| Cause | Count | Share of real corrections |
+|---|---:|---:|
+| H Did it wrong (a bug, a wrong number, a wrong page, a fault in a recording) | 23 | 29% |
+| C Misread what the owner meant | 18 | 23% |
+| A Part of the ask dropped | 16 | 20% |
+| B Own agenda / drifted | 7 | 9% |
+| G Broke a standing rule or decision | 7 | 9% |
+| F Hard to follow | 4 | 5% |
+| E Overclaim | 3 | 4% |
+| D Old thing brought back | 1 | 1% |
+| **Real corrections** | **79** | |
+| X Not a correction (pasted material, ordinary use of the word) | 117 | |
+
+- **Precision of the keyword match:** 79 of 196, 40%: lower than the earlier sample read (about half).
+- **What it points to.** Three causes carry 72%: the work had a fault (H), the owner was misread (C), part of the ask was dropped (A).
+  An old item coming back (D) is rare, so stale notes and plans are not the main problem, whatever the 31 Dec tidy assumed.
+- **Fixes, 2026-12-31:** for C, a one-line read-back of a short or two-way reply, and `plans/GLOSSARY.md` (root `CLAUDE.md`,
+  "Finish what was asked"). For A, the checklist rule of the same day. For H, the push guard now runs the tests of the files
+  being pushed; nothing yet checks a page, a number or a recording by eye before it is called done.
+- **Caveats:** two readers with different leanings (one coded more C, the other more A and H), 31% low confidence, and causes
+  read from two texts only. The re-measure counts the rate; re-sort the later flags with this same table to see if the mix moves.

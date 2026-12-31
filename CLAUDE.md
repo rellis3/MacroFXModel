@@ -16,6 +16,9 @@ read before strategy or backtest work). The story behind each rule is in `plans/
   (why), or **skipped** (why). Nothing is dropped silently. This includes the asks inside one message and any still
   open from earlier in the session, including after a summary.
 - Answer the question that was asked first. If you went somewhere else on the way, say so in one line.
+- When a reply is short or could mean two things ("1,2 archive", "yes"), say in one line how you read it, then act. A name or
+  phrase you do not know: look in `plans/GLOSSARY.md` before guessing. Misreading the owner is the second most common
+  reason they have had to correct a session (`plans/CORRECTION_BASELINE.md`).
 
 ## Finding your way
 

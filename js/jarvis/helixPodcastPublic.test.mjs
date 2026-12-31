@@ -212,3 +212,19 @@ test('the transcript with speakers: sent after the episode, marked on its row, s
     for (const id of ['2026-11-27-morning', '2026-11-27-podcast-weekly', 'nope-not-there']) { const x = await fetch(`${s2.base}/api/helix/podcast/public/transcript/${id}`); assert.equal(x.status, 404, id); await x.arrayBuffer(); }
   } finally { s2.close(); }
 });
+
+test('a new description for a published episode: owner token only, the row keeps everything else (2026-12-31)', async () => {
+  const old = process.env.HELIX_PODCAST_SECRET; process.env.HELIX_PODCAST_SECRET = 'describe-test-secret-1';
+  const s = await server();
+  const post = (body, tok) => fetch(`${s.base}/api/helix/podcast/describe`, { method: 'POST', headers: { 'content-type': 'application/json', ...(tok ? { 'X-Auth-Token': tok } : {}) }, body: JSON.stringify(body) });
+  const id = '2026-11-26-podcast-flash-cpi', desc = 'Paper Teardown: "A paper" (2020). Source: A One (2020), SSRN. SSRN 1234567. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1234567';
+  try {
+    const before = JSON.parse(JSON.stringify(s.r2.json.get('helix/podcast/index.json').episodes.find(e => e.id === id)));
+    for (const tok of [null, 'wrong-token-entirely']) { const r = await post({ id, desc }, tok); assert.equal(r.status, 401); await r.arrayBuffer(); }
+    const gone = await post({ id: '2026-11-01-podcast-weekly', desc }, 'describe-test-secret-1'); assert.equal(gone.status, 404); await gone.arrayBuffer();
+    const bad = await post({ id, desc: 'short' }, 'describe-test-secret-1'); assert.equal(bad.status, 400); await bad.arrayBuffer();
+    const ok = await post({ id, desc: ` ${desc}\n` }, 'describe-test-secret-1'); assert.equal(ok.status, 200); assert.equal((await ok.json()).desc, desc);
+    const after = s.r2.json.get('helix/podcast/index.json').episodes.find(e => e.id === id);
+    const { desc: now, ...rest } = after, { desc: _was, ...kept } = before; assert.deepEqual(rest, kept, 'only the description changed'); assert.equal(now, desc);
+  } finally { s.close(); if (old === undefined) delete process.env.HELIX_PODCAST_SECRET; else process.env.HELIX_PODCAST_SECRET = old; }
+});

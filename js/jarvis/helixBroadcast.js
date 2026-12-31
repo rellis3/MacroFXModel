@@ -345,6 +345,28 @@ export async function mount(app, deps) {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 
+  // A NEW DESCRIPTION for an episode already published (owner 2026-12-31: the paper's source and link put on the latest Paper Teardown). Owner token only; the
+  // audio, title, chapters and transcript are untouched. Body { id, desc }: desc is plain text, 600 characters at most, the same limit as the upload's.
+  app.post('/api/helix/podcast/describe', express.json({ limit: '8kb' }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!ownerToken(req.get('X-Auth-Token'))) return res.status(401).json({ ok: false, error: 'owner token required' });
+    if (!deps.r2?.configured?.()) return res.status(503).json({ ok: false, error: 'R2 is not configured on the server' });
+    const id = String(req.body?.id ?? ''), desc = String(req.body?.desc ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600);
+    if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,60}$/.test(id) || desc.length < 10) return res.status(400).json({ ok: false, error: 'id and a desc of 10 to 600 characters are needed' });
+    try {
+      const r = await update(async () => {
+        const idx = await readForWrite(deps.r2, `${R2_PREFIX}index.json`);
+        const ep = (idx?.episodes ?? []).find(e => e.id === id);
+        if (!ep) return { status: 404, error: 'no such episode' };
+        const was = ep.desc ?? null; ep.desc = desc;
+        await deps.r2.putJSON(`${R2_PREFIX}index.json`, idx);
+        return { status: 200, was };
+      });
+      if (r.status !== 200) return res.status(r.status).json({ ok: false, error: r.error });
+      res.json({ ok: true, id, desc, was: r.was });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
+
   // /api/helix/podcast/public/... is the PUBLIC list (js/jarvis/helixPodcastPublic.js): skip to its routes whatever the mount order (a feed key is 16+ characters)
   const feedGate = (req, res, next) => { if (req.params.key === 'public') return next('route'); const fk = feedKey(); if (!fk || req.params.key !== fk || !deps.r2?.configured?.()) return res.status(404).end(); next(); };
   app.get('/api/helix/podcast/:key/feed.xml', feedGate, async (req, res) => {
