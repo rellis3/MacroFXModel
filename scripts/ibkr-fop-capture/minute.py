@@ -14,7 +14,9 @@ restart costs at most 15 minutes. Exit 0 = session done, outside the session, or
 Local: %LOCALAPPDATA%/MacroFX/fop_minute/ES/<date>.jsonl. R2: fop_minute/ES/<date>.json (the whole day, rewritten every minute since 2026-12-31, for the terminal's Order flow panel).
 Read it back: GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=minute. Analysis only: no bot reads it.
 
-    python minute.py              (run_minute.bat does this)
+Nasdaq (--root NQ, or MINUTE_ROOT=NQ) is its own process, connection, heartbeat, file and task since 2027-01-04: minute_core.MARKETS.
+
+    python minute.py              (run_minute.bat does this; run_minute_nq.bat for Nasdaq)
     python minute.py --test 3     three minutes now, whatever the time, kept local: checks the Gateway answers
 """
 import base64, gzip, json, os, sys, threading, time
@@ -24,7 +26,9 @@ import capture as C                       # its connection settings, R2 client, 
 from ib_insync import FuturesOption
 import minute_core as M
 
-ROOT = 'ES'
+ROOT = (sys.argv[sys.argv.index('--root') + 1] if '--root' in sys.argv else os.environ.get('MINUTE_ROOT') or 'ES').upper()
+MKT = M.MARKETS[ROOT]
+LOCK = C.LOCAL.parent / MKT['lock']
 SETTLE = 40
 OUT = C.LOCAL.parent / 'fop_minute'
 FIELDS = ['option', 'bid', 'ask', 'last', 'volume', 'open_interest', 'iv', 'gamma', 'buy_est', 'sell_est', 'unknown']
@@ -51,28 +55,28 @@ def main():
     day = M.session(now) or (now.astimezone(M.NY).strftime('%Y%m%d') if test else None)
     if not day:
         C.log('outside the New York session: nothing to do'); return 0
-    if C.MINUTE_LOCK.exists() and time.time() - C.MINUTE_LOCK.stat().st_mtime < M.LOCK_FRESH:
+    if LOCK.exists() and time.time() - LOCK.stat().st_mtime < M.LOCK_FRESH:
         C.log('already running'); return 0
     iso = f'{day[:4]}-{day[4:6]}-{day[6:]}'
     day_file = OUT / ROOT / (f'{iso}_test.jsonl' if test else f'{iso}.jsonl')
     day_file.parent.mkdir(parents=True, exist_ok=True)
-    C.MINUTE_LOCK.write_text(str(os.getpid()))
+    LOCK.write_text(str(os.getpid()))
     ib, up = C.IB(), None
     try:
         try:
-            ib.connect('127.0.0.1', int(os.environ.get('IB_PORT', 4002)), clientId=932, timeout=20)
+            ib.connect('127.0.0.1', int(os.environ.get('IB_PORT', 4002)), clientId=MKT['client'], timeout=20)
         except Exception as e:
             C.log('Gateway not reachable:', e); return 2
         ib.sleep(SETTLE)                 # a 15-minute round may be mid-batch with 90 lines: let that batch end, its next one sees the heartbeat and takes 60
         ib.RequestTimeout = C.LOOKUP_LIMIT
         ib.reqMarketDataType(3)
         fut = ch = None
-        for f in C.futures_for(ib, 'ES', 'ES', 'CME', None):
-            ch = M.pick_class(ib.reqSecDefOptParams('ES', 'CME', 'FUT', f.conId), day)
+        for f in C.futures_for(ib, ROOT, ROOT, 'CME', None):
+            ch = M.pick_class(ib.reqSecDefOptParams(ROOT, 'CME', 'FUT', f.conId), day, ROOT)
             if ch:
                 fut = f; break
         if not ch:
-            C.log('no S&P option expires today'); return 3
+            C.log(f'no {ROOT} option expires today'); return 3
         C.log(f'{ch.tradingClass} expiring {day} on {fut.localSymbol}')
         ft = ib.reqMktData(fut, '', False, False)
         live, bad, strikes, done, saved = {}, set(), [], 0, 0
@@ -86,14 +90,14 @@ def main():
         while (done < test) if test else M.session(datetime.now(timezone.utc)) == day:
             if not ib.isConnected():
                 C.log('Gateway connection lost'); return 2
-            C.MINUTE_LOCK.touch()
+            LOCK.touch()
             px = next((float(x) for x in (ft.last, (ft.bid + ft.ask) / 2, ft.close) if M.ok(x) and x > 0), None)
-            want = M.window([k for k in ch.strikes if k not in bad], px, strikes)
+            want = M.window([k for k in ch.strikes if k not in bad and not (MKT['step'] and k % MKT['step'])], px, strikes, MKT['n'])
             if want != strikes:
                 for cid in [c for c, e in live.items() if e['k'] not in want]:      # let go first, so the total never passes 35
                     ib.cancelMktData(live.pop(cid)['c'])
                 held = {e['k'] for e in live.values()}
-                new = [FuturesOption('ES', day, k, cp, exchange='CME', tradingClass=ch.tradingClass, multiplier=ch.multiplier, currency='USD')
+                new = [FuturesOption(ROOT, day, k, cp, exchange='CME', tradingClass=ch.tradingClass, multiplier=ch.multiplier, currency='USD')
                        for k in want if k not in held for cp in ('C', 'P')]
                 got = ib.qualifyContracts(*new) if new else []
                 bad |= {c.strike for c in new if not c.conId}
@@ -122,7 +126,7 @@ def main():
         return 0 if saved else 3
     finally:
         ib.disconnect()
-        C.MINUTE_LOCK.unlink(missing_ok=True)
+        LOCK.unlink(missing_ok=True)
         if not test:
             if up:
                 up.join(60)                  # an older upload must not land after the last one

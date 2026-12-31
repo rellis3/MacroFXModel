@@ -9,9 +9,9 @@ set PY=..\..\.venv\Scripts\python.exe
 if not exist "%PY%" set PY=python
 if not exist "logs" mkdir "logs"
 for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd"') do set DSTAMP=%%d
-set LOGFILE=logs\fop_minute_%DSTAMP%.log
+set LOGFILE=logs\fop_minute%MINUTE_ROOT%_%DSTAMP%.log
 REM If a running session still holds the log, cmd skips the capture line and the old result stays 0: that hid the 2026-12-23 outage. Use a second log instead.
-( (call ) >>"%LOGFILE%" ) 2>nul || set LOGFILE=logs\fop_minute_%DSTAMP%_%RANDOM%.log
+( (call ) >>"%LOGFILE%" ) 2>nul || set LOGFILE=logs\fop_minute%MINUTE_ROOT%_%DSTAMP%_%RANDOM%.log
 set PYTHONIOENCODING=utf-8
 set R2RUN=
 if not defined R2_ACCESS_KEY set R2RUN=call railway run

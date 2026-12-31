@@ -25,7 +25,7 @@ lists any plan that is missing from this page.
 | Data and feeds | `DATA_ASSET_MAP.md`, `FEED_COVERAGE.md`, `DATA_CAPTURE_G10.md`, `LAPTOP_TASKS.md` | `DATA_SPEC.md`, `DATA_REVIEW.md`, `DATA_AGENT.md`, `KNOWLEDGE_AND_MONITORS.md`, `SPREADS_AND_RATIOS.md` |
 | Forecaster lessons track | `FORECASTER_SYSTEM_BLUEPRINT.md` | `LESSON_COMPLIANCE_REVIEW.md`, `LAYER_INTERFACES.md`, `SIZING_RULE.md`, `STYLIZED_FACTS.md`, `ROBUSTNESS.md`, `SEARCH_BREADTH.md`, `ml-ppo.md` |
 | Rates vs Nasdaq (C.OG idea, Oct) | | `RATES_NASDAQ_WORKLOG.md`, `RATE_DIFF_NQ_LEADLAG_PLAN.md`, `STUDY_BOOK_2026-10-08.md` |
-| Working with Claude | `CORRECTION_BASELINE.md` (how often the owner had to correct a session; the rule to re-measure) | `PLANS_AUDIT_2026-12-31.md` (stale claims in the plans, with evidence), `DOC_TIDY_PROPOSAL_2026-12-31.md` (the 85 documents archived) |
+| Working with Claude | `GLOSSARY.md` (the owner's words), `CORRECTION_BASELINE.md` (how often the owner had to correct a session; the rule to re-measure) | `PLANS_AUDIT_2026-12-31.md` (stale claims in the plans, with evidence), `DOC_TIDY_PROPOSAL_2026-12-31.md` (the 85 documents archived) |
 | Parked ideas | | `PORTFOLIO_PROTECTION_PARKED.md`, `GRANULAR_INGREDIENTS_BACKTEST_GENERATOR.md` |
 
 ## Archive (moved 2026-12-31)

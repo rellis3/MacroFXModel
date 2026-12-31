@@ -37,7 +37,7 @@ export const SECTIONS = [
     note: 'The live gamma chart, the six questions in order, and the day ahead.',
     cards: ['panel.opt.gammalive', 'panel.opt.zones', 'panel.opt.read', 'panel.opt.vix', 'panel.opt.ahead'] },
   { key: 'flow', label: 'Order flow', words: ['flow', 'tape', 'orders', 'buyers', 'sellers'],
-    note: 'The S&P 500 only, the one market recorded every minute: where the day\'s options trading is building, calls against puts, and buyers against sellers.',
+    note: 'The S&P 500, and the Nasdaq 100 from 4 January, the two markets recorded every minute: where the day\'s options trading is building, calls against puts, and buyers against sellers.',
     cards: ['panel.opt.tape'] },
   { key: 'levels', label: 'Levels', words: ['levels', 'walls', 'zones', 'lines'],
     note: 'Where the book sits: the support and resistance zones first, then the option lines behind them. The zones nearest price are under the live chart in The read. Our tests found these lines no better than placebo lines beside them, and the panels say so.',

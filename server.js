@@ -32582,7 +32582,7 @@ app.get('/api/fop-intraday', async (req, res) => {
   try {
     const sym = String(req.query.sym || '').toUpperCase(), date = String(req.query.date || '');
     if (req.query.view === 'minute') {   // the one-minute S&P capture (scripts/ibkr-fop-capture/minute.py): one object a day, minutes as { t, spot, rows }
-      if (sym !== 'ES' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'the one-minute capture is sym=ES with date YYYY-MM-DD' });
+      if (!['ES', 'NQ'].includes(sym) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'the one-minute capture is sym=ES or NQ with date YYYY-MM-DD' });
       const rec = _r2Ok() ? await _r2GetJSON(`fop_minute/${sym}/${date}.json`).catch(() => null) : null;
       if (!rec?.rows) return res.json({ ok: true, sym, date, minutes: [] });
       const zlib = await import('node:zlib');
