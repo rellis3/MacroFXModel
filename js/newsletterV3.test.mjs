@@ -1,6 +1,7 @@
 // Tests for the V3 daily.   node js/newsletterV3.test.mjs
 import { buildNewsletterV3, releaseNewsletterV3 } from './newsletterV3.js';
-import { buildNewsletterV2 } from './newsletterV2.js';
+import { buildNewsletter } from './newsletter.js';
+const buildNewsletterV2 = n => buildNewsletter({ ...n, layout: 'v2' });   // the layout V3 builds on (the V2 wrapper module was retired 2026-12-31)
 import { todayTables } from './newsletterTables.js';
 import { ASSETS, EVENING, NOW } from './morningTape.fixture.mjs';
 let failures = 0;

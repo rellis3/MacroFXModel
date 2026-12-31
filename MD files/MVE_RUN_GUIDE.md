@@ -60,13 +60,13 @@ consensus method (ensemble vs Kalman). No network, no server route.
 | `regimeWeights.js` | 3 | the regime-adaptive weight table (generalized from `gold-model.js`) |
 | `ensemble.js` | 3 | precision-weighted / min-variance **consensus** + dispersion + effN |
 | `ssm.js` | 5 | **Kalman** state-space fusion (hidden fair value, emitters = observations) |
-| `factorModel.js` | 6 | shared-factor cross-asset loadings + **coherence check** (safe Relationship Engine) |
+| `factorModel.js` (retired 2026-12-31: `archive/js/mve/`) | 6 | shared-factor cross-asset loadings + **coherence check** (safe Relationship Engine) |
 | `bookFactor.js` + `bookFactorEngine.js` | 7 | **book layer**: sleeve positions → currency space, rolling currency PCA (K by noise band), factor-neutral book, raw vs neutral IS/OOS (`MVE_BOOK_FACTOR_AUDIT.md`) |
 | `bookForward.js` + `bookForwardEngine.js` | 7 | **forward paper tracker** of the factor-neutral combined spread book: append-only R2 log, daily replay/parity check, pre-registered kill/review rules (`MVE_BOOK_FORWARD_TRACKER.md`) |
 | `bookSystem.js` + `bookSystemEngine.js` | 7 | **sized system backtest**: hedged book (PCs + basket + net USD) at a 10% vol target, 5× cap; CAGR/Sharpe/DD/trade list vs the audit hedge and the raw sleeves (`MVE_BOOK_SYSTEM_BACKTEST.md`) |
 | `confidence.js` | 4 | logistic **confidence engine** over agreement/fit/calibration/regime/reversion |
 | `index.js` | 4 | **`runMVE()`** orchestrator + `valuationCard()` / `valuationText()` |
-| `signalAdapter.js` | 4 | OPT-IN blend of MVE into an existing 0–100 signal score (not wired) |
+| `signalAdapter.js` (retired 2026-12-31: `archive/js/mve/`) | 4 | OPT-IN blend of MVE into an existing 0–100 signal score (not wired) |
 | `mve.test.mjs` | — | the synthetic test suite |
 
 ## 4. Minimal usage
@@ -198,7 +198,7 @@ anchors) to the `runMVE` ctx later to enrich the consensus.
 
 When (and only when) the engine clears OOS validation on real data:
 
-1. **Signal score** — `js/mve/signalAdapter.js` shows the exact blend:
+1. **Signal score** — `archive/js/mve/signalAdapter.js` (retired 2026-12-31) shows the exact blend:
    `augmentSignalScore(computeSignalScore(...), valuation, direction, 0.20)` adds MVE as
    a 6th factor without disturbing the other five. Wire it in `js/signal.js`.
 2. **Entry scanner** — add a mispricing tag/weight in `runEntryScanner`; use `fairValue`
