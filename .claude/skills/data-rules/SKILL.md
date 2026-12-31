@@ -10,6 +10,9 @@ date joins that dropped every summer row, a BAM parquet that collapsed timestamp
 mistakes happen once. `plans/DATA_SPEC.md` is the layer-1 spec. When code and the spec disagree, that is a layer-1
 fault: record it there, then fix the code.
 
+To find where a dataset lives (local folder, R2 prefix, live feed, KV store) and which code reads or writes it, look in
+`DATA_MAP.md` (generated from the code nightly). This skill says how to load it and what goes wrong.
+
 ## Before writing any analysis: the checklist
 
 1. **Session = London calendar date.** The open is the first M1 bar at/after 00:00 Europe/London (23:00 UTC in BST,

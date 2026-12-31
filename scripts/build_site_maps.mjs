@@ -3,7 +3,7 @@
 // the site map", and the same for the API "including what data it shares and how, like a YAML Swagger, so future analysis can see what's
 // available fast"). Nothing here is hand-kept: re-run it and both maps follow the code.
 //
-//   node scripts/build_site_maps.mjs          writes PAGE_MAP.md, API_MAP.md, MODULE_MAP.md, docs/openapi.yaml and js/siteMapData.json (the pop-up's data)
+//   node scripts/build_site_maps.mjs          writes PAGE_MAP.md, API_MAP.md, MODULE_MAP.md, DATA_MAP.md, docs/openapi.yaml and js/siteMapData.json (the pop-up's data)
 //   node scripts/build_site_maps.mjs --check  prints the counts only
 //
 // Sources, all read, none edited:
@@ -317,6 +317,102 @@ const readerPages = r => r.readers.filter(x => x.endsWith('.html')), readerMods 
   writeFileSync(join(ROOT, 'MODULE_MAP.md'), o.join('\n') + '\n');
   counts.modules = rows.length; counts.unused = unused.length; counts.noWords = rows.filter(r => !r.what).length;
 }
+// DATA_MAP.md: where each piece of data lives, what fills it and who reads it (owner, 2026-12-31: "Yes" to a data map). Built from the
+// registries the in-app Data Map already uses (js/dataFeeds.js feeds, js/storeRegistry.js permanent KV stores, js/dataCatalogue.js series)
+// plus a text scan of the code for local data folders and R2 locations. Schemas, loaders and traps stay in the data-rules skill.
+{
+  const { FEEDS, FEED_CATEGORIES } = await imp('js/dataFeeds.js');
+  const { STORES } = await imp('js/storeRegistry.js');
+  const SERIES = (await imp('js/dataCatalogue.js')).CATALOGUE;
+  const RULES = ['sources', 'loaders', 'instruments', 'faults-log', 'lookahead-and-oos'].map(n => rd(`.claude/skills/data-rules/references/${n}.md`)).join('\n');
+  const codeFiles = files.filter(f => /\.(m?js|py|sh)$/.test(f) && !SKIP.test(f) && !/\.test\.m?js$|_test\.py$|(^|\/)test_[^/]*\.py$/.test(f));
+  const site = f => f === 'server.js' || f.startsWith('js/') || f === '_worker.js' || /^[^/]+\.html$/.test(f);
+  const WRITE = /writeFile|to_parquet|to_csv|\.write\(|open\([^)]*['"][wa]b?['"]|upload|put_object|r2Put|mkdir|savez?|dump\(/i;
+  // local folders: a path literal that starts at one of the data roots (not part of a longer path or a URL)
+  const LROOT = /(?:^|['"`(\s=,])((?:VolRangeForecaster\/data|oi_research_book\/data|AnalogML\/data|portfolioBacktest\/cache|analysis\/surfaces|data)\/)([A-Za-z0-9_ -]*[A-Za-z0-9_-])?/g;
+  const PYJOIN = /['"](data|cache)['"]\s*\)?\s*\/\s*['"]([A-Za-z0-9_-]+)['"]/g;
+  const local = new Map();
+  const addL = (dir, f, line) => { if (!local.has(dir)) local.set(dir, { read: new Set(), write: new Set() }); local.get(dir)[WRITE.test(line) ? 'write' : 'read'].add(f); };
+  // R2: a key or prefix literal on a line that talks to R2 (or a *PREFIX constant in a file that does)
+  const r2 = new Map(); const addR = (k, f) => { if (!r2.has(k)) r2.set(k, new Set()); r2.get(k).add(f); };
+  const TOP = new Set(files.map(f => f.split('/')[0]));
+  const GENERIC = new Set(['forward', 'archive', 'helix', 'shadow', 'research', 'state', 'vendor_private', 'theory-lab', 'analogml', 'multiverse']);
+  const NOT_R2 = /^(https?|api|js|node|application|text|image|audio|video|font|data|scripts|analysis|plans|forge|docs|education|v\d+|[a-z]{1,2})$/;
+  for (const f of codeFiles) {
+    const src = rd(f); if (!src) continue;
+    const r2File = /\br2|R2_|R2[A-Z]/.test(src);
+    for (const line of src.split('\n')) {
+      if (line.length > 500) continue;
+      for (const m of line.matchAll(LROOT)) {
+        const root = m[1].slice(0, -1); let sub = m[2] ?? '';
+        if (root === 'data' && /\/data\/$/.test(line.slice(0, m.index + m[0].length).slice(-6)) && m[0][0] === '/') continue;
+        const after = line.slice(m.index + m[0].length, m.index + m[0].length + 1);
+        if (sub && (after === '.' || after === '$' || after === '{') && root !== 'analysis/surfaces') sub = after === '.' ? '' : sub + '*';
+        addL(sub ? `${root}/${sub.trim()}` : root, f, line);
+      }
+      for (const m of line.matchAll(PYJOIN)) addL(`${m[1] === 'cache' ? 'portfolioBacktest/cache' : 'data'}/${m[2]}`, f, line);
+      const pc = /\b([A-Za-z0-9_]*(?:PREFIX|PFX|R2)[A-Za-z_]*)\s*=\s*['"`]([a-z][a-z0-9_.-]*(?:\/[a-z0-9_.-]+)*\/?)['"`]/.exec(line);
+      if (pc && !/KV|COOKIE|CACHE|SYNC|LOG_PREFIX|CHUNK|FULL_PREFIX|RELEASE|BUCKET|ENDPOINT/i.test(pc[1]) && !/[_]$/.test(pc[2]) && !/\.(json|gz|csv|parquet)$/.test(pc[2]) && (r2File || pc[2].includes('/'))) { const seg = pc[2].replace(/\/$/, '').split('/'); addR(GENERIC.has(seg[0]) && seg[1] ? `${seg[0]}/${seg[1]}/` : `${seg[0]}/`, f); }
+      if (!r2File || !/r2|PREFIX|PFX|_KEY\b/i.test(line)) continue;
+      for (const m of line.matchAll(/['"`]([a-z][a-z0-9_-]{1,40})\/([a-z0-9_-]{2,40}\/)?/g)) {
+        if (NOT_R2.test(m[1]) || (TOP.has(m[1]) && !GENERIC.has(m[1]))) continue;
+        addR(GENERIC.has(m[1]) && m[2] ? `${m[1]}/${m[2]}` : `${m[1]}/`, f);
+      }
+    }
+  }
+  const merge = (from, to) => { const a = local.get(from); if (!a) return; if (!local.has(to)) local.set(to, { read: new Set(), write: new Set() }); const b = local.get(to); for (const k of ['read', 'write']) for (const f of a[k]) b[k].add(f); local.delete(from); };
+  for (const k of [...local.keys()]) if (/_$/.test(k)) merge(k, k + '*');
+  for (const k of [...local.keys()]) if (/^data\/(m1|m1_long|session_stats)$/.test(k) && local.has('VolRangeForecaster/' + k)) merge(k, 'VolRangeForecaster/' + k);   // the bare 'data/m1' string is VolRangeForecaster's, joined to its folder in code
+  // a relative 'data/x' used only inside one project folder is that folder's own data/x
+  for (const k of [...local.keys()]) if (/^data\//.test(k)) { const u = local.get(k); const tops = new Set([...u.read, ...u.write].map(f => f.split('/')[0])); const t = [...tops][0]; if (tops.size === 1 && t && files.some(f => f.startsWith(`${t}/data/`) || f.startsWith(`${t}/${k}`))) merge(k, `${t}/${k}`); }
+  const under = dir => files.filter(f => f.startsWith(dir.replace(/\*$/, '') + (dir.endsWith('*') ? '' : '/'))).length;
+  // a name under analysis/surfaces that is a committed file stem (SKEW_FADE_RESULTS.md), not a folder, belongs to the folder itself
+  for (const k of [...local.keys()]) if (k.startsWith('analysis/surfaces/') && !under(k) && files.some(f => f.startsWith(k + '.') || f.startsWith(k + '_'))) merge(k, 'analysis/surfaces');
+  const tracked = under;
+  const inRules = dir => RULES.includes(dir.replace(/\*$/, ''));
+  const list = s => short([...s].sort());
+  const o = [];
+  o.push('# Data map', '', `Generated by \`node scripts/build_site_maps.mjs\` on ${today} from the code. Do not edit by hand. What each dataset means, its schema, how to load it and its known traps: the \`data-rules\` skill (\`.claude/skills/data-rules/references/sources.md\` first). What the core serves and in what shape: \`API_MAP.md\`. Which code does what: \`MODULE_MAP.md\`.`, '');
+  o.push('Where to start:', '',
+    '- **Price history for research** (M1, bid/ask, index bars): the local folders below, mainly `VolRangeForecaster/data/m1` and `data/m1_bidask`. Load through the loaders in `data-rules` (`loaders.md`), never a fresh OANDA pull written back to R2.',
+    '- **A live number on the site**: the live feeds table, then `API_MAP.md` for the route and shape. Research reads the core route (`/api/core/*`) when the core holds it.',
+    '- **A macro or vol series** (FRED, Cboe, CME): `js/dataCatalogue.js` has one row per series with why, trap and evidence; the counts are below.',
+    '- **A record a job keeps** (forward tests, model outputs, bot state): the permanent KV stores table. Health of each: the in-app 🗄 Data Map and `/api/data-health`.', '');
+  // local folders
+  const lrows = [...local].map(([dir, u]) => ({ dir, ...u, n: u.read.size + u.write.size, t: tracked(dir) })).sort((a, b) => b.n - a.n || a.dir.localeCompare(b.dir));
+  o.push(`## Data folders on disk (${lrows.length})`, '', 'Every data folder a script or module names, most-used first. "In git" counts the files committed; 0 means the folder lives on the laptop only (gitignored) and a cloud session will not have it unless a script fetches it. "Writes" and "reads" come from a text match on the line that names the folder, so treat them as a guide. "Rules" = the data-rules skill describes it.', '',
+    '| Folder | In git | Rules | Writes (by text match) | Reads | Site code reads it |', '|---|---|---|---|---|---|');
+  for (const r of lrows) o.push(`| \`${md(r.dir)}\` | ${r.t || 'laptop only'} | ${inRules(r.dir) ? 'yes' : ''} | ${md(list(r.write))} | ${md(list(r.read))} | ${[...r.read, ...r.write].some(site) ? 'yes' : ''} |`);
+  o.push('');
+  // R2
+  const rrows = [...r2].sort((a, b) => a[0].localeCompare(b[0]));
+  o.push(`## R2 locations named in code (${rrows.length})`, '', 'Key prefixes in the R2 bucket that code reads or writes, found on lines that talk to R2. A prefix built from a variable shows under the constant\'s value where the constant is a plain string. Listing the bucket itself needs the R2 keys: `scripts/r2_download.py` and `pylego/r2.py`.', '',
+    '| Prefix | Code that uses it |', '|---|---|');
+  for (const [k, s] of rrows) o.push(`| \`${md(k)}\` | ${md(list(s))} |`);
+  o.push('');
+  // live feeds
+  const hand = FEEDS.filter(f => !String(f.id).startsWith('store:'));
+  const cat = new Map(FEED_CATEGORIES.map(c => [c.id, c.label]));
+  o.push(`## Live feeds (${hand.length})`, '', 'From `js/dataFeeds.js`: every pipeline the live site runs on. "Stored in" says where it lands (memory, KV, R2, file); memory is emptied by every deploy.', '');
+  for (const c of [...new Set(hand.map(f => f.category))].sort((a, b) => FEED_CATEGORIES.findIndex(x => x.id === a) - FEED_CATEGORIES.findIndex(x => x.id === b))) {
+    o.push(`### ${cat.get(c) ?? c}`, '', '| Feed | Provider | What it is for | Refresh | Stored in | Routes |', '|---|---|---|---|---|---|');
+    for (const f of hand.filter(x => x.category === c)) o.push(`| ${md(cut(f.name, 80))}${f.retired ? ' (retired)' : ''} | ${md(cut(f.provider, 60))} | ${md(cut(f.purpose, 160))} | ${md(cut(f.refresh, 120))} | ${md(cut(f.store, 100))} | ${md(short(f.endpoints ?? []))} |`);
+    o.push('');
+  }
+  // KV stores
+  const srows = Object.entries(STORES).sort((a, b) => a[0].localeCompare(b[0]));
+  const status = s => s.retired ? 'retired' : s.onRequest ? 'on request' : s.kind === 'config' || s.kind === 'secret' ? '' : `within ${s.cadenceDays} day${s.cadenceDays === 1 ? '' : 's'}`;
+  o.push(`## Permanent KV stores (${srows.length})`, '', 'From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job rewrites it on a schedule; log = appended when something happens; state = a bot or engine\'s working state; config = settings someone entered; secret = never read. "Expected" is how often it should be written.', '',
+    '| Key | Kind | What it is | Expected |', '|---|---|---|---|');
+  for (const [k, s] of srows) o.push(`| \`${md(k)}\` | ${s.kind} | ${md(cut(s.label, 180))} | ${status(s)} |`);
+  o.push('');
+  // series
+  const byG = new Map(); for (const s of SERIES) byG.set(s.group, (byG.get(s.group) ?? 0) + 1);
+  o.push(`## Series catalogue (${SERIES.length})`, '', 'From `js/dataCatalogue.js`: one row per FRED, Cboe, CME and other series id, with why the desk reads it, its trap and the evidence on it. By group: ' + [...byG].map(([g, n]) => `${g} ${n}`).join(', ') + `. ${SERIES.filter(s => s.trap).length} carry a trap; ${SERIES.filter(s => !s.evidence?.length).length} have no evidence entry yet.`, '');
+  writeFileSync(join(ROOT, 'DATA_MAP.md'), o.join('\n') + '\n');
+  Object.assign(counts, { dFolders: lrows.length, dLaptop: lrows.filter(r => !r.t).length, dR2: rrows.length, dFeeds: hand.length, dStores: srows.length, dSeries: SERIES.length });
+}
+console.log(`DATA_MAP.md: ${counts.dFolders} data folders (${counts.dLaptop} laptop only), ${counts.dR2} R2 prefixes, ${counts.dFeeds} live feeds, ${counts.dStores} permanent KV stores, ${counts.dSeries} catalogued series`);
 console.log(`PAGE_MAP.md: ${counts.pages} pages (${counts.live} live, ${counts.retired} retired, ${counts.noEdge} no edge, ${counts.orphan} in no menu), ${counts.surfaces} terminal surfaces`);
 console.log(`MODULE_MAP.md: ${counts.modules} modules (${counts.noWords} with no header comment, ${counts.unused} with no importer found)`);
 console.log(`API_MAP.md + docs/openapi.yaml: ${counts.routes} routes (${counts.get} GET), ${counts.datasets} core datasets, ${counts.engines} engines`);

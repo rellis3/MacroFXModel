@@ -21,7 +21,7 @@ read before strategy or backtest work). The story behind each rule is in `plans/
 
 - What the site has, generated from the code (`node scripts/build_site_maps.mjs`, refreshed nightly): `PAGE_MAP.md` (every page,
   what it shows, what it reads, live or retired), `API_MAP.md` and `docs/openapi.yaml` (every route, its layer, the data and shape
-  it serves, who reads it), `MODULE_MAP.md` (every code module, what it does, its exports and who imports it). Look there before building or analysing, to find what already exists.
+  it serves, who reads it), `MODULE_MAP.md` (every code module, what it does, its exports and who imports it), `DATA_MAP.md` (every data folder, R2 prefix, live feed and stored record: where it lives, what fills it, who reads it). Look there before building or analysing, to find what already exists.
 - `REPO_MAP.md` lists every top folder and what it is for (`node scripts/build_repo_map.mjs` rebuilds it; give a new
   folder a line in its DESCRIPTIONS). `plans/README.md` names the current plan per area. `plans/archive/` is history:
   never take guidance from it. A replaced plan moves there with the banner, and its links are updated.
