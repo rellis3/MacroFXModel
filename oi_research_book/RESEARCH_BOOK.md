@@ -119,8 +119,8 @@ claim as a strategy having edge.
 **Relationship to the existing OI system.** `oi-dashboard.html` / `js/oi.js`
 already compute max pain, walls, and GEX — but from a hand-pasted, single-day
 CME table, with Greeks at a *fixed 14-DTE, flat-vol* assumption (documented in
-`MD files/OI_ANALYSER_HANDOVER.md` and independently flagged as a live risk to
-the OI bot in `OI System Quant Review Aug 2026.md`, H3/P1-3/P2-2). This book's
+`archive/docs/OI_ANALYSER_HANDOVER.md` and independently flagged as a live risk to
+the OI bot in `archive/docs/OI System Quant Review Aug 2026.md`, H3/P1-3/P2-2). This book's
 one genuine methodological upgrade over that system is using each row's **real**
 expiry timestamp for time-to-expiry, instead of a fixed 14 days — see Part 2.
 It does **not** fix the flat-vol problem (no real IV exists in this dataset
@@ -269,7 +269,7 @@ The "flow wall" (D) is the outlier: it agrees with the plain level-wall barely
 almost always a different strike from the one with the most interest,
 period.** Anyone reading "the call wall" off one number is implicitly picking
 one of at least five different, materially different strikes — this matches
-`OI System Quant Review Aug 2026.md`'s P2-1 finding (the old
+`archive/docs/OI System Quant Review Aug 2026.md`'s P2-1 finding (the old
 neighbour-only concentration rule is brittle) with actual historical numbers
 behind it now, not just a code-review judgment call.
 
@@ -728,7 +728,7 @@ Everything above tests the *concepts* behind the OI system in the abstract.
 This part tests something more direct and higher-stakes: **the live
 `oi_bot`'s own trading logic**, using its actual production code, against
 6 years of real history it has never had before. The Aug 2026 quant review
-(`OI System Quant Review Aug 2026.md`, H2/H6) flagged this as a critical gap
+(`archive/docs/OI System Quant Review Aug 2026.md`, H2/H6) flagged this as a critical gap
 — the bot has never been backtested, specifically because no historical OI
 existed to test it against. That gap is now closed for EUR/USD.
 

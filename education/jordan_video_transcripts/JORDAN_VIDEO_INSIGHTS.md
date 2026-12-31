@@ -262,7 +262,7 @@ further:**
   already run — it's a closed question, not an open one, for the standalone
   version.
 - **Bollinger Bands as a *filter/confluence component*** genuinely does
-  appear in this repo (`MD files/Backtest handover.md`, `MASTER_STRATEGY_
+  appear in this repo (`archive/docs/Backtest handover.md`, `MASTER_STRATEGY_
   DOCUMENTATION.md`, `Fib_STRATEGY_DOCUMENTATION.md`) — a 20-period/2.0σ BB
   "statistical extreme" toggle inside a range-extension backtest *tool*.
   But those are **feature descriptions of a configurable tool, not a

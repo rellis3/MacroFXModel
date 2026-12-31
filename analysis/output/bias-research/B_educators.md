@@ -215,7 +215,7 @@ it; forward direction untested); his against-4h-trend days (n=9).
 
 ## 3. Jay (Colez Trades educator) — pivot method
 
-Source: `MD files/jay_pivot_method.md` (+ `MD files/SNIPER_INDICATOR_MARKUP_VALIDATION.md` §18–19). No intake note.
+Source: `MD files/jay_pivot_method.md` (+ `archive/docs/SNIPER_INDICATOR_MARKUP_VALIDATION.md` §18–19). No intake note.
 
 ### 3.1 How he forms bias
 "The pivot is the daily anchor. Everything else is confirmation." Pivot = (prev H + L + C)/3 daily, plus a 4-hour pivot.
