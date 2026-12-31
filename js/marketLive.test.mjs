@@ -59,7 +59,7 @@ import * as ML from './marketLive.js';
 test('dayPosition: where price sits in the day\'s range, in words; no day-type word (day-type-expansion is NULL)', () => {
   assert.equal(dayPosition(0.05), "near the low of the day's range");
   assert.equal(dayPosition(0.2), "near the low of the day's range");
-  assert.equal(dayPosition(0.42), 'mid-range');             // gold on 2026-12-22: 42% of its range after a full bounce read "trend down"
+  assert.equal(dayPosition(0.42), "in the middle of the day's range"); assert.equal(dayPosition(0.28), "in the lower third of the day's range"); assert.equal(dayPosition(0.7), "in the upper third of the day's range");             // gold on 2026-12-22: 42% of its range after a full bounce read "trend down"
   assert.equal(dayPosition(0.8), "near the high of the day's range");
   assert.equal(dayPosition(null), null);
   assert.equal(ML.dayType, undefined, 'the day-type rule is gone');
@@ -147,7 +147,7 @@ test('view: unit, range used copied from the core rows (never computed here), po
   assert.equal(v.X.u, 1);
   assert.equal(v.X.rangeUsed, 0.6); assert.deepEqual(v.X.rangeUsedOf, { forecastDate: '2026-12-22', basis: 'hl_p50', why: null });
   assert.equal(v.X.spanUsed, undefined, 'the p50-to-p50 span figure is gone'); assert.equal(v.X.dayType, undefined);
-  assert.equal(v.X.where, 'mid-range');
+  assert.match(v.X.where, /third|middle/);
   assert.equal(view(st, cards).X.rangeUsed, null, 'no core rows: no figure, no fallback to another definition');
   assert.deepEqual(v.X.pathT, [0, 300000]);
 });

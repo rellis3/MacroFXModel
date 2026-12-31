@@ -45,7 +45,7 @@ export function driftOf(cell, back = 3) {
  * ({ ms, country, event, impact, tier }); now = ms.
  * -> { rows: [{ ccy, economy, beat, miss, n, word, tone, last, infl }], say: [sentences], due, label }
  */
-export function economyLead({ mb = null, rows = [], events = [], now = Date.now() } = {}) {
+export function economyLead({ mb = null, rows = [], events = [], now = Date.now(), nowcast = null } = {}) {
   const ccys = (mb?.ccys?.length ? mb.ccys : rows.map(r => r.ccy)).filter(c => ECON[c]);
   const out = ccys.map(c => {
     const p = printsOf(mb?.cells?.[c] ?? {}), net = p.beat - p.miss, r = rows.find(x => x.ccy === c) ?? null;
@@ -54,18 +54,24 @@ export function economyLead({ mb = null, rows = [], events = [], now = Date.now(
       infl: fin(r?.cpi?.v) ? r.cpi.v : null, drift: driftOf(mb?.cells?.[c]?.cpi) };
   });
   const scored = out.filter(r => r.n), up = scored.filter(r => r.net >= 2).sort((a, b) => b.net - a.net), dn = scored.filter(r => r.net <= -2).sort((a, b) => a.net - b.net);
-  const say = [];
+  const say = [], beats = [];
+  // growth first: the tab's own question is which way each economy is heading (31 Dec 2026: the answer sat near the foot of the page)
+  const g = nowcast?.gdpnow?.value, last = [mb?.cells?.USD?.gdp, ...(mb?.cells?.USD?.gdp?.also ?? [])].find(x => x && /gdp q\/q/i.test(x.event ?? '') && !x.stopped), l = parseFloat(last?.actual);
+  if (fin(+g) && g != null && fin(l)) say.push(`The US is ${g <= l - 0.5 ? 'slowing' : g >= l + 0.5 ? 'speeding up' : 'growing at about the same pace'}: growth this quarter is running near ${(+g).toFixed(1)}% a year (the Atlanta Fed's estimate), against ${l.toFixed(1)}% in the last one published.`);
+  const G = rows.filter(r => ECON[r.ccy] && fin(r.gdp?.v)), shrank = G.filter(r => r.gdp.v < 0).map(r => economyName(r.ccy)), slow = G.filter(r => r.ccy !== 'USD' && r.gdp.v > 0).sort((a, b) => b.gdp.v - a.gdp.v)[0];
+  if (G.length > 2) say.push(`${shrank.length ? `${list(shrank).replace(/^the/, 'The')} shrank in ${shrank.length > 1 ? 'their' : 'its'} last published quarter` : 'No economy shrank in its last published quarter'}${slow ? `; outside the US, ${economyName(slow.ccy)} grew fastest (${slow.gdp.v.toFixed(1)}% in the quarter)` : ''}.`);
   if (scored.length) {
     const side = (xs, w) => (xs.length ? `${w === 'stronger' ? 'more beats than misses' : 'more misses than beats'} in ${list(xs.map(r => r.economy))}` : '');
     const a = side(up, 'stronger'), b = side(dn, 'weaker'), rest = scored.length - up.length - dn.length;
-    say.push(a || b ? `Latest prints against forecasts: ${[a, b].filter(Boolean).join('; ')}${rest ? `; mixed in the other ${rest}` : ''}.`
-      : `Latest prints against forecasts are mixed in all ${scored.length} economies: none has clearly more beats than misses, or the reverse.`);
+    beats.push(a || b ? `Newest figures against forecasts: ${[a, b].filter(Boolean).join('; ')}${rest ? `; mixed in the other ${rest}` : ''}.`
+      : `The newest figures are mixed against forecasts in all ${scored.length} economies: none has clearly more beats than misses, or the reverse.`);
   }
   const inf = out.filter(r => fin(r.infl)).sort((a, b) => b.infl - a.infl);
   if (inf.length > 1) {
     const rising = out.filter(r => r.drift?.word === 'rising').map(r => r.economy), falling = out.filter(r => r.drift?.word === 'falling').map(r => r.economy);
-    say.push(`Inflation is highest in ${inf[0].economy} (${inf[0].infl.toFixed(1)}%) and lowest in ${inf.at(-1).economy} (${inf.at(-1).infl.toFixed(1)}%)${rising.length || falling.length ? `; against three prints ago it is ${[rising.length ? `higher in ${rising.length > 4 ? `${rising.length} of ${out.filter(r => r.drift).length} economies` : list(rising)}` : '', falling.length ? `lower in ${falling.length > 4 ? `${falling.length} of ${out.filter(r => r.drift).length}` : list(falling)}` : ''].filter(Boolean).join(' and ')}` : ''}.`);
+    say.push(`Inflation is highest in ${inf[0].economy} (${inf[0].infl.toFixed(1)}%) and lowest in ${inf.at(-1).economy} (${inf.at(-1).infl.toFixed(1)}%)${rising.length || falling.length ? `; against three releases ago it is ${[rising.length ? `higher in ${rising.length > 4 ? `${rising.length} of ${out.filter(r => r.drift).length} economies` : list(rising)}` : '', falling.length ? `lower in ${falling.length > 4 ? `${falling.length} of ${out.filter(r => r.drift).length}` : list(falling)}` : ''].filter(Boolean).join(' and ')}` : ''}.`);
   }
+  say.push(...beats);
   const high = e => (e.tier ?? (/high/i.test(e.impact ?? '') ? 1 : 3)) === 1, next = (events ?? []).filter(e => fin(e.ms) && e.ms > now && e.kind !== 'holiday' && high(e)).sort((a, b) => a.ms - b.ms)[0] ?? null;
   return { rows: out, say, due: next ? { country: next.country ?? '', event: next.event ?? '', ms: next.ms, expected: next.certainty === 'expected' } : null, label: LABEL };
 }
@@ -138,11 +144,11 @@ const sayHtml = (q, lead) => `<div class="mxl-q"><span class="lbl">${esc(q)}</sp
 
 export function economyLeadHtml(lead, { flag = {} } = {}) {
   if (!lead?.rows?.length) return '';
-  const chip = r => `<button type="button" class="mxl-eco ${r.tone}" data-mxl-go="ccy:${esc(r.ccy)}" title="${esc(`${r.economy}: ${r.n ? `${r.beat} of its ${r.n} latest prints with a forecast came in stronger than expected, ${r.miss} weaker${r.beatWords.length ? `. Stronger: ${r.beatWords.join(', ')}` : ''}${r.missWords.length ? `. Weaker: ${r.missWords.join(', ')}` : ''}` : 'no print with a forecast is held'}${r.last ? `. Newest: ${r.last.event} ${r.last.actual ?? ''}, ${r.last.verdict}, ${dm(r.last.ms)}` : ''}. Press to open ${r.ccy} on Currencies.`)}"><b>${flag[r.ccy] ?? ''} ${esc(r.ccy)}</b><span class="mxl-w">${esc(r.word)}</span><span class="mxl-n">${r.n ? `${r.beat}▲ ${r.miss}▼ of ${r.n}` : '–'}</span>${r.last ? `<span class="mxl-l">${esc(r.last.event)} ${esc(r.last.actual ?? '')} · ${esc(dm(r.last.ms))}</span>` : ''}</button>`;
+  const chip = r => `<button type="button" class="mxl-eco ${r.tone}" data-mxl-go="ccy:${esc(r.ccy)}" title="${esc(`${r.economy}: ${r.n ? `${r.beat} of its ${r.n} latest prints with a forecast came in stronger than expected, ${r.miss} weaker${r.beatWords.length ? `. Stronger: ${r.beatWords.join(', ')}` : ''}${r.missWords.length ? `. Weaker: ${r.missWords.join(', ')}` : ''}` : 'no print with a forecast is held'}${r.last ? `. Newest: ${r.last.event} ${r.last.actual ?? ''}, ${r.last.verdict}, ${dm(r.last.ms)}` : ''}. Press to open ${r.ccy} on Currencies.`)}"><b>${flag[r.ccy] ?? ''} ${esc(r.ccy)}</b><span class="mxl-w">${esc(r.word)}</span><span class="mxl-n">${r.n ? `${r.beat} beat, ${r.miss} missed${r.n - r.beat - r.miss > 0 ? `, ${r.n - r.beat - r.miss} in line` : ''}` : '–'}</span>${r.last ? `<span class="mxl-l">${esc(r.last.event)} ${esc(r.last.actual ?? '')} · ${esc(dm(r.last.ms))}</span>` : ''}</button>`;
   const due = lead.due ? `Next high-impact release: ${lead.due.country} ${lead.due.event}, ${lead.due.expected ? 'about ' : ''}${dm(lead.due.ms)}` : '';
-  return `<div class="card mxl-lead" data-mxl="economy">${sayHtml('Which way is each economy heading, and what did the last prints say?', lead)}
+  return `<div class="card mxl-lead" data-mxl="economy">${sayHtml('Which way is each economy heading?', lead)}
 <div class="mxl-ecos">${lead.rows.map(chip).join('')}</div>
-<p class="muted mxl-note">Each tile counts that economy's newest prints that had a forecast: ▲ stronger than expected, ▼ weaker (the same cells as the grid below; a falling jobless rate counts as stronger). It says what printed, not what a currency will do. Press a tile to open that currency on Currencies.</p>
+<p class="muted mxl-note">Each tile counts that economy's newest figures that had a forecast (a falling jobless rate counts as a beat). It says what came out, not what a currency will do. Press a tile to open that currency on Currencies.</p>
 ${handHtml([{ go: 'ccy', label: 'Why each currency is strong or weak: Currencies', title: 'Rates, data and positioning for each currency: the Currencies tab' }, { go: 't:cal', label: due ? `${due}: Calendar` : 'What is due: Calendar', title: 'What prints today and this week, and how big it usually is: the Calendar' }, { go: 'g:rates', label: 'What central banks are priced to do: Rates', title: 'The Rates tab' }])}</div><div data-lnk="data"></div>`;
 }
 

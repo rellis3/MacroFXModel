@@ -156,8 +156,8 @@ export function marketText({ label, real, imp, ratio }) {
 }
 /** The grid column's short text for an event's headline market. */
 export function cellText(m, note) {
-  if (!m) return note ? 'no history, no options read' : '';
+  if (!m) return note ? 'no full-day history and no options read' : '';
   // 2026-12-29: the implied figure is one standard deviation and the past figure a median; side by side with no word a reader divided them and got 1.2, not 0.8
-  const i = m.implied ? `options ±${pc(m.implied.move)} (1σ, median ${pc(m.implied.move * MED_NORMAL)})` : 'no options read', r = m.realised?.session ? `past median ${pc(m.realised.session.med)} · p80 ${pc(m.realised.session.p80)} (n ${m.realised.session.n})` : m.realised?.hour ? `past hour only: median ${pc(m.realised.hour.med)} (n ${m.realised.hour.n})` : 'no history';
+  const i = m.implied ? `options expect about ${pc(m.implied.move * MED_NORMAL)} that day` : 'no options read', r = m.realised?.session ? `past median ${pc(m.realised.session.med)} · p80 ${pc(m.realised.session.p80)} (n ${m.realised.session.n})` : m.realised?.hour ? `past hour only: median ${pc(m.realised.hour.med)} (n ${m.realised.hour.n})` : 'no full-day history held';
   return `${m.label} ${i} · ${r}${m.ratio ? ` · ${m.ratio.x.toFixed(1)}×` : ''}`;
 }

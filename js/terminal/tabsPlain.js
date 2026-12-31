@@ -4,7 +4,8 @@
 // Every figure is one the panels below print. A figure that is missing leaves its words out. A headline is quoted, never paraphrased, and nothing here says where price goes next.
 // Pure: no DOM, no fetch. Tested in tabsPlain.test.mjs.
 import { sayHtml } from './marketsPlain.js';
-import { pickHeadlines, NAME } from './worldStoryCore.js';
+import { pickHeadlines, NAME, levelOff } from './worldStoryCore.js';
+import { leadCcy } from './movedWhyCore.js';
 import { instLabel } from './commandCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '');
@@ -22,7 +23,7 @@ export function check(xs) {
   const w = x => `${x.n} ${/s$/.test(x.n) ? 'are' : 'is'} ${x.got > 0 ? 'up' : 'down'}`, ok = xs.filter(x => x.got && x.got === x.want).map(w), no = xs.filter(x => x.got && x.got === -x.want).map(w);
   if (!ok.length && !no.length) return `Today ${list(xs.map(x => x.n))} ${xs.length > 1 || /s$/.test(xs[0]?.n) ? 'have' : 'has'} hardly moved.`;
   const still = xs.filter(x => x.got === 0).map(x => x.n), st = still.length ? ` ${cap(list(still))} ${still.length > 1 || /s$/.test(still[0]) ? 'have' : 'has'} hardly moved.` : '';
-  if (!no.length) return `Today that is what we see: ${list(ok)}.${st}`;
+  if (!no.length) return still.length ? `Today only part of that shows: ${list(ok)}, but ${list(still)} ${still.length > 1 || /s$/.test(still[0]) ? 'have' : 'has'} hardly moved.` : `Today that is what we see: ${list(ok)}.`;
   return ok.length ? `Today ${list(ok)}, as usual, but ${list(no)}, so something else is pulling there.` : `Today it is the other way round: ${list(no)}, so something else is in charge.`;
 }
 /** Who the headlines about fighting name, most named first. Only a name that two headlines or more carry. */
@@ -33,11 +34,14 @@ export function gaveBack(m) {
   const up = m?.nowU > 0, far = up ? m?.highU : fin(m?.lowU) ? Math.abs(m.lowU) : null, now = Math.abs(m?.nowU ?? NaN); if (!fin(far) || !fin(now) || far < 1.5) return '';
   const g = (far - now) / far; return g < 0.28 ? '' : `about ${g < 0.42 ? 'a third' : g < 0.59 ? 'half' : g < 0.71 ? 'two thirds' : 'three quarters'} of its first ${up ? 'jump' : 'fall'} has gone`;
 }
+const MET = { SILVER: /\bsilver\b/i, PLATINUM: /\bplatinum\b/i, PALLADIUM: /\bpalladium\b/i, NATGAS: /natural gas|nat gas/i, BTCUSD: /bitcoin/i, US30: /\bdow\b/i, NQ: /nasdaq/i, DE30: /\bdax\b/i, US2000: /russell/i };
+/** A headline that says the currency went the other way is not the news behind its move ; stricter than todayPlain.js headFits, because the line says the headline is about the move. */
+const UPW = /\b(strengthens?|gains?|rises?|rall(y|ies)|jumps?|firms?|climbs?|rebounds?|best)\b/i, DNW = /\b(weakens?|falls?|drops?|slides?|slips?|softens?|tumbles?|declines?|worst|sinks?)\b/i, headFits = (t, d) => (d > 0 ? UPW.test(t) && !DNW.test(t) : DNW.test(t) && !UPW.test(t));
 /** i = storyData inputs (news, live, today). -> { rows } or null. */
 export function newsSay(i) {
   const now = i?.now ?? Date.now(), m = i?.live?.markets ?? {}, d = k => m[k]?.chgPct, H = (i?.news ?? []).filter(h => h?.title && fin(h.ms) && now - h.ms < DAY && h.ms <= now + 6e4 && tierOf(h) <= 3), hit = f => H.filter(h => f(h.title)), out = [], told = new Set();
   if (!H.length) return null;
-  const c = k => side(i.today?.[k], 0.45), px = (k, min) => side(d(k), min), quote = hs => { const h = [...hs].sort((a, b) => /\d%/.test(b.title) - /\d%/.test(a.title) || tierOf(a) - tierOf(b) || b.ms - a.ms)[0]; return h ? ` \u201C${h.title.replace(/\s+-\s+Reuters$/, '').replace(/^investingLive [^:]{3,40}:\s*/, '')}\u201D.` : ''; };
+  const c = k => side(i.today?.[k], 0.45), px = (k, min) => side(d(k), min), quote = hs => { const h = [...hs].sort((a, b) => /\d%/.test(b.title) - /\d%/.test(a.title) || tierOf(a) - tierOf(b) || b.ms - a.ms)[0]; return h ? ` \u201C${h.title.replace(/\s+-\s+Reuters$/, '').replace(/^investingLive [^:]{3,40}:\s*/, '')}\u201D (${[String((Array.isArray(h.sources) ? h.sources[0] : h.source) ?? '').split('/').at(-1), new Date(h.ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(', ')}).` : ''; };
   const oilNews = hit(t => RX.oil(t)), o = d('BRENT') ?? d('WTI');
   if (side(o, 1) && oilNews.length) {
     const war = oilNews.filter(h => RX.war(h.title)), up = o > 0, who = list(whoOf(H.filter(h => RX.war(h.title)))), fight = who ? `fighting involving ${who}` : 'fighting near the countries that pump it'; ['BRENT', 'WTI'].forEach(k => told.add(k));
@@ -54,7 +58,11 @@ export function newsSay(i) {
   if (!out.length) { const h = pickHeadlines(i.news, { now, max: 1 })[0]; out.push({ k: 'The story', text: h ? `No single story is moving prices. The headline rated highest: \u201C${h.title}\u201D.` : 'No headline of the last day is rated as moving markets.' }); }
   if (F) told.add('GOLD');
   const rest = Object.entries(m).filter(([k, x]) => !(NAME[k.slice(0, 3)] && NAME[k.slice(3)]) && !told.has(k) && fin(x?.nowU) && fin(x.chgPct) && Math.abs(x.nowU) >= 1).sort((a, b) => Math.abs(b[1].nowU) - Math.abs(a[1].nowU)).slice(0, 4);
-  if (rest.length) out.push({ k: 'Also moving', text: `${cap(list(rest.map(([k, x]) => `${instLabel(k)} (${sg(x.chgPct)})`)))} ${rest.length > 1 ? 'have' : 'has'} moved more than on a normal day too.` });
+  if (rest.length) out.push({ k: 'Also moving', text: `${cap(list(rest.map(([k, x]) => `${instLabel(k)} (${sg(x.chgPct)})`)))} ${rest.length > 1 ? 'have' : 'has'} moved more than on a normal day too. ${H.some(h => rest.some(([k]) => MET[k]?.test(h.title))) ? '' : told.has('COPPER') && rest.some(([k]) => /^(SILVER|PLATINUM|PALLADIUM)$/.test(k)) ? 'No headline here explains the metals; they moved on the same day as the copper news, which may be linked.' : 'No headline here explains that.'}`.trim() });
+  // the day's strongest and weakest currency always get a line, with the newest headline about each or the plain fact that there is none (31 Dec 2026: the euro was the weakest and was not mentioned)
+  const oilUp = out.some(r => r.k === 'Oil') && ['WTI', 'BRENT', 'USOIL', 'UKOIL'].some(k => d(k) > 0);
+  const S = Object.entries(i.today ?? {}).filter(([k, v]) => NAME[k] && fin(v)).sort((a, b) => b[1] - a[1]), ends = [[S[0], 1], [S.at(-1), -1]].filter(([e, s]) => e && e[1] * s >= 0.95);
+  if (ends.length) out.push({ k: 'Currencies', text: ends.map(([[k], s]) => { const nm = `the ${/^(USD|EUR|GBP|JPY)$/.test(k) ? NAME[k].toLowerCase() : NAME[k]}`, h = H.filter(x => leadCcy(x.title) === k && headFits(x.title, s) && !levelOff(x.title, k, i.live)).sort((a, b) => tierOf(a) - tierOf(b) || b.ms - a.ms)[0]; return `${cap(nm)} is the ${s > 0 ? 'strongest' : 'weakest'} currency today. ${h ? `The headline:${quote([h])}` : k === 'AUD' && s > 0 && told.has('COPPER') && cd > 0 ? 'The copper news above is part of the reason, because Australia sells metals.' : k === 'JPY' && s < 0 && oilUp ? 'The oil news above is part of the reason, because Japan buys its oil from abroad.' : k === 'CAD' && s > 0 && oilUp ? 'The oil news above is part of the reason, because Canada sells it.' : 'No headline here explains it.'}`; }).join(' ') });
   // the weekend and holidays: the prices are the last session's, so the words say so
   const shut = i.live?.open === false, w = s => (shut ? s.replace(/\bToday\b/g, 'In the last session').replace(/\btoday\b/g, 'in the last session') : s);
   return { rows: out.map(({ k, text, short }) => ({ k, text: w(text), ...(short ? { short: w(short) } : {}) })) };

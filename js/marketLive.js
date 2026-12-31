@@ -122,7 +122,7 @@ export function ccyStrength(markets) {
 export const NEAR_EDGE = 0.2;
 export function dayPosition(pos) {
   if (!fin(pos)) return null;
-  return pos <= NEAR_EDGE ? "near the low of the day's range" : pos >= 1 - NEAR_EDGE ? "near the high of the day's range" : 'mid-range';
+  return pos <= NEAR_EDGE ? "near the low of the day's range" : pos >= 1 - NEAR_EDGE ? "near the high of the day's range" : pos < 1 / 3 ? "in the lower third of the day's range" : pos > 2 / 3 ? "in the upper third of the day's range" : "in the middle of the day's range";
 }
 
 // ── the live risk tape: built only from live prices (the FRED risk flags are end-of-day, so they are the morning backdrop, not the tape) ──

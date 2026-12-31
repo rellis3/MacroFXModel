@@ -4,7 +4,7 @@
 // The same facts and the same rules as Today and Pair (js/terminal/worldStoryCore.js why()), so the four pages cannot disagree. A side-by-side reading: not a cause, not a forecast.
 // Pure: no DOM, no fetch. Tested in linkStoryCore.test.mjs.
 import { why, esc, NAME, BANK, COUNTRIES, futuresGap, levelOff } from './worldStoryCore.js';
-import { howItWorks, plainFact, plainParts, turnOf, headFits, dataOf, flatToday } from './todayPlain.js';
+import { countSay, howItWorks, plainFact, plainParts, turnOf, headFits, dataOf, flatToday } from './todayPlain.js';
 import { repriced } from './ratesRepricedCore.js';
 import { shownZ } from '../core/surpriseZ.js';
 import { leadCcy } from './movedWhyCore.js';
@@ -30,14 +30,14 @@ function sortBy(i, side) {
 /** Rates: each currency's own 2-year story against its move. An old or missing yield is "cannot say", never a zero. */
 export function ratesMeaning(i) {
   // today's own move in yields speaks first, as on Today; the month's pull is named beside it when it went the other way (2026-12-31: Today said the pound rose on yields and this card said the opposite)
-  const m = sortBy(i, (c, w) => { const f = w.facts.find(x => x.k === 'rates'), b = flatToday(w) ? null : w.facts.find(x => x.k === 'bonds' && x.side); if (b) { const p = f?.side === -b.side ? plainFact(f, c) : null; return { s: b.side, t: `${plainFact(b, c)}${p ? `, though ${p}` : ''}` }; } return !f || /too old|no 2-year|no fresh/i.test(f.text) ? null : { s: f.side, t: plainFact(f, c) ?? (f.mixed ? 'its yields rose one week and fell another' : c === 'USD' ? 'US yields have barely moved' : 'its yields have moved in step with US ones') }; });
+  const m = sortBy(i, (c, w) => { const f = w.facts.find(x => x.k === 'rates'), b = flatToday(w) ? null : w.facts.find(x => x.k === 'bonds' && x.side) ?? w.usy; if (b) { const p = f?.side === -b.side ? plainFact(f, c) : null; return { s: b.side, t: `${plainFact(b, c)}${p ? `, though ${p}` : ''}` }; } return !f || /too old|no 2-year|no fresh/i.test(f.text) ? null : { s: f.side, t: plainFact(f, c) ?? (f.mixed ? 'its yields rose one week and fell another' : c === 'USD' ? 'US yields have barely moved' : 'its yields have moved in step with US ones') }; });
   return { ...m, title: 'What this means for the currencies', what: 'interest rates', cannot: 'no current yield or rate futures' };
 }
 /** Data: the Economy tiles' own word (js/terminal/macroLeadCore.js economyLead rows: net of prints above and below forecast) against each currency's move. */
 export function dataMeaning(i, rows) {
   const by = Object.fromEntries((rows ?? []).map(r => [r.ccy, r]));
   // a clear beat or miss out today speaks first, as on Today (todayPlain.js dataOf), so this card and that sentence cannot disagree (oneReason.test.mjs)
-  const m = sortBy(i, (c, w) => { const r = by[c], d = dataOf({ ...w, prints: r }); return d?.today && d.side ? { s: d.side, t: `today's data ${d.side > 0 ? 'beat' : 'missed'} forecasts` } : !r?.n ? null : { s: r.net >= 2 ? 1 : r.net <= -2 ? -1 : 0, t: r.net >= 2 ? `${r.beat} of its ${r.n} newest main figures beat forecasts` : r.net <= -2 ? `${r.miss} of its ${r.n} newest main figures missed forecasts` : 'prints mixed' }; });
+  const m = sortBy(i, (c, w) => { const r = by[c], d = dataOf({ ...w, prints: r }); return d?.today && d.side ? { s: d.side, t: `today's data ${d.side > 0 ? 'beat' : 'missed'} forecasts` } : !r?.n ? null : { s: r.net >= 2 ? 1 : r.net <= -2 ? -1 : 0, t: Math.abs(r.net) >= 2 ? countSay(r) : 'its newest figures are mixed against forecasts' }; });
   return { ...m, title: 'What this means for the currencies', what: 'the data', cannot: 'no scored print' };
 }
 /** The sentence that leads the card. */
@@ -51,7 +51,7 @@ export function meaningHtml(m) {
   if (!m) return '';
   const chip = (x, t) => `<button type="button" class="lnk-c ${t}" data-lnk-ccy="${esc(x.ccy)}" title="Opens the Currencies tab on this currency"><b>${esc(NAME[x.ccy])}</b>${x.move ? `<span>${esc(x.move)}; ${esc(x.text)}</span>` : ''}</button>`;
   const row = (k, xs, t) => (xs.length ? `<div class="lnk-r"><span class="lnk-k">${esc(k)}</span><div class="lnk-cs">${xs.map(x => chip(x, t)).join('')}</div></div>` : '');
-  return `<div class="card lnk"><div class="lnk-h"><span class="lbl">${esc(m.title)}</span><span class="chip">description, not a forecast</span></div><p class="lnk-say">${esc(meaningLine(m))}</p>${row(m.what === 'the data' ? 'Data points the same way' : 'Rates point the same way', m.agree, 'same')}${row('Something else', m.against, 'other')}${m.still.length ? `<p class="muted lnk-n">No clear read for ${m.still.map(x => `<button type="button" class="lnk-go" data-lnk-ccy="${esc(x.ccy)}" title="${esc(`${cap(x.move)}; ${x.text}`)}">${esc(NAME[x.ccy])}</button>`).join(', ')}: it has barely moved, or the evidence is mixed.</p>` : ''}${m.unknown.length ? `<p class="muted lnk-n">Cannot say for ${esc(m.unknown.map(x => x.ccy).join(', '))}: ${esc(m.cannot)}.</p>` : ''}</div>`;
+  return `<div class="card lnk"><div class="lnk-h"><span class="lbl">${esc(m.title)}</span><span class="chip">description, not a forecast</span></div><p class="lnk-say">${esc(meaningLine(m))}</p>${row(m.what === 'the data' ? 'Data points the same way' : 'Rates point the same way', m.agree, 'same')}${row('Something else', m.against, 'other')}${[['Barely moved today or this week', m.still.filter(x => /^little moved/.test(x.move))], [`Moved, but ${m.what === 'the data' ? 'its data is' : 'its rates are'} mixed or little changed`, m.still.filter(x => !/^little moved/.test(x.move))]].filter(g => g[1].length).map(([t, xs]) => `<p class="muted lnk-n">${t}: ${xs.map(x => `<button type="button" class="lnk-go" data-lnk-ccy="${esc(x.ccy)}" title="${esc(`${cap(x.move)}; ${x.text}`)}">${esc(NAME[x.ccy])}</button>`).join(', ')}.</p>`).join('')}${m.unknown.length ? `<p class="muted lnk-n">Cannot say for ${esc(m.unknown.map(x => x.ccy).join(', '))}: ${esc(m.cannot)}.</p>` : ''}</div>`;
 }
 /** Credit and funding: what our own tests say this backdrop is worth. links = js/macroChain.js CHAIN_LINKS. No new claim: the tested sentences, quoted. */
 export function creditMeaningHtml(i, links = []) {
@@ -91,11 +91,14 @@ ${row('Its pairs', s.vs.map(v => { const p = pairName(s.ccy, v.ccy); return p ? 
 const pcs = v => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}%`, join = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`), DAY = 864e5;
 const low = c => { const n = NAME[c]; return /^(Swiss|Canadian|Australian|New)/.test(n) ? n : n.toLowerCase(); };
 /** The Fed's minutes carry only a title: the newest headline that says what they showed goes beside it, as a headline. */
-const minutesSaid = (x, news) => { if (!/minutes of the federal open/i.test(x.title ?? '')) return ''; const h = (news ?? []).filter(n => /\bfed\b/i.test(n?.title ?? '') && /\bminutes\b/i.test(n.title) && /\bshow|\bsee\b|\bbacked\b/i.test(n.title) && fin(n.ms) && n.ms >= x.ms - 36e5).sort((a, b) => b.ms - a.ms)[0]; return h ? ` The headline: \u201C${h.title}\u201D.` : ''; };
+const minutesSaid = (x, news) => { if (!/minutes of the federal open/i.test(x.title ?? '')) return ''; const h = (news ?? []).filter(n => /\bfed\b/i.test(n?.title ?? '') && /\bminutes\b/i.test(n.title) && /\bshow|\bsee\b|\bbacked\b/i.test(n.title) && fin(n.ms) && n.ms >= x.ms - 36e5).sort((a, b) => b.ms - a.ms)[0]; return h ? ` The headline: \u201C${String(h.title).replace(/[.]+$/, '')}\u201D` : ''; };
 /** Rows [{ k, items: [text], none }]: every figure one another tab prints, measured over the last day. A row with nothing new says so. */
 export function sinceYesterday(i) {
   const now = i.now ?? Date.now(), out = [], D = Object.entries(i.day ?? {}).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]);
   if (D.length >= 2) { const up = D.filter(([, v]) => v >= 0.95).map(([c]) => low(c)), dn = D.filter(([, v]) => v <= -0.95).reverse().map(([c]) => low(c)); out.push({ k: 'Currencies', items: up.length || dn.length ? [`Over 24 hours ${[up.length ? `the ${join(up)} rose` : '', dn.length ? `the ${join(dn)} fell` : ''].filter(Boolean).join(' and ')} by more than a normal move.`] : [], none: 'No currency has moved more than normal in 24 hours.' }); }
+  // why, for the day's two ends: the same sentence Today and Currencies print
+  const T2 = Object.entries(i.today ?? {}).filter(([c, v]) => EIGHT.includes(c) && fin(v)).sort((a, b) => b[1] - a[1]), E2 = [T2[0], T2.at(-1)].filter((e, n) => e && (n ? e[1] <= -0.95 : e[1] >= 0.95)); if (E2.length) out.push({ k: 'Why', items: E2.map(([c]) => (p => p.a + p.b)(plainParts(whyOf(c, i)))) });
+  const LM = i.live?.open === false ? null : i.live?.markets, us = LM?.SPX500?.chgPct, gd = LM?.GOLD?.chgPct, td = [fin(us) && Math.abs(us) >= 0.3 ? `US shares are ${us > 0 ? 'up' : 'down'} ${Math.abs(us).toFixed(1)}% today.` : '', fin(gd) && Math.abs(gd) >= 0.5 ? `Gold is ${gd > 0 ? 'up' : 'down'} ${Math.abs(gd).toFixed(1)}% today.` : ''].filter(Boolean); if (td.length) out.push({ k: 'Today so far', items: td });
   // copper and oil, when the news behind them is the day's story: the same sentence Today prints (31 Dec 2026: the two biggest moves of the day were missing here)
   const cm = (newsSay({ ...i, now })?.rows ?? []).filter(r => /^(Copper|Oil)$/.test(r.k)).map(r => r.short ?? r.text); if (cm.length) out.push({ k: 'Commodities', items: cm });
   const R = new Map((i.monitor?.sections ?? []).flatMap(x => x.rows ?? []).map(r => [r.id, r])), sh = COUNTRIES.map(([id, n]) => ({ n, r: R.get(id) })).filter(x => x.r?.ok && !x.r.stale && fin(x.r.d1));

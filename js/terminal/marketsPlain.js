@@ -3,7 +3,7 @@
 // each other" (plans/OWNER_DECISIONS.md, the plain-words rule).
 // Every figure is one the panels below print: World's from /api/world-monitor (the last finished close), Assets' from /api/market-live (since 00:00 London). A figure that is
 // missing, late or from another day leaves its words out. How the markets sat together, never a forecast. Pure: no DOM, no fetch. Tested in marketsPlain.test.mjs.
-import { esc, COUNTRIES } from './worldStoryCore.js';
+import { esc, COUNTRIES, bondsToday } from './worldStoryCore.js';
 import { instLabel } from './commandCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '');
@@ -13,11 +13,20 @@ const dir = (v, min) => (fin(v) && Math.abs(v) >= min ? Math.sign(v) : 0), sg = 
 export const MIN = { shares: 0.3, sharesFit: 0.5, dollar: 0.15, gold: 0.3, oil: 1, yield: 3 };
 
 const SH = /\b(s&p|wall street|nasdaq|dow jones|us stocks|us equit\w+|stock futures|us shares|stocks|equities)\b/i, SH_UP = /\b(rise|rises|gain|gains|rall\w+|climb\w*|jump\w*|record high|higher|rebound\w*)\b/i, SH_DN = /\b(fall|falls|drop|drops|slip|slips|slide\w*|lower|sel{2}-?off|decline\w*|losing|weakness|retreat\w*|sink\w*)\b/i;
+const TECH = 0.25, TECH_RX = /\b([Tt]ech|[Tt]echnology|Nvidia|[Cc]hips?|[Cc]hipmakers?|[Ss]emiconductors?|AI)\b/;
+/** Today's words after "US shares are down 0.5% today", the same on Today and World: { why, more }. L = /api/market-live .markets, ut = bondsToday(bonds, 'USD'). */
+export function sharesSay(news, L, now, ut = null) {
+  const sp = L?.SPX500?.chgPct, nq = L?.NQ?.chgPct, s = Math.sign(sp); if (!fin(sp) || Math.abs(sp) < 0.2) return { why: '', more: '' };
+  const y = sharesWhy(news, s, now, 18, { sp, nq }), oth = ['NQ', 'US30', 'US2000'].map(k => L?.[k]?.chgPct), broad = oth.every(v => fin(v) && v * s >= 0.2) && s * (nq - sp) < TECH;
+  const yl = ut?.side && ut.side === -s ? ` US yields are ${ut.side > 0 ? 'up, which makes borrowing dearer and usually weighs on shares' : 'down, which makes borrowing cheaper and usually helps shares'}.` : '';
+  return { why: `${broad ? `, and the ${s < 0 ? 'fall' : 'rise'} is broad: technology is not ${s < 0 ? 'falling' : 'rising'} more than the rest` : ''}${y ? `; the headlines point to ${y}` : ''}`, more: yl };
+}
 /** What the headlines give as the reason US shares went that way, in words that follow "the headlines point to", or ''. Only headlines that name shares and that direction count. */
-export function sharesWhy(news, dir, now, hours = 36) {
+export function sharesWhy(news, dir, now, hours = 36, { sp, nq } = {}) {
   const H = (news ?? []).filter(h => fin(h?.ms) && h.title && h.ms <= now + 6e4 && now - h.ms < hours * 36e5 && SH.test(h.title) && (dir < 0 ? SH_DN.test(h.title) && !/\b(record high|rally|rallies)\b/i.test(h.title) : SH_UP.test(h.title) && !/\bsel{2}-?off\b/i.test(h.title)));
   const any = rx => H.some(h => rx.test(h.title)), out = [];
-  if (any(/\b([Tt]ech|[Tt]echnology|Nvidia|[Cc]hips?|[Cc]hipmakers?|[Ss]emiconductors?|AI)\b/)) out.push(`${dir < 0 ? 'weak' : 'strong'} technology shares`);
+  // technology is named only when its own index moved clearly more than the S&P (31 Dec 2026: "weak technology shares" stood over a day on which they fell least)
+  if ((!fin(sp) || !fin(nq) || dir * (nq - sp) >= TECH) && any(TECH_RX)) out.push(`${dir < 0 ? 'weak' : 'strong'} technology shares`);
   if (any(/\bfed minutes\b/i)) out.push(any(/fed minutes.*(inflation|hike|hawkish)/i) ? 'Fed minutes that showed it still worries about inflation' : 'the Fed minutes'); else if (any(/\b(fed|rate hikes?|rate cuts?|yields?)\b/i)) out.push('US interest rates');
   if (any(/\btariffs?\b/i)) out.push('tariffs'); if (any(/\b(iran|houthis?|war|missiles?)\b/i)) out.push('the fighting in the Middle East');
   return list(out.slice(0, 2));
@@ -35,9 +44,11 @@ export function worldSay(m, { news = null, now = Date.now() } = {}) {
   if (s && fin(y)) fit.push(s < 0 ? (Y > 0 ? 'US shares fell while yields rose. Higher yields make borrowing dearer, which usually weighs on shares.' : Y < 0 ? 'US shares and yields fell together. That is what a nervous day usually looks like: money moves into government bonds, which pushes their yields down.' : 'US shares fell while yields hardly moved, so interest rates do not explain the fall.')
     : (Y > 0 ? 'US shares and yields rose together. That is what a confident day usually looks like: people expect growth and hold fewer bonds.' : Y < 0 ? 'US shares rose while yields fell. Lower yields make borrowing cheaper, which usually helps shares.' : 'US shares rose while yields hardly moved, so interest rates do not explain the rise.'));
   // the wire's own reason, when yields hardly moved and the headlines carry one (2026-12-31: the line stopped at "interest rates do not explain the fall")
-  const wy = s && !Y ? sharesWhy(news, s, now) : ''; if (wy && fit.length) fit[0] = `US shares ${s < 0 ? 'fell' : 'rose'} although the 10-year yield hardly moved. The headlines point to ${wy}. The bond market did not react much, so ${/technology/.test(wy) ? 'technology is the better fit' : 'interest rates are not the whole story'}.`;
+  const nq = v('NQ'), oth = [nq, v('US30'), v('US2000')], wide = s && oth.every(x => fin(x) && x * s >= 0.2) && s * (nq - sp.d1) < TECH, small = wide && s * (v('US2000') - sp.d1) >= TECH;
+  const wy = s && !Y ? sharesWhy(news, s, now, 36, { sp: sp.d1, nq }) : ''; if (s && !Y && fit.length && (wy || wide)) fit[0] = `US shares ${s < 0 ? 'fell' : 'rose'} although the 10-year yield hardly moved. ${wide ? `The ${s < 0 ? 'fall' : 'rise'} was broad${small ? `, and smaller companies ${s < 0 ? 'fell' : 'rose'} more` : ''}, so no single kind of company explains it. ` : ''}${wy ? `The headlines point to ${wy}${/technology/.test(wy) ? ', and technology did move more than the rest' : ', but the bond market did not react much'}.` : ''}`.trim();
   if (D && G) fit.push(D === -G ? `The dollar ${D > 0 ? 'rose and gold fell' : 'fell and gold rose'}, as they usually do: gold is priced in dollars.` : `The dollar and gold both ${D > 0 ? 'rose' : 'fell'}. They usually move in opposite directions, so something else was moving gold.`);
   if (fit.length) out.push({ k: 'How it fits', text: fit.join(' ') });
+
   return { day, asOf: sp.asOf, rows: out };
 }
 
@@ -54,16 +65,17 @@ export function assetsSay(L) {
 /** The card, in Today's own look. */
 export const sayHtml = (x, title) => (x?.rows?.length ? `<div class="card fxm wst tdy"><div class="fxm-h"><span class="lbl">${esc(title)}</span></div>${x.rows.map(r => `<div class="wst-r tdy-r"><span class="wst-k">${esc(r.k)}</span><span class="wst-t">${esc(r.text)}</span></div>`).join('')}</div>` : '');
 /** What the same markets have done since that close, so a page about Wednesday does not hide a Thursday that went the other way (2026-12-31). L = /api/market-live .markets, null while shut. */
-export function sinceClose(L, { story = null, news = null, now = Date.now() } = {}) {
+export function sinceClose(L, { story = null, news = null, now = Date.now(), bonds = null, today = null } = {}) {
   const sh = L?.SPX500?.chgPct, uk = L?.UK100?.chgPct, one = (n, v) => (Math.abs(v) < 0.1 ? `${n} are flat` : `${n} are ${v > 0 ? 'up' : 'down'} ${Math.abs(v).toFixed(1)}%`), eq = [fin(sh) ? one('US shares', sh) : '', fin(uk) ? one('UK shares', uk) : ''].filter(Boolean);
   // with the News stories to hand: shares even when small, then oil and copper with their reasons, then gold
   if (eq.length && story) {
-    const g = L?.GOLD?.chgPct, w = fin(sh) && Math.abs(sh) >= 0.2 ? sharesWhy(news, Math.sign(sh), now, 18) : '', st = story.filter(r => r.short && /^(Oil|Copper)$/.test(r.k)).map(r => r.short);
-    return { k: 'Today so far', text: [`${cap(eq[0])}${w ? `; the headlines point to ${w}` : ''}.`, eq[1] ? `${eq[1]}${Math.abs(uk) >= 0.3 ? ', with no clear reason held here' : ''}.` : '', ...st, fin(g) && Math.abs(g) >= 0.3 ? `Gold is ${g > 0 ? 'up' : 'down'} ${Math.abs(g).toFixed(1)}%.` : ''].filter(Boolean).join(' ') };
+    const g = L?.GOLD?.chgPct, ut = bondsToday(bonds, 'USD'), w = sharesSay(news, L, now, ut), du = today?.USD, dd = fin(du) && Math.abs(du) >= 0.45 ? Math.sign(du) : 0, st = story.filter(r => r.short && /^(Oil|Copper)$/.test(r.k)).map(r => r.short);
+    return { k: 'Today so far', text: [`${cap(eq[0])}${w.why}.${w.more}`, eq[1] ? `${eq[1]}${Math.abs(uk) >= 0.3 ? ', with no clear reason held here' : ''}.` : '', ...st, fin(g) && Math.abs(g) >= 0.3 ? `Gold is ${g > 0 ? 'up' : 'down'} ${Math.abs(g).toFixed(1)}%${dd && dd === Math.sign(g) ? ` and the dollar is ${dd > 0 ? 'up' : 'down'} too, which is unusual: they usually move in opposite directions` : ''}.` : '', dd && !(fin(g) && Math.abs(g) >= 0.3 && dd === Math.sign(g)) ? `The dollar is ${dd > 0 ? 'up' : 'down'}.` : '', ut?.side && !w.more ? `US yields are ${ut.side > 0 ? 'up' : 'down'} about ${(Math.abs(ut.bp) / 100).toFixed(2)} points.` : ''].filter(Boolean).join(' ') };
   }
   const f = [['SPX500', 'US shares', MIN.shares, 1], ['GOLD', 'gold', MIN.gold], ['BRENT', 'Brent oil', MIN.oil], ['COPPER', 'copper', 1]].filter(([k]) => fin(L?.[k]?.chgPct)); if (!f.length) return null;
   const mv = f.filter(([k, , min]) => dir(L[k].chgPct, min)).map(([k, n, , many]) => `${n} ${many ? 'are' : 'is'} ${L[k].chgPct > 0 ? 'up' : 'down'} ${Math.abs(L[k].chgPct).toFixed(1)}%`); return { k: 'Today so far', text: mv.length ? `${cap(list(mv))}.` : 'Little has moved since midnight.' };
 }
-export const worldHtml = (m, L = null, o = {}) => { const x = worldSay(m, o), t = x && sinceClose(L, o); if (t) x.rows.unshift(t); return sayHtml(x, `The markets in short: ${t ? 'today, then ' : ''}${x?.day}'s close`); };
+/** Every row under today's says which day it is about (31 Dec 2026: "gold is up 1.8%" stood over "gold fell 0.5%" with no date on either). */
+export const worldHtml = (m, L = null, o = {}) => { const x = worldSay(m, o), t = x && sinceClose(L, o); if (t) { x.rows = x.rows.map(r => ({ ...r, k: `${x.day}: ${r.k.toLowerCase()}` })); x.rows.unshift(t); } return sayHtml(x, `The markets in short: ${t ? 'today, then ' : ''}${x?.day}'s close`); };
 /** story = the News tab's rows (tabsPlain.js newsSay): the reason behind the big movers, in its short form. */
 export const assetsHtml = (L, story = null) => { const x = assetsSay(L), t = (story ?? []).filter(r => r.short); if (x && t.length) x.rows.splice(1, 0, { k: 'Why', text: t.map(r => r.short).join(' ') }); return sayHtml(x, 'Today in short'); };

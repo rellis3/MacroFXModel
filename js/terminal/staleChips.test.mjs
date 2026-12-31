@@ -20,7 +20,7 @@ test('the chip says what is stale and since when, in the Info map\'s own words, 
   assert.equal(staleNote('risk-state'), null);
   assert.equal(staleNote('vix-complex-and-surface-lab'), null);
   assert.equal(staleNote('rbnz-statement-tone').short, 'RBNZ statements blocked since July');
-  assert.equal(staleNote('fed-path-odds').short, 'laptop feed');
+  assert.equal(staleNote('fed-path-odds').short, 'daily pull');
   assert.doesNotMatch(staleNote('policy-rates-and-priced-path').long, /\.bat|\.md|plans\//, 'no script or plan path on a board');
   assert.equal(staleNote('hedge-and-beta-alerts'), null, 'a retired family has no board to mark');
   assert.equal(staleNote('no-such-family'), null);

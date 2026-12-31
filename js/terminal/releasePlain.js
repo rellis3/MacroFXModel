@@ -45,6 +45,11 @@ export function releaseSay(r) {
     stocks: 'More oil in storage than expected usually pushes oil down, and the Canadian dollar with it.' }[k];
 }
 /** key -> line, said once a day: three inflation figures at 13:30 share one reason, so it is printed under the first. day(ms): the London day. */
+/** What forecasters already expect, when a forecast and the last figure are both held and differ: the news is the gap to the forecast, not to last time. */
+export function expectSay(r) {
+  const n = v => { const m = /^([+\-−]?[\d.]+)([%KMB]?)$/.exec(String(v ?? '').replace(/,/g, '')); return m ? { v: parseFloat(m[1].replace('−', '-')), u: m[2] } : null; }, e = n(r?.estimate), p = n(r?.prev); if (!e || !p || e.u !== p.u || e.v === p.v) return '';
+  return `Forecasters already expect ${e.v < p.v ? 'a fall' : 'a rise'} from ${r.prev}, so only a number away from ${r.estimate} is news.`;
+}
 export function sayOnce(rows, day) {
   const out = new Map(), seen = new Set();
   for (const r of rows ?? []) { const t = releaseSay(r), k = `${day(r.ms)}|${t}`; if (!t || seen.has(k)) continue; seen.add(k); out.set(r.key, t); }
@@ -54,5 +59,8 @@ export function sayOnce(rows, day) {
 export function nextSay(rows, now, when) {
   const up = (rows ?? []).filter(r => r.ms > now && r.impact === 'high' && r.status !== 'released').sort((a, b) => a.ms - b.ms), r = up[0]; if (!r) return null;
   const also = up.filter(x => x !== r && x.ms === r.ms && x.country === r.country).length, name = `${PLACE[r.country] ?? r.country} ${r.label ?? r.event}`;
-  return { head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), days: (r.ms - now) / 864e5 };
+  // the first big release is often not the one that moves markets most: when a later one inside eight days usually moves its pair twice as much, it is named too (31 Dec 2026)
+  const mv = x => (x?.home?.all?.n >= 10 && x.home.all.m30 ? x.home.all.m30[0] : null), big = up.filter(x => x.ms < now + 8 * 864e5 && mv(x) != null).sort((a, b) => mv(b) - mv(a) || a.ms - b.ms)[0], b2 = big && big.ms !== r.ms && mv(big) >= 1.5 * (mv(r) ?? 0) ? big : null;
+  const bigSay = b2 ? `The big one: ${plainName(b2)}, ${when(b2.ms)}, which usually moves ${b2.home.pair.slice(0, 3)}/${b2.home.pair.slice(3)} about ${(mv(b2) / 100).toFixed(2)}% in half an hour${b2.home.ord30 > 0 ? `, ${(mv(b2) / b2.home.ord30).toFixed(1)} times an ordinary half hour` : ''}.` : '';
+  return { big: bigSay, head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), days: (r.ms - now) / 864e5 };
 }

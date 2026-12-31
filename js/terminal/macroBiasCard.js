@@ -32,7 +32,7 @@ ${no.length ? `<details class="mbi-n" data-keep="nolean"><summary>No clear lean:
 /** The one line on the Pair page, or '' when the market is not on the list. */
 export function biasLine(env, id) {
   const r = env?.ok ? env.data?.rows?.find(x => x.id === id) : null; if (!r) return '';
-  return `${chip(r)} <span class="muted">(${esc(stampOf(env.data))})</span> How much of this market's recent movement rates, the dollar and the mood explain: <b>${esc(r.matters.word)}</b>${r.matters.stale ? ` (measured to ${esc(asOfDay(r.matters.asOf))})` : ''}.${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}`;
+  return `${chip(r)} <span class="muted">(${esc(stampOf(env.data))})</span> ${esc(plainLean(r) ?? factsOf(r))} How much rates, the dollar and the mood have driven it lately: <b>${esc(r.matters.word)}</b>${r.matters.stale ? ` (measured to ${esc(asOfDay(r.matters.asOf))})` : ''}.${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}`;
 }
 export const CSS = `
 .mbi { margin-bottom: 14px; }

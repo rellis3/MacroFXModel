@@ -42,7 +42,7 @@ if (typeof document !== 'undefined') {
   const extras = () => {
     const i = storyInputs(); if (!i || !S.raw?.strength) return {};
     try {
-      i.story = newsSay(i)?.rows ?? []; i.shut = shutToday(i.now ?? Date.now()); i.together = togetherLine(T.v, { gold: i.live?.markets?.GOLD?.chgPct, usd: i.today?.USD, ccy: i.today }); i.ends = S.raw.strength.horizons?.TODAY?.available ? endsOf(S.raw.strength.horizons.TODAY) : null;
+      i.story = newsSay(i)?.rows ?? []; i.shut = shutToday(i.now ?? Date.now()); i.together = togetherLine(T.v, { gold: i.live?.markets?.GOLD?.chgPct, usd: i.today?.USD, live: i.live }); i.ends = S.raw.strength.horizons?.TODAY?.available ? endsOf(S.raw.strength.horizons.TODAY) : null;
       const H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
       const ws = H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null; if (ws) for (const x of Object.values(ws)) x.sp = i.live?.markets?.SPX500?.chgPct ?? null;
       return { world: briefHtml(brief(S.view, i), worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + togetherHtml(T.v)), after: positionedHtml(i.cot) + biasHtml(i.bias) + dueHtml(i.cal, i.bias), whys: ws, whyHtml: plainWhyHtml, moreHtml };

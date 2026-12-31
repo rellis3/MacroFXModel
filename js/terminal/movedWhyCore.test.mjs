@@ -229,7 +229,7 @@ test('a quiet day says so: movers under z 1 are not ranked as news, pending yiel
   const pend = { text: 'rates: no UK 2y print dated 2026-12-21 yet (the issuers publish a day late)', with: null, legs: [], pending: true };
   const quiet = { ok: true, ranked: 49, unusual: 0, session: { mode: 'today', date: '2026-12-21', partial: true, why: 'today so far' }, movers: [mk('GBPAUD', -0.9, { causes: [flat], rates: pend }), mk('AUDNZD', 0.9, { causes: [flat] }), mk('X3', 0.4)] };
   const q = movedWhyHtml(quiet, { max: 5, maxCauses: 2 });
-  assert.match(q, /<b>Nothing unusual so far\.<\/b> No market has moved more than one ordinary day's move; the largest is GBPAUD −0\.27% \(z −0\.9\)/);
+  assert.match(q, /<b>Nothing unusual so far\.<\/b> No market has moved more than one ordinary day's move; the largest is GBPAUD −0\.27% \(0\.9 times a usual day\)/);
   assert.match(q, /nothing unusual<\/span>/); assert.match(q, /A part day is measured against full days/);
   const open = q.slice(0, q.indexOf('class="mw-more"'));
   assert.ok(!/class="mw-row/.test(open), 'no mover is listed up front on a quiet day');

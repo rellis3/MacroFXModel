@@ -63,7 +63,7 @@ export function netHtml(net) {
 /** The day's largest swings from the 00:00 London open, held or not: a second fact beside the ranking of net moves (movedWhyCore daySwings). */
 export function swingsHtml(sw) {
   if (!sw?.rows?.length) return '';
-  const one = r => `<b>${esc(r.label)}</b> ${r.dir > 0 ? 'rose as much as' : 'fell as much as'} <span class="mono">${esc(sg(Math.abs(r.pct), 2, '%').replace('+', ''))}</span> <span class="muted mono">(${Math.abs(r.u).toFixed(1)}u)</span>, now <span class="mono ${cls(r.nowPct)}">${esc(sg(r.nowPct, 2, '%'))}</span>${r.gaveBack >= 1 ? ' <span class="chip gold">all given back</span>' : r.roundTrip ? ` <span class="chip gold">${Math.round(r.gaveBack * 100)}% given back</span>` : ''}`;
+  const one = r => `<b>${esc(r.label)}</b> ${r.dir > 0 ? 'rose as much as' : 'fell as much as'} <span class="mono">${esc(sg(Math.abs(r.pct), 2, '%').replace('+', ''))}</span> <span class="muted mono">(${Math.abs(r.u).toFixed(1)}× a usual day)</span>, now <span class="mono ${cls(r.nowPct)}">${esc(sg(r.nowPct, 2, '%'))}</span>${r.gaveBack >= 1 ? ' <span class="chip gold">all given back</span>' : r.roundTrip ? ` <span class="chip gold">${Math.round(r.gaveBack * 100)}% given back</span>` : ''}`;
   return `<p class="mw-swing" title="The furthest each market went from its 00:00 London open today, on the side it went furthest, against where it is now. u = that market's usual move from the open, the unit on the asset cards. The rows below rank only where price stands now, so a move that came back is seen here and not there."><span class="lbl">Largest swings today, since 00:00 London</span> ${sw.rows.map(one).join(' · ')}</p>`;
 }
 
@@ -83,8 +83,8 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
   const big = movers.filter(unusual), ord = movers.filter(r => !unusual(r)), seen = max > 0 && !dedupe ? null : new Map(), row = r => moverHtml(r, { callOf, maxCauses, seen });
   const nBig = data.unusual ?? big.length, sub = `${day} · ${nBig ? `${nBig} had an unusual day against their own past year` : 'nothing unusual'}`;
   const top = ord[0] ?? null, part = s.partial ? ' A part day is measured against full days, so early readings are small.' : '';
-  const quiet = big.length ? '' : `<p class="mw-quiet"><b>Nothing unusual${s.partial ? ' so far' : ''}.</b> ${data.rankedPrices ? `None of the ${data.ranked} markets ranked here` : 'No market'} has moved more than one ordinary day's move${top ? `; the largest is ${esc(top.label)} ${esc(moveTxt(top))} (z ${esc(sg(top.z, 1))})` : ''}.${part}</p>`;
-  const divider = ord.length && big.length ? '<div class="mw-div muted">Inside an ordinary day\'s move (under z 1)</div>' : '';
+  const quiet = big.length ? '' : `<p class="mw-quiet"><b>Nothing unusual${s.partial ? ' so far' : ''}.</b> ${data.rankedPrices ? `None of the ${data.ranked} markets ranked here` : 'No market'} has moved more than one ordinary day's move${top ? `; the largest is ${esc(top.label)} ${esc(moveTxt(top))} (${esc(Math.abs(top.z).toFixed(1))} times a usual day)` : ''}.${part}</p>`;
+  const divider = ord.length && big.length ? '<div class="mw-div muted">Inside an ordinary day\'s move </div>' : '';
   // the World tab (max 0): every unusual mover, then the ordinary ones folded; a quiet day is the sentence and the three largest
   const full = !(max > 0), keepOrd = full && !big.length ? 3 : 0;
   const shown = full ? [...big, ...ord.slice(0, keepOrd)] : big.slice(0, max), restBig = full ? [] : big.slice(max), restOrd = ord.slice(keepOrd), rest = [...restBig, ...restOrd];
@@ -93,7 +93,7 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
   const pending = movers.some(r => r.rates?.pending) ? 'official government yields for today come out tonight' : '';
   // say exactly what is covered: a market the live layer shows that could not be ranked is named with the reason, never silently absent
   const out = (data.skipped ?? []).filter(x => x.group && x.group !== 'yield'), outTxt = out.length ? `not ranked: ${out.slice(0, 6).map(x => `${x.label ?? x.id} (${x.why})`).join(', ')}${out.length > 6 ? ` and ${out.length - 6} more` : ''}` : '';
-  const foot = [`ranked by z among ${data.ranked ?? movers.length} markets${data.rankedPrices ? ` (${data.rankedPrices} of the ${data.priceUniverse} prices${data.ranked > data.rankedPrices ? ', the rest government yields' : ''})` : ''}`, outTxt, data.heldBack ? `${data.heldBack} held-back release${data.heldBack === 1 ? '' : 's'} not used` : '', pending, s.why ?? ''].filter(Boolean).join(' · ');
+  const foot = [`ranked by how unusual each move is for its market, among ${data.ranked ?? movers.length} markets${data.rankedPrices ? ` (${data.rankedPrices} of the ${data.priceUniverse} prices${data.ranked > data.rankedPrices ? ', the rest government yields' : ''})` : ''}`, outTxt, data.heldBack ? `${data.heldBack} held-back release${data.heldBack === 1 ? '' : 's'} not used` : '', pending, s.why ?? ''].filter(Boolean).join(' · ');
   return `<div class="card mw-card" data-surface="${esc(surface)}">${head(sub)}${netHtml(net)}${quiet}${swingsHtml(data.swings)}${net?.length && body ? '<p class="mw-swing"><span class="lbl">Most unusual against its own past year, since the New York close</span></p>' : ''}${body}${more}
 <p class="muted mw-foot" title="${esc(data.note ?? '')}">${esc(foot)}. Coincidence in time, not proof; no model reads it.</p></div>`;
 }

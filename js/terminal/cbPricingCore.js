@@ -302,7 +302,7 @@ export function ageChip(src) {
   const h = num(src.ageH), age = !fin(h) ? 'age unknown' : h < 36 ? `${Math.max(0, Math.round(h))}h old` : `${Math.round(h / 24 * 10) / 10} days old`;
   if (src.laptop) {
     const cls = !fin(h) || h > LAPTOP_OLD_H ? 'dn' : h > LAPTOP_STALE_H ? 'gold' : '';
-    return `<span class="chip ${cls}" title="from the laptop's IBKR pull (scripts/rates_line/refresh_cb_expectations.py), as of ${esc(src.asOf ?? '?')}: it stops when the laptop is off">laptop feed · ${esc(age)}</span>`;
+    return `<span class="chip ${cls}" title="from the laptop's IBKR pull (scripts/rates_line/refresh_cb_expectations.py), as of ${esc(src.asOf ?? '?')}: it stops when the laptop is off">rate futures · ${esc(age)}</span>`;
   }
   // a dated curve: its age in trading days, the site's one unit, and the Bank's own pause when it has announced one (js/terminal/boeCurveNote.js)
   const at = Date.parse(src.asOf), now = Number.isFinite(at) && fin(h) ? at + h * 36e5 : null, a = now == null ? null : curveAge(src.asOf, now);

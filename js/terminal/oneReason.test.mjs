@@ -25,7 +25,8 @@ export function day(seed) {
   const prints = each(() => { const beat = Math.floor(n(0, 5)), miss = Math.floor(n(0, 5)); return { n: beat + miss + Math.floor(n(0, 3)), beat, miss, net: beat - miss }; });
   const ccys = each(c => { const chg = { d5: { bp: n(-15, 15) }, d20: { bp: n(-30, 30) } }, ageBd = r() < 0.2 ? 9 : 1; return c === 'USD' ? { y2: { ageBd: 1, chg } } : { gap: { ok: r() > 0.1, bp: n(-200, 200), date: '2026-12-30', ageBd, chg } }; });
   const releases = EIGHT.filter(() => r() < 0.4).map(c => ({ ccy: c, event: 'CPI y/y', ms: now - n(1, 60) * 36e5, beat: r() < 0.5 ? 'above' : 'below', zPit: n(-2.5, 2.5), actual: '1', estimate: '2', tier: 1 }));
-  return { now, today: each(() => n(-3, 3)), week: each(() => n(-3, 3)), h4: each(() => n(-3, 3)), prints, rr: { data: { ccys } }, sz: { data: { releases } },
+  const today = each(() => n(-3, 3));
+  return { now, today, dollar: today.USD, week: each(() => n(-3, 3)), h4: each(() => n(-3, 3)), prints, rr: { data: { ccys } }, sz: { data: { releases } },
     bonds: { ok: true, today: Object.fromEntries(['ZT', 'ZN', 'FGBS', 'FGBL', 'R'].filter(() => r() < 0.8).map(s => [s, { bp: n(-8, 8), at: now }])) }, risk: { data: { direction: ['risk-on', 'risk-off', 'mixed'][Math.floor(n(0, 3))] } },
     live: { markets: { SPX500: { chgPct: n(-1.5, 1.5) }, BRENT: { chgPct: n(-5, 5) }, WTI: { chgPct: n(-5, 5) }, COPPER: { chgPct: n(-4, 4) }, ...Object.fromEntries(PAIRS.map(([a, b]) => [a + b, { chgPct: n(-1, 1), nowU: n(-2, 2) }])) } }, news: [], cal: [] };
 }
@@ -75,7 +76,7 @@ test('Rates never says yields fit a move Today blames on something else, or the 
     for (const [side, xs] of [['agree', m.agree], ['against', m.against]]) for (const { ccy: c } of xs) {
       const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }), t = plainWhy(w), s = split(t), fit = w.dir > 0 ? YIELD_UP : YIELD_DN;
       if (side === 'agree') assert.doesNotMatch(t, /no clear reason in the data/, `day ${k} ${c}: Rates says yields fit the move, Today says no reason: ${t}`);
-      else assert.ok(!(/ because /.test(s.because) && fit.test(s.because.split('Behind it')[0])), `day ${k} ${c}: Rates says yields point the other way, Today gives them as the reason: ${t}`);
+      else assert.ok(!(/ because /.test(s.because) && fit.test(s.because.split(/Behind it|Against it/)[0])), `day ${k} ${c}: Rates says yields point the other way, Today gives them as the reason: ${t}`);
     }
   }
 });

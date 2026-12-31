@@ -344,7 +344,7 @@ function detectDispersion(bundle, dir) {
   const progress = dirOk ? crowdedProgress : Math.min(crowdedProgress, APPROACH_AT - 0.01);   // wrong arm cannot read as approaching this one
   const live = pct >= 0.80 && dirOk;
   return { reading: d[i], threshold: quantile(win, 0.80), progress, live, asOf: J.dates[i], extra: { pct, chg20 },
-    detail: `DSPX ${d[i].toFixed(1)} — the ${nth(Math.round(pct * 100))} percentile of its trailing three years (crowded at the 80th), ${chg20 >= 0 ? 'up' : 'down'} ${fmt(chg20, 1)} over 20 sessions as of ${J.dates[i]}.` };
+    detail: `How differently single shares are expected to move (Cboe's DSPX index) reads ${d[i].toFixed(1)}: the ${nth(Math.round(pct * 100))} percentile of its trailing three years (crowded at the 80th), ${chg20 >= 0 ? 'up' : 'down'} ${fmt(chg20, 1)} over 20 sessions as of ${J.dates[i]}.` };
 }
 
 function detectFearSpike(bundle) {

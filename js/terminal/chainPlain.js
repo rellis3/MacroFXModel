@@ -41,7 +41,9 @@ export function chainStory(links, win, usual = null, news = null) {
   const nb = no.length, lead = !n ? `Quiet: markets have not moved enough ${w} to say what is working with what.`
     : !nb ? `Markets are fitting together ${w}: all ${n} links that can be judged are working the usual way.`
       : `${nb <= n / 4 ? 'Mostly fitting together' : nb < n / 2 ? 'Mixed' : 'Not fitting together'} ${w}: ${ok.length} of the ${n} links that can be judged are working the usual way and ${nb} ${nb === 1 ? 'is' : 'are'} not.${usual ? ` That many not working is ${nb > usual.hi ? 'more than usual' : nb < usual.lo ? 'fewer than usual' : 'normal'}.` : ''}`;
-  return { lead, together: ok, against: no, n };
+  // several links that all start from US yields are one move seen several times (31 Dec 2026: six of nine were)
+  const YK = /^(us2y|us5y|us10y|us30y|real|tips|us10yReal)$/i, ys = J.filter(l => l.verdict === 'holding' && linkSay(l, news ?? {}) && (YK.test(l.a?.key) || YK.test(l.b?.key))), dirs = new Set(ys.map(l => (YK.test(l.a?.key) ? l.a.dir : l.b.dir))), one = ys.length >= 3 && ys.length >= ok.length / 2 && dirs.size === 1 ? ` Count those with care: ${ys.length} of the ${ok.length} are one thing seen several ways, US yields ${[...dirs][0] === 'up' ? 'rising' : 'falling'}.` : '';
+  return { lead: lead + one, together: ok, against: no, n };
 }
 const row = s => `<div class="cpl-i"><button type="button" class="cpl-b" data-act="link" data-id="${esc(s.id)}" title="Shows this link on the diagram, with its figures">${esc(s.text)}</button>${s.how ? `<span>${esc(s.how)}</span>` : ''}</div>`;
 const col = (k, xs, none, id) => { const top = xs.slice(0, 4), rest = xs.slice(4); return `<div class="cpl-c ${id}"><span class="lnk-k">${k}</span>${top.length ? top.map(row).join('') : `<p class="muted">${none}</p>`}${rest.length ? `<details class="tdy-n" data-keep="cpl-${id}"><summary>${rest.length} more</summary>${rest.map(row).join('')}</details>` : ''}</div>`; };

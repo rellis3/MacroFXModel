@@ -19,7 +19,7 @@ const dm = d => { const t = Date.parse(`${String(d ?? '').slice(0, 10)}T12:00:00
 const ldn = (ms, o) => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', ...o });
 const hm = ms => ldn(ms, { hour: '2-digit', minute: '2-digit' }), dayL = ms => ldn(ms, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 const pts = bp => `${(Math.abs(bp) / 100).toFixed(2)} points`;
-const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')}${xs.slice(0, -1).some(x => /,/.test(x)) ? ',' : ''} and ${xs.at(-1)}`);
 export const pc = p => { const n = Math.round(Math.abs(p) * 100); return `${n === 8 || n === 11 || n === 18 || (n >= 80 && n < 90) ? 'an' : 'a'} ${n}% chance`; };
 const cap = s => { const t = String(s ?? ''); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 export const NAME = { USD: 'Dollar', EUR: 'Euro', GBP: 'Pound', JPY: 'Yen', CHF: 'Swiss franc', CAD: 'Canadian dollar', AUD: 'Australian dollar', NZD: 'New Zealand dollar', NOK: 'Norwegian krone', SEK: 'Swedish krona' };
@@ -103,7 +103,7 @@ export function levelOff(title, ccy, live) {
   const M = live?.markets ?? {}, p = M[`${ccy}USD`]?.last ?? M[`USD${ccy}`]?.last, pair = /\b([A-Z]{3})\/([A-Z]{3})\b/.exec(String(title)); if (!fin(p) || (pair && !pair.slice(1).includes('USD'))) return false;
   return (String(title).match(/\b\d{1,3}\.\d{2,5}\b(?!\s?%)/g) ?? []).map(Number).some(n => n > p / 2 && n < p * 2 && Math.abs(n / p - 1) > 0.03);
 }
-export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, risk, bonds, prints, h4, now = Date.now() } = {}) {
+export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, risk, bonds, prints, h4, dollar, now = Date.now() } = {}) {
   const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= STRONG ? 'strong' : v > 0 ? 'firm' : v <= -STRONG ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
   const dir = sg(today) || sg(week), move = t === 'flat' && w === 'flat' ? 'Little moved today or this week' : t === 'flat' ? `Flat today, ${w} over the week` : w === 'flat' ? `${cap(t)} today, flat over the week` : sg(today) === sg(week) ? `${cap(t)} today and ${w === t ? 'all week' : `${w} over the week`}` : `${cap(t)} today, but ${w} over the week`;
   const facts = [], R = rr?.data?.ccys?.[ccy], P = (priced?.rows ?? []).find(r => r.ccy === ccy)?.market;
@@ -120,6 +120,9 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   }
   // today's own move in yields, where a bond future is held (US, Germany, UK)
   const bt = bondsToday(bonds, ccy, usd ? null : 'USD'); if (bt) facts.push({ k: 'bonds', side: bt.side, bp: bt.bp, text: bt.text });
+  // no yield of its own today (no future held, or that market is shut): US yields still pull money towards or away from the dollar, when the dollar has moved (31 Dec 2026: Pair and Chain
+  // named yields for EUR/USD while the euro's own card said it had no trigger). For the pages only: it is not in `facts`, which the frozen macro bias counts
+  const ut = !usd && !bt && !bondsToday(bonds, ccy) && fin(dollar) && Math.abs(dollar) >= MOVE ? bondsToday(bonds, 'USD') : null, usy = ut?.side ? { k: 'usy', side: -ut.side, up: ut.side > 0 } : null;
   // what the country sells: a fact beside the move, never a proof
   const EX = { CAD: ['BRENT', 'oil', 'Canada sells oil'], AUD: ['COPPER', 'metals', 'Australia sells metals'] }[ccy], ex = EX && live?.markets?.[EX[0]]?.chgPct;
   if (fin(ex) && Math.abs(ex) >= 1) facts.push({ k: EX[1], side: Math.sign(ex), ...(EX[0] === 'COPPER' && ex > 0 && (news ?? []).some(h => now - h.ms < DAY && /\bcopper\b/i.test(h.title) && /\btariffs?\b/i.test(h.title)) ? { tariff: true } : {}), text: `${EX[2]}, and ${EX[0] === 'BRENT' ? 'Brent' : 'copper'} is ${ex > 0 ? 'up' : 'down'} ${Math.abs(ex).toFixed(1)}% today` });
@@ -141,7 +144,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   const both = mixed && dir ? 'Rates point both ways. ' : '';
   const fit = !dir ? '' : both + (same.length && !opp.length ? `${cap(nm(same))} ${pt(same)} the same way as the move.` : same.length ? `${cap(nm(same))} ${pt(same)} the same way as the move; ${nm(opp)} ${pt(opp)} the other.` : opp.length ? `${cap(nm(opp))} ${pt(opp)} the other way: ${head ? 'the headline is the only lead' : 'the site holds no reason for this move'}.` : head ? (both ? 'The headline is the other lead.' : 'No figure here explains it; the headline is the only lead.') : both ? 'Nothing else here explains the move.' : 'Nothing on the site explains this move.');
   const nx = Array.isArray(cal) ? nextRelease(cal, ccy, now) : null, next = nx ? `Next: ${nx.event}, ${dayL(nx.ms) === dayL(now) ? `today ${hm(nx.ms)}` : dayL(nx.ms)}.` : '';
-  return { ccy, move, dir, facts, fit, head, next, prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
+  return { ccy, move, dir, facts, fit, head, next, usy, prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
 }
 export const whys = (scores, week, inputs) => Object.fromEntries((scores ?? CCYS8.map(c => ({ ccy: c }))).map(s => [s.ccy, why(s.ccy, { ...inputs, today: s.score, week: week?.[s.ccy] })]));
 

@@ -30,7 +30,7 @@ test('a lean says who is favoured, from its votes', () => {
 test('the top answer: the ends, the clearest pair, the next release; a missing figure leaves its line out', () => {
   const now = Date.parse('2026-12-30T12:00:00Z'), v = { ok: true, ccys: [{ ccy: 'JPY', score: 2 }, { ccy: 'AUD', score: -1 }], pairs: [{ base: 'AUD', quote: 'JPY', dir: 'lower', usedPct: 137 }] };
   const b = brief(v, { now, live: { markets: { SPX500: { chgPct: -0.9 }, GOLD: { chgPct: -0.4 } } }, risk: { data: { components: { spxTrend: { ret20Pct: 1.5 } } } }, cal: [{ ms: now + 5 * 864e5, tier: 1, ccy: 'CHF', event: 'CPI m/m' }] });
-  assert.deepEqual(b.map(r => r.k), ['Currencies', 'Markets', 'How it fits', 'Next']); assert.match(b[0].text, /The yen is the strongest currency today and the Australian dollar the weakest\. The clearest pair is AUD\/JPY: lower today, and it has already had/); assert.match(b[1].text, /down 0\.9% today, against a month that has been good/); assert.match(b[3].text, /No big release until Monday 4 Jan/);
+  assert.deepEqual(b.map(r => r.k), ['Currencies', 'Markets', 'Working together', 'Next']); assert.match(b[0].text, /The yen is the strongest currency today and the Australian dollar the weakest\. The clearest pair is AUD\/JPY: lower today, and it has already had/); assert.match(b[1].text, /down 0\.9% today, against a month that has been good/); assert.match(b[3].text, /No big release until Monday 4 Jan/);
   assert.deepEqual(brief(null, { now }), []); assert.equal(briefHtml([], 'M'), 'M'); assert.doesNotMatch(briefHtml(b), /undefined|NaN|null/);
 });
 test('the pair: forces against each other, together, and a move nothing explains', async () => {

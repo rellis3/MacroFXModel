@@ -24,7 +24,7 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
       const k = b.dataset.lnk;
       if (k === 'rates') put(b, meaningHtml(ratesMeaning(i)));
       else if (k === 'data') { const m = board(); put(b, m ? meaningHtml(dataMeaning(i, economyLead({ mb: m, now: i.now }).rows)) : ''); }
-      else if (k === 'world') put(b, worldHtml(i.monitor, i.live?.open === false ? null : i.live?.markets, { story: newsSay(i)?.rows ?? [], news: i.news, now: i.now }));
+      else if (k === 'world') put(b, worldHtml(i.monitor, i.live?.open === false ? null : i.live?.markets, { story: newsSay(i)?.rows ?? [], news: i.news, now: i.now, bonds: i.bonds, today: i.today }));
       else if (k === 'news') put(b, newsHtml(i));
       else if (k === 'why') { const t = whyHtml(b.dataset.why, i); if (t) put(b, t); else b.dataset.done = '1'; }
       else if (k === 'read') put(b, readHtml(i));
@@ -48,7 +48,7 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
     if (p) { pick = p.dataset.ccyStoryPick; paint(); } else if (c) { pick = c.dataset.lnkCcy; globalThis.openCurrency?.(c.dataset.lnkCcy); setTimeout(draw, 80); } else if (q) globalThis.openPairPage?.(q.dataset.lnkPair);
     else if (g) { const to = GO[g.dataset.lnkGo]; if (to) { document.querySelector(`#tabs [data-t="${to[0]}"]`)?.click(); if (to[1]) location.hash = to[1]; } }
   });
-  addEventListener('marketlive', draw);
+  addEventListener('marketlive', draw); addEventListener('ccystrength', () => { if (!document.hidden && hosts().length) paint(); });
   let tm = null; new MutationObserver(() => { if (tm) return; tm = setTimeout(() => { tm = null; if (hosts().some(b => !b.dataset.done) || (globalThis.ccyLine?.pick?.() ?? null) !== wasOpen) draw(); }, 180); }).observe(document.body, { childList: true, subtree: true });
   globalThis.linkStory = { draw, whyHtml: n => whyHtml(n, OWN[n] ? storyInputs() : null), assetsHtml: () => { const i = storyInputs(); return assetsHtml(i?.live?.markets, i ? newsSay(i)?.rows : null); } }; draw();
 }

@@ -40,7 +40,7 @@ export function together(resp, now = Date.now()) {
 export function togetherLine(t, now = {}) {
   if (!t) return ''; const out = [], off = t.links.filter(l => l.state !== 'holding');
   if (t.group.length) { const [a, b] = t.group.map(c => `${LEG[c][0].slice(0, 3)}/${LEG[c][0].slice(3)}`); out.push(`${cap(list(t.group.map(the)))} have been moving almost as one against the dollar, so ${a} and ${b} together are close to one bigger bet, not two.`);
-    const sc = t.group.map(c => [c, now.ccy?.[c]]).filter(([, v]) => fin(v) && Math.abs(v) >= 0.45), u1 = sc.filter(([, v]) => v > 0).map(([c]) => the(c)), d1 = sc.filter(([, v]) => v < 0).map(([c]) => the(c)); if (u1.length && d1.length) out.push(`Not today: ${list(u1)} ${u1.length > 1 ? 'are' : 'is'} up while ${list(d1)} ${d1.length > 1 ? 'are' : 'is'} down.`); }
+    const L = now.live?.markets, vs = c => (fin(L?.[LEG[c][0]]?.chgPct) ? L[LEG[c][0]].chgPct * LEG[c][1] : null), sc = t.group.map(c => [c, vs(c)]).filter(([, v]) => fin(v) && Math.abs(v) >= 0.1), u1 = sc.filter(([, v]) => v > 0).map(([c]) => the(c)), d1 = sc.filter(([, v]) => v < 0).map(([c]) => the(c)); if (u1.length && d1.length) out.push(`Not today: against the dollar ${list(u1)} ${u1.length > 1 ? 'are' : 'is'} up while ${list(d1)} ${d1.length > 1 ? 'are' : 'is'} down.`); }
   if (t.alone) out.push(`${cap(the(t.alone))} goes its own way the most.`);
   if (off.length) out.push(off.slice(0, 2).map(l => `The usual link between ${l.t} ${l.state === 'backwards' ? 'is running backwards' : 'is not showing'} at the moment.`).join(' '));
   else if (t.links.length) {

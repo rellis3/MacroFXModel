@@ -1,7 +1,7 @@
 // js/terminal/storyData.js: the one loader behind the world story on Today and the pair story on Pair (js/terminal/worldStoryCore.js, pairStoryCore.js), so both pages write from the
 // same figures read at the same moment. Routes the site's own tabs already read; nothing here is posted and nothing can start a paid call. Slow figures are kept ten minutes, prices
 // and headlines one. A route that does not answer leaves its last answer in place, or its sentence out.
-import { fromCore } from './ccyStrengthRead.js';
+import { fromCore, fresh } from './ccyStrengthRead.js';
 import { economyLead } from './macroLeadCore.js';
 
 const PATHS = { rates: 'world-rates', priced: 'priced-vs-desk', risk: 'core/risk-state', stress: 'world-stress', yields: 'global-yields', cal: 'core/event-calendar', rr: 'core/rates-read', sz: 'core/surprise-z', cot: 'core/cot', live: 'market-live', news: 'desk-news', cs: 'core/ccy-strength', monitor: 'world-monitor', cbx: 'cb-expectations', official: 'official-news', bonds: 'bond-futures', bias: 'core/macro-bias', mb: 'macro-engines-board' };
@@ -20,10 +20,10 @@ const printsOf = (mb, now) => { try { return mb?.cells ? Object.fromEntries(econ
 if (typeof document !== 'undefined') Object.assign(globalThis, { deskStoryInputs: () => storyInputs(), deskStoryLoad: () => loadStory() });
 /** The inputs both cores take, or null before the first answer. */
 export function storyInputs(now = Date.now()) {
-  return S.slowAt ? { ...inputsFrom(S.raw, now), readAt: S.slowAt } : null;
+  return S.slowAt ? { ...inputsFrom(S.raw, now, fresh(now)), readAt: S.slowAt } : null;
 }
 /** The same from any set of raw answers: the server builds /api/core/ccy-why (js/core/ccyWhy.js) with it, so Helix and the letters work from what the pages work from. */
-export function inputsFrom(r, now = Date.now()) {
-  const strength = r.cs ? fromCore(r.cs) : null, H = strength?.horizons ?? {}, of = h => Object.fromEntries((h?.available ? h.scores : []).map(s => [s.ccy, s.score]));
-  return { ...r, news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), day: of(H['1D']), week: of(H['1W']), h4: of(H['4H']), prints: printsOf(r.mb, now), now };
+export function inputsFrom(r, now = Date.now(), board = null) {
+  const strength = board ?? (r.cs ? fromCore(r.cs) : null), H = strength?.horizons ?? {}, of = h => Object.fromEntries((h?.available ? h.scores : []).map(s => [s.ccy, s.score]));
+  return { ...r, news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), dollar: of(H.TODAY).USD, day: of(H['1D']), week: of(H['1W']), h4: of(H['4H']), prints: printsOf(r.mb, now), now };
 }

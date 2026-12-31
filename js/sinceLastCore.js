@@ -91,7 +91,7 @@ export function compare(a, b, ctx = {}) {
       if (x.lag && y.lag && x.lag !== y.lag && botClear) push('strength', `lag-${w}`, 3, `${y.lag} is now the weakest over ${WINDOW[w]}`, `it was ${x.lag}. A rolling window ending now: not "today" (the Overview's tile counts from 00:00 London) and not the desk's read (an opinion from the morning run)`);
       // the score is a rolling window's strength read twice (then and now), not a move over that window (review 2026-11-27: "NZD moved +3.8σ over
       // the last four hours" compared the 4H score at 06:42 with the 4H score now)
-      for (const c of Object.keys(y.s)) { const d = (y.s[c] ?? NaN) - (x.s[c] ?? NaN); if (fin(d) && Math.abs(d) >= 1.2) push('strength', `${w}-${c}`, 2 + Math.abs(d), `${CN[c] ?? c} ${pace(y.s[c])} over ${WINDOW[w]}. Before that it ${pace(x.s[c], true)}`, `${sg(x.s[c])}× then, ${sg(y.s[c])}× now: its move against the other seven currencies over ${WINDOW[w]}, in typical moves of that length`); }
+      for (const c of Object.keys(y.s)) { const d = (y.s[c] ?? NaN) - (x.s[c] ?? NaN); if (fin(d) && Math.abs(d) >= 1.2) push('strength', `${w}-${c}`, 2 + Math.abs(d), `${CN[c] ?? c} ${pace(y.s[c])} over ${WINDOW[w]}.${Math.sign(y.s[c]) === Math.sign(x.s[c]) && Math.abs(x.s[c]) >= 0.95 && Math.abs(y.s[c]) >= 0.95 ? ` That is ${Math.abs(y.s[c]) > Math.abs(x.s[c]) ? 'faster' : 'slower'} than before, when it ${pace(x.s[c], true)}` : ` Before that it ${pace(x.s[c], true)}`}`, `${sg(x.s[c])}× then, ${sg(y.s[c])}× now: its move against the other seven currencies over ${WINDOW[w]}, in typical moves of that length`); }
     }
   }
   // the Fed path's next meeting

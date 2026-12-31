@@ -55,7 +55,7 @@ export function mergeWalls(walls = []) {
 }
 
 /** The level's names, short enough for the edge of the drawing: the simulation's own type words where the list gave none. */
-const shortType = types => { const t = [...new Set((types ?? []).map(x => ({ call_wall: 'call wall', put_wall: 'put wall', max_pain: 'max pain' }[x] ?? x)))].map(x => x.replace(/, main expiry \S+, /, ', main ').replace(", today's expiry", ' (ends today)').replace(', whole book', ', every expiry').replace(/, simple count/, '').replace(/^Another /, '')); const two = t.slice(0, 2).join(' + '); return two.length <= 30 ? two + (t.length > 2 ? ` +${t.length - 2}` : '') : t[0] + (t.length > 1 ? ` +${t.length - 1}` : ''); };
+const shortType = types => { const t = [...new Set((types ?? []).map(x => ({ call_wall: 'call wall', put_wall: 'put wall', max_pain: 'max pain' }[x] ?? x)))].map(x => x.replace(/, main expiry \S+, /, ', main ').replace(", today's expiry", ' (ends today)').replace(', whole book', ', every expiry').replace(/^Another (call|put) wall/, 'smaller $1 wall')); const two = t.slice(0, 2).join(' + '); return two.length <= 30 ? two + (t.length > 2 ? ` +${t.length - 2}` : '') : t[0] + (t.length > 1 ? ` +${t.length - 1}` : ''); };
 /** The vertical window: the wide band, with breathing room, centred on the anchor. */
 export function priceWindow(anchor, steps = []) {
   if (!fin(anchor)) return null;
@@ -112,7 +112,8 @@ export function dayAheadHtml(R, { ref = null, width = 860, horizon = DEFAULT_H, 
   // every option level inside the drawn range, from the core's one list where it is given: the simulation prices only the main expiry's walls and max pain, so a level it did not
   // price is drawn faint with no number, and one no path reached says 0%
   const priced = mergeWalls(R.walls).filter(w => w.price >= win.lo && w.price <= win.hi);
-  const extra = mergeWalls(levelsOf(core).filter(l => !/oi_volume|oi_cluster|hvl/.test(l.kind)).map(l => ({ price: l.price, type: `${namedAt(l, anchor).short}, ${bookWords(l.book, l)}` }))).filter(w => w.price >= win.lo && w.price <= win.hi);
+  // the main expiry's two simple-count flips stay in the Levels list: drawn here they read as a second and third "gamma flip" beside the site's one (31 Dec 2026)
+  const extra = mergeWalls(levelsOf(core).filter(l => !/oi_volume|oi_cluster|hvl|gamma_flip|gex_flip/.test(l.kind)).map(l => ({ price: l.price, type: `${namedAt(l, anchor).short}, ${bookWords(l.book, l)}` }))).filter(w => w.price >= win.lo && w.price <= win.hi);
   for (const e of extra) { const p = priced.find(w => Math.abs(w.price / e.price - 1) < 2e-4); if (p) p.types = e.types; else priced.push({ ...e, unpriced: true }); }
   const walls = priced.sort((a, b) => Math.abs(a.price - anchor) - Math.abs(b.price - anchor)).slice(0, 12).sort((a, b) => b.price - a.price);
   let lastY = -99; const nowY = Y(anchor);

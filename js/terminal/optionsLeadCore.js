@@ -99,7 +99,10 @@ export function plainLead(o) {
   if (crowd || dear) out.push({ key: 'crowd', text: [crowd, dear].filter(Boolean).join(' ') });
   // a strike further off than options price to the main expiry is not worth a reader's morning: it stays in the figures
   const near = x => !fin(x.pct) || !fin(em?.pct) || Math.abs(x.pct) <= em.pct, w = [H.put, H.call].filter(x => x && near(x)).sort((a, b) => a.price - b.price).map(x => `${x.itm ? '' : x === H.put ? 'the put wall at ' : 'the call wall at '}${px(x.price, d)} (${fin(x.pct) ? sgPct(x.pct) : '\u2013'})`);
-  if (w.length) out.push({ key: 'walls', text: `The big option price${w.length === 1 ? ' in reach is' : 's in reach are'} ${w.join(' and ')}. In our tests price behaved no differently there, so treat it as where the bets sit and not as a barrier.` });
+  // a smaller strike of the same expiry can sit much closer than the biggest: the day-ahead drawing shows it, so this line names it (gold, 31 Dec 2026: 3588.8 beside a price of 3585)
+  const nr = C && fin(H.spot) ? levelsOf(C, { now: o.now ?? Date.now() }).filter(l => l.headline === false && l.book === 'main' && /_wall$/.test(l.kind) && fin(l.price) && (l.kind === 'call_wall' ? l.price > H.spot : l.price < H.spot) && Math.abs(l.price / H.spot - 1) <= 0.01 && ![H.put, H.call].some(x => x && Math.abs(x.price / l.price - 1) < 2e-4)).sort((a, b) => Math.abs(a.price - H.spot) - Math.abs(b.price - H.spot))[0] : null;
+  const close = nr ? ` A smaller ${nr.kind === 'call_wall' ? 'call' : 'put'} wall sits closer, at ${px(nr.price, d)} (${sgPct((nr.price / H.spot - 1) * 100)}).` : '';
+  if (w.length || close) out.push({ key: 'walls', text: !w.length ? `${close.trim()} In our tests price behaved no differently there, so treat it as where the bets sit and not as a barrier.` : `The big option price${w.length === 1 ? ' in reach is' : 's in reach are'} ${w.join(' and ')}.${close} In our tests price behaved no differently at ${w.length > 1 || close ? 'them' : 'it'}, so treat ${w.length > 1 || close ? 'them' : 'it'} as where the bets sit and not as a barrier.` });
   return out;
 }
 

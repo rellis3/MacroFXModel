@@ -108,7 +108,7 @@ export function drawerHtml(p, ccy, famKey, esc = escD) {
 export function boardHtml(p, esc = escD, evidence = null) {
   if (!p?.ok) return p?.error ? `<div class="sec"><h2>Macro engines</h2></div><div class="card muted">${esc(p.error)}</div>` : '';
   _p = p; _esc = esc;
-  if (!_sel) _sel = defaultPick(p);
+  // no cell is opened for the reader: the Swiss growth history stood open under the grid on 31 Dec 2026
   const head = `<tr><th></th>${FAMILIES.map(f => `<th title="${esc(`engine: ${f.dim}`)}">${esc(f.label)}</th>`).join('')}<th class="n" title="the composite on the Macro scorecard below">Composite</th></tr>`;
   const body = CCYS.map(ccy => {
     const cm = p.composite?.[ccy] ?? {};

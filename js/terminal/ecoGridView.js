@@ -6,7 +6,7 @@ import { filterEco, IMPACTS } from './ecoGridCore.js';
 import { esc } from './fxPerfView.js';
 import { closuresBetween } from '../marketCalendars.js';
 import { homeMoveHtml, homeOf } from './homeMoveView.js';
-import { sayOnce, nextSay, whatIs, plainName } from './releasePlain.js';
+import { sayOnce, nextSay, whatIs, plainName, expectSay } from './releasePlain.js';
 import { linkedMarket, followLinked } from './pairPlanCore.js';
 import { ccyLegs } from './selectionCore.js';
 
@@ -28,7 +28,7 @@ export function replayFamily(r) {
   if (c === 'US') return /federal funds rate|fomc statement/i.test(e) ? 'FOMC' : /non-farm employment change|nonfarm payrolls/i.test(e) ? 'NFP' : /^(core )?cpi (m\/m|y\/y)/i.test(e) ? 'CPI' : null;
   return c === 'EU' && /refinancing rate|deposit facility/i.test(e) ? 'ECB' : c === 'GB' && /bank rate/i.test(e) ? 'BOE' : c === 'JP' && /policy rate/i.test(e) ? 'BOJ' : null;
 }
-export function rowHtml(r, { drill = false, moves = null, say = '' } = {}) {
+export function rowHtml(r, { drill = false, moves = null, say = '', same = false } = {}) {
   const fam = globalThis.deskEventReplay ? replayFamily(r) : null, rp = fam ? ` <button type="button" class="btn eco-rp" data-eco-replay="${fam}" title="Replay the last one minute by minute, over the five before it. Size and timing only">▶ replay</button>` : '';
   // two figures more than twice apart are not one series revised ("-62.2B → -149.5B" for US goods trade, 2026-12-28): said, not printed as a revision
   const amt = v => { const m = /^([+\-−]?[\d.]+)([MBT])$/.exec(String(v ?? '').replace(/,/g, '')); return m ? Math.abs(parseFloat(m[1].replace('−', '-'))) * { M: 1e6, B: 1e9, T: 1e12 }[m[2]] : null; };
@@ -43,7 +43,7 @@ export function rowHtml(r, { drill = false, moves = null, say = '' } = {}) {
   const st0 = r.oddWhy ? ` <span class="chip gold" title="${esc(r.oddWhy)}">unusual, not checked</span>` : '';
   const st = r.noPrint ? ` <span class="chip" title="${esc(`This was due at ${r.london ?? timeLondon(r.ms)}. None of the free feeds the desk reads has carried its number since, so it is probably out and we do not hold it. The News tab may have the headline.`)}">out, number not held</span>` : r.status === 'awaiting' ? ' <span class="chip" title="the time has passed and no feed carries the actual yet">awaiting</span>' : r.certainty === 'expected' ? ` <span class="chip" title="${esc(r.note)}">expected, ±${esc(r.marginDays)}d</span>` : r.timeTentative ? ` <span class="chip" title="${esc(r.note)}">time not set</span>` : '';
   return `<tr class="eco-r${r.held ? ' eco-held' : ''}${r.status === 'upcoming' ? ' eco-up' : ''}${drill ? ' eco-click' : ''}" data-key="${esc(r.key)}"${drill ? ' tabindex="0" title="Open the release drill"' : ''}>
-<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev"${r.label || r.aka?.length ? ` title="${esc(`On the feeds as: ${[r.event, ...(r.aka ?? [])].join('; ')}`)}"` : ''}>${esc(r.label ?? r.event)}${st}${st0}${rp}${say ? `<small class="eco-say">${esc([whatIs(r), say].filter(Boolean).join(' '))}</small>` : ''}${r.home === undefined ? '' : homeMoveHtml(r.home, r.key, r)}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
+<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev"${r.label || r.aka?.length ? ` title="${esc(`On the feeds as: ${[r.event, ...(r.aka ?? [])].join('; ')}`)}"` : ''}>${esc(r.label ?? r.event)}${st}${st0}${rp}${say ? `<small class="eco-say">${esc([whatIs(r), say, r.status === 'upcoming' ? expectSay(r) : ''].filter(Boolean).join(' '))}</small>` : ''}${r.home === undefined || same ? '' : homeMoveHtml(r.home, r.key, r)}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
 <td class="n">${r.estimate ? esc(r.estimate) : noCons(r)}</td><td class="n"><b>${esc(r.actual ?? '')}</b></td><td class="n muted"${r.prevNote ? ` title="${esc(r.prevNote)}"` : ''}>${esc(r.prev ?? '')}${r.prevNote ? '*' : ''}</td><td class="n muted">${rev}</td><td class="n">${sur}</td><td class="n">${z}</td>${moves ? movesTd(r, moves) : ''}</tr>`;
 }
 
@@ -68,7 +68,7 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
   const old = today ? rows.filter(r => dayKey(r.ms) < today) : [], fold = old.length > 0 && old.length < rows.length;
   // the reason, once a day, on what is still to come (js/terminal/releasePlain.js)
   const says = sayOnce(rows.filter(r => r.impact !== 'low' && (now == null || r.ms >= now)), dayKey);
-  let day = null, lastShown = null, seen = !fold; const out = [];
+  let day = null, lastShown = null, seen = !fold; const out = [], usual = new Set();
   if (fold) out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-past aria-expanded="${past}">${past ? 'Hide' : 'Show'} earlier days (${old.length} since ${esc(dayLondon(old[0].ms))})</button></div></td></tr>`);
   // today's heading carries the count the impact filter hides (site map 2.17, 30 Dec 2026: "7 lower-rated releases hidden" said where the eye lands first)
   const todayExtra = () => { const h = hiddenBy.get(today) ?? [], n = rows.filter(r => dayKey(r.ms) === today).length; return ` · today${h.length ? ` <span class="eco-hid">${n} shown · ${h.length} lower-rated release${h.length === 1 ? '' : 's'} hidden</span>${n ? ` <button type="button" class="btn eco-hidb" data-eco-showall title="Switch every impact tier on">show ${h.length === 1 ? 'it' : 'them'}</button>` : ''}` : n ? ` <span class="eco-hid">${n} release${n === 1 ? '' : 's'}, nothing hidden</span>` : ''}`; };
@@ -86,7 +86,8 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
     if (!seen && k >= today) { todayHead(); if (k > today) emptyToday(); day = today; }
     if (k !== day) { if (day && lastShown === day) out.push(plusMsg(day)); day = k; out.push(head(r.ms, k === today ? todayExtra() : '')); }
     if (r.gap) { out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(k)}</td></tr>`); continue; }
-    out.push(rowHtml(r, { drill, moves, say: says.get(r.key) ?? '' })); lastShown = k;
+    const hk = r.home?.pair ? `${r.ms}|${r.home.pair}|${r.home.all?.m30?.[0]}` : null, same = !!hk && usual.has(hk); if (hk) usual.add(hk);   // three US figures at 13:30 share one move: said under the first
+    out.push(rowHtml(r, { drill, moves, same, say: says.get(r.key) ?? '' })); lastShown = k;
   }
   if (day && lastShown === day) out.push(plusMsg(day));
   if (far.length) { const hi = far.filter(r => r.impact === 'high').length; out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-later aria-expanded="${later}">${later ? 'Hide' : 'Show'} the days after ${esc(dayLondon(now + 14 * 864e5))} (${far.length} releases and decisions, ${hi} high impact, to ${esc(dayLondon(far.at(-1).ms))})</button></div></td></tr>`); }
@@ -132,7 +133,8 @@ export function shutHtml(data, now) {
   for (const [d, cs] of bank) add(d, `bank holiday in ${cs.join(', ')}`);
   if (!byDay.size) return '';
   const lab = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  return `<p class="muted eco-shut" style="font-size:12px;margin:2px 0 8px"><b>Shut or closing early, today to ${esc(lab(to))}:</b> ${[...byDay.entries()].sort().map(([d, v]) => `<span${d === today ? ' style="color:var(--gold)"' : ''}>${esc(d === today ? 'today' : lab(d))}: ${esc(v.join('; '))}</span>`).join(' · ')}${byDay.has(today) ? '' : ' · nothing shut today'}. <span title="Exchange days are the site's own list (US, UK, German and euro-area markets); bank holidays are the ones the calendar feed lists, each on that country's own date. A country with no entry may still be shut.">ⓘ</span></p>`;
+  const all = [...byDay.entries()].sort(), one = ([d, v]) => `<span${d === today ? ' style="color:var(--gold)"' : ''}>${esc(d === today ? 'today' : lab(d))}: ${esc(v.map(t => (/^bank holiday in/.test(t) && t.split(',').length > 4 ? `bank holiday in ${t.split(',').length} countries` : t)).join('; '))}</span>`;
+  return `<p class="muted eco-shut" title="${esc(all.map(([d, v]) => `${d === today ? 'today' : lab(d)}: ${v.join('; ')}`).join(' · '))}" style="font-size:12px;margin:2px 0 8px"><b>Shut or closing early:</b> ${all.slice(0, 2).map(one).join(' · ')}${all.length > 2 ? ` · and ${all.length - 2} more ${all.length > 3 ? 'days' : 'day'} to ${esc(lab(to))}` : ''}${byDay.has(today) ? '' : ' · nothing shut today'}. <span title="Exchange days are the site's own list (US, UK, German and euro-area markets); bank holidays are the ones the calendar feed lists, each on that country's own date. A country with no entry may still be shut.">ⓘ</span></p>`;
 }
 
 /** The line the tab opens on: the next release that matters for the countries shown, and which way it usually pushes. */
@@ -143,7 +145,7 @@ export function nextHtml(rows, f, now) {
   const N = f.linked ? nextSay(filterEco(rows, { ...f, countries: new Set(), status: 'all', impacts: null }), now, ms => dayLondon(ms)) : null, oth = N && (!s || N.days < s.days) ? ` <span>Sooner, for another currency: ${esc(N.head.replace(/^Next to matter: /, ''))}</span>` : '';
   const td = rows.filter(r => r.status !== 'released' && r.ms > now && dayKey(r.ms) === dayKey(now) && !r.numberless && !/^(auction|fiscal|holiday)$/.test(r.kind ?? '')), min = td.length && !td.some(r => r.impact === 'high') ? ` <span>Left today, all minor: ${esc(td.slice(0, 2).map(r => `${plainName(r)} at ${timeLondon(r.ms)}`).join(', '))}${td.length > 2 ? ` and ${td.length - 2} more` : ''}.</span>` : '';
   const all = f.linked ? ' <button type="button" class="btn eco-allb" data-eco-ctry="*">Show every currency</button>' : '';
-  return s || oth || min ? `<p class="lnk-say eco-next">${esc(!s ? '' : f.linked ? s.head.replace(/^Next to matter:/, `Next to matter for ${f.linked.legs.join(' and ')}:`) : s.head)}${s?.why ? ` <span>${esc(s.why)}</span>` : ''}${oth}${min}${all}</p><style>.eco-allb{padding:3px 10px;font-size:12px;margin-left:4px}.eco-next{margin:4px 0 10px;font-size:16px;line-height:1.5;color:var(--tx)}.eco-next span{color:var(--tx2)}.eco-say{display:block;margin-top:3px;max-width:84ch;font-size:12.5px;line-height:1.45;color:var(--tx2);white-space:normal}@media(max-width:700px){.eco-t .eco-say,.eco-t .hm,.eco-t .hm-one{max-width:none!important;width:auto!important;min-width:0!important}}</style>` : '';
+  return s || oth || min ? `<p class="lnk-say eco-next">${esc(!s ? '' : f.linked ? s.head.replace(/^Next to matter:/, `Next to matter for ${f.linked.legs.join(' and ')}:`) : s.head)}${s?.why ? ` <span>${esc(s.why)}</span>` : ''}${s?.big ? ` <b>${esc(s.big)}</b>` : ''}${oth}${min}${all}</p><style>.eco-allb{padding:3px 10px;font-size:12px;margin-left:4px}.eco-next{margin:4px 0 10px;font-size:16px;line-height:1.5;color:var(--tx)}.eco-next span{color:var(--tx2)}.eco-say{display:block;margin-top:3px;max-width:84ch;font-size:12.5px;line-height:1.45;color:var(--tx2);white-space:normal}@media(max-width:700px){.eco-t .eco-say,.eco-t .hm,.eco-t .hm-one{max-width:none!important;width:auto!important;min-width:0!important}}</style>` : '';
 }
 
 export function cardHtml(data, f, { drill = false, moves = null, now = null, past = false, later = true } = {}) {
