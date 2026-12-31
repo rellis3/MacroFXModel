@@ -33723,7 +33723,7 @@ app.get('/api/bias-engine-v2/compare', async (req, res) => {
 // ── Desk Bias Process (plans/DESK_BIAS_PROCESS_SPEC.md; logic in js/deskBiasProcess.js, pure) ─────────────────────────
 // One systematic-discretionary bias per market (PROCESS_MARKETS: the bias scoreboard's 13), the same six layers every day
 // (event state, regime, macro ex-trend, structure, positioning, day range), a deterministic system call, and an AI analyst
-// that accepts it or overrides it with a reason tied to the pack (prompt process-ai-v1, the desk's callModel on task
+// that accepts it or overrides it with a reason tied to the pack (prompt process-ai-v2 from 2026-12-31, rule 8 size only; the desk's callModel on task
 // 'desk-analyst', lowest temperature the routed provider takes; an invalid reply is retried once, then the system call
 // stands). Issued once per London weekday between 06:00 and 06:30, after the bias engine's stored issue exists; written
 // once to KV desk_bias_process_<date> with an index desk_bias_process_index; never overwritten, never back-issued. Scored

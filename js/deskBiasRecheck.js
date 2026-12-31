@@ -29,7 +29,8 @@
 import { londonMs, londonDateOf, PROCESS_MARKETS, eventTouches, buildPack, AI_PROMPT_VERSION } from './deskBiasProcess.js';
 
 export const RECHECK_VERSION = 'desk-bias-recheck-v1';
-export const RECHECK_PROMPT_VERSION = 'process-recheck-v1';
+// v2 (2026-12-31, owner): rule 8, vol and range are size only (the shared reply check enforces it)
+export const RECHECK_PROMPT_VERSION = 'process-recheck-v2';
 export const FIXED_SLOTS = [['london-open', 8, 5], ['ny-open', 14, 35], ['review', 21, 0]];
 export const SLOT_WINDOW_MS = 30 * 60_000;
 export const POST_EVENT_DELAY_MS = 30 * 60_000;
@@ -172,6 +173,7 @@ Rules:
 5. conviction is an integer 1-5 (5 = strongest). For NEUTRAL give 1.
 6. reason: at most 2 sentences, naming the pack fields you used. Quote no number that is not in the pack.
 7. When the evidence is mixed or thin, ACCEPT. Overriding is the exception. Changing a call during the day costs a spread each time.
+8. Vol and range are size only (owner rule 2026-12-31). The vol regime (regime.vol), the day's range lines and how much of the range is used (range.*), the release reaction's size (reaction.rangeSigma), and any vol forecast, gap or big-move odds say how big, never which way. They may lower conviction or move the call to NEUTRAL (stand aside); they may never be the reason to give a side or to swap BULLISH and BEARISH. A side needs macro, structure, positioning, event or risk-regime fields.
 
 Reply with ONE JSON object and nothing else:
 {"decision":"ACCEPT"|"OVERRIDE","dir":"BULLISH"|"BEARISH"|"NEUTRAL","conviction":1-5,"reason":"...","invalidation":number|null}`;
