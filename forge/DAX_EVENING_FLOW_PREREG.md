@@ -178,7 +178,30 @@ buy and hold and is labelled so.
 
 ## Amendments
 
-*(none yet; A1 will set the §5 SD from the control sample before any filtered trade is scored)*
+*(A1 is still to come: it sets the §5 SD from the control sample before any filtered trade is scored.)*
+
+### A2 — 2026-12-31 — PRE-RESULTS
+
+Written after running the finished pipeline on made-up zero-drift price series only
+(`score.py --synthetic`, eight series). No DE30 data existed in the session and no outcome had been computed.
+The harness check showed the §3 control was not like for like, so four things change:
+
+1. **Cell b's control.** The sequential "always long" rule enters at the first eligible hour and holds longest, so its
+   trades are longer than the filtered rule's, which would hand it more of any evening drift. Cell b now compares the
+   filtered trades with the **standalone always-long trade taken at every eligible slot the filters reject** (same
+   exits and fills, overlaps allowed), **weighted to the filtered trades' entry-hour mix**. On the eight zero-drift
+   series this difference averaged −0.04 bp. The sequential always-long rule stays as question c, descriptive.
+2. **Placebo.** Draws are matched by year **and entry hour**, from all eligible slots.
+3. **Positive control.** The +5 bp is planted in the 60 minutes after each **taken** filtered entry (not four hours
+   after every filter pass, where overlapping plants stacked to about +10 bp). Recovered means: the filtered mean
+   rises by 3.0 to 5.5 bp and the cell b difference rises by at least 2 bp. On the made-up series the rises were
+   3.6 to 4.9 bp and 2.5 to 4.4 bp.
+4. **Hour-of-day row of the decomposition.** Always long from each hour of the day with the same stop and target and
+   a fixed 3 hour 55 minute time exit for every hour, the evening hours included, so the hours are comparable.
+
+Power for cell b uses the rejected slots' count divided by 4 (slots within one evening overlap). On the made-up
+series the cell b interval was about ±3.3 bp, wider than the 3 bp bar, so **cell b may be UNDERPOWERED by design**;
+A1 settles that on the real control sample.
 
 ---
 
