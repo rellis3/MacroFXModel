@@ -21,6 +21,7 @@ export function plainFact(f, ccy) {
   if (f.k === 'bonds') return `${ccy === 'USD' ? 'US yields are' : 'its yields are'} ${up ? 'up' : 'down'}${ccy === 'USD' ? '' : ' against US ones'} today`;
   if (f.k === 'shares') return `shares are ${f.up ? 'rising' : 'falling'}, which usually ${up ? 'helps' : 'hurts'} it`;
   if (f.k === 'oil') return `oil, which Canada sells, is ${up ? 'up' : 'down'} today`;
+  if (f.k === 'metals' && f.tariff) return 'copper is up today (on a US import tax, so a weaker reason than usual)';
   if (f.k === 'metals') return `copper is ${up ? 'up' : 'down'} today, and Australia sells metals`;
   if (f.k === 'mood') return `the market mood of recent weeks usually ${up ? 'helps' : 'hurts'} it`;
   if (f.k === 'data') return `its last data ${up ? 'beat' : 'missed'} forecasts`;

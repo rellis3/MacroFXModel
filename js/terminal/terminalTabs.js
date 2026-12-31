@@ -1656,7 +1656,7 @@ async function renderNews() {
   if (!root.dataset.built) {
     root.dataset.built = '1';
     root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">News</span><h2 style="flex-basis:100%">The wire</h2><span class="r"><span class="muted" id="nt-upd"></span><button class="btn" data-newsrec style="padding:3px 8px" title="How often the market moved the way the direction read implied, beside the same count at unrelated times">Track record</button></span></div>
-<div id="nt-top"></div><div id="nt-f"></div><div id="nt-n" class="muted" style="margin-bottom:4px"></div><div id="nt-list">${loading('the wire')}</div><div id="nt-saved" data-surface="panel.news.saved"></div>
+<div data-lnk="news"></div><div id="nt-top"></div><div id="nt-f"></div><div id="nt-n" class="muted" style="margin-bottom:4px"></div><div id="nt-list">${loading('the wire')}</div><div id="nt-saved" data-surface="panel.news.saved"></div>
 <p class="tt-note">Headlines from the last 72 hours. The top stories are the ones rated market-moving in the last 24 hours; under them, one card a story with its newest headline, then the headlines on their own. A chip names a currency or market the headline is about, and a market chip opens its Pair page. No up or down arrow is drawn: on this wire's own record the direction read was right as often as chance (Track record keeps the count). The sending settings (Telegram feeds, shared channel) moved to More, Data status. Context, never a signal.</p></div>`;
     root.querySelector('[data-newsrec]').onclick = () => globalThis.newsRecord?.();
     // the sending settings moved to More, Data status (site map 2.18, 30 Dec 2026): the same two windows, opened from there (js/terminal/dataStatusView.js)

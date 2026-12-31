@@ -38,11 +38,11 @@ Also seen: a news reading said the Fed minutes push back rate CUTS while the pag
 
 ## Next, in this order, by Saturday 2 January
 1. Correct `plans/OWNER_DECISIONS.md`: some live work still says TO BUILD (e.g. the forecast lines, the "what usually happens" box). Check each against the code first.
-2. 31 Dec after 06:50: check the morning run uses the QLIKE lines and the site check stays CLEAN. After 08:00: check the first saved macro bias.
+2. DONE 31 Dec: the morning run used the QLIKE lines on the 39 markets it plans and QLIKE covers; site check CLEAN at 07:00. After 08:00: check the first saved macro bias.
 3. DONE 31 Dec: macro lean backtest, NULL both ways (`analysis/output/macro-lean-backtest/RESULTS.md`). The lean explains; it is not a side to trade. The card says so.
 4. DONE 31 Dec: the last OPEN rows in `plans/DESK_TERMINAL_ISSUES.md` are checked and closed (each row says what was looked at and what was not).
 5. DONE 31 Dec: Pair on a phone was looked at: the answer comes first, nothing is wider than the screen.
-6. One plain answer at the top of every tab. DONE 31 Dec: World, Assets (`js/terminal/marketsPlain.js`), Correlations, Positioning, on top of the ones above. Left: News, Insight, Monitor, Analytics, Book & history.
+6. One plain answer at the top of every tab. DONE 31 Dec: World, Assets (`js/terminal/marketsPlain.js`), Correlations, Positioning, on top of the ones above. Then News, Insight, Monitor, Analytics and Book & history (`js/terminal/tabsPlain.js`).
 7. Stale panels say so in plain words, or fold.
 8. Check the podcast scripts and videos use the same numbers as the site. `scripts/check_live.mjs` does not cover them.
 9. Australian release dates (the ABS site refuses us; find a free source).
