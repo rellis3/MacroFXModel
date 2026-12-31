@@ -85,6 +85,10 @@ export const PANELS = [
   { surface: 'panel.deep.opt', tab: 'Markets \u203a Pair', hash: '#pair', title: 'Options, positioning and lines (on Pair)', state: 'folded', date: '2026-12-30',
     why: 'The same card is in the Deep dive and on the Options tab. On Pair it is one line; one press opens the card.', asked: '4 Nov 2026: options are a lens on positioning, never a signal on their own.' },
   // site map step 3, Currencies (owner, 2026-12-30: "Yes to all six"; change 2: the Overview's own Currencies section empties and its pill goes)
+  { surface: 'tab.today', tab: 'Today \u203a Chain', hash: '#today', title: 'Every link with its figures', state: 'folded', date: '2026-12-31',
+    why: 'A wall of links the reader had to work out. The page now says which markets are working together and which are not, and why, then draws the chain; the list is the fold under it.', asked: '31 Dec 2026: "do Chain, Options, Calendar and River next"; 30 Dec: "to the point analysis instead of proof and reason".' },
+  { surface: 'tab.options', tab: 'Options', hash: '#options', title: 'So, today: the line of figures', state: 'folded', date: '2026-12-31',
+    why: 'Two or three plain sentences now say how far, how the crowd is placed and where the big strikes are. The figures behind them are one press away.', asked: '31 Dec 2026: "do Chain, Options, Calendar and River next"; 30 Dec: "to the point analysis instead of proof and reason".' },
   { surface: 'panel.ccy.lines', tab: 'Currencies', hash: '#tab/ccy', title: 'Each currency in one line (the figures)', state: 'folded', date: '2026-12-31',
     why: 'A table of figures the reader had to work out. The page now says why each currency is strong or weak in a sentence; the figures behind it are one press away.', asked: '30 Dec 2026: "to the point analysis instead of proof and reason"; "do Currencies then Rates the same way".' },
   { surface: 'panel.ccy.dollar', tab: 'Currencies', hash: '#tab/ccy', title: 'The dollar in detail', state: 'folded', date: '2026-12-31',

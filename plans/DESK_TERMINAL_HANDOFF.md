@@ -30,10 +30,10 @@ Today was too wordy. The front of a page now says "the dollar is firm because X 
 (`js/terminal/todayPlain.js`). Today, Pair, Currencies and Rates are done (built 31 Dec; one sentence per currency from the same function on all of them, one line per bank on Rates in `js/terminal/banksPlain.js`). Today also has a "Together" line: which currencies are really one bet against the dollar and whether the usual links between markets hold (`js/terminal/togetherCore.js`, the Correlations tab's own maths). Every tab was then read with the folds shut; what still needs it, worst first:
 1. DONE 31 Dec: Currencies below the story (figures, dollar, desk cards folded).
 2. DONE 31 Dec: Rates.
-3. Chain: a wall of links; say which forces are working together and which one has broken, in words.
-4. Options "So, today": one plain sentence in place of four lines of figures.
-5. Calendar: say what a high or low number usually does, not "its usual move is not held: the release study never measured this one".
-6. River: the 200-word method note goes behind a fold.
+3. DONE 31 Dec: Chain opens on "Working together" and "Against each other", each link with its reason (`js/terminal/chainPlain.js`).
+4. DONE 31 Dec: Options opens on two or three plain sentences; the figures are the fold under them.
+5. DONE 31 Dec: Calendar names the next release that matters and says what a high number usually does to the currency (`js/terminal/releasePlain.js`).
+6. DONE 31 Dec: River opens on one sentence; the method note is a fold.
 Also seen: a news reading said the Fed minutes push back rate CUTS while the page says rises are expected.
 
 ## Next, in this order, by Saturday 2 January
