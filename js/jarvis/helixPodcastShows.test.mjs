@@ -65,6 +65,25 @@ test('TEARDOWN: paper order skips uploads, tutorials and private material; the p
   assert.ok(factGate([{ speaker: 'GRAHAM', text: "I'd give it a 6 out of 10.", chapter: 'Does it hold up?' }, { speaker: 'SOPHIE', text: 'Harsh.', chapter: 'Does it hold up?' }], pack).ok, 'a score out of ten is allowed');
 });
 
+test('TEARDOWN: the description names the paper: authors, where it came from, its SSRN / arXiv / DOI number and a link, inside 600 characters (owner, 2026-12-31)', () => {
+  const n = { claim: 'c' };
+  const ss = SH.teardownDesc({ id: 'ssrn:3247865', title: 'Carry and time', authors: ['A One', 'B Two', 'C Three', 'D Four'], year: 2019, venue: 'Journal of Finance', ssrn: '3247865', doi: '10.1111/jofi.12345', notes: n });
+  assert.equal(ss, 'Paper Teardown: "Carry and time" (2019). What it claims, how it was tested, and whether it holds up. Source: A One, B Two, C Three and others (2019), Journal of Finance. SSRN 3247865, DOI 10.1111/jofi.12345. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3247865');
+  assert.deepEqual(SH.paperSource({ doi: '10.2139/ssrn.1234567' }), { by: '', where: 'SSRN', ids: ['SSRN 1234567'], url: 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1234567', text: 'SSRN. SSRN 1234567. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1234567' });
+  assert.match(SH.teardownDesc({ title: 'T', arxiv: '2001.00001v2', authors: ['A One'], year: 2020 }), /Source: A One \(2020\), arXiv\. arXiv 2001\.00001v2\. https:\/\/arxiv\.org\/abs\/2001\.00001v2$/);
+  assert.match(SH.teardownDesc({ title: 'T', doi: '10.1016/j.jfineco.2020.01.001', venue: 'Journal of Financial Economics' }), /Source: Journal of Financial Economics\. DOI 10\.1016\/j\.jfineco\.2020\.01\.001\. https:\/\/doi\.org\/10\.1016\/j\.jfineco\.2020\.01\.001$/);
+  assert.match(SH.teardownDesc({ title: 'T', url: 'https://www.bis.org/publ/work1.pdf', authors: ['A One'] }), /Source: A One, bis\.org\. https:\/\/www\.bis\.org\/publ\/work1\.pdf$/);
+  // no link held: the title, authors and venue still show, and nothing is made up; a link that is not https, or carries a login, is left out
+  assert.match(SH.teardownDesc({ title: 'T', authors: ['A One'], year: 2001, venue: 'A book' }), /holds up\. Source: A One \(2001\), A book$/);
+  assert.match(SH.teardownDesc({ title: 'T' }), /holds up\.$/);
+  for (const url of ['http://example.com/p.pdf', 'https://user:pw@example.com/p', 'javascript:alert(1)', 'not a link']) assert.equal(SH.paperSource({ url }).url, null, url);
+  assert.equal(SH.paperSource({ ssrn: '12', arxiv: '<script>', doi: 'x' }).text, '');
+  const long = SH.teardownDesc({ title: 'Long title '.repeat(40), authors: ['Firstname Middlename Lastname-Hyphenated', 'Another Very Long Author Name Indeed', 'A Third Long Author Name Here'], year: 2020, venue: 'V'.repeat(200), ssrn: '3247865', doi: '10.1111/' + 'x'.repeat(100) });
+  assert.ok(long.length <= 600, String(long.length)); assert.ok(long.endsWith('abstract_id=3247865'), 'the link is never the part cut');
+  const pack = SH.teardownPack({ paper: { id: 'ssrn:1', title: 'A paper', ssrn: '3247865', notes: n }, ourTests: [], nowMs: NOW });
+  assert.match(pack.desc, /SSRN 3247865/); assert.ok(!pack.facts.some(f => /https?:/.test(f.say)), 'the link is for the description, never read out');
+});
+
 test('PROFILE: measured facts with sample and random walk, from a real market-stats table', () => {
   const table = J('analysis/output/market-stats/web/EURUSD.json'), pack = SH.profilePack({ inst: 'EURUSD', table, nowMs: NOW });
   const nums = pack.facts.filter(f => f.seg === 'numbers').map(f => f.say);
