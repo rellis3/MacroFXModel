@@ -37,7 +37,7 @@ function onTab(t, enter, leave) {
 export function mountWorld() {
   const sec = document.getElementById('world'); if (!sec || sec.dataset.wbMounted) return false;
   sec.dataset.wbMounted = '1';
-  sec.innerHTML = `<div class="sec"><h2>World monitor</h2><span class="lbl">equities, yields, the dollar, commodities and FX on one screen · every source with its as-of date</span></div><div id="wm-host"><div class="card muted">Loading the world monitor…</div></div>
+  sec.innerHTML = `<div data-lnk="world"></div><div class="sec"><h2>World monitor</h2><span class="lbl">equities, yields, the dollar, commodities and FX on one screen · every source with its as-of date</span></div><div id="wm-host"><div class="card muted">Loading the world monitor…</div></div>
 <div class="sfc" data-surface="panel.world.movedwhy"><div class="sec"><h2>What moved and why</h2><span class="lbl">the session's biggest movers by z, each with the releases, headlines and central-bank events matched to it by currency and time · coincidence in time, not proof</span></div><div id="mw-host"><div class="card muted">Loading what moved…</div></div></div>
 <div class="sec"><h2>FX performance</h2><span class="lbl">the majors, the crosses and the metals from daily closes · sortable · then currency against currency</span></div><div id="fxp-host" class="fxp-grid"><div class="card muted">Loading the FX table…</div></div>`;
   const wm = sec.querySelector('#wm-host'), fx = mountFxPerf(sec.querySelector('#fxp-host')), mw = sec.querySelector('#mw-host');
