@@ -76,9 +76,9 @@ vumanchuLab/,dir,RESEARCH,VuManChu/WaveTrend direction lab,".py:26, .json:3, (no
 wt-m6/,dir,JUNK,"Stray committed git worktree gitlink (mode 160000, no .gitmodules), added 2026-10-31",(none):1,0.0,1,2026-10-31,2026-10-31,1,1,0,False,,no,delete,
 DATA_RECONCILIATION.md,file,DOCS,Data reconciliation notes (Aug 24),.md,0.02,1,2026-08-24,2026-08-24,1,0,1,False,,no,misplaced at root,js/reconcile.test.mjs
 Dockerfile,file,CORE,Railway build (Node + Python),,0.0,1,2026-08-17,2026-09-15,3,0,1,False,Dockerfile;railway.json,Railway,,scripts/convertCmeCvol.py
-INDEX_DECOM_QUESTIONS.md,file,DOCS,Index decommission questions,.md,0.01,1,2026-08-24,2026-08-24,1,0,0,False,,no,misplaced at root,
-OI System Quant Review Aug 2026.md,file,DOCS,OI desk quant review,.md,0.04,1,2026-08-25,2026-08-25,1,0,0,False,,no,misplaced at root,
-PER_PAIR_VIEW_PROPOSAL.md,file,DOCS,Per-pair view proposal,.md,0.02,1,2026-08-24,2026-08-24,1,0,0,False,,no,misplaced at root,
+archive/docs/INDEX_DECOM_QUESTIONS.md,file,DOCS,Index decommission questions,.md,0.01,1,2026-08-24,2026-08-24,1,0,0,False,,no,misplaced at root,
+archive/docs/OI System Quant Review Aug 2026.md,file,DOCS,OI desk quant review,.md,0.04,1,2026-08-25,2026-08-25,1,0,0,False,,no,misplaced at root,
+archive/docs/PER_PAIR_VIEW_PROPOSAL.md,file,DOCS,Per-pair view proposal,.md,0.02,1,2026-08-24,2026-08-24,1,0,0,False,,no,misplaced at root,
 Procfile,file,CORE,web: bash start.sh,,0.0,1,2026-05-13,2026-06-01,2,0,0,False,,Railway,,
 _atlas_run_mod.mjs,file,JUNK,Scratch atlas runner committed today,.mjs,0.11,1,2026-10-31,2026-10-31,1,1,0,False,,no,,
 _controlled_out.log,file,JUNK,Stray run log,.log,0.0,1,2026-09-18,2026-09-18,1,0,0,False,,no,,
@@ -89,11 +89,11 @@ _idx_monday_retry.json,file,JUNK,Stray job state,.json,0.0,1,2026-09-18,2026-09-
 _indices_pilot.log,file,JUNK,Stray run log,.log,0.0,1,2026-09-18,2026-09-18,1,0,0,False,,no,,
 _severity_out.log,file,JUNK,Stray run log,.log,0.0,1,2026-09-18,2026-09-18,1,0,0,False,,no,,
 _worker.js,file,CORE,Original Cloudflare Pages worker (API proxy + KV); still maintained,.js,0.17,1,2026-05-03,2026-10-30,216,37,9,True,,Cloudflare Pages,37 commits in Oct; parallel backend to server.js,cot-extremes.html;kv.js;server.js;js/dataCatalogue.test.mjs
-august action plan.md,file,DOCS,Aug 22 action plan,.md,0.03,1,2026-08-22,2026-08-22,1,0,0,False,,no,misplaced at root,
+archive/docs/august action plan.md,file,DOCS,Aug 22 action plan,.md,0.03,1,2026-08-22,2026-08-22,1,0,0,False,,no,misplaced at root,
 august analysis.md,file,DOCS,Aug 22 full repo review (KEEP/MERGE/PARK/CULL),.md,0.05,1,2026-08-22,2026-10-25,2,1,1,False,,no,misplaced at root,analysis/forecaster_lessons/research_programme.py
 calendar_events.csv,file,CORE,Economic calendar 2014+ (10MB),.csv,10.36,1,2026-07-14,2026-07-14,1,0,44,True,,server.js / js/calendarLoader.js,,server.js;DailyOpenResearch/news.py;forge/export_event_layer_params.py;forge/export_ladder_params.py
 calendar_events_nasdaq.csv,file,CORE,Nasdaq calendar scrape,.csv,0.58,1,2026-10-18,2026-10-28,4,4,1,False,,scripts,,scripts/calendar/fetch_nasdaq_calendar.py
-deepseek August review.md,file,DOCS,External-LLM review,.md,0.03,1,2026-08-25,2026-08-25,1,0,0,False,,no,misplaced at root,
+archive/docs/deepseek August review.md,file,DOCS,External-LLM review,.md,0.03,1,2026-08-25,2026-08-25,1,0,0,False,,no,misplaced at root,
 ff.json,file,JUNK,API dump (ForexFactory calendar),.json,0.01,1,2026-08-20,2026-08-20,1,0,4,False,,scripts read it as fixture,,overnight-hold-real-costs.html;SessionResearch/report_html.py;scripts/overnight-hold-futures/build.py;scripts/overnight-hold-toolkit/build_post_cutoff.py
 hedge_bot.log,file,JUNK,Hedge bot log (2.1MB),.log,2.1,1,2026-06-22,2026-06-29,15,0,2,False,,bot writes it,,bot/hedge_bot.py;bot/position_hedge_bot.py
 hedge_bot_state.json,file,JUNK,"Hedge bot state (5 orphan positions, Jun 26)",.json,0.0,1,2026-06-23,2026-06-29,14,0,3,False,,bot writes it,,bot-config.html;bot/hedge_bot.py;bot/position_hedge_bot.py

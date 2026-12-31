@@ -29,7 +29,7 @@ same ladder shifted to the wrong price.
 - `iep-time` family H2 (`forge/IEP_TIME_PREREG.md`) found raw Asia/London session extremes no different from
   ±0.15σ placebo levels. Those are the ladder's 0 and 1 lines only, with a different outcome race, and no Monday
   ladder and no extension lines.
-- `range-level-edge` (`js/rangeLevelEdgeEngine.js`) was built for this question and never run (`august action plan.md`
+- `range-level-edge` (`js/rangeLevelEdgeEngine.js`) was built for this question and never run (`archive/docs/august action plan.md`
   A4). It tests only the Asia edges plus today∩yesterday confluence, with a fixed-pip placebo and no significance test.
 - The book itself was never placebo-tested. Its policy is fitted per line on in-sample data, so a policy fitted on
   meaningless lines could still look good; this test removes the policy and asks only about location.

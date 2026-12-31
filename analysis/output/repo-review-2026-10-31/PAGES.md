@@ -115,7 +115,7 @@ The 8 dashboards use 161 distinct endpoints between them, and only 10 appear in 
   - `MD files/CLAUDE.md:377` says "index.html is THE Dashboard".
   - Three lines later, `MD files/CLAUDE.md:381-382` says the two actively used nav surfaces are "both on today.html".
   - `js/siteApiMap.js:4` describes today.html as "becoming the main hub".
-  - `INDEX_DECOM_QUESTIONS.md` (24 Aug) wants today.html to be the front door. `PER_PAIR_VIEW_PROPOSAL.md:253` notes the repo "has twice decided" the opposite.
+  - `archive/docs/INDEX_DECOM_QUESTIONS.md` (24 Aug) wants today.html to be the front door. `archive/docs/PER_PAIR_VIEW_PROPOSAL.md:253` notes the repo "has twice decided" the opposite.
   - `MD files/MARKET_DESK_PROPOSAL.md:236-250` proposed desk.html as the landing page and said indexv2 "should be retired/redirected once The Desk ships, so there aren't three landings". Neither happened: desk.html froze on day 1 and indexv2 was still being edited on 24 Oct.
 
 ## 4. Backend API surface
@@ -139,7 +139,7 @@ The 8 dashboards use 161 distinct endpoints between them, and only 10 appear in 
 - **Pages calling endpoints that don't exist: none found statically.** Every page fetch resolves to a defined route once template routes and worker aliases are included. The only broken link is the `data-map.html` href.
 - Upstream feeds (keyword heuristic over each handler body): KV 251, OANDA 240, FRED 102, R2 85, static files 54, CBOE/options 49, CFTC 18, AI/LLM 15, Treasury/BLS 14, Yahoo/Stooq 15.
 
-**The browser is still a producer.** `index.html` loads `js/alerts.js`. On every price tick it writes `ai_goldmodel` (`js/alerts.js:926`), `arima_price_*`, `ai_decision_meta_*`, `decision_audit_log` and the `ai_alert_cfg` / caps config to KV. No server-side writer of `ai_goldmodel` exists; grep of server.js, levels.js and js/ finds only alerts.js. Gold, GoldV2 and ConfluenceBot read these keys. `INDEX_DECOM_QUESTIONS.md` §0 documented this on 24 Aug, and it is still unresolved. **index.html cannot be retired until that loop moves to the server**, which is one concrete reason it has survived every replacement.
+**The browser is still a producer.** `index.html` loads `js/alerts.js`. On every price tick it writes `ai_goldmodel` (`js/alerts.js:926`), `arima_price_*`, `ai_decision_meta_*`, `decision_audit_log` and the `ai_alert_cfg` / caps config to KV. No server-side writer of `ai_goldmodel` exists; grep of server.js, levels.js and js/ finds only alerts.js. Gold, GoldV2 and ConfluenceBot read these keys. `archive/docs/INDEX_DECOM_QUESTIONS.md` §0 documented this on 24 Aug, and it is still unresolved. **index.html cannot be retired until that loop moves to the server**, which is one concrete reason it has survived every replacement.
 
 ## 5. Diagnosis: why the unification attempts don't stick
 

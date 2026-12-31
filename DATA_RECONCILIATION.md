@@ -1,7 +1,7 @@
 # Data reconciliation — the gate before the per-pair view is built
 
-**Date** 2026-08-24 · Companion to [PER_PAIR_VIEW_PROPOSAL.md](PER_PAIR_VIEW_PROPOSAL.md) and
-[INDEX_DECOM_QUESTIONS.md](INDEX_DECOM_QUESTIONS.md).
+**Date** 2026-08-24 · Companion to [archive/docs/PER_PAIR_VIEW_PROPOSAL.md](archive/docs/PER_PAIR_VIEW_PROPOSAL.md) and
+[archive/docs/INDEX_DECOM_QUESTIONS.md](archive/docs/INDEX_DECOM_QUESTIONS.md).
 
 > ## ✅ Item A (gold pip) — DONE, 2026-08-24
 >
@@ -212,7 +212,7 @@ tolerance, or *fail loudly with both numbers*:
 
 **Tier 3 — a staleness assertion.** Every KV key the drawer reads carries a `timestamp`; assert
 none is older than its own declared max age. This catches the `ai_goldmodel` problem from
-[INDEX_DECOM_QUESTIONS.md](INDEX_DECOM_QUESTIONS.md) §A2 for free, and it is the check that keeps
+[archive/docs/INDEX_DECOM_QUESTIONS.md](archive/docs/INDEX_DECOM_QUESTIONS.md) §A2 for free, and it is the check that keeps
 working after the decom.
 
 The rule worth adopting alongside it: **where two engines disagree and neither is validated,
@@ -367,7 +367,7 @@ during the build.
 At least six JS implementations exist (`backtestExitStudy`, `giveback`, `forecastAnalyser`,
 `crossPairResearch`, `backtest-worker`, `bandCalcAB`, …). **Keep `barrier_race`** — but this is the
 one family where consolidation is a project, not an afternoon, and
-`PER_PAIR_VIEW_PROPOSAL.md` §3 already describes the persisted MAE/MFE store it needs.
+`archive/docs/PER_PAIR_VIEW_PROPOSAL.md` §3 already describes the persisted MAE/MFE store it needs.
 **Do not block the per-pair view on it.**
 
 ## 9.3 What I would do, in order

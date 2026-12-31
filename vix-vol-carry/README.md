@@ -207,7 +207,7 @@ actually solved the problem this system exists to solve.
 
 ## Extending to Live Trading
 
-Not implemented yet — per the validation funnel in `MD files/STRATEGY_INDEX.md`, this must clear
+Not implemented yet — per the validation funnel in `archive/docs/STRATEGY_INDEX.md`, this must clear
 in-sample backtest, OOS test, and walk-forward before paper trading. Execution venue (shorting VXX
 directly, buying SVXY as a long-only proxy, or trading /VX futures directly) is an open decision,
 deliberately deferred until the backtest results justify it.

@@ -19,7 +19,7 @@
   `MD files/CLAIM_WATCH.md`.
 - `plans/DATA_AND_INTEGRATION_TRACKER.md`: the **build** backlog (feeds, builds, owner decisions). The research
   register is the **study** list. A build that needs a test gets a register row that links to the tracker item.
-- Worklogs (`plans/RATES_NASDAQ_WORKLOG.md`, `MD files/FORECAST_WORKLOG.md`) are narrative and optional. The register
+- Worklogs (`plans/RATES_NASDAQ_WORKLOG.md`, `archive/docs/FORECAST_WORKLOG.md`) are narrative and optional. The register
   row is not optional.
 
 ## Where older studies live (before 2026-10-18; don't migrate them)
