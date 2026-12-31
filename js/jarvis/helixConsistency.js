@@ -333,12 +333,14 @@ const RANGE_ALIAS = { NQ: 'nasdaq(?: 100)?|NQ', SPX500: 'S&P(?: 500)?|S and P(?:
 const FORECAST_CUE = /\b(?:typical|forecast|expected|usual|median|vol model|range model|range forecast)\b/i, RANGE_WORD = /\b(?:range|ranges|span|high[- ]to[- ]low)\b/i;
 // a range that HAPPENED (the Range Book's "2.14%, 1.04 times its median") is not the forecast: skipped unless the sentence also names the forecast
 const REALISED_CUE = /\b(?:yesterday(?:'s)?|travelled|traded|so far|last (?:session|week|night)|realised|this week|times its)\b/i, STRONG_CUE = /\b(?:typical|forecast|expected|usual|vol model|range model)\b/i;
+// the plain-words way of saying the same figure (2026-12-31: "a normal day for gold is about 9.9 percent" passed unchecked). Only where the sentence equates the two; "more than a normal day" is a move
+const NORMAL_DAY = /\bnormal (?:daily range|day['\u2019]s range|day (?:for|in|on)\b[^.;\d]{0,40}\b(?:is|covers|runs|means|spans))\b/i;
 const PCT = '(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)';
 // a list of moves sized in normal days ("Bitcoin +6.8% (1.4x a normal day)") is the record of a day, even when it explains the unit as the forecast median
 const MOVES_LIST = /(?:×|\bx\b|\btimes)\s*(?:a|its|the)?\s*(?:normal|usual|typical|ordinary) day|\bfull day:/i;
 function rangeIssues(s, facts) {
   // a week's or a month's usual range is another quantity ("a typical week on the Nasdaq is 5.1 percent high to low")
-  const R = facts.ranges?.rows; if (!R || MOVES_LIST.test(s) || (/\b(?:weeks?|weekly|months?|monthly)\b/i.test(s) && !/\b(?:day range|median day|daily|today)\b/i.test(s)) || !RANGE_WORD.test(s) || !FORECAST_CUE.test(s) || (REALISED_CUE.test(s) && !STRONG_CUE.test(s))) return [];
+  const R = facts.ranges?.rows; if (!R || MOVES_LIST.test(s) || (/\b(?:weeks?|weekly|months?|monthly)\b/i.test(s) && !/\b(?:day range|median day|daily|today)\b/i.test(s)) || (!NORMAL_DAY.test(s) && (!RANGE_WORD.test(s) || !FORECAST_CUE.test(s))) || (REALISED_CUE.test(s) && !STRONG_CUE.test(s))) return [];
   const out = [], big = /\b(?:one day in four|1 in 4|big[- ]day|75th|a quarter of days)\b/i.test(s);
   // which way round the sentence is written: "Nasdaq about 2.9%, gold about 2.9%" or "2.9% for the Nasdaq, 2.2% for the S&P" (two or more of the second form)
   const numberFirst = Object.values(RANGE_ALIAS).filter(a => new RegExp(`${PCT}\\s+(?:on|for)\\s+(?:the\\s+)?(?:${a})\\b`, 'i').test(s)).length >= 2;

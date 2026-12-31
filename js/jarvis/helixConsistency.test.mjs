@@ -310,3 +310,9 @@ test('the size of a day the Letter, the videos and the podcast say is the termin
   const r = rangeFacts(env, ql).rows; assert.deepEqual(r.NQ, { p50: 1.48, p75: 1.95 }); assert.equal(r.SUGAR.p50, 2.16);
   assert.equal(rangeFacts(env, { ...ql, session: '2026-12-29' }).rows.NQ.p50, 2.34); assert.equal(rangeFacts(env).rows.NQ.p50, 2.34);
 });
+
+test('a range said as "a normal day" is held to the core too; a move measured in normal days is not (2026-12-31)', () => {
+  const f = { ranges: { date: '2026-12-31', rows: { GOLD: { p50: 1.65, p75: 2.19 } } } }, k = s => contradictions([['x', s]], f).map(x => x.kind);
+  assert.deepEqual(k('A normal day for gold is about 9.9 percent.'), ['range']); assert.deepEqual(k("Gold's normal daily range is 9.9%."), ['range']);
+  assert.deepEqual(k('A normal day for gold is about 1.65 percent.'), []); assert.deepEqual(k('Gold fell 2.3 percent, more than a normal day.'), []);
+});
