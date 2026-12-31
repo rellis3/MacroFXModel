@@ -828,7 +828,12 @@ function svcInterval(id, fn, ms) {
   if (!svcEnabled(id)) return null;
   st.started = true;
   st.intervalsMs.push(ms);
-  return setInterval(() => svcRun(id, fn), ms);
+  // 2026-12-31 00:42: a spread read that timed out while the overnight rebuild held the event loop was a rejection nobody caught, and it took the whole server down.
+  // One failed tick is logged and the next one tries again, as svcTimeout already does.
+  return setInterval(() => {
+    try { const out = svcRun(id, fn); if (out && typeof out.then === 'function') out.then(null, e => console.error(`[svc] ${id} tick failed:`, e?.message ?? e)); }
+    catch (e) { console.error(`[svc] ${id} tick failed:`, e?.message ?? e); }
+  }, ms);
 }
 
 /** Gated, timed `setTimeout` — for the one-off boot run several jobs pair with their interval. */
@@ -937,6 +942,8 @@ async function svcStatsFlush(reason = 'interval') {
 // never hold a deploy open; the exit codes are the ones Node would have used
 // with no handler at all (128+signal), so nothing downstream sees a change.
 let _svcShuttingDown = false;
+// The same class of fault from any other floating promise: said in the log with where it came from, never a reason to stop serving the site and the bots.
+process.on('unhandledRejection', e => console.error('[unhandled]', e?.stack ?? e));
 for (const [sig, code] of [['SIGTERM', 143], ['SIGINT', 130]]) {
   process.on(sig, () => {
     if (_svcShuttingDown) return;
