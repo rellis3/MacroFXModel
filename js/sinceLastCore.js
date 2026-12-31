@@ -14,7 +14,7 @@ import { listReleases, unitFor, familyLabel, marketLabel, niceDay, hhmm, fin } f
 export const FIELDS = ['stress', 'risk', 'strength', 'fed', 'regime', 'cb', 'curve', 'vol', 'termprem', 'market'];
 
 const LEVEL = { ok: 0, calm: 0, watch: 1, stress: 2 };   // the overall light says 'calm' where a tile says 'ok' (js/marketBoards.js worldStress)
-const TILE = { risk: 'Risk flags', credit: 'Credit', funding: 'Dollar funding', em: 'EM carry', liquidity: 'Fed liquidity', tp: 'Term premium', cycle: 'Global rate cycle' };
+const TILE = { risk: 'Risk flags', credit: 'Credit', funding: 'Dollar funding', em: 'EM carry', liquidity: 'Fed liquidity', tp: 'Term premium', cycle: 'Global rate cycle', basis: 'Borrowing dollars abroad' };
 const FLAG = { vix_level: 'VIX level', vix_term: 'VIX term structure', hy_speed: 'the speed of the high-yield spread', jpy_bid: 'the yen bid', evz_stress: 'euro vol stress', stock_bond_corr: 'the correlation of stocks with bond prices' };
 const BANK = { fomc: 'the Fed', ecb: 'the ECB', boe: 'the Bank of England', boj: 'the Bank of Japan', boc: 'the Bank of Canada', rba: 'the RBA', rbnz: 'the RBNZ', snb: 'the SNB' };
 const SPAN = { '1H': '1-hour', '4H': '4-hour', '1D': '1-day', '1W': '1-week' };

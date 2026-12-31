@@ -70,7 +70,9 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
   function decorate() {
     const root = doc.getElementById('changed'); if (!root || root.hidden || root.querySelector('[data-sl-card]')) return;
     if (!st.res) { const r = ranges(now(), lastLook, bookAt()); if (r.some(x => x.id === st.range)) st.ranges = r; }
-    root.insertAdjacentHTML('afterbegin', cardHtml({ ...st, loading: !st.res && !st.error }));
+    // under the plain list of what is new in the markets: snapshots of the site come second (31 Dec 2026)
+    const top = root.querySelector('[data-new-since]'), html = cardHtml({ ...st, loading: !st.res && !st.error });
+    if (top) top.insertAdjacentHTML('afterend', html); else root.insertAdjacentHTML('afterbegin', html);
     if (!st.res && !st.error && !st.loading) run(st.range);
   }
   let sched = false; const schedule = () => { if (!sched) { sched = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(() => { sched = false; decorate(); }); } };
