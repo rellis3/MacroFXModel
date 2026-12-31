@@ -138,7 +138,7 @@ export function shutHtml(data, now) {
 /** The line the tab opens on: the next release that matters for the countries shown, and which way it usually pushes. */
 export function nextHtml(rows, f, now) {
   const s = nextSay(filterEco(rows, { ...f, status: 'all', impacts: null }), now, ms => `${dayKey(ms) === dayKey(now) ? 'today' : new Date(ms).toLocaleDateString('en-GB', { timeZone: LONDON, weekday: 'long', day: 'numeric', month: 'short' })} at ${timeLondon(ms)}`);
-  return s ? `<p class="lnk-say eco-next">${esc(s.head)}${s.why ? ` <span>${esc(s.why)}</span>` : ''}</p><style>.eco-next{margin:4px 0 10px;font-size:16px;line-height:1.5;color:var(--tx)}.eco-next span{color:var(--tx2)}.eco-say{display:block;margin-top:3px;max-width:84ch;font-size:12.5px;line-height:1.45;color:var(--tx2);white-space:normal}</style>` : '';
+  return s ? `<p class="lnk-say eco-next">${esc(s.head)}${s.why ? ` <span>${esc(s.why)}</span>` : ''}</p><style>.eco-next{margin:4px 0 10px;font-size:16px;line-height:1.5;color:var(--tx)}.eco-next span{color:var(--tx2)}.eco-say{display:block;margin-top:3px;max-width:84ch;font-size:12.5px;line-height:1.45;color:var(--tx2);white-space:normal}@media(max-width:700px){.eco-t .eco-say,.eco-t .hm,.eco-t .hm-one{max-width:calc(100vw - 184px)!important;width:auto!important;min-width:0!important}}</style>` : '';
 }
 
 export function cardHtml(data, f, { drill = false, moves = null, now = null, past = false, later = true } = {}) {
