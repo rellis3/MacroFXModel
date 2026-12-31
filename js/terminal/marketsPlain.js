@@ -18,7 +18,7 @@ const TECH = 0.25, TECH_RX = /\b([Tt]ech|[Tt]echnology|Nvidia|[Cc]hips?|[Cc]hipm
 export function sharesSay(news, L, now, ut = null) {
   const sp = L?.SPX500?.chgPct, nq = L?.NQ?.chgPct, s = Math.sign(sp); if (!fin(sp) || Math.abs(sp) < 0.2) return { why: '', more: '' };
   const y = sharesWhy(news, s, now, 18, { sp, nq }), oth = ['NQ', 'US30', 'US2000'].map(k => L?.[k]?.chgPct), broad = oth.every(v => fin(v) && v * s >= 0.2) && s * (nq - sp) < TECH;
-  const yl = ut?.side && ut.side === -s ? ` US yields are ${ut.side > 0 ? 'up, which makes borrowing dearer and usually weighs on shares' : 'down, which makes borrowing cheaper and usually helps shares'}.` : '';
+  const yl = ut?.side && ut.side === -s ? ` US yields are ${ut.side > 0 ? 'up' : 'down'} about ${(Math.abs(ut.bp) / 100).toFixed(2)} points, which makes borrowing ${ut.side > 0 ? 'dearer and usually weighs on shares' : 'cheaper and usually helps shares'}.` : '';
   return { why: `${broad ? `, and the ${s < 0 ? 'fall' : 'rise'} is broad: technology is not ${s < 0 ? 'falling' : 'rising'} more than the rest` : ''}${y ? `; the headlines point to ${y}` : ''}`, more: yl };
 }
 /** What the headlines give as the reason US shares went that way, in words that follow "the headlines point to", or ''. Only headlines that name shares and that direction count. */

@@ -10,7 +10,9 @@ import { ccyStory, ccyStoryHtml, ratesMeaning, dataMeaning, EIGHT } from './link
 import { pairStory, storyHtml } from './pairStoryCore.js';
 import { wordOf } from './fxMorningCore.js';
 import { brief, pairFit } from './todayPlain.js';
-import { chainStory } from './chainPlain.js';
+import { newsSay } from './tabsPlain.js';
+import { displayFacts, turnOf, plainParts, ruledOutLinks } from './todayPlain.js';
+import { chainStory, linkSay } from './chainPlain.js';
 import * as CW from '../core/ccyWhy.js';
 import { whyFacts, factsPrompt, factLines } from '../jarvis/helixConsistency.js';
 
@@ -26,15 +28,33 @@ export function day(seed) {
   const ccys = each(c => { const chg = { d5: { bp: n(-15, 15) }, d20: { bp: n(-30, 30) } }, ageBd = r() < 0.2 ? 9 : 1; return c === 'USD' ? { y2: { ageBd: 1, chg } } : { gap: { ok: r() > 0.1, bp: n(-200, 200), date: '2026-12-30', ageBd, chg } }; });
   const releases = EIGHT.filter(() => r() < 0.4).map(c => ({ ccy: c, event: 'CPI y/y', ms: now - n(1, 60) * 36e5, beat: r() < 0.5 ? 'above' : 'below', zPit: n(-2.5, 2.5), actual: '1', estimate: '2', tier: 1 }));
   const today = each(() => n(-3, 3));
+  // the day's paths, 15 minutes apart: each currency gets to where its score says by its own route; shares, oil, copper and yields follow one currency's route about half the time
+  const T = Array.from({ length: 45 }, (_, k) => now - (44 - k) * 9e5), route = (net, like = null) => { const a = Math.floor(n(0, 36)), b = a + 3 + Math.floor(n(0, 44 - a - 3)), w = Array.from(T, () => n(-1, 1) * 0.04 * (Math.abs(net) + 0.2)); return T.map((_, k) => (like ? net * like[k] : net * Math.min(1, Math.max(0, (k - a) / (b - a)))) + (k && k < 44 ? w[k] : 0)); };
+  const V = each(c => route(today[c] / 6)), unit = c => V[c].map(x => x / (V[c].at(-1) || 1)), mkt = (chg, c) => { const p = route(chg, r() < 0.5 ? unit(c) : null); return { chgPct: chg, pathT: T, path: p.map(x => 100 * (1 + x / 100)) }; };
+  const FX = Object.fromEntries(EIGHT.flatMap((a, x) => EIGHT.slice(x + 1).map(b => [a + b, V[a].map((v, k) => 100 * Math.exp((v - V[b][k]) / 100))])).map(([k, p]) => [k, { chgPct: p.at(-1) - 100, nowU: (p.at(-1) - 100) * 2, path: p, pathT: T }]));
+  const bnd = (s, c) => { const bp = n(-8, 8); return [s, { bp, at: now, pathT: T, path: route(bp, r() < 0.5 ? unit(c) : null) }]; };
   return { now, today, dollar: today.USD, week: each(() => n(-3, 3)), h4: each(() => n(-3, 3)), prints, rr: { data: { ccys } }, sz: { data: { releases } },
-    bonds: { ok: true, today: Object.fromEntries(['ZT', 'ZN', 'FGBS', 'FGBL', 'R'].filter(() => r() < 0.8).map(s => [s, { bp: n(-8, 8), at: now }])) }, risk: { data: { direction: ['risk-on', 'risk-off', 'mixed'][Math.floor(n(0, 3))] } },
-    live: { markets: { SPX500: { chgPct: n(-1.5, 1.5) }, BRENT: { chgPct: n(-5, 5) }, WTI: { chgPct: n(-5, 5) }, COPPER: { chgPct: n(-4, 4) }, ...Object.fromEntries(PAIRS.map(([a, b]) => [a + b, { chgPct: n(-1, 1), nowU: n(-2, 2) }])) } }, news: [], cal: [] };
+    bonds: { ok: true, today: Object.fromEntries(['ZT', 'ZN', 'FGBS', 'FGBL', 'R'].filter(() => r() < 0.8).map(s => bnd(s, { Z: 'USD', F: 'EUR', R: 'GBP' }[s[0]]))) }, risk: { data: { direction: ['risk-on', 'risk-off', 'mixed'][Math.floor(n(0, 3))] } },
+    live: { markets: { SPX500: mkt(n(-1.5, 1.5), 'AUD'), BRENT: mkt(n(-5, 5), 'CAD'), WTI: { chgPct: n(-5, 5) }, COPPER: mkt(n(-4, 4), 'AUD'), ...FX, ...Object.fromEntries(PAIRS.map(([a, b]) => [a + b, FX[a + b] ?? { chgPct: 100 * (1 / (1 + FX[b + a].chgPct / 100) - 1), nowU: -FX[b + a].nowU, pathT: T, path: FX[b + a].path.map(x => 1e4 / x) }])) } }, news: [], cal: [] };
 }
 const YIELD_UP = /\b(yields|interest rates) (?:have |are )?(?:risen|gained|up)\b/, YIELD_DN = /\b(yields|interest rates) (?:have |are )?(?:fallen|lost ground|slipped|down)\b/;
 /** The part of the sentence that gives the reason, and the part that says what stands against it. */
 const split = t => { const m = /(?:even though|That goes against)([\s\S]*)$/.exec(t); return { because: m ? t.slice(0, m.index) : t, against: m?.[1] ?? '' }; };
 
 const DAYS = 1500;
+test('a thing the clock or the other currencies rule out is never the reason, for any currency; US yields are only ever the dollar\'s', () => {
+  const seen = { out: 0, kept: 0 };
+  for (let k = 1; k <= DAYS; k++) { const i = day(k); for (const c of EIGHT) { const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }), t = plainWhy(w), b = / because ([^.]*)\./.exec(t)?.[1] ?? '';
+    for (const f of displayFacts(w)) { const said = { bonds: /yields are (up|down)/, shares: /shares are/, oil: /oil, which Canada/, oilimp: /Japan buys/, metals: /copper is/ }[f.k]; if (!said || !w.dir || /flat today/.test(t)) continue; if (f.fit === false) { seen.out++; assert.doesNotMatch(b, said, `day ${k} ${c}: ${t}`); } else if (f.side === w.dir) seen.kept++; }
+    if (c !== 'USD') assert.doesNotMatch(b, /US yields/, `day ${k} ${c}: ${t}`); } }
+  assert.ok(seen.out > 500 && seen.kept > 200, JSON.stringify(seen));
+});
+test("News gives the strongest and weakest currency the core's own sentence", () => {
+  let n = 0;
+  for (let k = 1; k <= DAYS; k += 5) { const i = day(k); i.news = [{ title: 'Oil prices rise on supply fears', ms: now - 36e5, read: { tier: 1 } }]; const t = newsSay(i)?.rows.find(r => r.k === 'Currencies')?.text; if (!t) continue; n++;
+    const S = Object.entries(i.today).sort((a, b) => b[1] - a[1]); for (const [c, v] of [S[0], S.at(-1)]) if (Math.abs(v) >= 0.95 && (v > 0) === (c === S[0][0])) { const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }); assert.ok(t.includes(plainParts(w).b + turnOf(w)), `day ${k} ${c}: ${t}`); } }
+  assert.ok(n > 100);
+});
 test('the core, and so Helix, the podcast and the letters, gives the sentence the pages print', () => {
   for (let k = 1; k <= DAYS; k += 10) {
     const i = day(k), rows = CW.build(i), F = { why: whyFacts({ ok: true, data: { at: new Date(now).toISOString(), rows } }) }, P = factsPrompt(F), L = factLines(F);
@@ -89,7 +109,7 @@ test('Economy never says the data fits a move Today calls unexplained, or the re
 });
 test('the made-up days are a real test: they reach every kind of answer', () => {
   const seen = { bonds: 0, because: 0, partly: 0, trigger: 0, none: 0, flat: 0 };
-  for (let k = 1; k <= DAYS; k++) { const i = day(k); for (const c of EIGHT) { const t = plainWhy(why(c, { ...i, today: i.today[c], week: i.week[c], now })); if (/partly because/.test(t)) seen.partly++; else if (/ because /.test(t)) seen.because++; if (/against US ones today|US yields are (up|down) today/.test(t)) seen.bonds++; if (/no clear trigger/.test(t)) seen.trigger++; if (/no clear reason/.test(t)) seen.none++; if (/flat today/.test(t)) seen.flat++; } }
+  for (let k = 1; k <= DAYS; k++) { const i = day(k); for (const c of EIGHT) { const t = plainWhy(why(c, { ...i, today: i.today[c], week: i.week[c], now })); if (/partly because/.test(t)) seen.partly++; else if (/ because /.test(t)) seen.because++; if (/against US ones today|US yields are (up|down)/.test(t)) seen.bonds++; if (/no clear trigger/.test(t)) seen.trigger++; if (/no clear reason/.test(t)) seen.none++; if (/flat today/.test(t)) seen.flat++; } }
   for (const [k, v] of Object.entries(seen)) assert.ok(v > 50, `only ${v} days reach "${k}"`);
 });
 test('the badge, the sentence and the printed figure use one rule: the same number on screen never carries two words', () => {
@@ -99,4 +119,10 @@ test('the badge, the sentence and the printed figure use one rule: the same numb
     (by[shown] ??= new Set()).add(w); assert.ok(s.includes(w === 'flat' ? 'flat today' : `${w} today`), `${shown}: badge ${w}, sentence "${s}"`);
   }
   for (const [k, ws] of Object.entries(by)) assert.equal(ws.size, 1, `${k} is called ${[...ws].join(' and ')}`);
+});
+test("Chain never credits a link that the currency's own sentence rules out", () => {
+  const L = [['us2y-dxy', 'us2y', 'dxy', 'USD', 'bonds'], ['copper-audusd', 'copper', 'audusd', 'AUD', 'metals'], ['oil-usdcad', 'oil', 'usdcad', 'CAD', 'oil']]; let n = 0;
+  for (let k = 1; k <= DAYS; k += 3) { const i = day(k), out = ruledOutLinks(i); for (const [id, a, b, c, f] of L) { const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }), x = displayFacts(w).find(q => q.k === f), off = !!(x?.side && x.side === w.dir && x.fit === false); assert.equal(out.includes(id), off);
+    const s = linkSay({ id, verdict: 'holding', a: { key: a, dir: 'up' }, b: { key: b, dir: 'up' } }, { apart: out }); assert.equal(/not given as the reason/.test(s.how), off); if (off) n++; } }
+  assert.ok(n > 50);
 });

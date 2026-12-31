@@ -68,7 +68,7 @@ export function bankPriced(cbp, n) {
 }
 const RATES_LINK = '<a href="#macro/policy" data-dc-rates title="Rates, Rates and central banks: every bank meeting by meeting">priced paths on Rates \u203a</a>';
 export function nextChipsHtml(next, now) {
-  const days = ms => Math.max(0, Math.round((ms - now) / 864e5));
+  const dn = ms => Date.parse(new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' })), days = ms => Math.max(0, Math.round((dn(ms) - dn(now)) / 864e5));   // calendar days, as the Rates page counts them
   return `<div class="card dc-next" data-surface="panel.cal.decisions"><div class="ch"><span class="lbl">Central-bank decisions</span><span class="muted">none in the next 10 days · the next meeting of each bank that has published one</span><span class="r">${RATES_LINK}</span></div>
 <div class="dc-nx">${next.map(n => `<a class="dc-nxc" href="#macro/policy" data-dc-rates title="Open Rates on the central banks. Priced from rate futures and swaps: a price, not a forecast"><b>${E(n.bank)}</b> <span class="mono">${E(dayOf(n.ms))}</span> <span class="muted">in ${days(n.ms)} day${days(n.ms) === 1 ? '' : 's'}</span>${n.priced ? `<span class="dc-nxp">${E(n.priced)}</span>` : ''}</a>`).join('')}</div>${next.some(n => !n.priced) ? '<p class="muted" style="font-size:12px;margin:8px 0 0">A chip with no pricing line: the calendar holds no priced figure for that meeting yet. Every bank\'s priced path, meeting by meeting, is on Rates.</p>' : ''}</div>`;
 }

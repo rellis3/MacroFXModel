@@ -19,6 +19,7 @@ import { boardClosed } from '../marketCalendars.js';
 import * as CB from './chainBoard.js';
 import * as CPL from './chainPlain.js';
 import { checkItems } from './newsCheck.js';
+import { ruledOutLinks } from './todayPlain.js';
 import { setLiveFrozen } from '../macroChain.js';
 import { whatChanged, publishedBiases } from './whatChanged.js';
 import * as PV from './pairView.js';
@@ -276,7 +277,7 @@ function drawChain() {
   const keep = [...box.querySelectorAll('details[data-keep][open]')].map(d => d.dataset.keep); if (box.querySelector('[data-keep="chain-more"]')) C.moreOpen = keep.includes('chain-more');
   if (!document.getElementById('cpl-css')) { const st = document.createElement('style'); st.id = 'cpl-css'; st.textContent = CPL.CSS; document.head.appendChild(st); }
   box.innerHTML = `<div class="tt-head"><span class="lbl">How the markets are working together</span><span class="r">${pills}</span></div>
-${CPL.storyHtml(CPL.chainStory(links, win, usual, win === 'live' || +win === 1 ? NS.items && { tariff: NS.items.some(x => Date.now() - x.ms < 864e5 && /\bcopper\b/i.test(x.title) && /\btariffs?\b/i.test(x.title)), war: NS.items.some(x => Date.now() - x.ms < 864e5 && (x.read?.tier ?? x.tier ?? 9) <= 2 && /\b(strikes?|attacks?|houthis?|iran|war|missiles?)\b/i.test(x.title)) } : null))}
+${CPL.storyHtml(CPL.chainStory(links, win, usual, win === 'live' || +win === 1 ? NS.items && { apart: win === 'live' ? ruledOutLinks(globalThis.deskStoryInputs?.()) : [], tariff: NS.items.some(x => Date.now() - x.ms < 864e5 && /\bcopper\b/i.test(x.title) && /\btariffs?\b/i.test(x.title)), war: NS.items.some(x => Date.now() - x.ms < 864e5 && (x.read?.tier ?? x.tier ?? 9) <= 2 && /\b(strikes?|attacks?|houthis?|iran|war|missiles?)\b/i.test(x.title)) } : null))}
 <div class="cg-wrap" id="tt-cg">${CB.chainSvg(links, { win, nodeSel: C.nodeSel, linkSel: C.linkSel, showQuiet: C.showQuiet })}</div>
 <div class="cg-legend"><span><i class="hold"></i>working the usual way</span><span><i class="broke"></i>the wrong way round</span><span><i class="quiet"></i>not moved enough to judge · <u data-act="quiet" role="button" tabindex="0">${C.showQuiet ? 'hide' : 'show'}</u></span><span>press a market or a line for the why</span></div>
 ${C.linkSel ? linkCard(links.find(l => l.id === C.linkSel)) : ''}${C.nodeSel ? nodeCard(C.nodeSel, links) : ''}

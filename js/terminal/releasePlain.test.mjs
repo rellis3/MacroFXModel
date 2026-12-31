@@ -20,3 +20,8 @@ test('the River says how much day is left and where days like this finished; the
   assert.match(riverPlain(d, t), /^About 13 hours of the day left\. Days like this one usually finish within about 0\.19% of here: half of them between 1\.0480\d? and 1\.0520\d?/); assert.equal(riverPlain({ ok: true, close: [1] }), null);
   assert.match(bookPlain({ ok: true, total: 9, q: [-1, -0.5, 0, 0.5, 1] }), /^9 trades opened on earlier days are still held.*other way to today's call/); assert.doesNotMatch(riverPlain(d, t), /\b(buy|sell|target)\b/i);
 });
+test('releases out at one minute are one event, named after the US figure markets watch most', () => {
+  const now = 0, D = 864e5, home = (pair, m, o) => ({ pair, ord30: o, all: { n: 40, m30: [m, m, m] } }), R = (country, event, ms, h) => ({ country, event, key: country + event, ms, impact: 'high', status: 'upcoming', ...(h ? { home: h } : {}) });
+  const s = nextSay([R('CH', 'CPI m/m', D, home('USDCHF', 7, 4)), R('US', 'Unemployment Rate', 6 * D, home('EURUSD', 18, 5)), R('US', 'Nonfarm Payrolls', 6 * D), R('CA', 'Employment Change', 6 * D, home('USDCAD', 20, 5))], now, () => 'Friday');
+  assert.match(s.big, /^The big one: the US jobs report, Friday\. It usually moves EUR\/USD about 0\.18%/); assert.match(s.big, /Canadian jobs figures come out at the same minute, so USD\/CAD gets both\./); assert.match(s.head, /^Next to matter: Swiss/); assert.ok(s.days === 1);
+});

@@ -2,8 +2,8 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, plainWhyHtml } from './todayPlain.js';
 const x = o => ({ ccy: 'JPY', move: 'Strong today, flat over the week', dir: 1, facts: [], head: null, text: 'Full text (29 Dec).', fit: '', next: '', ...o });
 test('no fact on the side of the move is said as no clear reason, never filled in', () => {
-  const t = plainWhy(x({ facts: [{ k: 'rates', side: -1, span: 'month' }, { k: 'mood', side: -1 }], head: { title: 'Yen gains on talk', src: 'FXStreet', ms: 0 } }));
-  assert.equal(t, 'The yen is strong today, with no clear reason in the data. The news: “Yen gains on talk”. Two things point the other way: its yields have lost ground against US ones over the past month and the market mood of recent weeks usually hurts it.'); assert.doesNotMatch(plainWhyHtml(x({ head: { title: '<b>x</b>' } })), /<b>x/);
+  const t = plainWhy(x({ facts: [{ k: 'rates', side: -1, span: 'month' }, { k: 'mood', side: -1 }], head: { title: 'Yen gains as Japan warns of intervention', src: 'FXStreet', ms: 0 } }));
+  assert.equal(t, 'The yen is strong today, with no clear reason in the data. The news: “Yen gains as Japan warns of intervention”. Two things point the other way: its yields have lost ground against US ones over the past month and the market mood of recent weeks usually hurts it.'); assert.doesNotMatch(plainWhyHtml(x({ head: { title: '<b>x</b>' } })), /<b>x/);
 });
 test('a currency is where it is because of the facts on that side; partly, when another stands against it', () => {
   const f = [{ k: 'rates', side: 1, span: 'month' }, { k: 'bank', side: 0, prob: 0.84, date: '2027-01-27' }];

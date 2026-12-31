@@ -61,6 +61,13 @@ export function nextSay(rows, now, when) {
   const also = up.filter(x => x !== r && x.ms === r.ms && x.country === r.country).length, name = `${PLACE[r.country] ?? r.country} ${r.label ?? r.event}`;
   // the first big release is often not the one that moves markets most: when a later one inside eight days usually moves its pair twice as much, it is named too (31 Dec 2026)
   const mv = x => (x?.home?.all?.n >= 10 && x.home.all.m30 ? x.home.all.m30[0] : null), big = up.filter(x => x.ms < now + 8 * 864e5 && mv(x) != null).sort((a, b) => mv(b) - mv(a) || a.ms - b.ms)[0], b2 = big && big.ms !== r.ms && mv(big) >= 1.5 * (mv(r) ?? 0) ? big : null;
+  // figures out at one minute share one move, so the most watched of them is named (31 Dec 2026: Canada's jobs figure was called the big one, at the same minute as the US jobs report)
+  const at = b2 ? up.filter(x => x.ms === b2.ms) : [], us = at.filter(x => x.country === 'US'), top = us.find(x => /payroll/i.test(x.label ?? x.event)) ?? us[0], mu = us.filter(x => mv(x) != null).sort((a, b) => mv(b) - mv(a))[0];
+  if (b2 && top && mu && (at.length > 1 || top !== b2)) {
+    const oth = [...new Set(at.filter(x => x.country !== 'US').map(x => x.country))], o = at.find(x => x.country === oth[0] && x.home?.pair) ?? at.find(x => x.country === oth[0]), h = mu.home;
+    return { big: `The big one: ${/payroll/i.test(top.label ?? top.event) ? 'the US jobs report' : plainName(top)}, ${when(b2.ms)}. It usually moves ${h.pair.slice(0, 3)}/${h.pair.slice(3)} about ${(mv(mu) / 100).toFixed(2)}% in half an hour${h.ord30 > 0 ? `, ${(mv(mu) / h.ord30).toFixed(1)} times an ordinary half hour` : ''}.${o ? ` ${plainName(o).replace(/ (employment change|unemployment rate)$/, ' jobs figures')} come out at the same minute${o.home?.pair ? `, so ${o.home.pair.slice(0, 3)}/${o.home.pair.slice(3)} gets both` : ''}.` : ''}`, ...next() };
+  }
   const bigSay = b2 ? `The big one: ${plainName(b2)}, ${when(b2.ms)}, which usually moves ${b2.home.pair.slice(0, 3)}/${b2.home.pair.slice(3)} about ${(mv(b2) / 100).toFixed(2)}% in half an hour${b2.home.ord30 > 0 ? `, ${(mv(b2) / b2.home.ord30).toFixed(1)} times an ordinary half hour` : ''}.` : '';
-  return { big: bigSay, head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), days: (r.ms - now) / 864e5 };
+  return { big: bigSay, ...next() };
+  function next() { return { head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), days: (r.ms - now) / 864e5 }; }
 }

@@ -81,6 +81,8 @@ export function pairStory(o) {
   return { fx: true, dir: still ? 0 : Math.sign(chg), verdict, name, base: b, quote: q, lead: moved, side, drivers: dr, up, down, both, votes, official: offs.length ? `${cap(list(offs))}.` : '', banks: banks.length ? `Markets expect ${banks.join(', and ')}.` : '', legs: [{ ccy: b, ...wb, score: sb, sp: spx }, { ccy: q, ...wq, score: sq, sp: spx }] };
 }
 
+/** A side that is already crowded is a main fact about a pair, so it stands with the forces: what is left to buy or sell is small and a surprise can move it fast. */
+export const crowdSay = s => s.legs.map(l => { const t = l.facts?.find(f => f.k === 'positioning')?.text ?? '', d = /heavily short/.test(t) ? -1 : /heavily long/.test(t) ? 1 : 0; return d && l.ccy !== 'USD' ? ` Big funds are already heavily bet ${d < 0 ? 'against' : 'on'} the ${low(l.ccy)}, so ${d < 0 ? 'good' : 'bad'} news about it could move this pair fast.` : ''; }).join('');
 const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
 export function storyHtml(s, bias = '', change = '') {
   if (!s) return '';
@@ -90,7 +92,7 @@ export function storyHtml(s, bias = '', change = '') {
   const legs = s.fx ? `<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><button type="button" class="pst-c" data-pst-ccy="${esc(l.ccy)}" title="Opens the Currencies tab on ${esc(l.ccy)}">${esc(NAME[l.ccy] ?? l.ccy)} <span class="mono ${l.score >= 0.45 ? 'up' : l.score <= -0.45 ? 'dn' : ''}">${sg(l.score)}</span> \u203A</button>${plainWhyHtml(l)}</div>`).join('')}</div>` : '';
   // plain words first, the figures behind them in one fold (owner, 2026-12-30: "yes, do the Pair page the same way")
   const full = s.fx ? `${pull}${d}<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><b>${esc(NAME[l.ccy] ?? l.ccy)}</b><br>${howItWorks(l) ? `<b>How it works.</b> ${esc(howItWorks(l))}<br>` : ''}${whyHtml({ ...l, fit: '' })}</div>`).join('')}</div>` : pull + d;
-  const fit = s.fx ? row('How it fits', esc(pairFit(s))) + legs : row('How it fits', esc([s.link ? `Lately ${s.name} ${s.link.replace('corporate credit spreads widen', 'it gets dearer for companies to borrow')}.` : '', s.drivers?.now ?? ''].filter(Boolean).join(' '))) + row('How it works', esc(marketHow(s.inst))) + row('The news', s.head ? `\u201C${esc(s.head.title)}\u201D` : '');
+  const fit = s.fx ? row('How it fits', esc(pairFit(s) + crowdSay(s))) + legs : row('How it fits', esc([s.link ? `Lately ${s.name} ${s.link.replace('corporate credit spreads widen', 'it gets dearer for companies to borrow')}.` : '', s.drivers?.now ?? ''].filter(Boolean).join(' '))) + row('How it works', esc(marketHow(s.inst))) + row('The news', s.head ? `\u201C${esc(s.head.title)}\u201D` : '');
   return `<div class="pst"><p class="pst-lead"><b>${esc(s.lead)}</b> ${esc(s.side)}</p>${fit}${row('Over the past weeks', bias)}${row('What would change it', change)}<details class="tdy-n" data-keep="pair-story"><summary>The details: figures, dates and sources</summary>${full}<p class="muted pst-foot">Facts the site holds, set beside the move. "Pulling" and "favours" mean the fact usually goes with that side. It is not proof of a cause, and not a view on what comes next.</p></details></div>`;
 }
 export const CSS = `

@@ -6,6 +6,7 @@
 // WHAT IT DOES NOT DO. It does not say one thing caused another. For each currency it sets the facts beside the move and says which ones point the same way, which point the other
 // way, and, when none does, that nothing on the site explains the move. No call, no forecast.
 // Pure: no DOM, no fetch. Tested in worldStoryCore.test.mjs.
+import { shapeOf, fits } from '../core/reasonFit.js';
 import { leadCcy } from './movedWhyCore.js';
 import { lastSurprise, nextRelease, CCYS8 } from '../core/ccyLine.js';
 import { repriced } from './ratesRepricedCore.js';
@@ -97,6 +98,12 @@ export function bondsToday(bonds, a, b = null) {
  * out: { ccy, move, facts [{ k, text, side }], fit, text }. side: +1 the fact usually goes with a stronger currency, -1 a weaker one, 0 neither. fit says which facts point the way the
  * currency has moved: a side-by-side reading, not a proof.
  */
+/** The month's change in the gap to US yields, set beside each country's own change. When they give different answers the month's figure turns on which day it starts from (27 Nov or 1 Dec 2026,
+ *  with a jump in US yields between), so a page does not offer it as the reason. */
+export function unsureMonth(R, US) {
+  const g = R?.gap?.chg?.d20?.bp, a = R?.y2?.chg?.d20?.bp, u = US?.y2?.chg?.d20?.bp; if (![g, a, u].every(fin)) return false;
+  const s = v => (Math.abs(v) >= MONTH_BP ? Math.sign(v) : 0); return s(g) !== s(a - u) && Math.abs(g - (a - u)) >= 8;
+}
 /** A headline that prints a price nowhere near the market ("New Zealand Dollar softens below 0.6500" with NZD/USD at 0.533, 31 Dec 2026) is not offered as the news behind a move. Only a number
  *  on the scale of the currency's own dollar rate is judged; one about another pair, or with no live price, is left alone. */
 export function levelOff(title, ccy, live) {
@@ -120,9 +127,8 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   }
   // today's own move in yields, where a bond future is held (US, Germany, UK)
   const bt = bondsToday(bonds, ccy, usd ? null : 'USD'); if (bt) facts.push({ k: 'bonds', side: bt.side, bp: bt.bp, text: bt.text });
-  // no yield of its own today (no future held, or that market is shut): US yields still pull money towards or away from the dollar, when the dollar has moved (31 Dec 2026: Pair and Chain
-  // named yields for EUR/USD while the euro's own card said it had no trigger). For the pages only: it is not in `facts`, which the frozen macro bias counts
-  const ut = !usd && !bt && !bondsToday(bonds, ccy) && fin(dollar) && Math.abs(dollar) >= MOVE ? bondsToday(bonds, 'USD') : null, usy = ut?.side ? { k: 'usy', side: -ut.side, up: ut.side > 0 } : null;
+  // does each of today's movers fit the currency's own move, in time and against most currencies? (js/core/reasonFit.js). For the pages only: `facts` is what the frozen macro bias counts
+  // US yields are the dollar's reason, never another currency's: "US yields are up" explained every currency that fell, so it explained none (31 Dec 2026)
   // what the country sells: a fact beside the move, never a proof
   const EX = { CAD: ['BRENT', 'oil', 'Canada sells oil'], AUD: ['COPPER', 'metals', 'Australia sells metals'] }[ccy], ex = EX && live?.markets?.[EX[0]]?.chgPct;
   if (fin(ex) && Math.abs(ex) >= 1) facts.push({ k: EX[1], side: Math.sign(ex), ...(EX[0] === 'COPPER' && ex > 0 && (news ?? []).some(h => now - h.ms < DAY && /\bcopper\b/i.test(h.title) && /\btariffs?\b/i.test(h.title)) ? { tariff: true } : {}), text: `${EX[2]}, and ${EX[0] === 'BRENT' ? 'Brent' : 'copper'} is ${ex > 0 ? 'up' : 'down'} ${Math.abs(ex).toFixed(1)}% today` });
@@ -144,7 +150,11 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   const both = mixed && dir ? 'Rates point both ways. ' : '';
   const fit = !dir ? '' : both + (same.length && !opp.length ? `${cap(nm(same))} ${pt(same)} the same way as the move.` : same.length ? `${cap(nm(same))} ${pt(same)} the same way as the move; ${nm(opp)} ${pt(opp)} the other.` : opp.length ? `${cap(nm(opp))} ${pt(opp)} the other way: ${head ? 'the headline is the only lead' : 'the site holds no reason for this move'}.` : head ? (both ? 'The headline is the other lead.' : 'No figure here explains it; the headline is the only lead.') : both ? 'Nothing else here explains the move.' : 'Nothing on the site explains this move.');
   const nx = Array.isArray(cal) ? nextRelease(cal, ccy, now) : null, next = nx ? `Next: ${nx.event}, ${dayL(nx.ms) === dayL(now) ? `today ${hm(nx.ms)}` : dayL(nx.ms)}.` : '';
-  return { ccy, move, dir, facts, fit, head, next, usy, prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
+  const M = live?.markets ?? {}, sd = m => (fin(m?.chgPct) ? Math.sign(m.chgPct) : 0), shape = sg(today) ? shapeOf(ccy, M, sg(today)) : null, own = bt ? bondsToday(bonds, ccy) : null;
+  // its own two-year or ten-year yields: either one going with the currency is enough
+  const yf = own?.side ? [2, 10].map(t => bonds.today[FUT[ccy]?.[t]]).filter(r => r && Math.sign(r.bp) === own.side).map(r => fits(shape, r, own.side)) : [];
+  const fitOf = { shares: fits(shape, M.SPX500, sd(M.SPX500)), oil: fits(shape, M.BRENT, sd(M.BRENT)), oilimp: fits(shape, M.BRENT, sd(M.BRENT)), metals: fits(shape, M.COPPER, sd(M.COPPER)), bonds: yf.includes(true) ? true : yf.includes(false) ? false : null, data: L && shape ? shape.broad && L.ms <= shape.till && L.ms >= shape.since - 36e5 : null };
+  return { ccy, move, dir, facts, fit, head, next, shape, fitOf, ownYields: own?.side ?? null, unsureRates: unsureMonth(R, rr?.data?.ccys?.USD), prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
 }
 export const whys = (scores, week, inputs) => Object.fromEntries((scores ?? CCYS8.map(c => ({ ccy: c }))).map(s => [s.ccy, why(s.ccy, { ...inputs, today: s.score, week: week?.[s.ccy] })]));
 

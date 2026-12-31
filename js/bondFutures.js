@@ -84,7 +84,9 @@ export function movesToday(store, now = Date.now()) {
     const b = store?.roots?.[root]?.bars, last = b?.at(-1); if (!last || now - last[0] * 1000 > MOVE_AGE_H * 3600e3 || _ldn.format(new Date(last[0] * 1000)) !== today) continue;
     let i = b.length - 1; while (i >= 0 && _ldn.format(new Date(b[i][0] * 1000)) === today) i--;
     const ref = b[i]; if (!ref || !(ref[4] > 0) || last[0] - ref[0] > 5 * 86400) continue;
-    out[root] = { bp: Math.round(-Math.log(last[4] / ref[4]) * 1e4 / k * 10) / 10, at: (last[0] + 900) * 1000, since: (ref[0] + 900) * 1000 };
+    // the day's path, so a page can ask WHEN yields moved (js/core/reasonFit.js): the change since the last bar before midnight, one point a bar
+    const day = b.slice(i), mv = x => Math.round(-Math.log(x[4] / ref[4]) * 1e4 / k * 10) / 10;
+    out[root] = { bp: mv(last), at: (last[0] + 900) * 1000, since: (ref[0] + 900) * 1000, path: day.map(mv), pathT: day.map(x => (x[0] + 900) * 1000) };
   }
   return out;
 }

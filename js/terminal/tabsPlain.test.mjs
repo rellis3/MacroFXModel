@@ -44,3 +44,8 @@ test('gold up against the Fed story is explained only when the headlines carry a
   const a = newsSay({ now, live, today: { USD: 1.2 }, news: [...fed, H('Oil prices jump as Houthi threats revive supply fears')] }).rows.find(r => r.k === 'The Fed'), b = newsSay({ now, live, today: { USD: 1.2 }, news: fed }).rows.find(r => r.k === 'The Fed');
   assert.match(a.text, /may be the stronger pull/); assert.match(a.short, /Gold is up anyway: it usually gains when fighting/); assert.doesNotMatch(b.text, /fighting/); assert.match(b.short, /which is unusual/);
 });
+test('News: an attack being weighed is named when two headlines say so, never from one', () => {
+  const a = h('Oil prices climb as Trump weighs new strikes on Iran'), b = h('Oil Prices Jump 6% After Trump Weighs Restarting Iran Attacks'), o = { live: { markets: M }, today: {}, now };
+  const t = T(newsSay({ ...o, news: [a, b] })); assert.match(t, /Trump is weighing new strikes on Iran/);
+  assert.doesNotMatch(T(newsSay({ ...o, news: [a] })), /is weighing/);
+});

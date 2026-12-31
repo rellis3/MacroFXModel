@@ -29,3 +29,13 @@ test('a price nowhere near today is marked, and items are copied', () => {
   assert.equal(a[0].read.why, 'Dollar eases');
   assert.equal(checkItems(a, null), a);
 });
+test('every currency: the reader signed it one way, its note names it, and it has gone the other way today', () => {
+  const words = { USD: 'dollar', EUR: 'euro', GBP: 'sterling', JPY: 'yen', CHF: 'franc', CAD: 'loonie', AUD: 'Aussie', NZD: 'kiwi' };
+  for (const [k, w] of Object.entries(words)) for (const s of [1, -1]) {
+    const it = v => checkItems([{ title: 'x', read: { impact: { [k]: s }, why: `Fears spur demand; safe assets and the ${w} in play.` } }], { today: { [k]: v }, live: {} })[0].read.why;
+    assert.equal(it(-s), '', `${k} ${s}`); assert.notEqual(it(s), ''); assert.notEqual(it(-s * 0.3), '', 'a small move is not a clash');
+  }
+  const h = { title: 'Oil Prices Jump', read: { impact: { OIL: 2, GOLD: 1, USD: 1, CHF: 1 }, why: 'Renewed Iran strike talk lifts crude, bid for gold, dollar and franc.' } };
+  assert.match(checkItems([h], { today: { USD: 1, CHF: -2 }, live: {} })[0].read.whyHidden, /CHF/);
+  assert.equal(checkItems([{ title: 'x', read: { impact: { USD: 1 }, why: 'China data drags the Australian dollar.' } }], { today: { USD: -1 }, live: {} })[0].read.why, 'China data drags the Australian dollar.');
+});

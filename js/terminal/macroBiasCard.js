@@ -17,22 +17,27 @@ export function factsOf(r) {
 }
 const chip = r => `<span class="chip ${r.lean === 'up' ? 'up' : r.lean === 'down' ? 'dn' : ''}">${WORD[r.lean]}</span>`;
 export const stampOf = d => (d?.frozenAt ? `set at ${hm(d.frozenAt)} London` : 'working version, set at 08:00 London on weekdays');
-const line = r => `<div class="mbi-r" data-fxm-open="${esc(r.id)}" tabindex="0" title="Open ${esc(r.name)} on the Pair page"><div class="mbi-m"><b>${esc(r.name)}</b>${chip(r)}${r.clear ? '<small>facts agree</small>' : ''}</div>
-<div class="mbi-t">${esc(plainLean(r) ?? factsOf(r))}${r.crowd ? ` <b>${esc(String(r.crowd.text).split('. ')[0].replace(/\.$/, ''))}.</b>` : ''}</div><div class="mbi-d" title="${esc(r.matters.text)}"><b>${esc(r.matters.word)}</b>${r.matters.pct == null ? '' : `<span class="mono"> ${r.matters.pct}%</span>`}${r.matters.stale ? `<small>as of ${esc(asOfDay(r.matters.asOf))}</small>` : ''}</div></div>`;
-export function biasHtml(env) {
+/** Is the market going the way of the lean today? Under 0.3 of its usual reach it has hardly moved. */
+const todayOf = (r, live) => { const m = live?.[r.id], up = r.lean === 'up' ? 1 : r.lean === 'down' ? -1 : 0; if (!up || !Number.isFinite(m?.chgPct)) return ''; const still = Number.isFinite(m.nowU) ? Math.abs(m.nowU) < 0.3 : Math.abs(m.chgPct) < 0.05; return still ? 'today: hardly moved' : Math.sign(m.chgPct) === up ? 'today: going that way' : 'today: going the other way'; };
+/** How much macro has driven it, in words that say which part of macro (31 Dec 2026: "a lot" on EUR/USD was mostly the dollar, which is half of the pair). */
+export const mattersSay = m => { const dol = /mostly the dollar/.test(m.text ?? ''), pct = m.pct == null ? '' : ` (${m.pct}% of its daily moves over three months went with the dollar, yields and mood)`; return m.word === 'a lot' || m.word === 'some' ? `Lately ${m.word === 'a lot' ? 'it has mostly moved' : 'some of its moves have gone'} with ${dol ? 'the dollar in general' : /mostly risk mood/.test(m.text ?? '') ? 'the mood in markets' : /mostly yields/.test(m.text ?? '') ? 'yields' : 'these forces'}${pct}.` : m.word === 'little' ? `Lately little of its movement has gone with these forces${pct}.` : ''; };
+const NOYLD = m => (/no steady link/.test(m.text ?? '') ? ' It has not followed yields steadily, so when yields fit a day\u2019s move, treat them as a likely reason, not a proven one.' : '');
+const line = (r, live) => `<div class="mbi-r" data-fxm-open="${esc(r.id)}" tabindex="0" title="Open ${esc(r.name)} on the Pair page"><div class="mbi-m"><b>${esc(r.name)}</b>${chip(r)}${r.clear ? '<small>facts agree</small>' : ''}${(t => (t ? `<small>${t}</small>` : ''))(todayOf(r, live))}</div>
+<div class="mbi-t">${esc(plainLean(r) ?? factsOf(r))}${r.crowd ? ` <b>${esc(String(r.crowd.text).split('. ')[0].replace(/\.$/, ''))}.</b>` : ''}</div><div class="mbi-d" title="${esc(r.matters.text)}"><b>${esc(r.matters.word)}</b>${/mostly the dollar/.test(r.matters.text ?? '') ? '<small>mostly the dollar</small>' : ''}${r.matters.pct == null ? '' : `<span class="mono"> ${r.matters.pct}%</span>`}${r.matters.stale ? `<small>as of ${esc(asOfDay(r.matters.asOf))}</small>` : ''}</div></div>`;
+export function biasHtml(env, live = null) {
   const d = env?.data, rows = d?.rows; if (!env?.ok || !rows?.length) return '';
   const s = [...rows].sort((a, b) => rank(a) - rank(b)), yes = s.filter(r => rank(r) < 2), no = s.filter(r => rank(r) >= 2);
   const moved = d.changed?.length ? `<p class="mbi-c">Changed since: ${esc(d.changed.map(c => `${c.name} was ${WORD[c.was].replace(/^\W+/, '')}, now ${WORD[c.now].replace(/^\W+/, '')}`).join('; '))}.</p>` : '';
   return `<div class="card fxm mbi"><div class="fxm-h"><span class="lbl">Which way the macro facts lean</span><span class="chip">a guide to weigh, not a signal</span><span class="r muted">${esc(stampOf(d))}</span></div>
 <div class="mbi-r mbi-h"><span>Market</span><span>Why</span><span title="How much of its daily moves over about three months went with yields, the dollar and risk mood">Macro drives it</span></div>
-${yes.map(line).join('') || '<p class="muted">No market has a lean this morning.</p>'}
-${no.length ? `<details class="mbi-n" data-keep="nolean"><summary>No clear lean: ${esc(no.map(r => `${r.name}${r.lean === 'mixed' ? ' (mixed)' : ''}`).join(', '))}</summary>${no.map(line).join('')}</details>` : ''}${moved}
+${yes.map(r => line(r, live)).join('') || '<p class="muted">No market has a lean this morning.</p>'}
+${no.length ? `<details class="mbi-n" data-keep="nolean"><summary>No clear lean: ${esc(no.map(r => `${r.name}${r.lean === 'mixed' ? ' (mixed)' : ''}`).join(', '))}</summary>${no.map(r => line(r, live)).join('')}</details>` : ''}${moved}
 <details class="tdy-n" data-keep="lean"><summary>The facts and figures behind each lean</summary>${s.map(r => `<p class="fxm-foot"><b>${esc(r.name)}</b> ${esc(factsOf(r))}</p>`).join('')}<p class="muted fxm-foot">Each kind of fact has one vote: rates over a month, the last data surprise, the mood, and oil or metals. We tested this lean on 2,074 past mornings (2018 to 2026) in the seven dollar pairs: taking its side lost money after costs, held for the day or for a week. It says where the facts point, not where price goes.${d.missing?.length ? ` Not loaded: ${esc(d.missing.join(', '))}.` : ''} Its score is kept in Record.</p></details></div>`;
 }
 /** The one line on the Pair page, or '' when the market is not on the list. */
 export function biasLine(env, id) {
   const r = env?.ok ? env.data?.rows?.find(x => x.id === id) : null; if (!r) return '';
-  return `${chip(r)} <span class="muted">(${esc(stampOf(env.data))})</span> ${esc(plainLean(r) ?? factsOf(r))} How much rates, the dollar and the mood have driven it lately: <b>${esc(r.matters.word)}</b>${r.matters.stale ? ` (measured to ${esc(asOfDay(r.matters.asOf))})` : ''}.${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}`;
+  return `${chip(r)} <span class="muted">(${esc(stampOf(env.data))})</span> ${esc(plainLean(r) ?? factsOf(r))} ${esc(mattersSay(r.matters) + NOYLD(r.matters))}${r.matters.stale ? ` (Measured to ${esc(asOfDay(r.matters.asOf))}.)` : ''}${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}`;
 }
 export const CSS = `
 .mbi { margin-bottom: 14px; }

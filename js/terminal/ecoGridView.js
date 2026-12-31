@@ -68,6 +68,7 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
   const old = today ? rows.filter(r => dayKey(r.ms) < today) : [], fold = old.length > 0 && old.length < rows.length;
   // the reason, once a day, on what is still to come (js/terminal/releasePlain.js)
   const says = sayOnce(rows.filter(r => r.impact !== 'low' && (now == null || r.ms >= now)), dayKey);
+  const lead = r => (/non-?farm|payroll/i.test(`${r.label ?? ''} ${r.event ?? ''}`) ? 1 : 0), anyOut = rows.some(r => (past || !fold || dayKey(r.ms) >= today) && (r.actual || r.held));
   let day = null, lastShown = null, seen = !fold; const out = [], usual = new Set();
   if (fold) out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-past aria-expanded="${past}">${past ? 'Hide' : 'Show'} earlier days (${old.length} since ${esc(dayLondon(old[0].ms))})</button></div></td></tr>`);
   // today's heading carries the count the impact filter hides (site map 2.17, 30 Dec 2026: "7 lower-rated releases hidden" said where the eye lands first)
@@ -79,21 +80,22 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
   const emptyToday = () => out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(today) ?? (all ? 'No release on the calendar today: the feed holds none for this date.' : 'Nothing today matches these filters.')}</td></tr>`);
   // 2026-12-29: the list ran to April by default (4,600 px). Past two weeks it folds into one button; nothing is dropped.
   const farKey = today ? dayKey(now + 14 * 864e5) : null, far = farKey ? rows.filter(r => dayKey(r.ms) > farKey) : [];
-  for (const r of [...rows, ...gaps].sort((a, b) => a.ms - b.ms)) {
+  for (const r of [...rows, ...gaps].sort((a, b) => a.ms - b.ms || (a.country === b.country ? lead(b) - lead(a) : 0))) {
     const k = r.gap ?? dayKey(r.ms);
     if (!later && farKey && k > farKey) continue;
     if (fold && k < today && !past) continue;
     if (!seen && k >= today) { todayHead(); if (k > today) emptyToday(); day = today; }
     if (k !== day) { if (day && lastShown === day) out.push(plusMsg(day)); day = k; out.push(head(r.ms, k === today ? todayExtra() : '')); }
     if (r.gap) { out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(k)}</td></tr>`); continue; }
-    const hk = r.home?.pair ? `${r.ms}|${r.home.pair}|${r.home.all?.m30?.[0]}` : null, same = !!hk && usual.has(hk); if (hk) usual.add(hk);   // three US figures at 13:30 share one move: said under the first
-    out.push(rowHtml(r, { drill, moves, same, say: says.get(r.key) ?? '' })); lastShown = k;
+    // three US figures at 13:30 share one move: said once, under the most watched of them, whichever of the three it was measured on
+    const hk = `${r.ms}|${r.country}`, same = usual.has(hk), h1 = same ? null : r.home?.pair ? r.home : rows.find(x => x.ms === r.ms && x.country === r.country && x.home?.pair)?.home; if (h1) usual.add(hk);
+    out.push(rowHtml(h1 ? { ...r, home: h1 } : r, { drill, moves, same, say: says.get(r.key) ?? '' })); lastShown = k;
   }
   if (day && lastShown === day) out.push(plusMsg(day));
   if (far.length) { const hi = far.filter(r => r.impact === 'high').length; out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-later aria-expanded="${later}">${later ? 'Hide' : 'Show'} the days after ${esc(dayLondon(now + 14 * 864e5))} (${far.length} releases and decisions, ${hi} high impact, to ${esc(dayLondon(far.at(-1).ms))})</button></div></td></tr>`); }
   // every matching row is before today: today still gets its heading and its reason
   if (!seen && today && !fold && rows.every(r => dayKey(r.ms) < today)) { todayHead(); emptyToday(); }
-  return `<div class="scroll fxp-box eco-box"><table class="eco-t"><thead><tr><th class="n">London</th><th>Ctry</th><th>Event</th><th>Impact</th><th class="n" title="The consensus on the calendar's own list (ForexFactory, or Nasdaq where that is the only one). A headline on the News tab may quote a different poll. A dash: no free source gives one yet">Cons.</th><th class="n">Actual</th><th class="n">Prev.</th><th class="n">Revised</th><th class="n" title="actual minus consensus, in the release's own units">Surprise</th><th class="n" title="the core surprise z: the surprise against the spread of this release's earlier surprises; + = a stronger economy than expected">z</th>${moves ? '<th title="Upcoming high-impact rows: the 1-day move options imply (one standard deviation, and the median that goes with it) against the median and 80th percentile of the 4-hour move after past releases (n). The ratio divides median by median.">Implied vs past move</th>' : ''}</tr></thead><tbody>${out.join('')}</tbody></table></div>`;
+  return `<div class="scroll fxp-box eco-box">${anyOut ? '' : '<style>.eco-nr thead th:nth-child(6),.eco-nr thead th:nth-child(8),.eco-nr thead th:nth-child(9),.eco-nr thead th:nth-child(10),.eco-nr .eco-r>td:nth-child(6),.eco-nr .eco-r>td:nth-child(8),.eco-nr .eco-r>td:nth-child(9),.eco-nr .eco-r>td:nth-child(10){display:none}</style>'}<table class="eco-t${anyOut ? '' : ' eco-nr'}"><thead><tr><th class="n">London</th><th>Ctry</th><th>Event</th><th>Impact</th><th class="n" title="The consensus on the calendar's own list (ForexFactory, or Nasdaq where that is the only one). A headline on the News tab may quote a different poll. A dash: no free source gives one yet">Cons.</th><th class="n">Actual</th><th class="n">Prev.</th><th class="n">Revised</th><th class="n" title="actual minus consensus, in the release's own units">Surprise</th><th class="n" title="the core surprise z: the surprise against the spread of this release's earlier surprises; + = a stronger economy than expected">z</th>${moves ? '<th title="Upcoming high-impact rows: the 1-day move options imply (one standard deviation, and the median that goes with it) against the median and 80th percentile of the 4-hour move after past releases (n). The ratio divides median by median.">Implied vs past move</th>' : ''}</tr></thead><tbody>${out.join('')}</tbody></table></div>`;
 }
 
 export function filtersHtml(data, f) {

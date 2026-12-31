@@ -6083,7 +6083,7 @@ async function _duRun(slot, date, release = null) {
     ...(duFacts ? [['The site\'s own words and figures', duFacts]] : []),
     ['Earlier update today', Object.values(updates.slots ?? {}).map(u => ({ headline: u.headline, changes: u.changes })) ],
     ['Events, risk and liquidity, read now', fresh.join('\n\n')],
-    ['Headlines since the book (the news analyst; context, never a signal on its own)', await _nwLoad().then(st => _nwText(_nwPick(st.wire, { sinceMs: Date.parse(run.finishedAt), tier: 2, limit: 25 })) || '(none at tier 1-2)').catch(() => '(the wire was unavailable)')],
+    ['Headlines since the book (the news analyst; context, never a signal on its own)', await _nwLoad().then(async st => _nwText(await _nwChecked(_nwPick(st.wire, { sinceMs: Date.parse(run.finishedAt), tier: 2, limit: 25 }))) || '(none at tier 1-2)').catch(() => '(the wire was unavailable)')],
   ] });
   // The attempt is written down before anything is paid for, so the 5-minute schedule tries a slot once (two calls at
   // most) and a restart does not try it again. Before 2026-11-07 a failed slot was retried every tick for 90 minutes:
@@ -8724,17 +8724,27 @@ app.post('/api/news-channel/test', _agentsGate, _agentsSameOrigin, async (_req, 
     res.json({ ok, error: ok ? null : (_ncState.lastError ?? 'Telegram refused the message') });
   } catch (e) { res.status(500).json({ ok: false, error: 'test failed' }); }
 });
+// A note under a headline that says a market went the other way to where it has gone today is taken off here, at the source, so the pages, Helix and the writers all read the same checked
+// notes (js/terminal/newsCheck.js; owner 2026-12-31: "assume the contradictory fix are across all currencies"). The headline stays. No strength or prices held: nothing is taken off.
+let _nwChkC = { at: 0, p: null };
+async function _nwChecked(items) {
+  try {
+    if (Date.now() - _nwChkC.at > 60_000) _nwChkC = { at: Date.now(), p: Promise.all([import('./js/terminal/newsCheck.js'), import('./js/terminal/ccyStrengthRead.js'), _coreLocal('core/ccy-strength'), _coreLocal('market-live'), _coreLocal('priced-vs-desk')]) };
+    const [N, { fromCore }, cs, live, priced] = await _nwChkC.p, T0 = cs && !cs.stale ? fromCore(cs)?.horizons?.TODAY : null;
+    return N.checkItems(items, { live, priced, today: Object.fromEntries((T0?.available ? T0.scores : []).map(s => [s.ccy, s.score])) });
+  } catch (e) { _nwChkC.at = 0; console.warn('news note check', e.message); return items; }
+}
 // GET /api/desk-news?hours=24&tier=2&ccy=USD: the wire. ?pack=1 is the Desk Pack feed (last 18 h, tiers 1-2, compact).
 // Each read item carries `pairs` (the desk's markets it touches, against today's book) and, once known, `react`.
 app.get('/api/desk-news', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const store = await _nwLoad();
-    if (req.query.pack === '1') { const hs = _nwPick(store.wire, { sinceMs: Date.now() - 18 * 3600e3, tier: 2, limit: 30 }); return res.json({ ok: true, asOf: store.updatedAt ?? null, label: 'headlines: context, never a signal', text: _nwText(hs), items: hs.map(h => ({ t: new Date(h.ms).toISOString(), source: h.source, title: h.title, tier: h.read?.tier ?? h.tier, impact: h.read?.impact ?? null, why: h.read?.why ?? null })) }); }
+    if (req.query.pack === '1') { const hs = await _nwChecked(_nwPick(store.wire, { sinceMs: Date.now() - 18 * 3600e3, tier: 2, limit: 30 })); return res.json({ ok: true, asOf: store.updatedAt ?? null, label: 'headlines: context, never a signal', text: _nwText(hs), items: hs.map(h => ({ t: new Date(h.ms).toISOString(), source: h.source, title: h.title, tier: h.read?.tier ?? h.tier, impact: h.read?.impact ?? null, why: h.read?.why ?? null })) }); }
     const hours = Math.min(Math.max(parseFloat(req.query.hours) || 24, 1), 72), tier = Math.min(3, Math.max(1, parseInt(req.query.tier, 10) || 3));
     const ccy = req.query.ccy ? String(req.query.ccy).toUpperCase() : null;
     const { book } = await _nwBook().catch(() => ({ book: {} }));
-    const items = _nwPickWide(store.wire, { sinceMs: Date.now() - hours * 3600e3, tier, ccy })
+    const items = (await _nwChecked(_nwPickWide(store.wire, { sinceMs: Date.now() - hours * 3600e3, tier, ccy })))
       .map(h => (Object.keys(h.read?.impact ?? {}).length ? { ...h, pairs: _nwPairs(h.read.impact, { book, title: h.title, extra: 3 }) } : h));
     res.json({ ok: true, updatedAt: store.updatedAt ?? null, health: store.health ?? _nwState.health, backoff: store.backoff ?? {}, label: 'headlines and their read: context, never a signal', items });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -10273,7 +10283,7 @@ app.post('/api/desk-asset-analyse', express.json({ limit: '4kb' }), async (req, 
       _srUpdate(x => _srCountCall(x, kind));
       const run = await _drPublic(await _drLoad(today).catch(() => null)).catch(() => null);   // the market read is written under the site's call (public card)
       const pack = _dpLatest?.date === today ? _dpLatest : await _dpLoad(today).catch(() => null);
-      const newsText = await _nwLoad().then(s2 => _nwText(_nwPick(s2.wire, { sinceMs: Date.now() - 24 * 3600e3, tier: 2, limit: 30 }))).catch(() => '');
+      const newsText = await _nwLoad().then(async s2 => _nwText(await _nwChecked(_nwPick(s2.wire, { sinceMs: Date.now() - 24 * 3600e3, tier: 2, limit: 30 })))).catch(() => '');
       const build = audience === 'desk' ? buildAssetPrompt : buildSharedAssetPrompt;
       const { system, prompt: prompt0, meta } = build({ name: inst, run, pack, ledger: _DESK_EVIDENCE, newsText, date: today });
       const assetCore = await _hxBlock(today, { published: audience !== 'desk' }), prompt = assetCore ? `${prompt0}\n\n${assetCore}` : prompt0;   // quote the core (2026-12-23)
