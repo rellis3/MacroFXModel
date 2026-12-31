@@ -1,0 +1,1930 @@
+{
+ "slug": "cog-what-moves-markets",
+ "hash": "e84d7d44",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1005.397,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.416,
+     "It's half past eight in the morning in New York."
+    ],
+    [
+     5.696,
+     8.213,
+     "A government office publishes one number."
+    ],
+    [
+     8.493,
+     12.888,
+     "Within minutes, bonds, currencies and shares all over the world have a new price."
+    ]
+   ],
+   "end": 12.888
+  },
+  {
+   "start": 13.638,
+   "sents": [
+    [
+     13.638,
+     15.046,
+     "Who moves first?"
+    ],
+    [
+     15.326,
+     16.457,
+     "Who follows?"
+    ],
+    [
+     16.737,
+     20.854,
+     "And why did a bad number send the price up last month, and down today?"
+    ]
+   ],
+   "end": 20.854
+  },
+  {
+   "start": 21.604,
+   "sents": [
+    [
+     21.604,
+     24.847,
+     "This class follows C.OG's course on what moves markets."
+    ],
+    [
+     25.127,
+     29.927,
+     "By the end you'll have a map with five levels, and one question to ask before you use it."
+    ]
+   ],
+   "end": 29.927
+  },
+  {
+   "start": 31.227,
+   "sents": [
+    [
+     31.227,
+     33.765,
+     "Picture water running down a staircase."
+    ],
+    [
+     34.045,
+     39.549,
+     "Pour a bucket on the top step, and the second step gets wet, then the third, and so on to the bottom."
+    ]
+   ],
+   "end": 39.549
+  },
+  {
+   "start": 40.299,
+   "sents": [
+    [
+     40.299,
+     42.433,
+     "The course sees markets like that."
+    ],
+    [
+     42.713,
+     45.891,
+     "At the top is the central bank and its interest rate."
+    ],
+    [
+     46.171,
+     48.411,
+     "One step down, government bonds."
+    ],
+    [
+     48.691,
+     50.121,
+     "Then currencies."
+    ]
+   ],
+   "end": 50.121
+  },
+  {
+   "start": 50.871,
+   "sents": [
+    [
+     50.871,
+     52.108,
+     "Then shares."
+    ],
+    [
+     52.388,
+     55.887,
+     "And at the bottom, the debt of companies, which traders call credit."
+    ]
+   ],
+   "end": 55.887
+  },
+  {
+   "start": 56.637,
+   "sents": [
+    [
+     56.637,
+     58.855,
+     "The rule that comes with it is simple."
+    ],
+    [
+     59.135,
+     62.037,
+     "Before you act on any step, look at the steps above it."
+    ],
+    [
+     62.317,
+     65.815,
+     "Let's walk down, one at a time, and see why they're in this order."
+    ]
+   ],
+   "end": 65.815
+  },
+  {
+   "start": 67.115,
+   "sents": [
+    [
+     67.115,
+     69.27,
+     "The top step is the policy rate."
+    ],
+    [
+     69.55,
+     73.966,
+     "It's the interest rate a central bank sets for very short loans between banks."
+    ],
+    [
+     74.246,
+     78.47,
+     "In America, the central bank is the Federal Reserve, the Fed for short."
+    ]
+   ],
+   "end": 78.47
+  },
+  {
+   "start": 79.22,
+   "sents": [
+    [
+     79.22,
+     81.951,
+     "It's different from every other price on our map."
+    ],
+    [
+     82.231,
+     83.98,
+     "No market finds it."
+    ],
+    [
+     84.26,
+     87.481,
+     "A committee meets about eight times a year, and decides."
+    ]
+   ],
+   "end": 87.481
+  },
+  {
+   "start": 88.231,
+   "sents": [
+    [
+     88.231,
+     90.599,
+     "Every other lender starts from that number."
+    ],
+    [
+     90.879,
+     94.954,
+     "Why would a bank lend to you for less than it can earn, safely, at the central bank?"
+    ]
+   ],
+   "end": 94.954
+  },
+  {
+   "start": 95.704,
+   "sents": [
+    [
+     95.704,
+     101.869,
+     "Because the rate itself only changes on meeting days, traders spend the days in between guessing the next one."
+    ],
+    [
+     102.149,
+     104.475,
+     "That guess lives on the second step."
+    ]
+   ],
+   "end": 104.475
+  },
+  {
+   "start": 105.775,
+   "sents": [
+    [
+     105.775,
+     108.569,
+     "A government bond is a loan to a government."
+    ],
+    [
+     108.849,
+     112.625,
+     "You hand over money now, and it pays you a fixed amount every year."
+    ],
+    [
+     112.905,
+     116.084,
+     "Say you pay 1,000 dollars and get 40 a year."
+    ]
+   ],
+   "end": 116.084
+  },
+  {
+   "start": 116.834,
+   "sents": [
+    [
+     116.834,
+     119.927,
+     "The yield is what you earn as a share of what you paid."
+    ],
+    [
+     120.207,
+     123.365,
+     "40 divided by 1,000 is 4%."
+    ]
+   ],
+   "end": 123.365
+  },
+  {
+   "start": 124.115,
+   "sents": [
+    [
+     124.115,
+     127.101,
+     "Now the price of that bond falls to 800."
+    ],
+    [
+     127.381,
+     129.451,
+     "The 40 dollars doesn't change."
+    ],
+    [
+     129.731,
+     132.483,
+     "What's the yield for someone who buys it today?"
+    ]
+   ],
+   "end": 132.483,
+   "ask": {
+    "q": "The bond still pays $40 a year. Its price drops to $800. What is the yield now?",
+    "at": 132.483,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 141.233,
+   "sents": [
+    [
+     141.233,
+     142.705,
+     "It's 5%."
+    ],
+    [
+     142.985,
+     145.95,
+     "So when a bond's price falls, its yield rises."
+    ],
+    [
+     146.23,
+     149.11,
+     "Always opposite, like the two ends of a see-saw."
+    ]
+   ],
+   "end": 149.11
+  },
+  {
+   "start": 149.86,
+   "sents": [
+    [
+     149.86,
+     151.545,
+     "And what sets the yield?"
+    ],
+    [
+     151.825,
+     158.439,
+     "Mostly the average policy rate people expect over the life of the bond, plus a little extra for tying their money up."
+    ],
+    [
+     158.719,
+     161.087,
+     "That extra is called the term premium."
+    ],
+    [
+     161.367,
+     164.14,
+     "So level two is built out of level one."
+    ]
+   ],
+   "end": 164.14
+  },
+  {
+   "start": 165.44,
+   "sents": [
+    [
+     165.44,
+     166.677,
+     "Level three."
+    ],
+    [
+     166.957,
+     170.029,
+     "Imagine two savings accounts that are just as safe."
+    ],
+    [
+     170.309,
+     173.616,
+     "One pays 2% and the other pays 5%."
+    ],
+    [
+     173.896,
+     175.88,
+     "Where does the money want to go?"
+    ]
+   ],
+   "end": 175.88
+  },
+  {
+   "start": 176.63,
+   "sents": [
+    [
+     176.63,
+     178.977,
+     "Towards the 5%, of course."
+    ],
+    [
+     179.257,
+     184.59,
+     "But if those accounts are in two different countries, you have to buy the other country's money first."
+    ],
+    [
+     184.87,
+     187.323,
+     "That buying pushes its currency up."
+    ]
+   ],
+   "end": 187.323
+  },
+  {
+   "start": 188.073,
+   "sents": [
+    [
+     188.073,
+     191.956,
+     "So exchange rates lean on the gap between two countries' bond yields."
+    ],
+    [
+     192.236,
+     195.073,
+     "You can't work out the gap until you know the yields."
+    ],
+    [
+     195.353,
+     198.297,
+     "That's why currencies sit one step below bonds."
+    ]
+   ],
+   "end": 198.297
+  },
+  {
+   "start": 199.047,
+   "sents": [
+    [
+     199.047,
+     201.095,
+     "I said lean on, not obey."
+    ],
+    [
+     201.375,
+     204.554,
+     "Trade, fear and politics push currencies around too."
+    ],
+    [
+     204.834,
+     208.738,
+     "And we'll see later what happened when we tried to predict them from yields."
+    ]
+   ],
+   "end": 208.738
+  },
+  {
+   "start": 210.038,
+   "sents": [
+    [
+     210.038,
+     211.894,
+     "Level four is shares."
+    ],
+    [
+     212.174,
+     216.761,
+     "A share is a slice of a company, so it's worth a slice of the profits still to come."
+    ]
+   ],
+   "end": 216.761
+  },
+  {
+   "start": 217.511,
+   "sents": [
+    [
+     217.511,
+     220.007,
+     "Take the simplest company in the world."
+    ],
+    [
+     220.287,
+     223.935,
+     "It makes 100 dollars a year, for ever, and never grows."
+    ],
+    [
+     224.215,
+     226.263,
+     "Safe bonds pay 4%."
+    ],
+    [
+     226.543,
+     228.356,
+     "How much would you pay for it?"
+    ]
+   ],
+   "end": 228.356
+  },
+  {
+   "start": 229.106,
+   "sents": [
+    [
+     229.106,
+     231.389,
+     "You'd want at least 4% as well."
+    ],
+    [
+     231.669,
+     235.274,
+     "And 100 is 4% of 2,500."
+    ],
+    [
+     235.554,
+     238.242,
+     "So about 2,500 dollars."
+    ]
+   ],
+   "end": 238.242
+  },
+  {
+   "start": 238.992,
+   "sents": [
+    [
+     238.992,
+     241.339,
+     "Now bonds go up to 5%."
+    ],
+    [
+     241.619,
+     243.795,
+     "The company hasn't changed at all."
+    ],
+    [
+     244.075,
+     245.355,
+     "What's it worth?"
+    ]
+   ],
+   "end": 245.355,
+   "ask": {
+    "q": "The company still makes $100 a year. Bonds now pay 5%. What is it worth?",
+    "at": 245.355,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 254.105,
+   "sents": [
+    [
+     254.105,
+     255.726,
+     "2,000 dollars."
+    ],
+    [
+     256.006,
+     260.081,
+     "It has lost 20% of its value, and nothing went wrong at the company."
+    ],
+    [
+     260.361,
+     262.217,
+     "The step above it moved."
+    ],
+    [
+     262.497,
+     265.611,
+     "Real companies are messier than this, but that's the pull."
+    ]
+   ],
+   "end": 265.611
+  },
+  {
+   "start": 266.911,
+   "sents": [
+    [
+     266.911,
+     268.362,
+     "The bottom step."
+    ],
+    [
+     268.642,
+     271.159,
+     "Companies borrow by selling bonds too."
+    ],
+    [
+     271.439,
+     277.114,
+     "But a company can go bust, and a big government that prints its own money almost never fails to pay."
+    ]
+   ],
+   "end": 277.114
+  },
+  {
+   "start": 277.864,
+   "sents": [
+    [
+     277.864,
+     280.36,
+     "So lenders ask a company for more."
+    ],
+    [
+     280.64,
+     284.523,
+     "They start with the government yield, and add a bit extra for the risk."
+    ],
+    [
+     284.803,
+     287.192,
+     "That extra is called the credit spread."
+    ]
+   ],
+   "end": 287.192
+  },
+  {
+   "start": 287.942,
+   "sents": [
+    [
+     287.942,
+     295.046,
+     "If the government yield goes to 5%, this company pays 8%, even if nobody has changed their mind about it."
+    ]
+   ],
+   "end": 295.046
+  },
+  {
+   "start": 295.796,
+   "sents": [
+    [
+     295.796,
+     298.761,
+     "And if lenders get scared, the spread itself grows."
+    ],
+    [
+     299.041,
+     301.345,
+     "That happens fast in a crisis."
+    ],
+    [
+     301.625,
+     306.425,
+     "So company debt gets hit from two sides, its own risk, and every step above it."
+    ]
+   ],
+   "end": 306.425
+  },
+  {
+   "start": 307.725,
+   "sents": [
+    [
+     307.725,
+     311.608,
+     "People often think the list runs from the biggest market to the smallest."
+    ],
+    [
+     311.888,
+     313.019,
+     "It doesn't."
+    ],
+    [
+     313.299,
+     322.6,
+     "In 2025 the world had about 161 trillion dollars of bonds, and about 158 trillion dollars of shares."
+    ],
+    [
+     322.88,
+     324.565,
+     "That's close to a tie."
+    ]
+   ],
+   "end": 324.565
+  },
+  {
+   "start": 325.315,
+   "sents": [
+    [
+     325.315,
+     327.513,
+     "The order comes from arithmetic."
+    ],
+    [
+     327.793,
+     330.459,
+     "Each price is an ingredient in the next one."
+    ],
+    [
+     330.739,
+     332.553,
+     "Try it the other way round."
+    ],
+    [
+     332.833,
+     336.161,
+     "Can you work out the Fed's rate from one company's credit spread?"
+    ],
+    [
+     336.441,
+     337.529,
+     "You can't."
+    ]
+   ],
+   "end": 337.529
+  },
+  {
+   "start": 338.279,
+   "sents": [
+    [
+     338.279,
+     339.537,
+     "It's like bread."
+    ],
+    [
+     339.817,
+     342.825,
+     "You need flour to make dough, and dough to make a loaf."
+    ],
+    [
+     343.105,
+     346.412,
+     "Nobody starts with toast and works back to the wheat."
+    ]
+   ],
+   "end": 346.412
+  },
+  {
+   "start": 347.162,
+   "sents": [
+    [
+     347.162,
+     349.893,
+     "And one company's share isn't a sixth step."
+    ],
+    [
+     350.173,
+     353.138,
+     "It's level four, plus that company's own news."
+    ]
+   ],
+   "end": 353.138
+  },
+  {
+   "start": 354.438,
+   "sents": [
+    [
+     354.438,
+     356.507,
+     "Now, what makes the water move?"
+    ],
+    [
+     356.787,
+     358.366,
+     "You might say news."
+    ],
+    [
+     358.646,
+     360.161,
+     "That's almost right."
+    ],
+    [
+     360.441,
+     363.47,
+     "Think about a weather forecast that says rain tomorrow."
+    ],
+    [
+     363.75,
+     366.417,
+     "By tonight the shop has sold its umbrellas."
+    ]
+   ],
+   "end": 366.417
+  },
+  {
+   "start": 367.167,
+   "sents": [
+    [
+     367.167,
+     369.023,
+     "The next morning it rains."
+    ],
+    [
+     369.303,
+     371.18,
+     "Do people rush to the shop?"
+    ],
+    [
+     371.46,
+     372.313,
+     "No."
+    ],
+    [
+     372.593,
+     374.065,
+     "They already knew."
+    ],
+    [
+     374.345,
+     376.265,
+     "Now imagine it snows."
+    ],
+    [
+     376.545,
+     378.38,
+     "That's when things change."
+    ]
+   ],
+   "end": 378.38
+  },
+  {
+   "start": 379.13,
+   "sents": [
+    [
+     379.13,
+     381.05,
+     "Markets work the same way."
+    ],
+    [
+     381.33,
+     384.85,
+     "Before a big number, dozens of economists publish their guess."
+    ],
+    [
+     385.13,
+     388.117,
+     "The middle of those guesses is called the consensus."
+    ],
+    [
+     388.397,
+     390.893,
+     "Traders have already bought and sold on it."
+    ]
+   ],
+   "end": 390.893
+  },
+  {
+   "start": 391.643,
+   "sents": [
+    [
+     391.643,
+     393.883,
+     "So it's in the price before you see it."
+    ],
+    [
+     394.163,
+     396.68,
+     "The only thing that's new is the difference."
+    ],
+    [
+     396.96,
+     399.819,
+     "The actual number, minus the expected one."
+    ],
+    [
+     400.099,
+     401.635,
+     "That's the surprise."
+    ]
+   ],
+   "end": 401.635
+  },
+  {
+   "start": 402.385,
+   "sents": [
+    [
+     402.385,
+     405.691,
+     "A bad number everyone expected can do nothing at all."
+    ],
+    [
+     405.971,
+     409.449,
+     "A good number that falls short of the forecast can do a lot."
+    ]
+   ],
+   "end": 409.449
+  },
+  {
+   "start": 410.749,
+   "sents": [
+    [
+     410.749,
+     412.05,
+     "Let's practise."
+    ],
+    [
+     412.33,
+     416.959,
+     "CPI is the consumer price index, the usual measure of inflation."
+    ],
+    [
+     417.239,
+     418.818,
+     "Here are two months."
+    ]
+   ],
+   "end": 418.818
+  },
+  {
+   "start": 419.568,
+   "sents": [
+    [
+     419.568,
+     421.872,
+     "Which month should have moved the market more?"
+    ],
+    [
+     422.152,
+     424.627,
+     "Look at both numbers before you answer."
+    ]
+   ],
+   "end": 424.627,
+   "ask": {
+    "q": "Month A: 0.4% against 0.4% expected. Month B: 0.2% against 0.1% expected. Which moves the market more?",
+    "at": 424.627,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 433.377,
+   "sents": [
+    [
+     433.377,
+     434.529,
+     "Month B."
+    ],
+    [
+     434.809,
+     438.286,
+     "In month A, 0.4 minus 0.4 is zero."
+    ],
+    [
+     438.566,
+     439.889,
+     "Nothing new."
+    ],
+    [
+     440.169,
+     446.995,
+     "In month B, 0.2 minus 0.1 is a surprise of 0.1, even though the number itself is half the size."
+    ]
+   ],
+   "end": 446.995
+  },
+  {
+   "start": 447.745,
+   "sents": [
+    [
+     447.745,
+     450.092,
+     "How do you say priced in with numbers?"
+    ],
+    [
+     450.372,
+     454.404,
+     "Suppose traders see an 80% chance of a quarter point cut."
+    ],
+    [
+     454.684,
+     460.465,
+     "Then 0.8 times 0.25, which is 0.20 of a point, is already in the price."
+    ]
+   ],
+   "end": 460.465
+  },
+  {
+   "start": 461.215,
+   "sents": [
+    [
+     461.215,
+     466.314,
+     "If that chance drops to 35%, only 0.09 is left in there."
+    ],
+    [
+     466.594,
+     468.471,
+     "The Fed hasn't done a thing."
+    ],
+    [
+     468.751,
+     472.058,
+     "But the price has to move, because the expectation did."
+    ]
+   ],
+   "end": 472.058
+  },
+  {
+   "start": 473.358,
+   "sents": [
+    [
+     473.358,
+     475.214,
+     "Now let's run the whole map."
+    ],
+    [
+     475.494,
+     478.843,
+     "This is the course's own example, with made-up numbers."
+    ],
+    [
+     479.123,
+     483.305,
+     "The consensus is that prices rose 0.3% last month."
+    ],
+    [
+     483.585,
+     486.017,
+     "At 8:30 the number comes out."
+    ],
+    [
+     486.297,
+     488.195,
+     "It's 0.5%."
+    ]
+   ],
+   "end": 488.195
+  },
+  {
+   "start": 488.945,
+   "sents": [
+    [
+     488.945,
+     491.228,
+     "Within a second, level one reacts."
+    ],
+    [
+     491.508,
+     497.801,
+     "The Fed hasn't met, but the chance of a rate cut falls from about 80% to about 35%."
+    ],
+    [
+     498.081,
+     498.935,
+     "Why?"
+    ],
+    [
+     499.215,
+     503.865,
+     "If prices are rising faster, the Fed is less likely to make borrowing cheaper."
+    ]
+   ],
+   "end": 503.865
+  },
+  {
+   "start": 504.615,
+   "sents": [
+    [
+     504.615,
+     506.642,
+     "A minute later, level two."
+    ],
+    [
+     506.922,
+     510.421,
+     "The two year bond yield is up 0.12 of a point."
+    ],
+    [
+     510.701,
+     513.751,
+     "The ten year yield is up 0.07."
+    ],
+    [
+     514.031,
+     518.213,
+     "The short one moves more, because it's mostly a bet on the next few meetings."
+    ]
+   ],
+   "end": 518.213
+  },
+  {
+   "start": 518.963,
+   "sents": [
+    [
+     518.963,
+     520.968,
+     "Another minute, and level three."
+    ],
+    [
+     521.248,
+     524.427,
+     "American yields just got better, so the dollar gains."
+    ],
+    [
+     524.707,
+     529.72,
+     "It's up 0.6% against the yen, and 0.4% against the euro."
+    ]
+   ],
+   "end": 529.72
+  },
+  {
+   "start": 530.47,
+   "sents": [
+    [
+     530.47,
+     532.667,
+     "Two minutes in, three steps are wet."
+    ],
+    [
+     532.947,
+     537.107,
+     "And notice that each move only makes sense because of the one before it."
+    ]
+   ],
+   "end": 537.107
+  },
+  {
+   "start": 538.407,
+   "sents": [
+    [
+     538.407,
+     540.69,
+     "By 8:35, level four."
+    ],
+    [
+     540.97,
+     547.263,
+     "Futures on the share index, which are contracts that trade before the market opens, are down 1.1%."
+    ],
+    [
+     547.543,
+     549.911,
+     "Higher yields, lower share prices."
+    ],
+    [
+     550.191,
+     553.498,
+     "That's our 2,500 dollar company again."
+    ]
+   ],
+   "end": 553.498
+  },
+  {
+   "start": 554.248,
+   "sents": [
+    [
+     554.248,
+     557.064,
+     "At 9:30 the stock market opens."
+    ],
+    [
+     557.344,
+     559.029,
+     "Two groups of companies."
+    ],
+    [
+     559.309,
+     562.125,
+     "Fast growing technology firms, and banks."
+    ],
+    [
+     562.405,
+     564.645,
+     "Which group do you think falls further?"
+    ]
+   ],
+   "end": 564.645,
+   "ask": {
+    "q": "Yields just jumped. Which falls further, fast growing technology firms or banks?",
+    "at": 564.645,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 573.395,
+   "sents": [
+    [
+     573.395,
+     574.953,
+     "The growth firms."
+    ],
+    [
+     575.233,
+     578.71,
+     "In this example they drop 2%, and the banks are flat."
+    ],
+    [
+     578.99,
+     584.174,
+     "A growth company's profits are mostly far in the future, so a higher discount hurts them more."
+    ],
+    [
+     584.454,
+     587.441,
+     "And banks can earn more on loans when rates are higher."
+    ]
+   ],
+   "end": 587.441
+  },
+  {
+   "start": 588.191,
+   "sents": [
+    [
+     588.191,
+     590.239,
+     "By the close, level five."
+    ],
+    [
+     590.519,
+     595.297,
+     "The spread on risky company debt is wider by 0.06 of a point."
+    ],
+    [
+     595.577,
+     598.095,
+     "It's the last and smallest move of the day."
+    ]
+   ],
+   "end": 598.095
+  },
+  {
+   "start": 598.845,
+   "sents": [
+    [
+     598.845,
+     600.722,
+     "Then comes the slow part."
+    ],
+    [
+     601.002,
+     606.25,
+     "Over the next weeks, analysts sit down and cut their forecasts for companies with a lot of debt."
+    ],
+    [
+     606.53,
+     610.391,
+     "So the first reaction takes minutes, but the full effect takes months."
+    ],
+    [
+     610.671,
+     612.293,
+     "Don't mix the two up."
+    ]
+   ],
+   "end": 612.293
+  },
+  {
+   "start": 613.593,
+   "sents": [
+    [
+     613.593,
+     615.662,
+     "Here's what catches people out."
+    ],
+    [
+     615.942,
+     619.697,
+     "A strong jobs report comes in, much better than expected."
+    ],
+    [
+     619.977,
+     621.726,
+     "Is that good for shares?"
+    ]
+   ],
+   "end": 621.726
+  },
+  {
+   "start": 622.476,
+   "sents": [
+    [
+     622.476,
+     625.228,
+     "It depends on what everyone is worried about."
+    ],
+    [
+     625.508,
+     628.111,
+     "Suppose the big worry is inflation."
+    ],
+    [
+     628.391,
+     633.383,
+     "Then lots of jobs means more spending, more price rises, and higher rates for longer."
+    ],
+    [
+     633.663,
+     635.156,
+     "Shares can fall."
+    ]
+   ],
+   "end": 635.156
+  },
+  {
+   "start": 635.906,
+   "sents": [
+    [
+     635.906,
+     640.173,
+     "Now suppose the worry is a recession, which means the economy shrinking."
+    ],
+    [
+     640.453,
+     643.546,
+     "Then lots of jobs means we're going to be all right."
+    ],
+    [
+     643.826,
+     646.407,
+     "The same report, and shares can rise."
+    ]
+   ],
+   "end": 646.407
+  },
+  {
+   "start": 647.157,
+   "sents": [
+    [
+     647.157,
+     649.461,
+     "So there are two parts to reading a number."
+    ],
+    [
+     649.741,
+     651.747,
+     "How big was the surprise?"
+    ],
+    [
+     652.027,
+     654.395,
+     "And which fear is in charge right now?"
+    ],
+    [
+     654.675,
+     657.597,
+     "The second one is why good news can be bad news."
+    ]
+   ],
+   "end": 657.597
+  },
+  {
+   "start": 658.897,
+   "sents": [
+    [
+     658.897,
+     660.519,
+     "Time for a real one."
+    ],
+    [
+     660.799,
+     666.217,
+     "In September 2022, inflation was the only thing anybody talked about."
+    ],
+    [
+     666.497,
+     672.321,
+     "The core number, which leaves out food and energy, was expected to be 0.3% for the month."
+    ]
+   ],
+   "end": 672.321
+  },
+  {
+   "start": 673.071,
+   "sents": [
+    [
+     673.071,
+     675.439,
+     "It came in at 0.6%."
+    ],
+    [
+     675.719,
+     677.277,
+     "Double the forecast."
+    ]
+   ],
+   "end": 677.277
+  },
+  {
+   "start": 678.027,
+   "sents": [
+    [
+     678.027,
+     683.36,
+     "The two year yield went from 3.58% to 3.75% that day."
+    ],
+    [
+     683.64,
+     688.696,
+     "The euro slipped from about 1.013 dollars to 1.000."
+    ],
+    [
+     688.976,
+     692.88,
+     "The levels moved just as the map says, yields up and the dollar up."
+    ]
+   ],
+   "end": 692.88
+  },
+  {
+   "start": 693.63,
+   "sents": [
+    [
+     693.63,
+     694.825,
+     "And shares?"
+    ],
+    [
+     695.105,
+     700.182,
+     "The S&P 500 fell 4.3%, its worst day in over two years."
+    ],
+    [
+     700.462,
+     702.553,
+     "Ask yourself what fell that day."
+    ],
+    [
+     702.833,
+     706.502,
+     "Not the profits of 500 companies, not in one morning."
+    ],
+    [
+     706.782,
+     709.534,
+     "What changed was the rate people expected."
+    ]
+   ],
+   "end": 709.534
+  },
+  {
+   "start": 710.834,
+   "sents": [
+    [
+     710.834,
+     714.119,
+     "Two months later, the same test in the other direction."
+    ],
+    [
+     714.399,
+     717.493,
+     "The tenth of November 2022."
+    ],
+    [
+     717.773,
+     721.186,
+     "The core number was expected at 0.5%."
+    ],
+    [
+     721.466,
+     723.77,
+     "It came in at 0.3%."
+    ]
+   ],
+   "end": 723.77
+  },
+  {
+   "start": 724.52,
+   "sents": [
+    [
+     724.52,
+     726.632,
+     "Think it through before I tell you."
+    ],
+    [
+     726.912,
+     729.408,
+     "Prices rose more slowly than feared."
+    ],
+    [
+     729.688,
+     731.203,
+     "What does each step do?"
+    ],
+    [
+     731.483,
+     733.339,
+     "Yields, the dollar, shares."
+    ]
+   ],
+   "end": 733.339,
+   "ask": {
+    "q": "Inflation came in below forecast. Which way for yields, the dollar and shares?",
+    "at": 733.339,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 743.089,
+   "sents": [
+    [
+     743.089,
+     744.283,
+     "Yields fell."
+    ],
+    [
+     744.563,
+     748.979,
+     "The two year went from 4.61% to 4.34%."
+    ],
+    [
+     749.259,
+     752.779,
+     "The dollar fell, so the euro rose about 1.4%."
+    ]
+   ],
+   "end": 752.779
+  },
+  {
+   "start": 753.529,
+   "sents": [
+    [
+     753.529,
+     759.972,
+     "And the S&P 500 jumped 5.5%, its best day since April 2020."
+    ]
+   ],
+   "end": 759.972
+  },
+  {
+   "start": 760.722,
+   "sents": [
+    [
+     760.722,
+     763.837,
+     "Same country, same statistic, two months apart."
+    ],
+    [
+     764.117,
+     767.509,
+     "A miss of three tenths up, and a miss of two tenths down."
+    ],
+    [
+     767.789,
+     770.562,
+     "The number itself was still high in November."
+    ],
+    [
+     770.842,
+     774.597,
+     "What moved the market was that it was lower than people had braced for."
+    ]
+   ],
+   "end": 774.597
+  },
+  {
+   "start": 775.897,
+   "sents": [
+    [
+     775.897,
+     778.499,
+     "Hundreds of numbers come out every month."
+    ],
+    [
+     778.779,
+     780.401,
+     "You can't watch them all."
+    ],
+    [
+     780.681,
+     783.049,
+     "The course sorts them into three tiers."
+    ]
+   ],
+   "end": 783.049
+  },
+  {
+   "start": 783.799,
+   "sents": [
+    [
+     783.799,
+     786.487,
+     "Tier one can move every step within minutes."
+    ],
+    [
+     786.767,
+     791.439,
+     "Central bank decisions, the American jobs report, and American CPI."
+    ],
+    [
+     791.719,
+     794.151,
+     "Know the time, and know the consensus."
+    ]
+   ],
+   "end": 794.151
+  },
+  {
+   "start": 794.901,
+   "sents": [
+    [
+     794.901,
+     797.781,
+     "Tier two matters when it touches the current worry."
+    ],
+    [
+     798.061,
+     804.119,
+     "Things like retail sales, business surveys, weekly jobless claims, and the government's own bond auctions."
+    ]
+   ],
+   "end": 804.119
+  },
+  {
+   "start": 804.869,
+   "sents": [
+    [
+     804.869,
+     806.832,
+     "Tier three is background."
+    ],
+    [
+     807.112,
+     809.864,
+     "Housing, regional surveys, trade figures."
+    ],
+    [
+     810.144,
+     813.941,
+     "Useful for the big picture, but they rarely move a price on their own."
+    ]
+   ],
+   "end": 813.941
+  },
+  {
+   "start": 815.241,
+   "sents": [
+    [
+     815.241,
+     818.356,
+     "Now the most useful part, and it's where the map bends."
+    ],
+    [
+     818.636,
+     821.26,
+     "Sometimes the shock doesn't start at the top."
+    ]
+   ],
+   "end": 821.26
+  },
+  {
+   "start": 822.01,
+   "sents": [
+    [
+     822.01,
+     827.663,
+     "In March 2023, an American bank called Silicon Valley Bank was hit by a run."
+    ],
+    [
+     827.943,
+     831.698,
+     "That means its customers all tried to take their money out at once."
+    ],
+    [
+     831.978,
+     833.834,
+     "In two days, it was gone."
+    ]
+   ],
+   "end": 833.834
+  },
+  {
+   "start": 834.584,
+   "sents": [
+    [
+     834.584,
+     837.187,
+     "This time the shock wasn't a Fed decision."
+    ],
+    [
+     837.467,
+     844.08,
+     "Yet the two year yield fell from 5.05% to 4.03% in three trading days."
+    ],
+    [
+     844.36,
+     846.664,
+     "That's an enormous move for a bond."
+    ]
+   ],
+   "end": 846.664
+  },
+  {
+   "start": 847.414,
+   "sents": [
+    [
+     847.414,
+     848.267,
+     "Why?"
+    ],
+    [
+     848.547,
+     852.217,
+     "Traders decided the Fed would now have to stop raising rates."
+    ],
+    [
+     852.497,
+     855.505,
+     "The shock began at the bottom, and ran up the stairs."
+    ]
+   ],
+   "end": 855.505
+  },
+  {
+   "start": 856.255,
+   "sents": [
+    [
+     856.255,
+     858.58,
+     "So don't start with, what did the Fed do?"
+    ],
+    [
+     858.86,
+     860.951,
+     "Start with, where did this begin?"
+    ],
+    [
+     861.231,
+     863.961,
+     "Then follow the arrows from there, up or down."
+    ]
+   ],
+   "end": 863.961
+  },
+  {
+   "start": 865.261,
+   "sents": [
+    [
+     865.261,
+     868.12,
+     "A good map is not the same as a crystal ball."
+    ],
+    [
+     868.4,
+     869.808,
+     "So we tested it."
+    ],
+    [
+     870.088,
+     872.051,
+     "First, the part that held up."
+    ],
+    [
+     872.331,
+     876.64,
+     "We took more than 5,800 releases in eight economies."
+    ]
+   ],
+   "end": 876.64
+  },
+  {
+   "start": 877.39,
+   "sents": [
+    [
+     877.39,
+     883.918,
+     "A big surprise made the first half hour about 10% wider than a small one did, in that country's currency."
+    ],
+    [
+     884.198,
+     886.993,
+     "Two hours later more than half of that had gone."
+    ],
+    [
+     887.273,
+     890.003,
+     "And it's the size of the move, not the direction."
+    ]
+   ],
+   "end": 890.003
+  },
+  {
+   "start": 890.753,
+   "sents": [
+    [
+     890.753,
+     892.417,
+     "Next, can you chase it?"
+    ],
+    [
+     892.697,
+     899.759,
+     "With euro dollar and 526 big American releases, the whole reaction sat in the first fifteen minutes."
+    ],
+    [
+     900.039,
+     905.543,
+     "After that we found nothing worth trading, though the sample was too small to rule out a small effect."
+    ]
+   ],
+   "end": 905.543
+  },
+  {
+   "start": 906.293,
+   "sents": [
+    [
+     906.293,
+     908.063,
+     "Then the order itself."
+    ],
+    [
+     908.343,
+     911.074,
+     "Do yields turn a few hours before the Nasdaq?"
+    ],
+    [
+     911.354,
+     914.661,
+     "We checked about 2,000 turns in the two year yield."
+    ],
+    [
+     914.941,
+     919.378,
+     "After an upward signal, the index rose 54.1% of the time."
+    ],
+    [
+     919.658,
+     924.031,
+     "Pick any moment at random, and it rose 54.1% of the time."
+    ],
+    [
+     924.311,
+     926.061,
+     "No head start at all."
+    ]
+   ],
+   "end": 926.061
+  },
+  {
+   "start": 926.811,
+   "sents": [
+    [
+     926.811,
+     929.84,
+     "And does company debt warn you before shares fall?"
+    ],
+    [
+     930.12,
+     933.917,
+     "On 22 years of data, they moved together, in the same window."
+    ],
+    [
+     934.197,
+     938.443,
+     "So use the map to understand a move, and to check your idea makes sense."
+    ],
+    [
+     938.723,
+     940.899,
+     "We couldn't use it to get in early."
+    ]
+   ],
+   "end": 940.899
+  },
+  {
+   "start": 942.199,
+   "sents": [
+    [
+     942.199,
+     944.161,
+     "Let's put it on one board."
+    ],
+    [
+     944.441,
+     945.636,
+     "Five steps."
+    ],
+    [
+     945.916,
+     949.905,
+     "Policy rate, bond yield, exchange rate, share price, company debt."
+    ],
+    [
+     950.185,
+     952.596,
+     "Each one is an ingredient in the next."
+    ]
+   ],
+   "end": 952.596
+  },
+  {
+   "start": 953.346,
+   "sents": [
+    [
+     953.346,
+     955.437,
+     "Only the surprise moves them."
+    ],
+    [
+     955.717,
+     957.743,
+     "Actual minus expected."
+    ]
+   ],
+   "end": 957.743
+  },
+  {
+   "start": 958.493,
+   "sents": [
+    [
+     958.493,
+     962.163,
+     "The fear in charge decides which way the surprise is read."
+    ]
+   ],
+   "end": 962.163
+  },
+  {
+   "start": 962.913,
+   "sents": [
+    [
+     962.913,
+     966.39,
+     "And a shock can come in from any step, so ask where it started."
+    ]
+   ],
+   "end": 966.39
+  },
+  {
+   "start": 967.14,
+   "sents": [
+    [
+     967.14,
+     968.591,
+     "One last try."
+    ],
+    [
+     968.871,
+     970.94,
+     "Tomorrow you read this headline."
+    ],
+    [
+     971.22,
+     973.801,
+     "Stocks fall after strong retail sales."
+    ],
+    [
+     974.081,
+     976.876,
+     "What three things do you check before you believe it?"
+    ]
+   ],
+   "end": 976.876,
+   "ask": {
+    "q": "Headline: stocks fall after strong retail sales. What three things do you check?",
+    "at": 976.876,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 987.626,
+   "sents": [
+    [
+     987.626,
+     989.269,
+     "What was the forecast?"
+    ],
+    [
+     989.549,
+     991.597,
+     "Did yields actually move?"
+    ],
+    [
+     991.877,
+     994.437,
+     "And what is the market afraid of this month?"
+    ],
+    [
+     994.717,
+     998.386,
+     "If yields didn't move, the headline is probably just a story."
+    ],
+    [
+     998.666,
+     1002.997,
+     "Next time, we look at that fear itself, and what happens when it takes over."
+    ]
+   ],
+   "end": 1002.997
+  }
+ ]
+}

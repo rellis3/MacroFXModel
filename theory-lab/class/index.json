@@ -169,6 +169,90 @@
    "lesson": "lessons/clustering-market-structure.html"
   },
   {
+   "slug": "cog-bonds-and-the-curve",
+   "title": "Bonds and the yield curve, with the sums",
+   "minutes": 17,
+   "blurb": "A bond as a list of payments, why yields up means prices down, duration in years, percent and dollars, the four curve shapes and four moves, forward rates and real yields, and what testing found about the folklore.",
+   "lesson": "../cog/lessons/qm-4-fixed-income.html"
+  },
+  {
+   "slug": "cog-currencies-dollar-and-carry",
+   "title": "Currencies, the dollar and carry",
+   "minutes": 16,
+   "blurb": "Reading a currency pair the right way round, why the dollar is strong for two opposite reasons, the carry trade worked to the cent, and what happened on 5 August 2024.",
+   "lesson": "../cog/lessons/qm-5-currency-flows.html"
+  },
+  {
+   "slug": "cog-five-lenses-on-options",
+   "title": "Five lenses on the options market",
+   "minutes": 16,
+   "blurb": "Where, how much, when, rich or cheap, which way: five questions that read an options market, a yearly volatility turned into a day by hand, and one real reading from April 2026 taken apart.",
+   "lesson": "../cog/lessons/cross-asset-options-diagnostic.html"
+  },
+  {
+   "slug": "cog-macro-regimes",
+   "title": "Macro regimes: naming the season",
+   "minutes": 17,
+   "blurb": "Two questions make four boxes. Why the one called deflation usually is not, why the leans are averages and stagflation has no answer for bonds, a dial that was red every day, and what testing found.",
+   "lesson": "../cog/lessons/qm-6-cross-asset.html"
+  },
+  {
+   "slug": "cog-open-interest-dealers-and-frameworks",
+   "title": "Open interest, part 2 of 2: dealers, gamma and the five frameworks",
+   "minutes": 16,
+   "blurb": "Delta and gamma from nothing, why the same pile of options can be a brake or an accelerator, the course's five frameworks with the win rate each one needs, and what happened when we tested them.",
+   "lesson": "../cog/lessons/open-interest-course.html"
+  },
+  {
+   "slug": "cog-open-interest-reading-the-map",
+   "title": "Open interest, part 1 of 2: reading the map",
+   "minutes": 17,
+   "blurb": "What open interest counts, how to read the exchange's grid without being fooled by the shading, how to move a futures strike onto your own chart, and walls and max pain worked by hand.",
+   "lesson": "../cog/lessons/open-interest-course.html"
+  },
+  {
+   "slug": "cog-risk-appetite-and-flows",
+   "title": "Risk appetite, forced flows and crowds",
+   "minutes": 17,
+   "blurb": "What markets do when investors feel brave or scared, the third case where stocks and bonds fall together, why your spread of assets can melt, who is forced to trade at month-end, and what a crowd tells you. C.OG's course framework, with our own test results.",
+   "lesson": "../cog/lessons/qm-2b-regimes-and-positioning.html"
+  },
+  {
+   "slug": "cog-the-fed-and-liquidity",
+   "title": "The Fed and liquidity, with the sums",
+   "minutes": 16,
+   "blurb": "How the Fed holds its rate in a range by making offers, the futures odds worked by hand, what the dots really are, and the five moves that separate the balance sheet headline from the cash in the banks.",
+   "lesson": "../cog/lessons/qm-3-central-bank-policy.html"
+  },
+  {
+   "slug": "cog-three-episodes-and-a-position",
+   "title": "Three episodes and a position",
+   "minutes": 16,
+   "blurb": "The 2022 storm, the late 2023 calm and one weekend in March 2023, with the sums. Then what turns a view into a position, and why two families of strategy fail in opposite weather.",
+   "lesson": "../cog/lessons/qm-6b-episodes-and-implementation.html"
+  },
+  {
+   "slug": "cog-transatlantic-yield-spread",
+   "title": "The transatlantic yield spread",
+   "minutes": 17,
+   "blurb": "The gap between US and German ten-year yields: one number with four percentiles, a rule of thumb marked two out of four, the hedged buyer who breaks it, and whether the spread moves first.",
+   "lesson": "../cog/lessons/macro-deep-dives.html"
+  },
+  {
+   "slug": "cog-what-moves-markets",
+   "title": "What moves markets, and in what order",
+   "minutes": 17,
+   "blurb": "Five markets, from the central bank down to company debt, why each price is an input to the next, why only the surprise moves them, and one inflation morning minute by minute. C.OG's course framework, with what our own tests found.",
+   "lesson": "../cog/lessons/qm-2-what-moves-markets.html"
+  },
+  {
+   "slug": "cog-why-macro-comes-first",
+   "title": "Why macro comes first",
+   "minutes": 16,
+   "blurb": "Why most of a price chart is noise, how time and many bets bring an edge out of it, what a trading habit costs, and why you test an idea before you trade it. C.OG's course framework, with our own test of where it stops.",
+   "lesson": "../cog/lessons/qm-1-repositioning.html"
+  },
+  {
    "slug": "coherent-risk-measures",
    "title": "VaR, CVaR and coherent risk, from scratch",
    "minutes": 19,

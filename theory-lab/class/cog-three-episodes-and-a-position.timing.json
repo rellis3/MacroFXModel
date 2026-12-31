@@ -1,0 +1,1804 @@
+{
+ "slug": "cog-three-episodes-and-a-position",
+ "hash": "f1419f95",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 958.933,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.837,
+     "Welcome back."
+    ],
+    [
+     4.117,
+     6.699,
+     "A pilot learns from three kinds of flight."
+    ],
+    [
+     6.979,
+     12.013,
+     "The long storm you could see coming, the smooth flight, and the engine that fails with no warning."
+    ]
+   ],
+   "end": 12.013
+  },
+  {
+   "start": 12.763,
+   "sents": [
+    [
+     12.763,
+     16.155,
+     "Today we look at three stretches of market history that match."
+    ],
+    [
+     16.435,
+     23.219,
+     "2022, the end of 2023, and one weekend in March 2023."
+    ],
+    [
+     23.499,
+     26.827,
+     "Then we ask what it takes to turn an opinion into a position."
+    ]
+   ],
+   "end": 26.827
+  },
+  {
+   "start": 27.577,
+   "sents": [
+    [
+     27.577,
+     30.457,
+     "A position just means money placed on a view."
+    ],
+    [
+     30.737,
+     32.871,
+     "And one warning before we start."
+    ],
+    [
+     33.151,
+     36.756,
+     "All three stories are told afterwards, when the ending is known."
+    ],
+    [
+     37.036,
+     39.809,
+     "That always makes them look easier than they were."
+    ]
+   ],
+   "end": 39.809
+  },
+  {
+   "start": 41.109,
+   "sents": [
+    [
+     41.109,
+     45.248,
+     "Late in 2021, US prices were climbing fast."
+    ],
+    [
+     45.528,
+     49.176,
+     "For months the Fed had called this transitory, meaning it would pass."
+    ],
+    [
+     49.456,
+     55.259,
+     "On 30 November 2021 its chair said it was time to retire that word."
+    ]
+   ],
+   "end": 55.259
+  },
+  {
+   "start": 56.009,
+   "sents": [
+    [
+     56.009,
+     59.294,
+     "Then the Fed raised its rate seven times in one year."
+    ],
+    [
+     59.574,
+     65.611,
+     "A basis point is one hundredth of one percent, so 25 basis points is a quarter of a percent."
+    ],
+    [
+     65.891,
+     67.662,
+     "Here are the seven steps."
+    ]
+   ],
+   "end": 67.662
+  },
+  {
+   "start": 68.412,
+   "sents": [
+    [
+     68.412,
+     69.905,
+     "Can you add them up?"
+    ],
+    [
+     70.185,
+     73.684,
+     "Twenty-five, fifty, four lots of seventy-five, and fifty."
+    ]
+   ],
+   "end": 73.684,
+   "ask": {
+    "q": "25, 50, then 75 four times, then 50. What is the total?",
+    "at": 73.684,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 82.434,
+   "sents": [
+    [
+     82.434,
+     84.951,
+     "Four seventy-fives are 300."
+    ],
+    [
+     85.231,
+     89.306,
+     "Add 25 and two fifties, and you get 425."
+    ],
+    [
+     89.586,
+     92.957,
+     "That is four and a quarter percentage points in nine months."
+    ],
+    [
+     93.237,
+     95.007,
+     "Nothing about it was sudden."
+    ],
+    [
+     95.287,
+     99.639,
+     "Every meeting date was on a calendar, and each rise was announced out loud."
+    ]
+   ],
+   "end": 99.639
+  },
+  {
+   "start": 100.939,
+   "sents": [
+    [
+     100.939,
+     104.822,
+     "Many savers hold sixty parts shares and forty parts bonds."
+    ],
+    [
+     105.102,
+     107.065,
+     "The idea is a seesaw."
+    ],
+    [
+     107.345,
+     111.163,
+     "When shares go down, bonds go up, and the ride stays gentle."
+    ]
+   ],
+   "end": 111.163
+  },
+  {
+   "start": 111.913,
+   "sents": [
+    [
+     111.913,
+     114.004,
+     "But a bond is a fixed promise."
+    ],
+    [
+     114.284,
+     117.484,
+     "When new bonds pay more, the old promise is worth less."
+    ],
+    [
+     117.764,
+     123.14,
+     "A rough rule is that a ten-year bond loses about 8% for each point that yields rise."
+    ]
+   ],
+   "end": 123.14
+  },
+  {
+   "start": 123.89,
+   "sents": [
+    [
+     123.89,
+     130.567,
+     "In 2022 the ten-year yield rose from about 1.6% to about 3.9%."
+    ],
+    [
+     130.847,
+     133.002,
+     "Call it two and a quarter points."
+    ],
+    [
+     133.282,
+     135.373,
+     "So how much did the bond lose?"
+    ]
+   ],
+   "end": 135.373,
+   "ask": {
+    "q": "About 8% lost for each point, and 2.25 points. Roughly how much?",
+    "at": 135.373,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 143.123,
+   "sents": [
+    [
+     143.123,
+     144.915,
+     "About 18%."
+    ],
+    [
+     145.195,
+     149.291,
+     "The S&P 500 fell 19% in the same year."
+    ],
+    [
+     149.571,
+     152.344,
+     "Both ends of the seesaw went down together."
+    ]
+   ],
+   "end": 152.344
+  },
+  {
+   "start": 153.094,
+   "sents": [
+    [
+     153.094,
+     155.526,
+     "The seesaw works when the worry is growth."
+    ],
+    [
+     155.806,
+     160.158,
+     "It breaks when the worry is inflation, because higher rates hurt both sides."
+    ]
+   ],
+   "end": 160.158
+  },
+  {
+   "start": 161.458,
+   "sents": [
+    [
+     161.458,
+     163.143,
+     "Now the smooth flight."
+    ],
+    [
+     163.423,
+     169.802,
+     "By 19 October 2023 the ten-year yield had climbed to 4.98%."
+    ],
+    [
+     170.082,
+     172.002,
+     "Shares were falling as well."
+    ],
+    [
+     172.282,
+     173.797,
+     "But there was a clue."
+    ]
+   ],
+   "end": 173.797
+  },
+  {
+   "start": 174.547,
+   "sents": [
+    [
+     174.547,
+     178.771,
+     "Company borrowing costs, over and above the government's, rose only a little."
+    ],
+    [
+     179.051,
+     182.464,
+     "When investors fear a recession, that gap usually jumps."
+    ],
+    [
+     182.744,
+     185.837,
+     "So this looked like a rates problem, not a growth problem."
+    ]
+   ],
+   "end": 185.837
+  },
+  {
+   "start": 186.587,
+   "sents": [
+    [
+     186.587,
+     188.998,
+     "On 1 November the Fed held steady."
+    ],
+    [
+     189.278,
+     193.139,
+     "Two days later a weak jobs report came out, and yields dropped."
+    ],
+    [
+     193.419,
+     198.369,
+     "On 13 December the Fed's own projections pointed to three cuts the next year."
+    ]
+   ],
+   "end": 198.369
+  },
+  {
+   "start": 199.119,
+   "sents": [
+    [
+     199.119,
+     203.087,
+     "By the end of the year the ten-year yield was 3.88%."
+    ],
+    [
+     203.367,
+     208.593,
+     "Shares were up about 16% from the late October low, and volatility had halved."
+    ],
+    [
+     208.873,
+     211.007,
+     "Everything told the same story."
+    ]
+   ],
+   "end": 211.007
+  },
+  {
+   "start": 211.757,
+   "sents": [
+    [
+     211.757,
+     213.826,
+     "The course calls this coherence."
+    ],
+    [
+     214.106,
+     216.239,
+     "It is a good word for the picture."
+    ],
+    [
+     216.519,
+     222.365,
+     "When this site tested whether agreement makes the next day's calls better, it found no useful improvement."
+    ]
+   ],
+   "end": 222.365
+  },
+  {
+   "start": 223.665,
+   "sents": [
+    [
+     223.665,
+     225.521,
+     "Now the engine failure."
+    ],
+    [
+     225.801,
+     229.641,
+     "Silicon Valley Bank looked after money for young technology firms."
+    ],
+    [
+     229.921,
+     233.846,
+     "It had put a lot of that money into long bonds, bought when rates were low."
+    ]
+   ],
+   "end": 233.846
+  },
+  {
+   "start": 234.596,
+   "sents": [
+    [
+     234.596,
+     238.095,
+     "You already know what happened next, because we just did the sum."
+    ],
+    [
+     238.375,
+     241.127,
+     "Rates went up, so those bonds were worth less."
+    ],
+    [
+     241.407,
+     244.841,
+     "Nothing goes wrong as long as nobody needs the money back."
+    ]
+   ],
+   "end": 244.841
+  },
+  {
+   "start": 245.591,
+   "sents": [
+    [
+     245.591,
+     248.386,
+     "Think of owning a house worth less than you paid."
+    ],
+    [
+     248.666,
+     250.543,
+     "You can live in it happily."
+    ],
+    [
+     250.823,
+     253.17,
+     "It only hurts if you are forced to sell."
+    ]
+   ],
+   "end": 253.17
+  },
+  {
+   "start": 253.92,
+   "sents": [
+    [
+     253.92,
+     257.653,
+     "On 8 March 2023 the bank was forced."
+    ],
+    [
+     257.933,
+     263.096,
+     "It sold bonds, lost about $1.8 billion, and asked investors for new money."
+    ],
+    [
+     263.376,
+     265.573,
+     "Depositors looked at each other."
+    ]
+   ],
+   "end": 265.573
+  },
+  {
+   "start": 266.873,
+   "sents": [
+    [
+     266.873,
+     272.292,
+     "On Thursday 9 March, customers asked for about $42 billion in a single day."
+    ],
+    [
+     272.572,
+     275.367,
+     "The bank's shares fell by about 60%."
+    ]
+   ],
+   "end": 275.367
+  },
+  {
+   "start": 276.117,
+   "sents": [
+    [
+     276.117,
+     279.103,
+     "On Friday 10 March the authorities closed it."
+    ],
+    [
+     279.383,
+     281.879,
+     "Traders had been betting on higher rates."
+    ],
+    [
+     282.159,
+     284.293,
+     "Now they rushed to bet on cuts."
+    ]
+   ],
+   "end": 284.293
+  },
+  {
+   "start": 285.043,
+   "sents": [
+    [
+     285.043,
+     288.84,
+     "On Sunday 12 March a second bank, Signature, was closed."
+    ],
+    [
+     289.12,
+     295.584,
+     "That evening the Fed announced a rescue programme, and the government said every depositor at both banks would be paid."
+    ]
+   ],
+   "end": 295.584
+  },
+  {
+   "start": 296.334,
+   "sents": [
+    [
+     296.334,
+     300.835,
+     "On Monday 13 March the two-year yield fell more than half a point in a day."
+    ],
+    [
+     301.115,
+     306.043,
+     "It went from 5.05% on Wednesday to 4.03%."
+    ],
+    [
+     306.323,
+     309.865,
+     "Over three trading days, that is just over one full point."
+    ]
+   ],
+   "end": 309.865
+  },
+  {
+   "start": 310.615,
+   "sents": [
+    [
+     310.615,
+     314.689,
+     "Now, picture somebody who reviews their view every Friday afternoon."
+    ],
+    [
+     314.969,
+     316.996,
+     "They would have missed the whole rescue."
+    ],
+    [
+     317.276,
+     322.183,
+     "In a crisis, a weekly habit is too slow, and an alert is worth more than a report."
+    ]
+   ],
+   "end": 322.183
+  },
+  {
+   "start": 322.933,
+   "sents": [
+    [
+     322.933,
+     324.49,
+     "The shock did travel."
+    ],
+    [
+     324.77,
+     330.871,
+     "The next weekend, on 19 March, UBS agreed to take over another troubled bank, Credit Suisse."
+    ],
+    [
+     331.151,
+     335.823,
+     "And on 22 March the Fed raised its rate again, by a quarter of a point."
+    ],
+    [
+     336.103,
+     339.687,
+     "A rescue for banks did not mean the inflation fight was over."
+    ]
+   ],
+   "end": 339.687
+  },
+  {
+   "start": 340.987,
+   "sents": [
+    [
+     340.987,
+     343.27,
+     "The rescue is worth slowing down for."
+    ],
+    [
+     343.55,
+     347.347,
+     "It was called the Bank Term Funding Program, or BTFP."
+    ],
+    [
+     347.627,
+     349.825,
+     "The clever part fits in two words."
+    ],
+    [
+     350.105,
+     351.086,
+     "At par."
+    ]
+   ],
+   "end": 351.086
+  },
+  {
+   "start": 351.836,
+   "sents": [
+    [
+     351.836,
+     353.244,
+     "Take an example."
+    ],
+    [
+     353.524,
+     360.543,
+     "A bank holds a bond that will repay $100 in ten years, and pays 1.5% a year until then."
+    ],
+    [
+     360.823,
+     362.999,
+     "New bonds now pay 4%."
+    ],
+    [
+     363.279,
+     365.391,
+     "What would you give for the old one?"
+    ]
+   ],
+   "end": 365.391,
+   "ask": {
+    "q": "The old bond pays 1.5% and new ones pay 4%. Would you pay the full $100 for the old one?",
+    "at": 365.391,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 373.141,
+   "sents": [
+    [
+     373.141,
+     375.21,
+     "Less than $100."
+    ],
+    [
+     375.49,
+     377.901,
+     "Working it through, about $80."
+    ],
+    [
+     378.181,
+     383.813,
+     "So if customers want $100 back and the bank sells this bond, it is $20 short."
+    ]
+   ],
+   "end": 383.813
+  },
+  {
+   "start": 384.563,
+   "sents": [
+    [
+     384.563,
+     391.005,
+     "Under the programme, the bank could hand over that same bond and borrow the full $100 for up to a year."
+    ],
+    [
+     391.285,
+     392.544,
+     "No sale."
+    ],
+    [
+     392.824,
+     394.296,
+     "No loss today."
+    ],
+    [
+     394.576,
+     396.752,
+     "And no reason to queue outside."
+    ]
+   ],
+   "end": 396.752
+  },
+  {
+   "start": 397.502,
+   "sents": [
+    [
+     397.502,
+     400.446,
+     "Did the bond become worth $100?"
+    ],
+    [
+     400.726,
+     401.579,
+     "No."
+    ],
+    [
+     401.859,
+     404.227,
+     "It was still an $80 bond."
+    ],
+    [
+     404.507,
+     407.622,
+     "The programme bought time, and the bank paid interest for it."
+    ],
+    [
+     407.902,
+     409.865,
+     "It was a bridge, not a gift."
+    ],
+    [
+     410.145,
+     414.987,
+     "The bridge closed to new traffic a year later, in March 2024."
+    ]
+   ],
+   "end": 414.987
+  },
+  {
+   "start": 416.287,
+   "sents": [
+    [
+     416.287,
+     418.826,
+     "The course draws two lessons from that week."
+    ],
+    [
+     419.106,
+     423.885,
+     "Credit moved before shares, and bond volatility moved before share volatility."
+    ],
+    [
+     424.165,
+     427.77,
+     "Volatility just means how violently prices are swinging."
+    ]
+   ],
+   "end": 427.77
+  },
+  {
+   "start": 428.52,
+   "sents": [
+    [
+     428.52,
+     430.291,
+     "Look at the daily record."
+    ],
+    [
+     430.571,
+     436.459,
+     "On that Thursday the bank's shares crashed, the cost of insuring banks jumped, and share volatility rose."
+    ],
+    [
+     436.739,
+     438.381,
+     "All on the same day."
+    ],
+    [
+     438.661,
+     441.499,
+     "A daily chart cannot show you which came first."
+    ]
+   ],
+   "end": 441.499
+  },
+  {
+   "start": 442.249,
+   "sents": [
+    [
+     442.249,
+     444.638,
+     "But maybe the rule holds in general."
+    ],
+    [
+     444.918,
+     447.777,
+     "This site checked both across more than twenty years."
+    ],
+    [
+     448.057,
+     450.083,
+     "The verdict is null for both."
+    ],
+    [
+     450.363,
+     452.881,
+     "We looked, and no usable lead was there."
+    ]
+   ],
+   "end": 452.881
+  },
+  {
+   "start": 453.631,
+   "sents": [
+    [
+     453.631,
+     455.849,
+     "One caution about our own work."
+    ],
+    [
+     456.129,
+     462.167,
+     "The credit test used safer company bonds, and a review said it needs riskier ones over a longer history."
+    ],
+    [
+     462.447,
+     464.559,
+     "So read that one as not shown."
+    ]
+   ],
+   "end": 464.559
+  },
+  {
+   "start": 465.309,
+   "sents": [
+    [
+     465.309,
+     467.549,
+     "And the bond volatility result?"
+    ],
+    [
+     467.829,
+     472.223,
+     "Drop March 2023 from the test and it hardly changes."
+    ],
+    [
+     472.503,
+     474.722,
+     "One vivid week is a story."
+    ],
+    [
+     475.002,
+     477.434,
+     "It takes hundreds of weeks to make a rule."
+    ]
+   ],
+   "end": 477.434
+  },
+  {
+   "start": 478.734,
+   "sents": [
+    [
+     478.734,
+     480.803,
+     "Put the three side by side."
+    ],
+    [
+     481.083,
+     484.326,
+     "In 2022 there were months to react."
+    ],
+    [
+     484.606,
+     487.337,
+     "In late 2023, weeks."
+    ],
+    [
+     487.617,
+     490.859,
+     "In March 2023, about two days."
+    ]
+   ],
+   "end": 490.859
+  },
+  {
+   "start": 491.609,
+   "sents": [
+    [
+     491.609,
+     493.999,
+     "So the same person needs three habits."
+    ],
+    [
+     494.279,
+     499.228,
+     "A slow review for the season, a regular look for the trend, and an alarm for the accident."
+    ]
+   ],
+   "end": 499.228
+  },
+  {
+   "start": 499.978,
+   "sents": [
+    [
+     499.978,
+     502.431,
+     "And remember what we cannot see from here."
+    ],
+    [
+     502.711,
+     505.485,
+     "We picked three episodes because they are famous."
+    ],
+    [
+     505.765,
+     510.181,
+     "Nobody writes chapters about the weeks when the alarm rang and nothing happened."
+    ]
+   ],
+   "end": 510.181
+  },
+  {
+   "start": 511.481,
+   "sents": [
+    [
+     511.481,
+     513.593,
+     "Suppose you now have a view."
+    ],
+    [
+     513.873,
+     515.729,
+     "You think growth is slowing."
+    ],
+    [
+     516.009,
+     517.651,
+     "That is an opinion."
+    ],
+    [
+     517.931,
+     521.899,
+     "It is not a position yet, any more than being hungry is a recipe."
+    ]
+   ],
+   "end": 521.899
+  },
+  {
+   "start": 522.649,
+   "sents": [
+    [
+     522.649,
+     525.081,
+     "You have to write down three things first."
+    ],
+    [
+     525.361,
+     527.047,
+     "What would show you are wrong."
+    ],
+    [
+     527.327,
+     528.884,
+     "How much you will risk."
+    ],
+    [
+     529.164,
+     531.041,
+     "And how long you will wait."
+    ]
+   ],
+   "end": 531.041
+  },
+  {
+   "start": 531.791,
+   "sents": [
+    [
+     531.791,
+     533.818,
+     "Look at the second one with a sum."
+    ],
+    [
+     534.098,
+     536.061,
+     "These are example numbers."
+    ],
+    [
+     536.341,
+     540.842,
+     "You have $10,000, and you decide that being wrong may cost 1%."
+    ],
+    [
+     541.122,
+     543.021,
+     "How many dollars is that?"
+    ]
+   ],
+   "end": 543.021,
+   "ask": {
+    "q": "1% of $10,000. How much may you lose if you are wrong?",
+    "at": 543.021,
+    "wait": 5.0
+   }
+  },
+  {
+   "start": 548.771,
+   "sents": [
+    [
+     548.771,
+     550.392,
+     "One hundred dollars."
+    ],
+    [
+     550.672,
+     554.128,
+     "Now, say the price that proves you wrong is 2% away."
+    ],
+    [
+     554.408,
+     557.672,
+     "So $100 is 2% of what amount?"
+    ],
+    [
+     557.952,
+     559.893,
+     "It is $5,000."
+    ],
+    [
+     560.173,
+     561.731,
+     "That is the size."
+    ]
+   ],
+   "end": 561.731
+  },
+  {
+   "start": 562.481,
+   "sents": [
+    [
+     562.481,
+     564.038,
+     "Notice the order."
+    ],
+    [
+     564.318,
+     568.137,
+     "The point where you are wrong comes first, and the size falls out of it."
+    ],
+    [
+     568.417,
+     570.955,
+     "Most beginners do it the other way round."
+    ]
+   ],
+   "end": 570.955
+  },
+  {
+   "start": 572.255,
+   "sents": [
+    [
+     572.255,
+     574.773,
+     "One view can be placed in many ways."
+    ],
+    [
+     575.053,
+     578.466,
+     "If you think growth is slowing, you might hold government bonds."
+    ],
+    [
+     578.746,
+     580.773,
+     "You might hold a safe currency."
+    ],
+    [
+     581.053,
+     582.759,
+     "Or you might sell shares."
+    ]
+   ],
+   "end": 582.759
+  },
+  {
+   "start": 583.509,
+   "sents": [
+    [
+     583.509,
+     586.347,
+     "Each door has its own extra risk behind it."
+    ],
+    [
+     586.627,
+     588.888,
+     "The bond cares about inflation."
+    ],
+    [
+     589.168,
+     592.133,
+     "The currency cares about another country as well."
+    ],
+    [
+     592.413,
+     594.696,
+     "Shares care about company profits."
+    ]
+   ],
+   "end": 594.696
+  },
+  {
+   "start": 595.446,
+   "sents": [
+    [
+     595.446,
+     599.35,
+     "Now suppose you use all three, and risk $100 on each."
+    ],
+    [
+     599.63,
+     601.593,
+     "These are example numbers."
+    ],
+    [
+     601.873,
+     604.817,
+     "If growth turns out strong, how much do you lose?"
+    ]
+   ],
+   "end": 604.817,
+   "ask": {
+    "q": "Three positions, $100 at risk on each, and all from one view. The view is wrong. What do you lose?",
+    "at": 604.817,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 612.567,
+   "sents": [
+    [
+     612.567,
+     615.041,
+     "Probably close to $300."
+    ],
+    [
+     615.321,
+     618.265,
+     "You felt spread out, but you made one bet three times."
+    ],
+    [
+     618.545,
+     620.871,
+     "So count the views, not the positions."
+    ]
+   ],
+   "end": 620.871
+  },
+  {
+   "start": 622.171,
+   "sents": [
+    [
+     622.171,
+     625.691,
+     "If you turn views into rules, the rules fall into families."
+    ],
+    [
+     625.971,
+     627.549,
+     "The course gives four."
+    ],
+    [
+     627.829,
+     629.451,
+     "Here is the first."
+    ],
+    [
+     629.731,
+     633.955,
+     "Mean reversion bets that a stretched price snaps back, like a rubber band."
+    ]
+   ],
+   "end": 633.955
+  },
+  {
+   "start": 634.705,
+   "sents": [
+    [
+     634.705,
+     636.646,
+     "The second is momentum."
+    ],
+    [
+     636.926,
+     640.531,
+     "It bets that what is moving keeps moving, like a heavy train."
+    ],
+    [
+     640.811,
+     643.499,
+     "News spreads slowly, so trends can last."
+    ]
+   ],
+   "end": 643.499
+  },
+  {
+   "start": 644.249,
+   "sents": [
+    [
+     644.249,
+     646.767,
+     "The third is statistical arbitrage."
+    ],
+    [
+     647.047,
+     650.631,
+     "Two things are tied together, like a dog on a lead with its owner."
+    ],
+    [
+     650.911,
+     653.62,
+     "The gap may stretch, but the lead pulls it back."
+    ]
+   ],
+   "end": 653.62
+  },
+  {
+   "start": 654.37,
+   "sents": [
+    [
+     654.37,
+     655.97,
+     "Careful with that one."
+    ],
+    [
+     656.25,
+     659.237,
+     "Two strangers can walk the same way for a while."
+    ],
+    [
+     659.517,
+     661.159,
+     "That is correlation."
+    ],
+    [
+     661.439,
+     666.282,
+     "You need the actual lead between them, and the technical word for it is cointegration."
+    ]
+   ],
+   "end": 666.282
+  },
+  {
+   "start": 667.032,
+   "sents": [
+    [
+     667.032,
+     669.08,
+     "The fourth is lead and lag."
+    ],
+    [
+     669.36,
+     672.688,
+     "One market hears the news first, and another follows."
+    ],
+    [
+     672.968,
+     676.979,
+     "You have just seen how two famous versions of that did when we tested them."
+    ]
+   ],
+   "end": 676.979
+  },
+  {
+   "start": 677.729,
+   "sents": [
+    [
+     677.729,
+     681.334,
+     "Each family has a reason to work, and each has a way to die."
+    ],
+    [
+     681.614,
+     684.643,
+     "The next picture is the one I would like you to remember."
+    ]
+   ],
+   "end": 684.643
+  },
+  {
+   "start": 685.943,
+   "sents": [
+    [
+     685.943,
+     688.567,
+     "Here are two traders, with ten trades each."
+    ],
+    [
+     688.847,
+     690.81,
+     "These are example numbers."
+    ],
+    [
+     691.09,
+     694.055,
+     "Anna wins nine times, one dollar each time."
+    ],
+    [
+     694.335,
+     696.597,
+     "Then she loses twelve dollars once."
+    ]
+   ],
+   "end": 696.597
+  },
+  {
+   "start": 697.347,
+   "sents": [
+    [
+     697.347,
+     699.779,
+     "Ben loses one dollar nine times."
+    ],
+    [
+     700.059,
+     702.256,
+     "Then he wins twelve dollars once."
+    ]
+   ],
+   "end": 702.256
+  },
+  {
+   "start": 703.006,
+   "sents": [
+    [
+     703.006,
+     705.609,
+     "Anna is right 90% of the time."
+    ],
+    [
+     705.889,
+     708.342,
+     "Ben is right 10% of the time."
+    ],
+    [
+     708.622,
+     709.902,
+     "Who made money?"
+    ]
+   ],
+   "end": 709.902,
+   "ask": {
+    "q": "Anna is right nine times in ten. Ben is right once. Who ends up ahead?",
+    "at": 709.902,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 717.652,
+   "sents": [
+    [
+     717.652,
+     718.484,
+     "Ben."
+    ],
+    [
+     718.764,
+     722.199,
+     "Anna made nine and lost twelve, so she is down three dollars."
+    ],
+    [
+     722.479,
+     725.551,
+     "Ben lost nine and made twelve, so he is up three."
+    ]
+   ],
+   "end": 725.551
+  },
+  {
+   "start": 726.851,
+   "sents": [
+    [
+     726.851,
+     728.792,
+     "Anna is mean reversion."
+    ],
+    [
+     729.072,
+     733.744,
+     "In quiet markets the rubber band keeps snapping back, and she collects small wins."
+    ],
+    [
+     734.024,
+     736.115,
+     "Then one day the band breaks."
+    ]
+   ],
+   "end": 736.115
+  },
+  {
+   "start": 736.865,
+   "sents": [
+    [
+     736.865,
+     738.635,
+     "Ben is momentum."
+    ],
+    [
+     738.915,
+     743.289,
+     "In quiet markets he keeps getting fooled, and he bleeds a little every week."
+    ],
+    [
+     743.569,
+     748.091,
+     "When the regime changes and a long trend starts, he earns it all back and more."
+    ]
+   ],
+   "end": 748.091
+  },
+  {
+   "start": 748.841,
+   "sents": [
+    [
+     748.841,
+     751.615,
+     "That is why the course wants you to know the season."
+    ],
+    [
+     751.895,
+     754.753,
+     "It tells you which family has the wind behind it."
+    ],
+    [
+     755.033,
+     757.551,
+     "It does not promise that either one pays."
+    ]
+   ],
+   "end": 757.551
+  },
+  {
+   "start": 758.301,
+   "sents": [
+    [
+     758.301,
+     760.413,
+     "And be careful with the word when."
+    ],
+    [
+     760.693,
+     764.853,
+     "You usually learn that the season changed after Anna has had her bad week."
+    ],
+    [
+     765.133,
+     769.037,
+     "That is the price of her job, and it should be in her plan from the start."
+    ]
+   ],
+   "end": 769.037
+  },
+  {
+   "start": 770.337,
+   "sents": [
+    [
+     770.337,
+     772.321,
+     "So do these families work?"
+    ],
+    [
+     772.601,
+     777.358,
+     "This site has tried hard to find bond yields that move first, with prices following."
+    ],
+    [
+     777.638,
+     781.841,
+     "It used five designs on 34 markets, mostly currencies."
+    ],
+    [
+     782.121,
+     783.827,
+     "The verdict is null."
+    ],
+    [
+     784.107,
+     786.113,
+     "Not one version survived."
+    ]
+   ],
+   "end": 786.113
+  },
+  {
+   "start": 786.863,
+   "sents": [
+    [
+     786.863,
+     790.404,
+     "On momentum, a basket of currencies alone showed nothing."
+    ],
+    [
+     790.684,
+     795.783,
+     "A wider basket of many kinds of market did a little better, but it barely beat simply holding."
+    ],
+    [
+     796.063,
+     800.521,
+     "That test is older, and its record is incomplete, so I hold it loosely."
+    ]
+   ],
+   "end": 800.521
+  },
+  {
+   "start": 801.271,
+   "sents": [
+    [
+     801.271,
+     803.618,
+     "Does that mean the ideas are rubbish?"
+    ],
+    [
+     803.898,
+     804.751,
+     "No."
+    ],
+    [
+     805.031,
+     808.637,
+     "It means the simple public version does not pay by itself."
+    ],
+    [
+     808.917,
+     813.141,
+     "That is what you should expect, because everybody can read the same chapter."
+    ]
+   ],
+   "end": 813.141
+  },
+  {
+   "start": 813.891,
+   "sents": [
+    [
+     813.891,
+     817.048,
+     "The honest use of the four families is as labels."
+    ],
+    [
+     817.328,
+     821.168,
+     "They tell you what a strategy is betting on, and which day will hurt it."
+    ]
+   ],
+   "end": 821.168
+  },
+  {
+   "start": 822.468,
+   "sents": [
+    [
+     822.468,
+     826.116,
+     "There is one more thing between a good idea and a good result."
+    ],
+    [
+     826.396,
+     829.169,
+     "Think of a road with a toll booth at both ends."
+    ],
+    [
+     829.449,
+     832.287,
+     "You pay when you go in, and you pay when you come out."
+    ]
+   ],
+   "end": 832.287
+  },
+  {
+   "start": 833.037,
+   "sents": [
+    [
+     833.037,
+     838.263,
+     "Say a rule makes $10 a trade before costs, and each round trip costs $4."
+    ],
+    [
+     838.543,
+     840.954,
+     "It trades 200 times a year."
+    ],
+    [
+     841.234,
+     843.197,
+     "These are example numbers."
+    ],
+    [
+     843.477,
+     844.735,
+     "What is left?"
+    ]
+   ],
+   "end": 844.735,
+   "ask": {
+    "q": "$10 made and $4 paid, 200 times. What is left at the end of the year?",
+    "at": 844.735,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 852.485,
+   "sents": [
+    [
+     852.485,
+     856.411,
+     "Two thousand less eight hundred leaves $1,200."
+    ],
+    [
+     856.691,
+     859.464,
+     "Forty percent of the profit went to the toll."
+    ],
+    [
+     859.744,
+     863.435,
+     "If the rule only made $4 a trade, all of it would go."
+    ]
+   ],
+   "end": 863.435
+  },
+  {
+   "start": 864.735,
+   "sents": [
+    [
+     864.735,
+     867.06,
+     "Suppose you have a rule of your own."
+    ],
+    [
+     867.34,
+     869.367,
+     "Treat it like a new recipe."
+    ],
+    [
+     869.647,
+     872.932,
+     "You would not open a restaurant because one dinner went well."
+    ]
+   ],
+   "end": 872.932
+  },
+  {
+   "start": 873.682,
+   "sents": [
+    [
+     873.682,
+     876.199,
+     "First, write the rule down before you look."
+    ],
+    [
+     876.479,
+     880.789,
+     "Then try it on one part of history, and check it on a part you have not touched."
+    ]
+   ],
+   "end": 880.789
+  },
+  {
+   "start": 881.539,
+   "sents": [
+    [
+     881.539,
+     883.352,
+     "Next, take off the costs."
+    ],
+    [
+     883.632,
+     885.936,
+     "Then count how many versions you tried."
+    ],
+    [
+     886.216,
+     891.592,
+     "If you try twenty rules on pure luck, about one will look good at the usual one in twenty standard."
+    ]
+   ],
+   "end": 891.592
+  },
+  {
+   "start": 892.342,
+   "sents": [
+    [
+     892.342,
+     895.009,
+     "Last, ask what the boring choice would have made."
+    ],
+    [
+     895.289,
+     898.745,
+     "If doing nothing did as well, you have built a hobby, not an edge."
+    ]
+   ],
+   "end": 898.745
+  },
+  {
+   "start": 899.495,
+   "sents": [
+    [
+     899.495,
+     901.671,
+     "Most ideas fail this list."
+    ],
+    [
+     901.951,
+     906.537,
+     "That is the list doing its job, and it is far cheaper to fail here than with money."
+    ]
+   ],
+   "end": 906.537
+  },
+  {
+   "start": 907.837,
+   "sents": [
+    [
+     907.837,
+     909.139,
+     "Let's pack up."
+    ],
+    [
+     909.419,
+     918.741,
+     "In 2022 the Fed raised rates by 425 basis points, and shares and bonds fell together, because the worry was inflation."
+    ]
+   ],
+   "end": 918.741
+  },
+  {
+   "start": 919.491,
+   "sents": [
+    [
+     919.491,
+     925.678,
+     "In March 2023 a bank died in days, and the rescue worked by valuing bonds at par."
+    ],
+    [
+     925.958,
+     927.665,
+     "A bridge, not a gift."
+    ]
+   ],
+   "end": 927.665
+  },
+  {
+   "start": 928.415,
+   "sents": [
+    [
+     928.415,
+     931.017,
+     "One episode is a story, not a rule."
+    ],
+    [
+     931.297,
+     935.415,
+     "The two famous leads from that week did not show up over twenty years."
+    ]
+   ],
+   "end": 935.415
+  },
+  {
+   "start": 936.165,
+   "sents": [
+    [
+     936.165,
+     940.346,
+     "And a win rate tells you which family you are in, not whether you are making money."
+    ],
+    [
+     940.626,
+     943.591,
+     "Anna was right nine times in ten, and she lost."
+    ]
+   ],
+   "end": 943.591
+  },
+  {
+   "start": 944.341,
+   "sents": [
+    [
+     944.341,
+     945.813,
+     "Try this today."
+    ],
+    [
+     946.093,
+     949.485,
+     "Take any strategy you have heard about and ask one question."
+    ],
+    [
+     949.765,
+     951.899,
+     "Which kind of day would hurt it most?"
+    ],
+    [
+     952.179,
+     954.888,
+     "If nobody can tell you, that is your answer."
+    ],
+    [
+     955.168,
+     956.533,
+     "Thanks for coming."
+    ]
+   ],
+   "end": 956.533
+  }
+ ]
+}

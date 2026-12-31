@@ -145,6 +145,78 @@
    "md5": "4c6452a073d6c7cdd8a11fe1914f8d5a",
    "timing": "d462559d"
   },
+  "cog-bonds-and-the-curve": {
+   "bytes": 5926742,
+   "sha256": "0670bf01214a0e899bad7b1075c7d22ce86bdbc2121f598251182e9bb6962efd",
+   "md5": "eb1c7a8364e6c774403ecf7c77e4e959",
+   "timing": "6d6ece6d"
+  },
+  "cog-currencies-dollar-and-carry": {
+   "bytes": 5904628,
+   "sha256": "1a1ebc632e9ca8ba8828f093d4d75442d2334dfd92b30ae4d3bb5a9aeae7e211",
+   "md5": "a4166788a8d2d537c6c86556665715e1",
+   "timing": "388db323"
+  },
+  "cog-five-lenses-on-options": {
+   "bytes": 5659326,
+   "sha256": "68d67761a16e5ba55d49d6eed119a374dfacd2199d8d56f0155a683a735d0d6c",
+   "md5": "31a6acb6ab0fda66b6e7c32711833503",
+   "timing": "a957c2b8"
+  },
+  "cog-macro-regimes": {
+   "bytes": 6007048,
+   "sha256": "3b72ab83358c34518468e5c21190bf5e48ab96972a77ad5739d9f565ab641f20",
+   "md5": "32d43d90204d4d94aba3c4c9f5eb0eee",
+   "timing": "2e711944"
+  },
+  "cog-open-interest-dealers-and-frameworks": {
+   "bytes": 5509923,
+   "sha256": "966b4f53d342812b89d1a3877e6c63b544a78a8cca4b7e490dd00e51838452fa",
+   "md5": "6b473233638c93baaefb59732d6a4841",
+   "timing": "091cc3dc"
+  },
+  "cog-open-interest-reading-the-map": {
+   "bytes": 5986018,
+   "sha256": "524e47fc40577b511be2a9fb5c001f4a3b1aad7981b86688d755099a238dacba",
+   "md5": "bdfdc22624bd42cde4d864fffa44b355",
+   "timing": "79caf923"
+  },
+  "cog-risk-appetite-and-flows": {
+   "bytes": 6093555,
+   "sha256": "ac294ab896539a38c714b5806a76d4c79900a41c490bcb38db30cf7ba0e62ed7",
+   "md5": "b0ac98e777b19e9cb763053c596f9128",
+   "timing": "a425dcaa"
+  },
+  "cog-the-fed-and-liquidity": {
+   "bytes": 5831643,
+   "sha256": "584965ca6d450d1422004928bfe62e9c88d6cbe71405430d3a58bac6cd079bcc",
+   "md5": "2ca3624834e3c03fa6bbcbd9be271580",
+   "timing": "affccb29"
+  },
+  "cog-three-episodes-and-a-position": {
+   "bytes": 5656655,
+   "sha256": "94f2b690f9ac54af0654f8f30670805f3a1010cef0e4c9b171fd2e88f5e164c3",
+   "md5": "598479f6d69981db23a904ad30df52f1",
+   "timing": "f1419f95"
+  },
+  "cog-transatlantic-yield-spread": {
+   "bytes": 5809460,
+   "sha256": "c9eff0e7545c95df0e3ff53e63577e08a49e00ca3b7cebdcce2ed257dcfac11b",
+   "md5": "502c847df20fd2bfb74986cc0e9f41d4",
+   "timing": "1dd24c54"
+  },
+  "cog-what-moves-markets": {
+   "bytes": 5934025,
+   "sha256": "2258a1e142d543e3beae536648c295d1031db05cef795fc4566dbc39ab9977dd",
+   "md5": "ac3b4017baaa51f93a9715c0c6358277",
+   "timing": "e84d7d44"
+  },
+  "cog-why-macro-comes-first": {
+   "bytes": 5766031,
+   "sha256": "adfcb5a497e611c35db0900323a9f13db86d744555eeab764a3827ac54946d74",
+   "md5": "08854e5a90bfd34992570f71d1359794",
+   "timing": "99a52f13"
+  },
   "coherent-risk-measures": {
    "bytes": 6636187,
    "sha256": "90c50cecfb235b19b8c7515ad00bc6c12fd743d4f7baae2abfdc182da04aa535",

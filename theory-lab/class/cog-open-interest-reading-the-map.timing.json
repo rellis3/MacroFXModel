@@ -1,0 +1,1847 @@
+{
+ "slug": "cog-open-interest-reading-the-map",
+ "hash": "79caf923",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1003.819,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.603,
+     "Welcome."
+    ],
+    [
+     3.883,
+     6.165,
+     "Picture the cloakroom at a theatre."
+    ],
+    [
+     6.445,
+     11.16,
+     "All evening people walk up to the counter, some to leave a coat, some to collect one."
+    ]
+   ],
+   "end": 11.16
+  },
+  {
+   "start": 11.91,
+   "sents": [
+    [
+     11.91,
+     13.702,
+     "You could count two things."
+    ],
+    [
+     13.982,
+     18.611,
+     "How many people came to the counter tonight, or how many coats are hanging up right now."
+    ],
+    [
+     18.891,
+     22.049,
+     "They are different numbers, and they answer different questions."
+    ],
+    [
+     22.329,
+     25.955,
+     "A busy counter can leave the rail exactly as full as it was."
+    ]
+   ],
+   "end": 25.955
+  },
+  {
+   "start": 26.705,
+   "sents": [
+    [
+     26.705,
+     28.903,
+     "Markets have the same two numbers."
+    ],
+    [
+     29.183,
+     31.337,
+     "People at the counter is volume."
+    ],
+    [
+     31.617,
+     36.119,
+     "Coats on the rail is open interest, and that is the one we are learning to read."
+    ]
+   ],
+   "end": 36.119
+  },
+  {
+   "start": 36.869,
+   "sents": [
+    [
+     36.869,
+     38.639,
+     "This is part 1 of 2."
+    ],
+    [
+     38.919,
+     43.143,
+     "Today you learn to find the map, read it, and put its levels on your own chart."
+    ],
+    [
+     43.423,
+     49.077,
+     "Part 2 asks whether those levels do anything, and the answer is not the one most people expect."
+    ]
+   ],
+   "end": 49.077
+  },
+  {
+   "start": 50.377,
+   "sents": [
+    [
+     50.377,
+     51.806,
+     "Let's be exact."
+    ],
+    [
+     52.086,
+     59.531,
+     "A futures or options contract is an agreement between two people: a buyer, who we say is long, and a seller, who we say is short."
+    ]
+   ],
+   "end": 59.531
+  },
+  {
+   "start": 60.281,
+   "sents": [
+    [
+     60.281,
+     63.012,
+     "Volume counts the contracts traded today."
+    ],
+    [
+     63.292,
+     65.575,
+     "It starts at zero every morning."
+    ]
+   ],
+   "end": 65.575
+  },
+  {
+   "start": 66.325,
+   "sents": [
+    [
+     66.325,
+     69.247,
+     "Open interest counts the contracts still open."
+    ],
+    [
+     69.527,
+     70.999,
+     "It doesn't reset."
+    ],
+    [
+     71.279,
+     76.805,
+     "It carries over from day to day until someone closes them, exercises them, or they expire."
+    ]
+   ],
+   "end": 76.805
+  },
+  {
+   "start": 77.555,
+   "sents": [
+    [
+     77.555,
+     80.093,
+     "So volume tells you how busy it was."
+    ],
+    [
+     80.373,
+     83.296,
+     "Open interest tells you how much is still held."
+    ]
+   ],
+   "end": 83.296
+  },
+  {
+   "start": 84.596,
+   "sents": [
+    [
+     84.596,
+     87.753,
+     "Now watch the open interest number as trades happen."
+    ],
+    [
+     88.033,
+     91.383,
+     "We'll start at 100 contracts, just as an example."
+    ]
+   ],
+   "end": 91.383
+  },
+  {
+   "start": 92.133,
+   "sents": [
+    [
+     92.133,
+     93.263,
+     "Trade one."
+    ],
+    [
+     93.543,
+     96.167,
+     "A brand new buyer meets a brand new seller."
+    ],
+    [
+     96.447,
+     98.133,
+     "A contract is born."
+    ],
+    [
+     98.413,
+     100.674,
+     "Open interest goes up by one."
+    ]
+   ],
+   "end": 100.674
+  },
+  {
+   "start": 101.424,
+   "sents": [
+    [
+     101.424,
+     102.661,
+     "Trade two."
+    ],
+    [
+     102.941,
+     107.208,
+     "Someone who was long gets out, and someone who was short gets out, with each other."
+    ],
+    [
+     107.488,
+     109.387,
+     "That contract is finished."
+    ],
+    [
+     109.667,
+     110.968,
+     "Down by one."
+    ]
+   ],
+   "end": 110.968
+  },
+  {
+   "start": 111.718,
+   "sents": [
+    [
+     111.718,
+     112.955,
+     "Trade three."
+    ],
+    [
+     113.235,
+     115.625,
+     "An old holder sells to a new buyer."
+    ],
+    [
+     115.905,
+     119.467,
+     "The coat stays on the rail, only the ticket changes hands."
+    ],
+    [
+     119.747,
+     121.881,
+     "Open interest doesn't move."
+    ]
+   ],
+   "end": 121.881
+  },
+  {
+   "start": 122.631,
+   "sents": [
+    [
+     122.631,
+     128.241,
+     "Trade four is the same thing on the other side: an old short passes the position to a new seller."
+    ],
+    [
+     128.521,
+     130.143,
+     "No change again."
+    ],
+    [
+     130.423,
+     133.516,
+     "And notice, each of these four added one to volume."
+    ]
+   ],
+   "end": 133.516
+  },
+  {
+   "start": 134.816,
+   "sents": [
+    [
+     134.816,
+     135.904,
+     "Try one."
+    ],
+    [
+     136.184,
+     141.176,
+     "Overnight, open interest rises by 15,000 contracts, and price went up."
+    ],
+    [
+     141.456,
+     144.528,
+     "A friend says that means 15,000 new buyers."
+    ],
+    [
+     144.808,
+     146.92,
+     "What is missing from that sentence?"
+    ]
+   ],
+   "end": 146.92,
+   "ask": {
+    "q": "Open interest rose by 15,000. Is that 15,000 new buyers? What is missing?",
+    "at": 146.92,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 155.67,
+   "sents": [
+    [
+     155.67,
+     156.822,
+     "The sellers."
+    ],
+    [
+     157.102,
+     165.273,
+     "Every new contract has one long and one short, so 15,000 new contracts is 15,000 new longs and 15,000 new shorts."
+    ]
+   ],
+   "end": 165.273
+  },
+  {
+   "start": 166.023,
+   "sents": [
+    [
+     166.023,
+     168.647,
+     "The count can't tell you which side was keener."
+    ],
+    [
+     168.927,
+     171.551,
+     "People guess that from price, and it is a guess."
+    ],
+    [
+     171.831,
+     176.033,
+     "Hold on to that, because it is the crack that runs through this whole subject."
+    ]
+   ],
+   "end": 176.033
+  },
+  {
+   "start": 176.783,
+   "sents": [
+    [
+     176.783,
+     178.639,
+     "You will hear four readings."
+    ],
+    [
+     178.919,
+     181.906,
+     "Price up with open interest up: buyers pressing."
+    ],
+    [
+     182.186,
+     184.746,
+     "Price up with it down: shorts buying back."
+    ],
+    [
+     185.026,
+     187.757,
+     "Then the same two upside down for falls."
+    ]
+   ],
+   "end": 187.757
+  },
+  {
+   "start": 188.507,
+   "sents": [
+    [
+     188.507,
+     190.256,
+     "Treat them as questions."
+    ],
+    [
+     190.536,
+     198.024,
+     "The course suggests the check: sort your own past days into those four piles, and count how often the next day carried on the same way."
+    ]
+   ],
+   "end": 198.024
+  },
+  {
+   "start": 199.324,
+   "sents": [
+    [
+     199.324,
+     201.009,
+     "Where do you see the numbers?"
+    ],
+    [
+     201.289,
+     207.54,
+     "The CME, the big futures exchange in Chicago, publishes a grid called the open interest heatmap."
+    ],
+    [
+     207.82,
+     210.551,
+     "It costs nothing, but you need to make an account."
+    ]
+   ],
+   "end": 210.551
+  },
+  {
+   "start": 211.301,
+   "sents": [
+    [
+     211.301,
+     213.178,
+     "It is a grid of options."
+    ],
+    [
+     213.458,
+     214.717,
+     "Quick reminder."
+    ],
+    [
+     214.997,
+     222.698,
+     "A call gains when price rises above an agreed level, a put gains when it falls below one, and that agreed level is called the strike."
+    ]
+   ],
+   "end": 222.698
+  },
+  {
+   "start": 223.448,
+   "sents": [
+    [
+     223.448,
+     225.411,
+     "Strikes run down the side."
+    ],
+    [
+     225.691,
+     228.08,
+     "Calls in one column, puts in the next."
+    ],
+    [
+     228.36,
+     232.285,
+     "This is the course's example for one expiry date on the euro."
+    ],
+    [
+     232.565,
+     234.699,
+     "The numbers are made up to teach with."
+    ]
+   ],
+   "end": 234.699
+  },
+  {
+   "start": 235.449,
+   "sents": [
+    [
+     235.449,
+     242.147,
+     "The real grid repeats those two columns for every expiry date across the top, with the days left beside each one."
+    ]
+   ],
+   "end": 242.147
+  },
+  {
+   "start": 242.897,
+   "sents": [
+    [
+     242.897,
+     244.497,
+     "Run your eye down."
+    ],
+    [
+     244.777,
+     247.935,
+     "One number in the calls stands out, and one in the puts."
+    ],
+    [
+     248.215,
+     255.681,
+     "8,450 calls at 1.1600, and 7,800 puts at 1.1350."
+    ],
+    [
+     255.961,
+     258.308,
+     "We'll come back to those two all class."
+    ]
+   ],
+   "end": 258.308
+  },
+  {
+   "start": 259.608,
+   "sents": [
+    [
+     259.608,
+     263.085,
+     "The grid is shaded: a stronger colour means more contracts."
+    ],
+    [
+     263.365,
+     266.053,
+     "Here is a trap that is easy to fall into."
+    ],
+    [
+     266.333,
+     268.04,
+     "Look at these two cells."
+    ],
+    [
+     268.32,
+     269.877,
+     "Same full shade."
+    ]
+   ],
+   "end": 269.877
+  },
+  {
+   "start": 270.627,
+   "sents": [
+    [
+     270.627,
+     275.833,
+     "Now the numbers, from the exchange's own grid of 4 August 2025."
+    ],
+    [
+     276.113,
+     280.123,
+     "One cell held 8,977 contracts."
+    ],
+    [
+     280.403,
+     282.025,
+     "The other held 10."
+    ]
+   ],
+   "end": 282.025
+  },
+  {
+   "start": 282.775,
+   "sents": [
+    [
+     282.775,
+     283.671,
+     "How?"
+    ],
+    [
+     283.951,
+     287.129,
+     "By default each column is shaded on its own scale."
+    ],
+    [
+     287.409,
+     291.825,
+     "The biggest number in a quiet column gets full colour, even when it is tiny."
+    ]
+   ],
+   "end": 291.825
+  },
+  {
+   "start": 292.575,
+   "sents": [
+    [
+     292.575,
+     296.437,
+     "So use the shade to find the heavy strikes inside one expiry."
+    ],
+    [
+     296.717,
+     299.767,
+     "To compare one expiry with another, read the numbers."
+    ]
+   ],
+   "end": 299.767
+  },
+  {
+   "start": 301.067,
+   "sents": [
+    [
+     301.067,
+     304.609,
+     "Every column sits under a future, and the future has a code."
+    ],
+    [
+     304.889,
+     310.222,
+     "6EU5 looks like a password, but it is three pieces: the product, the month, the year."
+    ]
+   ],
+   "end": 310.222
+  },
+  {
+   "start": 310.972,
+   "sents": [
+    [
+     310.972,
+     313.255,
+     "6E is the euro future."
+    ],
+    [
+     313.535,
+     316.863,
+     "U is September, because each month has its own letter."
+    ],
+    [
+     317.143,
+     324.033,
+     "And 5 is 2025, though strictly it is any year ending in 5, so check the date printed beside it."
+    ]
+   ],
+   "end": 324.033
+  },
+  {
+   "start": 324.783,
+   "sents": [
+    [
+     324.783,
+     326.938,
+     "Weekly options count weekdays."
+    ],
+    [
+     327.218,
+     331.25,
+     "WE1Q5: WE is Wednesday, Q is August."
+    ],
+    [
+     331.53,
+     334.303,
+     "So is the 1 the first week, or something else?"
+    ]
+   ],
+   "end": 334.303,
+   "ask": {
+    "q": "WE1Q5: Wednesday, August 2025. What does the 1 count?",
+    "at": 334.303,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 342.053,
+   "sents": [
+    [
+     342.053,
+     343.696,
+     "It counts that weekday."
+    ],
+    [
+     343.976,
+     348.264,
+     "The first Wednesday of August 2025, which was the 6th."
+    ]
+   ],
+   "end": 348.264
+  },
+  {
+   "start": 349.014,
+   "sents": [
+    [
+     349.014,
+     351.339,
+     "And never assume the expiry date."
+    ],
+    [
+     351.619,
+     358.339,
+     "That month the main euro option expired on Friday the 8th, the second Friday, when share traders expect the third."
+    ],
+    [
+     358.619,
+     360.518,
+     "Read the date off the grid."
+    ]
+   ],
+   "end": 360.518
+  },
+  {
+   "start": 361.818,
+   "sents": [
+    [
+     361.818,
+     365.146,
+     "The next question to ask of any number is, how old is it?"
+    ],
+    [
+     365.426,
+     370.631,
+     "The count is taken after the trading day ends, so it is always about yesterday, or earlier."
+    ]
+   ],
+   "end": 370.631
+  },
+  {
+   "start": 371.381,
+   "sents": [
+    [
+     371.381,
+     378.443,
+     "The exchange puts out a first version at about 06:00 UK time, and a final one at about 16:00."
+    ]
+   ],
+   "end": 378.443
+  },
+  {
+   "start": 379.193,
+   "sents": [
+    [
+     379.193,
+     383.097,
+     "So if you look at 5 in the morning, the newest number isn't yesterday's."
+    ],
+    [
+     383.377,
+     385.361,
+     "It is from the day before that."
+    ],
+    [
+     385.641,
+     389.865,
+     "And anything opened this morning is in no count at all until tomorrow."
+    ]
+   ],
+   "end": 389.865
+  },
+  {
+   "start": 390.615,
+   "sents": [
+    [
+     390.615,
+     397.889,
+     "The exchange has also said these reports change from 1 January 2027, so check the hours for yourself."
+    ],
+    [
+     398.169,
+     401.839,
+     "The habit is what matters: read the date before you read the number."
+    ]
+   ],
+   "end": 401.839
+  },
+  {
+   "start": 403.139,
+   "sents": [
+    [
+     403.139,
+     405.72,
+     "One more bit of honesty before we use it."
+    ],
+    [
+     406.0,
+     408.923,
+     "How much of the currency market is on this map?"
+    ]
+   ],
+   "end": 408.923
+  },
+  {
+   "start": 409.673,
+   "sents": [
+    [
+     409.673,
+     414.238,
+     "Off the exchange, currencies trade about $9.6 trillion a day."
+    ],
+    [
+     414.518,
+     418.273,
+     "That is the big survey from April 2025."
+    ]
+   ],
+   "end": 418.273
+  },
+  {
+   "start": 419.023,
+   "sents": [
+    [
+     419.023,
+     430.799,
+     "The CME's euro future traded 228,964 contracts a day in November 2026, at €125,000 each."
+    ],
+    [
+     431.079,
+     435.665,
+     "Multiply those, and you get about €28.6 billion a day."
+    ]
+   ],
+   "end": 435.665
+  },
+  {
+   "start": 436.415,
+   "sents": [
+    [
+     436.415,
+     438.719,
+     "Beside trillions, that is a sliver."
+    ],
+    [
+     438.999,
+     442.157,
+     "So a level on this map is where the listed options sit."
+    ],
+    [
+     442.437,
+     444.719,
+     "It isn't where the whole market stands."
+    ],
+    [
+     444.999,
+     449.031,
+     "We read it because it is the part that gets published, strike by strike."
+    ]
+   ],
+   "end": 449.031
+  },
+  {
+   "start": 450.331,
+   "sents": [
+    [
+     450.331,
+     453.382,
+     "Say you draw 1.1600 on your broker's chart."
+    ],
+    [
+     453.662,
+     455.497,
+     "It will be in the wrong place."
+    ],
+    [
+     455.777,
+     460.363,
+     "The strikes are futures prices, and your chart shows today's price, called spot."
+    ]
+   ],
+   "end": 460.363
+  },
+  {
+   "start": 461.113,
+   "sents": [
+    [
+     461.113,
+     463.652,
+     "The gap between them is called the basis."
+    ],
+    [
+     463.932,
+     465.66,
+     "Future minus spot."
+    ],
+    [
+     465.94,
+     470.953,
+     "Here it is 0.0020, or 20 pips, a pip being the fourth decimal place."
+    ]
+   ],
+   "end": 470.953
+  },
+  {
+   "start": 471.703,
+   "sents": [
+    [
+     471.703,
+     473.346,
+     "Why is there a gap?"
+    ],
+    [
+     473.626,
+     480.837,
+     "If I buy euros for delivery next month, someone has to hold money until then, and dollars and euros earn different interest."
+    ],
+    [
+     481.117,
+     486.301,
+     "The basis is mostly that interest difference, and it shrinks to nothing by the delivery date."
+    ]
+   ],
+   "end": 486.301
+  },
+  {
+   "start": 487.051,
+   "sents": [
+    [
+     487.051,
+     492.597,
+     "You can check it with one line of arithmetic: spot, times the rate gap, times the share of the year."
+    ],
+    [
+     492.877,
+     504.12,
+     "If dollars pay 4% and euros 2%, with 32 days left, 1.15 times 2% times 32 over 360 is about 0.0020."
+    ],
+    [
+     504.4,
+     507.835,
+     "That's our 20 pips, and it is a good way to catch a slip."
+    ]
+   ],
+   "end": 507.835
+  },
+  {
+   "start": 509.135,
+   "sents": [
+    [
+     509.135,
+     510.82,
+     "Now the sum itself."
+    ],
+    [
+     511.1,
+     514.385,
+     "You want to put the 1.1600 strike on your own chart."
+    ],
+    [
+     514.665,
+     518.249,
+     "Step one, write down the future: 1.1520."
+    ]
+   ],
+   "end": 518.249
+  },
+  {
+   "start": 518.999,
+   "sents": [
+    [
+     518.999,
+     523.607,
+     "Step two, write down your broker's price at the same moment: 1.1500."
+    ]
+   ],
+   "end": 523.607
+  },
+  {
+   "start": 524.357,
+   "sents": [
+    [
+     524.357,
+     526.149,
+     "Step three, subtract."
+    ],
+    [
+     526.429,
+     528.989,
+     "The basis is 0.0020."
+    ]
+   ],
+   "end": 528.989
+  },
+  {
+   "start": 529.739,
+   "sents": [
+    [
+     529.739,
+     532.726,
+     "Step four, take that same basis off the strike."
+    ],
+    [
+     533.006,
+     537.998,
+     "1.1600 minus 0.0020 is 1.1580."
+    ],
+    [
+     538.278,
+     542.993,
+     "Draw the line there, and label it, because in an hour you won't remember which one it was."
+    ]
+   ],
+   "end": 542.993
+  },
+  {
+   "start": 543.743,
+   "sents": [
+    [
+     543.743,
+     545.599,
+     "Your turn, same basis."
+    ],
+    [
+     545.879,
+     549.527,
+     "Where does the other one go, the 1.1350 strike?"
+    ]
+   ],
+   "end": 549.527,
+   "ask": {
+    "q": "Basis 20 pips. Where does the 1.1350 strike go on a spot chart?",
+    "at": 549.527,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 558.277,
+   "sents": [
+    [
+     558.277,
+     560.218,
+     "1.1330."
+    ],
+    [
+     560.498,
+     563.037,
+     "Take the 20 pips off, and that's it."
+    ],
+    [
+     563.317,
+     566.709,
+     "One subtraction, the same for every strike on that future."
+    ]
+   ],
+   "end": 566.709
+  },
+  {
+   "start": 568.009,
+   "sents": [
+    [
+     568.009,
+     570.099,
+     "That sum is easy to spoil."
+    ],
+    [
+     570.379,
+     574.475,
+     "Free futures prices on the web usually run at least 10 minutes late."
+    ],
+    [
+     574.755,
+     576.995,
+     "Your broker's price is live."
+    ]
+   ],
+   "end": 576.995
+  },
+  {
+   "start": 577.745,
+   "sents": [
+    [
+     577.745,
+     583.207,
+     "Subtract one from the other, and you get the basis plus whatever the market did in those 10 minutes."
+    ]
+   ],
+   "end": 583.207
+  },
+  {
+   "start": 583.957,
+   "sents": [
+    [
+     583.957,
+     587.989,
+     "In the course's worked case the true basis was 20 pips the whole time."
+    ],
+    [
+     588.269,
+     592.45,
+     "Measured the careless way, it came out anywhere from 15 to 28."
+    ]
+   ],
+   "end": 592.45
+  },
+  {
+   "start": 593.2,
+   "sents": [
+    [
+     593.2,
+     594.8,
+     "The fix is simple."
+    ],
+    [
+     595.08,
+     598.728,
+     "Use two live prices, or two prices that are equally late."
+    ],
+    [
+     599.008,
+     601.568,
+     "The basis hardly moves in 10 minutes."
+    ],
+    [
+     601.848,
+     603.363,
+     "The prices do."
+    ]
+   ],
+   "end": 603.363
+  },
+  {
+   "start": 604.113,
+   "sents": [
+    [
+     604.113,
+     606.651,
+     "And use the future named above your column."
+    ],
+    [
+     606.931,
+     610.345,
+     "The next contract along carries three more months of interest."
+    ],
+    [
+     610.625,
+     615.766,
+     "In this example a new 91-day contract starts about 58 pips above spot."
+    ]
+   ],
+   "end": 615.766
+  },
+  {
+   "start": 617.066,
+   "sents": [
+    [
+     617.066,
+     619.455,
+     "One currency needs an extra step."
+    ],
+    [
+     619.735,
+     622.85,
+     "The exchange quotes the yen as dollars for one yen."
+    ],
+    [
+     623.13,
+     625.391,
+     "Your chart shows yen for one dollar."
+    ],
+    [
+     625.671,
+     628.189,
+     "One is the other turned upside down."
+    ]
+   ],
+   "end": 628.189
+  },
+  {
+   "start": 628.939,
+   "sents": [
+    [
+     628.939,
+     630.347,
+     "So flip first."
+    ],
+    [
+     630.627,
+     636.301,
+     "1 divided by 0.0067 is 149.25."
+    ],
+    [
+     636.581,
+     640.208,
+     "Your broker says 149.72."
+    ],
+    [
+     640.488,
+     643.432,
+     "The basis is minus 0.47."
+    ]
+   ],
+   "end": 643.432
+  },
+  {
+   "start": 644.182,
+   "sents": [
+    [
+     644.182,
+     647.318,
+     "Now a strike of 0.00665."
+    ],
+    [
+     647.598,
+     650.435,
+     "Flip it: 150.38."
+    ],
+    [
+     650.715,
+     652.635,
+     "Then subtract the basis."
+    ],
+    [
+     652.915,
+     658.099,
+     "Taking away a minus means adding, so the level is 150.85."
+    ]
+   ],
+   "end": 658.099
+  },
+  {
+   "start": 658.849,
+   "sents": [
+    [
+     658.849,
+     661.303,
+     "Is a negative basis a mistake?"
+    ],
+    [
+     661.583,
+     662.692,
+     "Not here."
+    ],
+    [
+     662.972,
+     670.417,
+     "Dollar rates were above yen rates in this example, so the yen future sits above spot in dollars per yen, and below it once you flip."
+    ]
+   ],
+   "end": 670.417
+  },
+  {
+   "start": 671.167,
+   "sents": [
+    [
+     671.167,
+     675.178,
+     "Get that sign backwards, and every yen line lands in the wrong place."
+    ],
+    [
+     675.458,
+     677.463,
+     "It is worth one slow check."
+    ]
+   ],
+   "end": 677.463
+  },
+  {
+   "start": 678.763,
+   "sents": [
+    [
+     678.763,
+     680.065,
+     "Back to the map."
+    ],
+    [
+     680.345,
+     682.713,
+     "Let's draw those columns as bars."
+    ],
+    [
+     682.993,
+     684.422,
+     "Calls going up."
+    ]
+   ],
+   "end": 684.422
+  },
+  {
+   "start": 685.172,
+   "sents": [
+    [
+     685.172,
+     686.815,
+     "And puts going down."
+    ]
+   ],
+   "end": 686.815
+  },
+  {
+   "start": 687.565,
+   "sents": [
+    [
+     687.565,
+     690.381,
+     "The tallest call bar has a name, the call wall."
+    ],
+    [
+     690.661,
+     693.05,
+     "The tallest put bar is the put wall."
+    ],
+    [
+     693.33,
+     695.911,
+     "Big just means big next to its neighbours."
+    ]
+   ],
+   "end": 695.911
+  },
+  {
+   "start": 696.661,
+   "sents": [
+    [
+     696.661,
+     702.955,
+     "The usual rule of thumb: one and a half times the next one is weak, twice is moderate, three times or more is strong."
+    ],
+    [
+     703.235,
+     709.613,
+     "The call wall is 8,450 and the next largest call strike is 3,100."
+    ],
+    [
+     709.893,
+     711.067,
+     "Which is it?"
+    ]
+   ],
+   "end": 711.067,
+   "ask": {
+    "q": "8,450 against 3,100: weak, moderate or strong?",
+    "at": 711.067,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 719.817,
+   "sents": [
+    [
+     719.817,
+     725.235,
+     "8,450 over 3,100 is about 2.7."
+    ],
+    [
+     725.515,
+     727.457,
+     "So moderate, not strong."
+    ],
+    [
+     727.737,
+     730.894,
+     "And 2.7 only says how far it sticks out."
+    ],
+    [
+     731.174,
+     733.329,
+     "It is not a chance of anything."
+    ],
+    [
+     733.609,
+     736.723,
+     "Nothing about that number says price will stop there."
+    ]
+   ],
+   "end": 736.723
+  },
+  {
+   "start": 738.023,
+   "sents": [
+    [
+     738.023,
+     741.074,
+     "The last level has a dramatic name, max pain."
+    ],
+    [
+     741.354,
+     743.295,
+     "It asks a simple question."
+    ],
+    [
+     743.575,
+     747.309,
+     "At which finishing price would the options pay out the least in total?"
+    ]
+   ],
+   "end": 747.309
+  },
+  {
+   "start": 748.059,
+   "sents": [
+    [
+     748.059,
+     750.64,
+     "Here is a toy market with three strikes."
+    ],
+    [
+     750.92,
+     753.608,
+     "At 100: 10 calls and 50 puts."
+    ],
+    [
+     753.888,
+     757.024,
+     "At 110: 20 calls and 30 puts."
+    ],
+    [
+     757.304,
+     760.568,
+     "At 120: 60 calls and 10 puts."
+    ]
+   ],
+   "end": 760.568
+  },
+  {
+   "start": 761.318,
+   "sents": [
+    [
+     761.318,
+     764.091,
+     "Suppose it finishes at 110."
+    ],
+    [
+     764.371,
+     767.273,
+     "The 10 calls from 100 each earn 10."
+    ],
+    [
+     767.553,
+     769.067,
+     "That's 100."
+    ],
+    [
+     769.347,
+     772.654,
+     "The 10 puts from 120 each earn 10."
+    ],
+    [
+     772.934,
+     774.513,
+     "Another 100."
+    ],
+    [
+     774.793,
+     776.99,
+     "Everything else is worth nothing."
+    ],
+    [
+     777.27,
+     778.87,
+     "Total, 200."
+    ]
+   ],
+   "end": 778.87
+  },
+  {
+   "start": 779.62,
+   "sents": [
+    [
+     779.62,
+     781.561,
+     "Now finish at 100."
+    ],
+    [
+     781.841,
+     783.271,
+     "No call pays."
+    ],
+    [
+     783.551,
+     787.711,
+     "The 30 puts from 110 earn 10 each, that's 300."
+    ],
+    [
+     787.991,
+     792.193,
+     "The 10 puts from 120 earn 20 each, 200 more."
+    ],
+    [
+     792.473,
+     794.116,
+     "Total 500."
+    ]
+   ],
+   "end": 794.116
+  },
+  {
+   "start": 794.866,
+   "sents": [
+    [
+     794.866,
+     795.911,
+     "Your go."
+    ],
+    [
+     796.191,
+     798.73,
+     "It finishes at 120."
+    ],
+    [
+     799.01,
+     800.482,
+     "No put pays."
+    ],
+    [
+     800.762,
+     802.469,
+     "What do the calls cost?"
+    ]
+   ],
+   "end": 802.469,
+   "ask": {
+    "q": "Finish 120. 10 calls struck at 100 and 20 calls struck at 110. What is the total?",
+    "at": 802.469,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 813.219,
+   "sents": [
+    [
+     813.219,
+     816.781,
+     "The 10 calls from 100 earn 20 each, 200."
+    ],
+    [
+     817.061,
+     821.413,
+     "The 20 calls from 110 earn 10 each, another 200."
+    ],
+    [
+     821.693,
+     823.272,
+     "Total 400."
+    ],
+    [
+     823.552,
+     827.499,
+     "So the cheapest finish is 110, and that is max pain."
+    ]
+   ],
+   "end": 827.499
+  },
+  {
+   "start": 828.799,
+   "sents": [
+    [
+     828.799,
+     834.751,
+     "Do the same sum on our euro ladder, with one pip worth $12.50 a contract, and you get this."
+    ],
+    [
+     835.031,
+     836.055,
+     "A valley."
+    ]
+   ],
+   "end": 836.055
+  },
+  {
+   "start": 836.805,
+   "sents": [
+    [
+     836.805,
+     842.629,
+     "The bottom is at 1.1500, where the writers would pay about $6.7 million."
+    ],
+    [
+     842.909,
+     845.127,
+     "That's max pain for this example."
+    ]
+   ],
+   "end": 845.127
+  },
+  {
+   "start": 845.877,
+   "sents": [
+    [
+     845.877,
+     848.011,
+     "But look one strike either side."
+    ],
+    [
+     848.291,
+     851.619,
+     "7.6 million, and 8.7 million."
+    ],
+    [
+     851.899,
+     853.264,
+     "Not far from it."
+    ],
+    [
+     853.544,
+     855.933,
+     "The floor of the valley is nearly flat."
+    ]
+   ],
+   "end": 855.933
+  },
+  {
+   "start": 856.683,
+   "sents": [
+    [
+     856.683,
+     861.27,
+     "So when somebody gives you max pain as a precise target, remember this picture."
+    ],
+    [
+     861.55,
+     864.814,
+     "And notice what the sum never used: today's price."
+    ],
+    [
+     865.094,
+     867.227,
+     "It only asks about finishes."
+    ]
+   ],
+   "end": 867.227
+  },
+  {
+   "start": 868.527,
+   "sents": [
+    [
+     868.527,
+     873.477,
+     "While the columns are in front of us, one more number you will hear quoted: the put-call ratio."
+    ],
+    [
+     873.757,
+     876.957,
+     "Add up all the puts, add up all the calls, and divide."
+    ]
+   ],
+   "end": 876.957
+  },
+  {
+   "start": 877.707,
+   "sents": [
+    [
+     877.707,
+     883.189,
+     "19,000 over 17,750 is 1.07."
+    ],
+    [
+     883.469,
+     885.859,
+     "A little more in puts than in calls."
+    ]
+   ],
+   "end": 885.859
+  },
+  {
+   "start": 886.609,
+   "sents": [
+    [
+     886.609,
+     892.262,
+     "You'll see tables that say above 1.3 means fear, and below 0.7 means greed."
+    ],
+    [
+     892.542,
+     896.361,
+     "The course is refreshingly blunt here: those bands have no source."
+    ],
+    [
+     896.641,
+     901.099,
+     "They are a habit from share options, and usually from volume, not open interest."
+    ]
+   ],
+   "end": 901.099
+  },
+  {
+   "start": 901.849,
+   "sents": [
+    [
+     901.849,
+     904.623,
+     "And think of the two people in every contract."
+    ],
+    [
+     904.903,
+     908.636,
+     "Each open put was bought by someone and written by someone else."
+    ],
+    [
+     908.916,
+     911.519,
+     "A high ratio says there are lots of puts."
+    ],
+    [
+     911.799,
+     914.167,
+     "It doesn't say anyone is frightened."
+    ]
+   ],
+   "end": 914.167
+  },
+  {
+   "start": 915.467,
+   "sents": [
+    [
+     915.467,
+     917.109,
+     "Put it all on the chart."
+    ],
+    [
+     917.389,
+     925.005,
+     "Take our 20 pips off each strike, and we have three lines: 1.1580, 1.1480 and 1.1330."
+    ],
+    [
+     925.285,
+     927.504,
+     "Price is at 1.1400."
+    ]
+   ],
+   "end": 927.504
+  },
+  {
+   "start": 928.254,
+   "sents": [
+    [
+     928.254,
+     930.686,
+     "Finding those lines is arithmetic."
+    ],
+    [
+     930.966,
+     933.569,
+     "What people say about them is a claim."
+    ],
+    [
+     933.849,
+     935.662,
+     "The top one stops price."
+    ],
+    [
+     935.942,
+     937.926,
+     "The bottom one holds it up."
+    ],
+    [
+     938.206,
+     941.342,
+     "The middle one pulls it in as expiry gets close."
+    ]
+   ],
+   "end": 941.342
+  },
+  {
+   "start": 942.092,
+   "sents": [
+    [
+     942.092,
+     944.033,
+     "Each claim can be counted."
+    ],
+    [
+     944.313,
+     946.617,
+     "Did price finish between the walls?"
+    ],
+    [
+     946.897,
+     949.713,
+     "Did it finish nearer to max pain than it started?"
+    ],
+    [
+     949.993,
+     952.276,
+     "When it touched a wall, did the wall hold?"
+    ]
+   ],
+   "end": 952.276
+  },
+  {
+   "start": 953.026,
+   "sents": [
+    [
+     953.026,
+     957.89,
+     "Those are the right three questions, and we have run versions of them on years of data."
+    ],
+    [
+     958.17,
+     962.906,
+     "That is part 2, along with the reason anyone believed the claims in the first place."
+    ]
+   ],
+   "end": 962.906
+  },
+  {
+   "start": 964.206,
+   "sents": [
+    [
+     964.206,
+     965.891,
+     "Here is what to keep."
+    ],
+    [
+     966.171,
+     969.755,
+     "Open interest is coats on the rail, contracts still open."
+    ],
+    [
+     970.035,
+     972.211,
+     "Volume is people at the counter."
+    ]
+   ],
+   "end": 972.211
+  },
+  {
+   "start": 972.961,
+   "sents": [
+    [
+     972.961,
+     977.505,
+     "Every contract has a buyer and a seller, so the count never says who was keener."
+    ]
+   ],
+   "end": 977.505
+  },
+  {
+   "start": 978.255,
+   "sents": [
+    [
+     978.255,
+     981.029,
+     "Read numbers across expiries, not shades."
+    ],
+    [
+     981.309,
+     984.573,
+     "And read the date, because the count is at least a day old."
+    ]
+   ],
+   "end": 984.573
+  },
+  {
+   "start": 985.323,
+   "sents": [
+    [
+     985.323,
+     990.08,
+     "The level is the strike minus the basis, using two prices from the same moment."
+    ],
+    [
+     990.36,
+     992.152,
+     "For the yen, flip first."
+    ]
+   ],
+   "end": 992.152
+  },
+  {
+   "start": 992.902,
+   "sents": [
+    [
+     992.902,
+     996.23,
+     "And a wall or a max pain level is a place on a map."
+    ],
+    [
+     996.51,
+     999.454,
+     "Whether anything happens there is a separate question."
+    ],
+    [
+     999.734,
+     1001.419,
+     "See you in part 2."
+    ]
+   ],
+   "end": 1001.419
+  }
+ ]
+}
