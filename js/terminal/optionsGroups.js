@@ -23,7 +23,7 @@ export const groupOf = id => (isIndex(id) ? 'index' : 'fx');
 const INDEX_ONLY = ['panel.opt.smile', 'panel.opt.vix'];
 const BOTH = [
   'panel.opt.gammalive', 'panel.opt.read',
-  'panel.opt.tape',   // always the S&P 500, whichever class is open: its section says so
+  'panel.opt.tape',   // always the two recorded index markets, whichever class is open: its section says so
   'panel.opt.lines', 'panel.opt.zones', 'panel.opt.ripple', 'panel.opt.srzones',
   'panel.opt.orders',
   'panel.opt.dealers', 'panel.opt.hedgeflow', 'panel.opt.gammaprice', 'panel.opt.greeks', 'panel.opt.putcall',

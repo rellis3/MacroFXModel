@@ -36,6 +36,7 @@ export const JOBS = {
   'MacroFX ReleaseReaction live': { tier: 'data', feeds: ['release_layer1_v1'], what: 'release reaction live record' },
   'MacroFX FOP capture': { tier: 'data', ibkr: true, feeds: [], what: 'CME options on futures intraday (IBKR delayed)' },
   'MacroFX FOP minute': { tier: 'ops', ibkr: true, feeds: [], what: 'S&P options expiring today, once a minute through the New York session (IBKR delayed)' },
+  'MacroFX FOP minute NQ': { tier: 'ops', ibkr: true, feeds: [], what: 'Nasdaq options expiring today, once a minute through the New York session (IBKR delayed); from 4 January 2027' },
   'MacroFX option size record': { tier: 'ops', feeds: [], what: 'forward record: the S&P option price against the site\'s range forecasts (forge/ES_OPTION_SIZE_FORWARD_PREREG.md); exit 4 = a day was missed' },
   'MacroFX straddle paper': { tier: 'ops', ibkr: true, feeds: [], what: 'paper straddle book on the IBKR paper account (forge/STRADDLE_PAPER_PREREG.md)' },
   'MacroFX noise-area forward': { tier: 'ops', feeds: [], what: 'forward paper record of noise-area momentum on the NAS100 CFD at the OANDA spread (forge/NOISE_AREA_FORWARD_PREREG.md)' },

@@ -17,7 +17,7 @@ export const fmtStrike = k => (+k).toLocaleString('en-GB', Math.abs(k) < 10 ? { 
 export const FIRST_DAY = '2026-12-10';
 export const BOOKS = [['today', 'Expiring today', 'Options that expire on the day shown'], ['later', 'Later expiries', 'The next expiries after today, on the same futures month']];
 export const BASES = [['0', 'First capture', 'Change since the first capture of the day'], ['120', '2 h', 'Change over the last two hours'], ['60', '1 h', 'Change over the last hour']];
-export const GAP_S = 25 * 60;   // captures land every 15 minutes; a longer hole is drawn as a hole
+export const GAP_S = 40 * 60;   // captures land every 15 minutes, and every 30 while both one-minute recorders run (2027-01-04 on); a longer hole is drawn as a hole
 
 /** Server payload -> the same with London wall-clock seconds (the tab's time axis). */
 export const withClock = d => ({ ...d, s: d.t.map(wallSec) });

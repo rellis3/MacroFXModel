@@ -43,7 +43,22 @@ class T(unittest.TestCase):
         self.assertEqual(f.take(), (5, 0, 0))
 
     def test_lines_fit_the_account(self):
-        self.assertLessEqual(M.SHARED_BATCH + 2 * M.STRIKES + 1, 96)
+        self.assertEqual(M.shared_batch(['ES']), 60)                       # unchanged for the S&P alone
+        for on in (['ES'], ['NQ'], ['ES', 'NQ']):
+            self.assertLessEqual(M.shared_batch(on) + sum(M.lines_of(r) for r in on), 96)
+            self.assertGreaterEqual(M.shared_batch(on), 30)
+
+    def test_the_round_alternates_only_when_both_run(self):
+        al = ['GC', 'NQ', 'ES', 'RTY', 'SI', 'EUR']; a, b = (M.roots_due(U(f'2027-01-04T15:{m}'), ['ES', 'NQ'], al) for m in ('00', '15'))
+        self.assertEqual(M.roots_due(U('2027-01-04T15:00'), ['ES'], al), al)
+        self.assertEqual(sorted(a + b), sorted(al)); self.assertFalse(set(a) & set(b))
+        self.assertEqual(M.roots_due(U('2027-01-04T15:31'), ['ES', 'NQ'], al), a)
+
+    def test_nasdaq_window(self):
+        ks = [k for k in range(27000, 28000, 5) if not k % M.MARKETS['NQ']['step']]
+        w = M.window(ks, 27460, None, M.MARKETS['NQ']['n'])
+        self.assertEqual((len(w), w[0], w[-1]), (13, 27300, 27600))
+        self.assertEqual(len({r['client'] for r in M.MARKETS.values()} | {931}), 3); self.assertEqual(len({r['lock'] for r in M.MARKETS.values()}), 2)
 
 
 if __name__ == '__main__':

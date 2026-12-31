@@ -1,15 +1,17 @@
 // js/terminal/optionTapeCore.js: the PURE half of "Order flow, minute by minute" on the Options tab (js/terminal/optionTapeView.js). No DOM, no fetch.
 //
 // Owner 2026-12-31, from two gamma videos: show the options trading build through the day, buyers against sellers, and the strikes where it piles up.
-// Input: the one-minute S&P 500 capture (scripts/ibkr-fop-capture/minute.py, /api/fop-intraday?view=minute): the options expiring that day, the 17 strikes
-// nearest the price. Four facts decide what may be said from it:
+// Input: the one-minute index options capture (scripts/ibkr-fop-capture/minute.py, /api/fop-intraday?view=minute): the options expiring that day, the strikes
+// nearest the price (S&P 17, five points apart; Nasdaq 13, on the 25s). Four facts decide what may be said from it:
 //  - the feed is delayed by exactly ten minutes (fitted on 29 and 30 Dec 2026), so every time here is the recording's stamp less DELAY_MS;
 //  - size = contracts x the feed's gamma. "Traded" counts today's trades, "all" adds the contracts held at the start of the day. Both are the most it could be;
 //  - bought / sold is an ESTIMATE (last price at the ask, or at the bid); the rest is unknown and is never shared out between them;
 //  - a strike is only recorded while it is near the price, so a size is null (not zero) outside that time.
 // It describes trading. It never says where price goes: analysis/output/es-outgrowing-strike/RESULTS.md.
-export const DELAY_MS = 10 * 60e3, FIRST_DAY = '2026-12-29', OPEN = 9 * 60 + 30, CLOSE = 16 * 60, LOOK = 30, HOLE_MIN = 3;
-const MULT = 50, GROW_MIN = 0.2;
+/** The markets recorded every minute: first day, dollars a point, the future's name. */
+export const MARKETS = { ES: { name: 'S&P 500', first: '2026-12-29', mult: 50, strikes: 17 }, NQ: { name: 'Nasdaq 100', first: '2027-01-04', mult: 20, strikes: 13 } };
+export const DELAY_MS = 10 * 60e3, OPEN = 9 * 60 + 30, CLOSE = 16 * 60, LOOK = 30, HOLE_MIN = 3;
+const GROW_MIN = 0.2;
 const nyF = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const ldF = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 export const nyClock = ms => nyF.format(ms), ldClock = ms => ldF.format(ms);
@@ -17,7 +19,7 @@ export const nyMin = ms => { const [a, b] = nyClock(ms).split(':'); return +a * 
 export const nyDate = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(ms);
 
 /** Weekdays from the first recorded day to `last`, newest first. A holiday stays in: the panel says nothing was recorded. */
-export function daysTo(last, first = FIRST_DAY) {
+export function daysTo(last, first = MARKETS.ES.first) {
   const out = [], end = Date.parse(`${first}T12:00:00Z`);
   for (let t = Date.parse(`${last}T12:00:00Z`); t >= end; t -= 864e5) { const d = new Date(t); if (d.getUTCDay() % 6) out.push(d.toISOString().slice(0, 10)); }
   return out;
@@ -26,7 +28,7 @@ export function daysTo(last, first = FIRST_DAY) {
 const side = n => ({ size: new Array(n).fill(null), buy: new Array(n).fill(0), sell: new Array(n).fill(0), unk: new Array(n).fill(0), vol: 0, oi: 0, g: 0, gi: -99, b: 0, s: 0, u: 0 });
 
 /** minutes: [{ t, spot, rows: [[id, bid, ask, last, volume, oi, iv, gamma, buy, sell, unknown]] }] -> the day, or null when nothing in market hours was kept. */
-export function buildTape(minutes, { basis = 'traded' } = {}) {
+export function buildTape(minutes, { basis = 'traded', mult = MARKETS.ES.mult } = {}) {
   const xs = (minutes ?? []).map(m => ({ ms: Date.parse(m.t) - DELAY_MS, px: +m.spot, rows: m.rows ?? [] })).filter(m => Number.isFinite(m.ms) && m.px > 0 && m.rows.length)
     .filter(m => { const c = nyMin(m.ms); return c >= OPEN && c < CLOSE; }).sort((a, b) => a.ms - b.ms);
   if (!xs.length) return null;
@@ -39,7 +41,7 @@ export function buildTape(minutes, { basis = 'traded' } = {}) {
       s.vol = Math.max(s.vol, +r[4] || 0); s.oi = Math.max(s.oi, +r[5] || 0);   // both only ever grow in a day: a dip is the feed dropping a field
       if (+r[7] > 0) { s.g = +r[7]; s.gi = i; }
       const g = i - s.gi <= 5 ? s.g : 0;                                           // a missed gamma is carried a few minutes, never longer
-      s.size[i] = (s.vol + (basis === 'all' ? s.oi : 0)) * g * MULT * x.px * x.px * 0.01;
+      s.size[i] = (s.vol + (basis === 'all' ? s.oi : 0)) * g * mult * x.px * x.px * 0.01;
       s.b += +r[8] || 0; s.s += +r[9] || 0; s.u += +r[10] || 0;
     }
     for (const k of by.values()) for (const cp of 'CP') { const s = k[cp]; s.buy[i] = s.b; s.sell[i] = s.s; s.unk[i] = s.u; }
@@ -83,8 +85,8 @@ export function flow(d, i) {
   return { calls: d.buyC[i] - d.sellC[i], puts: d.buyP[i] - d.sellP[i], known: all > 0 ? known / all : null };
 }
 
-/** The strikes worth drawing: those within `pad` points of the day's path. */
-export function inView(d, pad = 20) { const lo = Math.min(...d.px) - pad, hi = Math.max(...d.px) + pad; return d.strikes.filter(k => k.K >= lo && k.K <= hi); }
+/** The strikes worth drawing: those within `pad` points of the day's path (20 on the S&P). */
+export function inView(d, pad = d.px[0] * 0.0027) { const lo = Math.min(...d.px) - pad, hi = Math.max(...d.px) + pad; return d.strikes.filter(k => k.K >= lo && k.K <= hi); }
 export const holes = d => d.t.slice(1).map((b, k) => ({ i: k, a: d.t[k], b })).filter(g => g.b - g.a > HOLE_MIN * 60e3);
 
 export const money = v => (!Number.isFinite(v) ? '–' : v >= 1e9 ? `$${(v / 1e9).toFixed(2)}bn` : v >= 1e6 ? `$${Math.round(v / 1e6)}m` : `$${Math.round(v / 1e3)}k`);

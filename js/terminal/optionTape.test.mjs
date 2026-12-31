@@ -54,6 +54,12 @@ test('days are weekdays, newest first, never before the first recording; holes l
   const d = C.buildTape([0, 1, 7].map(i => ({ t: at(i), spot: 7000, rows: [row('C', 7000, 5)] }))); assert.equal(C.holes(d).length, 1);
 });
 
+test('each market has its own first day and dollars a point', () => {
+  const m = [{ t: '2027-01-04T14:40:00Z', spot: 27000, rows: [['NQ270104C27000000', 1, 1.1, 1, 10, 0, 0.2, 0.001, 0, 0, 0]] }];
+  assert.ok(Math.abs(C.buildTape(m, { mult: C.MARKETS.NQ.mult }).calls[0] - 10 * 0.001 * 20 * 27000 * 270) < 1);
+  assert.deepEqual(C.daysTo('2026-12-31', C.MARKETS.NQ.first), []); assert.deepEqual(C.daysTo('2027-01-04', C.MARKETS.NQ.first), ['2027-01-04']);
+});
+
 test('the panel says it is not a forecast, that sides are estimated and that it runs late', () => {
   const src = fs.readFileSync(new URL('./optionTapeView.js', import.meta.url), 'utf8');
   for (const s of ['not where price goes next', '42% of the time, against 41%', 'Bought and sold are estimates', '10 minutes behind the market']) assert.ok(src.includes(s), s);
