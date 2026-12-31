@@ -29,10 +29,11 @@ export const OVER = { live: 'since the last close', 1: 'over the last day', 5: '
 
 const side = e => { const p = PLAIN[e?.key]; if (!p || !(e.dir === 'up' || e.dir === 'down')) return null; const up = (e.dir === 'up') !== !!p[2]; return { name: p[0], many: !!p[1], up }; };
 const did = x => `${x.name} ${x.many ? 'have' : 'has'} ${x.up ? 'risen' : 'fallen'}`;
+const dayMon = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 /** One link in a sentence, or null when either end has no plain name or no move. */
 export function linkSay(l) {
   const a = side(l.a), b = side(l.b); if (!a || !b || !['holding', 'broken'].includes(l.verdict)) return null;
-  return { id: l.id, ok: l.verdict === 'holding', text: `${cap(did(a))} ${l.verdict === 'holding' ? (a.up === b.up ? 'and' : 'while') : 'yet'} ${did(b)}.`, how: HOW[l.id] ?? '' };
+  return { id: l.id, ok: l.verdict === 'holding', text: `${cap(did(a))} ${l.verdict === 'holding' ? (a.up === b.up ? 'and' : 'while') : 'yet'} ${did(b)}${/^\d{4}-\d\d-\d\d/.test(l.alignedTo ?? '') ? ` (to ${dayMon(l.alignedTo.slice(0, 10))})` : ''}.`, how: HOW[l.id] ?? '' };
 }
 /** The tab's answer: { lead, together, against, quiet } from evaluated links. usual = usualBreaks()'s { lo, hi } or null. */
 export function chainStory(links, win, usual = null) {

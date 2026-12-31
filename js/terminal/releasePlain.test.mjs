@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { kindOf, releaseSay, sayOnce, nextSay } from './releasePlain.js';
 const r = (country, event, o = {}) => ({ country, event, key: country + event, ms: 1000, impact: 'high', ...o });
 test('each kind of release says which way it usually pushes its own currency, and the ones that work in reverse say so', () => {
-  assert.match(releaseSay(r('US', 'CPI y/y')), /^Higher than expected usually helps the dollar: the Fed is then less likely to cut/); assert.match(releaseSay(r('DE', 'HICP m/m')), /the euro: the ECB/);
+  assert.match(releaseSay(r('US', 'CPI y/y')), /^Higher than expected usually helps the dollar: it pushes the Fed towards higher rates/); assert.match(releaseSay(r('DE', 'HICP m/m')), /the euro: it pushes the ECB/);
   assert.match(releaseSay(r('GB', 'Unemployment Rate')), /in reverse.*hurts the pound/); assert.match(releaseSay(r('US', 'Unemployment Claims')), /more claims/); assert.equal(kindOf(r('US', 'Average Hourly Earnings m/m')), 'wages');
   assert.equal(kindOf(r('AU', 'RBA Meeting Minutes')), 'minutes'); assert.equal(kindOf(r('CA', 'BoC Interest Rate Decision')), 'decision'); assert.match(releaseSay(r('CN', 'Manufacturing PMI')), /Australian dollar/);
 });

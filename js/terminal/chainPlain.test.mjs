@@ -9,6 +9,8 @@ test('a link is said as it moved, and a pair quoted the other way round names th
   assert.equal(linkSay(l('oil-usdcad', 'oil', 'up', 'usdcad', 'down', 'holding')).text, 'Oil has risen and the Canadian dollar has risen.');
   assert.equal(linkSay(l('us2y-dxy', 'us2y', 'up', 'dxy', 'down', 'broken')).text, 'US two-year yields have risen yet the dollar has fallen.');
   assert.equal(linkSay(l('dxy-gold', 'dxy', 'up', 'gold', 'down', 'holding')).text, 'The dollar has risen while gold has fallen.'); assert.equal(linkSay(l('oil-bei', 'oil', 'up', 'bei', null, 'quiet')), null);
+  // judged to an earlier common day: said, because the diagram's chips show each market's own latest move
+  assert.equal(linkSay({ ...l('us2y-dxy', 'us2y', 'up', 'dxy', 'up', 'holding'), alignedTo: '2026-12-24' }).text, 'US two-year yields have risen and the dollar has risen (to 24 Dec).');
 });
 test('the lead counts what the diagram counts, and says when a number of breaks is normal', () => {
   const xs = [l('dxy-gold', 'dxy', 'up', 'gold', 'down', 'holding'), l('oil-bei', 'oil', 'down', 'bei', 'down', 'holding'), l('us2y-dxy', 'us2y', 'up', 'dxy', 'down', 'broken'), { ...l('vix-usdjpy', 'vix', 'up', 'usdjpy', 'up', 'quiet'), background: true }];

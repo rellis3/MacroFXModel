@@ -4,10 +4,11 @@
 // (js/terminal/homeMoveView.js). It says nothing about how a release will come in. A release it has no rule for gets no line, never a guess.
 // Pure: no DOM, no fetch. Tested in releasePlain.test.mjs.
 const AREA = { EU: 'EUR', EA: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', US: 'USD', GB: 'GBP', UK: 'GBP', JP: 'JPY', AU: 'AUD', NZ: 'NZD', CA: 'CAD', CH: 'CHF', CN: 'CNY' };
+const PLACE = { EU: 'euro-area', EA: 'euro-area', DE: 'German', FR: 'French', IT: 'Italian', ES: 'Spanish', US: 'US', GB: 'UK', UK: 'UK', JP: 'Japanese', AU: 'Australian', NZ: 'New Zealand', CA: 'Canadian', CH: 'Swiss', CN: 'Chinese' };
 const NAME = { USD: 'the dollar', EUR: 'the euro', GBP: 'the pound', JPY: 'the yen', AUD: 'the Australian dollar', NZD: 'the New Zealand dollar', CAD: 'the Canadian dollar', CHF: 'the franc' };
 const BANK = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', AUD: 'the RBA', NZD: 'the RBNZ', CAD: 'the Bank of Canada', CHF: 'the SNB' };
 const RULES = [
-  ['minutes', /minutes|meeting accounts|summary of opinions/i], ['speech', /speaks|speech|testif|press conference/i],
+  ['minutes', /minutes|meeting accounts|summary of monetary policy|summary of opinions/i], ['speech', /speaks|speech|testif|press conference/i],
   ['decision', /rate decision|interest rate|bank rate|cash rate|overnight rate|policy rate|federal funds|refinancing rate|deposit facility|fomc statement|monetary policy statement/i],
   ['claims', /jobless claims|initial claims|continuing claims|claimant count|unemployment claims/i], ['unemp', /unemployment/i],
   ['wages', /earnings|wage|employment cost/i], ['jobs', /payroll|employment change|adp|jolts|job openings/i],
@@ -24,9 +25,9 @@ export function releaseSay(r) {
   const c = NAME[cc], b = BANK[cc], B = b[0].toUpperCase() + b.slice(1);
   return { decision: `Higher rates, or a hint of them, usually lift ${c}. If the decision is expected, the words matter more than the number.`,
     minutes: `Shows how ${b} is thinking. More worry about inflation usually helps ${c}.`, speech: `A hint of higher rates usually helps ${c}; a hint of cuts usually hurts it.`,
-    infl: `Higher than expected usually helps ${c}: ${b} is then less likely to cut rates.`, wages: `Faster pay growth usually helps ${c}: it feeds inflation, so ${b} is less likely to cut.`,
-    jobs: `More jobs than expected usually helps ${c}: a strong economy gives ${b} less reason to cut.`, unemp: `Works in reverse: a higher rate means a weaker economy, which usually hurts ${c}.`,
-    claims: `Works in reverse: more claims mean a weaker jobs market, which usually hurts ${c}.`, growth: `Stronger than expected usually helps ${c}: a growing economy gives ${b} less reason to cut.`,
+    infl: `Higher than expected usually helps ${c}: it pushes ${b} towards higher rates.`, wages: `Faster pay growth usually helps ${c}: it feeds inflation, which pushes ${b} towards higher rates.`,
+    jobs: `More jobs than expected usually helps ${c}: a strong economy lets ${b} keep rates high.`, unemp: `Works in reverse: a higher rate means a weaker economy, which usually hurts ${c}.`,
+    claims: `Works in reverse: more claims mean a weaker jobs market, which usually hurts ${c}.`, growth: `Stronger than expected usually helps ${c}: a growing economy lets ${b} keep rates high.`,
     trade: `Selling more abroad helps ${c} slowly; on the day it rarely moves much.`, homes: `Shows how much high rates are hurting. ${B} watches it, but it rarely moves ${c} much.`,
     stocks: 'More oil in storage than expected usually pushes oil down, and the Canadian dollar with it.' }[k];
 }
@@ -39,6 +40,6 @@ export function sayOnce(rows, day) {
 /** The tab's answer: the next release that matters. rows: calendar rows in any order; when(ms): the time in words. */
 export function nextSay(rows, now, when) {
   const up = (rows ?? []).filter(r => r.ms > now && r.impact === 'high' && r.status !== 'released').sort((a, b) => a.ms - b.ms), r = up[0]; if (!r) return null;
-  const also = up.filter(x => x !== r && x.ms === r.ms && x.country === r.country).length, name = `${r.country} ${r.label ?? r.event}`;
+  const also = up.filter(x => x !== r && x.ms === r.ms && x.country === r.country).length, name = `${PLACE[r.country] ?? r.country} ${r.label ?? r.event}`;
   return { head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), days: (r.ms - now) / 864e5 };
 }

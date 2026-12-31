@@ -97,8 +97,9 @@ export function plainLead(o) {
   const crowd = f?.crowded ? `Big funds are heavily ${f.side} compared with the last three years. If price goes against them they may have to ${f.side === 'long' ? 'sell' : 'buy back'}, which can make that move faster.` : f ? `Big funds are net ${f.side}, but not to an extreme.` : '';
   const dear = s?.side ? `Traders are paying more to protect against a ${s.side === 'puts' ? 'fall' : 'rise'} than a ${s.side === 'puts' ? 'rise' : 'fall'}.` : '';
   if (crowd || dear) out.push({ key: 'crowd', text: [crowd, dear].filter(Boolean).join(' ') });
-  const w = [H.put, H.call].filter(Boolean).sort((a, b) => a.price - b.price).map(x => `${px(x.price, d)} (${fin(x.pct) ? sgPct(x.pct) : '\u2013'})`);
-  if (w.length) out.push({ key: 'walls', text: `The biggest option strike${w.length === 1 ? ' is' : 's are'} ${w.join(' and ')}: worth watching, but price often goes straight through.` });
+  // a strike further off than options price to the main expiry is not worth a reader's morning: it stays in the figures
+  const near = x => !fin(x.pct) || !fin(em?.pct) || Math.abs(x.pct) <= em.pct, w = [H.put, H.call].filter(x => x && near(x)).sort((a, b) => a.price - b.price).map(x => `${px(x.price, d)} (${fin(x.pct) ? sgPct(x.pct) : '\u2013'})`);
+  if (w.length) out.push({ key: 'walls', text: `The biggest option strike${w.length === 1 ? ' in reach is' : 's are'} ${w.join(' and ')}: worth watching, but price often goes straight through.` });
   return out;
 }
 
