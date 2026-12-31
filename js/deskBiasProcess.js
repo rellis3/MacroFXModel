@@ -21,7 +21,8 @@ import { marketView, RISK_ROLE, CCYS } from './biasEngine.js';
 import { checkpointed } from './deskRun.js';
 
 export const PROCESS_VERSION = 'desk-bias-process-v1';
-export const AI_PROMPT_VERSION = 'process-ai-v1';
+// v2 (2026-12-31, owner): rule 8, vol and range are size only; the reply check refuses a side chosen on size fields alone
+export const AI_PROMPT_VERSION = 'process-ai-v2';
 /** The scored universe (bias scoreboard instruments, by the desk's names). */
 export const PROCESS_MARKETS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'GBPJPY', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'US30'];
 export const OANDA = { EURUSD: 'EUR_USD', GBPUSD: 'GBP_USD', USDJPY: 'USD_JPY', AUDUSD: 'AUD_USD', NZDUSD: 'NZD_USD', USDCAD: 'USD_CAD', USDCHF: 'USD_CHF',
@@ -394,6 +395,7 @@ Rules:
 5. conviction is an integer 1-5 (5 = strongest). For NEUTRAL give 1.
 6. reason: at most 2 sentences, naming the pack fields you used. Quote no number that is not in the pack.
 7. When the evidence is mixed or thin, ACCEPT. Overriding is the exception.
+8. Vol and range are size only (owner rule 2026-12-31). The vol regime (regime.vol), the day's range lines and how much of the range is used (range.*), and any vol forecast, gap or big-move odds say how big, never which way. They may lower conviction or move the call to NEUTRAL (stand aside); they may never be the reason to give a side or to swap BULLISH and BEARISH. A side needs macro, structure, positioning, event or risk-regime fields.
 
 Reply with ONE JSON object and nothing else:
 {"decision":"ACCEPT"|"OVERRIDE","dir":"BULLISH"|"BEARISH"|"NEUTRAL","conviction":1-5,"reason":"...","invalidation":number|null}`;
@@ -403,6 +405,16 @@ export const promptOf = pack => `Pack (${AI_PROMPT_VERSION}):\n${JSON.stringify(
 /** Words that tie a reason to the pack (a field or layer name). */
 const FIELD_WORDS = ['event', 'pending', 'later', 'release', 'regime', 'risk', 'vol', 'smile', 'macro', 'score', 'driver', 'coverage', 'structure', 'w1', 'd1', 'h4', 'weekly', 'daily',
   'swing', 'break', 'bos', 'trend', 'positioning', 'cot', 'crowd', 'range', 'p50', 'p75', 'sigma', 'σ', 'history', 'calls', 'invalidation', 'system', 'conviction', 'engine'];
+/** Size-only words (owner rule 2026-12-31): vol, range and sigma fields say how big, never which way. */
+const SIZE_WORDS = ['vol', 'range', 'p50', 'p75', 'sigma', 'σ', 'used', 'big-move', 'gap'];
+/** True when an override gives a new side (not NEUTRAL, not the system's) and its reason names only size fields. */
+export function sideFromSizeOnly(reason, sysDir, dir) {
+  if (dir === 'NEUTRAL' || dir === sysDir) return false;
+  // phrases that name a size field through a direction word (regime.vol, the vol regime, the daily range) count as size;
+  // the recheck's reaction.moveSigma is the signed move after a release, a direction field
+  const low = String(reason ?? '').toLowerCase().replace(/regime\.vol\w*|vol(?:atility)?\s+regime|regime\s+(?:is\s+)?(?:calm|high|normal)|daily\s+range|day's\s+range/g, ' vol ').replace(/movesigma/g, ' release ');
+  return SIZE_WORDS.some(w => low.includes(w)) && !FIELD_WORDS.filter(w => !SIZE_WORDS.includes(w)).some(w => low.includes(w));
+}
 const numsIn = s => (String(s).match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number).filter(Number.isFinite);
 const sentences = s => String(s).split(/(?<=[.!?])\s+(?=[A-Z(])/).filter(x => x.trim()).length;
 const sameLevel = (a, b) => fin(a) && fin(b) && Math.abs(a - b) <= Math.max(1e-9, Math.abs(b) * 1e-9);
@@ -443,6 +455,7 @@ export function validateAiReply(o, pack) {
     if (fin(inv) && !sameLevel(inv, pack?.invalidation?.level)) errors.push('ACCEPT must keep the system invalidation (or give null)');
   }
   if (o.decision === 'OVERRIDE' && o.dir === sys.dir && o.conviction === sysConv) errors.push('OVERRIDE changes nothing: give ACCEPT');
+  if (o.decision === 'OVERRIDE' && DIRS.includes(o.dir) && reason && sideFromSizeOnly(reason, sys.dir, o.dir)) errors.push('rule 8: vol and range are size only; they can lower conviction or stand aside, never give a side');
   if (errors.length) return { ok: false, errors };
   const value = { decision: o.decision, dir: o.dir, conviction: o.dir === 'NEUTRAL' ? null : o.conviction, reason,
     invalidation: o.dir === 'NEUTRAL' ? null : fin(inv) ? inv : o.decision === 'ACCEPT' || o.dir === sys.dir ? pack?.invalidation?.level ?? null : null };

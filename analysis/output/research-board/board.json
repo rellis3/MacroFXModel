@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -70,6 +70,34 @@
   }
  ],
  "cards": [
+  {
+   "id": "implied-term-dislocation",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "S&P implied term-structure gaps as a size input: underpowered on daily history",
+   "theory": "C.OG's dislocation idea on the options market's own curve: short- vs longer-dated implied vol (VIX9D / VIX / VIX3M / VIX6M) as a next-day size input beyond recent realised vol.",
+   "why": "Owner 31 Dec: implied-vol history and power check only, after the volume-time CONTEXT verdict.",
+   "objective": "Find out whether daily S&P history can detect an effect the size of the intraday gaps (+0.3 to +1.0%).",
+   "steps": [
+    {
+     "t": "History check: S&P daily passes (VIX9D from 2011); NQ and euro partial; gold none; intraday none (31 Dec)."
+    },
+    {
+     "t": "Power run, random columns and planted signal, no implied feature read: 1,484 test days; power 3/8/20/38% at +0.3/+0.6/+1.0/+2.0%; 80% not reached at +2.0% (31 Dec)."
+    },
+    {
+     "t": "Owner 31 Dec: banked UNDERPOWERED, no real run."
+    }
+   ],
+   "outcome": "UNDERPOWERED: the daily S&P sample cannot detect an effect below about +2%. No estimate of the implied effect exists, either way. Reopen only with intraday implied, a much longer term-structure history, or a test declared large-effect-only up front.",
+   "log": [
+    [
+     "2026-12-31",
+     "Power run done (no implied feature read); banked UNDERPOWERED on the owner's yes. Prereg forge/IMPLIED_TERM_DISLOCATION_PREREG.md; results analysis/output/implied-term-dislocation/RESULTS.md."
+    ]
+   ]
+  },
   {
    "id": "vts-closures-2026-12-30",
    "programme": "Vol term structure",

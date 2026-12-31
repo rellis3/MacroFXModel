@@ -58,3 +58,10 @@ Script `scripts/implied-term-dislocation/power_daily.py`, seed 20261231; outputs
 
 The detectable effect at 80% power is above +2.0% at both widths. The intraday gaps effect (the size this study hoped to
 find) was +0.3 to +1.0%. A real run under the pass rule above would be UNDERPOWERED for any effect of that size.
+
+## Amendments
+
+**A1 (2026-12-31, POST-HOC: power results seen; demotes only).** Owner 2026-12-31: "Yes, bank it as underpowered."
+The full pre-registration and the real run are not written. No implied-vol feature was ever read, so there is no estimate
+of the implied effect in either direction. Reopen only with intraday implied history, a materially longer term-structure
+history, or a test stated up front as large-effect only (crisis / event regimes).

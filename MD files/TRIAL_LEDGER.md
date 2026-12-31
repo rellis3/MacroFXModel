@@ -10,15 +10,15 @@ Generated 2026-12-31.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **924** |
+| claims tested (validated + null + underpowered) | **925** |
 | validated | 218 |
 | null | 396 |
-| underpowered | 310 |
+| underpowered | 311 |
 | context (base rates, descriptions: not counted as tests) | 130 |
-| pre-registrations with no banked verdict (below) | 40 |
+| pre-registrations with no banked verdict (below) | 39 |
 
-**What the count says (Lesson 02 §05).** If none of the 924 claims were real, tests at the usual 5% size would still pass
-about **46.2** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 925 claims were real, tests at the usual 5% size would still pass
+about **46.3** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
 **roughly 46 of the 218 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -1079,6 +1079,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-30 | es-strike-sold | positioning | null | forge/ES_STRIKE_CONCENTRATION_PREREG.md |
 | 2026-12-30 | reach-chosen-sigma | volatility | validated | forge/REACH_CHOSEN_SIGMA_PREREG.md |
 | 2026-12-30 | vol-surface-volume-time | volatility | context | forge/VOL_SURFACE_VOLUME_TIME_PREREG.md |
+| 2026-12-31 | implied-term-dislocation | volatility | underpowered | forge/IMPLIED_TERM_DISLOCATION_PREREG.md |
 | 2026-12-31 | macro-lean-backtest-5d | price | null | forge/MACRO_LEAN_BACKTEST_PREREG.md |
 | 2026-12-31 | macro-lean-backtest-sameday | price | null | forge/MACRO_LEAN_BACKTEST_PREREG.md |
 
@@ -1094,7 +1095,6 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/EMA_9_20_CROSS_3M_OOT_PREREG.md`: ema-9-20-cross-3m-oot — the same 9/20 EMA cross on ten years of index M1
 - `forge/ES_OPTION_SIZE_FORWARD_PREREG.md`: es-option-size-forward: does the price of same-day S&P options keep beating the site's range forecasts on days
 - `forge/HEDGING_PLAN_OI_PREREG.md`: HEDGING PLAN, OI-LEVEL VERSION: do orders on the OI map's own levels do better than orders on the forecast lin
-- `forge/IMPLIED_TERM_DISLOCATION_PREREG.md`: implied-term-dislocation — does the S&P options market's own short- vs longer-dated implied vol add to next-da
 - `forge/LADDER_V2_FAIR_RERUN_PREREG.md`: ladder-v2-fair-rerun — does the chosen sigma still beat the live sigma when no arm defines the regime groups?
 - `forge/LEVEL_SCENARIO_SHADOW_PREREG.md`: S3 shadow: level scenarios, live reach / which-first / time (registered 2026-10-11, before any live session is
 - `forge/LINE_POKE_SIZE_NQ_6E_PREREG.md`: line-poke-size-nq-6e: Jordan's poke-size task on NQ and 6E (gold was done in `gold-line-poke-size`)
