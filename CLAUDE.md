@@ -74,6 +74,8 @@ every push after yours fails as well.
    echo "x 0 refs/heads/main 0" | sh .githooks/pre-push
    ```
    On a clone with `git config core.hooksPath .githooks` this runs automatically on `git push` to main.
+   Since 2026-12-31 it also runs the tests of the files being pushed (the test beside each changed file and every test that imports it),
+   up to 60 extra, in about 3 to 4 minutes. On 29-30 Dec main was red for 20 hours on wording tests that were never run before the push.
    Cloud sessions don't have that git hook, but `.claude/settings.json` now carries a `PreToolUse` hook that runs the same
    guard before any `git push`, on any branch, and blocks the push if it fails. The session branch is covered too, because
    merging its PR is the deploy. Nothing to remember.
