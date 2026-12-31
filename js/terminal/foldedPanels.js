@@ -9,9 +9,9 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
-  { surface: 'panel.macro.ratesnight', tab: 'Macro \u203a Curve & yields', hash: '#macro/rates', title: 'Rates overnight', state: 'folded', date: '2026-12-31',
+  { surface: 'panel.macro.ratesnight', tab: 'Rates \u203a Curve & yields', hash: '#macro/rates/ratesnight', title: 'Rates overnight', state: 'folded', date: '2026-12-31',
     why: 'Curve ran nine sections of basis points in the open. It now opens on the curve, the gaps to the US and what the 10-year is made of; the overnight table is one press away (since 30 Dec its rows without today\'s print sit behind a second press inside it).', asked: '31 Dec 2026: "Yeah fix all you suggest" (simplify Options, Curve and Changed).' },
-  { surface: 'panel.macro.realyields', tab: 'Macro \u203a Curve & yields', hash: '#macro/rates', title: 'Real-yield layer: TIPS, breakevens and Australia\'s indexed bond', state: 'folded', date: '2026-12-31',
+  { surface: 'panel.macro.realyields', tab: 'Rates \u203a Curve & yields', hash: '#macro/rates/realyields', title: 'Real-yield layer: TIPS, breakevens and Australia\'s indexed bond', state: 'folded', date: '2026-12-31',
     why: 'The two bars above it already split the 10-year into real yield and expected inflation; the table behind them is one press away.', asked: '31 Dec 2026: "Yeah fix all you suggest" (simplify Options, Curve and Changed).' },
   { surface: 'panel.pair.fromhere', tab: 'Markets \u203a Pair', hash: '#pair', title: 'What usually happens from here', state: 'folded', date: '2026-12-31',
     why: 'Pair repeated the same three releases in up to four places. The page now opens on the story, the levels and the chart; the past odds are one press away.', asked: 'No dated request found in the code.' },
