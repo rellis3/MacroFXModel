@@ -12,6 +12,7 @@ const git = (...a) => execFileSync('git', ['-c', 'core.quotepath=off', ...a], { 
 
 // One line per folder. A folder's own README.md is used when it is not listed here.
 const DESCRIPTIONS = {
+  archive: 'Retired folders and files, kept for history (archive/README.md says what each was). Nothing live imports them',
   js: 'The live server\'s modules: core layers (js/core), terminal tabs (js/terminal), Helix (js/jarvis), engines, tests beside each file',
   analysis: 'Research outputs (analysis/output/<slug>/RESULTS.md, results.json, QA.json) and analysis tools (study.mjs)',
   scripts: 'Research scripts (scripts/<slug>/), build and check tools (prepush_check, run_tests, bank_result, check_live)',
@@ -39,7 +40,6 @@ const DESCRIPTIONS = {
   pine: 'TradingView Pine scripts',
   nt8_bridge: 'NinjaTrader 8 bridge code',
   research: 'Research hub assets',
-  Chatgpt: 'Saved ChatGPT research directions and notes',
   'desk-reference': 'Desk reference material',
   fedwatch: 'FedWatch-style rate probability code',
   backtestSystem: 'Generic backtest system code',
@@ -61,10 +61,8 @@ const DESCRIPTIONS = {
   GlobalLiquidity: 'Global liquidity backtest core (old)',
   RegimeV4: 'HMM regime bot V4 (old)',
   RegimeV7: 'HMM regime bot V7 (old)',
-  TradingBot: 'Dynamic anchor paper bot (old)',
   YieldSpreadBot: 'Yield spread bot (old)',
   oi_vol_bot: 'OI vol bot (switched off)',
-  'Beta Idea': 'Beta stochastic control idea (README only)',
   DynAnchorBot: 'DynAnchor MT5 mean-reversion bot (old)',
   PatternBot: 'Pattern live bot (old)',
 };
@@ -130,7 +128,7 @@ out.push('"Last change" is the newest commit touching the folder in the last 90 
 out.push('| Folder | Files | Last change | What it is |', '|---|---:|---|---|');
 for (const r of rows) out.push(`| \`${esc(r.d)}\` | ${r.n} | ${r.lc || 'quiet'} | ${esc(r.desc || '(no description yet)')} |`);
 out.push('');
-const quiet = rows.filter(r => !r.lc || r.age > 60);
+const quiet = rows.filter(r => (!r.lc || r.age > 60) && r.d !== 'archive'); // archive/ is already retired
 out.push(`## Folders with no change in 60 days (${quiet.length})`, '');
 out.push('Candidates to review for archiving. Check imports, routes and guard tests before moving anything, and ask the owner first.', '');
 out.push(quiet.map(r => `\`${r.d}\` (${r.n})`).join(', ') || 'none', '');

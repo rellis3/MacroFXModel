@@ -25,7 +25,7 @@ Max Cole, Jay, Craig and other Colez Trades educators (the wider group; C.OG is 
 own lane). Owner, 2026-11-12: important, but less than C.OG. On top of the pass above:
 - Every claim gets a short verbatim quote and a speaker tag; never attribute it to C.OG.
 - Screen against their method as already written down (`MD files/GOLD_CHART_STRATEGY.md`, `max copier strategy.md`,
-  `jay_pivot_method.md`) and what tested it (ConfluenceBot zone verdict, `vmcResearch/`, `CONFLUENCE_RESULTS.md`,
+  `jay_pivot_method.md`) and what tested it (ConfluenceBot zone verdict, `archive/vmcResearch/`, `CONFLUENCE_RESULTS.md`,
   `live-range-confluence-book`, `daily-open-fib-retest`, `delta-at-line`). Say what the item adds beyond those docs.
 - Separate entry, management and bias claims; management claims are read against #27 in `RESEARCH_METHOD_LESSONS.md`.
 - Self-reported P&L / drawdown / "funded" numbers are not evidence; note them as self-report.

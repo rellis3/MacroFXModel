@@ -39,7 +39,7 @@
 
 **Trade (secondary):**
 - Fade at the line, stop b beyond, target b back (1R), time exit at the 22:00 close.
-- Cost = 2× the repo spread table, on the 21 instruments that have one (`vmcResearch/ext/feasibility.py`, `scripts/line_touch_wide/scan2.py`).
+- Cost = 2× the repo spread table, on the 21 instruments that have one (`archive/vmcResearch/ext/feasibility.py`, `scripts/line_touch_wide/scan2.py`).
 - Continuation is reported as the mirror image of the fade.
 
 ## Comparisons

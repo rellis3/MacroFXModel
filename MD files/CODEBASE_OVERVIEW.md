@@ -86,7 +86,7 @@ stack, session/VWAP anchors, trendline touches, and VuManChu Cipher B
 | **RegimeV7** | `RegimeV7/` | M30 bars, HTF (4×) confirmation gate, per-trade config-hash audit log |
 | **MacroEquityBot** | `MacroEquityBot/` | Monthly-rebalanced 5-factor macro equity allocation (QQQ/SPY/IWM/TLT/DAX); see `MACRO_BOT_DESIGN.md` |
 | **DynAnchorBot** | `DynAnchorBot/` | EWMA-vol + EMA-slope counter-regime mean reversion on XAU/NAS100; Brownian-percentile anchors (backtest Calmar ~9.97) |
-| **TradingBot** | `TradingBot/` | OANDA-API paper version of the dynamic-anchor strategy |
+| **TradingBot** | `archive/TradingBot/` | OANDA-API paper version of the dynamic-anchor strategy |
 | **DecisionEngine** | `DecisionEngine/` | JS framework (not a bot): blends regime + vol forecast + COT into trade mode / participation / risk multiplier |
 
 ---
@@ -178,7 +178,7 @@ trade bias; `hmm5m-train.js` is the Baum-Welch trainer.
 Walk-forward, no-lookahead backtesters (`vol-backtest.html`,
 `weekly-vol-backtest.html`, `forecaster-backtest.html` + their JS engines and
 `VolRangeForecaster/vol_backtest.py`) fade limit orders at forecast levels and
-score win%/Sharpe/PF/DD. **`ForecasterOptimizer/`** is a numba-jitted Python
+score win%/Sharpe/PF/DD. **`archive/ForecasterOptimizer/`** is a numba-jitted Python
 port that random-searches ~600 configs/pair across 26 pairs, ranks by Calmar
 with a real-stop filter, and validates on a 2024–2026 holdout.
 
@@ -326,7 +326,7 @@ Live bots (Python + MT5)
   RegimeV2/           Regime follower — flagship (deployed)
   RegimeV4 V7/        Regime experiments (lab)
   MacroEquityBot/     Monthly macro equity allocation
-  DynAnchorBot/ TradingBot/  Dynamic-anchor mean reversion
+  DynAnchorBot/ archive/TradingBot/  Dynamic-anchor mean reversion
   DecisionEngine/     JS decision-permission framework
   backtestSystem/     Live MT5 trading loop (also backtestable)
 
@@ -334,11 +334,11 @@ Research / backtesters
   *-backtest.html     Self-contained HTML backtesters (see §7)
   system-*.html       P-series systematic strategies (§8)
   portfolioBacktest/  Cointegration stat-arb (Python)
-  VolRangeForecaster/ ForecasterOptimizer/  Vol forecasting + optimizer
+  VolRangeForecaster/ archive/ForecasterOptimizer/  Vol forecasting + optimizer
   RegimeOptimizer/    Optuna regime parameter search
   vix-vol-carry/ macro-regime-conditional/  Strategy-specific Python
   analysis/           Post-trade analytics
-  Zoo/                Misc experiments
+  archive/Zoo/                Misc experiments
 
 Infrastructure
   server.js           Node/Express server + monitoring + API

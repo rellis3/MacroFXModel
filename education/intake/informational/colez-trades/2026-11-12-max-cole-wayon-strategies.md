@@ -12,7 +12,7 @@
 **Same Max as the repo's "Max/Jay/Craig" gold method.** `MD files/GOLD_CHART_STRATEGY.md` (VA/POC, naked POCs, GP/.786/.886,
 hidden divergence, TP1 at 1R + breakeven), `MD files/max copier strategy.md` (impulse → LTF consolidation → VAL →
 hidden divergence → 3–5 entries) and `MD files/jay_pivot_method.md` (Jay) already write the method down; ConfluenceBot and
-`vmcResearch/` already tested it. This clip adds the fundamentals step, the nested-fib stacking, "divergence on the
+`archive/vmcResearch/` already tested it. This clip adds the fundamentals step, the nested-fib stacking, "divergence on the
 approach", the management (partials, trail, adding to winners) and his reasons. Most of it is ON FILE.
 
 ## Lesson

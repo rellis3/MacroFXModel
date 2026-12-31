@@ -2,7 +2,7 @@
 
 The shared RiskGuard, lifted verbatim from bot/regime_bot.py (which itself says
 "mirrors the RiskGuard in main.py"). One copy lived in regime_bot, RegimeV2, V7
-and DynAnchorBot plus an unwired safety/risk_gate.py — this is the single source.
+and DynAnchorBot plus an unwired archive/safety/risk_gate.py — this is the single source.
 
 Pure state machine: feed it the balance each cycle (`update_balance`) and ask
 `block_reason(balance, pair)` before trading; it returns a human string when

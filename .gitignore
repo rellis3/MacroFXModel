@@ -14,8 +14,8 @@ logs/vwap_trend_cross_mae_diagnostic_stdout.txt
 logs/vwapside_confluence_scope_stdout.txt
 education/jordan_trade_geometry/data/*.occurrences.json
 VolRangeForecaster/data/*.parquet
-vmcResearch/data/*.parquet
-vmcResearch/data/*.npy
+archive/vmcResearch/data/*.parquet
+archive/vmcResearch/data/*.npy
 VolRangeForecaster/data/m1/
 AnalogML/data/m1/
 # ...and the same path as a SYMLINK (a local dev convenience pointing at an
@@ -79,7 +79,7 @@ logs/gold_journal.jsonl
 logs/gold_trades.csv
 
 # Trading safety layer runtime state (kill switch / risk gate baselines)
-safety/state/
+archive/safety/state/
 GoldV2/logs/
 GoldV2/gold_v2_bot.log
 GoldV2/gold_v2_journal.jsonl

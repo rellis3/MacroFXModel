@@ -126,7 +126,7 @@
 ## LOW — latent / hygiene
 
 - **`compute_hurst`** ([`backtestSystem/indicators.py`](backtestSystem/indicators.py:199)): R/S with only ~4 scales is a coarse estimator; fine as a regime flag but don't read the exact value as meaningful.
-- **`OandaClient._parse_candles`** ([`TradingBot/dyn_anchor_bot.py`](TradingBot/dyn_anchor_bot.py:101)) uses `c is not raw[-1]` (identity on dicts) — fragile; use an index comparison.
+- **`OandaClient._parse_candles`** ([`archive/TradingBot/dyn_anchor_bot.py`](archive/TradingBot/dyn_anchor_bot.py:101)) uses `c is not raw[-1]` (identity on dicts) — fragile; use an index comparison.
 - **`pattern_scan.py` AUC alignment** ([`AnalogML/pattern_scan.py`](AnalogML/pattern_scan.py:197)): `won` and `margins_for_signal` are only aligned because every query guarantees forward runway; add an explicit length guard rather than relying on `if len(won) == len(margins...)`.
 - **`backtestSystem/risk.py`** [`position_size`](backtestSystem/risk.py:216): `sl_pips = sl_dist / pip` uses the same `pip` that `pip_value_per_lot` scales by — consistent, but the 0.01-lot floor means sub-minimum sizing is silently rounded up (fine for the floor, just be aware).
 - **`bot/backtest.py` stats mix gross and net**: after `apply_costs`, records it couldn't cost keep their journal-derived `win` flag, so `compute_stats` mixes gross and net rows ([`bot/backtest.py`](bot/backtest.py:436)). Should split them.

@@ -55,7 +55,7 @@ of selection fitted to the 2018–2023 training window.
 
 ### Fill & cost reality
 The engines (`volBacktestEngine.js`, `weeklyVolBacktestEngine.js`,
-`VolRangeForecaster/vol_backtest.py`, `ForecasterOptimizer/engine.py`) assume a
+`VolRangeForecaster/vol_backtest.py`, `archive/ForecasterOptimizer/engine.py`) assume a
 limit at `HL_75` fills the instant the daily high *touches* it, at the exact
 price, with **zero spread and zero commission**. Realistic costs (~1.5 pip
 spread + slippage over 500–1,000 trades) cost another ~0.25–0.4 Sharpe — enough
@@ -241,7 +241,7 @@ that chooses between them.
 ---
 
 *Figures quoted here come from the repository's own backtests and optimizer
-result files (`ForecasterOptimizer/results/`, `VOL_CALIBRATION_TRACKER.md`,
+result files (`archive/ForecasterOptimizer/results/`, `VOL_CALIBRATION_TRACKER.md`,
 `FORECASTER_OPTIMIZER_RESULTS_LOG.md`) and from direct reading of the engine
 code. The in-sample numbers are the system's own; the out-of-sample and
 fill/cost critiques are the substance of this review.*

@@ -8,7 +8,7 @@ the multiplicity counted, and a forward paper record is required before anything
 
 ## Cost model (fixed now)
 
-- **Round-trip spread in price units**, per instrument: `vmcResearch/ext/feasibility.py` SPREADS where listed (eurusd
+- **Round-trip spread in price units**, per instrument: `archive/vmcResearch/ext/feasibility.py` SPREADS where listed (eurusd
   0.00006, gbpusd 0.00009, usdjpy 0.007, audusd 0.00007, usdchf 0.00008, audjpy 0.010, gold 0.25, nq 1.0, spx 0.5, de30
   1.0, uk100 1.0, dow 2.0). Not listed, estimated from the nearest listed pair, flagged as estimates: cadjpy 0.012,
   chfjpy 0.014, euraud 0.00014, eurchf 0.00010, us2000 0.4.

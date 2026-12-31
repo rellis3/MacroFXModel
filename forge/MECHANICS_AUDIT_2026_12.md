@@ -254,7 +254,7 @@ planted-lookahead **and** pure-noise controls that must both pass before any cel
 
 ### Batch C returned (28 entries: older test books, events, macro, positioning) — 1 FAULT, 14 NOTE, 12 NOT A SIM, 1 CANNOT TELL
 Rows in `analysis/output/mechanics-audit/out_C.json`.
-- **FAULT `execution-gate` (line 3).** `vmcResearch/ext/feasibility.py:84-105`: the signal is computed from bar i's own close
+- **FAULT `execution-gate` (line 3).** `archive/vmcResearch/ext/feasibility.py:84-105`: the signal is computed from bar i's own close
   and the entry price **is that same close**. The outcome walk is clean (starts at i+1, both-barrier bars mark to close). This is
   the zero-latency variety, not future information; the checklist names the trigger bar's close, so it is recorded as a fault,
   and a re-grader may reasonably call it the conventional signal-close fill. Direction: gross slightly too high, which makes the

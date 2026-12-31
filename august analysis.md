@@ -99,7 +99,7 @@ Every hypothesis the repo has pursued, with its current evidential status.
 
 ## 3. The combined risk system (your MAE / stop-loss / risk-positioning hunch)
 
-**Your instinct is correct.** The pages that individually look thin — `position-sizer`, `sltp-distribution`, `giveback`, `backtest-exit-study`, `fill-realism`, `journal`, `reversion-proof`, plus `analysis/*.py` and `safety/` — are the disassembled parts of exactly **one pipeline**. Almost every joint between them already exists in prose (CLAUDE.md doctrine, LEGO docs) but not in code.
+**Your instinct is correct.** The pages that individually look thin — `position-sizer`, `sltp-distribution`, `giveback`, `backtest-exit-study`, `fill-realism`, `journal`, `reversion-proof`, plus `analysis/*.py` and `archive/safety/` — are the disassembled parts of exactly **one pipeline**. Almost every joint between them already exists in prose (CLAUDE.md doctrine, LEGO docs) but not in code.
 
 ### 3.1 The pipeline the parts imply
 
@@ -116,7 +116,7 @@ Every hypothesis the repo has pursued, with its current evidential status.
 (4) EXIT / GIVEBACK        giveback.html + bot_giveback.py + backtest-exit-study
         │                  = ONE excursion engine rendered three ways; chandelier trail is the
         ▼                  proven exit (converted fragile 3.45 → cost-robust 7.29 on the range book)
-(5) ACCOUNT BACKSTOP       safety/risk_gate.py + kill_switch.py — built, tested, WIRED INTO NOTHING
+(5) ACCOUNT BACKSTOP       archive/safety/risk_gate.py + kill_switch.py — built, tested, WIRED INTO NOTHING
         │                  (the −18.5R day, where the in-memory kill switch reset ~45×/run, is the cost of this gap)
         ▼
 (6) FEEDBACK LOOP          journal.html + trade_analyzer.py outcomes → currently go NOWHERE
@@ -137,7 +137,7 @@ Every hypothesis the repo has pursued, with its current evidential status.
 1. **A persisted per-pair MAE/MFE quantile table** — one store, written by one excursion engine, read by stops (JS *and* Python). Today MAE is computed ≥6 times and stored nowhere.
 2. **One stop spec**: `stop = max(noise floor from forecast P75 envelope, winners' MAE quantile)` per pair — replacing the three unrelated conventions currently in use (0.75σ grading rule, bot ATR, forecast-range multiple).
 3. **One sizing implementation** shared by `position-sizer.html` and `risk.py`, with the heat cap fed the *whole* book — including the five stale hedge-bot pair positions (open since 2026-06-26, no SL, one with `ticket_a == ticket_b`) that nothing currently counts. Reconcile or flatten those.
-4. **Wire the safety gate** (`safety/risk_gate.py`) in front of every live order. Everything else in the risk slice is analytics until an order actually passes through this gate. This is the keystone.
+4. **Wire the safety gate** (`archive/safety/risk_gate.py`) in front of every live order. Everything else in the risk slice is analytics until an order actually passes through this gate. This is the keystone.
 5. **Merge the three excursion surfaces** (giveback.html, bot_giveback.py, backtest-exit-study) into one "excursion & exit quality" page per bot, and validate its counterfactuals (bank-70%-of-peak, BE@1R, time-stops) with the purged walk-forward + deflated-Sharpe brick already sitting unused in `js/mve/validation.js`.
 6. **Close the journal loop**: closed trades (manual and bot) feed the MAE/MFE store.
 
@@ -172,7 +172,7 @@ The suite's real core is three things: **forecast-path** (the live cone with its
 | rank-ic.html | Do the stack's scores sort outcomes at all? | Spearman rank IC vs forward window, OOS, benchmark IC=0 | 4 | **KEEP** — cheapest honest first gate |
 | forecaster-backtest.html | Level backtest + random-search optimizer | EWMA λ=0.94, Feller 1.572/2.049; MAE-calibrated SLs; MFE-trail | 4 | **MERGE → ForecasterOptimizer** (viewer only) |
 | VolRangeForecaster/ | Canonical Python forecaster + backtest | EWMA→Feller/half-normal bands, per-class corrections, news multiplier; <1% MAE vs reference | 5 | **KEEP** — canonical engine + data store |
-| ForecasterOptimizer/ | 26-pair sweep, honest train/holdout | Numba port validated bit-identical; anti-fake-stop constraint; holdout best cadjpy Calmar 18.8 | 5 | **KEEP** — the only legitimate optimizer |
+| archive/ForecasterOptimizer/ | 26-pair sweep, honest train/holdout | Numba port validated bit-identical; anti-fake-stop constraint; holdout best cadjpy Calmar 18.8 | 5 | **KEEP** — the only legitimate optimizer |
 
 ### 4.2 Volatility suite (17 pages + 3 modules)
 
@@ -348,14 +348,14 @@ Only the **touch-motif family** has fold-consistent, costed, walk-forward eviden
 | Trade_Decision_Engine/ | Meta-labeling API: modelV1 logistic on 110,883 events, OOS Brier 0.2469 | 4 | **KEEP** — canonical per-event decision layer |
 | DecisionEngine/ | Session-level permission state machine | 3 | **KEEP** as dashboard permission banner |
 | ConfluenceBot/ | GoldV2 strategy generalized; honest ≥30-OOS rule | 4 | **KEEP (paper)** |
-| ContinuationBot/ | Only trend-continuation system; results.json present | 3 | **KEEP as research**; judge by its own OOS |
+| archive/ContinuationBot/ | Only trend-continuation system; results.json present | 3 | **KEEP as research**; judge by its own OOS |
 | DynAnchorBot/ | EWMA vol fade-to-open on trending days (Calmar 9.97 config) | 4 | **KEEP** |
-| TradingBot/ | older duplicate of DynAnchor | 2 | **CULL** |
+| archive/TradingBot/ | older duplicate of DynAnchor | 2 | **CULL** |
 | SessionResearch/ | session-cycle stats, walk-forward day-model; honest "mostly no" | 4 | **KEEP** — exemplary hygiene |
 | forge/ | randomized-level null harness (deliberate documented null) | 5 | **KEEP** — null reference |
 | pylego/ | shared brick library (instruments, sizing, risk_guard, broker, barrier_race, magics) | 5 | **KEEP** — the baseplate; migrate stragglers onto it |
 | cron-worker/ | CF cron Telegram proximity alerts | 4 | **KEEP** |
-| Zoo/ | docs-only shell — script itself gitignored/absent | 1 | **CULL or restore** |
+| archive/Zoo/ | docs-only shell — script itself gitignored/absent | 1 | **CULL or restore** |
 | server.js / _worker.js / server-analyser.js | Railway monolith (27k lines, six regime generations, 25 unbounded caches) / legacy CF worker (COT KV source of truth) / thin analyser server | 4 | **KEEP; decompose, don't delete** |
 
 ### 4.8 Hubs, dashboards, education, infra
@@ -391,7 +391,7 @@ Five genuine front-door competitors; the repo already decided twice: **index.htm
 | **vol-horse-race.html** | vol-forecast-bench | strict superset (8 models vs 2) |
 | **vol-research-book.html** | vol-forecast-research | book already subsumes the readout |
 | **vol-backtest-v2.html** | volatility-classifier-backtest.mjs (keep its pre-registration) | one canonical fade-vs-follow classifier test |
-| **ForecasterOptimizer/** | forecaster-backtest.html (as viewer) | Python port is bit-identical, faster, persists results |
+| **archive/ForecasterOptimizer/** | forecaster-backtest.html (as viewer) | Python port is bit-identical, faster, persists results |
 | **pooled-fade.html** | vumanchu-fade | pooled page is the proper validation of the same idea |
 | **cog FORWARD_LOG** | cog-signal-log records | one canonical forward record, page stays as entry UI |
 | **range-line-strategy.html** | range-fib-backtest (control arm) | stripped fade is its natural baseline |
@@ -411,7 +411,7 @@ Five genuine front-door competitors; the repo already decided twice: **index.htm
 
 ## 6. The cull list (move to `archive/`, update the 3 nav files)
 
-`forecast-replay.html` · `volatility-classifier-standalone.html` (can't even load data) · `volatility_classifier_standalone.py` (drift hazard) · `zscore-backtest.html` · `system-fx-carry.html` · `system-fx-momentum.html` · `system-credit-equity.html` · `system-yield-curve.html` · `gold-backtest.html` · `backtest.html` · `claude-backtest.html` · `indexv2.html` · `todayv2.html` · `Todayv3.html` · `macro-direction.html` (keep core + recorded null) · `rate-matrix.html` (unless kept as scorecard tile) · `Dax Base IFO System/` · `regime_classifier_mtf.py` · `TradingBot/` · `Zoo/` (or restore its missing script) · `hedge-signals.html` + `hedge-backtest.html` (after v2's A/B reproduces the comparison) · `macrofx-zone-backtest.html` (if its one run comes back null).
+`forecast-replay.html` · `volatility-classifier-standalone.html` (can't even load data) · `volatility_classifier_standalone.py` (drift hazard) · `zscore-backtest.html` · `system-fx-carry.html` · `system-fx-momentum.html` · `system-credit-equity.html` · `system-yield-curve.html` · `gold-backtest.html` · `backtest.html` · `claude-backtest.html` · `indexv2.html` · `todayv2.html` · `Todayv3.html` · `macro-direction.html` (keep core + recorded null) · `rate-matrix.html` (unless kept as scorecard tile) · `Dax Base IFO System/` · `regime_classifier_mtf.py` · `archive/TradingBot/` · `archive/Zoo/` (or restore its missing script) · `hedge-signals.html` + `hedge-backtest.html` (after v2's A/B reproduces the comparison) · `macrofx-zone-backtest.html` (if its one run comes back null).
 
 Also fix while culling: `MASTER_STRATEGY_DOCUMENTATION.md` / `Fib_STRATEGY_DOCUMENTATION.md` are byte-identical (make one a pointer); mark `PROJECT_MASTER_STATUS.md` superseded; reconcile the QMR verdict chain (`BACKTEST_INDEX.md` §3 and `TRADABILITY_REVIEW.md` §4 still cite the withdrawn Sharpe 1.18/1.63 numbers that `FIX_TRACKER.md` falsified).
 

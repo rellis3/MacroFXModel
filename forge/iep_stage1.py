@@ -20,7 +20,7 @@ from forge.iep_build import JOBS, OUT, SUM, cls_of, DISC_END
 
 RNG = np.random.default_rng(20261010)
 NPERM = 300
-# round-trip spread, price units (LINE_TOUCH_COST_PREREG / vmcResearch/ext/feasibility.py) ...
+# round-trip spread, price units (LINE_TOUCH_COST_PREREG / archive/vmcResearch/ext/feasibility.py) ...
 SPREAD_PX = {"EURUSD": 0.00006, "GBPUSD": 0.00009, "USDJPY": 0.007, "AUDUSD": 0.00007, "USDCAD": 0.00008, "USDCHF": 0.00008,
              "EURJPY": 0.010, "GBPJPY": 0.014, "AUDJPY": 0.010, "EURGBP": 0.00008, "GOLD": 0.25, "NQ": 1.0, "SPX500": 0.5,
              "US30": 2.0, "DE30": 1.0, "UK100": 1.0, "CADJPY": 0.012, "CHFJPY": 0.014, "EURAUD": 0.00014, "EURCHF": 0.00010,
