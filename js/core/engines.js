@@ -24,6 +24,7 @@ export const ENGINES = {
   'world-rates': E('/api/world-rates', 1, 'World rates and cycle', 72),
   'xccy-basis': E('/api/xccy-basis', 1, 'Cross-currency basis', 72),
   'tic-holders': E('/api/tic-holders', 1, 'US Treasury holders by country (TIC major foreign holders: latest month and the change over twelve; holdings by custody location, not flows)', 24 * 80, false),
+  'country-money': E('/api/country-money', 1, 'Who owes the world and who is owed: net position abroad, current account, foreign buying of shares and bonds, 13 economies (IMF and World Bank, quarterly)', 24 * 200, false),
   'em-gauges': E('/api/em-gauges', 1, 'EM carry gauges', 48),
   'china-em': E('/api/china-em', 1, 'China and emerging markets board (policy rates, China 10-year, inflation, exports, EM credit spreads)', 24 * 10, false),
   'credit-board': E('/api/credit-board', 1, 'Credit board (HY, IG, CCC spreads)', 48),

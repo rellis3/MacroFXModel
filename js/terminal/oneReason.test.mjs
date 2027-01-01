@@ -87,7 +87,7 @@ test('Currencies and Pair print Today\'s own sentence for a currency, word for w
   for (let k = 1; k <= DAYS; k += 10) {
     const i = day(k), T = Object.fromEntries(EIGHT.map(c => [c, plainWhy(why(c, { ...i, today: i.today[c], week: i.week[c], now }))]));
     for (const c of EIGHT) assert.ok(text(ccyStoryHtml(ccyStory(c, i))).includes(T[c]), `day ${k}: Currencies tells ${c} another way than Today: ${T[c]}`);
-    for (const [b, q] of PAIRS) { const t = text(storyHtml(pairStory({ ...i, inst: b + q, name: `${b}/${q}`, legs: [b, q] }))); for (const c of [b, q]) assert.ok(t.includes(T[c]), `day ${k}: the ${b}/${q} page tells ${c} another way than Today: ${T[c]}`); }
+    for (const [b, q] of PAIRS) { const t = text(storyHtml(pairStory({ ...i, inst: b + q, name: `${b}/${q}`, legs: [b, q] })).replace(/<\/?details[^>]*>/g, ''));   /* the full sentences sit behind the rope's "in full sentences" press since 2027-01-01 */ for (const c of [b, q]) assert.ok(t.includes(T[c]), `day ${k}: the ${b}/${q} page tells ${c} another way than Today: ${T[c]}`); }
   }
 });
 test('Rates never says yields fit a move Today blames on something else, or the reverse', () => {

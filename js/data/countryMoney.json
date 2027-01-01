@@ -1,0 +1,452 @@
+{
+ "ok": true,
+ "asOf": "2026-Q3",
+ "oldest": "2026-Q2",
+ "rows": [
+  {
+   "id": "US",
+   "ccy": "USD",
+   "name": "United States",
+   "n": "840",
+   "gdp": {
+    "usdBn": 30770,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": -23183.1,
+    "q": "2026-Q3",
+    "pct": -75.3,
+    "yearAgoBn": -22041
+   },
+   "cab": {
+    "usdBn": -1064.1,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": -3.5
+   },
+   "shares": {
+    "usdBn": 944.7,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": 3.1
+   },
+   "bonds": {
+    "usdBn": 924.2,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": 3
+   }
+  },
+  {
+   "id": "EA",
+   "ccy": "EUR",
+   "name": "Euro area",
+   "n": "276",
+   "gdp": {
+    "usdBn": 18067,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": 2215.7,
+    "q": "2026-Q2",
+    "pct": 12.3,
+    "yearAgoBn": 1537.6
+   },
+   "cab": {
+    "usdBn": 308.5,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 1.7
+   },
+   "shares": {
+    "usdBn": 518.5,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 2.9
+   },
+   "bonds": {
+    "usdBn": 779.4,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 4.3
+   }
+  },
+  {
+   "id": "GB",
+   "ccy": "GBP",
+   "name": "United Kingdom",
+   "n": "826",
+   "gdp": {
+    "usdBn": 4009,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": -260.4,
+    "q": "2026-Q2",
+    "pct": -6.5,
+    "yearAgoBn": -222.3
+   },
+   "cab": {
+    "usdBn": -115.7,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": -2.9
+   },
+   "shares": {
+    "usdBn": 49.7,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 1.2
+   },
+   "bonds": {
+    "usdBn": 208.1,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 5.2
+   }
+  },
+  {
+   "id": "JP",
+   "ccy": "JPY",
+   "name": "Japan",
+   "n": "392",
+   "gdp": {
+    "usdBn": 4435,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": 3269.4,
+    "q": "2026-Q3",
+    "pct": 73.7,
+    "yearAgoBn": 3573.5
+   },
+   "cab": {
+    "usdBn": 232.1,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 5.2
+   },
+   "shares": {
+    "usdBn": 87.9,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 2
+   },
+   "bonds": {
+    "usdBn": 101.1,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 2.3
+   }
+  },
+  {
+   "id": "CH",
+   "ccy": "CHF",
+   "name": "Switzerland",
+   "n": "756",
+   "gdp": {
+    "usdBn": 1044,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": 1217.9,
+    "q": "2026-Q2",
+    "pct": 116.7,
+    "yearAgoBn": 1206.8
+   },
+   "cab": {
+    "usdBn": 69,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 6.6
+   },
+   "shares": {
+    "usdBn": 2.1,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 0.2
+   },
+   "bonds": {
+    "usdBn": 5.2,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 0.5
+   }
+  },
+  {
+   "id": "CA",
+   "ccy": "CAD",
+   "name": "Canada",
+   "n": "124",
+   "gdp": {
+    "usdBn": 2321,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": 1458,
+    "q": "2026-Q3",
+    "pct": 62.8,
+    "yearAgoBn": 1318
+   },
+   "cab": {
+    "usdBn": -3.7,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": -0.2
+   },
+   "shares": {
+    "usdBn": -0.6,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": 0
+   },
+   "bonds": {
+    "usdBn": 178.9,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": 7.7
+   }
+  },
+  {
+   "id": "AU",
+   "ccy": "AUD",
+   "name": "Australia",
+   "n": "036",
+   "gdp": {
+    "usdBn": 1805,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": -438.9,
+    "q": "2026-Q2",
+    "pct": -24.3,
+    "yearAgoBn": -445.6
+   },
+   "cab": {
+    "usdBn": -64.5,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": -3.6
+   },
+   "shares": {
+    "usdBn": 22.2,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 1.2
+   },
+   "bonds": {
+    "usdBn": 140.2,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 7.8
+   }
+  },
+  {
+   "id": "NZ",
+   "ccy": "NZD",
+   "name": "New Zealand",
+   "n": "554",
+   "gdp": {
+    "usdBn": 264,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": -100.7,
+    "q": "2026-Q2",
+    "pct": -38.1,
+    "yearAgoBn": -127.1
+   },
+   "cab": {
+    "usdBn": -9.8,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": -3.7
+   },
+   "shares": {
+    "usdBn": 3.6,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 1.4
+   },
+   "bonds": {
+    "usdBn": 11.2,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 4.2
+   }
+  },
+  {
+   "id": "CN",
+   "ccy": "CNY",
+   "name": "China",
+   "n": "156",
+   "gdp": {
+    "usdBn": 19498,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": 3824.9,
+    "q": "2026-Q2",
+    "pct": 19.6,
+    "yearAgoBn": 3769.8
+   },
+   "cab": {
+    "usdBn": 824.3,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 4.2
+   },
+   "shares": {
+    "usdBn": 61.2,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 0.3
+   },
+   "bonds": {
+    "usdBn": -151.8,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": -0.8
+   }
+  },
+  {
+   "id": "IN",
+   "ccy": "INR",
+   "name": "India",
+   "n": "356",
+   "gdp": {
+    "usdBn": 3909,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": -226,
+    "q": "2026-Q2",
+    "pct": -5.8,
+    "yearAgoBn": -315
+   },
+   "cab": {
+    "usdBn": -28.2,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": -0.7
+   },
+   "shares": {
+    "usdBn": -39.3,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": -1
+   },
+   "bonds": {
+    "usdBn": 11.4,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 0.3
+   }
+  },
+  {
+   "id": "KR",
+   "ccy": "KRW",
+   "name": "South Korea",
+   "n": "410",
+   "gdp": {
+    "usdBn": 1882,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": 64,
+    "q": "2026-Q2",
+    "pct": 3.4,
+    "yearAgoBn": 1006.8
+   },
+   "cab": {
+    "usdBn": 266.2,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 14.1
+   },
+   "shares": {
+    "usdBn": -104.4,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": -5.5
+   },
+   "bonds": {
+    "usdBn": 48.6,
+    "q": "2026-Q2",
+    "from": "2025-Q3",
+    "pct": 2.6
+   }
+  },
+  {
+   "id": "MX",
+   "ccy": "MXN",
+   "name": "Mexico",
+   "n": "484",
+   "gdp": {
+    "usdBn": 1835,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": -637.6,
+    "q": "2026-Q2",
+    "pct": -34.7,
+    "yearAgoBn": -654.7
+   },
+   "cab": {
+    "usdBn": -7.5,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": -0.4
+   },
+   "shares": {
+    "usdBn": 1.9,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": 0.1
+   },
+   "bonds": {
+    "usdBn": 4.6,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": 0.2
+   }
+  },
+  {
+   "id": "BR",
+   "ccy": "BRL",
+   "name": "Brazil",
+   "n": "076",
+   "gdp": {
+    "usdBn": 2280,
+    "year": 2025
+   },
+   "net": {
+    "usdBn": -1312.7,
+    "q": "2026-Q2",
+    "pct": -57.6,
+    "yearAgoBn": -1070.2
+   },
+   "cab": {
+    "usdBn": -60.7,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": -2.7
+   },
+   "shares": {
+    "usdBn": -6.6,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": -0.3
+   },
+   "bonds": {
+    "usdBn": 23,
+    "q": "2026-Q3",
+    "from": "2025-Q4",
+    "pct": 1
+   }
+  }
+ ],
+ "note": "Net = what the country owns abroad less what it owes abroad. Current account, shares and bonds = the last four quarters added up; shares and bonds are net foreign buying. Percentages are of one year’s GDP. Slow background, never the reason for a day’s move, and not tested as a signal.",
+ "source": "IMF Balance of Payments and International Investment Position; World Bank GDP",
+ "builtAt": "2027-01-01T01:26:36.936Z"
+}

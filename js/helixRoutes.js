@@ -14,6 +14,7 @@ import { buildG10Rates, G10_KEYS, buildFundingBoard, FUNDING_KEYS, AUCTION_KEYS,
 import { buildWeek, buildWeekAhead, lastWeek, comingWeek, londonIso, REACT_KEYS, G10_2Y, releaseCandidates, releaseExplain, usualAt } from './jarvis/helixWeekCore.js';
 import { buildScenarios } from './core/releaseScenarios.js';
 import { loadBook } from './core/releaseBook.js';
+import { fetchCountryMoney } from './countryMoney.js';
 import { releaseHistory } from './releaseHistory.js';
 import { closuresBetween } from './marketCalendars.js';
 import { weekRatesFromCore } from './jarvis/helixConsistency.js';
@@ -59,6 +60,10 @@ export function mountHelixRoutes(app, deps) {
     let j = null; try { j = await r2GetJSON('archive/tables/tic/major_foreign_holders.json'); } catch (e) { j = null; }
     return { ...buildTicHolders(j?.rows ?? []), builtAt: new Date(now()).toISOString(), source: 'US Treasury TIC, major foreign holders (R2 archive/tables/tic, js/g10FreeCapture.js)' };
     }, 6 * 3600e3, { now });
+  // GET /api/country-money: who owes the world and who is owed, the yearly current account, and foreign buying of each country's shares and bonds (js/countryMoney.js; IMF and World Bank, quarterly).
+  // The Currencies picture and two map layers read it. Core: wrapped engine 'country-money'. A build that used the saved copy is asked again after an hour.
+  let moneyBad = 0; const moneySlot = slot(() => fetchCountryMoney({ now: now() }), 24 * 3600e3, { now, keepMs: 30 * 24 * 3600e3 });
+  const money = async () => { const j = await moneySlot(); if (j.saved && now() - moneyBad > 3600e3) { moneyBad = now(); return moneySlot({ force: true }); } return j; };
   const funding = slot(async () => {
     if (!r2Ok()) return { ok: false, error: 'R2 not configured' };
     const [series, auctions] = await Promise.all([seriesOf(FUNDING_KEYS), (async () => {
@@ -211,6 +216,7 @@ export function mountHelixRoutes(app, deps) {
   });
   app.get('/api/g10-rates', (_req, res) => send(res, g10()));
   app.get('/api/tic-holders', (_req, res) => send(res, tic(), 3600));
+  app.get('/api/country-money', (_req, res) => send(res, money(), 3600));
   app.get('/api/funding-board', (_req, res) => send(res, funding()));
   app.get('/api/vol-terrain', (_req, res) => send(res, terrain(), 120));
   app.get('/api/helix/roll-health', (_req, res) => send(res, rollHealth(), 120));
