@@ -1,0 +1,1356 @@
+// The QMR and COG v3 routes and their QMR-only helpers, retired 2027-01-01 (owner: plans/OWNER_DECISIONS.md "Retire the COG/QMR
+// replication work"). Kept as text, not run. The banked verdicts, preregs and results are where they were. Helpers other code
+// still uses (the COG shadow emitter, the COG signal log, Liquidity Gate) stayed in server.js.
+
+// ---- server.js: /api/nq-qmr/backtest
+app.get('/api/nq-qmr/backtest', async (req, res) => {
+  if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
+
+  const instrument = NQ_QMR_INSTRUMENTS.has(req.query.instrument) ? req.query.instrument : 'NAS100_USD';
+
+  const cfg = {};
+  for (const [k, def] of Object.entries(NQ_QMR_DEFAULTS)) {
+    if (typeof def === 'string') {
+      cfg[k] = req.query[k] ?? def;
+    } else {
+      cfg[k] = req.query[k] != null ? parseFloat(req.query[k]) : def;
+    }
+  }
+  cfg.showSystem2 = req.query.showSystem2 === 'true';
+  cfg.showSystem3 = req.query.showSystem3 === 'true';
+  cfg.showSystem4 = req.query.showSystem4 === 'true';
+  cfg.showControl = req.query.showControl === 'true';
+
+  // Compare only the tunables against their defaults — iterating cfg itself
+  // walked the showSystem*/showControl booleans too, and `Math.abs(false -
+  // undefined) < 0.001` is NaN < 0.001 = false, so isNasDefault was ALWAYS
+  // false and the 23h result cache never once served a hit.
+  const isNasDefault = instrument === 'NAS100_USD'
+    && !cfg.showSystem2 && !cfg.showSystem3 && !cfg.showSystem4 && !cfg.showControl
+    && Object.entries(NQ_QMR_DEFAULTS).every(([k, def]) =>
+      typeof def === 'string' ? cfg[k] === def : Math.abs(cfg[k] - def) < 0.001
+    );
+  if (isNasDefault && nqQmrResultCache.result && nqQmrResultCache.fetchedAt && Date.now() - nqQmrResultCache.fetchedAt < NQ_QMR_TTL_MS) {
+    return res.json({ ok: true, cached: true, ...nqQmrResultCache.result });
+  }
+
+  try {
+    const bars   = await _getNqQmrBars(instrument);
+    console.log(`[nq-qmr] ${bars.length} H1 bars (${instrument}) — running backtest`);
+    const result = _computeNqQmr(bars, cfg);
+    if (isNasDefault) { nqQmrResultCache.result = result; nqQmrResultCache.fetchedAt = Date.now(); }
+    res.json({ ok: true, cached: false, instrument, ...result });
+  } catch (err) {
+    console.error('[nq-qmr]', err.message);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// ---- server.js: /api/nq-qmr/m5-candles
+app.get('/api/nq-qmr/m5-candles', async (req, res) => {
+  if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
+  const { date } = req.query;
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return res.status(400).json({ ok: false, error: 'date param required (YYYY-MM-DD)' });
+  }
+  try {
+    const bars = await _fetchNqM5Day(date);
+    res.json({ ok: true, bars });
+  } catch (err) {
+    console.error('[nq-qmr m5]', err.message);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// ---- server.js: /api/qmr-v2/run
+app.post('/api/qmr-v2/run', express.json({ limit: '32kb' }), (req, res) => {
+  const body = req.body || {};
+  const instrument = QMR_V2_KEYS.has(body.instrument) ? body.instrument : 'nq';
+  const jobId = `qv2_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  qmrV2Jobs.set(jobId, { status: 'running', startedAt: Date.now(), phase: `Loading ${instrument} M1 parquet…` });
+  for (const [k, v] of qmrV2Jobs) if (Date.now() - v.startedAt > 45 * 60_000) qmrV2Jobs.delete(k);
+
+  (async () => {
+    try {
+      const packed = await loadM1ForPair(instrument);
+      qmrV2Jobs.get(jobId).phase = 'Resampling H1 for gates, walking exits on M1…';
+      const result = runQmrV2(packed, { ...body, instrument });
+      if (result.error) throw new Error(result.error);
+      qmrV2Jobs.set(jobId, { status: 'done', startedAt: qmrV2Jobs.get(jobId).startedAt, result: { ok: true, ...result } });
+      console.log(`[qmr-v2] ${jobId} ${instrument} gates=${result.config.gatesMode} side=${result.config.side} — ${result.trades.length} trades, sharpe ${result.stats.sharpe}`);
+    } catch (e) {
+      console.error('[qmr-v2]', e.message);
+      qmrV2Jobs.set(jobId, { status: 'error', error: e.message, startedAt: Date.now() });
+    }
+  })();
+
+  res.json({ ok: true, jobId });
+});
+
+// ---- server.js: /api/qmr-v2/status/:jobId
+app.get('/api/qmr-v2/status/:jobId', (req, res) => {
+  const j = qmrV2Jobs.get(req.params.jobId);
+  if (!j) return res.status(404).json({ ok: false, error: 'unknown jobId' });
+  res.json(j);
+});
+
+// ---- server.js: /api/nq-qmr/hold-to-target
+app.get('/api/nq-qmr/hold-to-target', async (req, res) => {
+  if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
+  try {
+    const instrument = NQ_QMR_INSTRUMENTS.has(req.query.instrument) ? req.query.instrument : 'NAS100_USD';
+    const maxDays = Math.min(Math.max(parseInt(req.query.maxDays) || 20, 1), 60);
+    // Overnight financing, % of NOTIONAL per night. Default ~4.5%/yr on the
+    // financed leg, a realistic retail index-CFD long rate. Applied per night
+    // per unit of notional, so at 3-5x leverage it compounds quickly.
+    const swapPctPerNight = req.query.swapPctPerNight != null ? parseFloat(req.query.swapPctPerNight) : 0.0123;
+    const cfg = {};
+    for (const [k, def] of Object.entries(NQ_QMR_DEFAULTS)) {
+      cfg[k] = typeof def === 'string' ? (req.query[k] ?? def)
+             : (req.query[k] != null ? parseFloat(req.query[k]) : def);
+    }
+    if (req.query.costPct == null) cfg.costPct = qmrCostFor(instrument);
+
+    const bars = await _getNqQmrBars(instrument);
+    const raw  = _computeNqQmr(bars, cfg);
+    const all  = [...bars].sort((a, b) => a.t.localeCompare(b.t));
+
+    const rows = [];
+    for (const t of raw.trades) {
+      const startIdx = all.findIndex(b => b.t.substring(0, 10) === t.date && Math.abs(b.o - t.entry) < 1e-9);
+      if (startIdx === -1) continue;
+      const dir = t.direction, stopPct = t.stopPct, lev = cfg.riskPct / stopPct;
+      const stopPx = dir === 'LONG' ? t.entry * (1 - stopPct / 100) : t.entry * (1 + stopPct / 100);
+      const tpPx   = dir === 'LONG' ? t.entry * (1 + cfg.tpPct / 100) : t.entry * (1 - cfg.tpPct / 100);
+      const lastDate = new Date(new Date(t.date + 'T00:00:00Z').getTime() + maxDays * 864e5)
+        .toISOString().substring(0, 10);
+
+      let exitPx = null, reason = 'TIMEOUT', nights = 0, gapped = false, prevDate = t.date;
+      for (let i = startIdx + 1; i < all.length; i++) {
+        const b = all[i];
+        const d = b.t.substring(0, 10);
+        if (d > lastDate) break;
+        if (d !== prevDate) { nights++; prevDate = d; }
+
+        // Gap check FIRST: if this bar opened through the stop, that is the
+        // fill. Never award the stop price to a trade that gapped past it.
+        if (dir === 'LONG'  && b.o <= stopPx) { exitPx = b.o; reason = 'STOP_GAP'; gapped = true; break; }
+        if (dir === 'SHORT' && b.o >= stopPx) { exitPx = b.o; reason = 'STOP_GAP'; gapped = true; break; }
+        if (dir === 'LONG'  && b.l <= stopPx) { exitPx = stopPx; reason = 'STOP'; break; }
+        if (dir === 'SHORT' && b.h >= stopPx) { exitPx = stopPx; reason = 'STOP'; break; }
+        if (dir === 'LONG'  && b.h >= tpPx)   { exitPx = tpPx;   reason = 'TP'; break; }
+        if (dir === 'SHORT' && b.l <= tpPx)   { exitPx = tpPx;   reason = 'TP'; break; }
+      }
+      if (exitPx == null) {
+        const lastBar = all.filter(b => b.t.substring(0, 10) <= lastDate).pop();
+        if (!lastBar) continue;
+        exitPx = lastBar.c;
+      }
+      const movePct = dir === 'LONG' ? (exitPx - t.entry) / t.entry * 100 : (t.entry - exitPx) / t.entry * 100;
+      const financing = swapPctPerNight * nights;
+      const ret = (movePct - cfg.costPct - (reason.startsWith('STOP') ? cfg.stopSlipPct : 0) - financing) * lev;
+      rows.push({ date: t.date, dir, reason, nights, gapped,
+                  movePct: +movePct.toFixed(3), financingPct: +financing.toFixed(4),
+                  ret: +ret.toFixed(3), eodRet: t.tradeReturn });
+    }
+    if (rows.length < 20) return res.json({ ok: false, error: `only ${rows.length} trades` });
+
+    const eqOf = a => { let e = 1; for (const x of a) e *= (1 + x / 100); return e; };
+    const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+    const mix = rows.reduce((o, r) => { o[r.reason] = (o[r.reason] || 0) + 1; return o; }, {});
+    const d = rows.map(r => r.ret - r.eodRet);
+    const sd = Math.sqrt(d.reduce((s, x) => s + (x - mean(d)) ** 2, 0) / (d.length - 1));
+    // Concentration: the 2026-07-29 take-profit lesson — a full-sample edge
+    // carried by a handful of trades is not an edge. Report it up front.
+    const sorted = [...d].sort((a, b) => b - a);
+    const tot = sorted.reduce((s, x) => s + x, 0);
+    const share = n => tot !== 0 ? +(100 * sorted.slice(0, n).reduce((s, x) => s + x, 0) / tot).toFixed(0) : null;
+
+    res.json({
+      ok: true, instrument, maxDays, swapPctPerNight, tpPct: cfg.tpPct, costPct: cfg.costPct,
+      trades: rows.length,
+      exitMix: mix,
+      gapThroughStop: rows.filter(r => r.gapped).length,
+      meanNightsHeld: +mean(rows.map(r => r.nights)).toFixed(2),
+      maxNightsHeld: Math.max(...rows.map(r => r.nights)),
+      holdEquity: +eqOf(rows.map(r => r.ret)).toFixed(3),
+      eodEquity: +eqOf(rows.map(r => r.eodRet)).toFixed(3),
+      holdMeanPerTrade: +mean(rows.map(r => r.ret)).toFixed(4),
+      eodMeanPerTrade: +mean(rows.map(r => r.eodRet)).toFixed(4),
+      meanDiff: +mean(d).toFixed(4),
+      diffT: sd > 0 ? +(mean(d) / (sd / Math.sqrt(d.length))).toFixed(2) : null,
+      advantageTop5Pct: share(5), advantageTop10Pct: share(10), advantageTop20Pct: share(20),
+      totalFinancingPct: +rows.reduce((s, r) => s + r.financingPct, 0).toFixed(2),
+    });
+  } catch (e) {
+    console.error('[hold-to-target]', e.message);
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+// ---- server.js: /api/nq-qmr/spread-check
+app.get('/api/nq-qmr/spread-check', async (req, res) => {
+  if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
+  try {
+    const instrument = NQ_QMR_INSTRUMENTS.has(req.query.instrument) ? req.query.instrument : 'NAS100_USD';
+    const count = Math.min(Math.max(parseInt(req.query.count) || 2500, 200), 5000);
+    const cs = await _pxCandles(instrument, { granularity: 'H1', count, price: 'BA' }, { timeoutMs: 30_000, label: 'OANDA BA HTTP' });
+
+    const byHour = {};
+    for (const c of cs) {
+      if (!c.complete || !c.bid || !c.ask) continue;
+      const hour = parseInt(c.time.substring(11, 13));
+      const bidO = parseFloat(c.bid.o), askO = parseFloat(c.ask.o);
+      const bidC = parseFloat(c.bid.c), askC = parseFloat(c.ask.c);
+      const mid = (bidO + askO) / 2;
+      if (!(mid > 0)) continue;
+      (byHour[hour] ??= []).push({
+        openSpreadPts: askO - bidO, openSpreadPct: (askO - bidO) / mid * 100,
+        closeSpreadPts: askC - bidC, closeSpreadPct: (askC - bidC) / ((bidC + askC) / 2) * 100,
+      });
+    }
+    const summarise = (arr, field) => {
+      if (!arr?.length) return null;
+      const v = arr.map(x => x[field]).sort((a, b) => a - b);
+      const q = p => v[Math.min(v.length - 1, Math.floor(v.length * p))];
+      return { n: v.length, mean: +(v.reduce((s, x) => s + x, 0) / v.length).toFixed(5),
+               median: +q(0.5).toFixed(5), p75: +q(0.75).toFixed(5), p95: +q(0.95).toFixed(5), max: +v[v.length - 1].toFixed(5) };
+    };
+    // Full hourly curve — an exit hour should be CHOSEN from the spread profile,
+    // not inherited from a different instrument's session.
+    const byHourSummary = {};
+    for (const h of Object.keys(byHour).sort((a, b) => a - b)) {
+      byHourSummary[h] = {
+        openPts: summarise(byHour[h], 'openSpreadPts')?.mean ?? null,
+        closePts: summarise(byHour[h], 'closeSpreadPts')?.mean ?? null,
+        closePct: summarise(byHour[h], 'closeSpreadPct')?.mean ?? null,
+        n: byHour[h].length,
+      };
+    }
+    const entryHour = QMR_TIMING.entryHour, eodHour = QMR_TIMING.eodHour;
+    const entry = summarise(byHour[entryHour], 'openSpreadPct');   // filled at this bar's OPEN
+    const exit  = summarise(byHour[eodHour],  'closeSpreadPct');   // flat at this bar's CLOSE
+    // Round trip = you cross the spread once in total (buy ask / sell bid).
+    // Take the average of the two ends as the honest costPct floor.
+    const roundTripPct = entry && exit ? +(((entry.mean + exit.mean) / 2)).toFixed(5) : null;
+    const assumed = QMR_COSTS.costPct;
+
+    res.json({
+      ok: true, instrument, granularity: 'H1', candles: (d.candles ?? []).length,
+      entryHourUTC: entryHour, exitHourUTC: eodHour,
+      entrySpreadPct: entry, exitSpreadPct: exit, byHour: byHourSummary,
+      entrySpreadPts: summarise(byHour[entryHour], 'openSpreadPts'),
+      exitSpreadPts:  summarise(byHour[eodHour],  'closeSpreadPts'),
+      measuredRoundTripPct: roundTripPct,
+      assumedCostPct: assumed,
+      ratio: roundTripPct != null ? +(roundTripPct / assumed).toFixed(2) : null,
+      verdict: roundTripPct == null ? 'insufficient data'
+        : roundTripPct <= assumed ? `MEASURED SPREAD IS INSIDE THE ASSUMPTION (${roundTripPct}% vs ${assumed}%) — the backtest cost is not optimistic on spread`
+        : roundTripPct <= assumed * 2.5 ? `SPREAD IS ${(roundTripPct / assumed).toFixed(1)}x THE ASSUMPTION (${roundTripPct}% vs ${assumed}%) — re-run the cost ladder at the measured level before trusting any headline`
+        : `SPREAD IS ${(roundTripPct / assumed).toFixed(1)}x THE ASSUMPTION (${roundTripPct}% vs ${assumed}%) — this alone may erase the edge; commission is ON TOP of this`,
+      note: 'Spread only. Commission and the extra slippage on stop exits are charged separately in the engine and are NOT included here. Mid-price backtests lose one full spread per round trip (buy ask, sell bid).',
+    });
+  } catch (e) {
+    console.error('[spread-check]', e.message);
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+// ---- server.js: /api/nq-qmr/m1-validate
+app.post('/api/nq-qmr/m1-validate', express.json({ limit: '32kb' }), (req, res) => {
+  const body = req.body || {};
+  const instrument = NQ_QMR_INSTRUMENTS.has(body.instrument) ? body.instrument : 'NAS100_USD';
+  const m1Key = QMR_M1_KEY[instrument];
+  if (!m1Key) return res.status(400).json({ ok: false, error: `no M1 parquet mapped for ${instrument}` });
+  const mode = body.mode === 'directional' ? 'directional' : 'bothsides';
+  const jobId = `m1v_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  qmrM1Jobs.set(jobId, { status: 'running', startedAt: Date.now(), phase: `Loading ${m1Key} M1…` });
+  for (const [k, v] of qmrM1Jobs) if (Date.now() - v.startedAt > 45 * 60_000) qmrM1Jobs.delete(k);
+
+  (async () => {
+    try {
+      const cfg = { ...NQ_QMR_DEFAULTS, ...(body.cfg || {}), showControl: true };
+      const [bars, packed] = await Promise.all([
+        _getNqQmrBars(instrument),
+        loadM1ForPair(m1Key),
+      ]);
+      qmrM1Jobs.get(jobId).phase = 'Re-walking each trade on M1…';
+      const raw = _computeNqQmr(bars, cfg);
+      const h1Rows = mode === 'bothsides'
+        ? _qmrBothSidesRows(bars, raw, cfg)
+        : raw.trades.map(t => ({ date: t.date, ret: t.tradeReturn, exitReason: t.exitReason,
+                                 stopPct: t.stopPct, entry: t.entry, direction: t.direction }));
+      const entryByDate = new Map(raw.trades.map(t => [t.date, t]));
+
+      const cmp = [];
+      for (const r of h1Rows) {
+        const t = entryByDate.get(r.date); if (!t) continue;
+        // M1 bars strictly AFTER the entry bar, through the EOD hour — same
+        // window walkTrade sees, at 60x the resolution.
+        const dayStart = Math.floor(new Date(r.date + 'T00:00:00Z').getTime() / 1000);
+        const from = dayStart + (QMR_TIMING.entryHour + 1) * 3600;
+        const to   = dayStart + (QMR_TIMING.eodHour + 1) * 3600;
+        const m1 = extractBars(packed, from, to).map(b => ({
+          t: new Date(b.time * 1000).toISOString().substring(0, 16),
+          o: b.open, h: b.high, l: b.low, c: b.close,
+        }));
+        if (m1.length < 30) continue;         // thin/missing M1 day — skip, never guess
+        const lev = cfg.riskPct / t.stopPct;
+        let m1Ret, m1Reason;
+        if (mode === 'bothsides') {
+          const w = bothSidesWalk(m1, t.entry, t.stopPct, cfg.tpPct);
+          if (!w) continue;
+          m1Ret = (w.movePct - cfg.costPct - cfg.stopSlipPct * (w.stoppedLegs / 2)) * lev;
+          m1Reason = w.exitReason + ':' + w.stoppedLegs;
+        } else {
+          const w = walkTrade(m1, t.direction, t.entry, t.stopPct, cfg.tpPct);
+          if (!w) continue;
+          m1Ret = _qmrNetReturn(w.movePct, w.exitReason, lev, cfg.costPct, cfg.stopSlipPct);
+          m1Reason = w.exitReason;
+        }
+        cmp.push({ date: r.date, h1Ret: +r.ret.toFixed(4), m1Ret: +m1Ret.toFixed(4),
+                   diff: +(m1Ret - r.ret).toFixed(4), h1Reason: r.exitReason, m1Reason,
+                   m1Bars: m1.length });
+      }
+      if (cmp.length < 20) throw new Error(`only ${cmp.length} days had usable M1`);
+
+      const eqOf = a => { let e = 1; for (const x of a) e *= (1 + x / 100); return e; };
+      const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+      const diffs = cmp.map(c => c.diff);
+      const sd = Math.sqrt(diffs.reduce((s, x) => s + (x - mean(diffs)) ** 2, 0) / (diffs.length - 1));
+      const disagree = cmp.filter(c => Math.abs(c.diff) > 0.01);
+      qmrM1Jobs.set(jobId, {
+        status: 'done', startedAt: qmrM1Jobs.get(jobId).startedAt,
+        result: {
+          ok: true, instrument, mode, m1Key,
+          h1TradesTotal: h1Rows.length, comparedDays: cmp.length,
+          m1Coverage: +(cmp.length / h1Rows.length).toFixed(3),
+          h1Equity: +eqOf(cmp.map(c => c.h1Ret)).toFixed(4),
+          m1Equity: +eqOf(cmp.map(c => c.m1Ret)).toFixed(4),
+          h1MeanPerTrade: +mean(cmp.map(c => c.h1Ret)).toFixed(4),
+          m1MeanPerTrade: +mean(cmp.map(c => c.m1Ret)).toFixed(4),
+          meanDiff: +mean(diffs).toFixed(4),
+          // Paired t on the per-trade difference: is M1 systematically different
+          // from H1, or is the gap noise?
+          diffT: sd > 0 ? +(mean(diffs) / (sd / Math.sqrt(diffs.length))).toFixed(2) : null,
+          daysDisagreeing: disagree.length,
+          pctDaysDisagreeing: +(100 * disagree.length / cmp.length).toFixed(1),
+          worstDiff: +Math.min(...diffs).toFixed(3), bestDiff: +Math.max(...diffs).toFixed(3),
+          verdict: null, trades: cmp,
+        },
+      });
+      const R = qmrM1Jobs.get(jobId).result;
+      R.verdict = Math.abs(R.diffT ?? 0) < 2
+        ? `H1 ASSUMPTION HOLDS — M1 differs by ${R.meanDiff}%/trade (t=${R.diffT}), indistinguishable from noise`
+        : (R.meanDiff > 0
+            ? `H1 is CONSERVATIVE — M1 is +${R.meanDiff}%/trade better (t=${R.diffT}); the H1 result understates`
+            : `H1 is OPTIMISTIC — M1 is ${R.meanDiff}%/trade worse (t=${R.diffT}); every H1 number must be re-based`);
+      console.log(`[m1-validate] ${jobId} ${R.verdict}`);
+    } catch (e) {
+      console.error('[m1-validate]', e.message);
+      qmrM1Jobs.set(jobId, { status: 'error', error: e.message, startedAt: Date.now() });
+    }
+  })();
+
+  res.json({ ok: true, jobId });
+});
+
+// ---- server.js: /api/nq-qmr/m1-validate/status/:jobId
+app.get('/api/nq-qmr/m1-validate/status/:jobId', (req, res) => {
+  const j = qmrM1Jobs.get(req.params.jobId);
+  if (!j) return res.status(404).json({ ok: false, error: 'unknown jobId' });
+  res.json(j);
+});
+
+// ---- server.js: /api/nq-qmr/tearsheet
+app.get('/api/nq-qmr/tearsheet', async (req, res) => {
+  if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
+  try {
+    const instrument = NQ_QMR_INSTRUMENTS.has(req.query.instrument) ? req.query.instrument : 'NAS100_USD';
+    const mode = req.query.mode === 'directional' ? 'directional' : 'bothsides';
+    const accountEquity = Number.isFinite(+req.query.accountEquity) ? +req.query.accountEquity : 100_000;
+    const cfg = {};
+    for (const [k, def] of Object.entries(NQ_QMR_DEFAULTS)) {
+      cfg[k] = typeof def === 'string' ? (req.query[k] ?? def)
+             : (req.query[k] != null ? parseFloat(req.query[k]) : def);
+    }
+    // Default to the MEASURED spread for this instrument, not the global
+    // assumption. An explicit ?costPct= still wins so the ladder can sweep.
+    if (req.query.costPct == null) cfg.costPct = qmrCostFor(instrument);
+    cfg.showControl = true;
+    const bars = await _getNqQmrBars(instrument);
+
+    // Rows as a function of cost, so the cost-sensitivity card re-nets the SAME
+    // trades rather than re-running a different backtest. Costs never change
+    // which days trade or where the stop sits — only what each trade keeps —
+    // so a sweep that re-selected trades would be measuring two things at once.
+    const buildRows = (costPct, stopSlipPct) => {
+      const c = { ...cfg, costPct, stopSlipPct };
+      const raw = _computeNqQmr(bars, c);
+      return mode === 'directional'
+        ? raw.trades.map(t => ({
+            date: t.date, ret: t.tradeReturn, mae: t.maePct, mfe: t.mfePct,
+            direction: t.direction, exitReason: t.exitReason, stopPct: t.stopPct,
+            riskPct: c.riskPct,
+          }))
+        : _qmrBothSidesRows(bars, raw, c);
+    };
+
+    const rows = buildRows(cfg.costPct, cfg.stopSlipPct);
+    if (rows.length < 10) return res.json({ ok: false, error: `only ${rows.length} trades` });
+
+    // Cost-sensitivity ladder (CLAUDE.md house rule). This system's edge is
+    // cost-critical — it dies between 2 and 4bp round-trip — so the card is not
+    // decoration, it is the single most load-bearing assumption on the page.
+    const COST_LADDER = [
+      [0.008, 0.005], [0.015, 0.010], [0.020, 0.015],
+      [0.030, 0.022], [0.040, 0.030], [0.060, 0.050],
+    ];
+    const costSensitivity = COST_LADDER.map(([c, s]) => {
+      const r = buildRows(c, s);
+      if (r.length < 10) return null;
+      const t = _qmrTearsheet(r, accountEquity);
+      return { costPct: c, stopSlipPct: s, sharpe: t.sharpe, cagr: t.cagr,
+               maxDrawdown: t.maxDrawdown, totalReturn: t.totalReturn, winRate: t.winRate };
+    }).filter(Boolean);
+
+    const report = _qmrTearsheet(rows, accountEquity);
+    // Chronological IS/OOS split (70/30 by trade date — never by index shuffle).
+    const cut = Math.floor(rows.length * 0.7);
+    res.json({
+      ok: true, instrument, mode, accountEquity, config: cfg,
+      generatedAt: new Date().toISOString(),
+      ...report, costSensitivity,
+      inSample:  _qmrTearsheet(rows.slice(0, cut), accountEquity),
+      outOfSample: _qmrTearsheet(rows.slice(cut), accountEquity),
+      splitDate: rows[cut]?.date ?? null,
+      trades: rows,
+    });
+  } catch (e) {
+    console.error('[qmr-tearsheet]', e.message);
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+// ---- server.js: /api/cog-v3/run
+app.post('/api/cog-v3/run', express.json({ limit: '64kb' }), (req, res) => {
+  if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
+  const cfg = (req.body && typeof req.body === 'object' ? req.body : {});
+  const jobId = `cogv3_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  cogV3Jobs.set(jobId, { status: 'running', startedAt: Date.now(), phase: 'Fetching macro + H1 data…' });
+  for (const [k, v] of cogV3Jobs) if (Date.now() - v.startedAt > 30 * 60_000) cogV3Jobs.delete(k);
+
+  (async () => {
+    try {
+      // H1 bars bound the usable window: OANDA H1 only reaches back ~5y, while
+      // the macro panel starts 2014. The overlap is the honest sample, and it
+      // is the SAME window QMR's own result was measured on — deliberately, so
+      // the two are directly comparable.
+      const [daily, h1] = await Promise.all([
+        fetchRealCogDataset({ start: cfg.start || '2020-01-01', end: cfg.end }),
+        _getNqQmrBars('NAS100_USD'),
+      ]);
+      cogV3Jobs.get(jobId).phase = 'Running gates + chassis + control arm…';
+      const result = runCogV3(daily, h1, cfg);
+      cogV3Jobs.set(jobId, {
+        status: 'done', startedAt: cogV3Jobs.get(jobId).startedAt,
+        result: { ok: true, dailyBars: daily.dates.length, h1Bars: h1.length, ...result },
+      });
+      console.log(`[cog-v3] ${jobId} done — ${result.trades.length} trades, dirAlpha ${result.control?.dirAlpha}`);
+    } catch (e) {
+      console.error('[cog-v3]', e.message, e.stack ?? '');
+      cogV3Jobs.set(jobId, { status: 'error', error: e.message, startedAt: Date.now() });
+    }
+  })();
+
+  res.json({ ok: true, jobId });
+});
+
+// ---- server.js: /api/cog-v3/status/:jobId
+app.get('/api/cog-v3/status/:jobId', (req, res) => {
+  const job = cogV3Jobs.get(req.params.jobId);
+  if (!job) return res.status(404).json({ ok: false, error: 'unknown jobId' });
+  res.json(job);
+});
+
+// ---- js/qmrGoldJournalRoutes.js: /api/nq-qmr/optimize
+app.get('/api/nq-qmr/optimize', async (req, res) => {
+  if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
+  try {
+    const bars = await _getNqQmrBars();
+    console.log(`[nq-qmr opt] ${bars.length} H1 bars — grid search`);
+
+    const grid = {
+      gate1Threshold:  [0.55, 0.60, 0.65, 0.70, 0.75],
+      gate2MinMovePct: [0.08, 0.10, 0.15, 0.20, 0.25],  // 0.05 removed — near-zero disables gate2 selectivity
+      stopMultiplier:  [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60],
+      minRangePct:     [0.10, 0.12, 0.15, 0.20, 0.25],
+      riskPct:         [1.00],
+      tpPct:           [0, 0.75, 1.00, 1.25, 1.50, 2.00],  // 0=EOD; 1.0=2R; 1.5=3R; 2.0=4R
+    };
+    // Max trades cap: configs with >400 trades (~80/yr) sacrifice selectivity — skip them.
+    const MAX_N = 400;
+
+    const results = [];
+    for (const gate1Threshold of grid.gate1Threshold) {
+      for (const gate2MinMovePct of grid.gate2MinMovePct) {
+        for (const stopMultiplier of grid.stopMultiplier) {
+          for (const minRangePct of grid.minRangePct) {
+            for (const riskPct of grid.riskPct) {
+              for (const tpPct of grid.tpPct) {
+                const cfg = { gate1Threshold, gate2MinMovePct, stopMultiplier, minRangePct, riskPct, tpPct };
+                const result = _computeNqQmr(bars, cfg);
+                const s = result.stats;
+                if (s.n < 30 || s.n > MAX_N || s.cagr <= 0 || s.maxDD <= 0 || s.sharpe <= 0) continue;
+                // Score: Sharpe × √CAGR / MaxDD — rewards consistency and growth, punishes drawdown
+                const score = s.sharpe * Math.sqrt(s.cagr) / s.maxDD;
+                results.push({ cfg, stats: s, score: +score.toFixed(4) });
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const totalGrid = grid.gate1Threshold.length * grid.gate2MinMovePct.length
+                    * grid.stopMultiplier.length * grid.minRangePct.length
+                    * grid.riskPct.length * grid.tpPct.length;
+    results.sort((a, b) => b.score - a.score);
+    const top5      = results.slice(0, 5);
+    const totalRuns = results.length;
+    console.log(`[nq-qmr opt] ${totalRuns}/${totalGrid} valid configs evaluated, top score=${top5[0]?.score}`);
+    res.json({ ok: true, top5, totalRuns, totalGrid });
+  } catch (err) {
+    console.error('[nq-qmr opt]', err.message);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// ---- js/qmrGoldJournalRoutes.js: /api/nq-qmr/walkforward-retrain
+app.get('/api/nq-qmr/walkforward-retrain', async (req, res) => {
+  if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
+  try {
+    // Instrument-aware (2026-07-28). Gold moves in much smaller % ranges than
+    // the equity indices, so a grid centred on NQ's scale would search a region
+    // gold never occupies — its live defaults are gate2 0.05 / stop 0.30 /
+    // minRange 0.10 / tp 0.80 against NQ's 0.10 / 0.50 / 0.15 / 1.50. Same
+    // protocol, scale-appropriate search.
+    const instrument = NQ_QMR_INSTRUMENTS.has(req.query.instrument) ? req.query.instrument : 'NAS100_USD';
+    const bars = await _getNqQmrBars(instrument);
+    const GOLD_LIKE = instrument === 'XAU_USD';
+    const wfGrid = GOLD_LIKE ? {
+      gate1Threshold:  [0.55, 0.60, 0.65, 0.70],
+      gate2MinMovePct: [0.03, 0.05, 0.08],
+      stopMultiplier:  [0.35, 0.40, 0.45, 0.50, 0.55],
+      minRangePct:     [0.08, 0.10, 0.15],
+      riskPct:         [1.00],
+      tpPct:           [0.60, 0.80, 1.00],
+    } : {
+      gate1Threshold:  [0.55, 0.60, 0.65, 0.70],
+      gate2MinMovePct: [0.08, 0.10, 0.15],
+      stopMultiplier:  [0.35, 0.40, 0.45, 0.50, 0.55],
+      minRangePct:     [0.12, 0.15, 0.20],
+      riskPct:         [1.00],
+      tpPct:           [0, 1.00, 1.25, 1.50, 2.00],   // 0 = NO target, run to EOD. Excluding it was a real hole: the full-sample sweep shows no-target beats every TP on Sharpe AND drawdown, so every prior walk-forward selected the best of a set that omitted the best option.
+    };
+    function addMonths(d, m) { const r = new Date(d); r.setUTCMonth(r.getUTCMonth() + m); return r; }
+    const allDates  = [...new Set(bars.map(b => b.t.substring(0, 10)))].sort();
+    const firstDate = new Date(allDates[0] + 'T00:00:00Z');
+    const lastDate  = new Date(allDates[allDates.length - 1] + 'T00:00:00Z');
+    // IS=12mo, OOS=6mo, step=3mo
+    const windows = [];
+    let wStart = new Date(firstDate);
+    while (true) {
+      const isEnd  = addMonths(wStart, 12);
+      const oosEnd = addMonths(isEnd, 6);
+      if (oosEnd > lastDate) break;
+      windows.push({
+        isStart: wStart.toISOString().substring(0, 10),
+        isEnd:   isEnd.toISOString().substring(0, 10),
+        oosEnd:  oosEnd.toISOString().substring(0, 10),
+      });
+      wStart = addMonths(wStart, 3);
+    }
+    function barsInRange(from, to) {
+      return bars.filter(b => b.t.substring(0, 10) >= from && b.t.substring(0, 10) < to);
+    }
+    // mode=bothsides walks the BOTH-SIDES construction instead of the
+    // directional one: on each selected day take BOTH directions at half size,
+    // so total risk and total notional (hence total cost) are unchanged. Its
+    // in-sample numbers are strong (NQ Sharpe 0.91 -> 1.63, win rate 31.5% ->
+    // 50.4%) precisely because the direction call measured at zero — removing a
+    // coin flip removes its variance without touching the mean. This runs it
+    // through the same IS/OOS protocol so that claim gets an honest number
+    // instead of an in-sample one.
+    const mode = req.query.mode === 'bothsides' ? 'bothsides' : 'directional';
+    // Cost is now MEASURED, not assumed (see /api/nq-qmr/spread-check), so the
+    // walk-forward must be runnable at the measured level - otherwise the only
+    // out-of-sample number we have is priced at a spread that does not exist.
+    const wfEod  = req.query.eodHour != null ? parseInt(req.query.eodHour) : QMR_TIMING.eodHour;
+    const wfCost = req.query.costPct != null ? parseFloat(req.query.costPct) : QMR_COSTS.costPct;
+    const wfSlip = req.query.stopSlipPct != null ? parseFloat(req.query.stopSlipPct) : QMR_COSTS.stopSlipPct;
+
+    // Half-size both-sides book from a showControl run. Cost is charged exactly
+    // once: r_a = (m_a - c)*L and r_b = (m_b - c)*L, so (r_a + r_b)/2 =
+    // ((m_a + m_b)/2 - c)*L — half the notional per leg, one position's cost.
+    // Uses the SHARED _qmrBothSidesRows (joint walk) so the walk-forward and the
+    // tearsheet can never quote numbers from different maths again.
+    function bothSidesStats(r, subBars, c) {
+      const rows = _qmrBothSidesRows(subBars, r, c).map(x => ({ date: x.date, tradeReturn: x.ret }));
+      let eq = 1; const curve = [];
+      for (const t of rows) { eq *= (1 + t.tradeReturn / 100); curve.push({ date: t.date, equity: eq }); }
+      return { stats: _qmrStats(rows, curve, eq), trades: rows, curve };
+    }
+    const evaluate = (bars, cfg) => {
+      const full = mode === 'bothsides'
+        ? { ...NQ_QMR_DEFAULTS, ...cfg, eodHour: wfEod, costPct: wfCost, stopSlipPct: wfSlip, showControl: true }
+        : { ...cfg, eodHour: wfEod, costPct: wfCost, stopSlipPct: wfSlip };
+      const r = _computeNqQmr(bars, full);
+      return mode === 'bothsides' ? { ...r, ...bothSidesStats(r, bars, full) } : r;
+    };
+
+    function findBest(subBars) {
+      let best = null;
+      for (const g1 of wfGrid.gate1Threshold)
+      for (const g2 of wfGrid.gate2MinMovePct)
+      for (const sm of wfGrid.stopMultiplier)
+      for (const mr of wfGrid.minRangePct)
+      for (const rp of wfGrid.riskPct)
+      for (const tp of wfGrid.tpPct) {
+        const cfg = { gate1Threshold: g1, gate2MinMovePct: g2, stopMultiplier: sm, minRangePct: mr, riskPct: rp, tpPct: tp };
+        const r   = evaluate(subBars, cfg);
+        const s   = r.stats;
+        if (s.n < 8 || s.cagr <= 0 || s.maxDD <= 0 || s.sharpe <= 0) continue;
+        const score = s.sharpe * Math.sqrt(s.cagr) / s.maxDD;
+        if (!best || score > best.score) best = { cfg, stats: s, score };
+      }
+      return best;
+    }
+    const results  = [];
+    let baseEq = 1.0;
+    const oosCurve = [];
+    for (const w of windows) {
+      const isBars  = barsInRange(w.isStart, w.isEnd);
+      const oosBars = barsInRange(w.isEnd, w.oosEnd);
+      const best = findBest(isBars);
+      if (!best) { results.push({ isStart: w.isStart, isEnd: w.isEnd, oosEnd: w.oosEnd, bestCfg: null, isStats: null, oosStats: null }); continue; }
+      const oosR = evaluate(oosBars, best.cfg);
+      for (const p of oosR.curve) {
+        oosCurve.push({ date: p.date, equity: +(baseEq * p.equity).toFixed(6) });
+      }
+      if (oosR.curve.length) baseEq *= oosR.curve[oosR.curve.length - 1].equity;
+      results.push({ isStart: w.isStart, isEnd: w.isEnd, oosEnd: w.oosEnd, bestCfg: best.cfg, isStats: best.stats, oosStats: oosR.stats });
+    }
+    console.log(`[nq-qmr wf-retrain] ${results.length} windows, OOS curve pts: ${oosCurve.length}`);
+    res.json({ ok: true, instrument, mode, eodHour: wfEod, costPct: wfCost, stopSlipPct: wfSlip, windows: results, oosCurve });
+  } catch (err) {
+    console.error('[nq-qmr wf-retrain]', err.message);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// ---- server.js: declaration cogV3Jobs
+const cogV3Jobs = new Map();
+
+// ---- server.js: declaration _qmrTearsheet
+function _qmrTearsheet(rows, accountEquity) {
+  const r = rows.map(x => x.ret / 100);
+  const d0 = new Date(rows[0].date + 'T00:00:00Z'), d1 = new Date(rows[rows.length - 1].date + 'T00:00:00Z');
+  let N = 0;
+  for (let t = d0.getTime(); t <= d1.getTime(); t += 864e5) { const w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6) N++; }
+  N = Math.max(N, r.length);
+  const years = Math.max((d1 - d0) / (365.25 * 864e5), 0.01);
+  const muD = r.reduce((s, x) => s + x, 0) / N;
+  const varD = Math.max(r.reduce((s, x) => s + x * x, 0) / N - muD * muD, 0);
+  const sigD = Math.sqrt(varD);
+  const sharpe = sigD > 0 ? (muD / sigD) * Math.sqrt(252) : 0;
+  const downDev = Math.sqrt(r.reduce((s, x) => s + Math.min(x, 0) ** 2, 0) / N);
+  const sortino = downDev > 0 ? (muD / downDev) * Math.sqrt(252) : 0;
+
+  let eq = 1, peak = 1, maxDD = 0, ddStart = null, maxDDdur = 0, curDur = 0;
+  const curve = [];
+  for (const x of rows) {
+    eq *= (1 + x.ret / 100);
+    if (eq > peak) { peak = eq; curDur = 0; } else { curDur++; maxDDdur = Math.max(maxDDdur, curDur); }
+    maxDD = Math.max(maxDD, (peak - eq) / peak);
+    curve.push({ date: x.date, equity: +eq.toFixed(6), equityDollars: +(accountEquity * eq).toFixed(2) });
+  }
+  const cagr = (Math.pow(eq, 1 / years) - 1) * 100;
+  const pnls = rows.map(x => x.ret);
+  const wins = pnls.filter(x => x > 0), losses = pnls.filter(x => x <= 0);
+
+  // Monthly returns matrix (compounded within each month).
+  const byMonth = {};
+  for (const x of rows) (byMonth[x.date.substring(0, 7)] ??= []).push(x.ret);
+  const monthly = Object.entries(byMonth).map(([month, v]) => {
+    let e = 1; for (const y of v) e *= (1 + y / 100);
+    return { month, return: +((e - 1) * 100).toFixed(2) };
+  }).sort((a, b) => a.month.localeCompare(b.month));
+
+  return {
+    startDate: rows[0].date, endDate: rows[rows.length - 1].date, years: +years.toFixed(2),
+    totalReturn: +((eq - 1) * 100).toFixed(2), cagr: +cagr.toFixed(2),
+    monthlyReturn: +(((Math.pow(eq, 1 / Math.max(years * 12, 1)) - 1) * 100)).toFixed(2),
+    annualVol: +(sigD * Math.sqrt(252) * 100).toFixed(2),
+    sharpe: +sharpe.toFixed(3), sortino: +sortino.toFixed(3),
+    calmar: maxDD > 0 ? +(cagr / (maxDD * 100)).toFixed(3) : null,
+    omega: +profitFactor(pnls).toFixed(3),
+    maxDrawdown: +(-maxDD * 100).toFixed(2), maxDDdurationTrades: maxDDdur,
+    var95: +histVaR(pnls, 0.95).toFixed(3), var99: +histVaR(pnls, 0.99).toFixed(3),
+    cvar95: +histCVaR(pnls, 0.95).toFixed(3),
+    winRate: +(winRate(pnls) * 100).toFixed(2), profitFactor: +profitFactor(pnls).toFixed(3),
+    avgWin: wins.length ? +(wins.reduce((s, x) => s + x, 0) / wins.length).toFixed(3) : 0,
+    avgLoss: losses.length ? +(losses.reduce((s, x) => s + x, 0) / losses.length).toFixed(3) : 0,
+    avgTrade: +(pnls.reduce((s, x) => s + x, 0) / pnls.length).toFixed(3),
+    bestDay: +Math.max(...pnls).toFixed(2), worstDay: +Math.min(...pnls).toFixed(2),
+    bestMonth: monthly.length ? +Math.max(...monthly.map(m => m.return)).toFixed(2) : 0,
+    worstMonth: monthly.length ? +Math.min(...monthly.map(m => m.return)).toFixed(2) : 0,
+    skewness: +skewness(pnls).toFixed(3), excessKurtosis: +excessKurtosis(pnls).toFixed(3),
+    positiveMonths: monthly.filter(m => m.return > 0).length,
+    negativeMonths: monthly.filter(m => m.return <= 0).length,
+    monthCount: monthly.length, tradingDays: rows.length, totalTrades: rows.length,
+    sharpeSE: +(sharpeStdError(sharpe, N) || 0).toFixed(3),
+    minTrackYears: Number.isFinite(minTrackRecordLength(sharpe)) ? +minTrackRecordLength(sharpe).toFixed(1) : null,
+    monthly, curve,
+    flat: _qmrFlatStats(rows, accountEquity),
+  };
+}
+
+// ---- server.js: declaration _qmrFlatStats
+function _qmrFlatStats(rows, accountEquity) {
+  const riskPct = rows[0]?.riskPct ?? 1;
+  // Two DIFFERENT durations, kept apart on purpose. The longest underwater
+  // streak is often a shallow grind in a different part of the curve than the
+  // deepest loss — printing one next to the other's depth implies they are the
+  // same episode when they need not be.
+  let cum = 0, peak = 0, maxDD = 0, longestUnderwater = 0, curDur = 0;
+  let ddPeakAt = null, ddTroughAt = null, runPeakAt = null, maxDDTrades = 0;
+  const curve = [];
+  for (const x of rows) {
+    cum += x.ret;
+    if (cum > peak) { peak = cum; curDur = 0; runPeakAt = x.date; }
+    else {
+      curDur++;
+      if (peak - cum > maxDD) {
+        maxDD = peak - cum; ddPeakAt = runPeakAt; ddTroughAt = x.date;
+        maxDDTrades = curDur;            // trades from that peak to THIS trough
+      }
+      if (curDur > longestUnderwater) longestUnderwater = curDur;
+    }
+    curve.push({ date: x.date, cumPct: +cum.toFixed(4), balance: +(accountEquity * (1 + cum / 100)).toFixed(2) });
+  }
+  const d0 = new Date(rows[0].date + 'T00:00:00Z'), d1 = new Date(rows[rows.length - 1].date + 'T00:00:00Z');
+  const years = Math.max((d1 - d0) / (365.25 * 864e5), 0.01);
+  const pnls = rows.map(x => x.ret);
+  const wins = pnls.filter(x => x > 0), losses = pnls.filter(x => x <= 0);
+  const grossWin = wins.reduce((s, x) => s + x, 0), grossLoss = Math.abs(losses.reduce((s, x) => s + x, 0));
+  return {
+    totalReturnPct: +cum.toFixed(2),
+    avgAnnualPct: +(cum / years).toFixed(2),          // simple, not geometric
+    totalPnlDollars: +(accountEquity * cum / 100).toFixed(2),
+    finalBalance: +(accountEquity * (1 + cum / 100)).toFixed(2),
+    stakeRiskDollars: +(accountEquity * riskPct / 100).toFixed(2),
+    maxDrawdownPct: +(-maxDD).toFixed(2),             // % of STARTING capital
+    maxDrawdownDollars: +(-accountEquity * maxDD / 100).toFixed(2),
+    maxDDdurationTrades: maxDDTrades,          // peak -> trough of the DEEPEST drawdown
+    longestUnderwaterTrades: longestUnderwater, // longest time below ANY peak (may be a different, shallower episode)
+    maxDDFrom: ddPeakAt, maxDDTo: ddTroughAt,
+    grossProfitDollars: +(accountEquity * grossWin / 100).toFixed(2),
+    grossLossDollars: +(-accountEquity * grossLoss / 100).toFixed(2),
+    returnOverMaxDD: maxDD > 0 ? +(cum / maxDD).toFixed(2) : null,
+    curve,
+  };
+}
+
+// ---- server.js: declaration qmrM1Jobs
+const qmrM1Jobs = new Map();
+
+// ---- server.js: declaration QMR_M1_KEY
+const QMR_M1_KEY = {           // QMR instrument -> M1 parquet key in R2
+  NAS100_USD: 'nq', SPX500_USD: 'spx500', US30_USD: 'us30', XAU_USD: 'gold',
+  DE30_EUR: 'de30', UK100_GBP: 'uk100',
+};
+
+// ---- server.js: declaration qmrCostFor
+const qmrCostFor = inst => QMR_MEASURED_SPREAD[inst] ?? QMR_COSTS.costPct;
+
+// ---- server.js: declaration QMR_MEASURED_SPREAD
+const QMR_MEASURED_SPREAD = {
+  NAS100_USD: 0.00937, XAU_USD: 0.01521,   // gold priced at its VALIDATED 19:00 exit (1.521bp); the 20:00 exit costs 2.154bp
+};
+
+// ---- server.js: declaration QMR_V2_KEYS
+const QMR_V2_KEYS = new Set(['nq', 'spx500', 'us30', 'gold']);
+
+// ---- server.js: declaration qmrV2Jobs
+const qmrV2Jobs = new Map();
+
+// ---- server.js: declaration nqQmrResultCache
+const nqQmrResultCache = { result: null, fetchedAt: null }; // NAS100_USD default only
+
+// ---- server.js: declaration _qmrBothSidesRows
+function _qmrBothSidesRows(bars, raw, cfg) {
+  const byDate = groupBarsByDate(bars);
+  const idx = new Map(Object.keys(byDate).sort().map((d, i) => [d, i]));
+  const rows = [];
+  for (const t of raw.trades) {
+    const i = idx.get(t.date); if (i == null || i < 1) continue;
+    const dayBars = byDate[t.date] || [];
+    const entryBar = dayBars.find(b => Math.abs(b.o - t.entry) < 1e-9) ?? entryBarFor(dayBars);
+    if (!entryBar) continue;
+    const after = dayBars.filter(b => b.t.substring(11, 13) > entryBar.t.substring(11, 13))
+                         .sort((a, b) => a.t.localeCompare(b.t));
+    const w = bothSidesWalk(after, t.entry, t.stopPct, cfg.tpPct);
+    if (!w) continue;
+    const lev = cfg.riskPct / t.stopPct;
+    // Cost once on the combined notional; stop slippage pro-rata to the number
+    // of legs that actually stopped (each leg is half the notional).
+    const slip = cfg.stopSlipPct * (w.stoppedLegs / 2);
+    rows.push({
+      date: t.date, ret: (w.movePct - cfg.costPct - slip) * lev,
+      mae: w.maePct * lev, mfe: w.mfePct * lev,
+      direction: 'BOTH', exitReason: w.exitReason, stopPct: t.stopPct,
+      riskPct: cfg.riskPct, stoppedLegs: w.stoppedLegs,
+    });
+  }
+  return rows;
+}
+
+// ---- server.js: declaration NQ_QMR_INSTRUMENTS
+const NQ_QMR_INSTRUMENTS = new Set([
+  'NAS100_USD','SPX500_USD','US30_USD','DE30_EUR','UK100_GBP',
+  'XAU_USD',
+  'EUR_USD','GBP_USD','USD_JPY','GBP_JPY','AUD_USD','EUR_JPY',
+]);
+
+// ---- server.js: declaration NQ_QMR_DEFAULTS
+const NQ_QMR_DEFAULTS = { eodHour: 20, gate1Threshold: 0.60, gate2MinMovePct: 0.10, stopPct: 0.50, stopMultiplier: 0.45, riskPct: 1.00, minRangePct: 0.15, tpPct: 1.50, direction: 'both', extPctThreshold: 75, effPctThreshold: 25, costPct: 0.008, stopSlipPct: 0.005 };
+
+// ---- server.js: declaration _computeNqQmr
+function _computeNqQmr(bars, cfg = {}) {
+  const {
+    gate1Threshold  = 0.60,  // price must be in top/bottom X% of overnight range
+    gate2MinMovePct = 0.10,  // min London move % to confirm direction
+    stopPct         = 0.50,      // static stop % — used when stopMultiplier = 0
+    stopMultiplier  = 0.45,      // dynamic: stop = rangePct × stopMultiplier (0 = use fixed stopPct)
+    riskPct         = 1.00,      // max account risk per trade (%)
+    minRangePct     = 0.15,  // skip day if overnight range < this % (low-vol filter)
+    tpPct           = 0,     // take-profit % from entry; 0 = EOD only (e.g. 1.0 = 2R at 0.5% stop)
+    direction       = 'both',// 'both' | 'long' | 'short' — filter trade direction
+    showSystem2     = false, // also compute rejection-fade trades (Gate1 pass, Gate2 rejects)
+    showSystem3     = false, // also compute extension-fade trades (G1+G2 confirm, but move already extreme vs typical day range)
+    extPctThreshold = 75,    // percentile (vs trailing history) of move-used-by-entry/ADR above which a confirmed day counts as "extended"
+    showSystem4     = false, // also compute chop-fade trades (G1+G2 confirm, but the session's path was inefficient/choppy, not a clean trend)
+    effPctThreshold = 25,    // percentile (vs trailing history) of trend efficiency BELOW which a confirmed day counts as "choppy"
+    showControl     = false, // also compute the INVERSE-direction control arm on every S1 day (see below)
+    eodHour         = QMR_TIMING.eodHour,    // exit-by hour (UTC). Per-instrument: 20:00 is cash-session for an equity index but post-London-fix thin liquidity for metals, where it is the single most expensive hour of the day to be flattening.
+    costPct         = QMR_COSTS.costPct,     // round-trip transaction cost (spread + commission), % of notional
+    stopSlipPct     = QMR_COSTS.stopSlipPct, // extra slippage % of notional, charged only on stop exits (market order through a moving market)
+  } = cfg;
+
+  // Net every trade of costs BEFORE leverage: raw move − costPct − stop slip,
+  // then the position leverage scales the netted move. Free fills are not honest.
+  // Delegates to the shared _qmrNetReturn so the live forward-validation
+  // resolver nets outcomes with the identical formula.
+  const _netReturn = (mvPct, exitReason, lev) => _qmrNetReturn(mvPct, exitReason, lev, costPct, stopSlipPct);
+
+  // Group H1 bars by UTC date
+  const byDate = {};
+  for (const b of bars) {
+    const date = b.t.substring(0, 10);
+    if (!byDate[date]) byDate[date] = [];
+    byDate[date].push(b);
+  }
+  const dates = Object.keys(byDate).sort();
+
+  // Full UTC-day range % per date — trailing ADR baseline for the extension filter below.
+  // Only ever read for days strictly before the trade being evaluated, so no lookahead.
+  const dayRangePct = {};
+  for (const d of dates) {
+    const db = byDate[d];
+    const dh = Math.max(...db.map(b => b.h));
+    const dl = Math.min(...db.map(b => b.l));
+    const dm = (dh + dl) / 2;
+    dayRangePct[d] = dm > 0 ? (dh - dl) / dm * 100 : 0;
+  }
+  const ADR_LOOKBACK    = 20; // trailing days averaged for the ADR baseline
+  const EXT_MIN_SAMPLES = 20; // min prior confirm-day samples before ranking a percentile
+  const extRatioHistory = []; // causal — confirm-day extension ratios seen strictly before "today"
+  const effRatioHistory = []; // causal — confirm-day trend-efficiency ratios seen strictly before "today"
+
+  const trades = [], trades2 = [], trades3 = [], trades2cf = [], trades4 = [], tradesCtl = [];
+  let equity1 = 1.0, equity2 = 1.0, equity3 = 1.0, equity4 = 1.0, equityCombo = 1.0, equityCtl = 1.0;
+  const curve1 = [], curve2 = [], curve3 = [], curve4 = [], curveCombo = [], curveCtl = [];
+
+  for (let di = 1; di < dates.length; di++) {
+    const today = dates[di];
+    const prev  = dates[di - 1];
+
+    const dow = new Date(today + 'T12:00:00Z').getUTCDay();
+    if (dow === 0 || dow === 6) continue;
+
+    // Overnight bars: prev day UTC hour ≥ overnightStartHour AND today UTC hour ≤ overnightEndHour
+    const overnightBars = [
+      ...(byDate[prev]  || []).filter(b => parseInt(b.t.substring(11, 13)) >= QMR_TIMING.overnightStartHour),
+      ...(byDate[today] || []).filter(b => parseInt(b.t.substring(11, 13)) <= QMR_TIMING.overnightEndHour),
+    ];
+    if (overnightBars.length < QMR_TIMING.minOvernightBars) continue;
+
+    const asiaH    = Math.max(...overnightBars.map(b => b.h));
+    const asiaL    = Math.min(...overnightBars.map(b => b.l));
+    const range    = asiaH - asiaL;
+    const mid      = (asiaH + asiaL) / 2;
+    const rangePct = mid > 0 ? (range / mid) * 100 : 0;
+    if (!mid || rangePct < minRangePct) continue;
+
+    // Gate 1: last COMPLETED H1 close as of gate1Hour — the bar labeled
+    // gate1Hour−1 closes exactly at gate1Hour. Pre-2026-07 this read the bar
+    // labeled gate1Hour, whose close is gate1Hour+1 data: a one-hour lookahead
+    // the live monitor never had. Corrected — historical stats dropped.
+    const g1bar = (byDate[today] || []).find(b => b.t.substring(11, 13) === _qmrHH(QMR_TIMING.gate1Hour - 1));
+    if (!g1bar) continue;
+
+    const posInRange = (g1bar.c - asiaL) / range;
+    let gate1 = null;
+    if (posInRange >=  gate1Threshold)         gate1 = 'LONG';
+    else if (posInRange <= 1 - gate1Threshold) gate1 = 'SHORT';
+    else continue;
+
+    // Gate 2: London open vs the last COMPLETED close as of gate2Hour — bar
+    // labeled gate2Hour−1 (same no-lookahead correction as Gate 1 above).
+    const ldnBar = (byDate[today] || []).find(b => b.t.substring(11, 13) === _qmrHH(QMR_TIMING.londonOpenHour));
+    const g2bar  = (byDate[today] || []).find(b => b.t.substring(11, 13) === _qmrHH(QMR_TIMING.gate2Hour - 1));
+    if (!ldnBar || !g2bar) continue;
+
+    const ldnMove = (g2bar.c - ldnBar.o) / ldnBar.o * 100;
+    let gate2 = null;
+    if      (ldnMove >  gate2MinMovePct && gate1 === 'LONG')   gate2 = 'LONG';   // S1: London confirms
+    else if (ldnMove < -gate2MinMovePct && gate1 === 'SHORT')  gate2 = 'SHORT';  // S1: London confirms
+    else if (showSystem2 && ldnMove < -gate2MinMovePct && gate1 === 'LONG')  gate2 = 'SHORT'; // S2: fade
+    else if (showSystem2 && ldnMove >  gate2MinMovePct && gate1 === 'SHORT') gate2 = 'LONG';  // S2: fade
+    else continue;
+
+    // isS2: gate direction is opposite to Gate1 overnight bias
+    const isS2 = (gate1 === 'LONG') !== (gate2 === 'LONG');
+
+    // Direction filter applies to S1 only (S2 fires on rejection days by definition)
+    if (!isS2 && direction === 'long'  && gate2 !== 'LONG')  continue;
+    if (!isS2 && direction === 'short' && gate2 !== 'SHORT') continue;
+
+    // Entry: ~09:25 ET ≈ 13:00 UTC EDT / 14:00 UTC EST — try entryHour first
+    const entryBar = (byDate[today] || []).find(b => b.t.substring(11, 13) === _qmrHH(QMR_TIMING.entryHour))
+                  || (byDate[today] || []).find(b => b.t.substring(11, 13) === _qmrHH(QMR_TIMING.entryHour + 1));
+    if (!entryBar) continue;
+
+    const entry       = entryBar.o;
+    const effStopPct  = stopMultiplier > 0
+      ? Math.max(+(rangePct * stopMultiplier).toFixed(4), 0.10)
+      : stopPct;
+
+    // Bars after the entry bar, in time order — input to the shared exit walk.
+    const afterEntry = (byDate[today] || [])
+      .filter(b => b.t.substring(11, 13) > entryBar.t.substring(11, 13))
+      .sort((a, bk) => a.t.localeCompare(bk.t));
+
+    // Exit walk via the shared _qmrWalkTrade (stop before TP within a bar,
+    // then EOD) — the exact function the live forward-validation resolver uses.
+    const walk = _qmrWalkTrade(afterEntry, gate2, entry, effStopPct, tpPct, { ...QMR_TIMING, eodHour });
+    if (!walk) continue;
+    const { stop, exit, exitReason, movePct } = walk;
+
+    // MFE/MAE: scan entry bar + all afterEntry bars for peak favorable/adverse move.
+    // Uses full day H1 resolution — MFE answers "how far did it go in our favour?"
+    let mfePct = 0, maePct = 0;
+    for (const bar of [entryBar, ...afterEntry]) {
+      const fav = gate2 === 'LONG'
+        ? (bar.h - entry) / entry * 100
+        : (entry - bar.l) / entry * 100;
+      const adv = gate2 === 'LONG'
+        ? (bar.l - entry) / entry * 100
+        : (entry - bar.h) / entry * 100;
+      if (fav > mfePct) mfePct = fav;
+      if (adv < maePct) maePct = adv;
+    }
+
+    const leverage    = riskPct / effStopPct;
+    const tradeReturn = _netReturn(movePct, exitReason, leverage);
+
+    // Extension check — only meaningful for continuation (non-S2) days. Tracked
+    // regardless of showSystem3 so the percentile history is stable across toggle state.
+    let isExtended = false;
+    if (!isS2) {
+      const histDates   = dates.slice(Math.max(0, di - ADR_LOOKBACK), di);
+      const adrBaseline = histDates.length
+        ? histDates.reduce((s, d) => s + dayRangePct[d], 0) / histDates.length
+        : 0;
+      const extensionPct = mid > 0 ? Math.abs(entry - mid) / mid * 100 : 0;
+      const extRatio      = adrBaseline > 0 ? extensionPct / adrBaseline : 0;
+      if (extRatioHistory.length >= EXT_MIN_SAMPLES) {
+        const less    = extRatioHistory.filter(v => v <= extRatio).length;
+        const pctRank = less / extRatioHistory.length * 100;
+        isExtended = pctRank >= extPctThreshold;
+      }
+      extRatioHistory.push(extRatio);
+    }
+
+    // Choppiness check — trend efficiency (Kaufman ER): net move from session
+    // open through entry, divided by the total close-to-close path length
+    // travelled getting there. Near 1 = clean trend (real room left to run);
+    // near 0 = lots of back-and-forth for little net progress (already stalled).
+    // Tracked regardless of showSystem4, same causal-history pattern as extension.
+    let isChoppy = false;
+    if (!isS2) {
+      const entryHour   = entryBar.t.substring(11, 13);
+      // Strictly BEFORE the entry bar: we enter at entryBar.o, so the entry
+      // bar's close is future data — same no-lookahead convention as the
+      // Gate 1/2 reads above. (Pre-2026-07 this was `<=`, one hour of
+      // lookahead in the chop filter; S4 historical stats shift slightly.)
+      const sessionBars = [
+        ...overnightBars,
+        ...(byDate[today] || []).filter(b => {
+          const h = b.t.substring(11, 13);
+          return h > _qmrHH(QMR_TIMING.overnightEndHour) && h < entryHour;
+        }),
+      ].sort((a, b) => a.t.localeCompare(b.t));
+      const netMove = Math.abs(entry - sessionBars[0].o);
+      let pathLength = 0;
+      for (let i = 1; i < sessionBars.length; i++) {
+        pathLength += Math.abs(sessionBars[i].c - sessionBars[i - 1].c);
+      }
+      const effRatio = pathLength > 0 ? netMove / pathLength : 0;
+      if (effRatioHistory.length >= EXT_MIN_SAMPLES) {
+        const less    = effRatioHistory.filter(v => v <= effRatio).length;
+        const pctRank = less / effRatioHistory.length * 100;
+        isChoppy = pctRank <= effPctThreshold;
+      }
+      effRatioHistory.push(effRatio);
+    }
+
+    const tradeBase = { date: today, gate1, gate2, direction: gate2, entry, stop, exit, exitReason,
+                        stopPct: +effStopPct.toFixed(3),
+                        movePct: +movePct.toFixed(3), tradeReturn: +tradeReturn.toFixed(3),
+                        mfePct: +mfePct.toFixed(3), maePct: +maePct.toFixed(3) };
+    if (isS2) {
+      equity2 *= (1 + tradeReturn / 100);
+      trades2.push({ ...tradeBase, equity: +equity2.toFixed(6), system: 'S2' });
+      curve2.push({ date: today, equity: +equity2.toFixed(6) });
+
+      // Counterfactual: same rejection day, trading Gate 1's original direction
+      // instead of fading it — the natural baseline for "is fading the rejection
+      // actually better than ignoring it," same pattern as System 3's fade check.
+      const cfDir  = gate1;
+      const cfWalk = _qmrWalkTrade(afterEntry, cfDir, entry, effStopPct, tpPct, { ...QMR_TIMING, eodHour });
+      if (cfWalk) {
+        const cfReturn = _netReturn(cfWalk.movePct, cfWalk.exitReason, leverage);
+        trades2cf.push({ date: today, gate1, gate2, direction: cfDir, entry, stop: cfWalk.stop, exit: cfWalk.exit,
+                          exitReason: cfWalk.exitReason, stopPct: +effStopPct.toFixed(3),
+                          movePct: +cfWalk.movePct.toFixed(3), tradeReturn: +cfReturn.toFixed(3), system: 'S2cf' });
+      }
+    } else {
+      equity1 *= (1 + tradeReturn / 100);
+      trades.push({ ...tradeBase, equity: +equity1.toFixed(6), system: 'S1', extended: isExtended, choppy: isChoppy });
+      curve1.push({ date: today, equity: +equity1.toFixed(6) });
+
+      // ── CONTROL ARM: the same day, the INVERSE direction ─────────────────
+      // The null this system has never been tested against. S1's payoff is
+      // deliberately asymmetric (stop ≈ 0.45%, TP 1.5% ≈ 3.3R), so on any day
+      // that trends far enough to touch a TP, the AVERAGE of the two directions
+      // is positive regardless of which one the gates picked — the geometry
+      // pays, not the forecast. That means "S1 makes money" is NOT evidence the
+      // gates predict direction. The honest baseline is a coin flip on the very
+      // same gate-selected days, with identical stop/TP/leverage/costs:
+      //   coinFlip = (S1 + inverse) / 2   ← day selection + payoff geometry
+      //   dirAlpha =  S1 − coinFlip       ← what the DIRECTION call adds
+      // Everything else (day selection, stop, leverage, cost) is held identical,
+      // so the paired difference isolates the direction call and nothing else.
+      // Same fade-direction walk as S3/S4, applied to EVERY S1 day rather than
+      // only the extended/choppy subsets, so the whole sample is covered.
+      if (showControl) {
+        const ctlDir  = gate2 === 'LONG' ? 'SHORT' : 'LONG';
+        const ctlWalk = _qmrWalkTrade(afterEntry, ctlDir, entry, effStopPct, tpPct, { ...QMR_TIMING, eodHour });
+        if (ctlWalk) {
+          const ctlReturn = _netReturn(ctlWalk.movePct, ctlWalk.exitReason, leverage);
+          equityCtl *= (1 + ctlReturn / 100);
+          tradesCtl.push({ date: today, gate1, gate2, direction: ctlDir, entry,
+                           stop: ctlWalk.stop, exit: ctlWalk.exit, exitReason: ctlWalk.exitReason,
+                           stopPct: +effStopPct.toFixed(3), movePct: +ctlWalk.movePct.toFixed(3),
+                           tradeReturn: +ctlReturn.toFixed(3), equity: +equityCtl.toFixed(6),
+                           system: 'CTL', extended: isExtended, choppy: isChoppy });
+          curveCtl.push({ date: today, equity: +equityCtl.toFixed(6) });
+        }
+      }
+
+      // System 3: same day, opposite (fade) direction — only when the move into entry
+      // is already at an extreme vs the trailing ADR baseline.
+      if (isExtended) {
+        const fadeDir  = gate2 === 'LONG' ? 'SHORT' : 'LONG';
+        const fadeWalk = _qmrWalkTrade(afterEntry, fadeDir, entry, effStopPct, tpPct, { ...QMR_TIMING, eodHour });
+
+        if (fadeWalk) {
+          let fadeMfe = 0, fadeMae = 0;
+          for (const bar of [entryBar, ...afterEntry]) {
+            const fav = fadeDir === 'LONG' ? (bar.h - entry) / entry * 100 : (entry - bar.l) / entry * 100;
+            const adv = fadeDir === 'LONG' ? (bar.l - entry) / entry * 100 : (entry - bar.h) / entry * 100;
+            if (fav > fadeMfe) fadeMfe = fav;
+            if (adv < fadeMae) fadeMae = adv;
+          }
+          const fadeReturn = _netReturn(fadeWalk.movePct, fadeWalk.exitReason, leverage);
+          equity3 *= (1 + fadeReturn / 100);
+          trades3.push({ date: today, gate1, gate2, direction: fadeDir, entry, stop: fadeWalk.stop, exit: fadeWalk.exit,
+                         exitReason: fadeWalk.exitReason, stopPct: +effStopPct.toFixed(3),
+                         movePct: +fadeWalk.movePct.toFixed(3), tradeReturn: +fadeReturn.toFixed(3),
+                         mfePct: +fadeMfe.toFixed(3), maePct: +fadeMae.toFixed(3),
+                         equity: +equity3.toFixed(6), system: 'S3' });
+          curve3.push({ date: today, equity: +equity3.toFixed(6) });
+        }
+      }
+
+      // System 4: same day, opposite (fade) direction — only when the session's
+      // path into entry was inefficient/choppy rather than a clean trend. Same
+      // fade direction as System 3 — sourceExtended lets the combo de-duplicate
+      // a day flagged by both when S3 and S4 are both enabled.
+      if (isChoppy) {
+        const fadeDir  = gate2 === 'LONG' ? 'SHORT' : 'LONG';
+        const fadeWalk = _qmrWalkTrade(afterEntry, fadeDir, entry, effStopPct, tpPct, { ...QMR_TIMING, eodHour });
+
+        if (fadeWalk) {
+          let fadeMfe = 0, fadeMae = 0;
+          for (const bar of [entryBar, ...afterEntry]) {
+            const fav = fadeDir === 'LONG' ? (bar.h - entry) / entry * 100 : (entry - bar.l) / entry * 100;
+            const adv = fadeDir === 'LONG' ? (bar.l - entry) / entry * 100 : (entry - bar.h) / entry * 100;
+            if (fav > fadeMfe) fadeMfe = fav;
+            if (adv < fadeMae) fadeMae = adv;
+          }
+          const fadeReturn = _netReturn(fadeWalk.movePct, fadeWalk.exitReason, leverage);
+          equity4 *= (1 + fadeReturn / 100);
+          trades4.push({ date: today, gate1, gate2, direction: fadeDir, entry, stop: fadeWalk.stop, exit: fadeWalk.exit,
+                         exitReason: fadeWalk.exitReason, stopPct: +effStopPct.toFixed(3),
+                         movePct: +fadeWalk.movePct.toFixed(3), tradeReturn: +fadeReturn.toFixed(3),
+                         mfePct: +fadeMfe.toFixed(3), maePct: +fadeMae.toFixed(3),
+                         equity: +equity4.toFixed(6), system: 'S4', sourceExtended: isExtended });
+          curve4.push({ date: today, equity: +equity4.toFixed(6) });
+        }
+      }
+    }
+  }
+
+  const stats = _qmrStats(trades, curve1, equity1);
+  const result = { trades, curve: curve1, stats };
+
+  if (showSystem2) {
+    result.trades2 = trades2;
+    result.curve2  = curve2;
+    result.stats2  = _qmrStats(trades2, curve2, equity2);
+    result.trades2cf = trades2cf; // counterfactual: Gate 1's direction on the same rejection days
+  }
+  if (showSystem3) {
+    result.trades3 = trades3;
+    result.curve3  = curve3;
+    result.stats3  = _qmrStats(trades3, curve3, equity3);
+  }
+  if (showSystem4) {
+    result.trades4 = trades4;
+    result.curve4  = curve4;
+    result.stats4  = _qmrStats(trades4, curve4, equity4);
+  }
+  if (showControl) {
+    result.tradesControl = tradesCtl;
+    result.curveControl  = curveCtl;
+    result.statsControl  = _qmrStats(tradesCtl, curveCtl, equityCtl);
+    // Paired decomposition on the days BOTH arms traded (every S1 day with a
+    // walkable inverse). d = (S1 − inverse)/2 is the direction call's own
+    // per-trade contribution; its t-stat is a paired t on the same days, so
+    // day-selection and market drift cancel out of it by construction.
+    const ctlByDate = new Map(tradesCtl.map(t => [t.date, t]));
+    const paired    = trades.filter(t => ctlByDate.has(t.date));
+    const n         = paired.length;
+    if (n >= 2) {
+      const s1r  = paired.map(t => t.tradeReturn);
+      const ctlr = paired.map(t => ctlByDate.get(t.date).tradeReturn);
+      const d    = s1r.map((r, i) => (r - ctlr[i]) / 2);
+      const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+      const mS1 = mean(s1r), mCtl = mean(ctlr), mD = mean(d);
+      const sdD = Math.sqrt(d.reduce((s, v) => s + (v - mD) ** 2, 0) / (n - 1));
+      // Per-trade cost drag at this sample's average leverage — the level a
+      // genuinely uninformative direction call should sit at (negative).
+      const costFloor = -(costPct * mean(paired.map(t => riskPct / t.stopPct)));
+      result.control = {
+        n,
+        meanS1:        +mS1.toFixed(4),   // gates' direction, % per trade
+        meanInverse:   +mCtl.toFixed(4),  // opposite direction, same days
+        meanCoinFlip:  +((mS1 + mCtl) / 2).toFixed(4), // day selection + payoff geometry
+        dirAlpha:      +mD.toFixed(4),    // what the DIRECTION call adds per trade
+        dirAlphaT:     sdD > 0 ? +(mD / (sdD / Math.sqrt(n))).toFixed(2) : null,
+        costFloorPct:  +costFloor.toFixed(4),
+        gatesBeatCoinFlipDays: paired.filter((t, i) => s1r[i] > ctlr[i]).length,
+      };
+    }
+  }
+
+  if (showSystem2 || showSystem3 || showSystem4) {
+    // Carve extended/choppy days out of S1 when System 3/4 are replacing them with
+    // a fade trade, so the combined curve never double-counts a single trading day.
+    // A day flagged by both (S3 and S4 both enabled) is credited to S3 — both fade
+    // the same direction, so the outcome is identical either way.
+    const comboPool = [
+      ...trades.filter(t => !((showSystem3 && t.extended) || (showSystem4 && t.choppy))),
+      ...(showSystem2 ? trades2 : []),
+      ...(showSystem3 ? trades3 : []),
+      ...(showSystem4 ? trades4.filter(t => !(showSystem3 && t.sourceExtended)) : []),
+    ].sort((a, b) => a.date.localeCompare(b.date));
+    let eq = 1.0;
+    const curveComboFinal = [];
+    for (const t of comboPool) {
+      eq *= (1 + t.tradeReturn / 100);
+      curveComboFinal.push({ date: t.date, equity: +eq.toFixed(6) });
+    }
+    result.tradesCombo = comboPool;
+    result.curveCombo = curveComboFinal;
+    result.statsCombo = _qmrStats(comboPool, curveComboFinal, eq);
+  }
+  return result;
+}
+
+// ---- server.js: declaration _qmrWalkTrade
+function _qmrWalkTrade(bars, dir, entry, stopPctEff, tpPct, timing = QMR_TIMING) {
+  const eodHour = Number.isFinite(timing?.eodHour) ? timing.eodHour : QMR_TIMING.eodHour;
+  const stop = dir === 'LONG' ? entry * (1 - stopPctEff / 100) : entry * (1 + stopPctEff / 100);
+  const tp   = tpPct > 0
+    ? (dir === 'LONG' ? entry * (1 + tpPct / 100) : entry * (1 - tpPct / 100))
+    : null;
+  let exit = null, exitReason = 'EOD';
+  for (const bar of bars) {
+    if (dir === 'LONG'  && bar.l <= stop) { exit = stop; exitReason = 'STOP'; break; }
+    if (dir === 'SHORT' && bar.h >= stop) { exit = stop; exitReason = 'STOP'; break; }
+    if (tp !== null && dir === 'LONG'  && bar.h >= tp) { exit = tp; exitReason = 'TP'; break; }
+    if (tp !== null && dir === 'SHORT' && bar.l <= tp) { exit = tp; exitReason = 'TP'; break; }
+    if (parseInt(bar.t.substring(11, 13)) >= eodHour) { exit = bar.c; exitReason = 'EOD'; break; }
+  }
+  if (exit === null) {
+    const last = bars[bars.length - 1];
+    if (!last) return null;
+    exit = last.c; exitReason = 'EOD';
+  }
+  const movePct = dir === 'LONG'
+    ? (exit - entry) / entry * 100
+    : (entry - exit) / entry * 100;
+  return { stop, tp, exit, exitReason, movePct };
+}
+
+// ---- server.js: declaration _qmrHH
+const _qmrHH = h => String(h).padStart(2, '0'); // hour → 2-digit bar label
+
+// ---- server.js: declaration QMR_TIMING
+const QMR_TIMING = {
+  overnightStartHour: 21, // overnight window: prev-day UTC hour ≥ this…
+  overnightEndHour:   8,  // …through today UTC hour ≤ this
+  minOvernightBars:   4,  // skip the day with fewer overnight H1 bars
+  londonOpenHour:     7,  // London-open H1 bar label (UTC)
+  gate1Hour:          9,  // Gate 1 decision time (UTC)
+  gate2Hour:         12,  // Gate 2 decision time (UTC)
+  entryHour:         13,  // entry H1 bar label (UTC; 14 fallback in winter)
+  eodHour:           20,  // exit-by hour (UTC)
+};
+
+// ── Orphaned section comments removed with the code above ──
+// ── QMR M1 validation — does the H1 intrabar assumption hold? ───────────────
+// The whole both-sides result rests on one thing H1 bars CANNOT see: with a
+// ~0.45% stop against a 1.5% target, a single H1 bar routinely contains both
+// levels, and the edge depends entirely on which one price reached FIRST. The
+// engine assumes stop-first, which should be conservative — but that is a
+// reasoned argument, not a measurement, and CLAUDE.md lists exactly this
+// assumption as an anti-pattern ("prefer M1 fills").
+//
+// This re-walks every H1 trade on real M1 bars and diffs them trade by trade.
+// The entry price is held IDENTICAL to the H1 run (the open of the 13:00 bar,
+// which is the same tick either way), so the comparison isolates the exit path
+// and nothing else.
+// MEASURED round-trip spread per instrument (/api/nq-qmr/spread-check, 2500 H1
+// bid/ask candles, 2026-07-29). A single global costPct was wrong by 2.7x on
+// gold while being nearly right on NQ — the same class of per-instrument units
+// error that has bitten this system twice already. Gold's cost is dominated by
+// its EXIT: 0.68pt spread at the 13:00 entry vs 1.27pt at the 20:00 exit, because
+// 20:00 UTC is post-London-fix thin liquidity for metals while it is still cash
+// session for an equity index.
+
+
+// ── QMR tearsheet — the shareable report ────────────────────────────────────
+// Full standard results card for either construction (directional | bothsides),
+// in the same field set COG's own tearsheet uses so the two are directly
+// comparable. Every metric comes from js/metricsCore.js — one definition of
+// Sharpe/Sortino/DD across the whole repo, never re-implemented here.
+// MAE per trade is read off the REAL intra-trade path (bothSidesWalk tracks the
+// combined mark bar by bar; the directional arm uses the engine's own MFE/MAE
+// scan), never approximated from the close-to-close return.
+
+// THE single both-sides row builder. Both the tearsheet card and the
+// walk-forward call this — they previously each had their own, and the two
+// disagreed: the walk-forward averaged the two independent leg walks
+// ((r_long + r_short)/2) while the tearsheet used the joint bothSidesWalk. The
+// joint version is the correct one (it tracks WHEN each leg closes, so a leg
+// that stops early stops contributing) and it is slightly less flattering —
+// full-sample Sharpe 1.63 under averaging vs 1.57 joint. A page quoting a
+// walk-forward number from one method above cards computed with the other is
+// not a page anyone should share. One function, one answer.
+
+// FIXED-STAKE (non-compounded) view of the same trades. Every trade risks the
+// same % of STARTING capital, so its dollar P&L never scales with account
+// growth — which is what a real fixed-risk account does until you deliberately
+// resize. Two things this exposes that the compounded card hides:
+//
+//   1. Total return is the SIMPLE SUM of per-trade returns, not a geometric
+//      product. Over five years compounding does a great deal of the headline
+//      work, and separating them shows exactly how much.
+//   2. Drawdown is measured against STARTING capital, not against a running
+//      peak. A compounded max-DD% divides the same dollar loss by an inflated
+//      peak, so the deeper into a winning run it happens the smaller it looks —
+//      a 20% compounded DD late in the curve can be a far bigger cash loss than
+//      a 20% DD early on. Here a drawdown of X% always means X% of day-one
+//      capital, in real money.
+
+// One tearsheet from a {date, ret, mae}[] series. Calendar-daily basis with
+// flat weekdays as zeros — the same methodology _qmrStats uses, so the numbers
+// on this card and the backtest card can never disagree.
+
+// ── COG v3 — COG's macro signal on QMR's validated intraday chassis ─────────
+// See js/cogV3Engine.js for the full rationale. Short version: QMR kept COG's
+// intraday SHAPE with NQ-price inputs (signal measured at zero on 2026-07-28);
+// the cog*.js family kept COG's macro THESIS on a daily chassis that the first
+// real-data run exposed as broken. This route runs the right inputs on the
+// right chassis, and ships the coin-flip control alongside — so a positive
+// equity curve can never be mistaken for a working direction call.
+
+// ── QMR v2 — parquet M1, gates on/off, both-sides, any instrument ───────────
+// Async job: loading a 65-90MB M1 parquet takes ~15-30s before any work starts.
+
+// ── QMR hold-to-target — remove the CLOCK, keep the target ──────────────────
+// The thesis is a capped loss against a ~3.3R win. But only ~11.5% of trades
+// reach the target; ~23% are closed by the 20:00 clock somewhere in between.
+// The EOD exit is an arbitrary clock, not a signal, and it truncates precisely
+// the trades the thesis says should eventually pay. This walks each trade
+// FORWARD ACROSS DAYS until the stop or the target resolves it.
+//
+// Modelled adversarially, because overnight is where this idea is most likely
+// to be flattered by a careless backtest:
+//   1. GAPS FILL AT THE OPEN, NOT THE STOP. A stop only caps a loss while the
+//      market is continuous. If a session opens beyond the stop, the fill is
+//      the open — so the "capped -1R" becomes -2R, -3R, whatever the gap was.
+//      This is the single assumption most likely to break the whole idea.
+//   2. Overnight financing is charged per night held.
+//   3. A hard max holding period, because an unresolved trade is capital tied
+//      up, and without a cap the test quietly assumes infinite patience.
+
+// ── QMR spread check — measure the cost assumption instead of assuming it ───
+// Every QMR number rests on costPct = 0.008% (0.8bp) round-trip, and the
+// sensitivity ladder shows the edge dies between 2 and 4bp. That assumption has
+// never been checked against a real quote. It doesn't need to be guessed: the
+// engine fetches candles with price=M (mid), but OANDA also serves B and A, so
+// the actual quoted spread at the exact entry and exit hours is measurable.
+//
+// Cost model being tested: a mid-price backtest assumes you buy and sell at
+// mid. In reality you buy at ask and sell at bid, losing half the spread each
+// way — so the round-trip cost is ONE full spread, plus commission. This
+// endpoint therefore reports mean spread as % of price at the entry hour and
+// the exit hour, and their average is the honest costPct floor (before any
+// commission or stop-slippage, which are charged separately).
+

@@ -16,7 +16,7 @@ export const SPLIT_MODULES = [
   'js/tradeLabRoutes.js',
   'js/asiaRangeBacktestRoutes.js',
   'js/fadeResearchRoutes.js',
-  'js/qmrGoldJournalRoutes.js',
+  'js/goldJournalRoutes.js',
   'js/reversalResearchRoutes.js',
   'js/cbSentimentBackfillRoutes.js',
   'js/cogV2HistoricalRoutes.js',
