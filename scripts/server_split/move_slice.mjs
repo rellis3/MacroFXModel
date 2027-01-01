@@ -11,7 +11,7 @@
 // await or require, or uses a name it cannot place (freeNames `unknownReal`).
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { analyse } from './freeNames.mjs';
+import { analyse, unspread } from './freeNames.mjs';
 
 const arg = k => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
 const WRITE = process.argv.includes('--write');
@@ -39,7 +39,7 @@ if (/import\.meta|\brequire\(|__filename/.test(bodyText)) problems.push('uses im
 if (/\b__dirname\b/.test(bodyText) && !rep.needDep.some(d => d.n === '__dirname')) problems.push('uses __dirname that server.js does not declare');
 if (body.some(l => /^(?:const|let|var)?\s*\S.*\bawait\b/.test(l) && !/^\s/.test(l) && !/^\/\//.test(l))) problems.push('possible top-level await');
 // nothing left in server.js may use a name the slice declares at its top level (it would be out of scope after the move)
-const restForUse = [...L.slice(0, a), ...L.slice(end)].join('\n').replace(/^\s*\/\/.*$/gm, '');
+const restForUse = unspread([...L.slice(0, a), ...L.slice(end)].join('\n').replace(/^\s*\/\/.*$/gm, ''));
 const topNames = body.flatMap(l => { const m = /^(?:export\s+)?(?:async\s+)?(?:function\*?\s+([\w$]+)|(?:const|let|var|class)\s+([\w$]+))/.exec(l); return m ? [m[1] || m[2]] : []; });
 const usedOutside = topNames.filter(n => new RegExp(`(?<![.\\w$])${n.replace(/\$/g, '\\$')}\\b`).test(restForUse));
 if (usedOutside.length) problems.push(`server.js still uses names the slice declares: ${usedOutside}`);
@@ -76,7 +76,7 @@ const out = [
 const restText = [...L.slice(0, a), ...L.slice(end)].join('\n');
 const onlyHere = rep.needImport.filter(i => {
   const rx = new RegExp(`(?<![.\\w$])${i.n.replace(/\$/g, '\\$')}\\b`, 'g');
-  const code = restText.replace(/^\s*\/\/.*$/gm, '').replace(/\/\/[^'"`\n]*$/gm, '');
+  const code = unspread(restText.replace(/^\s*\/\/.*$/gm, '').replace(/\/\/[^'"`\n]*$/gm, ''));
   return (code.match(rx) || []).length <= 1;            // the import itself
 });
 const mountLines = [`// ── ${title} … moved to js/${mod}.js (${about}) ──`, `${mount}(app${deps.length ? `, { ${deps.join(', ')} }` : ''});`];

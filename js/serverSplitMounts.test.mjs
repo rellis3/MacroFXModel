@@ -5,20 +5,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SPLIT_MODULES } from './serverSource.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const MOVED = [
-  ['researchBacktestRoutes', 'mountResearchBacktests'],
-  ['rangeSpreadBacktestRoutes', 'mountRangeSpreadBacktests'],
-  ['mveRoutes', 'mountMve'],
-  ['forecastHarnessRoutes', 'mountForecastHarnesses'],
-  ['factorBookRoutes', 'mountFactorBook'],
-  ['tradeLabRoutes', 'mountTradeLab'],
-  ['asiaRangeBacktestRoutes', 'mountAsiaRangeBacktests'],
-  ['fadeResearchRoutes', 'mountFadeResearch'],
-  ['qmrGoldJournalRoutes', 'mountQmrGoldJournal'],
-  ['reversalResearchRoutes', 'mountReversalResearch'],
-];
+// every module the split moved, from js/serverSource.js (the move tool adds each one), with the mount function it exports
+const MOVED = SPLIT_MODULES.map(f => {
+  const mod = path.basename(f, '.js');
+  const mount = /export function (mount[\w$]*)\(/.exec(fs.readFileSync(path.join(root, f), 'utf8'))?.[1];
+  return [mod, mount];
+});
 const stub = () => undefined;
 const deps = new Proxy({}, { get: (_, k) => (k === '__dirname' ? root : k === 'state' ? {} : /^[A-Z_]+$/.test(String(k).replace(/^_/, '')) ? [] : stub) });
 

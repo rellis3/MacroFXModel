@@ -16,7 +16,7 @@ const secs = heads.map((a, k) => {
   const body = L.slice(a, b);
   const names = new Set();
   for (const l of body) { const m = /^(?:export\s+)?(?:async\s+)?(?:function\*?\s+([\w$]+)|(?:const|let|var|class)\s+([\w$]+))/.exec(l); if (m) names.add(m[1] || m[2]); }
-  const rest = [...L.slice(0, a), ...L.slice(b)].join('\n');
+  const rest = [...L.slice(0, a), ...L.slice(b)].join('\n').replace(/\.\.\./g, ' , ');   // `...name` is a use of name
   const usedElsewhere = [...names].filter(n => new RegExp(`(?<![.\\w$])${n.replace(/\$/g, '\\$')}\\b`).test(rest));
   let newest = 0, desk = 0;
   for (let i = a; i < b; i++) { if (t[i] > newest) newest = t[i]; if (/desk|terminal/i.test(sm[i] || '') && now - t[i] < 30 * 86400) desk++; }

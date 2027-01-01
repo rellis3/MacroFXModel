@@ -18,6 +18,16 @@ export const SPLIT_MODULES = [
   'js/fadeResearchRoutes.js',
   'js/qmrGoldJournalRoutes.js',
   'js/reversalResearchRoutes.js',
+  'js/cbSentimentBackfillRoutes.js',
+  'js/cogV2HistoricalRoutes.js',
+  'js/liquidityResearchRoutes.js',
+  'js/oiHistoryBackfillRoutes.js',
+  'js/fillRealismRoutes.js',
+  'js/econTrendRoutes.js',
+  'js/diversificationBacktestRoutes.js',
+  'js/liquidityLevelsBacktestRoutes.js',
+  'js/macroConditionerRoutes.js',
+  'js/eodActivityRoutes.js',
   // move_slice.mjs adds new modules above this line
 ];
 

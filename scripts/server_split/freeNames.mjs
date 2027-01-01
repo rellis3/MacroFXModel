@@ -33,7 +33,10 @@ function strip(s) {
   }
   return o;
 }
-const code = strip(slice);
+// `...name` (spread and rest) is a use of name, not a property access: blank the dots before any scan (2027-01-01:
+// `[...ASIA_INSTRUMENTS]` read as a property and the name was never brought along)
+const unspread = t => t.replace(/\.\.\./g, ' , ');
+const code = unspread(strip(slice));
 const KW = new Set('break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof let new return super switch this throw try typeof var void while with yield async await of null true false undefined NaN Infinity get set static RX'.split(' '));
 const GLOBALS = new Set('Math Date JSON Promise console process Buffer setTimeout clearTimeout setInterval clearInterval setImmediate Number String Array Object Boolean Symbol Map Set WeakMap WeakSet Error TypeError RangeError isNaN isFinite parseInt parseFloat encodeURIComponent decodeURIComponent URL URLSearchParams fetch AbortController AbortSignal globalThis Intl RegExp BigInt Float64Array Float32Array Int32Array Uint8Array Uint32Array Int8Array Int16Array Uint16Array ArrayBuffer DataView TextEncoder TextDecoder structuredClone queueMicrotask Reflect Proxy performance crypto atob btoa Blob Response Request Headers FormData arguments eval'.split(' '));
 // tokens not after '.' or '?.'
@@ -62,9 +65,11 @@ for (const m of code.matchAll(/,\s*([A-Za-z_$][\w$]*)\s*=(?!=|>)/g)) decl.add(m[
 const topDecl = new Set();
 for (const l of slice.split('\n')) { const m = /^(?:async\s+)?(?:function\*?\s+([\w$]+)|(?:const|let|var|class)\s+([\w$]+))/.exec(l); if (m) topDecl.add(m[1] || m[2]); }
 // server.js module-scope names: imports + column-0 declarations (outside the slice)
-const full = src.join('\n');
+const full = unspread(src.join('\n'));
 const imports = new Map(); // name -> {spec, kind, orig}
-for (const m of full.matchAll(/^import\s+([\s\S]*?)\s+from\s+['"]([^'"]+)['"]/gm)) {
+// [^;'"]: an import with no `from` (import './x.js';) must not run on into the next statement (2027-01-01: it hid
+// ASIA_INSTRUMENTS and every other name imported on the lines after a side-effect import)
+for (const m of full.matchAll(/^import\s+([^;'"]*?)\s+from\s+['"]([^'"]+)['"]/gm)) {
   const clause = m[1], spec = m[2];
   const def = /^([A-Za-z_$][\w$]*)\s*(,|$)/.exec(clause); if (def) imports.set(def[1], { spec, kind: 'default' });
   const ns = /\*\s+as\s+([\w$]+)/.exec(clause); if (ns) imports.set(ns[1], { spec, kind: 'ns' });
@@ -95,3 +100,4 @@ rep.reassignedInServer = needDep.filter(n => { const k = topServer.get(n).kind; 
 rep.declaredAfter = needDep.filter(n => topServer.get(n).line > from && topServer.get(n).kind !== 'function');
 return rep;
 }
+export const unspread = t => t.replace(/\.\.\./g, ' , ');
