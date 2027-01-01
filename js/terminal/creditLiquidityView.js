@@ -64,14 +64,14 @@ function spreadCard(cl) {
   const line = glowLine(s.spark, { w: 300, h: 76, from: 'one year ago', to: dayMon(s.asOf), tone: 'var(--gold)', label: 'Baa minus 10-year Treasury, one year', unit: 'bp' });
   return `<div class="card"><div class="ch"><span class="lbl">Baa over the 10-year Treasury</span><span class="r muted">${dailyChip('daily data')} ${esc2(s.asOf)}</span></div>
 <div class="bv-big"><span class="mono">${s.bp}bp</span><span class="mono ${s.chg20d > 0 ? 'dn' : s.chg20d < 0 ? 'up' : ''}">${s.chg20d != null ? `${sg(s.chg20d, 0)}bp / 20d` : ''}</span><span class="mono muted">${s.chg5d != null ? `${sg(s.chg5d, 0)}bp / 5d` : ''}</span></div>
-${rails}${line ? `<div class="bv-cap">One year, weekly</div>${line}` : ''}
+${fin(s.pct20y) ? `<p class="bv-note" style="margin:0 0 6px"><b>${s.pct20y <= 50 ? `Tighter than ${100 - s.pct20y}% of the past 20 years` : `Wider than ${s.pct20y}% of the past 20 years`}</b>${fin(s.pct5y) ? `, and than ${s.pct20y <= 50 ? 100 - s.pct5y : s.pct5y}% of the past five` : ''}. ${s.pct20y <= 25 ? 'Investors ask little extra to lend to solid companies.' : s.pct20y >= 75 ? 'Investors ask a lot extra to lend to solid companies.' : ''}</p>` : ''}${rails}${line ? `<div class="bv-cap">One year, weekly</div>${line}` : ''}
 <p class="muted bv-note">Moody's Baa yield minus the 10-year Treasury, daily back to the 1980s: a long-history stand-in for credit spreads (the ICE option-adjusted series on the Credit spreads card only reaches 2023). The dashed tick is the 20-year percentile where the 5-year one is drawn. This is the Moody's family: it can sit low in its history while the ICE high-yield spread on the Credit spreads card is wide for the year. Not tested here as a signal on its own.</p></div>`;
 }
 
 const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD', 'CNY', 'XAU'];
 function globalCard(cl, lb = null) {
   const g = cl.g4, n = cl.net;
-  const line = g ? glowLine((g.history ?? []).map(p => p.v), { w: 300, h: 80, zeroLine: true, from: g.history?.[0]?.d ? `${dayMon(g.history[0].d)} ${g.history[0].d.slice(0, 4)}` : '', to: dayMon(g.history?.at(-1)?.d), tone: 'var(--blue)', label: 'Global central-bank liquidity, three years' }) : '';
+  const line = g ? glowLine((g.history ?? []).map(p => p.v), { w: 300, h: 80, zeroLine: true, from: g.history?.[0]?.d ? `${dayMon(g.history[0].d)} ${g.history[0].d.slice(0, 4)}` : '', to: dayMon([g.history?.at(-1)?.d, g.asOf].filter(Boolean).sort()[0]), tone: 'var(--blue)', label: 'Global central-bank liquidity, three years' }) : '';
   const implied = new Set(g?.perCcyImplied ?? []), bar = c => zBar(implied.has(c) ? `${c}*` : c, g.perCcy[c], { max: 2, hot: implied.has(c) ? 'none' : 'up', cool: implied.has(c) ? 'none' : 'dn', title: implied.has(c) ? `${c}: illustrative, global impulse × an assumed beta (untested), not ${c} data` : `${c}'s central-bank liquidity impulse, standardised` });
   const shown = g?.perCcy ? CCYS.filter(c => fin(g.perCcy[c])) : [], meas = shown.filter(c => !implied.has(c)), imp = shown.filter(c => implied.has(c));
   const per = meas.map(bar).join('') + (imp.length ? `<div class="bv-cap">* Not data for these currencies: the global number × an assumed beta, untested, drawn grey</div>${imp.map(bar).join('')}` : '');

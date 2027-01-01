@@ -89,7 +89,7 @@ export function creditLead({ hw = null, fr = null } = {}) {
   const say = [], c = hw?.credit, l = hw?.liquidity;
   // the word, then the one figure behind it (the text before the first colon of the headline word's own line); the full line is in the headline card under this one
   const fig = w => String(w ?? '').split(/: /)[0].replace(/\.$/, '');
-  if (c?.word) say.push(`Credit is ${c.word}${c.why ? `: ${fig(c.why)}` : ''}.`);
+  if (c?.word) say.push(`Credit is ${c.word}${c.path ? `: ${c.path}` : c.why ? `: ${fig(c.why)}` : ''}.`);
   if (l?.word) { const m = /^overnight cash: (.+)$/.exec(l.word); say.push(`${m ? `Overnight dollar borrowing is ${m[1]}` : `Dollar funding: ${l.word}`}${l.why ? ` (${String(l.why).replace(/\.$/, '').replace(/^Overnight/, 'overnight')})` : ''}.`); }
   if (fr?.ok) { const n = (fr.flags ?? []).length, t = (fr.items ?? []).length, names = (fr.items ?? []).filter(i => (fr.flags ?? []).includes(i.id)).map(i => i.label);
     say.push(n ? `${n} of ${t} plumbing rows ${n === 1 ? 'is' : 'are'} at a level the table flags as stressed${names.length ? ` (${list(names)})` : ''}.` : `None of the ${t} plumbing rows is at a level the table flags as stressed.`); }

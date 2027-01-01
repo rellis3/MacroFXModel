@@ -63,7 +63,7 @@ export function headlineWords({ rb = null, fr = null, mb = null, cb = null } = {
   // 2026-12-29: with the credit board held, the headline is its level AND its direction in one phrase (js/creditWords.js), the same words the Credit spreads card, the World
   // stress tile and the credit lens print; the frame's name stays as a named part
   const cw = creditWords(cb);
-  if (cw) out.credit = { word: cw.word, tone: cw.tone, why: cw.line, parts: (out.credit?.parts ?? []).filter(p => p.name === 'Cycle frame') };
+  if (cw) out.credit = { word: cw.word, tone: cw.tone, why: cw.line, path: cw.path, parts: (out.credit?.parts ?? []).filter(p => p.name === 'Cycle frame') };
   const steps = fr?.plumbing?.steps ?? [], th = steps.find(x => x.id === 'through');
   if (th?.state) out.liquidity = { word: `overnight cash: ${th.state}`, tone: plumbingTone(th.state), why: String(th.text ?? '').split('. ')[0],
     parts: steps.filter(x => x.id !== 'through').map(x => ({ name: SHORT[x.id] ?? x.id, says: `${x.stateSays ?? x.state}${x.asOf ? ` (${dayMon(x.asOf)})` : ''}` })) };
@@ -85,7 +85,7 @@ const HW_LABEL = { credit: 'Credit', liquidity: 'Liquidity', growth: 'US growth'
 export function headlineWordsHtml(which, inputs) {
   const hw = headlineWords(inputs), cells = which.filter(k => hw[k]).map(k => { const x = hw[k];
     return `<div class="pl-step" style="border-left-color:${VAR[x.tone] ?? VAR['']}"><div class="pl-q">${HW_LABEL[k]} <span class="chip ${x.tone}">${esc(x.word)}</span>${k === 'growth' && inputs?.nc?.gdpnow?.quarter ? ` <span class="muted" style="font-size:11px;font-weight:400">nowcast for ${esc(qText(inputs.nc.gdpnow.quarter))}${inputs.nc.at ? `, read ${esc(new Date(inputs.nc.at).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' }))}` : ''}</span>` : ''}</div><p class="pl-txt">${esc(x.why)}</p><p class="muted" style="font-size:12px;margin:0">${x.parts.length ? 'Made of: ' : ''}${x.parts.map(p => `<b>${esc(p.name)}</b> ${esc(p.says)}`).join(' · ')}</p></div>`; });
-  return cells.length ? `<div class="card pl-card" style="margin-bottom:14px"><div class="ch"><span class="lbl">The headline word</span><span class="r muted">${which.includes('growth') ? 'the US only: no free nowcast of this quality exists for the other seven' : 'one word each; every other reading on the site is a named part of it'}</span></div><div class="pl-steps">${cells.join('')}</div><p class="muted bv-note">Description only, not a forecast.</p></div>` : '';
+  return cells.length ? `<div class="card pl-card" style="margin-bottom:14px"><div class="ch"><span class="lbl">The headline word</span><span class="r muted">${which.includes('growth') ? 'the US only: this site holds no nowcast for the other seven' : 'one word each; every other reading on the site is a named part of it'}</span></div><div class="pl-steps">${cells.join('')}</div><p class="muted bv-note">Description only, not a forecast.</p></div>` : '';
 }
 
 /** The board's styles (theme tokens only). Injected once by the terminal. */
