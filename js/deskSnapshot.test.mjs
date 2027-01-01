@@ -150,7 +150,7 @@ t('every route the terminal loads is either captured in FULL or excluded with a 
   assert.deepEqual(missing, [], `terminal routes neither in FULL_FEEDS nor FULL_EXCLUDED (js/deskSnapshot.js): ${missing.join(', ')}`);
 });
 t('every CORE and FULL feed names a route that exists, so a typo cannot become a permanent gap', () => {
-  const src = fs.readFileSync(path.join(root, 'server.js'), 'utf8') + fs.readFileSync(path.join(root, 'js', 'deskBoardRoutes.js'), 'utf8');
+  const src = fs.readFileSync(path.join(root, 'server.js'), 'utf8') + fs.readFileSync(path.join(root, 'js', 'deskBoardRoutes.js'), 'utf8') + fs.readFileSync(path.join(root, 'js', 'helixRoutes.js'), 'utf8');   /* helixRoutes since 2027-01-01: /api/country-money is mounted there */
   const names = [...CORE_FEEDS.map(f => f.path), ...FULL_FEEDS].map(p => p.split('?')[0]);
   const missing = [...new Set(names)].filter(p => !src.includes(`'/api/${p}'`) && !src.includes(`"/api/${p}"`));
   assert.deepEqual(missing, [], `no route for: ${missing.join(', ')}`);
