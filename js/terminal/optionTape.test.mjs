@@ -64,3 +64,13 @@ test('the panel says it is not a forecast, that sides are estimated and that it 
   const src = fs.readFileSync(new URL('./optionTapeView.js', import.meta.url), 'utf8');
   for (const s of ['not where price goes next', '42% of the time, against 41%', 'Bought and sold are estimates', '10 minutes behind the market']) assert.ok(src.includes(s), s);
 });
+
+test('growth of a morning strike: price and time on the contracts held, and trading since, add up', () => {
+  const d = C.buildTape([{ t: at(0), spot: 7000, rows: [row('P', 6975, 50, 0.01)] }, { t: at(1), spot: 7000, rows: [row('P', 6975, 80, 0.03)] }]), m = { K: 6975, oi: 100, n: 30, size: 100 * 0.01 * G1 };
+  const g = C.split(d, 1, 'P', m); assert.ok(Math.abs(g.move - 100 * 0.02 * G1) < 1); assert.ok(Math.abs(g.traded - 50 * 0.03 * G1) < 1); assert.ok(Math.abs(g.start + g.move + g.traded - g.now) < 1);
+  assert.equal(C.split(d, 1, 'P', { ...m, K: 6900 }), null); assert.equal(C.split(d, 1, 'C', m), null); assert.equal(C.split(d, 1, 'P', null), null);
+});
+test('the morning strikes are called a map under test, not a forecast', () => {
+  const src = fs.readFileSync(new URL('./optionTapeView.js', import.meta.url), 'utf8');
+  for (const s of ['not a forecast', 'being tested from 4 January 2027', 'view=morning']) assert.ok(src.includes(s), s);
+});

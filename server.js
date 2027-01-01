@@ -406,6 +406,7 @@ import { buildTradesText as _oiTradesText } from './js/oiTradesExport.js';   // 
 import { emptyBook as _oiShadowEmptyBook, syncPlan as _oiShadowSyncPlan, stepBar as _oiShadowStepBar, summarize as _oiShadowSummarize } from './js/oiShadowExec.js';   // CME-vs-Cboe OI plan paper-trader (forward test, no orders)
 import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELDS, slimSnapshot as _cboeSlimSnapshot, volumeBetween as _cboeVolumeBetween, flowByStrike as _cboeFlowByStrike } from './js/cboeIntraday.js';
 import { strikesDay as _fopStrikesDay, STRIKE_ROOTS as _FOP_STRIKE_ROOTS } from './js/optionStrikesDay.js';
+import { morningStrikes as _fopMorning, MORNING_ROOTS as _FOP_MORNING_ROOTS, openMs as _fopOpenMs, LOOK_BACK as _FOP_LOOK_BACK } from './js/optionMorning.js';
 import { chooseIndexBook as _chooseIndexBook, IBKR_BOOK_KEYS as _IBKR_BOOK_KEYS } from './js/indexBookSource.js';   // Cboe chain first, else the laptop's IBKR book from KV (scripts/ibkr/refresh_index_smile.py)
 import { CBOE_PAIRS as _CBOE_PAIRS, parseCboeChain as _parseCboeChain, cboeLadder as _cboeLadder, cboeSnapshotRow as _cboeSnapshotRow, cboeOverlayInst as _cboeOverlayInst, cfdCashOffset as _cfdCashOffset, cboeShift as _cboeShift, cashRefTime as _cashRefTime } from './js/cboeChain.js';   // free delayed Cboe index-options chain (additive to CME; dashboard toggle + tracking)   // per-expiry strike ladder for oi-dashboard (built on read, never stored)
 import { dailyCsv as _cboeDaily, chain as _cboeChain } from './js/core/cboe.js';   // the one door to Cboe (core layer 0): daily index CSVs and delayed option chains
@@ -30183,6 +30184,7 @@ app.get('/api/cboe-intraday', async (req, res) => {
 // GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=minute -> the one-minute capture of today's expiry (17 strikes; buyer/seller split is an estimate)
 // GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=strikes&book=today|later -> contracts and dollar gamma per contract at each snapshot (js/optionStrikesDay.js),
 // for the terminal's OI Replay panel. No captures that day answers ok with day:null, so the page can say so.
+// GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=morning -> the biggest same-day put and call strikes as read before the New York open (js/optionMorning.js); morning:null when there was no reading
 const _fopStrikesCache = new Map();   // the last few answers, keyed by the number of snapshots held, so a new capture is never hidden
 const _FOP_INTRA_R2 = 'fop_intraday/';
 const _FOP_INTRA_KEY_RE = /^fop_intraday\/([A-Z]+)\/(\d{4}-\d{2}-\d{2})\/(\d{6})\.json$/;
@@ -30195,6 +30197,14 @@ app.get('/api/fop-intraday', async (req, res) => {
       if (!rec?.rows) return res.json({ ok: true, sym, date, minutes: [] });
       const zlib = await import('node:zlib');
       return res.json({ ok: true, sym, date, src: rec.src, fields: rec.fields, minutes: JSON.parse(zlib.gunzipSync(Buffer.from(rec.rows, 'base64')).toString()) });
+    }
+    if (req.query.view === 'morning') {
+      if (!_FOP_MORNING_ROOTS.includes(sym) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'the morning strikes are sym=ES or NQ with date YYYY-MM-DD' });
+      const stamp = k => { const h = k.match(_FOP_INTRA_KEY_RE)[3]; return Date.parse(`${date}T${h.slice(0, 2)}:${h.slice(2, 4)}:${h.slice(4, 6)}Z`); };
+      const pre = _r2Ok() ? (await _r2ListKeys(`${_FOP_INTRA_R2}${sym}/${date}/`)).filter(k => _FOP_INTRA_KEY_RE.test(k) && stamp(k) < _fopOpenMs(date)).sort().slice(-_FOP_LOOK_BACK) : [];
+      const zlib = await import('node:zlib'), snaps = [];
+      for (const k of pre) { const rec = await _r2GetJSON(k); if (rec?.rows) snaps.push({ t: rec.t, spot: rec.spot, und: rec.und, rows: JSON.parse(zlib.gunzipSync(Buffer.from(rec.rows, 'base64')).toString()) }); }
+      return res.json({ ok: true, sym, date, src: 'ibkr-delayed', morning: _fopMorning(snaps, { root: sym, date }) });
     }
     const strikesView = req.query.view === 'strikes' && sym && date;
     if (strikesView && (!_FOP_STRIKE_ROOTS[sym] || !/^\d{4}-\d{2}-\d{2}$/.test(date))) return res.status(400).json({ ok: false, error: 'sym must be one of ' + Object.keys(_FOP_STRIKE_ROOTS).join(', ') + ' and date YYYY-MM-DD' });
