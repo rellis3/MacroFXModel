@@ -71,7 +71,7 @@ const LINES = {
   uncertainty: E => { const r = (E['markets-extra']?.uncertainty ?? []).filter(x => x.ok), d = r.find(x => x.freq === 'daily') ?? r[0]; return d ? dot(`US daily index ${Math.round(d.value)}`, fin(d.pct5y) ? `${nth(d.pct5y)} percentile of 5 years` : '', day(d.asOf)) : ''; },
   walls: E => { const r = (E['markets-extra']?.walls ?? []).map(x => ({ x, n: [['call', x.callWallD], ['put', x.putWallD]].filter(w => fin(w[1])).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))[0] })).filter(o => o.n).sort((a, b) => Math.abs(a.n[1]) - Math.abs(b.n[1])).slice(0, 3); return r.length ? dot(`nearest: ${r.map(o => `${pairName(o.x.name)} ${o.n[0]} wall ${sg(o.n[1])} daily moves`).join(', ')}`, day(r[0].x.oiAsOf)) : ''; },
   skewhist: E => { const s = E['markets-extra']?.skew; return s ? dot(`SKEW ${s.value}`, fin(s.pctPost) ? `${nth(s.pctPost)} percentile since May 2022` : '', day(s.asOf)) : ''; },
-  rangecoverage: E => { const c = E['markets-extra']?.coverage, m = c?.pooled?.last; return c ? dot(`last ${c.sessions} sessions, ten markets`, m?.hl50 && m?.hl75 ? `the middle line held ${Math.round(m.hl50.cov)}% of days (meant to be 50%), the 75% line ${Math.round(m.hl75.cov)}%` : '', day(c.asOf)) : ''; },
+  rangecoverage: E => { const c0 = E['markets-extra']?.coverage, c = c0?.lines ?? c0, m = c?.pooled?.last; return c ? dot(`last ${c.sessions} sessions, ${c0.lines ? c.per.length : 'ten'} markets`, m?.hl50 && m?.hl75 ? `the middle line held ${Math.round(m.hl50.cov)}% of days (meant to be 50%), the 75% line ${Math.round(m.hl75.cov)}%` : '', day(c.asOf)) : ''; },
 };
 export const FOLD_LINE_IDS = Object.keys(LINES);
 export function foldLines(E, D = {}) {

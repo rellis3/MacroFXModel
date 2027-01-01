@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { displayFacts, shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, plainWhyHtml, whyShort, oneLine } from './todayPlain.js';
+import { displayFacts, shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, plainWhyHtml, whyShort, oneLine, reasonLabel, sureHtml } from './todayPlain.js';
 const x = o => ({ ccy: 'JPY', move: 'Strong today, flat over the week', dir: 1, facts: [], head: null, text: 'Full text (29 Dec).', fit: '', next: '', ...o });
 test('no fact on the side of the move is said as no clear reason, never filled in', () => {
   const t = plainWhy(x({ facts: [{ k: 'rates', side: -1, span: 'month' }, { k: 'mood', side: -1 }], head: { title: 'Yen gains as Japan warns of intervention', src: 'FXStreet', ms: 0 } }));
@@ -85,4 +85,11 @@ test('one jump is one reason: a month of US yields that is only today\'s move is
   assert.equal(rates(40).side, 1, 'a month that rose before today too still counts');
   const v = { ok: true, ccys: [{ ccy: 'USD', score: 2 }, { ccy: 'JPY', score: 0 }, { ccy: 'CHF', score: -1 }] }, i = d20 => ({ rr: { data: { ccys: { USD: { y2: { ageBd: 1, chg: { d20: { bp: d20 } } } } } } }, live: { markets: {} } });
   assert.match(howItFits(v, i(40)), /risen this past month/);
+});
+test('each clear move says its biggest hour and how sure the reason is; a flat day says neither', () => {
+  const H = Date.parse('2026-12-31T02:00:00Z'), base = { ccy: 'AUD', dir: 1, move: 'Strong today, flat over the week', fitOf: { metals: true }, offOf: {}, heads: [], facts: [{ k: 'metals', side: 1, tariff: true, text: 'x' }] };
+  const hit = { ...base, hour: { from: H, to: H + 36e5, move: 0.2, by: [{ k: 'metals', move: 10.6 }], print: null, label: 'likely' } };
+  assert.match(plainWhy(hit), /partly because copper is up.*biggest hour was 02:00 to 03:00 London, the same hour copper jumped 10\.6%/); assert.doesNotMatch(plainWhy(hit), /perhaps/); assert.equal(reasonLabel(hit), 'likely');
+  const none = { ...base, facts: [], hour: { from: H, to: H + 36e5, move: 0.2, by: [], print: null, label: 'none' } }; assert.match(plainWhy(none), /Nothing we follow stood out in that hour/); assert.equal(reasonLabel(none), 'none'); assert.match(sureHtml(none), /not clear/);
+  assert.equal(reasonLabel({ ...none, hour: { ...none.hour, print: { event: 'cpi y/y', ccy: 'AUD' }, label: 'known' } }), 'known'); assert.equal(reasonLabel({ ...none, dir: 0 }), ''); assert.equal(sureHtml({ ...none, move: 'Flat today, soft over the week' }), '');
 });

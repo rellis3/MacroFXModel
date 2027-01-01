@@ -1,0 +1,2 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { lineRecHtml } from './lineRecordView.js';
+test('prints the core sentence, by market when one is named, and nothing when there is none', () => { const d = { data: { text: 'S&P', by: { NQ: 'own' } } }; assert.equal(lineRecHtml(d), 'S&amp;P'); assert.equal(lineRecHtml(d, 'NQ'), 'own'); assert.equal(lineRecHtml(d, 'XYZ'), ''); assert.equal(lineRecHtml(null), ''); });

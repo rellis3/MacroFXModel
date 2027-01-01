@@ -22417,6 +22417,24 @@ async function _coreLtStore() { return (await import('./js/core/lineTouch.js')).
 app.get('/api/core/range-pressure', _coreStoreRoute(_coreRpStore));
 app.get('/api/core/nq-rates', _coreStoreRoute(_coreNqrStore));
 app.get('/api/core/line-touch', _coreStoreRoute(_coreLtStore));
+// DID THE FORECAST LINES HOLD (js/core/lineRecord.js, 2027-01-01): the QLIKE lines every page draws, counted against each finished session. Worked out once a London day and kept in KV, so a
+// restart does not fetch the history again; the answer held is served while the new day's count is made.
+let _lrMem = null, _lrBusy = null, _lrTry = 0;
+async function _coreLrBuild(LR, now) {
+  const { qlikeLevelsRange } = await import('./js/ladderV2ShadowRoutes.js'), days = [], sessions = {}, lines = {};
+  for (let t = now - 100 * 864e5; t < now - 20 * 36e5; t += 864e5) { const w = new Date(t).getUTCDay(); if (w && w < 6) days.push(_dpLondonDate(t)); }
+  for (let i = 0; i < days.length; i += 8) await Promise.all(days.slice(i, i + 8).map(async d => { const s = await _coreVfSession(kv, d, { kvSafe: true }).catch(() => null); if (s?.instruments) sessions[d] = s.instruments; }));
+  for (const m of LR.MARKETS) { try { const r = await qlikeLevelsRange(m, days[0], days.at(-1), 'cfd'); if (r.ok) lines[m] = r.days; } catch (e) { console.warn(`[line-record] ${m}: ${e.message}`); } }
+  const rec = LR.score(sessions, lines); if (rec.sessions < LR.MIN_SESSIONS) throw new Error(`only ${rec.sessions} sessions could be counted`);
+  _lrMem = { day: _dpLondonDate(now), builtAt: new Date(now).toISOString(), rec }; await kv.put('core_line_record_v1', JSON.stringify(_lrMem), { expirationTtl: 86400 * 21 });
+}
+async function _coreLrStore() {
+  const LR = await import('./js/core/lineRecord.js'), now = Date.now();
+  if (!_lrMem) _lrMem = await kv.get('core_line_record_v1').then(t => (t ? JSON.parse(t) : null)).catch(() => null);
+  if (_lrMem?.day !== _dpLondonDate(now) && !_lrBusy && now - _lrTry > 30 * 6e4) { _lrTry = now; _lrBusy = _coreLrBuild(LR, now).catch(e => console.warn('[line-record]', e.message)).finally(() => { _lrBusy = null; }); }
+  return LR.coreStore(_lrMem?.rec ?? null, now, { builtAt: _lrMem?.builtAt ?? null });
+}
+app.get('/api/core/line-record', _coreStoreRoute(_coreLrStore));
 // The core's own R (2026-12-06, step 1 of retiring Bias V1). Same raw series and the same arithmetic as the bias engine's gather ('risk' step of
 // _beGather: CBOE VIX / VIX3M, the FRED cache as fallback, HY OAS from the FRED cache; OANDA SPX500_USD daily for the 20-day return) and its riskScore,
 // via js/core/riskState.js riskInputs / computeR. Stored write-once each London weekday at the same 05:30-06:00 issue window (KV core_risk_r_<date>,
@@ -23688,7 +23706,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore, 'range-used': () => _coreRuStore(), 'range-pressure': () => _coreRpStore(), 'nq-rates': () => _coreNqrStore(), 'line-touch': () => _coreLtStore(), 'laptop-jobs': _coreLaptopJobsStore, 'state-horizon': _coreStateHorizonStore, 'state-risk': _coreStateRiskStore, 'state-policy': _coreStatePolicyStore, 'state-liquidity': _coreStateLiquidityStore, 'state-catalyst': _coreStateCatalystStore, 'state-vol': _coreStateVolStore, 'tech-structure': () => _techStore('tech-structure'), 'tech-room': () => _techStore('tech-room'), 'market-stats': () => _coreMarketStatsIndex(), 'rates-read': () => _coreRatesReadStore() });
+  'session-refs': _coreSessionRefsStore, 'range-used': () => _coreRuStore(), 'range-pressure': () => _coreRpStore(), 'nq-rates': () => _coreNqrStore(), 'line-touch': () => _coreLtStore(), 'line-record': () => _coreLrStore(), 'laptop-jobs': _coreLaptopJobsStore, 'state-horizon': _coreStateHorizonStore, 'state-risk': _coreStateRiskStore, 'state-policy': _coreStatePolicyStore, 'state-liquidity': _coreStateLiquidityStore, 'state-catalyst': _coreStateCatalystStore, 'state-vol': _coreStateVolStore, 'tech-structure': () => _techStore('tech-structure'), 'tech-room': () => _techStore('tech-room'), 'market-stats': () => _coreMarketStatsIndex(), 'rates-read': () => _coreRatesReadStore() });
 // ── THE MORNING SHEET (js/core/morningSheet.js, layer 4 read; owner 2026-12-29): one market on one screen, composed from what the site already serves. ──
 // No pull and no maths of its own: each input is the store behind its own route. A store that has not answered in 4 seconds (after a restart) is sent as "not
 // answered yet" while it goes on warming, and it is never asked twice at once. Inputs are kept 20 seconds.

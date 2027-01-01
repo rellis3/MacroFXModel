@@ -4,6 +4,7 @@
  * 30 minutes after them. It describes changes; it never says what they mean for direction. Mounted by terminalFeel.js only when the registry says the session may see
  * `panel.changed.since` (the owner always; a desk login only when switched on). SINCE [1h|4h|24h|last] on the command line opens it.
  */
+import { memFold, rememberFold } from './memFold.js';
 import { FIELDS, pickPoint, ranges, compare, rank, printedBetween, spanText, quietText } from '../sinceLastCore.js';
 
 const KEY = 'deskLastLook:v1';
@@ -41,8 +42,9 @@ export function cardHtml(state) {
   const body = state.loading ? '<p class="muted">Comparing the saved snapshots…</p>' : state.error ? `<p class="muted">${esc(state.error)}</p>`
     : !state.res ? '' : !state.res.ok ? `<p class="muted">${esc(state.res.why)}</p>`
       : `${state.res.items.length ? `<ul class="sl-list">${state.res.items.map(list).join('')}</ul>${state.res.cut ? (state.res.rest?.length ? `<details class="sl-rest"><summary class="sl-span" style="cursor:pointer">${state.res.cut} smaller change${state.res.cut === 1 ? '' : 's'}: show${state.res.cut === 1 ? ' it' : ' them'}</summary><ul class="sl-list">${state.res.rest.map(list).join('')}</ul></details>` : `<p class="sl-span">${state.res.cut} smaller change${state.res.cut === 1 ? '' : 's'} not listed.</p>`) : ''}` : `<p class="muted">${esc(state.res.quiet)}</p>`}<p class="sl-span">${esc(state.res.span)}</p>`;
-  return `<div class="card glow sl-card" data-sl-card data-noexport data-surface="panel.changed.since"><div class="tt-head"><span class="lbl">Since you last looked</span><h2 style="flex-basis:100%">Currencies, stress and releases</h2></div>
-<div class="sl-pills" role="group" aria-label="Compare with">${pills}</div>${body}<p class="tt-note">Description of changes between saved snapshots of the terminal, not a signal: none of these changes has a validated meaning for direction. Releases show the size of the move in the 30 minutes after them, against the typical size for that kind.</p></div>`;
+  const its = state.res?.ok ? state.res.items : null, lab = (state.ranges ?? []).find(r => r.id === state.range)?.label ?? '', pre = state.loading ? 'comparing' : its ? `${its.length || 'no'} change${its.length === 1 ? '' : 's'}, ${lab.toLowerCase()}${its[0] ? `. First: ${its[0].title}` : ''}` : 'the last hour, four hours or day';
+  return `<div class="sl-card" data-sl-card data-noexport data-surface="panel.changed.since" style="margin-top:14px">${memFold({ id: 'changed.since', title: 'Since you last looked', preview: esc(pre), body: `<div class="card glow"><div class="tt-head"><span class="lbl">Since you last looked</span><h2 style="flex-basis:100%">Currencies, stress and releases</h2></div>
+<div class="sl-pills" role="group" aria-label="Compare with">${pills}</div>${body}<p class="tt-note">Description of changes between saved snapshots of the terminal, not a signal: none of these changes has a validated meaning for direction. Releases show the size of the move in the 30 minutes after them, against the typical size for that kind.</p></div>` })}</div>`;
 }
 
 // In a past view (the time machine) "now" is the moment on screen: the card compared the live record while 28 Dec was being viewed (2026-12-29).
@@ -73,7 +75,7 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
     const root = doc.getElementById('changed'); if (!root || root.hidden || root.querySelector('[data-sl-card]')) return;
     if (!st.res) { const r = ranges(now(), lastLook, bookAt()); if (r.some(x => x.id === st.range)) st.ranges = r; }
     // under the plain list of what is new in the markets: snapshots of the site come second (31 Dec 2026)
-    const top = root.querySelector('[data-new-since]'), html = cardHtml({ ...st, loading: !st.res && !st.error });
+    const top = root.querySelector('[data-week-line]') ?? root.querySelector('[data-new-since]'), html = cardHtml({ ...st, loading: !st.res && !st.error });
     if (top) top.insertAdjacentHTML('afterend', html); else root.insertAdjacentHTML('afterbegin', html);
     if (!st.res && !st.error && !st.loading) { st.range = first(); run(st.range); }
   }
@@ -86,6 +88,6 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
   // read again every five minutes while the tab is on screen: the card kept the comparison made when the page was opened (2026-12-30)
   const again = win.setInterval?.(() => { const root = doc.getElementById('changed'); if (root && !root.hidden && doc.visibilityState !== 'hidden' && st.res && !st.loading && !root.querySelector('.sl-rest[open]')) run(st.range, true); }, 5 * 60e3);
   again?.unref?.();
-  win.deskSince = { open: (range = null) => { const id = range && st.ranges.some(r => r.id === range) ? range : st.range; doc.querySelector('button[data-t="changed"]')?.click?.(); win.setTimeout?.(() => run(id), 500); return true; }, ranges: () => st.ranges.map(r => r.id) };
+  win.deskSince = { open: (range = null) => { const id = range && st.ranges.some(r => r.id === range) ? range : st.range; doc.querySelector('button[data-t="changed"]')?.click?.(); try { rememberFold('changed.since', true, store); } catch { /* a private window */ } win.setTimeout?.(() => run(id), 500); return true; }, ranges: () => st.ranges.map(r => r.id) };
   return { decorate, run, destroy() { win.clearInterval?.(again); obs?.disconnect?.(); doc.removeEventListener('click', onClick); doc.querySelectorAll('[data-sl-card]').forEach(c => c.remove()); delete win.deskSince; delete doc.body.dataset?.slMounted; } };
 }

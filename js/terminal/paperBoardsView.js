@@ -151,6 +151,7 @@ function coverageRails(per) {
 }
 /** The measured record of the plain range lines in one sentence, for the cards that show or lean on those lines ('' until the audit has loaded). A weakness, said as one. */
 export function rangeLineRecord(c) {
+  if (c?.lines?.text) return c.lines.text;   // the lines the site draws; below is the older model's record
   const s = c?.pooled?.last?.hl75; if (!s?.n || !fin(s.cov)) return '';
   const low = (c.per ?? []).filter(p => p.last?.hl75?.z <= -1.96).map(p => `${String(p.name).replace(/^([A-Z]{3})([A-Z]{3})$/, '$1/$2')} ${Math.round(p.last.hl75.cov)}%`);
   return s.z <= -1.96 ? `Known weakness: the forecaster's 75% range line held on ${Math.round(s.cov)}% of the last ${c.sessions} sessions across ten markets, not 75%, so days have been running wider than the lines.${low.length ? ` Furthest short: ${low.join(', ')}.` : ''}`
@@ -163,7 +164,15 @@ export function coverageVerdict(s, nominal) {
   if (!(Math.abs(s.z) >= 1.96)) return `The ${nominal}% line kept about what it promised.`;
   return gap > 0 ? `The lines fell short: they promised ${nominal}% and kept ${Math.round(s.cov)}%, ${Math.round(gap)} points less. Days ran wider than the lines said.` : `The lines were wide: they promised ${nominal}% and kept ${Math.round(s.cov)}%, ${Math.round(-gap)} points more. Days ran narrower than the lines said.`;
 }
+const linesCard = l => `<div class="card bv-say"><div class="ch"><span class="lbl">The lines this site draws</span>${ageNote(l.asOf)}</div><p><b>${esc(l.text)}</b></p>
+<div class="lrc">${[...l.per].sort((a, b) => a.last.hl75.cov - b.last.hl75.cov).map(p => `<span class="lrc-n">${esc(p.name)}</span><span class="lrc-b"><i class="${p.last.hl75.cov < 67 ? 'lo' : ''}" style="width:${p.last.hl75.cov}%"></i><u></u></span><span class="mono">${Math.round(p.last.hl75.cov)}%</span>`).join('')}</div>
+<p class="muted bv-note">Each bar is how often that market stayed inside its big-day range. The white mark is the 75% it should be. Over 60 days a good line still lands anywhere from about 64% to 86%, so small gaps mean nothing. How far, never which way.</p></div><style>.lrc{display:grid;grid-template-columns:72px 1fr 44px;gap:6px 10px;align-items:center;font-size:13px;margin:10px 0}.lrc-b{position:relative;height:12px;background:var(--bg3);border-radius:6px}.lrc-b i{display:block;height:100%;border-radius:6px;background:var(--pur2)}.lrc-b i.lo{background:var(--gold)}.lrc-b u{position:absolute;left:75%;top:-2px;bottom:-2px;width:2px;background:var(--tx)}</style>`;
 export function coverageCard(mx) {
+  const c0 = mx?.coverage, l = c0?.lines; if (!l) return olderCard(mx);
+  return wrap('panel.macro.rangecoverage', 'Did the range lines hold?', `how often each day stayed inside the forecast lines · ${l.sessions} sessions, ${l.per.length} markets`, `${linesCard(l)}${c0.pooled ? `<details class="tdy-n" data-fold="rc-old" style="margin-top:10px"><summary>An older model's record, for comparison. These are not the lines on this site</summary>${olderCard(mx).replace(' data-surface="panel.macro.rangecoverage"', '')}</details>` : ''}`,
+    `<span class="chip ct-ev gold" title="counted, not claimed">MEASURED</span><span class="muted">A count of finished days, all later than the days the lines were fitted on.</span>`);
+}
+function olderCard(mx) {
   const c = mx?.coverage; if (!c) return missing('panel.macro.rangecoverage', 'Did the range lines hold?', mx?.errors?.coverage ?? 'Coverage not computed yet.');
   const p = c.pooled, h = (s, nominal) => (s?.n ? `<b class="mono">${Math.round(s.cov)}%</b> <span class="muted">of ${s.n} (promised ${nominal}%, ${sg(s.z, 1)} standard errors)</span>` : '<span class="muted">too few sessions</span>');
   return wrap('panel.macro.rangecoverage', 'Did the range lines hold?', `the forecast range lines as a record: how often each day stayed inside them · ${c.sessions} sessions, ten markets`,

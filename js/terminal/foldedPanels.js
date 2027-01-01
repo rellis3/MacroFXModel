@@ -9,6 +9,12 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'panel.changed.since', tab: 'Today \u203a Changed', hash: '#changed', title: 'Since you last looked', state: 'folded', date: '2027-01-01',
+    why: 'It repeated the page in the site\'s own terms. The page now opens on what is new and how unusual the week is.', asked: '1 Jan 2027: "i want the bad and the shit that\'s left working on" (Changed, Options and Assets: one answer and one picture on top).' },
+  { surface: 'tab.assets', tab: 'Markets \u203a Assets', hash: '#tab/assets', title: 'The market cards, the strength line and the two background tests', state: 'folded', date: '2027-01-01',
+    why: 'The tiles and the reason under them are the answer; nine cards said it again. Pressing a tile opens the same page as its card. The two background tests found nothing that can be used.', asked: '1 Jan 2027: "i want the bad and the shit that\'s left working on" (Changed, Options and Assets: one answer and one picture on top).' },
+  { surface: 'panel.opt.read', tab: 'Options \u203a The read', hash: '#tab/options/read', title: 'Six more questions about these options', state: 'folded', date: '2027-01-01',
+    why: 'How far, the dealers and the crowd are already answered in the card above; the six tiles said them again.', asked: '1 Jan 2027: "i want the bad and the shit that\'s left working on" (Changed, Options and Assets: one answer and one picture on top).' },
   { surface: 'panel.opt.gammalive', tab: 'Options \u203a The read', hash: '#tab/options/read', title: 'Live gamma chart', state: 'folded', date: '2027-01-01',
     why: 'Prices held or broke at the walls and gamma lines no more often than at lines drawn beside them, so the chart should not be the first thing on the tab. One press opens it and the browser remembers.', asked: '17 Dec 2026: the OI Lab chart "with the gamma bands and the call walls, put walls", first on the tab. Folded 1 Jan 2027: "All that sounds good", to the plan to fold panels that tested no better than chance.' },
   { surface: 'panel.opt.ahead', tab: 'Options \u203a The read', hash: '#tab/options/read', title: 'The day ahead, simulated', state: 'folded', date: '2027-01-01',

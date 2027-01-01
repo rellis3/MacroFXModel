@@ -26,7 +26,7 @@ function cellOf(f, x, markets) {
   else if (k === 'data') { v = f.net ? f.beat - f.miss : f.side; say = up ? 'better than expected' : 'worse than expected'; fig = f.net ? `${f.beat} of its newest figures beat forecasts, ${f.miss} missed` : `its last figure ${up ? 'beat' : 'missed'} the forecast`; }
   if (f.none) return null;
   if (!f.side) return { side: 0, size: 0, solid: false, fig: '', say: f.oneDay ? 'flat, bar one day' : f.mixed ? 'mixed' : k === 'data' ? 'about as expected' : 'little change' };
-  return { side: f.side, size: fin(v) ? Math.max(0.08, Math.min(1, Math.abs(v) / FULL[k])) : 0.15, say, fig, solid: !f.tariff && reasonKeys(x).includes(f.k), weak: !!f.tariff };
+  return { side: f.side, size: fin(v) ? Math.max(0.08, Math.min(1, Math.abs(v) / FULL[k])) : 0.15, say, fig, solid: (!f.tariff || !!x.hour?.by?.some(b => b.k === 'metals')) && reasonKeys(x).includes(f.k), weak: !!f.tariff };
 }
 /** whys = why()'s answers for the currencies to draw; today = { USD: score }. Strongest first. */
 export function pushRows(whys, today = {}, markets = null) {

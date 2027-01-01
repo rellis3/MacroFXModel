@@ -92,6 +92,8 @@ export function mountPaperBoards(app, d) {
       }));
       if (Object.keys(hits).length) coverage = { ...C.coverageByState(hits, st.set), stressRule: `the previous day's VIX close at or above ${st.threshold} (its own 80th percentile over five years)`, asOf: Object.values(hits)[0].at(-1)?.date ?? null };
     } catch (e) { errors.coverage = e.message; }
+    // the record of the lines the site draws comes from the core; the figures beside it are the OLDER model's (2027-01-01)
+    { const lr = await self('/api/core/line-record'); if (lr?.ok && lr.data) coverage = { ...(coverage ?? {}), lines: lr.data }; }
     return { ok: true, at: new Date().toISOString(), connected, coupling, coverage, uncertainty: epu?.ok ? epu.rows : null,
       stress: await self('/api/world-stress').then(w => w ? { overall: w.overall ?? w.state ?? null } : null), gpr: await self('/api/gpr').then(g => (g?.ok ? { level: g.level, z: g.z, trend: g.trend, asOf: g.asOfDate } : null)),
       skew: C.skewHistory(S.skew ?? []), trend: C.trendBasket(tb), walls: oi?.data ? C.oiWallDistance(oi.data) : null, chaptersAsOf: ch?.to ?? null, errors };

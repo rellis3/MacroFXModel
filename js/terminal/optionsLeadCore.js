@@ -175,7 +175,7 @@ export function posPlain(rows) {
 // the first screen's two columns: the live chart, and The read beside it on a wide screen. Scoped to the Options tab.
 export const CSS = `.opt-stage{display:grid;gap:0 16px;grid-template-columns:minmax(0,1fr);align-items:start}.opt-stage>.opt-col{min-width:0}
 @media (min-width:1280px){.opt-stage .oprd-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#options [data-opt-say]{margin:12px 0 8px;max-width:110ch}#options [data-opt-say] p{margin:0 0 6px;font-size:16px;line-height:1.5;color:var(--tx)}#options [data-opt-say] .opt-say2{font-size:14.5px;color:var(--tx2)}#options [data-opt-lead] .pp-line{margin:10px 0 12px}#options [data-opt-hand] .pp-hand{margin:12px 0 4px}
+#options [data-opt-say]{margin:12px 0 8px}#options [data-opt-say] p{max-width:110ch;margin:0 0 6px;font-size:16px;line-height:1.5;color:var(--tx)}#options [data-opt-say] .opt-say2{font-size:14.5px;color:var(--tx2)}#options [data-opt-lead] .pp-line{margin:10px 0 12px}#options [data-opt-hand] .pp-hand{margin:12px 0 4px}
 #opt-mkt-bar [data-opt-linked]{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}#opt-mkt-bar .opt-how>summary{cursor:pointer;color:var(--tx3);font-size:11.5px}#opt-mkt-bar .opt-how[open]{flex-basis:100%}
 @media (min-width:1100px){#opt-mkt-bar .omb-spot{max-width:350px}}`;
 if (typeof document !== 'undefined' && !document.getElementById('optionsLeadCss')) { const st = document.createElement('style'); st.id = 'optionsLeadCss'; st.textContent = CSS; document.head?.appendChild(st); }

@@ -34,7 +34,7 @@ export const LS_KEY = 'deskOptSection:v1';
  */
 export const SECTIONS = [
   { key: 'read', label: 'The read', words: ['read', 'brief', 'summary'],
-    note: 'Six questions in order. The live gamma chart and the simulated day ahead are one press away.',
+    note: 'The answer for this market is above. Six more questions, the live gamma chart and the simulated day ahead are one press away.',
     cards: ['panel.opt.read', 'panel.opt.vix', 'panel.opt.gammalive', 'panel.opt.zones', 'panel.opt.ahead'] },
   { key: 'flow', label: 'Order flow', words: ['flow', 'tape', 'orders', 'buyers', 'sellers'],
     note: 'The S&P 500, and the Nasdaq 100 from 4 January, the two markets recorded every minute: where the day\'s options trading is building, calls against puts, and buyers against sellers.',

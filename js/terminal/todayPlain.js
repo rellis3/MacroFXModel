@@ -120,7 +120,7 @@ export function plainParts(x) {
   }
   const on = fresh.filter(f => f.side === x.dir && f.fit !== false), now = say(on).slice(0, 2), no = [...say(fresh.filter(f => f.side === -x.dir)), ...opp], out = now.length ? '' : missed(x);
   // only today's yields or a print out today is a reason by itself; a commodity or the mood in shares is part of one
-  if (now.length) return { keys: on.filter(f => plainFact(f, x.ccy)).slice(0, 2).map(f => f.k), a, b: `${on.every(f => f.tariff) ? ', perhaps' : ''} ${no.length || !on.some(f => f.k === 'bonds' || f.k === 'data') ? 'partly ' : ''}because ${list(now)}.${pull.length ? ` Behind it: ${list(pull.slice(0, 2))}.` : ''}${no.length ? ` Against it: ${list(no.slice(0, 2))}.` : ''}` };
+  if (now.length) return { keys: on.filter(f => plainFact(f, x.ccy)).slice(0, 2).map(f => f.k), a, b: `${on.every(f => f.tariff) && !hourHit(x, 'metals') ? ', perhaps' : ''} ${no.length || !on.some(f => f.k === 'bonds' || f.k === 'data') ? 'partly ' : ''}because ${list(now)}.${pull.length ? ` Behind it: ${list(pull.slice(0, 2))}.` : ''}${no.length ? ` Against it: ${list(no.slice(0, 2))}.` : ''}` };
   const hd = (x.heads ?? (x.head ? [x.head] : [])).find(h => !SPAN.test(h.title) && headFits(h.title, x.dir) && givesCause(h.title) && NAMED[x.ccy]?.test(h.title));
   // a headline is what somebody wrote, not a cause we can confirm; one about people running to safety is checked against the two currencies they usually run to
   const shy = hd && !SAFE_CCY.has(x.ccy) && /flight to safety|risk[- ](?:off|aversion)|safe[- ]haven/i.test(hd.title) && (havenOff(x.havens) || havenOff(x.havenDay)), hv = havenOff(x.havens) ? x.havens : x.havenDay, blame = hd ? blamed(hd.title) : [], said = hd ? ` ${blame.length ? `One headline puts it down to ${list(blame)}.` : `One headline says: \u201C${hd.title}\u201D.`} ${shy ? `That can only be part of it: ${hv.every(v => v < 0.05) ? 'the yen and the Swiss franc' : hv[0] < hv[1] ? 'the yen' : 'the Swiss franc'}, where money usually goes when people are nervous, did not rise ${hv === x.havens ? 'at the same time' : 'today'}.` : 'Our figures cannot prove the cause.'}` : '';
@@ -140,12 +140,34 @@ export function ruledOutLinks(i) {
 const tariffNote = x => (x?.tariff ? ` The US has also announced ${x.tariff.up ? 'higher' : 'lower'} tariffs on its goods, which usually ${x.tariff.up ? 'hurts' : 'helps'} it; we cannot tell how much that weighed.` : '');
 const usdNote = x => (x?.shape?.againstUsd && !flatToday(x) ? ` Against the US dollar it is ${x.dir > 0 ? 'down' : 'up'}, though.` : x?.shape?.levelUsd && !flatToday(x) ? ' Against the US dollar it is about level.' : '');
 /** When the move came: most of it in the last hour or so, or a turn over the last four. Then the dollar, when the currency has gone the other way against it. */
-export const turnOf = x => usdNote(x) + (x?.shape?.late && !flatToday(x) ? ' Most of the move came in the last hour or so.' : turned(x)) + tariffNote(x);
+export const turnOf = x => usdNote(x) + (hourSay(x) || (x?.shape?.late && !flatToday(x) ? ' Most of the move came in the last hour or so.' : turned(x))) + tariffNote(x);
 /** When most of a clear move came, from the currency's own path: only when it came in the later part of the day, against most of the others. */
 export const afterSay = x => { const s = x?.shape; return s?.broad && s.since - s.s[0][0] >= 6 * 36e5 && s.end - s.since < 9 * 36e5 ? ` Most of the ${x.dir > 0 ? 'rise' : 'fall'} came after ${hm(s.since)} London.` : ''; };
+/** The hour that made the day, and what else jumped in it. Said for every clear move, with a plain "nothing stood out" when that is the answer. */
+const hourHit = (x, k) => !!x?.hour?.by?.some(b => b.k === k);
+const DROVE = { metals: 'copper', oil: 'oil', shares: 'US shares' };
+export const hourSay = x => {
+  const h = x?.hour; if (!h || flatToday(x)) return ''; const span = `${hm(h.from)} to ${hm(h.to)} London`, v = b => `${Math.abs(b.move).toFixed(1)}%`;
+  if (h.print) return ` Its biggest hour was ${span}, when ${plainName(h.print)} came out ${x.dir > 0 ? 'better' : 'worse'} than forecast.`;
+  const b = h.by?.[0]; if (b) return ` Its biggest hour was ${span}, the same hour ${b.k === 'bonds' ? `its yields ${b.move > 0 ? 'jumped' : 'dropped'}` : `${DROVE[b.k]} ${b.move > 0 ? 'jumped' : 'dropped'} ${v(b)}`}.`;
+  return ` Its biggest hour was ${span}. ${h.head ? `The one headline about it then: \u201C${h.head}\u201D.` : 'Nothing we follow stood out in that hour.'}`;
+};
+/** How sure the reason is, in one word (owner, 1 Jan 2027: known, likely, or no clear reason). known = its own figure came out and it moved at once; likely = something it follows moved with it;
+ *  none = we cannot say, which is said. '' for a currency that has not moved today. */
+export const reasonLabel = x => (!x?.dir || flatToday(x) ? '' : x.hour?.print ? 'known' : x.hour?.by?.length || plainParts(x)?.keys?.length ? 'likely' : 'none');
+const SURE = { known: ['Known', 'A scheduled figure for it came out and it moved at once, the way that figure usually pushes it.'], likely: ['Likely', 'Something it usually follows moved with it, in time. That is evidence, not proof.'], none: ['Not clear', 'Nothing we follow moved with it in time. Any headline shown is what somebody wrote, not something we can confirm.'] };
+export const sureHtml = x => { const s = SURE[reasonLabel(x)]; return s ? ` <span class="sure ${reasonLabel(x)}" title="${esc(s[1])}">Reason: ${s[0].toLowerCase()}</span>` : ''; };
 const turned = x => (!x?.dir || !fin(x.h4) || Math.abs(x.h4) < 0.95 || flatToday(x) || /^Flat today/.test(x.move) ? '' : Math.sign(x.h4) === x.dir ? (Math.abs(x.h4) >= 1.95 ? ` It has ${x.dir > 0 ? 'risen' : 'fallen'} hard over the last four hours.` : afterSay(x)) : ` It has ${Math.abs(x.h4) >= 1.95 ? (x.dir > 0 ? 'dropped back sharply' : 'bounced strongly') : x.dir > 0 ? 'slipped' : 'recovered some ground'} over the last four hours.`);
-export const plainWhy = x => { const p = plainParts(x); return p ? p.a + p.b + turnOf(x) : ''; };
-export const plainWhyHtml = x => { const p = plainParts(x); return p ? `<span class="fxm-x"><b>${esc(p.a)}</b>${esc(p.b + turnOf(x))}</span>` : ''; };
+/** The reason in the order it is read, for the page and for every writer: what happened and why, the hour it moved, then the slower background. */
+const inOrder = (x, p) => { const k = p.b.search(/ (?:The bigger picture points|Behind it:|Against it:|(?:One|Two|Three) things? points? the other way)/); return { now: k < 0 ? p.b : p.b.slice(0, k), hour: turnOf(x), back: k < 0 ? '' : p.b.slice(k) }; };
+export const restOf = (x, p = plainParts(x)) => { const o = inOrder(x, p); return o.now + o.hour + o.back; };
+export const plainWhy = x => { const p = plainParts(x); return p ? p.a + restOf(x, p) : ''; };
+/** The same words as plainWhy, laid out to be read in order: the move and how sure the reason is, the reason, the hour it moved, then the slower background on its own quiet line. */
+export const plainWhyHtml = x => {
+  const p = plainParts(x); if (!p) return ''; const { now, hour, back } = inOrder(x, p);
+  const s = sureHtml(x), end = s ? /^\.\s*/.exec(now) : null;
+  return `<span class="fxm-x"><b>${esc(p.a)}</b>${end ? `.${s} ${esc(now.slice(end[0].length))}` : `${esc(now)}${s}`}${esc(hour)}${back ? `<span class="fxm-bg">${esc(back.trim())}</span>` : ''}</span>`;
+};
 /** Why a month's change in yields listed in the details is not used in the sentence. */
 export const unsureNote = x => (x?.unsureRates ? ' <span class="muted">The month\u2019s change against US yields depends on which day the month is counted from, so it is not used as a reason.</span>' : '');
 export const moreHtml = x => (!x ? '' : `<details class="tdy-n tdy-c" data-keep="ccy-${esc(x.ccy)}"><summary>The details</summary>${howItWorks(x) ? `<span class="fxm-x"><b>How it works.</b> ${esc(howItWorks(x))}</span>` : ''}${whyHtml({ ...x, fit: '' })}${unsureNote(x)}${(h => (h ? `<span class="fxm-x muted">The headline: \u201C${esc(h.title)}\u201D</span>` : ''))(plainParts(x)?.hd)}</details>`);
@@ -297,6 +319,8 @@ export function briefHtml(rows, more = '') {
   return `<div class="card fxm wst tdy"><div class="fxm-h"><span class="lbl">Today in short</span></div>${rows.map(r => `<div class="wst-r tdy-r"><span class="wst-k">${esc(r.k)}</span><span class="wst-t">${r.k === 'Currencies' ? ccyLines(r.text) : t(r)}</span></div>`).join('')}${back.length ? `<details class="tdy-n" data-keep="links"><summary>More on rates, and how the markets usually move together</summary>${back.map(row).join('')}</details>` : ''}${more ? `<details class="tdy-n" data-keep="world"><summary>The world in detail: figures, dates and headlines</summary>${more}</details>` : ''}</div>`;
 }
 export const CSS = `
+.fxm-bg{display:block;margin-top:5px;color:var(--tx2);font-size:.93em}
+.sure{display:inline-block;margin-left:6px;padding:1px 8px;border:1px solid var(--line2);border-radius:999px;font:600 11px/1.5 var(--mono);color:var(--tx2);white-space:nowrap;vertical-align:1px}.sure.known{border-color:var(--up);color:var(--up)}.sure.likely{border-color:var(--pur2);color:var(--pur2)}.sure.none{border-style:dashed}
 .tdy-l { display: block; } .tdy-l + .tdy-l { margin-top: 5px; }
 .tdy-r { grid-template-columns: 116px minmax(0, 1fr); font-size: 16px; } .tdy-r .wst-k { padding-top: 7px; }
 .tdy-n { margin-top: 10px; } .tdy-n > summary { width: fit-content; cursor: pointer; font: 400 12.5px/1.5 var(--sans); letter-spacing: 0; text-transform: none; color: var(--pur2); } .tdy-n > summary:hover { color: var(--tx); } .tdy-n > summary:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }

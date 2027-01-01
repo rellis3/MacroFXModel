@@ -5,7 +5,7 @@
 // Pure: no DOM, no fetch. Tested in linkStoryCore.test.mjs.
 import { lastDay, pricesToday, sessionNow } from './shutDay.js';
 import { why, bondsToday, esc, NAME, BANK, COUNTRIES, futuresGap, levelOff, tariffOn } from './worldStoryCore.js';
-import { countSay, whyShort, oneLine, displayFacts, howItWorks, plainFact, plainParts, plainWhy, turnOf, unsureNote, headFits, dataOf, flatToday, yieldsSay } from './todayPlain.js';
+import { countSay, whyShort, oneLine, displayFacts, howItWorks, plainFact, plainParts, plainWhy, restOf, unsureNote, headFits, dataOf, flatToday, yieldsSay } from './todayPlain.js';
 import { repriced } from './ratesRepricedCore.js';
 import { shownZ } from '../core/surpriseZ.js';
 import { leadCcy } from './movedWhyCore.js';
@@ -90,12 +90,12 @@ export function ccyStoryHtml(s, { today = {}, pairName = () => null, others = []
   const row = (k, t) => (t ? `<div class="lnk-r"><span class="lnk-k">${esc(k)}</span><div>${t}</div></div>` : '');
   return `${picture}<div class="card lnk"><div class="lnk-h"><span class="lbl">The story of one currency</span><span class="chip">description, not a forecast</span></div>
 ${picture ? '' : `<div class="lnk-pick" role="tablist" aria-label="Choose a currency">${EIGHT.map(c => `<button type="button" role="tab" aria-selected="${c === s.ccy}" class="lnk-p" data-ccy-story-pick="${c}"><b>${c}</b><span class="mono ${today[c] >= 0.45 ? 'up' : today[c] <= -0.45 ? 'dn' : ''}">${fin(today[c]) ? `${Math.abs(today[c]) < 0.05 ? '' : today[c] > 0 ? '+' : '\u2212'}${Math.abs(today[c]).toFixed(1)}` : '\u2013'}</span></button>`).join('')}</div>`}
-<p class="lnk-say">${(p => `<b>${esc(p.a)}</b>${esc(p.b + turnOf(s))}`)(plainParts(s))}</p>
+<p class="lnk-say">${(p => `<b>${esc(p.a)}</b>${esc(restOf(s, p))}`)(plainParts(s))}</p>
 ${row('How it works', esc(`${/no clear trigger|One headline (?:says|puts)/.test(plainParts(s)?.b ?? '') && s.facts.some(f => f.k === 'rates' && f.side === s.dir) ? 'Interest rates are a slow pull, not a trigger. ' : ''}${howItWorks(s)}`))}
 <details class="tdy-n" data-keep="ccy-story"><summary>The details: figures, dates and sources</summary>${s.facts.map(f => row(KN[f.k] ?? cap(f.k), `${esc(cap(f.text))}. ${sd(f)}${HOME[f.k] ? ` <button type="button" class="lnk-go" data-lnk-go="${HOME[f.k]}">evidence \u203A</button>` : ''}`)).join('')}${unsureNote(s)}</details>
 ${row('Headlines', s.listed.map(h => `\u201C${esc(h.title)}\u201D <span class="muted">${esc([h.src, when(h.ms)].filter(Boolean).join(', '))}</span>`).join('<br>') || '<span class="muted">No headline today explains it.</span>')}
 ${row('Coming up', s.due.map(d => `<span title="${esc(d.event)}">${esc(cap(plainName(d)))}</span> <span class="muted">${esc(when(d.ms))}${d.certainty === 'expected' ? ', date not confirmed' : ''}</span>`).join('<br>'))}
-${row('Its pairs', s.vs.map(v => { const p = pairName(s.ccy, v.ccy); return p ? `<button type="button" class="btn" data-lnk-pair="${p}">${p.slice(0, 3)}/${p.slice(3)} \u203A</button>` : ''; }).join(' ') + (s.vs.length ? ' <span class="muted">the three furthest from it today</span>' : ''))}</div>${others.length ? `<details class="card lnk tdy-n" data-keep="ccy-others"><summary>The other seven in full sentences, strongest first</summary>${others.map(o => { const p = plainParts(o); return `<button type="button" class="lnk-o" data-ccy-story-pick="${o.ccy}" title="Tells ${o.ccy}'s story above"><b>${esc(p.a)}</b>${esc(p.b + turnOf(o))}</button>`; }).join('')}</details>` : ''}`;
+${row('Its pairs', s.vs.map(v => { const p = pairName(s.ccy, v.ccy); return p ? `<button type="button" class="btn" data-lnk-pair="${p}">${p.slice(0, 3)}/${p.slice(3)} \u203A</button>` : ''; }).join(' ') + (s.vs.length ? ' <span class="muted">the three furthest from it today</span>' : ''))}</div>${others.length ? `<details class="card lnk tdy-n" data-keep="ccy-others"><summary>The other seven in full sentences, strongest first</summary>${others.map(o => { const p = plainParts(o); return `<button type="button" class="lnk-o" data-ccy-story-pick="${o.ccy}" title="Tells ${o.ccy}'s story above"><b>${esc(p.a)}</b>${esc(restOf(o, p))}</button>`; }).join('')}</details>` : ''}`;
 }
 // ── what is new since yesterday (the top of Changed) ──
 const pcs = v => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}%`, join = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`), DAY = 864e5;

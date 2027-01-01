@@ -303,10 +303,10 @@ export function slimHtml(m, { market = '', summary = '', note = '', stanceFn = n
     return `<span class="fl-lead">${E2(lead)}</span>${rest ? `<details class="fl-rest"><summary>the rest of this point</summary><span>${E2(rest)}</span></details>` : ''}${lf.after}`;
   };
   const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${point(p.claim)}<i class="fl-by"> · ${esc(p.by)}${typeof globalThis.deskSharedClaim === 'function' && globalThis.deskSharedClaim(p.claim) ? ' · <span title="The analyst wrote this point once, about the world; the same words stand on every market it touches.">shared across markets</span>' : ''}</i></span></li>`;
-  return `<div class="fl-slim-body" data-surface="panel.pair.driveshort"><p class="fl-sl">${note ? `${esc(note)} ` : ''}<span class="hd-chip ${esc(st.cls)}" title="The analysts' marks added up. It is not the site's call.">analysts' marks: ${esc(st.word.toLowerCase())}</span> ${esc(summary || `${m.points} points from ${m.analysts} analysts on ${market}.`)}</p>${call ? `<p class="fl-note">${esc(call)}</p>` : ''}`
+  return `<div class="fl-slim-body" data-surface="panel.pair.driveshort"><p class="fl-sl">${note ? `${esc(note)} ` : ''}${esc(summary || `${m.points} points from ${m.analysts} analysts on ${market}.`)}</p>${call ? `<p class="fl-note">${esc(call)}</p>` : ''}`
     + `<div class="fl-cols"><div><span class="fl-colh up">Strongest tailwinds</span><ul>${m.tailwinds.map(p => li(p, 'up', 'Tailwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div>`
     + `<div><span class="fl-colh dn">Strongest headwinds</span><ul>${m.headwinds.map(p => li(p, 'dn', 'Headwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div></div>`
-    + `${older ? `<p class="fl-note">${esc(older)}</p>` : ''}<p class="fl-note">It is not a tested signal: these are marks the desk's AI analysts gave, and they do not set the call.</p></div>`;
+    + `${older ? `<p class="fl-note">${esc(older)}</p>` : ''}<p class="fl-note">Commentary from the desk's AI analysts: not a tested signal and not a call. In November and December they were right about which way a market would go about half the time, the same as a coin toss.</p></div>`;
 }
 
 // ── dense mode ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

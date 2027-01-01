@@ -344,7 +344,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `caps` | config | Proximity caps |  |
 | `cb_rate_futures_v1` | record | Central-bank rate futures (IBKR) | within 1 day |
 | `cb_speech_log_v1` | log | Central-bank speech log: each speech scored on the statement scale (js/cbSpeeches.js) | within 7 days |
-| `cboe_snap_v1` | record | CBOE snapshot | within 3 days |
+| `cboe_snap_v1` | record | CBOE snapshot | retired |
 | `chain_read_v1` | record | Chain read (AI narrative) | within 3 days |
 | `chain_stats_v1` | record | Chain transmission statistics: correlation, lead/lag, divergence per link (js/chainStats.js); context, not a signal | within 1 day |
 | `cog_legs_live_v1` | record | COG rate-legs live | within 1 day |
@@ -429,12 +429,12 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `hmm_hourly_v1` | record | Hourly market-state log (quiet/active per pair) | within 2 days |
 | `hmm5m_macro_context` | record | 5-minute HMM macro context | within 1 day |
 | `hmm5m_trained_params` | record | 5-minute HMM trained params | on request |
-| `index_book_ibkr_iwm_v1` | record | IWM option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
-| `index_book_ibkr_ndx_v1` | record | NDX option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
-| `index_book_ibkr_qqq_v1` | record | QQQ option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
-| `index_book_ibkr_rut_v1` | record | RUT option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
-| `index_book_ibkr_spx_v1` | record | SPX option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
-| `index_book_ibkr_spy_v1` | record | SPY option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
+| `index_book_ibkr_iwm_v1` | record | IWM option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | retired |
+| `index_book_ibkr_ndx_v1` | record | NDX option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | retired |
+| `index_book_ibkr_qqq_v1` | record | QQQ option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | retired |
+| `index_book_ibkr_rut_v1` | record | RUT option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | retired |
+| `index_book_ibkr_spx_v1` | record | SPX option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | retired |
+| `index_book_ibkr_spy_v1` | record | SPY option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | retired |
 | `jarvis_watch_v1` | log | Jarvis watcher snapshot + phone-alert log | within 2 days |
 | `journal_store` | log | Trade journal | on request |
 | `kv_write_times_v1` | record | KV write-time ledger (what this map reads) | within 1 day |
@@ -484,7 +484,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `oi_conf_bot_trade_log` | log | OI-Conf bot trades | retired |
 | `oi_expect_log` | log | OI expectation log | within 3 days |
 | `oi_history` | record | OI history (60-day archive) | within 1 day |
-| `oi_history_raw` | record | OI raw archive | within 1 day |
+| `oi_history_raw` | record | OI raw archive | retired |
 | `oi_hold_calibration` | record | OI hold calibration | within 14 days |
 | `oi_ripple_log` | log | OI ripple log | within 3 days |
 | `oi_shadow_v1` | record | OI shadow | retired |
@@ -520,7 +520,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `regime_bot_v7_config` | config | Regime bot v7 config |  |
 | `regime_bot_v7_credentials` | secret | Regime bot v7 credentials |  |
 | `release_layer1_v1` | record | Release Reaction live record | within 1 day |
-| `release_layer2_v1` | record | Release Reaction Layer 2 factor sheet | within 1 day |
+| `release_layer2_v1` | record | Release Reaction Layer 2 factor sheet | on request |
 | `release_reaction_log_v1` | log | Release reactions: each live high-impact print's actual +30 min / +4 h move against what history expects (js/releaseReaction.js) | within 7 days |
 | `release_surprise_log_v1` | log | Live surprise reader: high-impact prints, their surprise and playbook (js/surpriseReader.js) | within 7 days |
 | `research_brief_v1` | log | Research brief translator: model calls used against the hard cap of 100 (js/researchBrief.js; one small call turns a loose idea into a precise research brief) | within 60 days |
@@ -547,7 +547,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `residual_fx8_forward_v1` | record | Residual FX8 forward paper record (Railway recorder, nightly) | within 3 days |
 | `roe_registry_v1` | log | Research Opportunity Engine: one summary per laptop scan run, keyed by run ID (js/roeStore.js; the run files are in R2 forward/roe/snapshots/) | within 60 days |
 | `scratchpad_notes` | config | Scratchpad notes |  |
-| `session_stats` | record | Session stats | within 2 days |
+| `session_stats` | record | Session averages over five years (worked out again every 30 days) | within 22 days |
 | `shadow_trackers` | record | Forward shadows: post-mortem filters scored on new live trades | within 60 days |
 | `signal_copier_backfill_report` | log | Signal Copier history parse report | within 120 days |
 | `signal_copier_config` | config | Signal Copier config |  |

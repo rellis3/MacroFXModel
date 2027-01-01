@@ -74,9 +74,9 @@ export function sizeRow(env) {
 }
 /** Did the range lines hold? c = /api/markets-extra `coverage` (the last 60 sessions, ten markets pooled). A count against what each line promises: no verdict word is served. */
 export function rangeRow(c) {
-  const p = c?.pooled?.last, a = p?.hl75, b = p?.hl50; if (!a?.n || !fin(a.cov)) return null;
+  c = c?.lines ?? c; const p = c?.pooled?.last, a = p?.hl75, b = p?.hl50; if (!a?.n || !fin(a.cov)) return null;   // the lines the site draws (core line-record); the older model's only until that has answered
   return { id: 'range', kind: 'size', name: 'The range lines', tag: 'how big, never which way', what: 'How often the day stayed inside the forecast range lines. A line that promises 75% should hold on three days in four.',
-    since: `last ${c.sessions} sessions${c.asOf ? `, to ${day(c.asOf)}` : ''}`, count: `${n1(a.n, 'market-day')}, ten markets`,
+    since: `last ${c.sessions} sessions${c.asOf ? `, to ${day(c.asOf)}` : ''}`, count: `${n1(a.n, 'market-day')}, ${c.per?.length || 'ten'} markets`,
     result: `inside the 75% line on ${Math.round(a.cov)}% of days (75% promised)${b?.n && fin(b.cov) ? `, inside the 50% line on ${Math.round(b.cov)}% (50% promised)` : ''}`,
     word: null, state: 'a count, no verdict word', short: `the range lines held on ${Math.round(a.cov)}% of days against the 75% promised`, go: 'macro:panel.macro.rangecoverage', goLabel: 'Did the range lines hold?' };
 }

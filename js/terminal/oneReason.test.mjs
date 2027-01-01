@@ -19,7 +19,7 @@ import { whyFacts, factsPrompt, factLines } from '../jarvis/helixConsistency.js'
 const now = Date.parse('2026-12-31T11:00:00Z');
 const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const PAIRS = [['EUR', 'USD'], ['GBP', 'USD'], ['USD', 'JPY'], ['USD', 'CHF'], ['USD', 'CAD'], ['AUD', 'USD'], ['NZD', 'USD'], ['EUR', 'GBP']];
-const text = h => h.replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+const text = h => h.replace(/ ?<span class="sure[^>]*>[^<]*<\/span>/g, '').replace(/<span class="fxm-bg">/g, ' ').replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 
 /** One made-up day: every currency's move, its yields over a week and a month, today's bond futures, its data count, shares, oil, copper and the mood. */
 export function day(seed) {
