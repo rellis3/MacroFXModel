@@ -21,7 +21,7 @@ const RULES = [
 /** The kind of release, or null. */
 export const kindOf = r => (r?.kind === 'auction' || r?.kind === 'fiscal' || r?.kind === 'holiday' ? null : (RULES.find(([, re]) => re.test(`${r?.label ?? ''} ${r?.event ?? ''}`)) ?? [null])[0]);
 const HOME = { USD: 'US', EUR: 'EU', GBP: 'GB', JPY: 'JP', AUD: 'AU', NZD: 'NZ', CAD: 'CA', CHF: 'CH' };
-const SHORT = [[/\bcpi\b/i, 'inflation (CPI)'], [/\bpce\b/i, 'inflation (PCE)'], [/\bppi\b/i, 'factory-gate prices (PPI)'], [/unemployment rate/i, 'unemployment rate'], [/non-?farm/i, 'jobs report'], [/unemployment claims|jobless claims/i, 'weekly jobless claims'], [/\bgdp\b/i, 'economic growth (GDP)'], [/^employment change/i, 'employment change'], [/^retail sales/i, 'retail sales']];
+const SHORT = [[/\badp\b/i, 'private jobs count (ADP)'], [/\bcpi\b/i, 'inflation (CPI)'], [/\bpce\b/i, 'inflation (PCE)'], [/\bppi\b/i, 'factory-gate prices (PPI)'], [/unemployment rate/i, 'unemployment rate'], [/non-?farm/i, 'jobs report'], [/unemployment claims|jobless claims/i, 'weekly jobless claims'], [/\bgdp\b/i, 'economic growth (GDP)'], [/^employment change/i, 'employment change'], [/^retail sales/i, 'retail sales']];
 /** A release in plain words for a sentence: "Swiss inflation (CPI)". r: { country | ccy, event, label }. A kind it has no plain word for keeps its own name. */
 export function plainName(r) {
   const p = PLACE[r?.country] ?? PLACE[HOME[r?.ccy]] ?? r?.ccy ?? '', e = String(r?.label ?? r?.event ?? ''), t = SHORT.find(([rx]) => rx.test(e))?.[1];

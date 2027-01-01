@@ -2,6 +2,7 @@
 // (/api/core/event-calendar data.rows, js/core/eventCalendar.js). One filterable table: time (London), country, event, impact, consensus, actual, previous, revision, surprise and its z. Filters: country,
 // impact, released / upcoming. A held-back row keeps its numbers, is greyed and says why; it is never scored. The surprise is drawn in a neutral colour
 // (above / below consensus is not a call on the currency). Clicking a row opens the release drill (calendarDrillsView.js) when that preview is on.
+import { weekStripHtml } from './weekStrip.js';
 import { filterEco, IMPACTS } from './ecoGridCore.js';
 import { esc } from './fxPerfView.js';
 import { closuresBetween } from '../marketCalendars.js';
@@ -155,7 +156,7 @@ export function cardHtml(data, f, { drill = false, moves = null, now = null, pas
   const rows = filterEco(data.rows, f), c = data.counts ?? {};
   const src = Object.entries(data.sources ?? {}).map(([k, v]) => `<span class="chip" title="${esc(v?.label ?? k)}">${esc(k)} ${esc(v?.at ? new Date(v.at).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' }) : v?.asOf ?? '–')}</span>`).join(' ');
   return `<div class="card eco-card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span> <span class="chip" title="Dates, consensus and what past releases did. It never says which way a release will go">description, not a forecast</span><span class="r muted">${c.released ?? 0} released · ${c.upcoming ?? 0} upcoming${c.expected ? ` · ${c.expected} expected dates` : ''}${c.held ? ` · ${c.held} held back` : ''} · times London${data.asOfText ? ` · read ${esc(data.asOfText)}` : ''} <button type="button" class="btn" style="padding:3px 8px;margin-left:6px" onclick="globalThis.setCalView?.('list')" title="The same events as a list by day, each date marked confirmed or expected, with debt auctions and fiscal dates">day-by-day list ›</button></span></div>
-${now != null ? nextHtml(data.rows, f, now) + shutHtml(data, now) : ''}${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past, later, all: filterEco(data.rows, { ...f, impacts: null }), impacts: f.impacts })}
+${now != null ? nextHtml(data.rows, f, now) + weekStripHtml(filterEco(data.rows, { ...f, status: 'all', impacts: null }), now) + shutHtml(data, now) : ''}${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past, later, all: filterEco(data.rows, { ...f, impacts: null }), impacts: f.impacts })}
 <p class="muted fxp-foot">${esc(data.note ?? '')} <span class="eco-src">${src}</span></p></div>`;
 }
 
