@@ -268,6 +268,9 @@ const ON_REQUEST = {
   cog_signal_log: 'C.OG calls are logged by hand on the COG page; it grows when an entry is added.',
   fwd_fade_log: 'Written when the Forward-Track refresh button is pressed; each press rescans every session since the last one, so nothing is lost between presses.',
   fwd_fade_meta: 'Written with the fade forward log, on its refresh button.',
+  // 2027-01-01, the rows with no date (owner: "lets fix the not knowing the past date"): who reads each was looked up in the code
+  ...Object.fromEntries(['hmm5m_trained_params', 'gold_ml_params', 'gold_optimiser_last', 'gold_perf_snapshot', 'gold_v2_trades', 'nq_qmr_status', 'spx_qmr_status', 'dow_qmr_status', 'dax_qmr_status', 'nq_qmr_validation', 'regime_bot_v7_audit_log', 'volatility_bot_audit_log', 'yield_spread_audit', 'cot_data', 'core_compare_log_v1', 'ledger_v2', 'journal_store'].map(k => [k, 'An older tool\u2019s record. No Desk Terminal page reads it.'])),
+  ...Object.fromEntries(['research_pod_papers', 'research_pod_queue', 'research_cases', 'research_intake_queue_v1', 'research_pod_quicktests', 'research_images', 'research_pod_library', 'research_pod_cards', 'research_pod_threads', 'research_pod_feedback', 'swing_marks_v1', 'system_reviews', 'system_index', 'bot_system_map', 'fundabias_log_index', 'desk_shared_reads_v1', 'hedge_audit_log'].map(k => [k, 'Written when someone uses it, not on a schedule.'])),
   research_pod_sessions: 'Written when someone runs the research pod; it has no schedule.',
   terminal_stress_snaps_v1: 'Written the first time the Desk Terminal reads its What Changed tab each London day; a day nobody opens it has no snapshot.',
 };

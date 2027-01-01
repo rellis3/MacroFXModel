@@ -21,7 +21,7 @@
  * from content (a date somewhere deep in a payload is a data point, not a write time),
  * so a shape it does not know reads as "not tracked" rather than as a wrong age.
  */
-const STAMP_KEYS = ['updatedAt', 'generatedAt', 'generated', 'savedAt', 'fetchedAt', 'builtAt', 'ranAt', 'lastUpdated', 'lastRun', 'computedAt', 'createdAt', 'asOf', 'at', 'ts', 't', 'date'];
+const STAMP_KEYS = ['updatedAt', 'generatedAt', 'generated', 'savedAt', 'fetchedAt', 'builtAt', 'ranAt', 'lastUpdated', 'lastRun', 'computedAt', 'createdAt', 'computed_at', 'updated_at', 'generated_at', 'capturedAt', 'timestamp', 'asOf', 'at', 'ts', 't', 'date'];
 export function stampOf(v, depth = 0) {
   if (v == null || depth > 1) return null;
   const ok = x => {
@@ -37,6 +37,24 @@ export function stampOf(v, depth = 0) {
   for (const k of STAMP_KEYS) { const s = ok(v[k]); if (s) return s; }
   for (const k of ['meta', 'data', 'history', 'rows', 'points']) { const s = stampOf(v[k], depth + 1); if (s) return s; }
   return null;
+}
+
+/**
+ * The newest date held ANYWHERE inside a stored value that is not after now: the age of the DATA, used only when nobody recorded when it was saved (owner, 2027-01-01: a feed with no date
+ * "may mean the data is based off old data"). Never a write time, so the row that shows it says so. Dates ahead of now (expiries, a calendar) are skipped. Walks at most `max` values,
+ * newest end of a list first. null when it holds no date.
+ */
+export function newestInside(v, now = Date.now(), { max = 60000 } = {}) {
+  let best = 0, left = max; const floor = Date.UTC(2015, 0, 1);
+  const see = m => { if (Number.isFinite(m) && m > best && m <= now && m >= floor) best = m; };
+  const one = x => { if (typeof x === 'number') see(x > 1e12 ? x : x > 1.42e9 && x < 4e9 ? x * 1000 : NaN); else if (typeof x === 'string' && /^20\d{2}-\d{2}-\d{2}/.test(x)) see(Date.parse(x.slice(0, 32))); };
+  const walk = (x, depth) => {
+    if (x == null || depth > 7 || left-- <= 0) return;
+    if (typeof x !== 'object') return one(x);
+    if (Array.isArray(x)) { for (let i = x.length - 1; i >= 0 && left > 0; i--) walk(x[i], depth + 1); return; }
+    const ks = Object.keys(x); for (let i = ks.length - 1; i >= 0 && left > 0; i--) { if (/^20\d{2}-\d{2}-\d{2}/.test(ks[i])) one(ks[i]); walk(x[ks[i]], depth + 1); }
+  };
+  walk(v, 0); return best ? new Date(best).toISOString() : null;
 }
 
 /** dataHealth.js state -> the word the map shows. */

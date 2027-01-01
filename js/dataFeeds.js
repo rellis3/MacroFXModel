@@ -274,7 +274,7 @@ const HAND_FEEDS = [
     purpose: 'How much range each event type adds — scales the forecast bands on news days.',
     details: '18 months of Finnhub economic calendar (premium endpoint, often 403s) matched to realised ranges.',
     refresh: 'Boot auto-warm if missing or stale; manual refresh.', store: 'KV event_vol_impact',
-    endpoints: ['/api/vol-forecast/event-impact'], kvStamp: { key: 'event_vol_impact', cadenceDays: 30, market: false }, hosts: ['finnhub.io'] },
+    endpoints: ['/api/vol-forecast/event-impact'], onRequest: 'Worked out when someone presses Refresh on the old vol page. No Desk Terminal page reads it.', kvStamp: { key: 'event_vol_impact', cadenceDays: 30, market: false }, hosts: ['finnhub.io'] },
   { id: 'policy_rates', name: 'Central-bank policy rates', provider: 'FRED, BoE, Bank of Canada, RBA, SNB, BoJ, RBNZ, BIS', category: 'macro',
     purpose: 'Each bank\'s policy rate with its date: the comparison point for what the futures price (Desk Terminal, Macro tab).',
     details: 'FRED DFEDTARU and ECBDFR, BoE IUDBEDR, Bank of Canada Valet V39079, RBA table F1 cash rate target, SNB data portal snbgwdzid LZ, BIS WS_CBPOL D.JP (the BoJ target; BoJ data API STRDCLUCON call rate rides along), RBNZ decisions with BIS WS_CBPOL D.NZ as the fallback.',

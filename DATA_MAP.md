@@ -340,7 +340,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `bond_fut_m5_v1` | record | Bond futures, 5-minute bars over the last 10 days (IBKR), same contracts as bond_fut_m15_v1 | within 1 day |
 | `bot_config` | config | Bot config |  |
 | `bot_credentials` | secret | Bot credentials |  |
-| `bot_system_map` | record | Which backtested system each bot trades | within 365 days |
+| `bot_system_map` | record | Which backtested system each bot trades | on request |
 | `caps` | config | Proximity caps |  |
 | `cb_rate_futures_v1` | record | Central-bank rate futures (IBKR) | within 1 day |
 | `cb_speech_log_v1` | log | Central-bank speech log: each speech scored on the statement scale (js/cbSpeeches.js) | within 7 days |
@@ -358,9 +358,9 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `confluence_bot_trades` | log | Confluence bot trades | retired |
 | `confluence_trade_log` | log | Confluence trade log | retired |
 | `consumer_confidence_v1` | record | Consumer confidence engine | within 35 days |
-| `core_compare_log_v1` | log | Core brain compare log, first shared copy (2026-12-02 only; superseded by core_compare_log_, read once to carry it across) | within 365 days |
+| `core_compare_log_v1` | log | Core brain compare log, first shared copy (2026-12-02 only; superseded by core_compare_log_, read once to carry it across) | on request |
 | `corr_terminal_v1` | record | Correlations & hedges panel (terminal) | within 2 days |
-| `cot_data` | record | COT positioning | within 8 days |
+| `cot_data` | record | COT positioning | on request |
 | `cot_extremes_v3` | record | COT extremes | within 8 days |
 | `cot_factor_history_v1` | record | COT factor history | within 120 days |
 | `cot_series_v2` | record | COT series | within 8 days |
@@ -369,7 +369,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `daily_read_v1` | record | Daily Read (tags + scored days) | within 1 day |
 | `daily_snapshot_v1` | record | Daily snapshot | within 1 day |
 | `daily_watchlist` | config | Daily watchlist |  |
-| `dax_qmr_status` | state | DAX QMR status | within 14 days |
+| `dax_qmr_status` | state | DAX QMR status | on request |
 | `desk_alert_rules_v1` | config | Desk Terminal: alert rules you set (and their memory), js/deskAlertRules.js |  |
 | `desk_alerts_v1` | state | Desk alerts: state per watched board, carry/vol history and the alert log (js/deskAlerts.js) | within 1 day |
 | `desk_bias_process_index` | record | Desk Bias Process: index of the write-once morning issues desk_bias_process_ (06:00-06:30 London, weekdays; js/deskBiasProcess.js, plans/DESK_BIAS_PROCESS_SPEC.md) | within 1 day |
@@ -378,11 +378,11 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `desk_news_record_v1` | log | News wire reaction record: each read tier-1/2 headline's +5 / +30 min move against its read, and the breaking-alert dedupe (js/newsImpact.js; description, not a signal) | within 3 days |
 | `desk_news_searches_v1` | config | Desk Terminal: saved news searches (named News-tab filters, shared by the desk) |  |
 | `desk_paper_record_v1` | log | Desk paper trades: the trade watcher's alerts traded on their own rules, one summary per day (written after the evening score; description, not the scored test) | within 5 days |
-| `desk_shared_reads_v1` | log | Desk shared daily reads: the deep read of each market, one per market per London day, written by the first desk user to press the button (js/deskSharedReads.js) | within 14 days |
+| `desk_shared_reads_v1` | log | Desk shared daily reads: the deep read of each market, one per market per London day, written by the first desk user to press the button (js/deskSharedReads.js) | on request |
 | `desk_tab_access_v1` | record | Desk Terminal: tab access switches for the desk login | within 365 days |
 | `desk_watch_v1` | record | Desk Watch states + log | within 1 day |
 | `desk_workspaces_v1` | config | Desk Terminal: named workspaces (saved layouts, shared by the desk) |  |
-| `dow_qmr_status` | state | DOW QMR status | within 14 days |
+| `dow_qmr_status` | state | DOW QMR status | on request |
 | `dyn_anchor_config` | config | Dynamic anchor config |  |
 | `dyn_anchor_credentials` | secret | Dynamic anchor credentials |  |
 | `econ_surprise_v1` | record | Economic surprise store | within 1 day |
@@ -407,7 +407,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `forecast_audit_v1` | record | Forecast auditor (tags, audit, drift log) | within 2 days |
 | `forecast_scorecard_v1` | record | Forecast scorecard | within 1 day |
 | `fred_data_v3` | record | FRED dashboard snapshot | within 1 day |
-| `fundabias_log_index` | log | FundaBias log: the dates with owner-logged FundaBias readings (fundabias_log_, POST /api/fundabias-log; written only when the owner logs) | within 30 days |
+| `fundabias_log_index` | log | FundaBias log: the dates with owner-logged FundaBias readings (fundabias_log_, POST /api/fundabias-log; written only when the owner logs) | on request |
 | `funding_read_v1` | log | Funding & leverage daily read record | within 5 days |
 | `fwd_fade_log` | log | Fade forward log | on request |
 | `fwd_fade_meta` | record | Fade forward meta | on request |
@@ -416,19 +416,19 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `global_read_v1` | record | Global Read forward record | within 1 day |
 | `gold_bot_config` | config | Gold bot config |  |
 | `gold_etf_flow_history` | record | Gold ETF flow history | within 1 day |
-| `gold_ml_params` | record | Gold ML params | within 30 days |
-| `gold_optimiser_last` | record | Gold optimiser last run | within 30 days |
-| `gold_perf_snapshot` | record | Gold performance snapshot | within 7 days |
+| `gold_ml_params` | record | Gold ML params | on request |
+| `gold_optimiser_last` | record | Gold optimiser last run | on request |
+| `gold_perf_snapshot` | record | Gold performance snapshot | on request |
 | `gold_v2_config` | config | Gold v2 config |  |
 | `gold_v2_credentials` | secret | Gold v2 credentials |  |
-| `gold_v2_trades` | log | Gold v2 trades | within 30 days |
+| `gold_v2_trades` | log | Gold v2 trades | on request |
 | `hedge_alerts_cache` | record | Hedge alerts cache | within 2 days |
-| `hedge_audit_log` | log | Hedge audit log | within 14 days |
+| `hedge_audit_log` | log | Hedge audit log | on request |
 | `hedge_signal_tg` | secret | Hedge-signal Telegram credentials (sender retired 2026-11-06) |  |
 | `helix_published_v1` | log | H.E.L.I.X. broadcasts published to YouTube (and podcast episodes), deduped by id | within 3 days |
 | `hmm_hourly_v1` | record | Hourly market-state log (quiet/active per pair) | within 2 days |
 | `hmm5m_macro_context` | record | 5-minute HMM macro context | within 1 day |
-| `hmm5m_trained_params` | record | 5-minute HMM trained params | within 14 days |
+| `hmm5m_trained_params` | record | 5-minute HMM trained params | on request |
 | `index_book_ibkr_iwm_v1` | record | IWM option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
 | `index_book_ibkr_ndx_v1` | record | NDX option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
 | `index_book_ibkr_qqq_v1` | record | QQQ option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
@@ -436,10 +436,10 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `index_book_ibkr_spx_v1` | record | SPX option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
 | `index_book_ibkr_spy_v1` | record | SPY option chain from IBKR (laptop pull; the IV smile and dealer map when Cboe refuses) | within 1 day |
 | `jarvis_watch_v1` | log | Jarvis watcher snapshot + phone-alert log | within 2 days |
-| `journal_store` | log | Trade journal | within 60 days |
+| `journal_store` | log | Trade journal | on request |
 | `kv_write_times_v1` | record | KV write-time ledger (what this map reads) | within 1 day |
 | `learn_hub_access_v1` | record | Education Terminal: access switches for the education login | within 365 days |
-| `ledger_v2` | log | Telegram ledger v2 | within 120 days |
+| `ledger_v2` | log | Telegram ledger v2 | on request |
 | `level_engine_bot_state` | state | Level engine state | within 3 days |
 | `level_engine_fwd_log` | log | Level engine forward log | within 3 days |
 | `library_concepts_v1` | log | Paper Library concept cards: model calls used against the hard cap of 400 and the content hashes already sent (js/libraryConcepts.js; the cards are private, in R2) | within 60 days |
@@ -466,8 +466,8 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `newsletter_archive_v1` | log | Newsletter archive (issues + range-calibration score) | within 3 days |
 | `nq_qmr_audit` | log | NQ QMR audit | retired |
 | `nq_qmr_config` | config | NQ QMR config |  |
-| `nq_qmr_status` | state | NQ QMR status | within 14 days |
-| `nq_qmr_validation` | record | NQ QMR validation | within 30 days |
+| `nq_qmr_status` | state | NQ QMR status | on request |
+| `nq_qmr_validation` | record | NQ QMR validation | on request |
 | `oanda_book_history_v1` | record | OANDA retail book history | within 1 day |
 | `oanda_financing_history` | record | OANDA financing history | within 1 day |
 | `official_calendar_v1` | log | Last good release dates from the statistics offices (shown when an office refuses) | within 5 days |
@@ -516,7 +516,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `regime_bot_credentials` | secret | Regime bot credentials |  |
 | `regime_bot_v2_config` | config | Regime bot v2 config |  |
 | `regime_bot_v2_credentials` | secret | Regime bot v2 credentials |  |
-| `regime_bot_v7_audit_log` | log | Regime bot v7 audit | within 30 days |
+| `regime_bot_v7_audit_log` | log | Regime bot v7 audit | on request |
 | `regime_bot_v7_config` | config | Regime bot v7 config |  |
 | `regime_bot_v7_credentials` | secret | Regime bot v7 credentials |  |
 | `release_layer1_v1` | record | Release Reaction live record | within 1 day |
@@ -524,18 +524,18 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `release_reaction_log_v1` | log | Release reactions: each live high-impact print's actual +30 min / +4 h move against what history expects (js/releaseReaction.js) | within 7 days |
 | `release_surprise_log_v1` | log | Live surprise reader: high-impact prints, their surprise and playbook (js/surpriseReader.js) | within 7 days |
 | `research_brief_v1` | log | Research brief translator: model calls used against the hard cap of 100 (js/researchBrief.js; one small call turns a loose idea into a precise research brief) | within 60 days |
-| `research_cases` | record | Research cases: one per question to the pod, its rounds and the Head of Research reviews (js/researchCase.js) | within 8 days |
-| `research_images` | record | Research pictures: the vision reading of each picture attached to a research question (js/researchImages.js; bytes in R2 research/images/) | within 60 days |
-| `research_intake_queue_v1` | log | Research hub drop box: links, videos, pictures and text the owner dropped, waiting for the learn-intake skill (js/researchHub.js; marked done through /api/research-shared/queue/do… | within 60 days |
-| `research_pod_cards` | record | Research pod system cards and reviews | within 60 days |
+| `research_cases` | record | Research cases: one per question to the pod, its rounds and the Head of Research reviews (js/researchCase.js) | on request |
+| `research_images` | record | Research pictures: the vision reading of each picture attached to a research question (js/researchImages.js; bytes in R2 research/images/) | on request |
+| `research_intake_queue_v1` | log | Research hub drop box: links, videos, pictures and text the owner dropped, waiting for the learn-intake skill (js/researchHub.js; marked done through /api/research-shared/queue/do… | on request |
+| `research_pod_cards` | record | Research pod system cards and reviews | on request |
 | `research_pod_dossiers` | log | Literature desk: dossiers on the owner's hypotheses and paper reviews | within 60 days |
-| `research_pod_feedback` | record | Research pod: the owner's marks on proposals | within 60 days |
-| `research_pod_library` | record | Research pod proposal library | within 8 days |
-| `research_pod_papers` | record | Literature desk: the paper library (notes per paper, read weekly by the pod) | within 8 days |
-| `research_pod_queue` | log | Literature desk: the reading backlog (reading list, SSRN manifest, 151, QuantConnect, uploads) | within 30 days |
-| `research_pod_quicktests` | log | Research lab quick tests: exploratory X-leads-Y checks run from the Desk Office (never banked) | within 90 days |
+| `research_pod_feedback` | record | Research pod: the owner's marks on proposals | on request |
+| `research_pod_library` | record | Research pod proposal library | on request |
+| `research_pod_papers` | record | Literature desk: the paper library (notes per paper, read weekly by the pod) | on request |
+| `research_pod_queue` | log | Literature desk: the reading backlog (reading list, SSRN manifest, 151, QuantConnect, uploads) | on request |
+| `research_pod_quicktests` | log | Research lab quick tests: exploratory X-leads-Y checks run from the Desk Office (never banked) | on request |
 | `research_pod_sessions` | record | Research pod sessions | on request |
-| `research_pod_threads` | record | Research pod: the conversation on each proposal | within 60 days |
+| `research_pod_threads` | record | Research pod: the conversation on each proposal | on request |
 | `research_room_talk_v1` | log | Research rooms: short-remark model calls used against the hard cap of 300 (js/researchRoom.js; one small call per voice when a guest speaks or the table discusses) | within 60 days |
 | `residual_fx8_carry_forward_disc_v1` | log | Residual FX8 carry-guard shadow rebuild discrepancies | within 365 days |
 | `residual_fx8_carry_forward_record_csv_v1` | record | Residual FX8 carry-guard shadow record rows | within 3 days |
@@ -559,12 +559,12 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `signal_journal_v1` | record | Signal journal (forward test) | within 1 day |
 | `spread_episodes_v1` | log | Spread-turn episodes forward record | within 5 days |
 | `spread_profile_v1` | record | Spread profile | within 3 days |
-| `spx_qmr_status` | state | SPX QMR status | within 14 days |
+| `spx_qmr_status` | state | SPX QMR status | on request |
 | `surface_lab_v1` | record | Surface Lab | within 1 day |
 | `surprise_alert_config` | config | Surprise alert config |  |
-| `swing_marks_v1` | log | Swing Pulls page: the swing highs and lows the owner marked and submitted (js/swingMarks.js; read back through /api/research-shared/swing-marks) | within 60 days |
-| `system_index` | record | System store index (trade lists and tearsheets in R2 under systems//) | within 60 days |
-| `system_reviews` | record | Post-mortem panel reviews of each backtested system | within 60 days |
+| `swing_marks_v1` | log | Swing Pulls page: the swing highs and lows the owner marked and submitted (js/swingMarks.js; read back through /api/research-shared/swing-marks) | on request |
+| `system_index` | record | System store index (trade lists and tearsheets in R2 under systems//) | on request |
+| `system_reviews` | record | Post-mortem panel reviews of each backtested system | on request |
 | `terminal_stress_snaps_v1` | record | Desk Terminal: first world-stress reading of each London day (Changed tab) | on request |
 | `tg_config` | secret | Telegram credentials |  |
 | `tg_master_all` | config | Telegram master switch: all messages on/off (js/telegramGuard.js) |  |
@@ -575,7 +575,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `trade_balance_v1` | record | Trade balance engine | within 35 days |
 | `vol_hit_rates` | record | Vol-forecast hit rates | within 1 day |
 | `vol_level_alert_cfg` | config | Vol-level alert config |  |
-| `volatility_bot_audit_log` | log | Volatility bot audit | within 14 days |
+| `volatility_bot_audit_log` | log | Volatility bot audit | on request |
 | `volatility_bot_config` | config | Volatility bot config |  |
 | `volatility_bot_credentials` | secret | Volatility bot credentials |  |
 | `volatility_bot_plan` | record | Volatility bot plan | within 3 days |
@@ -594,7 +594,7 @@ From `js/storeRegistry.js`: every KV key that survives a deploy. record = a job 
 | `world_rates_last_v1` | log | Last good BIS world policy rates (shown when BIS is down) | within 5 days |
 | `xccy_basis_hist` | record | Cross-currency basis daily history (bp) | within 3 days |
 | `xccy_basis_v1` | record | Cross-currency basis inputs: CME FX futures + spot (IBKR) | within 1 day |
-| `yield_spread_audit` | log | Yield-spread audit | within 30 days |
+| `yield_spread_audit` | log | Yield-spread audit | on request |
 | `yield_spread_config` | config | Yield-spread config |  |
 | `yield_spread_credentials` | secret | Yield-spread credentials |  |
 | `yield_spread_plan` | record | Yield-spread plan | within 3 days |

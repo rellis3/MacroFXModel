@@ -42,7 +42,7 @@ import { crossSourceRead } from './js/sourceConflict.js';
 import { loadCvolSeries as cvolSeriesFor } from './js/impliedVolCore.js';
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
-import { dueNow as _fwDue, tried as _fwTried, settled as _fwSettled, withNotes as _fwNotes } from './js/feedWatch.js';   // an old feed is asked for again, and its line says so
+import { dueNow as _fwDue, emptyNow as _fwEmpty, tried as _fwTried, settled as _fwSettled, withNotes as _fwNotes } from './js/feedWatch.js';   // an old feed is asked for again, and its line says so
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
 import { readDoc as _coreCblRead } from './js/core/cbLanguage.js';   // the one door to the central-bank reads (raw text, each page its own parse)
 import { readKey as _coreCotRead } from './js/core/cot.js';   // the one door to the COT stores (raw text, each reader its own parse)
@@ -63,7 +63,7 @@ import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
 import { FEEDS as _DATA_FEEDS, FEED_CATEGORIES as _DATA_FEED_CATEGORIES, IGNORE_HOSTS as _DATA_IGNORE_HOSTS } from './js/dataFeeds.js';
 import { CATALOGUE as _SERIES_CATALOGUE } from './js/dataCatalogue.js';
-import { scanUsage as _dcScanUsage, pageTitle as _dcPageTitle, uncataloguedHosts as _dcUncatalogued, buildCatalogue as _dcBuild, stampOf as _dcStampOf } from './js/dataCatalogueCore.js';
+import { scanUsage as _dcScanUsage, pageTitle as _dcPageTitle, uncataloguedHosts as _dcUncatalogued, buildCatalogue as _dcBuild, stampOf as _dcStampOf, newestInside as _dcNewestInside } from './js/dataCatalogueCore.js';
 import { computeHMM5m } from './hmm5m.js';
 import { computeHMM5mV2, computeMacroContext } from './hmm5m-v2.js';
 import { trainHMM5mAll, loadTrainedParams, fetchFredMacro } from './hmm5m-train.js';
@@ -24305,6 +24305,7 @@ app.get('/api/priced-vs-desk', async (_req, res) => {
 let _dataHealthCache = { at: 0, data: null };
 let _storeSeedDone = false;
 const _BOOTED_AT = Date.now();
+const _dataInside = {};   // { [store key]: { last } | { empty: true } } for the stores nobody recorded a save time for, read once after a restart
 async function _buildDataHealth() {
   const srcs = [];
   // ALWAYS push, even with a null timestamp. A source whose in-memory cache has not filled
@@ -24348,7 +24349,7 @@ async function _buildDataHealth() {
   try { const ds = (_frLast.read?.items ?? []).map(i => i.stat.date).sort(); push('fundingRead', 'Funding & leverage read (FRED + CFTC)', ds[0] ?? null, 12, { market: false, refreshEveryH: 6 }); }
   catch { push('fundingRead', 'Funding & leverage read (FRED + CFTC)', null, 12, { market: false, refreshEveryH: 6 }); }
   // bank credit: judged on the DATA date (quarter end), quarterly with a ~4-month publication lag, so ~7 months is normal
-  try { const q = _bcLast.snap?.latest; const qe = q ? `${q.slice(0, 4)}-${['03-31', '06-30', '09-30', '12-31'][+q.slice(6) - 1]}` : null; push('bankCredit', 'Bank credit (BIS LBS)', qe, 230, { market: false, refreshEveryH: 12 }); }
+  try { const q = (await _bcRead())?.snap?.latest; const qe = q ? `${q.slice(0, 4)}-${['03-31', '06-30', '09-30', '12-31'][+q.slice(6) - 1]}` : null; push('bankCredit', 'Bank credit (BIS LBS)', qe, 230, { market: false, refreshEveryH: 12 }); }
   catch { push('bankCredit', 'Bank credit (BIS LBS)', null, 230, { market: false, refreshEveryH: 12 }); }
   try { const k = _rates.series ? Object.keys(_rates.series)[0] : null; push('rates', 'Rates complex (FRED)', k ? lastOf(_rates.series[k]) : null, 1, { refreshEveryH: 6 }); } catch { push('rates', 'Rates complex (FRED)', null, 1, { refreshEveryH: 6 }); }
   try { const k = _chapters.data?.series ? Object.keys(_chapters.data.series)[0] : null; push('chapters', 'Chapter series (FRED)', k ? lastOf(_chapters.data.series[k]) : null, 1, { refreshEveryH: 24 }); } catch { push('chapters', 'Chapter series (FRED)', null, 1, { refreshEveryH: 24 }); }
@@ -24450,8 +24451,10 @@ async function _buildDataHealth() {
     _storeSeedDone = true;
     const seed = {};
     for (const f of _DATA_FEEDS) {
-      if (!f.id.startsWith('store:') || wt[f.kvStamp.key]) continue;
-      try { const raw = await kv.get(f.kvStamp.key); const st = raw ? _dcStampOf(typeof raw === 'string' ? JSON.parse(raw) : raw) : null; if (st && Number.isFinite(Date.parse(st))) seed[f.kvStamp.key] = Date.parse(st); } catch { /* unseeded: shows 'not seen' */ }
+      if (!f.kvStamp || wt[f.kvStamp.key]) continue; const key = f.kvStamp.key;
+      // no recorded save and no stamp: the newest date inside it, kept apart from the write times because it is the age of the data, not of the save
+      try { const raw = await kv.get(key), v = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null, st = v ? _dcStampOf(v) : null;
+        if (!raw) _dataInside[key] = { empty: true }; else if (st && Number.isFinite(Date.parse(st))) { if (f.id.startsWith('store:')) seed[key] = Date.parse(st); } else _dataInside[key] = { last: _dcNewestInside(v) }; } catch { /* unread: shows 'not seen' */ }
     }
     kv.seedWriteTimes(seed); Object.assign(wt, seed);
     kv.flushWriteTimes().catch(() => {});
@@ -24462,8 +24465,9 @@ async function _buildDataHealth() {
     let last = null;
     if (f.id.startsWith('store:')) last = wt[key] ? new Date(wt[key]).toISOString() : null;
     else try { const raw = await kv.get(key); if (raw) last = _dcStampOf(typeof raw === 'string' ? JSON.parse(raw) : raw) ?? (wt[key] ? new Date(wt[key]).toISOString() : null); } catch {}   // no date inside it: the time it was last written
+    const ins = last ? null : _dataInside[key] ?? null; if (ins?.last) last = ins.last;
     // retired (a bot switched off) and on-request stores (js/storeRegistry.js) are listed, never alarming
-    srcs.push({ id: `kv:${key}`, label: `${f.name} (KV ${key})`, last, cadenceDays, market,
+    srcs.push({ id: `kv:${key}`, label: `${f.name} (KV ${key})`, last, cadenceDays, market, ...(ins?.empty ? { empty: true } : ins?.last ? { inside: true } : {}),
       ...(f.retired ? { kind: 'retired', retiredNote: f.retired } : f.onRequest ? { kind: 'manual', manualNote: f.onRequest } : {}) });
   }
 
@@ -24525,9 +24529,11 @@ async function _buildDataHealth() {
 // The watcher: every 20 minutes the same grades are read, and a feed that is behind has its own job run again sooner than its timer would (js/feedWatch.js). Free sources only.
 let _fwTries = {};
 const _FW_JOBS = { boePath: () => _boePathTick(), crack: () => _refreshCrack(), rates: () => _refreshRates(), intlYields: () => _refreshIntlYields(), chapters: () => _refreshChapters(), fredDash: () => refreshFredDashboard(), drill: () => _refreshDrillBundle() };
+const _fwOwn = p => async () => { const r = await fetch(`http://127.0.0.1:${PORT}${p}`, { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); };
+const _FW_WARM = { jgbCurve: _fwOwn('/api/jgb-curve'), auctionResults: _fwOwn('/api/treasury-auction-results'), spreads: _fwOwn('/api/spreads'), goldEtf: _fwOwn('/api/gold-etf-flow') };   // emptied by a restart, filled by a page view
 async function _feedWatchTick() {
-  const h = await _buildDataHealth(), due = _fwDue(h.rows, _fwTries, new Set(Object.keys(_FW_JOBS)), Date.now());
-  for (const id of due) { const last = h.rows.find(r => r.id === id)?.last ?? null; let err = null; try { await _FW_JOBS[id](); } catch (e) { err = e.message; } _fwTries = _fwTried(_fwTries, id, last, Date.now(), err); }
+  const h = await _buildDataHealth(), due = [..._fwDue(h.rows, _fwTries, new Set(Object.keys(_FW_JOBS)), Date.now()), ..._fwEmpty(h.rows, _fwTries, new Set(Object.keys(_FW_WARM)), Date.now())];
+  for (const id of due) { const last = h.rows.find(r => r.id === id)?.last ?? null; let err = null; try { await (_FW_JOBS[id] ?? _FW_WARM[id])(); } catch (e) { err = e.message; } _fwTries = _fwTried(_fwTries, id, last, Date.now(), err); }
   if (due.length) { _dataHealthCache = { at: 0, data: null }; console.log(`[feed-watch] asked again: ${due.join(', ')}`); }
 }
 svcInterval('feedWatch', () => _feedWatchTick().catch(e => console.warn('[feed-watch]', e.message)), 20 * 60_000);
