@@ -32,7 +32,7 @@ const ownFirst = (id, cs) => { const rx = OWN_RX[id]; return rx ? [...cs].sort((
 export function plainMove(r) {
   const rx = OWN_RX[r.id], c = (r.causes ?? []).find(x => !x.noReact && !x.after && !x.against && (!rx || rx.test(x.text))), pk = r.peak ? `the biggest part came between ${r.peak.fromHm} and ${r.peak.toHm}, ` : '';
   // an official yield is one figure a day, so nothing can be said to have come before or after it (31 Dec 2026: "after this at 19:20", with a headline at 17:19 already naming the rise)
-  if (r.unit === 'bp' && !r.peak) return `This is one official figure a day, so the move cannot be timed. ${c ? `From the day\u2019s headlines${c.time ? `, at ${c.time}` : ''}: ${c.text}${/[.!?]$/.test(c.text) ? '' : '.'}` : 'No clear cause in what the site holds.'}`;
+  if (r.unit === 'bp' && !r.peak) return `This is one official figure a day, so the figure itself cannot be timed (News follows our live estimate through the day). ${c ? `From the day\u2019s headlines${c.time ? `, at ${c.time}` : ''}: ${c.text}${/[.!?]$/.test(c.text) ? '' : '.'}` : 'No clear cause in what the site holds.'}`;
   const t = `${pk}${c ? `${!c.time ? 'on the day of this' : r.peak && /^\d\d:\d\d$/.test(c.time) && c.time > r.peak.fromHm && c.time <= r.peak.toHm ? `and this came out at ${c.time}` : `after this at ${c.time}`}: ${c.text}` : 'with no clear cause in what the site holds'}`;
   return `${t[0].toUpperCase()}${t.slice(1)}${/[.!?]$/.test(t) ? '' : '.'}`;
 }

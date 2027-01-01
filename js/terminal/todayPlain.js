@@ -237,7 +237,7 @@ const maybeSay = x => { const f = ruledOut(x)[0], n = f && MAYBE[f.k]?.(f.side, 
 const headShort = x => { const p = plainParts(x), h = p?.hd, sh = p?.shy ? ` (not the whole story: ${p.shy.every(v => v < 0.05) ? 'the yen and the Swiss franc' : p.shy[0] < p.shy[1] ? 'the yen' : 'the Swiss franc'} did not gain)` : '', b = h ? blamed(h.title) : []; return !h ? '' : b.length ? `with one headline putting it down to ${list(b)}${sh}` : 'with only a headline to explain it'; };
 /** One currency in one line, for a list on another page. */
 export const oneLine = w => {
-  const p = plainParts(w), s = whyShort(w, true), t = w?.tariff ? ` ${w.tariff.up ? 'Higher' : 'Lower'} US tariffs on its goods usually ${w.tariff.up ? 'hurt' : 'help'} it too.` : ''; if (!p) return ''; if (s) return `${p.a}${/^(with|possibly)/.test(s) ? ', ' : ' '}${s}.${t}`;
+  const p = plainParts(w), s = whyShort(w, true), t = w?.tariff ? ` ${w.tariff.up ? 'Higher' : 'Lower'} US tariffs on its goods usually ${w.tariff.up ? 'hurt' : 'help'} it${!w.dir && displayFacts(w).some(f => /^(oil|metals)$/.test(f.k) && f.side === (w.tariff.up ? 1 : -1)) ? ', so the two may have cancelled out; we cannot tell' : ' too'}.` : ''; if (!p) return ''; if (s) return `${p.a}${/^(with|possibly)/.test(s) ? ', ' : ' '}${s}.${t}`;
   // one that has hardly moved: the whole of what Today says about it, or its first sentence when it is flat today after a week of moving ("no clear reason" stood here while Today named the forces, 1 Jan 2027)
   const first = w.dir ? /^(?:[^.]|\.\d)*\./.exec(p.b)?.[0] ?? '.' : ''; return `${p.a}${w.dir ? `${first}${p.quiet ?? ''}` : p.b}${t}`;
 };

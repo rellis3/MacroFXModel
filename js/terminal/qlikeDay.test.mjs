@@ -20,7 +20,7 @@ test('the QLIKE lines hang on the 00:00 London open, in the desk card\'s shape, 
 test('a market the lines do not cover, another day\'s board and a missing open are named, never filled', () => {
   assert.match(qlikeLevels(board, 'BTCUSD', 48000, DAY).why, /do not cover this market/); assert.equal(qlikeLevels(board, 'BTCUSD', 48000, DAY).covered, false);
   assert.match(qlikeLevels({ ...board, session: '2026-12-29' }, 'EURUSD', 1.06, DAY).why, /are for 29 Dec, not for 30 Dec/);
-  assert.match(qlikeLevels(board, 'EURUSD', null, DAY).why, /have not opened yet today/); assert.match(qlikeLevels(null, 'EURUSD', 1.06, DAY).why, /not answered yet/);
+  assert.match(qlikeLevels(board, 'EURUSD', null, DAY).why, /no price from today yet/); assert.match(qlikeLevels(null, 'EURUSD', 1.06, DAY).why, /not answered yet/);
   const card = { call: 'FLAT', levels: { open: 1.05, up: { p50: 1.06 }, down: { p50: 1.04 }, source: 'chosen', date: '2026-12-29' } };
   const no = withQlike(card, board, 'BTCUSD', 48000, DAY); assert.equal(no.card, card); assert.equal(no.qlike, false);
   const yes = withQlike(card, board, 'EURUSD', 1.06, DAY); assert.equal(yes.card.call, 'FLAT'); assert.equal(yes.card.levels.source, 'qlike'); assert.equal(card.levels.source, 'chosen');

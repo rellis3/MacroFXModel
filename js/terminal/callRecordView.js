@@ -18,7 +18,7 @@ export function countLine(r) {
 export function lineText(r) {
   if (!r?.ok) return ''; const d = r.horizons.day, f = r.horizons.five, say = h => (h.mornings ? `${h.name.toLowerCase()} ${sg(h.mean)} of a usual day's move a call on ${n1(h.mornings, 'morning')}` : '');
   const got = [say(d), say(f)].filter(Boolean).join('; ');
-  return `${CHIP[wordOf(r)]}. ${got ? `After costs so far: ${got}. ` : 'No call has been scored after costs yet. '}${r.mornings.recorded ? `${r.mornings.noCall} of ${n1(r.mornings.recorded, 'morning')} had no call.` : ''}`.trim();
+  return `${CHIP[wordOf(r)]}. ${got ? `After costs so far: ${got}. ` : 'No call has been scored after costs yet. '}${r.mornings.recorded ? `The record is taken at 08:00 each weekday. No call stood at that time on ${r.mornings.noCall} of ${n1(r.mornings.recorded, 'morning')}; one that appears later in the day joins it only if it still stands the next morning.` : ''}`.trim();
 }
 
 function tile(h, R) {

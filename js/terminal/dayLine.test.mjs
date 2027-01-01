@@ -14,6 +14,6 @@ test('the quoted headline is about that market and that hour: not a yearly one, 
   const x = dayLanes(i), L = Object.fromEntries(x.lanes.map(l => [l.k, l])); assert.match(laneSay(L.oil).h.q, /^Oil prices jump/); assert.equal(L.shares.head, null, 'a rally headline is not set beside a fall'); assert.equal(L.copper.head, null);
 });
 test('a bad link is never a link, nothing unsafe is printed, and too little data draws nothing', () => {
-  const h = dayLineHtml(i); assert.doesNotMatch(h, /javascript:|<b>quiet|undefined|NaN/); assert.match(h, /href="https:\/\/x\.test\/a"/); assert.match(h, /Nothing on our wire named it around then/); assert.match(dayLineHtml({ ...i, news: news.slice(1).filter(x => x.ms > at(6)) }), /We no longer hold the headlines from that hour/);
+  const h = dayLineHtml(i); assert.doesNotMatch(h, /javascript:|<b>quiet|undefined|NaN/); assert.match(h, /href="https:\/\/x\.test\/a"/); assert.match(h, /Nothing on our wire named that hour/); assert.match(dayLineHtml({ ...i, news: news.slice(1).filter(x => x.ms > at(6)) }), /We no longer hold the headlines from that hour/);
   assert.equal(dayLineHtml({ ...i, live: null }), ''); assert.equal(dayLineHtml({ ...i, live: { ...i.live, markets: { BRENT: markets.BRENT } } }), ''); assert.equal(sharpest([]), null);
 });

@@ -17,3 +17,9 @@ test('the lead counts what the diagram counts, and says when a number of breaks 
   const s = chainStory(xs, 20, { lo: 0, hi: 5 }); assert.equal(s.lead, 'Mixed over the past month: 2 of the 3 links that can be judged are working the usual way and 1 is not. That many not working is normal.');
   assert.match(storyHtml(s), /Working together.*Against each other/s); assert.match(chainStory([], 5).lead, /^Quiet/); assert.match(chainStory(xs.slice(0, 2), 1).lead, /all 2 links/);
 });
+
+test('prices that have not come in are said as that, never as a quiet market (1 Jan 2027: "Quiet" stood above copper at +9.5%)', () => {
+  const l = verdict => ({ id: 'x', verdict, a: { key: 'oil' }, b: { key: 'bei' } });
+  assert.match(chainStory([l('notlive'), l('unmeasured')], 'live').lead, /have not come in yet/);
+  assert.match(chainStory([l('quiet'), l('notlive')], 'live').lead, /^Quiet/);
+});
