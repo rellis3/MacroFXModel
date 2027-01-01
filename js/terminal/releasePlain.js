@@ -24,8 +24,9 @@ const HOME = { USD: 'US', EUR: 'EU', GBP: 'GB', JPY: 'JP', AUD: 'AU', NZD: 'NZ',
 const SHORT = [[/\badp\b/i, 'private jobs count (ADP)'], [/\bcpi\b/i, 'inflation (CPI)'], [/\bpce\b/i, 'inflation (PCE)'], [/\bppi\b/i, 'factory-gate prices (PPI)'], [/unemployment rate/i, 'unemployment rate'], [/non-?farm/i, 'jobs report'], [/unemployment claims|jobless claims/i, 'weekly jobless claims'], [/\bgdp\b/i, 'economic growth (GDP)'], [/^employment change/i, 'employment change'], [/^retail sales/i, 'retail sales']];
 /** A release in plain words for a sentence: "Swiss inflation (CPI)". r: { country | ccy, event, label }. A kind it has no plain word for keeps its own name. */
 export function plainName(r) {
-  const p = PLACE[r?.country] ?? PLACE[HOME[r?.ccy]] ?? r?.ccy ?? '', e = String(r?.label ?? r?.event ?? ''), t = SHORT.find(([rx]) => rx.test(e))?.[1];
-  return `${p} ${t ? `${/\bcore\b/i.test(e) ? 'core ' : ''}${t}` : e}`.trim();
+  // a member state's own figure is filed under the euro area: "German Prelim CPI" is German inflation, not the euro area's
+  const e = String(r?.label ?? r?.event ?? ''), p = /^(German|French|Italian|Spanish)\b/.exec(e)?.[1] ?? PLACE[r?.country] ?? PLACE[HOME[r?.ccy]] ?? r?.ccy ?? '', t = SHORT.find(([rx]) => rx.test(e))?.[1];
+  return (t || !e.startsWith(p) ? `${p} ${t ? `${/\bcore\b/i.test(e) ? 'core ' : ''}${t}` : e}` : e).trim();
 }
 const IS = [[/\bism\b.*(services|non-manufacturing)|services pmi/i, 'A survey of service firms; above 50 means growing.'], [/\bism\b|manufacturing pmi/i, 'A survey of factories; above 50 means growing.'], [/\bpmi\b/i, 'A survey of firms; above 50 means growing.'],
   [/\bcore\b.*\bcpi\b/i, 'How fast shop prices are rising, leaving out food and energy.'], [/\bcpi\b|\bhicp\b/i, 'How fast shop prices are rising.'], [/\bpce\b/i, 'How fast prices are rising, on the measure the Fed prefers.'], [/\bppi\b/i, 'How fast prices are rising for firms.'],

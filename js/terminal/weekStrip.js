@@ -23,7 +23,7 @@ export function weekDays(rows, now, n = 8) {
   }
   return out;
 }
-const nameOf = r => { const t = plainName(r), e = String(r.label ?? r.event ?? ''); const s = t.endsWith(e) ? e : t.replace(/^(euro-area|German|French|Italian|Spanish|US|UK|Japanese|Australian|New Zealand|Canadian|Swiss|Chinese) /, ''); return s[0].toUpperCase() + s.slice(1); };
+const nameOf = r => { const t = plainName(r), e = String(r.label ?? r.event ?? ''); const s = t.endsWith(e) ? e : t.replace(/^(euro-area|US|UK|Japanese|Australian|New Zealand|Canadian|Swiss|Chinese) /, ''); return s[0].toUpperCase() + s.slice(1); };
 const sayX = x => (x == null ? 'not measured' : x < 1.25 ? 'no more than usual' : x < 1.75 ? 'a bit more than usual' : `about ${x < 2.5 ? 'twice' : `${Math.round(x)} times`} usual`);
 /** Diameter in px: the area grows with the move, so four times the move is four times the ink. */
 export const sizeOf = x => (x == null ? 12 : Math.round(Math.min(46, Math.max(12, 17 * Math.sqrt(x)))));
