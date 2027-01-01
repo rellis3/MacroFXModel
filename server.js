@@ -11638,7 +11638,8 @@ app.get('/api/release-layer1/paths', async (req, res) => {
 // Finished days: the laptop sends final:true and the server stores them in R2 footprint/days/<SYM>/<day>.json.gz, so the laptop needs no R2 keys. A few older days are committed under analysis/output/footprint/site/.
 // Auth follows the platform's convention (see /api/oanda-book/history/import): KV_WRITE_SECRET is enforced when set, and the write is bounded by what it may touch.
 const _FP_DIR = path.join(__dirname, 'analysis', 'output', 'footprint', 'site'), _FP_LIVE_DIR = path.join(process.env.DATA_DIR || path.join(__dirname, 'data'), 'footprint_live');
-const _fpLive = new Map(), _fpDayCache = new Map();
+import { flowSummary as _fpFlowSummary } from './js/footprintCore.js';
+const _fpLive = new Map(), _fpDayCache = new Map(), _fpFlow = new Map();
 let _fpR2 = { at: 0, days: [] };
 try { for (const f of fs.readdirSync(_FP_LIVE_DIR)) if (/^[A-Z0-9]{1,5}\.json$/.test(f)) { const d = JSON.parse(fs.readFileSync(path.join(_FP_LIVE_DIR, f), 'utf8')); _fpLive.set(d.sym, d); } } catch { /* nothing pushed yet */ }
 const _fpValid = d => d && /^[A-Z0-9]{1,5}$/.test(d.sym) && /^\d{4}-\d{2}-\d{2}$/.test(d.day) && Array.isArray(d.bars) && d.bars.length <= 1440 && d.tick > 0 && (d.rule === 'quote' || d.rule === 'tick') && d.bars.every(b => Array.isArray(b) && b.length === 6 && Array.isArray(b[5]));
@@ -11682,11 +11683,14 @@ app.get('/api/footprint/days', async (_req, res) => {
 });
 app.get('/api/footprint/day', async (req, res) => {
   try {
-    const sym = String(req.query.sym || 'NQ').toUpperCase(), day = String(req.query.day || '');
+    const flow = req.query.view === 'flow';      // the live gamma chart's small copy (js/futuresFlow.js); day=latest is the newest day held
+    const sym = String(req.query.sym || 'NQ').toUpperCase(); let day = String(req.query.day || '');
+    if (flow && day === 'latest') { day = [_fpLive.get(sym)?.day, ...(await _fpR2Days()).filter(d => d.sym === sym).map(d => d.day)].filter(Boolean).sort().at(-1) ?? ''; if (!day) return res.status(404).json({ ok: false, error: `no footprint for ${sym}` }); }
     if (!/^[A-Z0-9]{1,5}$/.test(sym) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return res.status(400).json({ ok: false, error: 'sym and day=YYYY-MM-DD required' });
     res.set('Cache-Control', 'no-store');
     const live = _fpLive.get(sym);
-    if (live?.day === day) return res.json({ ok: true, live: true, ...live });
+    const small = d => { const k = `${sym}|${day}|${d.built}`; let s = _fpFlow.get(k); if (!s) { _fpFlow.set(k, s = _fpFlowSummary(d)); if (_fpFlow.size > 40) _fpFlow.delete(_fpFlow.keys().next().value); } return s; };
+    if (live?.day === day) return res.json(flow ? { ok: true, live: true, ...small(live) } : { ok: true, live: true, ...live });
     const key = `${sym}|${day}`;
     let doc = _fpDayCache.get(key);
     if (!doc) {
@@ -11696,7 +11700,7 @@ app.get('/api/footprint/day', async (req, res) => {
       if (!doc) return res.status(404).json({ ok: false, error: `no footprint for ${sym} ${day}` });
       _fpDayCache.set(key, doc); if (_fpDayCache.size > 8) _fpDayCache.delete(_fpDayCache.keys().next().value);
     }
-    res.json({ ok: true, live: false, ...doc });
+    res.json(flow ? { ok: true, live: false, ...small(doc) } : { ok: true, live: false, ...doc });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // Layer 2 (release-why.html; scripts/release_layer2/): the going-in factor sheet and the 77-item register. Kept apart from Layer 1 on purpose: it never carries outcomes, the page joins them by release id.

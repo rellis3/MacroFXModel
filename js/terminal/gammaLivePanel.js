@@ -9,6 +9,7 @@
  */
 import { plainLines } from './fxMorningCore.js';
 import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from '../gammaLiveChart.js';
+import { alignFlow, paintFlow, laneWidth, stripRows, flowWords, fetchFlow, FLOW_ROOT, STRIP, STRIP_SCALE } from '../futuresFlow.js';
 import { gammaLine, gammaPx, londonTime } from '../gammaWords.js';
 import { levelsFromDay, dayFromBars, mergeNearLines, groupTitle } from './kchartCore.js';
 import { recordFor, readDay, oldLinesNote } from './forecastRecord.js';
@@ -17,17 +18,19 @@ import { liveBook, finishedWords } from '../liveBook.js';
 
 const TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h']];
 const SWITCHES = [['bands', 'Gamma bands', 'Estimated dealer gamma by price: green long, red short'], ['lines', 'Option lines', 'Call and put walls, the flips, max pain and the expected move, as OI Lab and the TradingView indicator draw them'],
-  ['vol', 'Forecast lines', 'Today\'s forecast lines of record: the same prices as the Pair page\'s ladder and the Chart tab. Before the morning run they are the last run\'s, greyed and dated'], ['bars', 'Strength bars', 'Net gamma and option volume at each price, on the left edge']];
-const LS = 'deskGammaLive:v1', POLL_MS = 15_000, PROFILE_MS = 180_000, VOL_MS = 300_000;
+  ['vol', 'Forecast lines', 'Today\'s forecast lines of record: the same prices as the Pair page\'s ladder and the Chart tab. Before the morning run they are the last run\'s, greyed and dated'], ['bars', 'Strength bars', 'Net gamma and option volume at each price, on the left edge'],
+  ['flow', 'Futures flow', 'Futures bought against sold at each price today, and the net through the day under the candles. Who traded where, not a forecast']];
+const OFF_FIRST = new Set(['flow']);
+const LS = 'deskGammaLive:v1', POLL_MS = 15_000, PROFILE_MS = 180_000, VOL_MS = 300_000, FLOW_MS = 60_000;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fin = Number.isFinite;
 
 /** Decimals for a price: FX five (three for the yen), cheap commodities three, the rest one or two. */
 export const dpFor = (sym, p) => (/JPY/.test(sym) ? 3 : Math.abs(p) < 10 ? (/\//.test(sym) && !/^X/.test(sym) ? 5 : 3) : Math.abs(p) < 1000 ? 2 : 1);
-/** What this browser remembers, cleaned: the bar size and the four switches. */
+/** What this browser remembers, cleaned: the bar size and the switches. */
 export function readPrefs(raw) {
   let j = null; try { j = JSON.parse(raw); } catch { /* nothing saved */ }
-  return { tf: TFS.some(([k]) => k === j?.tf) ? j.tf : 'M15', ...Object.fromEntries(SWITCHES.map(([k]) => [k, typeof j?.[k] === 'boolean' ? j[k] : true])) };
+  return { tf: TFS.some(([k]) => k === j?.tf) ? j.tf : 'M15', ...Object.fromEntries(SWITCHES.map(([k]) => [k, typeof j?.[k] === 'boolean' ? j[k] : !OFF_FIRST.has(k)])) };
 }
 /** The option lines to draw: the Profile's (its minor ones left to OI Lab), or the stored entry's four when the Profile has not loaded. */
 const cut = s => String(s ?? '').replace(' expiries', '').replace('expiries within', 'within').replace(/^main expiry (\S+), /, 'main ');
@@ -89,6 +92,7 @@ export function gammaLiveHtml() {
 <div style="display:flex;gap:10px;align-items:stretch;height:clamp(400px,60vh,600px)">
 <div id="gl-host" style="position:relative;flex:1;min-width:0;background:${CHART_LOOK.bg};border-radius:10px;overflow:hidden"><canvas id="gl-bg" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas><div id="gl-lw" style="position:absolute;inset:0;z-index:1"></div><canvas id="gl-bars" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none"></canvas><div id="gl-msg" role="status" style="position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;pointer-events:none;color:${CHART_LOOK.options.layout.textColor}"></div></div>
 <canvas id="gl-curve" role="img" aria-label="Dealer gamma if price were at each level" style="width:clamp(64px,15%,210px);height:100%;border-radius:10px;background:${CHART_LOOK.bg}"></canvas></div>
+<p id="gl-flow" class="muted" role="status" style="margin:8px 0 0;font-size:12.5px" hidden></p>
 <p class="muted" style="margin:8px 0 0;font-size:12.5px">A <b>put wall</b> is a price below with a lot of puts, a <b>call wall</b> a price above with a lot of calls, and the <b>gamma flip</b> is where dealers' hedging is estimated to switch from calming moves to adding to them. Options with different end dates have different walls, so each name ends with the dates it covers.</p>
 <details style="margin-top:8px;font-size:12px"><summary class="muted">Which expiries each line is read from, and how old the book is</summary><div id="gl-note" class="muted" style="margin-top:6px"></div></details></div>`;
 }
@@ -113,6 +117,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     S.host = host; S.lines = [];
     S.chart = win.LightweightCharts.createChart($('#gl-lw'), { autoSize: true, ...CHART_LOOK.options, localization: { locale: 'en-GB' } });
     S.series = S.chart.addCandlestickSeries(CHART_LOOK.candles);
+    S.strip = S.chart.addHistogramSeries(STRIP); S.chart.priceScale('flow').applyOptions(STRIP_SCALE);
     // the bands, bars and curve follow the chart's own price scale: redrawn only when it (or the data) changed
     const loop = () => {
       if (!host.isConnected) return;
@@ -121,10 +126,11 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
       const w = host.clientWidth, h = host.clientHeight, plotW = w - S.chart.priceScale('right').width(), cu = $('#gl-curve'); if (!w || !h) return;
       const a = S.series.priceToCoordinate(S.D.spot), b = S.series.priceToCoordinate(S.D.spot + S.D.rm);
       const bars = P.bars && w >= 520;      // on a phone the bars would cover half the candles
-      const sig = [w, h, plotW, cu.clientWidth, a?.toFixed(1), b?.toFixed(1), S.rev, P.bands, bars].join('|'); if (sig === S.sig) return; S.sig = sig;
-      paintBands($('#gl-bg'), { series: S.series, w, h, plotW, field: a == null ? [] : S.field, peaks: S.peaks, on: P.bands, fmt: v => v.toFixed(S.dp), labelX: bars && S.bars ? 206 : 10 });
+      const sig = [w, h, plotW, cu.clientWidth, a?.toFixed(1), b?.toFixed(1), S.rev, P.bands, bars, P.flow, S.flowRev].join('|'); if (sig === S.sig) return; S.sig = sig;
+      paintBands($('#gl-bg'), { series: S.series, w, h, plotW, field: a == null ? [] : S.field, peaks: S.peaks, on: P.bands, fmt: v => v.toFixed(S.dp), labelX: (bars && S.bars ? 206 : 10) + (P.flow && S.flowOn ? laneWidth(plotW) + 6 : 0) });
       paintCurve(cu, { series: S.series, h, curve: a == null ? null : S.curve, spot: S.D.spot });
       paintStrengthBars($('#gl-bars'), { series: S.series, w, h, plotW, bars: bars && a != null ? S.bars : null, show: { gex: true, vol: true }, stack: false });
+      if (P.flow && a != null) paintFlow($('#gl-bars'), { series: S.series, h, plotW, x0: bars && S.bars ? 200 : 6, flow: S.flowOn });
     };
     win.requestAnimationFrame(loop);
   }
@@ -133,9 +139,15 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     S.lines = [...(P.vol ? S.vol?.lines ?? [] : []), ...(P.lines ? optionLines(S.profile, S.D, S.core) : [])].map(({ price, title, color, lineStyle, lineWidth }) => S.series.createPriceLine({ price, title, color, lineStyle, lineWidth, axisLabelVisible: true }));
   };
   const rebuild = () => { const f = gammaField(S.D, S.bars); S.field = f.field; S.peaks = f.peaks; S.rev = (S.rev ?? 0) + 1; };
+  /** Put the day's futures trades in this chart's prices; redone when the candles, the bar size or the day change. */
+  const drawFlow = () => {
+    S.flowOn = P.flow && S.flow && S.rows ? alignFlow(S.sym, S.flow, S.rows) : null; S.flowRev = (S.flowRev ?? 0) + 1;
+    S.strip.setData(stripRows(S.flowOn));
+  };
   const stat = () => {
     const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {};
     $('#gl-stat').textContent = statLine(c, S.dp, S.gamma, /is live/.test(priceWord(S.rows, now())));
+    const fl = $('#gl-flow'); fl.hidden = !(P.flow && S.sym); fl.textContent = fl.hidden ? '' : flowWords(S.sym, S.flow, S.flowOn, S.flowErr);
     $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; the bands, the numbered walls and the gamma strikes are from the ${M.book} expiries only (the group with the most gamma near the price; it can change from one day to the next, and the lines move with it). A wall marked "by gamma" is counted by gamma, not by open contracts: wall 1 is the strike with the most call gamma above the price, or the most put gamma below it, in those expiries, and wall 2 the next, so a wall can change number as the price crosses a strike` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
       finishedWords(S.D?.e),
       S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? (S.vol.old ? S.vol.words : `Blue dotted lines: ${S.vol.words}`) : '',
@@ -153,7 +165,8 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
       const small = host.clientWidth < 520, n = small ? 60 : 180;      // room on the right, so the line labels do not sit on the newest candles
       S.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, rows.length - n), to: rows.length + (small ? 30 : 36) });
     } else for (const b of rows.filter(r => r.time >= lastT)) S.series.update(b);
-    S.rows = rows; S.rev = (S.rev ?? 0) + 1; msg(''); stat();
+    const moved = rows.length !== S.rows?.length || rows.at(-1).time !== lastT;
+    S.rows = rows; S.rev = (S.rev ?? 0) + 1; msg(''); if (P.flow && (first || moved)) drawFlow(); stat();
   }
   async function profile() {
     const k = S.sym; S.profileAt = now();
@@ -172,25 +185,32 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     if (k !== S.sym) return;
     S.vol = volLines(S.id, b?.bars, q, now(), { card: globalThis.deskQlike?.cardOf?.(S.id, globalThis.deskCardOf?.(S.id) ?? null)?.card ?? globalThis.deskCardOf?.(S.id) ?? null, runDate: globalThis.deskRunDate?.() ?? null, move: globalThis.__deskAsof?.active ? null : globalThis.liveLayer?.move?.(S.id) ?? null }); drawLines(); stat();
   }
+  async function flow() {
+    const k = S.sym; if (!P.flow || !k) return; S.flowAt = now();
+    if (!FLOW_ROOT[k]) { S.flow = null; drawFlow(); stat(); return; }
+    try { const f = await fetchFlow(k, win.fetch.bind(win)); if (k !== S.sym) return; S.flow = f; S.flowErr = null; } catch (e) { if (k !== S.sym) return; if (!S.flow) S.flowErr = e.message; }
+    drawFlow(); stat();
+  }
   function load() {
-    S.key = `${S.sym}|${P.tf}`; S.rows = null; S.series.setData([]); msg(`Loading ${nameOf(S.id)} candles…`);
+    S.key = `${S.sym}|${P.tf}`; S.rows = null; S.series.setData([]); S.flowOn = null; S.strip.setData([]); msg(`Loading ${nameOf(S.id)} candles…`);
     candles(true).catch(() => msg('The candles did not load. Trying again in a few seconds.'));
   }
   const marks = () => { root.querySelectorAll('#gl-tf button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tf === P.tf))); root.querySelectorAll('#gl-sw button').forEach(b => b.setAttribute('aria-pressed', String(P[b.dataset.sw]))); };
   $('#gl-tf').onclick = e => { const b = e.target.closest('[data-tf]'); if (!b || b.dataset.tf === P.tf) return; P.tf = b.dataset.tf; save(); marks(); if (S.D?.L) load(); };
-  $('#gl-sw').onclick = e => { const b = e.target.closest('[data-sw]'); if (!b) return; P[b.dataset.sw] = !P[b.dataset.sw]; save(); marks(); if (!S.D?.L) return; drawLines(); stat(); if (b.dataset.sw === 'vol' && P.vol && !S.vol?.lines?.length) vol(); };
+  $('#gl-sw').onclick = e => { const b = e.target.closest('[data-sw]'); if (!b) return; P[b.dataset.sw] = !P[b.dataset.sw]; save(); marks(); if (!S.D?.L) return; drawLines(); stat(); if (b.dataset.sw === 'vol' && P.vol && !S.vol?.lines?.length) vol(); if (b.dataset.sw === 'flow') { drawFlow(); stat(); flow(); } };
   marks();
 
   const stamp = D ? `${sym}|${store[sym].savedAtMs ?? store[sym].savedAt ?? ''}|${D.spot}|${D.e.finished?.length ?? 0}` : null;
   if (!D?.L) {
     win.clearInterval(S.timer); Object.assign(S, { sym: null, D: null, key: null, stamp: null, rows: null, profile: null, bars: null, vol: null, field: [], peaks: [], curve: null, sig: '' });
+    S.flow = null; S.flowOn = null; S.strip.setData([]);
     drawLines(); S.series.setData([]); for (const q of ['#gl-bg', '#gl-bars', '#gl-curve']) { const c = $(q); c.width = c.clientWidth || 1; }
     msg(`No option book with strikes for ${nameOf(id)} today.`); stat(); return;
   }
   if (S.stamp === stamp) { drawLines(); stat(); return; }          // the tab redrew itself with the same market and the same book: keep the reader's zoom
   const same = S.sym === sym;
   Object.assign(S, { id, sym, D, stamp, curve: gexCurve(sym, D.e, D.spot - 3 * D.rm, D.spot + 3 * D.rm, 180) });
-  if (!same) Object.assign(S, { profile: null, profileErr: null, bars: null, vol: null });
+  if (!same) Object.assign(S, { profile: null, profileErr: null, bars: null, vol: null, flow: null, flowErr: null, flowOn: null });
   S.dp = dpFor(sym, D.spot); S.series.applyOptions({ priceFormat: { type: 'price', precision: S.dp, minMove: 10 ** -S.dp } });
   rebuild(); drawLines();
   if (!same) load();
@@ -201,6 +221,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     candles(false).catch(() => { if (!S.rows) msg('The candles did not load. Trying again in a few seconds.'); });
     if (now() - S.profileAt > PROFILE_MS) profile();
     if (now() - S.volAt > VOL_MS) vol();
+    if (P.flow && now() - (S.flowAt ?? 0) > FLOW_MS) flow();
   }, POLL_MS);
-  await Promise.all([profile(), vol()]);
+  await Promise.all([profile(), vol(), flow()]);
 }

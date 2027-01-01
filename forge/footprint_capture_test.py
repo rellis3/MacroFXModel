@@ -58,12 +58,15 @@ def test_front_contract_is_within_three_days_of_every_measured_roll():
 
 def test_front_contract_on_known_dates_and_year_end():
     d = date(2026, 11, 7)
-    assert [fc.front_contract(r, d) for r in fc.DEFAULT_ROOTS] == ["NQ 12-26", "ES 12-26", "YM 12-26", "RTY 12-26", "FDAX 12-26", "GC 12-26", "CL 12-26", "6E 12-26", "6B 12-26", "6J 12-26", "6A 12-26", "6C 12-26", "6S 12-26", "6N 12-26"]
+    assert [fc.front_contract(r, d) for r in fc.DEFAULT_ROOTS] == ["NQ 12-26", "ES 12-26", "YM 12-26", "RTY 12-26", "FDAX 12-26", "GC 12-26", "CL 12-26", "6E 12-26", "6B 12-26", "6J 12-26", "6A 12-26", "6C 12-26", "6S 12-26", "6N 12-26", "SI 12-26", "HG 12-26", "NG 12-26", "ZN 12-26"]
     assert all(fc.TICK.get(r) for r in fc.DEFAULT_ROOTS)
     assert fc.front_contract("NQ", date(2026, 12, 14)) == "NQ 03-27"
     assert fc.front_contract("CL", date(2026, 11, 20)) == "CL 01-27"
     assert fc.front_contract("CL", date(2026, 12, 20)) == "CL 02-27"
     assert fc.front_contract("GC", date(2026, 12, 1)) == "GC 02-27"
+    jan = date(2027, 1, 4)
+    assert [fc.front_contract(r, jan) for r in ("SI", "HG", "NG", "ZN")] == ["SI 03-27", "HG 03-27", "NG 02-27", "ZN 03-27"]
+    assert fc.front_contract("NG", date(2027, 1, 25)) == "NG 03-27" and fc.front_contract("ZN", date(2027, 2, 27)) == "ZN 06-27" and fc.front_contract("SI", date(2027, 2, 27)) == "SI 05-27"
     # Every calendar day of two years resolves, and a root only ever moves forward.
     for r in fc.DEFAULT_ROOTS:
         last = None
@@ -189,3 +192,28 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             v()
             print("ok", k)
+
+
+def test_a_day_the_site_lost_is_sent_again_even_with_no_new_trade():
+    """2026-12-31: a site restart after the close wiped the day, and nothing re-sent it until the next trade."""
+    fc = _load("footprint_capture")
+    day, sent = date(2026, 12, 31), []
+    t = fc.Tape("ES 03-27", 0.25)
+    t.days["2026-12-31"] = {600: [1, 1, 1, 1, {4: [1, 2]}]}
+    t.last_trade["2026-12-31"] = "x"
+    c = fc.Capture.__new__(fc.Capture)
+    c.a = type("A", (), {"roots": ["ES"]})
+    c.tapes, c.pushed, c.site_at, c.log = {"ES 03-27": t}, {}, 0.0, lambda m: None
+    fc.push = lambda doc, **_: sent.append(doc["sym"])
+    held = {"ES": "2026-12-31"}
+    fc.site_live = lambda: held
+    c.push_live(day)
+    c.site_at = 0.0
+    c.push_live(day)
+    assert sent == ["ES"]                       # the site has it: nothing to do
+    held.clear()
+    c.push_live(day)
+    assert sent == ["ES"]                       # checked a moment ago
+    c.site_at = 0.0
+    c.push_live(day)
+    assert sent == ["ES", "ES"]
