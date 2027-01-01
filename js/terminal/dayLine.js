@@ -4,7 +4,8 @@
 // gone, and the reasons are given under it by the same sentences every page uses.
 // Prices: /api/market-live paths (15 minutes, since 00:00 London). Yields: /api/bond-futures paths. The dollar: the plain average of its seven pairs. Headlines: /api/desk-news, quoted.
 // Pure: no DOM, no fetch. Tested in dayLine.test.mjs.
-import { bondsToday, cleanTitle, srcOf } from './worldStoryCore.js';
+import { bondsToday, cleanTitle, srcOf, why } from './worldStoryCore.js';
+import { afterSay } from './todayPlain.js';
 import { causeScore } from '../officialNews.js';
 import { sessionNow } from './shutDay.js';
 
@@ -49,7 +50,8 @@ export function dayLanes(i) {
     const s = sharpest(q), hs = news.filter(h => L.rx.test(h.title) && !L.not?.test(h.title)), end = L.k === 'yields' ? yb.bp : L.of ? M[L.of].chgPct : q.at(-1).v, big = s && Math.abs(s.d) >= L.big ? s : null, head = big ? nearest(hs, big, Math.sign(big.d)) : null;
     // the dots: the quoted one, then the most market-moving, never two within forty minutes of each other
     const dots = []; for (const h of [...(head ? [head] : []), ...[...hs].sort((a, b) => tier(a) - tier(b) || a.ms - b.ms)]) if (dots.length < 6 && dots.every(d => Math.abs(d.ms - h.ms) >= 40 * 6e4)) dots.push(h);
-    out.push({ ...L, p: q, end, sharp: big, head, gone: !!big && !(i.news ?? []).some(h => fin(h?.ms) && h.ms < big.from - HOUR / 2), near: !!big && hs.some(h => h.ms >= big.from && h.ms <= big.to), dots: dots.sort((a, b) => a.ms - b.ms) });
+    const after = L.k === 'dollar' && fin(i.today?.USD) ? afterSay(why('USD', { ...i, today: i.today.USD, week: i.week?.USD, now })) : '';   // the currency pages' own sentence on when it moved
+    out.push({ ...L, after, p: q, end, sharp: big, head, gone: !!big && !(i.news ?? []).some(h => fin(h?.ms) && h.ms < big.from - HOUR / 2), near: !!big && hs.some(h => h.ms >= big.from && h.ms <= big.to), dots: dots.sort((a, b) => a.ms - b.ms) });
   }
   if (out.length < 3) return null; const t0 = Math.min(...out.map(l => l.p[0].t)), t1 = Math.max(...out.map(l => l.p.at(-1).t)); return t1 - t0 < 2 * HOUR ? null : { lanes: out, t0, t1 };
 }
@@ -65,7 +67,7 @@ export function orderSay(x) {
 /** One lane's words: what it has done, when, and what was on the wire then. */
 export function laneSay(l) {
   const flat = Math.abs(l.end) < (l.unit === 'bp' ? 2 : 0.1), t = flat ? 'Little changed' : `${l.end > 0 ? 'Up' : 'Down'} ${amt(l, l.end)}`; if (!l.sharp) return { t: `${t} today.`, w: flat ? 'It hardly moved.' : 'It built up slowly, with no one sharp hour.' };
-  return { t: `${t} today.`, w: `Sharpest from ${round(l.sharp.from)} to ${round(l.sharp.to)}: ${l.sharp.d > 0 ? 'up' : 'down'} ${amt(l, l.sharp.d)}.`, h: l.head ? { late: l.head.ms > l.sharp.to + HOUR, q: cleanTitle(l.head.title).replace(/^investingLive [^:]{3,40}:\s*/, ''), s: [srcOf(l.head), hm(l.head.ms)].filter(Boolean).join(', ') } : null };
+  return { t: `${t} today.`, w: `Sharpest from ${round(l.sharp.from)} to ${round(l.sharp.to)}: ${l.sharp.d > 0 ? 'up' : 'down'} ${amt(l, l.sharp.d)}.${l.after || (k => (k && (l.end - k.v) * Math.sign(l.end) > Math.abs(l.sharp.d) && l.sharp.d * l.end > 0 ? ` More of the day’s ${l.end > 0 ? 'rise' : 'fall'} came later than that.` : ''))(l.p?.find(p => p.t >= l.sharp.to))}`, h: l.head ? { late: l.head.ms > l.sharp.to + HOUR, q: cleanTitle(l.head.title).replace(/^investingLive [^:]{3,40}:\s*/, ''), s: [srcOf(l.head), hm(l.head.ms)].filter(Boolean).join(', ') } : null };
 }
 const W = 1000, H = 64, safe = u => (/^https?:\/\//i.test(u ?? '') ? u : null);
 function laneHtml(l, x) {

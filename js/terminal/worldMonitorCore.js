@@ -118,7 +118,7 @@ export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors
   }
   const sections = [
     { id: 'equity', label: 'Equity indices, CFD prices', note: 'OANDA CFD prices at 17:00 New York, not the cash close; in Asia the day\'s change can differ from the local index, even in sign', unit: 'pct', rows: equity },
-    { id: 'rates', label: 'Government yields', note: `Official figures. ${rates.some(r => r.ccy === 'USD' && r.asOf === today) ? 'The US ones for today are in; other countries publish later' : 'Today is blank until tonight; the live estimate is in the words at the top'}. The US prints to two decimals, so it moves in whole basis points`, unit: 'bp', rows: rates },
+    { id: 'rates', label: 'Government yields', note: `Official figures. ${rates.some(r => r.ccy === 'USD' && r.asOf === today) ? 'The US ones for today are in; other countries publish later' : 'A day is blank until its figures are published; the live estimate is in the words at the top'}. The US prints to two decimals, so it moves in whole basis points`, unit: 'bp', rows: rates },
     { id: 'dollar', label: 'Dollar: two different indices', note: 'DXY is six currencies at last night\'s close; the Fed\'s covers 26 and comes out weekly, so it can be days older and point the other way', unit: 'pct', rows: dollar },
     { id: 'commodities', label: 'Commodities', unit: 'pct', rows: commodities },
     { id: 'fx', label: 'FX majors', unit: 'pct', rows: fx },

@@ -6,7 +6,7 @@ const yen = x({ ccy: 'JPY', move: 'Flat today, firm over the week', facts: [{ k:
 test('the bars are the sentence\'s own facts: same side, bright only for what the sentence names as a reason or a possible one', () => {
   const [u, j] = pushRows([yen, x()], { USD: 2.1, JPY: -0.1 });
   assert.equal(u.ccy, 'USD'); assert.equal(u.cells.rates.solid, false, 'a month of rates is background, not a reason for today'); assert.match(u.line, /possibly helped by higher yields/); assert.equal(u.cells.bonds.solid, true, 'the line names yields as a possible reason'); assert.equal(u.cells.data.side, -1); assert.equal(u.cells.data.say, 'worse than expected'); assert.match(u.cells.data.fig, /1 of its newest figures beat forecasts, 3 missed/); assert.equal(u.cells.bonds.say, 'up'); assert.equal(u.cells.bonds.fig, '+0.15 points'); assert.equal(j.cells.goods.say, 'oil up'); assert.equal(j.cells.rates.say, 'falling behind the US');
-  assert.equal(exampleSay([u, j]), 'How to read a row: the dollar is up today. For it, bond yields and interest rates point up (green), but its economy points down (red).'); assert.equal(exampleSay([j]), '');
+  assert.equal(exampleSay([u, j]), 'How to read a row: the dollar is up today. For it, bond yields point up (green), but its economy points down (red).'); assert.equal(exampleSay([j]), '');
   assert.equal(u.line, oneLine(x())); for (const f of displayFacts(x())) if (f.k === 'bonds') assert.equal(u.cells.bonds.side, f.side);
   assert.equal(j.cells.shares.side, 1); assert.equal(j.cells.goods.side, -1); assert.ok(Object.values(j.cells).every(c => !c.solid), 'nothing explains a currency that is flat today');
 });

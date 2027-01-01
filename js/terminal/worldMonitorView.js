@@ -33,8 +33,10 @@ export function fillToday(host, live) { for (const td of host?.querySelectorAll?
 export function sectionHtml(s, live = null) {
   if (!s?.rows?.length) return '';
   const unitNote = s.unit === 'bp' ? 'changes in bp' : 'changes in %';
+  // a yield from an earlier day than the newest one names its day: -1bp of Wednesday's stood beside +15bp of Thursday's (1 Jan 2027)
+  const top = s.unit === 'bp' ? s.rows.filter(r => r.ok).map(r => r.asOf).sort().at(-1) : null, old = (r, c) => (top && r.asOf < top ? c.replace(/<\/td>$/, ` <small class="muted">on ${new Date(`${r.asOf}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}</small></td>`) : c);
   const rows = s.rows.map(r => r.ok
-    ? `<tr data-id="${esc(r.id)}"${fin(r.z) && Math.abs(r.z) >= 2 ? ' class="wm-big"' : ''}><td><b>${esc(r.label)}</b>${fin(r.z) && Math.abs(r.z) >= 2 ? ' <span class="chip" title="the 1D move is at least twice the usual size of this market\'s daily moves over the past year">unusual day</span>' : ''}${r.region ? ` <span class="muted mono">${esc(r.region)}</span>` : ''}${r.note ? ` <span class="muted" title="${esc(r.note)}">ⓘ</span>` : ''}<div class="wm-at">${asOfHtml(r)}</div></td><td class="n">${level(r)}</td>${today(r.id, live)}${chg(r, 'd1')}${chg(r, 'w1')}${chg(r, 'ytd')}</tr>`
+    ? `<tr data-id="${esc(r.id)}"${fin(r.z) && Math.abs(r.z) >= 2 ? ' class="wm-big"' : ''}><td><b>${esc(r.label)}</b>${fin(r.z) && Math.abs(r.z) >= 2 ? ' <span class="chip" title="the 1D move is at least twice the usual size of this market\'s daily moves over the past year">unusual day</span>' : ''}${r.region ? ` <span class="muted mono">${esc(r.region)}</span>` : ''}${r.note ? ` <span class="muted" title="${esc(r.note)}">ⓘ</span>` : ''}<div class="wm-at">${asOfHtml(r)}</div></td><td class="n">${level(r)}</td>${today(r.id, live)}${old(r, chg(r, 'd1'))}${chg(r, 'w1')}${chg(r, 'ytd')}</tr>`
     : `<tr><td><b>${esc(r.label)}</b></td><td colspan="5" class="muted">${esc(r.why ?? 'no data')}</td></tr>`).join('');
   return `<tbody class="wm-sec" data-sec="${esc(s.id)}"><tr class="wm-h"><th colspan="6" scope="rowgroup">${esc(s.label)} <span class="muted">· ${unitNote}${s.note ? `. ${esc(s.note)}` : ''}</span></th></tr>${rows}</tbody>`;
 }

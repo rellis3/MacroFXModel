@@ -20,12 +20,12 @@ const SMALL = { bonds: 5, rates: 10 }, little = (k, v) => (fin(v) && Math.abs(v)
 function cellOf(f, x, markets) {
   const k = KEY[f.k]; let v = null, say = '', fig = ''; const usd = x.ccy === 'USD', up = f.side > 0;
   if (k === 'bonds') { v = f.bp; say = `${usd ? '' : 'against US: '}${up ? 'up' : 'down'}${little(k, v)}`; fig = fin(v) ? `${sg(v / 100, 2)} points` : ''; }
-  else if (k === 'shares') { v = x.sp; say = `${f.up ? 'rising' : 'falling'}`; fig = fin(v) ? `US shares ${sg(v, 1)}%` : ''; }
+  else if (k === 'shares') { v = x.sp; say = `shares ${f.up ? 'rising' : 'falling'}`; fig = fin(v) ? `US shares ${sg(v, 1)}%` : ''; }
   else if (k === 'goods') { const m = f.k === 'metals'; v = m ? markets?.COPPER?.chgPct : x.oil ?? markets?.BRENT?.chgPct; say = `${m ? 'copper' : 'oil'} ${(m ? up : f.up ?? up) ? 'up' : 'down'}`; fig = fin(v) ? `${m ? 'copper' : 'Brent oil'} ${sg(v, 1)}%` : ''; }
   else if (k === 'rates') { v = f.bp; say = usd ? `${up ? 'rising' : 'falling'}${little(k, v)}` : `${up ? 'gaining on' : 'falling behind'} the US${little(k, v)}`; fig = fin(v) ? `${sg(v / 100, 2)} points${usd ? '' : ' against the US'}` : ''; }
   else if (k === 'data') { v = f.net ? f.beat - f.miss : f.side; say = up ? 'better than expected' : 'worse than expected'; fig = f.net ? `${f.beat} of its newest figures beat forecasts, ${f.miss} missed` : `its last figure ${up ? 'beat' : 'missed'} the forecast`; }
   if (f.none) return null;
-  if (!f.side) return { side: 0, size: 0, solid: false, fig: '', say: f.mixed ? 'mixed' : k === 'data' ? 'about as expected' : 'little change' };
+  if (!f.side) return { side: 0, size: 0, solid: false, fig: '', say: f.oneDay ? 'flat, bar one day' : f.mixed ? 'mixed' : k === 'data' ? 'about as expected' : 'little change' };
   return { side: f.side, size: fin(v) ? Math.max(0.08, Math.min(1, Math.abs(v) / FULL[k])) : 0.15, say, fig, solid: reasonKeys(x).includes(f.k) };
 }
 /** whys = why()'s answers for the currencies to draw; today = { USD: score }. Strongest first. */

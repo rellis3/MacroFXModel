@@ -72,8 +72,17 @@ test('a reason that is only possible is named in the short line, and still not c
 test('the short reason names what the headline blames, adds the possible reason, and a currency that has not moved keeps its forces', async () => {
   const { reasonKeys } = await import('./todayPlain.js');
   const base = { ccy: 'NZD', dir: -1, move: 'Weak today, flat over the week', facts: [], fitOf: { shares: false }, offOf: { shares: 'steps' }, sp: -1.1, shape: { broad: true, same: [] }, heads: [{ title: 'New Zealand dollar falls as Iran fears spark flight to safety' }], havens: [0.3, 0.2], havenDay: [0.1, -0.4] };
-  assert.equal(oneLine(base), 'The New Zealand dollar is weak today, with one headline putting it down to worry over Iran and people moving money to safety, and possibly hurt by falling shares.'); assert.deepEqual(reasonKeys(base), ['shares']);
+  assert.equal(oneLine(base), 'The New Zealand dollar is weak today, with one headline putting it down to worry over Iran and people moving money to safety (not the whole story: the Swiss franc did not gain), and possibly hurt by falling shares.'); assert.deepEqual(reasonKeys(base), ['shares']);
   assert.match(plainWhy(base), /That can only be part of it: the Swiss franc, where money usually goes when people are nervous, did not rise today\./);
   const cad = { ccy: 'CAD', dir: 0, move: 'Little moved today', facts: [], fitOf: {}, offOf: {}, oil: 4.9, tariff: { up: true }, heads: [] };
   assert.match(oneLine(cad), /has barely moved.*tariffs on its goods usually hurt it too\.$/); assert.doesNotMatch(oneLine(cad), /no clear reason/); assert.deepEqual(reasonKeys(cad), []);
+});
+
+test('one jump is one reason: a month of US yields that is only today\'s move is not a second pull behind the dollar (1 Jan 2027)', () => {
+  const usd = d20 => ({ ccy: 'USD', move: 'Strong today', dir: 1, heads: [], facts: [{ k: 'rates', side: 1, bp: d20, span: 'month' }, { k: 'bonds', side: 1, bp: 15 }], fitOf: {}, offOf: {} });
+  const rates = d20 => displayFacts(usd(d20)).find(f => f.k === 'rates');
+  assert.equal(rates(12).side, 0); assert.equal(rates(12).oneDay, true);
+  assert.equal(rates(40).side, 1, 'a month that rose before today too still counts');
+  const v = { ok: true, ccys: [{ ccy: 'USD', score: 2 }, { ccy: 'JPY', score: 0 }, { ccy: 'CHF', score: -1 }] }, i = d20 => ({ rr: { data: { ccys: { USD: { y2: { ageBd: 1, chg: { d20: { bp: d20 } } } } } } }, live: { markets: {} } });
+  assert.match(howItFits(v, i(40)), /risen this past month/);
 });

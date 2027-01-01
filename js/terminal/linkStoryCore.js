@@ -3,7 +3,7 @@
 // and stopped there. These cards carry it one step on: for each currency, does this evidence point the way the currency has moved, the other way, or can the site not say?
 // The same facts and the same rules as Today and Pair (js/terminal/worldStoryCore.js why()), so the four pages cannot disagree. A side-by-side reading: not a cause, not a forecast.
 // Pure: no DOM, no fetch. Tested in linkStoryCore.test.mjs.
-import { pricesToday, sessionNow } from './shutDay.js';
+import { lastDay, pricesToday, sessionNow } from './shutDay.js';
 import { why, bondsToday, esc, NAME, BANK, COUNTRIES, futuresGap, levelOff, tariffOn } from './worldStoryCore.js';
 import { countSay, whyShort, oneLine, displayFacts, howItWorks, plainFact, plainParts, plainWhy, turnOf, unsureNote, headFits, dataOf, flatToday } from './todayPlain.js';
 import { repriced } from './ratesRepricedCore.js';
@@ -31,7 +31,7 @@ function sortBy(i, side) {
   return out;
 }
 /** One currency's reason in a few words, for a line on another page: the same sentence Today cuts it from. */
-export const whyWords = (c, i) => whyShort(whyOf(c, i));
+export const whyWords = (c, i) => whyShort(whyOf(c, i), true);
 /** Rates: each currency's own 2-year story against its move. An old or missing yield is "cannot say", never a zero. */
 export function ratesMeaning(i) {
   // today's own move in yields speaks first, as on Today; the month's pull is named beside it when it went the other way (2026-12-31: Today said the pound rose on yields and this card said the opposite)
@@ -42,7 +42,7 @@ export function ratesMeaning(i) {
 export function dataMeaning(i, rows) {
   const by = Object.fromEntries((rows ?? []).map(r => [r.ccy, r]));
   // a clear beat or miss out today speaks first, as on Today (todayPlain.js dataOf), so this card and that sentence cannot disagree (oneReason.test.mjs)
-  const m = sortBy(i, (c, w) => { const r = by[c], d = dataOf({ ...w, prints: r }); return d?.today && d.side ? { s: d.side, t: `today's data ${d.side > 0 ? 'beat' : 'missed'} forecasts` } : !r?.n ? null : { s: r.net >= 2 ? 1 : r.net <= -2 ? -1 : 0, t: Math.abs(r.net) >= 2 ? countSay(r) : 'its newest figures are mixed against forecasts' }; });
+  const m = sortBy(i, (c, w) => { const r = by[c], d = dataOf({ ...w, prints: r }); return d?.today && d.side ? { s: d.side, t: `today's data ${d.side > 0 ? 'beat' : 'missed'} forecasts` } : !r?.n ? null : { s: r.net >= 2 ? 1 : r.net <= -2 ? -1 : 0, month: true, t: Math.abs(r.net) >= 2 ? countSay(r) : 'its newest figures are mixed against forecasts' }; });
   return { ...m, title: 'What this means for the currencies', what: 'the data', cannot: 'no scored print' };
 }
 /** The sentence that leads the card. */
@@ -51,7 +51,7 @@ export function meaningLine(m) {
   const one = m.what === 'the data', fits = one ? 'fits' : 'fit', pts = one ? 'points' : 'point', it = one ? 'It' : 'They';
   const mo = m.agree.filter(x => x.month);
   if (!m.agree.length && !m.against.length) return `Nothing to set side by side today: no currency has both moved and had a clear change in ${m.what}.`;
-  return [m.agree.length ? `${cap(m.what)} ${fits} the move in the ${xs(m.agree)}.${mo.length ? ` ${mo.length === m.agree.length ? 'That' : `For the ${xs(mo)} that`} has built up over the past month, so it is background and not today\u2019s trigger.` : ''}` : '', m.against.length ? `${m.agree.length ? it : cap(m.what)} ${pts} the other way for the ${xs(m.against)}, so something else is moving ${m.against.length > 1 ? 'those' : 'it'}.` : ''].filter(Boolean).join(' ');
+  return [m.agree.length ? `${cap(m.what)} ${fits} the move in the ${xs(m.agree)}.${mo.length ? ` ${mo.length === m.agree.length ? 'That' : `For the ${xs(mo)} that`} ${one ? 'rests on figures that were already out before today' : 'has built up over the past month'}, so it is background and not today\u2019s trigger.` : ''}` : '', m.against.length ? `${m.agree.length ? it : cap(m.what)} ${pts} the other way for the ${xs(m.against)}, so something else is moving ${m.against.length > 1 ? 'those' : 'it'}.` : ''].filter(Boolean).join(' ');
 }
 export function meaningHtml(m) {
   if (!m) return '';
@@ -104,16 +104,16 @@ const minutesSaid = (x, news) => { if (!/minutes of the federal open/i.test(x.ti
 /** The last four hours, in one line: the currencies whose own four-hour reading is past a normal move (the strength board's 4H column). [] when none is. */
 /** What an announced US tariff usually does to the currency of the country it names, in one line. */
 const tariffSay = (off, x, now) => EIGHT.map(c => [c, tariffOn({ items: [x] }, c, now)]).filter(e => e[1]).map(([c, t]) => ` That usually ${t.up ? 'hurts' : 'helps'} the ${low(c)}; it is not proven as today\u2019s reason.`).join('');
-const turnsSay = h4 => {
+const turnsSay = (h4, shut = false) => {
   const E = Object.entries(h4 ?? {}).filter(([c, v]) => EIGHT.includes(c) && fin(v) && Math.abs(v) >= 0.95).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), up = E.filter(e => e[1] > 0).map(([c]) => low(c)), dn = E.filter(e => e[1] < 0).map(([c]) => low(c));
-  return up.length || dn.length ? [`In the last four hours ${[up.length ? `the ${join(up)} rose` : '', dn.length ? `the ${join(dn)} fell` : ''].filter(Boolean).join(' and ')}.`] : [];
+  return up.length || dn.length ? [`In the last four hours${shut ? ' before the close' : ''} ${[up.length ? `the ${join(up)} rose` : '', dn.length ? `the ${join(dn)} fell` : ''].filter(Boolean).join(' and ')}.`] : [];
 };
 /** One currency's reason in a line, cut from the sentence Currencies prints in full. */
 // (oneLine is js/terminal/todayPlain.js's, which News prints too)
 /** Rows [{ k, items: [text], none }]: every figure one another tab prints, measured over the last day. A row with nothing new says so. */
 export function sinceYesterday(i) {
   const now = i.now ?? Date.now(), out = [], WHY = [], D = Object.entries(i.day ?? {}).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]);
-  if (D.length >= 2) { const up = D.filter(([, v]) => v >= 0.95).map(([c]) => low(c)), dn = D.filter(([, v]) => v <= -0.95).reverse().map(([c]) => low(c)); out.push({ k: 'Currencies', items: up.length || dn.length ? [`Over 24 hours ${[up.length ? `the ${join(up)} rose` : '', dn.length ? `the ${join(dn)} fell` : ''].filter(Boolean).join(' and ')} by more than a normal move.`, ...turnsSay(i.h4)] : turnsSay(i.h4), none: 'No currency has moved more than normal in 24 hours.' }); }
+  if (D.length >= 2) { const up = D.filter(([, v]) => v >= 0.95).map(([c]) => low(c)), dn = D.filter(([, v]) => v <= -0.95).reverse().map(([c]) => low(c)); out.push({ k: 'Currencies', items: up.length || dn.length ? [`Over 24 hours ${[up.length ? `the ${join(up)} rose` : '', dn.length ? `the ${join(dn)} fell` : ''].filter(Boolean).join(' and ')} by more than a normal move.`, ...turnsSay(i.h4, !!lastDay(i.live, now))] : turnsSay(i.h4, !!lastDay(i.live, now)), none: 'No currency has moved more than normal in 24 hours.' }); }
   // why, for the day's two ends: the same sentence Today and Currencies print
   const T2 = Object.entries(i.today ?? {}).filter(([c, v]) => EIGHT.includes(c) && fin(v)).sort((a, b) => b[1] - a[1]), E2 = T2.filter(e => Math.abs(e[1]) >= 0.95); if (E2.length) WHY.push({ k: 'Why', items: [...E2.map(([c]) => oneLine(whyOf(c, i))).filter(Boolean), 'The full reasons are on Currencies.'] });
   const LM = pricesToday(i.live, now) || i.live?.open === undefined ? i.live?.markets : null, us = LM?.SPX500?.chgPct, gd = LM?.GOLD?.chgPct, uy = LM ? bondsToday(i.bonds, 'USD') : null, td = [fin(us) && Math.abs(us) >= 0.3 ? `US shares are ${us > 0 ? 'up' : 'down'} ${Math.abs(us).toFixed(1)}% today${sharesSay(i.news, LM, now).why}.` : '', uy?.side ? `US yields are ${uy.side > 0 ? 'up' : 'down'} about ${(Math.abs(uy.bp) / 100).toFixed(2)} points today.` : '', fin(gd) && Math.abs(gd) >= 0.5 ? `Gold is ${gd > 0 ? 'up' : 'down'} ${Math.abs(gd).toFixed(1)}% today.` : ''].filter(Boolean); if (td.length) out.push({ k: 'Today so far', items: td });

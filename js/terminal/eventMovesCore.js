@@ -133,7 +133,7 @@ export function buildEventMoves({ events = [], history = [], skew = null, now = 
       const real = fam ? realised(history, fam, market, now) : null, imp = implied(skew, market, e.ms), ratio = ratioOf(imp, real);
       return { market, label: LABEL[market] ?? market, realised: real, implied: imp, ratio, text: marketText({ label: LABEL[market] ?? market, real, imp, ratio }) };
     }).filter(m => m.realised || m.implied);
-    const note = e.speech ? 'a speech: no release history is kept for speeches' : !fam && e.events.every(x => MINUTES.test(x)) ? 'minutes of a past meeting: this panel holds decision days only, so none is set against them. Where the usual move after minutes has been measured, it is on the release in the calendar below' : !fam ? 'no release history held (outside the release study\'s families: US, euro-area, UK and Japan releases and decisions, and the UK, Canada, Australia and New Zealand jobs reports)' : null;
+    const note = e.speech ? 'a speech: no release history is kept for speeches' : !fam && e.events.every(x => MINUTES.test(x)) ? 'minutes of a past meeting: this panel holds decision days only, so none is set against them. Where the usual move after minutes has been measured, it is on the release in the calendar below' : !fam ? 'no full-day history held (outside the release study\'s families: US, euro-area, UK and Japan releases and decisions, and the UK, Canada, Australia and New Zealand jobs reports)' : null;
     const head = markets[0] ?? null;
     return { key: e.key, at: e.at, ms: e.ms, country: e.country, ccy: e.ccy, events: e.events, family: fam, rowKeys: e.rowKeys, note, markets, cell: cellText(head, note) };
   });

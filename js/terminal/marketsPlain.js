@@ -13,7 +13,7 @@ const dir = (v, min) => (fin(v) && Math.abs(v) >= min ? Math.sign(v) : 0), sg = 
 /** Under these a move is called little changed: shares, the dollar, gold and oil in %, the 10-year yield in basis points. */
 export const MIN = { shares: 0.3, sharesFit: 0.5, dollar: 0.15, gold: 0.3, oil: 1, yield: 3 };
 
-const SH = /\b(s&p|wall street|nasdaq|dow jones|us stocks|us equit\w+|stock futures|us shares|stocks|equities)\b/i, SH_UP = /\b(rise|rises|gain|gains|rall\w+|climb\w*|jump\w*|record high|higher|rebound\w*)\b/i, SH_DN = /\b(fall|falls|drop|drops|slip|slips|slide\w*|lower|sel{2}-?off|decline\w*|losing|weakness|retreat\w*|sink\w*)\b/i;
+const SH = /\b(s&p|wall street|nasdaq|dow jones|us stocks|us equit\w+|stock futures|us shares|stocks|equities)\b/i, SH_UP = /\b(rise|rises|gain|gains|rall\w+|climb\w*|jump\w*|record high|higher|rebound\w*)\b/i, SH_DN = /\b(fall|falls|drop|drops|slip|slips|slide\w*|lower|sel{2}-?off|decline\w*|losing|weakness|retreat\w*|sink\w*|pull(?:s|ed)? back|pullback)\b/i;
 const TECH = 0.25, TECH_RX = /\b([Tt]ech|[Tt]echnology|Nvidia|[Cc]hips?|[Cc]hipmakers?|[Ss]emiconductors?|AI)\b/;
 /** Today's words after "US shares are down 0.5% today", the same on Today and World: { why, more }. L = /api/market-live .markets, ut = bondsToday(bonds, 'USD'). */
 export function sharesSay(news, L, now, ut = null) {
@@ -84,7 +84,7 @@ export function sinceClose(L, { story = null, news = null, now = Date.now(), bon
 }
 /** On the evening of the day itself the last close IS today's, so the day is told once (31 Dec 2026: UK shares were "up 0.5%" and, four rows on, "little changed"). o.date = the day the live prices are from. */
 /** Every row under today's says which day it is about (31 Dec 2026: "gold is up 1.8%" stood over "gold fell 0.5%" with no date on either). */
-export const worldHtml = (m, L = null, o = {}) => { const x = worldSay(m, o), t = x && sinceClose(L, o); if (t && o.date === x.asOf) { const f = x.rows.find(r => r.k === 'How it fits'); x.rows = [...(t.rows ?? [t]), ...(x.asia ? [{ k: 'Asia, earlier', text: x.asia }] : []), ...(f ? [f] : [])]; return sayHtml(x, 'The markets in short: today'); } if (t) { x.rows = x.rows.map(r => ({ ...r, k: `${x.day}: ${r.k.toLowerCase()}` })); x.rows.unshift(...(t.rows ?? [t])); } return sayHtml(x, `The markets in short: ${t ? 'today, then ' : ''}${x?.day}'s close`); };
+export const worldHtml = (m, L = null, o = {}) => { const x = worldSay(m, o), t = x && sinceClose(L, o); if (t && o.date === x.asOf) { const f = x.rows.find(r => r.k === 'How it fits'); x.rows = [...(t.rows ?? [t]), ...(x.asia ? [{ k: 'Asia, earlier', text: x.asia }] : []), ...(o.fit ? [{ k: 'How it fits', text: o.fit }] : f ? [f] : [])]; return sayHtml(x, 'The markets in short: today'); } if (t) { x.rows = x.rows.map(r => ({ ...r, k: `${x.day}: ${r.k.toLowerCase()}` })); x.rows.unshift(...(t.rows ?? [t])); } return sayHtml(x, `The markets in short: ${t ? 'today, then ' : ''}${x?.day}'s close`); };
 /** story = the News tab's rows (tabsPlain.js newsSay): the reason behind the big movers, in its short form. */
 export const assetsHtml = (L, story = null) => { const x = assetsSay(L), t = (story ?? []).filter(r => r.short); if (x && t.length) x.rows.splice(1, 0, { k: 'Why', text: t.map(r => r.short).join(' ') }); const tl = tilesHtml(L); if (!tl || !x) return sayHtml(x, 'Today in short');
   // the tiles already show what moved and by how much: the sentences that only repeat them are behind a press, the reasons stay out

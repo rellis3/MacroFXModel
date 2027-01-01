@@ -34,7 +34,7 @@ export function due(cal, ahead, now, days = 8, max = 7) {
   const all = [...by.values()].sort((a, b) => a.ms - b.ms); return { rows: all.slice(0, max), more: Math.max(0, all.length - max) };
 }
 /** Releases of one country that would change the same pairs the same way share a row, under the first of them. */
-const oneRow = rows => { const by = new Map(), out = []; for (const r of rows) { const k = r.e && `${r.ccy}|${sidesOf(r.e).join()}|${sideText(r.e.good)}|${sideText(r.e.bad)}`; if (k && by.has(k)) by.get(k).also.push(r); else { const x = { ...r, also: [] }; if (k) by.set(k, x); out.push(x); } } return out; };
+const oneRow = rows => { const by = new Map(), out = []; for (const r of rows) { const last = out.at(-1), k = r.e && `${r.ccy}|${sidesOf(r.e).join()}|${sideText(r.e.good)}|${sideText(r.e.bad)}`; if (k && by.has(k) && by.get(k) === last) by.get(k).also.push(r); else { const x = { ...r, also: [] }; if (k) by.set(k, x); out.push(x); } } return out; };
 export function dueHtml(cal, env, now = Date.now()) {
   if (!Array.isArray(cal)) return ''; const { rows, more } = due(cal, env?.ok ? env.data?.ahead : null, now);
   const row = r => { const [g, b] = r.e ? sidesOf(r.e) : [], nm = r.e?.name ?? `${r.ccy} ${r.names[0]}`; return `<div class="stc-r"><div class="stc-w"><b>${esc(nm)}</b><small>${esc(whenOf(r.ms))}${r.sure ? '' : ' (expected date)'}</small>${(r.also ?? []).map(x => `<b>${esc(x.e.name)}</b><small>${esc(whenOf(x.ms))}${x.sure ? '' : ' (expected date)'}</small>`).join('')}</div>${r.e ? `<div><span class="stc-k">${esc(g)}</span>${sideText(r.e.good)}</div><div><span class="stc-k">${esc(b)}</span>${sideText(r.e.bad)}</div>` : '<div class="mlt-w muted">Would not turn any pair on its own.</div>'}</div>`; };
