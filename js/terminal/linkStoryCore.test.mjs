@@ -12,7 +12,7 @@ test('each currency is sorted by whether rates fit its move; an old yield is "ca
 });
 test('the data card reads the Economy tiles\' own counts', () => {
   const m = dataMeaning(i, [{ ccy: 'USD', n: 8, beat: 1, miss: 3, net: -2 }, { ccy: 'GBP', n: 8, beat: 1, miss: 6, net: -5 }, { ccy: 'EUR', n: 8, beat: 3, miss: 3, net: 0 }]);
-  assert.equal(meaningLine(m), 'The data fits the move in the pound. That rests on figures that were already out before today, so it is background and not today’s trigger. It points the other way for the dollar, so something else is moving it.'); assert.match(meaningLine({ agree: [], against: [], what: 'the data' }), /Nothing to set side by side/);
+  assert.equal(meaningLine(m), 'The data fits the move in the pound. That rests on figures that came out earlier, so it is background and not today’s trigger. It points the other way for the dollar, so something else is moving it.'); assert.match(meaningLine({ agree: [], against: [], what: 'the data' }), /Nothing to set side by side/);
 });
 test('credit quotes the tested sentence, and the currency story escapes the wire', () => {
   assert.match(creditMeaningHtml(i, [{ id: 'funding-dxy', background: 'no better than a coin.' }]), /no better than a coin/);

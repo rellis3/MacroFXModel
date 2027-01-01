@@ -51,7 +51,7 @@ export function meaningLine(m) {
   const one = m.what === 'the data', fits = one ? 'fits' : 'fit', pts = one ? 'points' : 'point', it = one ? 'It' : 'They';
   const mo = m.agree.filter(x => x.month);
   if (!m.agree.length && !m.against.length) return `Nothing to set side by side today: no currency has both moved and had a clear change in ${m.what}.`;
-  return [m.agree.length ? `${cap(m.what)} ${fits} the move in the ${xs(m.agree)}.${mo.length ? ` ${mo.length === m.agree.length ? 'That' : `For the ${xs(mo)} that`} ${one ? 'rests on figures that were already out before today' : 'has built up over the past month'}, so it is background and not today\u2019s trigger.` : ''}` : '', m.against.length ? `${m.agree.length ? it : cap(m.what)} ${pts} the other way for the ${xs(m.against)}, so something else is moving ${m.against.length > 1 ? 'those' : 'it'}.` : ''].filter(Boolean).join(' ');
+  return [m.agree.length ? `${cap(m.what)} ${fits} the move in the ${xs(m.agree)}.${mo.length ? ` ${mo.length === m.agree.length ? 'That' : `For the ${xs(mo)} that`} ${one ? 'rests on figures that came out earlier' : 'has built up over the past month'}, so it is background and not today\u2019s trigger.` : ''}` : '', m.against.length ? `${m.agree.length ? it : cap(m.what)} ${pts} the other way for the ${xs(m.against)}, so something else is moving ${m.against.length > 1 ? 'those' : 'it'}.` : ''].filter(Boolean).join(' ');
 }
 export function meaningHtml(m) {
   if (!m) return '';
