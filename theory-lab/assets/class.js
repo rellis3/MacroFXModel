@@ -10,6 +10,9 @@
  * follow the audio clock, so pausing, seeking and speed all stay in sync. With no audio (or a script edited since it
  * was rendered) the browser's own voice reads it instead, step by step.
  *
+ * A scene with "motion": "<name>" shows a moving picture (assets/motion.js) in place of its whiteboard while the recorded
+ * narration is used; its whiteboard ops stay as the fallback.
+ *
  * ?video=1 is the recording layout (education/tools/render_class.py): no controls, a 1280x720 frame, and a clock the
  * recorder starts with window.__classGo() so the narration can be laid under the capture afterwards.
  * Description only: the classes teach the ideas and quote the desk's own tests; nothing here is a trade signal.
@@ -71,7 +74,7 @@
     $('#cl-lesson').href = C.lesson;
     window.TLWhiteboard.loadFont();
     // flatten the steps; one board per scene
-    var steps = [], boards = [], host = $('#cl-boards');
+    var steps = [], boards = [], motions = [], host = $('#cl-boards');
     C.scenes.forEach(function (sc, si) {
       var root = document.createElement('div'); root.className = 'wb cl-board'; root.setAttribute('data-manual', '');
       root.hidden = si !== 0;
@@ -79,6 +82,12 @@
       js.textContent = JSON.stringify({ w: sc.w || 800, h: sc.h || 450, steps: sc.steps.map(function (t) { return { cap: t.say, do: t.do || [] }; }) });
       root.appendChild(js); host.appendChild(root);
       boards.push(new window.TLWhiteboard.Board(root));
+      if (TM && sc.motion && window.TLMotion) {
+        var pic = document.createElement('div'); pic.className = 'wb-stage';
+        var from = steps.length, heardAt = TM.steps.slice(from, from + sc.steps.length).reduce(function (a, s) { return a.concat(s.sents.map(function (x) { return x[0]; })); }, []);
+        var mo = window.TLMotion.make(sc.motion, pic, heardAt);
+        if (mo) { root.querySelector('.wb-stage').hidden = true; root.insertBefore(pic, root.firstChild); motions[si] = mo; }
+      }
       sc.steps.forEach(function (t, k) { steps.push({ scene: si, k: k, say: t.say, speak: t.speak || t.say, ask: t.ask || null }); });
     });
     // scene chips
@@ -188,6 +197,17 @@
         return '';
       }
       var bar = $('#cl-prog i'), clock = $('#cl-time'), lastT = null, inStep = {};
+      // moving scenes: painted from the clock; the zoom slider takes over while the class is paused, until it plays or seeks again
+      var zBox = $('#cl-zoom'), zIn = $('#cl-zoom-in'), byHand = false, drawn = null;
+      function motion(t) {
+        var mo = motions[scene]; zBox.hidden = !(mo && mo.zoom) || VIDEO;
+        if (!mo) { drawn = null; byHand = false; return; }
+        if (byHand && A.paused && t === drawn) return;
+        byHand = false; if (t !== drawn) { mo.draw(t); drawn = t; }
+      }
+      zIn.addEventListener('input', function () { var mo = motions[scene]; if (!mo || !mo.zoom) return; A.pause(); drawn = now(); byHand = true; mo.zoom(+zIn.value); });
+      A.addEventListener('play', function () { if (byHand) drawn = null; });
+      motions.forEach(function (mo) { $('#cl-zoom-a').textContent = mo.zoomEnds[0]; $('#cl-zoom-b').textContent = mo.zoomEnds[1]; });
       (function tick() {
         if (!VIDEO) hop();
         var t = now();
@@ -198,6 +218,7 @@
         } else lastT = null;
         card.hidden = !(t < TM.steps[0].start - 0.05 || t > total - 0.4);
         var j = stepAt(t); if (j !== cur) enter(j, true);
+        motion(t);
         var ak = null; for (var i2 = 0; i2 < TM.steps.length; i2++) { var a2 = TM.steps[i2].ask; if (a2 && t >= a2.at - 0.02 && t < a2.at + a2.wait) ak = a2; }
         if (ak && VIDEO) showAsk(ak.q, Math.max(1, Math.ceil(ak.at + ak.wait - t)));
         else if (ak && !VIDEO && !A.paused && asked.indexOf(ak.at) < 0) { asked.push(ak.at); A.pause(); A.currentTime = ak.at; waiting = ak; showAsk(ak.q, null); }

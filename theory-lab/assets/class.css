@@ -49,6 +49,13 @@
 .cl-ask-n:empty{display:none}
 .cl-ask-go{margin-top:16px;min-height:44px;padding:0 20px;border-radius:24px;border:1.5px solid var(--amber-bd);background:var(--amber-bg);color:var(--amber);font-weight:600;font-size:15px;cursor:pointer}
 .cl-video .cl-ask-go{display:none}
+/* a moving scene (assets/motion.js) and its slider */
+.cl-board .wb-stage[hidden],.cl-zoom[hidden]{display:none}
+.cl-zoom{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 0 8px;font-size:14px;color:var(--text2)}
+.cl-zoom b{flex:0 0 100%;color:var(--text)}
+.cl-zoom input{flex:1;min-width:120px;height:44px;margin:0;accent-color:var(--amber)}
+.cl-video .cl-zoom,:fullscreen .cl-zoom{display:none}
+@media (orientation:landscape) and (max-height:540px){.cl-zoom{display:none}}
 /* phone turned sideways (or full screen): the board fills the height, subtitles and controls under it, the rest hidden */
 .cl-fs[hidden]{display:none}
 @media (orientation:landscape) and (max-height:540px){
