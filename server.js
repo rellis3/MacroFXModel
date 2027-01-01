@@ -42,6 +42,7 @@ import { crossSourceRead } from './js/sourceConflict.js';
 import { loadCvolSeries as cvolSeriesFor } from './js/impliedVolCore.js';
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
+import { INSIDE_KEYS as _FI_KEYS, pullGaps as _fiGaps, withGap as _fiWith } from './js/feedInside.js';   // a save today is not data from today: what the last pull was refused
 import { dueNow as _fwDue, emptyNow as _fwEmpty, tried as _fwTried, settled as _fwSettled, withNotes as _fwNotes } from './js/feedWatch.js';   // an old feed is asked for again, and its line says so
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
 import { readDoc as _coreCblRead } from './js/core/cbLanguage.js';   // the one door to the central-bank reads (raw text, each page its own parse)
@@ -24520,6 +24521,11 @@ async function _buildDataHealth() {
     else if (_LAPTOP_FED.includes(s.id)) s.updatedBy = 'a task on your laptop (IBKR)';
   }
   const out = { ..._dataHealth(srcs), bootedAt: new Date(_BOOTED_AT).toISOString() };
+  // a laptop pull that was partly refused saved a file all the same: its row says what is missing and how old the figures held are
+  for (const key of _FI_KEYS) { const i = out.rows.findIndex(r => r.id === `kv:${key}`); if (i < 0) continue;
+    try { const raw = await kv.get(key), p = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null; out.rows[i] = _fiWith(out.rows[i], _fiGaps(p?.data ?? p)); } catch { /* the row stands on its save time */ } }
+  out.counts = out.rows.reduce((o, r) => ({ ...o, [r.state]: (o[r.state] ?? 0) + 1 }), {}); out.needsEyes = out.rows.filter(r => ['dead', 'stale', 'lagging'].includes(r.state)).length;
+  if (out.needsEyes) out.summary = `${out.needsEyes} of ${out.rows.length} need eyes`; if (out.worst === 'fresh' || out.worst === 'unknown') out.worst = out.counts.lagging ? 'lagging' : out.worst;
   _fwTries = _fwSettled(_fwTries, out.rows);
   const gbpSrc = out.rows.some(r => r.id === 'boePath' && r.state !== 'fresh') ? (await _coreCbpStore().catch(() => null))?.data?.banks?.GBP?.source : null;
   out.rows = _fwNotes(out.rows, _fwTries, gbpSrc?.laptop ? { boePath: `interest rate futures of ${String(gbpSrc.asOf ?? '').slice(0, 10)}` } : {});
