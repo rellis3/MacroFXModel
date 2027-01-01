@@ -80,6 +80,12 @@ export function foldLines(E, D = {}) {
 }
 /** The releases board's own sentence, for the top of the Economy section. */
 export const releasesSay = rb => { try { return describeReleases(rb); } catch { return null; } };
+/** One line a country under that sentence: how far its 2-year yield has moved against the US one over the month, in points, and where its currency went over the same days. The table's own figures. */
+export function gapLines(rows) {
+  const NM = { EUR: 'Germany, for the euro', GBP: 'The UK', JPY: 'Japan', CAD: 'Canada', AUD: 'Australia', NZD: 'New Zealand', CHF: 'Switzerland' }, C = { EUR: 'the euro', GBP: 'the pound', JPY: 'the yen', CAD: 'the Canadian dollar', AUD: 'the Australian dollar', NZD: 'the New Zealand dollar', CHF: 'the Swiss franc' };
+  return (rows ?? []).filter(x => NM[x.ccy] && fin(x.gapChg20d)).sort((a, b) => a.gapChg20d - b.gapChg20d).map(x => { const d = x.gapChg20d, f = x.fxChg20d, same = fin(f) && d * f > 0;
+    return { ccy: x.ccy, text: `${NM[x.ccy]}: ${Math.abs(d) < 3 ? 'hardly any change' : `${d < 0 ? 'fell behind' : 'gained on'} the US by ${(Math.abs(d) / 100).toFixed(2)} points`}${fin(f) ? `, and ${C[x.ccy]} ${Math.abs(f) < 0.3 ? 'hardly moved' : `${f < 0 ? 'fell' : 'rose'} ${Math.abs(f).toFixed(1)}%`} against the dollar${Math.abs(d) >= 3 && Math.abs(f) >= 0.3 && !same ? ', the other way' : ''}` : ''}.`, asOf: x.asOf ?? null }; });
+}
 /** Above the Global yields table (issue C08-158, 2026-12-31): how many currencies went the way their 2-year gap to the US went over the same 20 days. A count of the table's own rows; '' under three. */
 export function gapWithFx(rows) {
   const r = (rows ?? []).filter(x => x.ccy !== 'USD' && fin(x.gapChg20d) && fin(x.fxChg20d) && Math.abs(x.gapChg20d) >= 1 && Math.abs(x.fxChg20d) >= 0.1); if (r.length < 3) return '';

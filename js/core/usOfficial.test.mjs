@@ -49,4 +49,12 @@ await ok('POSTs share in flight only with the same body', async () => {
   } finally { globalThis.fetch = real; _resetForTest(); }
 });
 
+await ok('New Year: a missing Treasury file for a year just begun is a year with no rows, never a failure; any other 404 still throws (1 Jan 2027)', async () => {
+  _resetForTest();
+  const f = async u => (/csv\/2026\//.test(String(u)) ? new Response('Date,"2 Yr"\n12/31/2026,4.98\n') : new Response('not found', { status: 404 })), url = URLS.treasuryParCurve(2027), jan = Date.parse('2027-01-01T06:00:00Z');
+  assert.equal(await usFetch(url, { fetchImpl: f, now: jan }), 'Date,"2 Yr"\n');
+  _resetForTest(); await assert.rejects(usFetch(url, { fetchImpl: f, now: Date.parse('2027-02-01T06:00:00Z') }), /404/);
+  _resetForTest(); await assert.rejects(usFetch(url, { fetchImpl: async () => new Response('x', { status: 503 }), now: jan }), /503/);
+});
+
 console.log(`usOfficial: ${n} passed`);

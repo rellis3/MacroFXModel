@@ -53,7 +53,18 @@ export const URLS = {
 export function usFetch(url, opts = {}) {
   const host = hostOf(url);
   if (!HOSTS.includes(host)) return Promise.reject(new Error(`usOfficial: ${host || url} is not a US official source`));
-  return pull(url, opts);
+  const y = /\/daily-treasury-rates\.csv\/(\d{4})\//.exec(url)?.[1]; if (!y) return pull(url, opts);
+  return pull(url, opts).catch(e => newYear(e, url, +y, opts));
+}
+/**
+ * The Treasury keeps one yield file a calendar year and puts the new one up with the year's first figure. On 1 Jan 2027 every reader asked for 2027, got a 404 and fell back to
+ * FRED, a day behind: the two-year read 4.83% of 30 Dec when 4.98% of 31 Dec was out. Early in January a missing file for this year is therefore a year with no rows yet
+ * (last year's heading line alone), not a failure; the readers ask for last year's file beside it. Any other error, or a 404 later in the year, still throws.
+ */
+async function newYear(e, url, y, { now = Date.now(), ...opts } = {}) {
+  const d = new Date(now); if (!/\b404\b/.test(String(e?.message ?? e)) || d.getUTCFullYear() !== y || d.getUTCMonth() !== 0 || d.getUTCDate() > 10) throw e;
+  const last = await pull(url.replaceAll(String(y), String(y - 1)), opts).catch(() => null), head = typeof last === 'string' ? last.split(/\r?\n/)[0] : ''; if (!/^"?Date"?,/.test(head)) throw e;
+  return `${head}\n`;
 }
 
 export { stats, _resetForTest } from './pull.js';

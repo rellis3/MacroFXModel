@@ -40402,7 +40402,8 @@ const _LL_UST_COL = { Y_US2: '2 Yr', Y_US5: '5 Yr', Y_US10: '10 Yr', Y_US30: '30
 async function _llUsOfficial(name) {
   const col = _LL_UST_COL[name]; if (!col) return null;
   const { parseTreasuryCsv } = await import('./js/yield2y.js'), y = new Date().getUTCFullYear();
-  const p = parseTreasuryCsv(await _usFetch(_usUrls.treasuryParCurve(y), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, maxAgeMs: 4 * 3600e3 }), col).filter(x => Number.isFinite(x.value)).at(-1);
+  // this year's file, then last year's when this one has no figure yet (the first days of January)
+  let p = null; for (const yr of [y, y - 1]) { p = parseTreasuryCsv(await _usFetch(_usUrls.treasuryParCurve(yr), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, maxAgeMs: 4 * 3600e3 }), col).filter(x => Number.isFinite(x.value)).at(-1); if (p) break; }
   return p ? { date: p.date, value: p.value, source: 'US Treasury par curve' } : null;
 }
 const _llLayer = _mountLiveLayer(app, {

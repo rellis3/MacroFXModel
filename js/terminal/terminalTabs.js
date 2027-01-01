@@ -118,7 +118,7 @@ import * as RYV from './realYieldsView.js';   // the real-yield layer beside the
 import * as FYV from './fedPathYieldsView.js';
 import * as BOEV from './boePathView.js';
 import * as MacroSubs from './macroSubtabs.js';
-import { foldLines as macroFoldLines, releasesSay, gapWithFx } from './macroFoldLines.js';   // the one-line answer on each folded Macro board (page order, 2026-12-29)
+import { foldLines as macroFoldLines, releasesSay, gapWithFx, gapLines } from './macroFoldLines.js';   // the one-line answer on each folded Macro board (page order, 2026-12-29)
 import { describeCurve, plainCurve } from '../curveBoardCore.js';
 import { describe as describeCredit } from '../creditLiquidityCore.js';
 import { sayHtml as creditSayHtml } from './creditLiquidityView.js';
@@ -1827,7 +1827,7 @@ globalThis.plumbingChainHtml = pl => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
   return plumbingChainHtml(pl);
 };
-globalThis.creditWords = creditWords; globalThis.creditTail = creditTail; globalThis.gapWithFx = gapWithFx; globalThis.bvGlowLine = bvGlowLine;
+globalThis.creditWords = creditWords; globalThis.creditTail = creditTail; globalThis.gapWithFx = gapWithFx; globalThis.gapLines = gapLines; globalThis.bvGlowLine = bvGlowLine;
 globalThis.headlineWordsHtml = (which, inputs) => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
   return headlineWordsHtml(which, inputs);

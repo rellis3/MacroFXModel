@@ -14,6 +14,7 @@
 // A DESCRIPTION OF TODAY SO FAR, NEVER A FORECAST. Whether a strong currency goes on being strong is not tested here, and the block says so. No entry, stop or target.
 // Pure: no DOM, no fetch. Tested in fxMorningCore.test.mjs.
 
+import { lastDay } from './shutDay.js';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -143,7 +144,7 @@ export function html(v, pick = null, { world = '', after = '', whys = null, whyH
   const read = [all3.length ? `Today, the week and the desk agree on ${all3.join(', ')}.` : '', alone.length ? `${alone.join(', ')} ${alone.length === 1 ? 'is' : 'are'} going the other way today from the week${v.hasDesk ? ' or the desk' : ''}.` : ''].filter(Boolean).join(' ');
   // the trade systems come later (owner, 2026-12-30): the call column is drawn only on a day when the bias system carries a call on a listed market
   const calls = [...shown, ...v.others].some(p => p.call === 'LONG' || p.call === 'SHORT'), rowOf = p => (calls ? row(p) : row(p).replace(/<td data-l="Call">[\s\S]*?<\/td><\/tr>$/, '</tr>'));
-  const evLine = v.events.length ? `<p class="fxm-ev"><span class="lbl">Today</span> ${v.events.map(e => `<b>${esc(hm(e.ms))}</b> ${esc(e.ccy)} ${esc(e.name)}`).join(' \u00b7 ')} <span class="muted">(London time, high impact)</span></p>` : '<p class="fxm-ev"><span class="lbl">Today</span> <span class="muted">no high-impact release left for these markets</span></p>';
+  const evLine = v.events.length ? `<p class="fxm-ev"><span class="lbl">Today</span> ${v.events.map(e => `<b>${esc(hm(e.ms))}</b> ${esc(e.ccy)} ${esc(e.name)}`).join(' \u00b7 ')} <span class="muted">(London time, high impact)</span></p>` : lastDay(globalThis.liveLayer?.payload?.()) ? '' : '<p class="fxm-ev"><span class="lbl">Today</span> <span class="muted">no high-impact release left for these markets</span></p>';
   const anyP = [...shown, ...v.others].some(p => p.sheet?.above?.p != null || p.sheet?.below?.p != null), head = `<thead><tr><th>Market</th><th>So today</th><th>Strength gap</th><th>Normal day used</th><th>Nearest levels${anyP ? ', chance by 22:00' : ''}</th><th>Crowd</th>` + (calls ? '<th>Call</th>' : '') + '</tr></thead>';
   const none = '<tr class="fxm-sep"><td colspan="7">No pair has two currencies more than one typical move apart, so no pair stands out yet.</td></tr>';
   return `${world}<div class="card fxm"><div class="fxm-h"><span class="lbl">Why each currency is strong or weak, and what it means for the pairs</span><span class="chip">description, not a forecast</span><span class="r muted">${esc(v.words)}</span></div>
