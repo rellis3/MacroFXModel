@@ -9303,7 +9303,7 @@ async function _mbGlobalYields() {
   // than the store holds comes only from the SAME issuer series (US FRED DGS2, MoF, BoC, RBA: identical prints); EUR (euro AAA vs Bund) and GBP (GLC 2y vs 5y par)
   // are different series, so they start at the store's first point. No fallback: a currency the store does not hold has an empty 2y leg.
   // New Zealand has no daily yield (the RBNZ refuses automated readers): the OECD's two monthly averages ride beside the board, marked monthly, never in a row (js/nzMonthly.js; owner 2027-01-01)
-  const nzMonthly = await safe('New Zealand monthly (OECD)', async () => { const N = await import('./js/nzMonthly.js'), r = await _web('oecd')(N.nzMonthlyUrl(), { headers: { 'User-Agent': 'stats-reader/1.0' }, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); const m = N.parseNzMonthly(await r.text()); if (!m.ok) throw new Error('no rows'); return { ...m, line: N.nzMonthlyLine(m) }; });
+  const nzMonthly = await safe('New Zealand monthly (OECD)', async () => { const N = await import('./js/nzMonthly.js'), m = await N.readNzMonthly(async u => { const r = await _web('oecd')(u, { headers: { 'User-Agent': 'stats-reader/1.0' }, signal: AbortSignal.timeout(20_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); }); return { ...m, line: N.nzMonthlyLine(m) }; });
   const [us2, us10, de10, gb10, jp, ca, au, y2s] = await Promise.all([
     safe('US 2y', () => _mbFred('DGS2', 2)), safe('US 10y', () => _mbFred('DGS10', 2)), safe('Bund 10y', () => _yfBund('10')),
     safe('Gilt 10y', () => _mbFred('BOE_IUDMNZC', 2)), safe('JGB', () => _yfJgb()), safe('Canada', () => _yfCanada()), safe('Australia', () => _yfAustralia()), _y2Read()]);

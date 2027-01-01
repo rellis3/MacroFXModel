@@ -1,6 +1,6 @@
 // node --test js/nzMonthly.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { parseNzMonthly, nzMonthlyLine, nzMonthlyUrl } from './nzMonthly.js';
+import { parseNzMonthly, nzMonthlyLine, nzMonthlyUrl, readNzMonthly, SAVED } from './nzMonthly.js';
 const HEAD = 'DATAFLOW,REF_AREA,FREQ,MEASURE,UNIT_MEASURE,ACTIVITY,ADJUSTMENT,TRANSFORMATION,TIME_HORIZ,METHODOLOGY,TIME_PERIOD,OBS_VALUE,OBS_STATUS,UNIT_MULT,DECIMALS,BASE_PER';
 const row = (m, p, v) => `OECD.SDD.STES:DSD_STES@DF_FINMARK(4.0),NZL,M,${m},PA,_Z,_Z,_Z,_Z,N,${p},${v},A,0,2,`;
 // the file as the OECD sent it on 1 Jan 2027: rows in no order
@@ -13,3 +13,7 @@ test('the line says monthly, names the month, and says there is no daily yield',
   assert.doesNotMatch(s, /2-year/);
 });
 test('a file that is not data gives nothing, and no line', () => { const m = parseNzMonthly('<html>blocked</html>'); assert.equal(m.ok, false); assert.equal(nzMonthlyLine(m), ''); assert.match(nzMonthlyUrl(Date.parse('2027-01-01')), /NZL\.M\.IRLT\+IR3TIB.*startPeriod=2025-11/); });
+test('a service that fails on and off is asked again, and one that stays down leaves the saved month, never nothing', async () => {
+  let n = 0; const wait = async () => {}, down = async () => { n++; throw new Error('HTTP 500'); }; assert.deepEqual(await readNzMonthly(down, { wait }), SAVED); assert.equal(n, 3); assert.match(nzMonthlyLine(SAVED), /in November 2026/);
+  let k = 0; const m = await readNzMonthly(async () => { if (k++ < 1) throw new Error('HTTP 500'); return CSV; }, { wait }); assert.equal(m.saved, undefined); assert.equal(m.y10.value, 4.78); assert.equal((await readNzMonthly(down, { wait })).saved, undefined, 'the answer held beats the saved copy');
+});

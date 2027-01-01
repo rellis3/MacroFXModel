@@ -125,7 +125,9 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
     const sessions = M.sessionsFromBars(bars, now());
     const lp = M.londonParts(now());
     let today = sessions.find(s => s.date === lp.date), lastSession = false;
-    if (!today && (lp.weekday === 'Sat' || lp.weekday === 'Sun')) {        // the weekend: the last full session, replayed from 07:00 with the real day through it
+    // a weekday with no bar three hours into the London day is a holiday (1 Jan 2027: River was blank all day): it holds the last session too, as the weekend does
+    const shut = !today && lp.weekday !== 'Sat' && lp.weekday !== 'Sun' && +new Date(now()).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' }).slice(0, 2) >= 3;
+    if (!today && (shut || lp.weekday === 'Sat' || lp.weekday === 'Sun')) {        // the weekend: the last full session, replayed from 07:00 with the real day through it
       today = [...sessions].reverse().find(s => s.done === M.SLOTS) ?? null; lastSession = !!today;
     }
     if (!today) return { ok: false, inst, error: 'no London session today yet (before the first bar)', lib, sessions };
@@ -361,7 +363,7 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
         const key = `${PFX}/snap/${lp.date}/${inst}-${due}.json`;
         if (await r2Get(key).catch(() => null)) continue;
         try {
-          const st = await stateFor(inst);
+          const st = await stateFor(inst); if (st.ok && st.lastSession) continue;   // a holiday shows the last session again; it is never recorded again
           if (!st.ok || st.today.done < due) continue;
           const a = cloudAt(st, due, { nPaths: 0, fine: true }), b = cloudAt(st, due, { nPaths: 0, fine: true, clock: true });
           const ch = await chosenAt(st, due, { fine: true, nRunners: 0 }).catch(e => { noteErr(`chosen snap ${inst}`, e); return null; });

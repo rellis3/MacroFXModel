@@ -19,3 +19,11 @@ export function nzMonthlyLine(m) {
   if (!m?.ok) return ''; const one = (x, what) => (x ? `${what} averaged ${x.value.toFixed(2)}% in ${month(x.period)}${Number.isFinite(x.prev) && Math.abs(x.value - x.prev) >= 0.005 ? ` (${x.value > x.prev ? 'up' : 'down'} from ${x.prev.toFixed(2)}% the month before)` : ''}` : '');
   return `New Zealand, monthly only: ${[one(m.y10, 'its 10-year government yield'), one(m.m3, 'its 3-month bank rate')].filter(Boolean).join(', and ')}. No daily yield is held for New Zealand, so it has no row above and no gap to the US.`;
 }
+/** The last answer the OECD gave this project by hand (1 Jan 2027). Used only while the service will not answer: the line names its month, so it cannot pass for newer. */
+export const SAVED = Object.freeze({ ok: true, ccy: 'NZD', name: 'New Zealand', cadence: 'monthly', saved: true, y10: { value: 4.78, period: '2026-11', prev: 5.01 }, m3: { value: 3.19, period: '2026-11', prev: 3.25 }, source: 'OECD monthly financial statistics (a monthly average, not a daily close), saved 1 Jan 2027' });
+/** Ask up to three times (the service answers "Internal server error" on and off), then the newest answer held, then the saved copy. Never throws. get(url) -> text, or throws. */
+let held = null;
+export async function readNzMonthly(get, { now = Date.now(), wait = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  for (let i = 0; i < 3; i++) { try { const m = parseNzMonthly(await get(nzMonthlyUrl(now))); if (m.ok) { held = m; return m; } } catch { /* asked again */ } if (i < 2) await wait(2000 * (i + 1)); }
+  return held ?? SAVED;
+}

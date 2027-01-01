@@ -103,6 +103,12 @@ assert.equal(JSON.stringify(store.get(k)), snap);
   assert.ok(Number.isFinite(st6.get('multiverse/score/_summary.json').days[0].lineSkill));
 }
 
+// 5b. a weekday holiday holds the last session as the weekend does, but not in the small hours before the first bar
+for (const [at, want] of [['2026-12-25T15:00:00Z', true], ['2026-12-25T00:10:00Z', false]]) {
+  const r = new Map(); mountMultiverse({ get: (p, h) => r.set(p, h) }, { r2Get: async x => (store.has(x) ? structuredClone(store.get(x)) : null), r2Put: async () => true, getBars: async () => synth('2026-12-01T00:00:00Z', Date.parse('2026-12-24T22:00:00Z'), 11), now: () => Date.parse(at), log: { log() {} }, localDir: null, buildInsts: [], getOutlook: async () => null });
+  const h = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r.get('/api/multiverse/cloud')({ query: { inst: 'EURUSD', paths: '0' } }, res)).catch(reject); });
+  assert.equal(h.ok === true && h.lastSession === true, want, `${at}: ${h.error ?? h.date}`); if (want) assert.equal(h.date, '2026-12-24');
+}
 // 6. the weekend: the last full session, replayed from 07:00
 {
   const sat = Date.parse('2026-12-12T15:00:00Z'), r3 = new Map();
