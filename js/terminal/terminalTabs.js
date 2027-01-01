@@ -197,7 +197,7 @@ function renderToday() {
   const root = el('today'); if (!root) return;
   if (!root.dataset.built) {
     root.dataset.built = '1';
-    root.innerHTML = `<div data-cof-due></div><div class="card glow" id="tt-chain">${loading('the chain')}</div>
+    root.innerHTML = `<div data-cof-due></div><div class="card glow" id="tt-chain">${loading('the chain')}</div><div data-money-chain data-surface="panel.chain.money"></div>
 ${sec('Desk watch', 'conditions checked every 15 min')}<div class="card" id="tt-watch">${loading('the watch')}</div>
 ${memFold({ id: 'chain.globalread', title: 'Global Read', preview: 'every engine weighted by its evidence, market by market · a description, not a forecast', attrs: 'style="margin-top:14px"', body: `<div id="tt-gr">${loading('the Global Read')}</div>` })}
 ${memFold({ id: 'chain.dayread', title: 'Day Read', preview: 'expected day size per market · it failed its forward tests, so the size of day is the one on Today', body: `<div class="card" id="tt-day">${loading('the Day Read')}</div>` })}
