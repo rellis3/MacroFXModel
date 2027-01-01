@@ -117,4 +117,26 @@ transitions.
 
 ## RESULTS
 
-(none yet)
+### Step 0 (power), 2027-01-01. No gap column built or read
+
+Script `scripts/vol-gap-session-size/power.py` (seed 20270101, 100 draws per market, below-normal priority); outputs
+`analysis/output/vol-gap-session-size/power_<I>.json` and `.log`. Control as §3 (strong control + `rel_rest`); family
+width 4 columns + side copies, as the gaps.
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| Rows (test rows, test sessions) | 9,064 (5,959, 1,492) | 9,065 (5,960, 1,492) | 9,032 (5,936, 1,484) | 9,031 (5,944, 1,486) |
+| Rest of session big, base rate 10:00 / 12:00 / 14:00 / 16:00 | 20 / 20 / 19 / 16% | 21 / 22 / 20 / 18% | 18 / 19 / 19 / 18% | 19 / 19 / 19 / 21% |
+| Placebo: mean add, false-pass | −0.16%, 0% | −0.19%, 0% | −0.18%, 0% | −0.33%, 0% |
+| Power at +0.3% | 1% | 10% | 2% | 1% |
+| Power at +0.6% | 0% | 25% | 3% | 3% |
+| Power at +1.0% | 6% | 48% | 14% | 11% |
+| Mean 95% range width of the add (+0.3% arm) | 1.07 | 1.63 | 1.26 | 1.41 |
+
+Rows lost to the release calendar's end (2026-07-02): about 430 per market.
+
+Chance the 3-of-4 gate passes if every market carries the effect: +0.3% 0.01%, +0.6% 0.02%, +1.0% 1.4%. Placebo on 2 or
+more markets: 0% (the mirror is clean). **80% power is not reached at +1.0% on any market**, let alone +0.3%, the size of
+the effect at 1-2 hours. Reason: four rows a session (about 6,000 test rows a market, against about 43,000 at the 1-2 hour
+horizon), and an outcome that is one draw per checkpoint per day. The design is UNDERPOWERED. Per §5, the owner chooses:
+run the gaps as underpowered-by-design, or bank UNDERPOWERED unrun. The gaps have not been scored.

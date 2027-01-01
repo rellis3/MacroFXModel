@@ -1,0 +1,17 @@
+GBPUSD: 9065 rows, 2269 sessions 2017-10-02..2026-07-02; big rest-of-session {600: 20.8, 720: 22.0, 840: 19.8, 960: 18.2}  18s
+GBPUSD: control walk-forward 5960 test rows  23s
+GBPUSD: doses {'0.3': {'lambda': 0.0914, 'in_sample_add_pct': 0.299}, '0.6': {'lambda': 0.1117, 'in_sample_add_pct': 0.599}, '1.0': {'lambda': 0.132, 'in_sample_add_pct': 1.0}}  29s
+GBPUSD draw 1/100: placebo -0.254 pass False; +0.3: 0.1256 False; +0.6: 0.6617 False; +1.0: 0.945 False  52s
+GBPUSD draw 2/100: placebo -0.3737 pass False; +0.3: -0.3099 False; +0.6: -0.1813 False; +1.0: -0.0896 False  73s
+GBPUSD draw 3/100: placebo -0.288 pass False; +0.3: 0.3303 False; +0.6: 0.5686 False; +1.0: 0.9333 True  95s
+GBPUSD draw 10/100: placebo -0.0536 pass False; +0.3: 0.2148 False; +0.6: 0.7122 False; +1.0: 1.5526 True  269s
+GBPUSD draw 20/100: placebo -0.0539 pass False; +0.3: 0.4762 False; +0.6: 0.8197 False; +1.0: 1.2314 True  433s
+GBPUSD draw 30/100: placebo -0.2483 pass False; +0.3: 0.7227 False; +0.6: 1.157 False; +1.0: 2.0094 True  622s
+GBPUSD draw 40/100: placebo -0.0445 pass False; +0.3: -0.3892 False; +0.6: -0.1262 False; +1.0: 0.2516 False  830s
+GBPUSD draw 50/100: placebo -0.1323 pass False; +0.3: 0.1577 False; +0.6: 0.5096 False; +1.0: 1.2501 False  1003s
+GBPUSD draw 60/100: placebo -0.0787 pass False; +0.3: 0.419 False; +0.6: 0.7528 False; +1.0: 1.4508 True  1202s
+GBPUSD draw 70/100: placebo -0.5557 pass False; +0.3: 0.2077 False; +0.6: 0.674 False; +1.0: 1.2531 True  1376s
+GBPUSD draw 80/100: placebo -0.0038 pass False; +0.3: 0.2446 False; +0.6: 0.5554 False; +1.0: 0.7652 False  1488s
+GBPUSD draw 90/100: placebo -0.0152 pass False; +0.3: 1.4055 True; +0.6: 1.7943 True; +1.0: 2.3402 True  1659s
+GBPUSD draw 100/100: placebo -0.1132 pass False; +0.3: 0.5572 False; +0.6: 0.7329 False; +1.0: 1.123 False  1830s
+GBPUSD: done {'placebo': {'pass_rate': 0.0, 'mean_add': -0.187, 'sd_add': 0.2688, 'mean_ci_width': 0.9042}, '0.3': {'pass_rate': 0.1, 'mean_add': 0.3137, 'sd_add': 0.5147, 'mean_ci_width': 1.6281}, '0.6': {'pass_rate': 0.25, 'mean_add': 0.6564, 'sd_add': 0.6607, 'mean_ci_width': 1.9047}, '1.0': {'pass_rate': 0.48, 'mean_add': 1.0714, 'sd_add': 0.7756, 'mean_ci_width': 2.2068}}  1830s
