@@ -11137,7 +11137,8 @@ async function _clYield(name, tRef, nowS, frozen = false) {
   let D = s.D; const dc = _clDur[name];
   if (dc && Date.now() - dc.at < 6 * 3600_000) D = dc.D;
   else { try { const L = await _ylLeg(name); if (L?.duration?.fitted) D = L.duration.D; } catch { /* the yieldLegs fallback duration */ } _clDur[name] = { at: Date.now(), D }; }
-  const official = (await _ylOfficial(s.daily)).slice(-12);
+  // the US figures are the Treasury's own, a day ahead of FRED's copy of them, so Chain and Trader's read end on the date Today and the rates read end on (panel review, 1 Jan 2027)
+  const held = await _ylOfficial(s.daily), official = (s.daily.src === 'fred' ? await _vixNewest(s.daily.id, held) : held).slice(-12);
   const from = new Date(Date.now() - 8 * 86400e3).toISOString().slice(0, 10);
   const [b5, m1] = await Promise.all([fetchIntraday(s.cfd, 'M5', { from }), fetchIntradayOnce(s.cfd, 'M1', { count: 3, incomplete: true })]);
   // ONE SERIES FOR BOTH ENDS (2026-12-29). Since 28 Dec the M5 bars of a dead bond CFD are the exchange future's (the stand-in, js/bondFutures.js), but the
@@ -23871,13 +23872,22 @@ function _refreshFlowChain() {
     .finally(() => { _flowChain.building = null; });
   return _flowChain.building;
 }
+// The 2- and 10-year end on the Treasury's newest day, not FRED's (panel review, 1 Jan 2027: the slow chain ended at 4.83% and 5.06% beside 4.98% and 5.21% on Today). Checked at each request, since
+// the history itself is kept twelve hours; only days FRED has not filled yet are added.
+async function _flowTreasury(d) {
+  for (const [col, id] of [['us_2y', 'DGS2'], ['us_10y', 'DGS10']]) {
+    const xs = d?.line?.[col], T = d?.dates; if (!xs || !T) continue; const rows = T.map((date, j) => ({ date, value: xs[j] })).slice(-40).filter(p => Number.isFinite(p.value)), out = await _vixNewest(id, rows); if (out === rows) continue;
+    const M = new Map(out.map(p => [p.date, p.value])); for (let j = T.length - 1; j >= 0 && j > T.length - 41; j--) if (!Number.isFinite(xs[j]) && M.has(T[j])) { xs[j] = M.get(T[j]); d.src[col] = 'US Treasury daily par curve'; }
+  }
+  return d;
+}
 app.get('/api/flow-chain', async (_req, res) => {
   try {
     const stale = Date.now() - _flowChain.at > 12 * 3600_000;
     if (!_flowChain.data) await _refreshFlowChain(); else if (stale) _refreshFlowChain();
     if (!_flowChain.data) return res.status(503).json({ ok: false, error: 'flow chain not built yet' });
     res.set('Cache-Control', 'private, max-age=1800');
-    res.json(_flowChain.data);
+    res.json(await _flowTreasury(_flowChain.data).catch(() => _flowChain.data));
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
