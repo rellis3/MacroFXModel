@@ -25,11 +25,11 @@ export async function pointAt(ts, { latest = false, fetchJson = J } = {}) {
 }
 
 /** Everything the card needs for one range: the two points, the ranked items and the honest sentences. `rows` are Release Reaction rows (or []). */
-export async function build(range, now, { fetchJson = J, rows = [] } = {}) {
+export async function build(range, now, { fetchJson = J, rows = [], shut = false } = {}) {
   const [A, B] = await Promise.all([pointAt(range.from, { fetchJson }), pointAt(now, { latest: true, fetchJson })]);
   if (!A || !B) return { ok: false, why: 'No saved snapshots were found for that span. The record only begins on 14 Nov 2026.' };
   if (A.point.ts >= B.point.ts) return { ok: false, why: 'The saved record has no earlier point than the latest, so there is nothing to compare yet.' };
-  const printed = printedBetween(rows, A.point.ts, B.point.ts), all = compare(A.point, B.point, { printed, rows }), /* a board the saver could not read is not a change in the markets: it sits under "smaller changes" */ items = rank(all.filter(x => !/^The latest saved snapshot has no /.test(x.title ?? '')));
+  const printed = printedBetween(rows, A.point.ts, B.point.ts), all = compare(A.point, B.point, { printed, rows, shut }), /* a board the saver could not read is not a change in the markets: it sits under "smaller changes" */ items = rank(all.filter(x => !/^The latest saved snapshot has no /.test(x.title ?? '')));
   let span = null;
   try { const j = await fetchJson(q(A.point.ts, B.point.ts, Math.max(5, Math.round((B.point.ts - A.point.ts) / 60e3 / 40)), ['stress'])); span = (j.points ?? []).length; } catch { /* the count is optional */ }
   return { ok: true, a: A.point, b: B.point, early: A.early, items, cut: all.length - items.length, rest: [...all].filter(x => !items.includes(x)).sort((x, y) => y.weight - x.weight), span: spanText(A.point, B.point, A.early, span ?? 2), quiet: items.length ? '' : quietText(A.point, B.point) };
@@ -65,7 +65,7 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
     st.range = id; st.loading = !quiet; st.error = null; if (!quiet) paint();
     try {
       if (!rows) rows = (await fetchJson('/api/release-layer1').catch(() => ({ rows: [] }))).rows ?? [];
-      st.res = await build(st.ranges.find(r => r.id === id) ?? st.ranges[0], now(), { fetchJson, rows });
+      st.res = await build(st.ranges.find(r => r.id === id) ?? st.ranges[0], now(), { fetchJson, rows, shut: win.deskStoryInputs?.()?.live?.open === false });
     } catch (e) { st.error = `The comparison could not be made: ${e.message}`; }
     st.loading = false; paint();
   }

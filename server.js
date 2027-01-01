@@ -42,6 +42,7 @@ import { crossSourceRead } from './js/sourceConflict.js';
 import { loadCvolSeries as cvolSeriesFor } from './js/impliedVolCore.js';
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
+import { dueNow as _fwDue, tried as _fwTried, settled as _fwSettled, withNotes as _fwNotes } from './js/feedWatch.js';   // an old feed is asked for again, and its line says so
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
 import { readDoc as _coreCblRead } from './js/core/cbLanguage.js';   // the one door to the central-bank reads (raw text, each page its own parse)
 import { readKey as _coreCotRead } from './js/core/cot.js';   // the one door to the COT stores (raw text, each reader its own parse)
@@ -24460,7 +24461,7 @@ async function _buildDataHealth() {
     const { key, cadenceDays = 1, market = true } = f.kvStamp;
     let last = null;
     if (f.id.startsWith('store:')) last = wt[key] ? new Date(wt[key]).toISOString() : null;
-    else try { const raw = await kv.get(key); if (raw) last = _dcStampOf(typeof raw === 'string' ? JSON.parse(raw) : raw); } catch {}
+    else try { const raw = await kv.get(key); if (raw) last = _dcStampOf(typeof raw === 'string' ? JSON.parse(raw) : raw) ?? (wt[key] ? new Date(wt[key]).toISOString() : null); } catch {}   // no date inside it: the time it was last written
     // retired (a bot switched off) and on-request stores (js/storeRegistry.js) are listed, never alarming
     srcs.push({ id: `kv:${key}`, label: `${f.name} (KV ${key})`, last, cadenceDays, market,
       ...(f.retired ? { kind: 'retired', retiredNote: f.retired } : f.onRequest ? { kind: 'manual', manualNote: f.onRequest } : {}) });
@@ -24514,10 +24515,22 @@ async function _buildDataHealth() {
     else if (_LAPTOP_FED.includes(s.id)) s.updatedBy = 'a task on your laptop (IBKR)';
   }
   const out = { ..._dataHealth(srcs), bootedAt: new Date(_BOOTED_AT).toISOString() };
+  _fwTries = _fwSettled(_fwTries, out.rows);
+  const gbpSrc = out.rows.some(r => r.id === 'boePath' && r.state !== 'fresh') ? (await _coreCbpStore().catch(() => null))?.data?.banks?.GBP?.source : null;
+  out.rows = _fwNotes(out.rows, _fwTries, gbpSrc?.laptop ? { boePath: `interest rate futures of ${String(gbpSrc.asOf ?? '').slice(0, 10)}` } : {});
   _dataHealthCache = { at: Date.now(), data: out };
   return out;
 }
 
+// The watcher: every 20 minutes the same grades are read, and a feed that is behind has its own job run again sooner than its timer would (js/feedWatch.js). Free sources only.
+let _fwTries = {};
+const _FW_JOBS = { boePath: () => _boePathTick(), crack: () => _refreshCrack(), rates: () => _refreshRates(), intlYields: () => _refreshIntlYields(), chapters: () => _refreshChapters(), fredDash: () => refreshFredDashboard(), drill: () => _refreshDrillBundle() };
+async function _feedWatchTick() {
+  const h = await _buildDataHealth(), due = _fwDue(h.rows, _fwTries, new Set(Object.keys(_FW_JOBS)), Date.now());
+  for (const id of due) { const last = h.rows.find(r => r.id === id)?.last ?? null; let err = null; try { await _FW_JOBS[id](); } catch (e) { err = e.message; } _fwTries = _fwTried(_fwTries, id, last, Date.now(), err); }
+  if (due.length) { _dataHealthCache = { at: 0, data: null }; console.log(`[feed-watch] asked again: ${due.join(', ')}`); }
+}
+svcInterval('feedWatch', () => _feedWatchTick().catch(e => console.warn('[feed-watch]', e.message)), 20 * 60_000);
 app.get('/api/data-health', async (_req, res) => {
   try {
     if (_dataHealthCache.data && Date.now() - _dataHealthCache.at < 5 * 60_000) return res.json({ ok: true, cached: true, ..._dataHealthCache.data });

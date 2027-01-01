@@ -85,7 +85,8 @@ export function compare(a, b, ctx = {}) {
   }
   // currency strength
   if (A.strength?.h && B.strength?.h) {
-    for (const w of ['4H', '1D']) {
+    // on a shut day "the last four hours" are the hours before the close, not hours anybody traded: only the day is compared (1 Jan 2027)
+    for (const w of ctx.shut ? ['1D'] : ['4H', '1D']) {
       const x = A.strength.h[w], y = B.strength.h[w]; if (!x?.s || !y?.s) continue;
       // a new leader or laggard is said only when its gap to the next currency clears the noise floor (2026-12-22): inside it the order flips on noise. A
       // stored snapshot holds no 5-minute bars to measure the floor, so it is the core's stated constant (js/core/ccyStrength.js NOISE_FALLBACK, 0.25).

@@ -39,7 +39,7 @@ export function callsRow(r) {
   const scored = Math.max(d?.mornings ?? 0, f?.mornings ?? 0);
   const res = scored ? [d?.mornings ? `same day ${sg(d.mean)} of a usual day's move a call` : '', f?.mornings ? `five sessions ${sg(f.mean)}` : ''].filter(Boolean).join(', ') + ', after costs' : 'nothing scored yet';
   const w = [d?.verdict?.word, f?.verdict?.word], state = w.includes('losing') ? 'losing after costs' : w.includes('bad') ? 'lost money after costs' : w.every(x => x === 'good') ? 'made money after costs' : w.includes('few') ? 'too few to judge' : w.includes('null') ? 'no useful edge' : 'no verdict yet';
-  return { id: 'calls', kind: 'direction', name: 'The calls', tag: 'experimental, unproven', what: 'The long, short or no call every page shows, written down at 08:00 London and marked after costs.',
+  return { id: 'calls', kind: 'direction', name: 'The calls', tag: 'experimental, unproven', what: 'The site\u2019s long, short or no call on each market, written down at 08:00 London and marked after costs.',
     since: r.started ? day(r.started) : 'not started', count: `${n1(m.recorded ?? 0, 'morning')} kept, ${scored} scored${fin(R.few) ? ` (${R.few} needed for a word, ${R.full} for a verdict)` : ''}`,
     result: res, word: null, state, short: `the calls: ${state}${fin(R.few) ? ` (${scored} of ${R.few} scored mornings)` : ''}`, go: 'hash:#overview/callrecord', goLabel: 'Are these calls any good?' };
 }
@@ -51,7 +51,7 @@ export function biasRow(r) {
   return { id: 'macrobias', kind: 'direction', name: 'The macro bias', tag: 'a guide, not a signal', what: 'Which way the macro facts leaned for 13 markets, written down at 08:00 London and marked as if each lean had been followed, after costs.',
     since: r.started ? day(r.started) : 'starts 31 Dec', count: `${n1(m.recorded ?? 0, 'morning')} kept, ${scored} scored${fin(R.few) ? ` (${R.few} needed for a word, ${R.full} for a verdict)` : ''}`,
     result: scored ? [d?.mornings ? `same day ${sg(d.mean)} of a usual day's move a lean` : '', f?.mornings ? `five sessions ${sg(f.mean)}` : ''].filter(Boolean).join(', ') + ', after costs' : 'nothing scored yet',
-    word: null, state, short: `the macro bias: ${state}${fin(R.few) ? ` (${scored} of ${R.few} scored mornings)` : ''}`, go: 'hash:#overview/today', goLabel: 'The macro bias, on Today' };
+    word: null, state, short: `the macro bias: ${state}${fin(R.few) ? ` (${scored} of ${R.few} scored mornings)` : ''}`, go: 'hash:#overview/records', goLabel: 'The leans, lower on this page' };
 }
 /** The same engine's own trades, before costs: history, not part of the count. r = the same answer's `history`. */
 export function engineRow(r) {
@@ -160,7 +160,7 @@ export function leadOf(rows, { liveCalls = null } = {}) {
     ? `${good.length} of the ${reads.length} records here ${good.length === 1 ? 'has' : 'have'} passed a test set in advance: ${good.map(r => r.short || r.name.toLowerCase()).join('; ')}.`
     : `None of the ${reads.length} records here has passed a test set in advance yet.`;
   const not = reads.filter(r => r.word !== 'VALIDATED' && r.short).map(r => ({ key: r.id, text: r.short, tone: r.kind === 'direction' ? 'dn' : 'plain' }));
-  const call = liveCalls == null ? null : liveCalls === 0 ? 'No market carries a call today.' : `${n1(liveCalls, 'market')} ${liveCalls === 1 ? 'carries' : 'carry'} a call today: experimental, unproven.`;
+  const call = liveCalls == null ? null : liveCalls === 0 ? 'No market carries a call today.' : `${n1(liveCalls, 'market')} ${liveCalls === 1 ? 'carries' : 'carry'} a call now: experimental, unproven.`;
   const so = good.length && good.every(r => r.kind === 'size') ? 'So far the site has earned trust on how big a day may be, not on which way.' : good.length ? '' : 'Nothing here has earned trust yet: read every panel as a description.';
   return { head, so, not, call, what: 'a summary of the records below, in their own words; no new score' };
 }

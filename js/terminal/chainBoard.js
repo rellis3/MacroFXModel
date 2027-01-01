@@ -81,6 +81,9 @@ export function gapSeries(foreign, ust) {
 export function chainVals(inputs = {}, win = 20) {
   if (win === 'live') {
     const merged = mergeLive(inputs.live?.nodes ?? {}, chainVals(inputs, 1), { session: inputs.live?.window?.to ? new Date(inputs.live.window.to).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null });
+    // bitcoin trades on while everything else is shut: its live figure (1 Jan) stood beside Thursday's for every other market. On a shut day it shows the last session too
+    const to = inputs.live?.frozen && inputs.live.window?.to ? new Date(inputs.live.window.to).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null, bt = to ? (inputs.ohlc?.btc ?? []).filter(p => p.date <= to) : [];
+    if (bt.length > 1 && bt.at(-1).date === to) merged.btc = { ...nodeDelta(bt, CHAIN_NODES.btc, 1), basis: 'session close' };
     const tl = inputs.fred?.tips?.at?.(-1)?.value;
     if (merged?.real && typeof merged.real.basis === 'string' && merged.real.basis.startsWith('implied') && tl != null) merged.real = { ...merged.real, last: tl + merged.real.delta / 100 };
     if (merged?.dxy && merged.dxy.basis === 'implied basket') merged.dxy = { ...merged.dxy, label: BASKET_NODE.label };

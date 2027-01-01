@@ -65,7 +65,7 @@ test('the first lines say in plain words which records have earned trust, before
   // the Evidence Book is the source of the words, not one of the site's reads: it is not counted
   assert.equal(v.rows.at(-1).id, 'book');
   const none = leadOf(build({ ...ALL, pressure: null }).rows, { liveCalls: 2 });
-  assert.match(none.head, /^None of the 9 records here has passed a test set in advance yet\.$/); assert.match(none.so, /read every panel as a description/); assert.equal(none.call, '2 markets carry a call today: experimental, unproven.');
+  assert.match(none.head, /^None of the 9 records here has passed a test set in advance yet\.$/); assert.match(none.so, /read every panel as a description/); assert.equal(none.call, '2 markets carry a call now: experimental, unproven.');
   const h = html(v, { market: 'EUR/USD' });
   assert.ok(h.indexOf('rb-lead') < h.indexOf('rb-t"'), 'the sentence comes before the table');
   assert.match(h, /Were the reads right\?/); assert.match(h, /data-rb-go="group:today"/); assert.match(h, /Pair: EUR\/USD/);
