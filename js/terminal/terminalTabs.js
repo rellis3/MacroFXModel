@@ -93,6 +93,8 @@ import { plainLines } from './fxMorningCore.js';
 import * as PL from './pairLead.js';   // the Pair page's first screen (2026-12-29)
 import { memFold, setPreview } from './memFold.js';
 import * as OLC from './optionsLeadCore.js';   // the line the Options tab opens on, its hand-offs, the one CFTC age (site map step 7, 2026-12-30)
+import { dayWords } from './shutDay.js';
+import { rulerOf, rulerHtml } from './priceRuler.js';   // how far today and where the big bets sit, as one ruler (owner, 2027-01-01)
 import './cotWeek.js';   // adding or cutting: what speculators did in the newest CFTC week
 import './posLineView.js';                      // the Positioning tab's joined line: funds, retail and options skew per market
 import { foldMap } from './memFold.js';
@@ -1342,7 +1344,9 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const inp = { name: nameOf(id), live: globalThis.liveLayer?.payload?.()?.markets?.[id]?.last ?? null, core: C, used: Number.isFinite(m?.rangeUsed) ? m.rangeUsed : null, today: Number.isFinite(oday) ? { opt: oday } : null,
       cot: T.optCot?.instruments?.[id] ?? null, cotDate: T.optCot?.reportDate ?? null, retail: book?.[OLC.retailKey(id, book ?? {})] ?? null, skew: (sk?.rows ?? []).find(r => (OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair)) === id) ?? null }, p = OLC.leadLine(inp), sayBox = root.querySelector('[data-opt-say]');
     // plain words first (owner, 2026-12-31): the same figures said once; the line of figures and the bar's readings are the fold under it
-    if (sayBox) { const st = OLC.plainLead(inp).map((x, i) => `<p class="${i ? 'opt-say2' : 'lnk-say'}" data-say="${x.key}">${h(x.text)}</p>`).join(''); if (sayBox.innerHTML !== st) sayBox.innerHTML = st; }
+    if (sayBox) { const say = OLC.plainLead(inp), of = k => say.find(x => x.key === k), L = globalThis.liveLayer?.payload?.()?.markets?.[id], r = rulerOf({ now: L?.last, open: L?.open, hi: L?.hi, lo: L?.lo, pct: oday, pins: of('walls')?.pins ?? [] });
+      const st = r ? dayWords(rulerHtml({ r, name: nameOf(id), px: v => v.toFixed(OLC.dp(v)), dealers: C?.gamma?.state ?? null, crowd: of('crowd')?.text ?? '', say }), globalThis.liveLayer?.payload?.()) : say.map((x, i) => `<p class="${i ? 'opt-say2' : 'lnk-say'}" data-say="${x.key}">${h(x.text)}</p>`).join('');
+      if (sayBox.was !== st) { const op = sayBox.querySelector('details')?.open; sayBox.innerHTML = st; sayBox.was = st; if (op) sayBox.querySelector('details')?.setAttribute('open', ''); } }
     const t = PP.planHtml(p); if (box.innerHTML !== t) box.innerHTML = t;
     { const db = root.querySelector('[data-opt-dates]'), dl = OLC.datesLine({ id, asOf: C?.oiAsOf ?? null, savedAt: C?.savedAt ?? null, fop: T.optFop ?? null }); if (db && db.textContent !== dl) db.textContent = dl; }
     { const had = !!T.optLeadHasSize; T.optLeadHasSize = !!t; if (had !== T.optLeadHasSize) drawToday(id); }

@@ -14,7 +14,7 @@ import { levelsOf, namedAt, mainNow, rrSide } from '../optionLevels.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const LABEL = 'A description of what this tab already shows. Options are a lens on positioning, never a signal on their own: this says how far and where, never which way.';
-const dp = p => (!fin(p) ? 2 : Math.abs(p) >= 1000 ? 1 : Math.abs(p) >= 100 ? 2 : Math.abs(p) < 10 ? 4 : 2);
+export const dp = p => (!fin(p) ? 2 : Math.abs(p) >= 1000 ? 1 : Math.abs(p) >= 100 ? 2 : Math.abs(p) < 10 ? 4 : 2);
 const px = (p, d) => (fin(p) ? (+p).toFixed(d ?? dp(p)) : '\u2013');
 const sgPct = v => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(2)}%`;
 const sg = (v, d = 2) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(d)}`;
@@ -105,7 +105,7 @@ export function plainLead(o) {
   // a smaller strike of the same expiry can sit much closer than the biggest: the day-ahead drawing shows it, so this line names it (gold, 31 Dec 2026: 3588.8 beside a price of 3585)
   const nr = C && fin(H.spot) ? levelsOf(C, { now: o.now ?? Date.now() }).filter(l => l.headline === false && l.book === 'main' && /_wall$/.test(l.kind) && fin(l.price) && (l.kind === 'call_wall' ? l.price > H.spot : l.price < H.spot) && Math.abs(l.price / H.spot - 1) <= 0.01 && ![H.put, H.call].some(x => x && Math.abs(x.price / l.price - 1) < 2e-4)).sort((a, b) => Math.abs(a.price - H.spot) - Math.abs(b.price - H.spot))[0] : null;
   const close = nr ? ` A smaller ${nr.kind === 'call_wall' ? 'call' : 'put'} wall sits closer, at ${px(nr.price, d)} (${sgPct((nr.price / H.spot - 1) * 100)}).` : '';
-  if (w.length || close) out.push({ key: 'walls', text: !w.length ? `${close.trim()} In our tests price behaved no differently there, so treat it as where the bets sit and not as a barrier.` : `The big option price${w.length === 1 ? ' in reach is' : 's in reach are'} ${w.join(' and ')}${fin(o.live) && sp === o.live ? ', measured from the price now' : ''}.${close} In our tests price behaved no differently at ${w.length > 1 || close ? 'them' : 'it'}, so treat ${w.length > 1 || close ? 'them' : 'it'} as where the bets sit and not as a barrier.` });
+  if (w.length || close) out.push({ key: 'walls', pins: [...[H.put, H.call].filter(x => x && !x.itm && near(x)).map(x => ({ side: x === H.put ? 'put' : 'call', price: x.price, big: true })), ...(nr ? [{ side: nr.kind === 'call_wall' ? 'call' : 'put', price: nr.price, big: false }] : [])], text: !w.length ? `${close.trim()} In our tests price behaved no differently there, so treat it as where the bets sit and not as a barrier.` : `The big option price${w.length === 1 ? ' in reach is' : 's in reach are'} ${w.join(' and ')}${fin(o.live) && sp === o.live ? ', measured from the price now' : ''}.${close} In our tests price behaved no differently at ${w.length > 1 || close ? 'them' : 'it'}, so treat ${w.length > 1 || close ? 'them' : 'it'} as where the bets sit and not as a barrier.` });
   return out;
 }
 
