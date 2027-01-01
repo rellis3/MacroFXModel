@@ -7,6 +7,7 @@
 // Pure: no DOM, no fetch. Tested in pushPicture.test.mjs.
 import { displayFacts, oneLine, reasonKeys } from './todayPlain.js';
 import { NAME } from './worldStoryCore.js';
+import { inTheme } from './colourWords.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sg = (v, d) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
@@ -42,7 +43,7 @@ const THING = { bonds: 'bond yields', shares: 'share prices', goods: 'oil', rate
 /** The picture's own worked example, from the currency that has moved furthest: "The Swiss franc fell. Interest rates were pulling it down. Share prices were pulling it up, and lost." '' when none has moved. */
 export function exampleSay(rows) {
   const r = [...rows].sort((a, b) => Object.values(b.cells).filter(c => c.side).length - Object.values(a.cells).filter(c => c.side).length || Math.abs(b.score) - Math.abs(a.score)).find(x => Math.abs(x.score) >= 0.95 && Object.values(x.cells).some(c => c.side)); if (!r) return '';
-  const s = Math.sign(r.score), of = side => COLS.map(([k]) => [k, r.cells[k]]).filter(([, c]) => c?.side === side).map(([k, c]) => (k === 'goods' ? String(c.say).split(' ')[0] : THING[k])), w = of(s), a = of(-s), pull = (xs, side) => `${and(xs)} ${xs.length > 1 || /s$/.test(xs[0]) ? 'point' : 'points'} ${side > 0 ? 'up (green)' : 'down (red)'}`;
+  const s = Math.sign(r.score), of = side => COLS.map(([k]) => [k, r.cells[k]]).filter(([, c]) => c?.side === side).map(([k, c]) => (k === 'goods' ? String(c.say).split(' ')[0] : THING[k])), w = of(s), a = of(-s), pull = (xs, side) => `${and(xs)} ${xs.length > 1 || /s$/.test(xs[0]) ? 'point' : 'points'} ${side > 0 ? `up (${inTheme('green')})` : `down (${inTheme('red')})`}`;
   return `How to read a row: ${THE(r.ccy)} is ${s > 0 ? 'up' : 'down'} today. For it, ${[w.length ? pull(w, s) : '', a.length ? pull(a, -s) : ''].filter(Boolean).join(', but ')}.`;
 }
 const bar = (side, size, solid) => `<span class="psh-t" aria-hidden="true">${side ? `<i class="${side > 0 ? 'up' : 'dn'}${solid ? '' : ' hol'}" style="width:${(size * 50).toFixed(1)}%"></i>` : ''}</span>`;

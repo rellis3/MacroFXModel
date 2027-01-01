@@ -39,7 +39,7 @@ export const LESSON = 'A currency usually gains when its expected interest rates
 
 /** The rate as one number: '4.00–4.25%' is drawn at its middle. null when the text holds no number. */
 export function rateOf(text) { const n = (String(text ?? '').replace(/−/g, '-').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number).filter(Number.isFinite); return n.length ? (n.length > 1 && /–/.test(text) ? (n[0] + n[1]) / 2 : n[0]) : null; }
-const nextShort = (p, next) => { const on = p?.date ?? next?.date, d = on ? dayMon(on) : 'next meeting'; if (!fin(p?.prob)) return on ? `${d}: no prices held` : 'no prices held'; const a = Math.abs(p.prob), w = p.prob > 0 ? 'rise' : 'cut'; return a < 0.1 ? `${d}: no change expected` : `${d}: ${Math.round(a * 100)}% chance of a ${w}`; };
+const nextShort = (p, next) => { const on = p?.date ?? next?.date, d = on ? dayMon(on) : 'next meeting'; if (!fin(p?.prob)) return on ? `${d}: no prices held` : 'no prices held'; const a = Math.abs(p.prob), w = p.prob > 0 ? 'rise' : 'cut'; return a < 0.1 ? `${d}: no change expected` : a >= 0.995 ? `${d}: a ${w} is fully expected` : `${d}: ${Math.round(a * 100)}% chance of a ${w}`; };   // over 100% is more than one step priced, never printed as a chance (1 Jan 2027: "106% chance of a rise")
 const pc2 = v => `${Number(v.toFixed(2))}%`;
 /** THE PICTURE (owner, 2027-01-01: "start building pictures"): each bank's rate now (the ring) and where markets expect it in a year (the dot), on one scale. The expected rate is the rate now
  *  plus the year's priced change (r.m12), so it is the same figure as the sentence. A bank with no prices has only its ring. */
