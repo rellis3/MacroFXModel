@@ -21886,6 +21886,27 @@ async function _coreMoveSplitStore() {
   })().finally(() => { _msplBusy = null; }));
 }
 app.get('/api/core/move-split', _coreStoreRoute(_coreMoveSplitStore));
+// ── dataset: the day's drivers, ranked, and the one-day shocks (js/core/dayDrivers.js, L4, with js/core/dayShock.js; panel review 1 Jan 2027, items 3 and 5). No new pull: the boards' own daily
+// closes, the yield board's Treasury points, the history cache's VIX, the live layer, and the stored headline days. Kept two minutes.
+let _ddrC = { at: 0, body: null }, _ddrBusy = null;
+async function _coreDayDriversStore() {
+  if (_ddrC.body && Date.now() - _ddrC.at < 120_000) return _ddrC.body;
+  return (_ddrBusy ??= (async () => {
+    const [DD, DS, MW, SD] = await Promise.all([import('./js/core/dayDrivers.js'), import('./js/core/dayShock.js'), import('./js/terminal/movedWhyCore.js'), import('./js/terminal/storyData.js')]), missing = [];
+    const ask = async p => { const r = await _coreLocal(p); if (!r) missing.push(p); return r; };
+    const [live, cs, why, rr, bonds, sz, cal, ys, got, vix] = await Promise.all([ask('market-live'), ask('core/ccy-strength'), ask('core/ccy-why'), ask('core/rates-read'), ask('bond-futures'), ask('core/surprise-z'), ask('core/event-calendar'),
+      _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw?.series?.USD ?? null).catch(() => null), _wbBarsFor(DD.BARS, Object.fromEntries(DD.BARS.map(n => [n, _mwSym(n)]))).catch(() => ({ bars: {} })), _coreMsRead(kv, 'vix').catch(() => null)]);
+    if (!ys) missing.push('global-yields'); if (!vix?.length) missing.push('fredhistory');
+    const i = SD.inputsFrom({ live, cs, rr, bonds, sz, cal }, Date.now()), series = Object.fromEntries(Object.entries(got.bars).map(([k, b]) => [k, b.map(x => ({ date: x.date, value: x.close }))]));
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(live?.date ?? '') ? live.date : series.EURUSD?.at(-1)?.date ?? _dpLondonDate(Date.now());
+    // the headlines of the day on screen, and of any earlier day in the last 60 that moved four usual days or more
+    const big = [['COPPER', series.COPPER, 'pct'], ['BRENT', series.BRENT, 'pct'], ['GOLD', series.GOLD, 'pct'], ['SPX500', series.SPX500, 'pct'], ['US2Y', ys?.y2, 'bp'], ['US10Y', ys?.y10, 'bp'], ['VIX', vix, 'pt']].flatMap(([market, p, unit]) => DS.shocksOf(p ?? [], { market, unit, all: true }).map(s => s.date));
+    const headlines = (await Promise.all([...new Set([day, ...big])].map(d => _mwNews(MW.sessionBounds(d)).catch(() => [])))).flat();
+    const body = DD.coreStore({ day, live, scores: i.today, why: why?.data?.rows ?? null, y2: ys?.y2, y10: ys?.y10, bonds: i.bonds?.today ?? null, vix, series, releases: sz?.data?.releases ?? [], cal: cal?.data?.rows ?? [], headlines, missing }, { now: Date.now() });
+    _ddrC = { at: missing.length ? Date.now() - 90_000 : Date.now(), body }; return body;
+  })().finally(() => { _ddrBusy = null; }));
+}
+app.get('/api/core/day-drivers', _coreStoreRoute(_coreDayDriversStore));
 // ── dataset: days like today (js/core/daysLike.js, L3; owner 2026-12-30). One market a call; kept until the London date changes, or 30 minutes while a part is missing.
 const _dlkC = new Map(), _dlkBusy = new Map();
 async function _coreDaysLikeStore(market) {

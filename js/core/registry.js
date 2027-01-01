@@ -320,6 +320,15 @@ export const DATASETS = {
     readers: ['Desk terminal: Pair (pairStoryCore.js)'],
     findings: ['2027-01-01 CHECKED on 2019 to 2026, days not fitted on (analysis/output/move-split/results.json, exploratory): accounts for 40% to 70% of the daily variance of the seven dollar pairs and half of the DAX. Gold, silver, oil, copper, the FTSE and the US indices did not pass and are not split. Yields add nothing for the euro and the pound once the dollar is counted. The dollar\'s own move did not pass either.'],
   },
+  'day-drivers': {
+    layer: 4, status: 'shadow', name: 'The day\'s drivers, ranked, with what fits each, and the one-day event shocks', since: '2027-01-02',
+    module: 'js/core/dayDrivers.js', routes: { core: '/api/core/day-drivers' },
+    shape: 'data: { day, lead, rows[] { id, name, why, move, unit pct|bp|pt|z, text, level, z (the move over a usual day), date, old, est, dir, fits[] { k, name, says, st yes|no|flat, loose }, cause { title, src, ms, short } | null, shock, month, note }, shocks[MARKET][] { date, move, z, unit, cause }, moves[MARKET] { unit, d20, d60: { all, without, from, to, n, hit[], rests } }, links { copper-audusd: { all, without, n, hit[], changed } }, missing[] }',
+    builtOn: '/api/market-live, core ccy-strength, core ccy-why (the hours test), the yield board\'s Treasury points, bond-futures, the history cache\'s VIX, core surprise-z, core event-calendar, OANDA daily closes, the stored headline days',
+    oldWays: [],
+    readers: ['Desk terminal: Today (the ranked picture), Changed, Chain, Trader\'s read'],
+    findings: ['2027-01-02 BUILT (owner, panel review items 3 and 5). The ranking and the fits describe a day: what usually goes together, and a headline of the same session. Not tested as a forecast and not offered as one.'],
+  },
   'ccy-why': {
     layer: 4, status: 'shadow', name: 'Why each currency is where it is (one reason, for every page, Helix and the letters)', since: '2026-12-31',
     module: 'js/core/ccyWhy.js', routes: { core: '/api/core/ccy-why' },

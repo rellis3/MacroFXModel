@@ -38,16 +38,20 @@ export function usualDay(points, date, unit = 'pct') {
 const inSession = (ms, date) => { const end = Date.parse(`${date}T22:00:00Z`); return ms > end - DAY && ms <= end; };
 /** A few plain words for the kind of event, or null when the headline is better quoted. */
 export const shortCause = (title, market) => (/\b(tariffs?|import tax(es)?)\b/i.test(title) && /\b(US|U\.S\.|Trump|White House|Washington)\b/.test(title) ? `a US import tax${market === 'COPPER' ? ' on copper' : ''}` : null);
+const OTHER_DOLLAR = /\b(Canadian|Australian|New Zealand|Aussie|Kiwi|Singapore|Hong Kong|Taiwan) dollars?\b/gi, ROSE = /\b(rises?|rose|jumps?|jumped|gains?|surges?|soars?|climbs?|rall(y|ies)|higher|highs?)\b/i, FELL = /\b(falls?|fell|drops?|slips?|slides?|tumbles?|slumps?|sinks?|dives?|drags?|lower|lows?|loss(es)?|worst|plunges?|plunged|softens?|weakens?)\b/i;
+/** Does a headline name this market? "Canadian Dollar" is not the dollar. */
+export const namesIt = (title, market) => !!NAMES[market]?.test(market === 'DXY' ? String(title).replace(OTHER_DOLLAR, '') : String(title));
+/** A headline that only tells of the other direction ("Gold falls ..." on a day gold rose) is not set beside the move. */
+const wrongWay = (title, dir) => !!dir && (dir > 0 ? FELL.test(title) && !ROSE.test(title) : ROSE.test(title) && !FELL.test(title));
 /** The headline that names this market's event that session: one that says what was done before one that says how prices took it, then the better source, then the earlier. */
-export function causeOf(headlines, market, date) {
-  const rx = NAMES[market]; if (!rx) return null;
+export function causeOf(headlines, market, date, dir = 0) {
   const score = h => (CAUSE.test(h.title) ? 0 : 2) + (AFTER.test(h.title) ? 1 : 0), tier = h => h.read?.tier ?? h.tier ?? 9;
-  const h = (headlines ?? []).filter(x => x?.title && fin(+x.ms) && inSession(+x.ms, date) && rx.test(x.title)).sort((a, b) => score(a) - score(b) || tier(a) - tier(b) || a.ms - b.ms)[0];
+  const h = (headlines ?? []).filter(x => x?.title && fin(+x.ms) && inSession(+x.ms, date) && namesIt(x.title, market) && !wrongWay(x.title, dir)).sort((a, b) => score(a) - score(b) || tier(a) - tier(b) || a.ms - b.ms)[0];
   return h ? { title: String(h.title).replace(/\s+[-–|]\s+(Reuters|Bloomberg|FXStreet|CNBC|Yahoo[^-]*)$/i, '').trim(), src: String((Array.isArray(h.sources) && h.sources.length ? h.sources[0] : h.source ?? h.src) ?? '').split('/').at(-1) || null, ms: +h.ms, short: shortCause(h.title, market) } : null;
 }
 /** The shock days in the last `last` sessions, newest first. */
 export function shocksOf(points, { market, unit = 'pct', headlines = [], last = 60, all = false } = {}) {
-  return movesOf(points, unit).slice(-last).map(m => { const sd = usualDay(points, m.date, unit); if (!sd || Math.abs(m.move) / sd < SHOCK_Z) return null; return { market, date: m.date, move: m.move, z: m.move / sd, unit, cause: causeOf(headlines, market, m.date) }; }).filter(x => x && (all || x.cause)).reverse();
+  return movesOf(points, unit).slice(-last).map(m => { const sd = usualDay(points, m.date, unit); if (!sd || Math.abs(m.move) / sd < SHOCK_Z) return null; return { market, date: m.date, move: m.move, z: m.move / sd, unit, cause: causeOf(headlines, market, m.date, Math.sign(m.move)) }; }).filter(x => x && (all || x.cause)).reverse();
 }
 const dates = shocks => new Set((shocks ?? []).map(s => s?.date ?? s).filter(Boolean));
 /** The move over the last n sessions, leaving out the days given. A price compounds, a yield adds up. */

@@ -33,4 +33,6 @@ assert.ok(same.all > 0.99); assert.ok(l.without > 0.99); assert.ok(l.all < 0.8);
 // the words
 assert.match(sayShock(s[0], 'Copper'), /^Copper \+9\.5% on \d+ \w+, \d+ usual days at once: a US import tax on copper$/); assert.match(sayWithout(w.d20), /^\+\d+\.\d% over 20 sessions, (but )?[+−]\d+\.\d% without /); assert.equal(sayShock(null), '');
 assert.equal(movesOf([['2026-01-01', 1], ['2026-01-02', 2]])[0].move, 100, 'rows as [date, value] are read too');
+assert.equal(causeOf([{ title: 'Canadian Dollar struggles after Fed', ms: at(3) }], 'DXY', last), null, 'the Canadian dollar is not the dollar'); assert.ok(causeOf([{ title: 'Dollar climbs on Fed path', ms: at(3) }], 'DXY', last, 1));
+assert.equal(causeOf([{ title: 'Gold falls to one-month low', ms: at(3) }], 'GOLD', last, 1), null, 'a headline of a fall is not set beside a rise'); assert.ok(causeOf([{ title: 'Gold falls to one-month low', ms: at(3) }], 'GOLD', last, -1));
 console.log('dayShock: ok');
