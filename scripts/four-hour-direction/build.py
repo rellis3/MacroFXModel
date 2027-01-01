@@ -28,7 +28,7 @@ def table(m):
     g = m.groupby('day'); r = pd.DataFrame(index=sorted(m.day.unique()))
     at = lambda t, back=30: m[(m['mod'] < t) & (m['mod'] >= t - back)].groupby('day').close.last()
     for h in (4, 7, 8, 11, 12): r[f'p{h}'] = at(h * 60)
-    r['o0'] = m[m['mod'] <= 30].groupby('day').open.first()
+    r['o0'] = m[m['mod'] <= 130].groupby('day').open.first()
     d = m[m['mod'] < 1320]; r['n'] = d.groupby('day').size(); r['hi'], r['lo'], r['cl'] = d.groupby('day').high.max(), d.groupby('day').low.min(), d.groupby('day').close.last()
     for T in SLOTS:
         b = m[m['mod'] < T].groupby('day'); r[f'hi{T}'], r[f'lo{T}'] = b.high.max(), b.low.min()
@@ -108,7 +108,11 @@ SU = {(c, T): surp(c, T) for c in ('USD', 'EUR', 'GBP') for T in SLOTS}
 def pit(k, chg=None, scale=1.0, ln_=False, stale=14):
     """First print of each date, usable on the London day after its publication stamp; optional change over chg observations."""
     d = pd.read_parquet(f'features/{k}.parquet'); d = d.assign(date=pd.to_datetime(d.date.astype(str)), a=pd.to_datetime(d['asof'].astype(str), utc=True).dt.tz_localize(None)).sort_values(['date', 'a']).drop_duplicates('date')
-    v = d.value.astype(float); v = ln(v) if ln_ else v; v = (v.diff(chg) if chg else v) * scale; av = d.a.cummax().values; i = np.searchsorted(av, days.values, side='left') - 1; ok = (i >= 0) & ((days.values - d.date.values[np.maximum(i, 0)]) <= np.timedelta64(stale, 'D'))
+    if k == 'fed_custody_ust': d = d[d.date >= '2013-01-10']                       # older rows were back-filled with a 2018 stamp
+    if k.startswith('credit_'): d = d.assign(a=d.a + pd.offsets.BDay(1))           # posted the next business day
+    v = d.value.astype(float)
+    if k in ('fed_tga', 'fed_reserves'): v = v.where(v > 2e4, v * 1000)            # the file changes from billions to millions on 2025-11-12
+    v = ln(v) if ln_ else v; v = (v.diff(chg) if chg else v) * scale; av = d.a.cummax().values; i = np.searchsorted(av, days.values, side='left') - 1; ok = (i >= 0) & ((days.values - d.date.values[np.maximum(i, 0)]) <= np.timedelta64(stale, 'D'))
     return pd.Series(np.where(ok, v.values[np.maximum(i, 0)], np.nan), index=days)
 
 
@@ -121,7 +125,11 @@ XB = {c: pd.DataFrame({'l': pit(f'xccy_basis_{c.lower()}_live'), 'd': pit(f'xccy
 CC = {'US': 'USD', 'EU': 'EUR', 'GB': 'GBP', 'CA': 'CAD', 'AU': 'AUD', 'NZ': 'NZD', 'JP': 'JPY', 'CH': 'CHF'}; MUL = {'K': 1e3, 'M': 1e6, 'B': 1e9, 'T': 1e12}
 def num(x):
     m = re.match(r'^\s*([<>]?)(-?[\d.,]+)\s*([%KMBT]?)', str(x)); return float(m[2].replace(',', '')) * MUL.get(m[3], 1) if m and re.search(r'\d', m[2]) else np.nan
-q = pd.read_parquet('features/surprises.parquet'); q['t'] = pd.to_datetime(q['asof'].astype(str), utc=True, format='ISO8601').dt.tz_convert('Europe/London').dt.tz_localize(None); q['m'] = [abs(num(a) - num(b)) for a, b in zip(q.actual, q.estimate)]; q = q[q.m.notna()].sort_values(['t', 'ccy', 'series']); H, E8 = {}, {}
+q = pd.read_parquet('features/surprises.parquet'); q['t'] = pd.to_datetime(q['asof'].astype(str), utc=True, format='ISO8601').dt.tz_convert('Europe/London').dt.tz_localize(None); q['m'] = [abs(num(a) - num(b)) for a, b in zip(q.actual, q.estimate)]; 
+# corrections after the audit (POST-HOC amendment). A release with no clock carries 19:30 or 20:30 UTC on the day BEFORE it: it takes the next day, at that series' usual time
+u_ = pd.to_datetime(q['asof'].astype(str), utc=True, format='ISO8601'); ph = u_.dt.strftime('%H:%M').isin(['19:30', '20:30']).values; mod_ = q.t - q.t.dt.normalize(); med = mod_[~ph].groupby([q.ccy[~ph], q.series[~ph]]).median(); medc = mod_[~ph].groupby(q.ccy[~ph]).median(); nd = u_.dt.tz_localize(None).dt.normalize() + pd.Timedelta(days=1)
+q.loc[ph, 't'] = [d_ + med.get((c, n_), medc[c]) for d_, c, n_ in zip(nd[ph], q.ccy[ph], q.series[ph])]; q.loc[q.series == 'claimant count change', 'value'] *= -1
+q = q[q.m.notna()].sort_values(['t', 'ccy', 'series']); H, E8 = {}, {}
 for t_, c, n_, v, m_ in zip(q.t, q.ccy, q.series, q.value, q.m):
     h = H.setdefault((c, n_), []); x = float(np.sign(v)) * m_
     if len(h) >= 6 and np.std(h) > 0: E8.setdefault(CC[c], []).append((t_, float(np.clip(x / np.std(h), -4, 4))))
@@ -144,7 +152,7 @@ def oecd(area, meas, rate=False):
 AR = {'USD': 'USA', 'EUR': 'EA20', 'GBP': 'GBR', 'JPY': 'JPN', 'AUD': 'AUS', 'NZD': 'NZL', 'CAD': 'CAN', 'CHF': 'CHE'}; EC = {}
 for c, a in AR.items():
     for nm, ms, rt in (('cpi', 'CP', False), ('gdp', 'B1GQ_Q', False), ('sales', 'TOVM', False), ('jobless', 'UNEMP', True)):
-        try: EC[c, nm] = oecd(a, ms, rt)
+        try: EC[c, nm] = oecd(a, ms, rt) if c != 'EUR' else oecd(a, ms, rt).where(days >= pd.Timestamp('2023-05-02'), oecd('EA19', ms, rt))   # EA20 was first published in May 2023
         except Exception as e: print('economy', c, nm, e); EC[c, nm] = pd.Series(np.nan, index=days)
 # retail buyers against sellers (OANDA position book): euro, pound, yen and gold from May 2017
 RB = {}
@@ -156,7 +164,7 @@ def retail(k_, T):
 
 
 # correlation: each market's daily move on the dollar, US 2-year, shares, oil and gold over the last 60 days; what they imply since midnight, and how far the market is from it
-DR = pd.DataFrame({'usd': pd.concat([FX[p] * ow[p].d1 for p in FX], axis=1).mean(axis=1), 'spx': ow['SPX500'].d1, 'oil': ow['WTI'].d1, 'gold': ow['GOLD'].d1}).reindex(days); DR['us2'] = (usd[22].ffill(limit=3).diff() / d2).shift(1)
+DR = pd.DataFrame({'usd': pd.concat([FX[p] * ow[p].d1 for p in FX], axis=1).mean(axis=1), 'spx': ow['SPX500'].d1, 'oil': ow['WTI'].d1, 'gold': ow['GOLD'].d1}).reindex(days); DR['us2'] = -(usd[22].ffill(limit=3).diff() / d2).shift(1)
 def links(k, s, T):
     y_ = (s * ow[k].d1).reindex(days); cols = [c for c in DR if c != {'SPX500': 'spx', 'WTI': 'oil', 'GOLD': 'gold'}.get(k)]; D_ = DR[cols].copy()
     if k in FX: D_['usd'] = pd.concat([FX[p] * ow[p].d1 for p in FX if p != k], axis=1).mean(axis=1).reindex(days)
@@ -174,7 +182,7 @@ opt = {}
 for k, f in (('EURUSD', 'data/oi_eur_history/profiles_T2_h0000.jsonl'), ('GOLD', 'data/oi_gold_history/profiles_T2_h0000.jsonl')):
     r = {}
     for l in open(f):
-        j = json.loads(l); L = j['levels']; w = lambda t: next((x['price'] for x in L if x['type'] == t), np.nan); r[pd.Timestamp(j['date'])] = {'cw': w('call_wall'), 'pw': w('put_wall'), 'mp': w('max_pain'), 'gs': float(np.sign(j.get('netGex') or 0)), 'spot0': j['spot']}
+        j = json.loads(l); L = j['levels']; w = lambda t: next((x['price'] for x in sorted(L, key=lambda x: x.get('rank') or 1) if x['type'] == t), np.nan); r[pd.Timestamp(j['date'])] = {'cw': w('call_wall'), 'pw': w('put_wall'), 'mp': w('max_pain'), 'gs': float(np.sign(j.get('netGex') or 0)), 'spot0': j['spot']}
     opt[k] = pd.DataFrame(r).T.sort_index()
 
 rows = []
