@@ -25,7 +25,7 @@ test('a month the store does not cover is unknown, never "no release"', () => {
 });
 test('a tested condition shows only while it is on, only where it applies, and never a fragile one', () => {
   const e = [{ id: 'forecast-miss-month-end-fx', active: true, grade: 'ROBUST' }, { id: 'nq-down-week', active: true, grade: 'FRAGILE' }, { id: 'vix-inversion', active: false, grade: 'PLAUSIBLE' }];
-  assert.match(testedToday('EURUSD', e)[0].text, /month-end/); assert.deepEqual(testedToday('GOLD', e), []); assert.deepEqual(testedToday('NQ', e), []); assert.equal(testedToday('EURUSD', e).length, 1);
+  assert.match(testedToday('EURUSD', e)[0].text, /first two sessions of a month/); assert.deepEqual(testedToday('GOLD', e), []); assert.deepEqual(testedToday('NQ', e), []); assert.equal(testedToday('EURUSD', e).length, 1);
 });
 test('too few days says so, conditions are dropped by name, and a group that is everything has no comparison', () => {
   const rows = Array.from({ length: 300 }, (_, i) => ({ day: iso(i), r: 1, up: i % 2 === 0 }));
