@@ -21,6 +21,7 @@ import * as W from './helixLiveShow.js';
 import { openByMarket } from '../core/callMarkets.js';
 import { sceneHtml, drawChart, barsToChart } from './helixLiveScenes.js';
 import { marketName } from './jarvisNames.js';
+import { lastDay } from './shutDay.js';
 
 const LS = 'helixLive:v1', MIN = 60_000, REVEAL_MS = 900, CHIPS = 16;
 const FAMS = [['story', 'Several markets at once'], ['news', 'Headlines'], ['data', 'Data'], ['moves', 'Big moves and forecast lines'], ['vwap', 'VWAP'], ['level', 'Levels'], ['oi', 'Option levels'], ['ema', 'EMA crosses'], ['stocks', 'Stocks']];
@@ -31,6 +32,9 @@ const sg = (v, d = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.ab
 const cls = v => (fin(v) ? (v > 0.05 ? 'up' : v < -0.05 ? 'dn' : '') : '');
 const safeHref = u => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u ?? '')) ? String(u) : null);
 
+/** The last n weekdays before today, newest first, as London dates; and a date in words. */
+export function lastDays(t, n) { const out = []; for (let k = 1; out.length < n && k < 20; k++) { const d = new Date(t - k * 864e5), s = d.toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); if (new Date(`${s}T12:00:00Z`).getUTCDay() % 6) out.push(s); } return out; }
+export const dayName = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 export function mountHelixLive({ doc = document, win = window, fetchJson = null, now = () => Date.now() } = {}) {
   const sec = doc.getElementById('live');
   if (!sec || sec.dataset.mounted) return null;
@@ -73,7 +77,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 </div>
 </div>
 <div class="hl-tl" id="hl-tl" aria-label="Today so far: every event on a time line"><div class="ses" id="hl-ses"></div><svg id="hl-act" preserveAspectRatio="none" aria-hidden="true"></svg><div class="done" id="hl-done"></div><div class="trk" id="hl-trk"></div><div class="hrs" id="hl-hrs"></div><div class="tip" id="hl-tip" role="tooltip" hidden></div></div></div>
-<details class="hl-list" open><summary id="hl-cnt" title="The server writes this list as the day runs and saves it every 15 minutes and before a restart. After a crash it can miss the minutes since the last save">Today's log</summary><p class="hl-leg" data-noexport><span class="f-news">headline</span><span class="f-data">data release</span><span class="f-moves">price move</span><span class="f-vwap">stretch from the day's average price</span><span class="f-oi">option strike</span><span class="f-ema">moving-average cross</span><span class="f-stocks">single stock</span><span class="f-story">story</span> <i>press a line to see it again · saved every 15 minutes, so after a server restart it can miss the last few minutes</i></p><ol id="hl-log"></ol></details>
+<details class="hl-list" open><summary id="hl-cnt" title="The server writes this list as the day runs and saves it every 15 minutes and before a restart. After a crash it can miss the minutes since the last save">Today's log</summary><p class="hl-leg" data-noexport><span class="f-news">headline</span><span class="f-data">data release</span><span class="f-moves">price move</span><span class="f-vwap">stretch from the day's average price</span><span class="f-oi">option strike</span><span class="f-ema">moving-average cross</span><span class="f-stocks">single stock</span><span class="f-story">story</span> <i>press a line to see it again · saved every 15 minutes, so after a server restart it can miss the last few minutes</i></p><div class="filters hl-days" id="hl-days" role="group" aria-label="Which day's log"></div><ol id="hl-log"></ol></details>
 <div class="hl-board" id="hl-board" aria-label="Markets: click one to play its story"></div>
 <p class="hl-note">What this is: a rolling description of today. Moves are measured against each market's own normal day, so they compare across markets. The average price and the busiest-price levels use OANDA's count of price changes, not traded volume. What it is not: a forecast, a signal or advice. Levels traders watch are shown because they are watched, and each comes with what our own tests found. A headline beside a stock is the latest on file, not the reason it moved. No model is called, so it costs nothing to leave on.</p>`;
   const $ = id => sec.querySelector(`#${id}`);
@@ -176,8 +180,10 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     $('hl-done').style.width = `${Math.max(0, Math.min(100, X(t)))}%`;
     tl.dots = P.clusters(its, { from, to, width: w, gap: 40 }); tl.ahead = (Array.isArray(S.events) ? S.events : []).filter(e => +e?.ms > t && +e.ms <= to && /high|medium/i.test(e.impact ?? '')).map(e => ({ ms: +e.ms, who: e.country ?? '', name: e.event, high: /high/i.test(e.impact) })); const byMs = new Map(); for (const e of tl.ahead) byMs.set(e.ms, [...(byMs.get(e.ms) ?? []), e]); tl.ahead = [...byMs.values()];
     $('hl-trk').innerHTML = tl.dots.map((c, i) => `<button type="button" data-d="${i}" class="f-${c.fam}${c.pri >= 80 ? ' big' : c.pri >= 56 ? ' mid' : ''}${c.items.some(q => q.rare) ? ' rare' : ''}${c.items.includes(S.current) ? ' now' : ''}" style="left:${(c.x / w * 100).toFixed(2)}%" aria-label="${esc(`${H.londonTime(c.top.at)} ${plainLog(c.top.headline, c.top.kind)}`)}">${c.items.length > 1 ? c.items.length : ''}</button>`).join('') + tl.ahead.map((g, i) => `<button type="button" data-a="${i}" class="ah${g.some(e => e.high) ? ' hi' : ''}" style="left:${X(g[0].ms).toFixed(2)}%" aria-label="${esc(`Due ${H.londonTime(g[0].ms)} ${g[0].who} ${g[0].name}`)}"></button>`).join('');
-    $('hl-cnt').textContent = `Today's log (${its.length})`;
-    $('hl-log').innerHTML = [...its].sort((p, q) => q.at - p.at).map(it => `<li data-id="${esc(it.id)}" class="f-${famOf(it)}"><span class="t">${esc(H.londonTime(it.at))}</span><span><b>${esc(plainLog(it.headline, it.kind))}</b>${it.unusual ? ` <em>${esc(plainUnusual(it.unusual))}</em>` : ''}${it.o ? ` <small>${esc(after(it.o))}</small>` : ''}</span></li>`).join('');
+    const lst = S.past ? S.past.items.filter(i => !prefs.mute.includes(famOf(i))) : its; $('hl-cnt').textContent = S.past ? `${dayName(S.past.date)}: the log (${lst.length})` : `Today's log (${its.length})`;
+    $('hl-days').innerHTML = [null, ...lastDays(now(), 5)].map(d => `<button type="button" data-hl-day="${d ?? ''}" aria-pressed="${(S.past?.date ?? null) === d}">${d ? esc(dayName(d)) : 'Today'}</button>`).join('');
+    if (!lst.length) $('hl-log').innerHTML = `<li><span class="t"></span><span class="muted">${S.past ? 'Nothing was logged for that day, or it is no longer kept.' : 'Nothing has been logged today.'}</span></li>`;
+    else $('hl-log').innerHTML = [...lst].sort((p, q) => q.at - p.at).map(it => `<li data-id="${esc(it.id)}" class="f-${famOf(it)}"><span class="t">${esc(H.londonTime(it.at))}</span><span><b>${esc(plainLog(it.headline, it.kind))}</b>${it.unusual ? ` <em>${esc(plainUnusual(it.unusual))}</em>` : ''}${it.o ? ` <small>${esc(after(it.o))}</small>` : ''}</span></li>`).join('');
   }
   function tip(btn) {
     const el = $('hl-tip'); if (!btn) { el.hidden = true; return; }
@@ -287,6 +293,9 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     for (const it of j.items) { if (at.has(it.id)) S.day[at.get(it.id)] = it; else S.day.push(it); if (!S.seen.has(it.id)) { S.seen.add(it.id); if (!first && !it.earlier && !it.inStory && now() - it.at < 8 * MIN) fresh.push(it); } }
     Object.assign(S, { rev: j.rev, date: j.date, from: j.from, score: j.score ?? [], loaded: true }); if (fresh.length) push(fresh.sort((a, b) => b.pri - a.pri).slice(0, 4)); if (j.items.length || first) { timeline(); side(); }
   }
+  /** A finished day's log in place of today's: the picker, and by itself on a day the markets are shut (panel review, 1 Jan 2027: the list held one headline on New Year's Day). */
+  async function showDay(d) { if (!d) S.past = null; else { const j = await getJson(`/api/core/live-desk?day=${d}`); S.past = j?.ok && j.past ? { date: d, items: j.items ?? [] } : S.past; } S.picked = true; timeline(); }
+  async function shutDay() { if (S.picked) return; const l = win.liveLayer?.payload?.() ?? await getJson('/api/market-live'); if (S.picked || !lastDay(l, now())) return; await showDay(l.date); S.picked = false; }
   async function pollOi() { const j = await getJson('/api/oi-today?reach=0'); if (j?.ok) S.oi = j; }
   async function pollStocks() { const j = await getJson('/api/core/stock-tape'); if (!j?.ok) return; S.stocks = j; newsLine(); }
   async function pollEvents() { const j = await getJson('/api/events'); S.events = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; nextUp(); timeline(); }
@@ -327,12 +336,13 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
   for (const c of sec.querySelectorAll('[data-fam]')) c.addEventListener('change', () => { prefs.mute = FAMS.map(f => f[0]).filter(f => !sec.querySelector(`[data-fam="${f}"]`).checked); save(); timeline(); side(); });
   $('hl-jump').addEventListener('click', e => { const k = e.target.closest('[data-seg]')?.dataset.seg; if (k) play(k); });
   $('hl-board').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.more) { S.allChips = !S.allChips; board(); return; } play('story', b.dataset.inst); });
-  $('hl-log').addEventListener('click', e => { const id = e.target.closest('li[data-id]')?.dataset.id; if (id) replay(S.day.find(i => i.id === id)); });
+  $('hl-log').addEventListener('click', e => { const id = e.target.closest('li[data-id]')?.dataset.id; if (id) replay((S.past?.items ?? S.day).find(i => i.id === id)); });
+  $('hl-days').addEventListener('click', e => { const b = e.target.closest('[data-hl-day]'); if (b) showDay(b.dataset.hlDay || null); });
   for (const k of ['mouseover', 'focusin']) $('hl-trk').addEventListener(k, e => tip(e.target.closest('button')));
   $('hl-tl').addEventListener('mouseleave', () => tip(null)); $('hl-trk').addEventListener('focusout', () => tip(null));
   $('hl-trk').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.d) replay(tl.dots[b.dataset.d]?.top); else tip(b); });
-  for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { S.visible = (e.currentTarget ?? e.target).dataset.t === 'live'; focusMode(); if (S.visible) win.setTimeout(() => { paint(); timeline(); startLoop(); if (!S.on && !S.loaded) { pollDay(); pollEvents(); } }, 0); });
-  win.addEventListener('resize', () => { paint(); timeline(); }); if (S.visible) { pollDay(); pollEvents(); }
+  for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { S.visible = (e.currentTarget ?? e.target).dataset.t === 'live'; focusMode(); if (S.visible) win.setTimeout(() => { paint(); timeline(); startLoop(); if (!S.on && !S.loaded) { pollDay(); pollEvents(); } if (!S.past) shutDay(); }, 0); });
+  win.addEventListener('resize', () => { paint(); timeline(); }); if (S.visible) { pollDay(); pollEvents(); shutDay(); }
   $('hl-fs').addEventListener('click', toggleFull); doc.addEventListener('fullscreenchange', () => { if (!doc.fullscreenElement) setMax(false); });
   doc.addEventListener('visibilitychange', awake); $('hl-focus').addEventListener('change', e => { prefs.focus = e.target.checked; save(); focusMode(); }); $('hl-pace').addEventListener('change', e => { prefs.pace = e.target.value; save(); });
   let sx = null; const stg = $('hl-stage'); stg.addEventListener('touchstart', e => { const t = e.touches[0]; sx = [t.clientX, t.clientY]; }, { passive: true });

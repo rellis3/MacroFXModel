@@ -59,7 +59,10 @@ export function sayOnce(rows, day) {
 }
 /** The tab's answer: the next release that matters. rows: calendar rows in any order; when(ms): the time in words. */
 export function nextSay(rows, now, when) {
-  const up = (rows ?? []).filter(r => r.ms > now && r.impact === 'high' && r.status !== 'released').sort((a, b) => a.ms - b.ms), r = up[0]; if (!r) return null;
+  const up = (rows ?? []).filter(r => r.ms > now && r.impact === 'high' && r.status !== 'released').sort((a, b) => a.ms - b.ms);
+  // a date only worked out never leads over a confirmed one (panel review, 1 Jan 2027: an estimated Swiss date led the page a day early); it is named after it, as not confirmed
+  const r = up.find(x => x.certainty !== 'expected') ?? up[0]; if (!r) return null;
+  const early = up[0] !== r ? up[0] : null, maybe = early ? `Before it, probably: ${PLACE[early.country] ?? early.country} ${early.label ?? early.event}, around ${when(early.ms)} (day not confirmed).` : '';
   const also = up.filter(x => x !== r && x.ms === r.ms && x.country === r.country).length, name = `${PLACE[r.country] ?? r.country} ${r.label ?? r.event}`;
   // the first big release is often not the one that moves markets most: when a later one inside eight days usually moves its pair twice as much, it is named too (31 Dec 2026)
   const mv = x => (x?.home?.all?.n >= 10 && x.home.all.m30 ? x.home.all.m30[0] : null), big = up.filter(x => x.ms < now + 8 * 864e5 && mv(x) != null).sort((a, b) => mv(b) - mv(a) || a.ms - b.ms)[0], b2 = big && big.ms !== r.ms && mv(big) >= 1.5 * (mv(r) ?? 0) ? big : null;
@@ -71,5 +74,5 @@ export function nextSay(rows, now, when) {
   }
   const bigSay = b2 ? `The big one: ${plainName(b2)}, ${when(b2.ms)}, which usually moves ${b2.home.pair.slice(0, 3)}/${b2.home.pair.slice(3)} about ${(mv(b2) / 100).toFixed(2)}% in half an hour${b2.home.ord30 > 0 ? `, ${timesSay((+(mv(b2) / 100).toFixed(2) || mv(b2) / 100) / (+(b2.home.ord30 / 100).toFixed(2) || b2.home.ord30 / 100))} times an ordinary half hour` : ''}.` : '';
   return { big: bigSay, ...next() };
-  function next() { return { head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), days: (r.ms - now) / 864e5 }; }
+  function next() { return { head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), maybe, days: (r.ms - now) / 864e5 }; }
 }

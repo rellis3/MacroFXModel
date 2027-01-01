@@ -43,7 +43,7 @@ const MARKET_CC = { eurusd: ['US', 'EU'], gbpusd: ['US', 'GB'], usdjpy: ['US', '
 export function othersInside(all, e, market, expiry) {
   const cc = MARKET_CC[market] ?? ['US'], day = ms => new Date(ms).toISOString().slice(0, 10), seen = new Set();
   return (all ?? []).filter(x => x.ms !== e.ms && cc.includes(x.country) && !x.speech && !x.events.every(n => MINUTES.test(n)) && day(x.ms) !== day(e.ms) && spans(expiry, x.ms))
-    .filter(x => !seen.has(day(x.ms) + x.country) && seen.add(day(x.ms) + x.country)).map(x => ({ ms: x.ms, country: x.country, event: x.events.find(n => /payroll|non-?farm/i.test(n)) ?? x.events[0] }));
+    .filter(x => !seen.has(day(x.ms) + x.country) && seen.add(day(x.ms) + x.country)).sort((a, b) => !!b.family - !!a.family || a.ms - b.ms).map(x => ({ ms: x.ms, country: x.country, event: x.events.find(n => /payroll|non-?farm/i.test(n)) ?? x.events[0] }));
 }
 const MINUTES = /\bminutes\b|\baccounts\b/i;
 const SPEECH = /speaks|speech|testif|press conference|hearing|remarks/i;

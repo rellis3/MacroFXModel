@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clash, priceOff, checkItems } from './newsCheck.js';
+import { clash, priceOff, checkItems, titleClash, saysOf } from './newsCheck.js';
 
 const c = { today: { USD: 0.9, EUR: 0, JPY: 0.1 }, live: { markets: { SPX500: { chgPct: -0.3 }, BRENT: { chgPct: 4.2 }, NZDUSD: { last: 0.5336 }, EURUSD: { last: 1.059 } } }, priced: { rows: [{ ccy: 'USD', market: { next: { prob: 0.6 } } }] } };
 
@@ -28,6 +28,13 @@ test('a price nowhere near today is marked, and items are copied', () => {
   assert.equal(b[0].read.why, '');
   assert.equal(a[0].read.why, 'Dollar eases');
   assert.equal(checkItems(a, null), a);
+});
+test('a note that says the opposite of its own headline is hidden, whatever the prices did', () => {
+  const T = "US Dollar Nudges Higher Against Canada's Loonie on Rate Hike Expectations", N = 'Loonie firms as rate-hike expectations build; dollar edges up too.';
+  assert.deepEqual(saysOf(T), { USD: 1, CAD: -1 }); assert.match(titleClash(T, N), /headline has CAD down and the note has it up/);
+  const a = [{ title: T, read: { why: N } }]; assert.equal(checkItems(a, null)[0].read.why, ''); assert.equal(a[0].read.why, N);
+  assert.match(titleClash('Oil falls as supply returns', 'Crude rises on Iran risk'), /OIL down/);
+  for (const [t, n] of [['Dollar rises after Fed minutes', 'Dollar firms on hawkish minutes'], ['Canadian dollar falls with oil', 'US dollar gains on the loonie'], ['Stocks rise, then fall, in thin trade', 'Stocks fall late'], ['Gold steady', 'Gold up'], ['Fed minutes show split', 'Dollar eases'], ['EUR/USD falls below 1.06', 'Euro eases']]) assert.equal(titleClash(t, n), '', t);
 });
 test('every currency: the reader signed it one way, its note names it, and it has gone the other way today', () => {
   const words = { USD: 'dollar', EUR: 'euro', GBP: 'sterling', JPY: 'yen', CHF: 'franc', CAD: 'loonie', AUD: 'Aussie', NZD: 'kiwi' };

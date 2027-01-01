@@ -24,7 +24,7 @@ import { setLiveFrozen } from '../macroChain.js';
 import { whatChanged, publishedBiases } from './whatChanged.js';
 import * as PV from './pairView.js';
 import * as CSV from './chainStatsView.js';
-import { reactionsHtml } from './reactionPanel.js';
+import { reactionsHtml, sizeSay } from './reactionPanel.js';
 import { surpriseRollup, rollupHtml, pairStripHtml } from './surpriseRollup.js';
 import { legChartHtml, mountLegChart } from './legChartView.js';
 import { trimInputs } from './jarvisCore.js';
@@ -152,6 +152,7 @@ import { chgTitle, chgDetail, mergeLeans } from './changeWords.js'; import { lea
 const el = id => document.getElementById(id);
 const h = CB.esc;
 // the Calendar tab (desk-terminal.html enrichCal) draws its "Expectations vs reality" panel through this
+globalThis.ttSizeSay = sizeSay;
 globalThis.ttReactionsHtml = (p, printOf, part = null) => reactionsHtml(p, h, { printOf, part });
 // the Calendar tab's "Live surprises" card opens with this per-currency strip of the last 24 h (js/terminal/surpriseRollup.js)
 // the Macro tab's Rates section draws the rate-line-over-price chart (js/terminal/legChartView.js) and mounts it after the section paints
@@ -1690,8 +1691,8 @@ async function renderNews() {
   if (!root.dataset.built) {
     root.dataset.built = '1';
     root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">News</span><h2 style="flex-basis:100%">The wire</h2><span class="r"><span class="muted" id="nt-upd"></span><button class="btn" data-newsrec style="padding:3px 8px" title="How often the market moved the way the direction read implied, beside the same count at unrelated times">Track record</button></span></div>
-<div data-lnk="news"></div><div id="nt-top"></div><div id="nt-f"></div><div id="nt-n" class="muted" style="margin-bottom:4px"></div><div id="nt-list">${loading('the wire')}</div><div id="nt-saved" data-surface="panel.news.saved"></div>
-<p class="tt-note">Headlines from the last 72 hours. The top stories are the ones rated market-moving in the last 24 hours; under them, one card a story with its newest headline, then the headlines on their own. A chip names a currency or market the headline is about, and a market chip opens its Pair page. No up or down arrow is drawn: on this wire's own record the direction read was right as often as chance (Track record keeps the count). The sending settings (Telegram feeds, shared channel) moved to More, Data status. Context, never a signal.</p></div>`;
+<div id="nt-rank"></div><div data-lnk="news"></div><div id="nt-top"></div><div id="nt-f"></div><div id="nt-n" class="muted" style="margin-bottom:4px"></div><div id="nt-list">${loading('the wire')}</div><details class="pfold" data-k="news-saved"><summary><h2>Saved searches</h2><span class="lbl">keep a filter under a name; needs a desk login</span></summary><div id="nt-saved" data-surface="panel.news.saved"></div></details>
+<p class="tt-note">Headlines from the last 72 hours. The top stories are the ones rated market-moving in the last 24 hours, or since the last trading day began while the markets are shut; under them, one card a story or subject with its newest headline, then the headlines on their own. A chip names a currency or market the headline is about, and a market chip opens its Pair page. No up or down arrow is drawn: on this wire's own record the direction read was right as often as chance (Track record keeps the count). The sending settings (Telegram feeds, shared channel) moved to More, Data status. Context, never a signal.</p></div>`;
     root.querySelector('[data-newsrec]').onclick = () => globalThis.newsRecord?.();
     // the sending settings moved to More, Data status (site map 2.18, 30 Dec 2026): the same two windows, opened from there (js/terminal/dataStatusView.js)
     el('nt-list').addEventListener('click', e => { const p = e.target.closest?.('[data-nt-pair]'); if (p) { e.preventDefault(); openPair(p.dataset.ntPair); } });
@@ -1732,7 +1733,10 @@ function drawNews(filters = false) {
   if (!NS.items) { if (filters) el('nt-f').innerHTML = NV.filtersHtml(NS); if (NS.err) el('nt-list').innerHTML = `<p class="muted">The news wire is not available right now (${h(NS.err)}).</p>`; return; }
   const xs = NV.filterNews(NS.items, { tier: NS.tier, keys: NS.keys, onlyBook: NS.onlyBook, book: liveBook(), q: NS.q }).filter(x => NV.inPreset(x, NS.preset));
   if (filters) el('nt-f').innerHTML = NV.filtersHtml(NS);
-  keepFolds(el('nt-top'), () => { el('nt-top').innerHTML = NV.topStripHtml(NS.items, now); });
+  // shut: the last trading day's big headlines stay at the top, and the ranking names the day its prices are from
+  const live = globalThis.liveLayer?.payload?.() ?? null, shut = lastDay(live, now);
+  el('nt-rank').innerHTML = NV.rankHtml(live, shut ? `on ${shut}` : 'today');
+  keepFolds(el('nt-top'), () => { el('nt-top').innerHTML = NV.topStripHtml(NS.items, now, shut ? { from: Date.parse(`${live.date}T00:00:00Z`), name: shut } : null); });
   // grouped by story (js/terminal/newsStories.js): one card per story, the rest of its headlines one click away; a story the reader opened stays open across the refresh
   NS.openStories ??= new Set();
   if (!el('nt-list').dataset.storyWired) { el('nt-list').dataset.storyWired = '1'; el('nt-list').addEventListener('toggle', e => { const s = e.target.closest?.('.nt-story')?.dataset.story; if (!s || !e.target.matches?.('.nt-story-more')) return; if (e.target.open) NS.openStories.add(s); else NS.openStories.delete(s); }, true); }
@@ -1742,7 +1746,7 @@ function drawNews(filters = false) {
   const narrowed = !NS.shutNow && !!(NS.q || NS.keys.length || NS.preset || NS.onlyBook);
   if (!el('nt-list').dataset.loneWired) { el('nt-list').dataset.loneWired = '1'; el('nt-list').addEventListener('click', e => { const s = e.target.closest?.('.nt-singles > summary'); if (!s) return; NS.singles = s.parentElement.open ? 'shut' : 'open'; NS.shutNow = NS.singles === 'shut'; try { localStorage.setItem('desk.news.singles.v1', NS.singles); } catch { /* private window */ } }); }
   el('nt-list').innerHTML = NV.storyListHtml(xs, { now, printed: NS.printed, open: NS.openStories, board: true, singlesOpen: narrowed || NS.singles === 'open' });
-  el('nt-n').textContent = `${NV.storyCountText(NV.groupStories(xs))}${NS.onlyBook ? `. ${NV.bookNote(liveBook(), xs.length, nice)}` : ''}`;
+  el('nt-n').textContent = `${NV.storyCountText(NV.groupStories(xs, { topics: true }))}${NS.onlyBook ? `. ${NV.bookNote(liveBook(), xs.length, nice)}` : ''}`;
   el('nt-upd').textContent = NS.updatedAt ? `wire ${new Date(NS.updatedAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London · refreshes every 2 min` : '';
 }
 

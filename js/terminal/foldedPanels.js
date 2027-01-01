@@ -76,6 +76,10 @@ export const PANELS = [
   // Calendar & News (site map 2.17 and 2.18, step 5 of the build order)
   { surface: 'panel.cal.surprisestrip', tab: 'Calendar & News \u203a Calendar', hash: '#cal', title: 'Live surprises and the surprise strip', state: 'folded', date: '2026-12-30',
     why: 'Merged into the calendar grid as its Released view: one bar under the grid says what has just printed, and one press shows the prints with their surprise and what past prints did. As its own panel it said "none has printed since" beside prints in the grid above it.', asked: '30 Dec 2026: "one surprise score on display (the core\'s)". No dated request for the panel itself found in the code.' },
+  { surface: 'panel.news.saved', tab: 'Calendar & News \u203a News', hash: '#news', title: 'Saved searches', state: 'folded', date: '2027-01-02',
+    why: 'It is empty until a search is saved, and needs a login. It is one line under the headlines now.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
+  { surface: 'panel.cal.earnreported', tab: 'Calendar & News \u203a Calendar', hash: '#cal', title: 'Earnings reported', state: 'folded', date: '2027-01-02',
+    why: 'Merged into one earnings line with Earnings ahead: what reported, and the first big reporters to come. The results table opens under After the print when a big company has reported.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
   { surface: 'panel.ana.fans', tab: 'Calendar & News \u203a Calendar', hash: '#cal', title: 'Release reactions, other markets', state: 'moved', date: '2026-12-30', from: 'Record \u203a Analytics',
     why: 'It shows how markets moved after past releases of the kinds due next, which is a Calendar question. It sits folded under the grid, beside each release\'s own usual move; Record keeps a pointer.', asked: 'No dated request found in the code.' },
   { surface: 'tab.charts', tab: 'Calendar & News \u203a Calendar', hash: '#cal', title: 'Data surprises, 120 days by currency', state: 'moved', date: '2026-12-30', from: 'Record \u203a Book & history',
