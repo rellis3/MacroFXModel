@@ -77,7 +77,7 @@ A pure move: no logic, name or wording changes in the same push. Each slice pass
 
 | Date | Slice | Lines | Routes | Proof |
 |---|---|---:|---:|---|
-| 2027-01-01 | EMA-crossover A/B … Strategy Lab (15 sections, last changed 2026-08-26) → `js/researchBacktestRoutes.js` `mountResearchBacktests` | 1,051 | 31 | **proved, not landed.** Route list identical (1,179 entries), body identical except 2 import paths, 33 server.js imports dropped, a mount test passes. Undone in the working copy by another session's save before it was committed; re-run once server.js is clean |
+| 2027-01-01 | EMA-crossover A/B … Strategy Lab (15 sections, last changed 2026-08-26) → `js/researchBacktestRoutes.js` `mountResearchBacktests` | 1,051 | 31 | Route list identical (1,179 entries), body identical except 2 import paths, 33 server.js imports dropped, `js/researchBacktestRoutes.test.mjs`, full suite. (A first try at 00:30 was undone by another session's save; re-run at 01:17 on a clean server.js.) |
 
 ## Found on the way (owner's call, not part of the move)
 
