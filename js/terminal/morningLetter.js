@@ -27,10 +27,12 @@ export function positionedHtml(env) {
 <details class="tdy-n" data-keep="crowd"><summary>How to read this</summary><p class="muted fxm-foot">Each mark runs from the most short to the most long of its own three years. A crowd means many people would have to get out the same way if the story turned. It does not say when: on big release days price has drifted against the crowd by only about 6% of a usual day.</p></details></div>`;
 }
 /** The big releases of the next days, one row a minute, soonest first. ahead = core macro-bias `ahead`, for what each would turn. */
+const LEAD = [/non-?farm|payrolls/i, /\bcore cpi|core pce/i, /\bcpi|pce/i, /employment change/i, /gdp/i, /unemployment rate/i], rank = n => { const i = LEAD.findIndex(r => r.test(n)); return i < 0 ? 99 : i; };
 export function due(cal, ahead, now, days = 8, max = 7) {
   const ev = byEvent(ahead, 99).rows, by = new Map();
   for (const r of cal ?? []) if (r?.tier === 1 && fin(r.ms) && r.ms > now && r.ms < now + days * DAY && r.kind !== 'holiday') { const k = `${r.ccy}|${r.ms}`, h = by.get(k); if (h) h.names.push(r.event); else by.set(k, { ms: r.ms, ccy: r.ccy, names: [r.event], sure: r.certainty !== 'expected', e: ev.find(x => x.ccy === r.ccy && x.ms === r.ms) ?? null }); }
   for (const e of ev) if (e.ms > now && !by.has(`${e.ccy}|${e.ms}`)) by.set(`${e.ccy}|${e.ms}`, { ms: e.ms, ccy: e.ccy, names: [e.name], sure: e.sure, e });
+  for (const r of by.values()) r.names.sort((a, b) => rank(a) - rank(b));   // US payrolls day was listed as "Unemployment Rate" alone
   const all = [...by.values()].sort((a, b) => a.ms - b.ms); return { rows: all.slice(0, max), more: Math.max(0, all.length - max) };
 }
 /** Releases of one country that would change the same pairs the same way share a row, under the first of them. */

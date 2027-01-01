@@ -94,7 +94,7 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
               + (sw.value >= 5 ? ': foreign central banks are borrowing dollars from the Fed (2008, 2011, 2020 shape)' : ': no offshore dollar shortage showing') });
 
   const spread = diffSeries(P('sofr'), P('iorb'), 100);
-  const sp = stat(spread, { changeDays: 7 });
+  const sp = stat(spread, { changeDays: 7 }); if (sp) sp.value = Math.round(sp.value * 10) / 10;   // 4.999999999999982 read "normal" beside the same +5bp called tight one step down (1 Jan 2027)
   add({ id: 'sofrIorb', group: 'Plumbing', label: 'SOFR − IORB', unit: 'bp', stat: sp,
         state: !sp ? null : sp.value >= 5 ? 'tight' : sp.value <= -5 ? 'flush' : 'normal',
         text: sp && `${sg(sp.value)}bp (${ord(sp.pctile)} pct since ${sp.since.slice(0, 4)})${sp.value >= 5 ? ': repo trading above the Fed floor, mostly calendar: month-end / mid-month (not shown to be a stress signal: our test was too small to tell, funding-stress)' : ''}` });

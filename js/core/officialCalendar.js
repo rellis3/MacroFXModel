@@ -95,6 +95,10 @@ export function rowsOf(src, events, now, days = AHEAD_DAYS) {
   return [...out.values()];
 }
 
+/** Swiss CPI dates the office has printed itself. Its press release of 8 Jan 2026 (dam-api.bfs.admin.ch asset 36353838, page 2) gives the year's publication dates, the last of them 5 Jan 2027: the estimate
+ *  from past dates said 4 Jan and led the Calendar with it. Read at source on 1 Jan 2027. Add the new year's list from the release of 5 Jan 2027. */
+export const SWISS_AHEAD = ['2027-01-05'];
+export const swissAhead = (now, days = AHEAD_DAYS) => SWISS_AHEAD.map(d => { const [y, m, day] = d.split('-').map(Number); return { country: 'CH', event: 'CPI m/m', impact: 'high', ms: fromWall({ y, m, d: day, hh: 8, mm: 30 }, 'CH'), source: 'official', sourceName: 'Swiss Federal Statistical Office' }; }).filter(r => r.ms > now && r.ms <= now + days * DAY);
 /** The Swiss CPI and GDP dates before the store's own prints begin (ForexFactory history), for the estimate's rule: dates only, never shown. */
 export const SWISS_PAST = [...['2024-09-03', '2024-10-03', '2024-11-01', '2024-12-03', '2025-01-07', '2025-02-13', '2025-03-05', '2025-04-03'].map(d => ['CPI m/m', 'high', d, 8, 30]),
   ...['2024-02-29', '2024-05-30', '2024-09-03', '2024-11-29', '2025-02-27'].map(d => ['GDP q/q', 'medium', d, 9, 0])]
@@ -121,7 +125,7 @@ export async function officialCalendar({ kv = null, now = Date.now(), ...io } = 
   const bare = _mem.soon < SOON_N && SOURCES.some(s => !_mem.bySource[s.id]?.rows?.length);
   if (due && !_mem.p && now - _mem.tried > (bare ? SOON_MS : RETRY_MS)) { _mem.tried = now; _mem.soon++; _mem.p = refresh({ kv, now, held: _mem.bySource, ...io }).then(by => { _mem.bySource = by; }).finally(() => { _mem.p = null; }); }
   if (_mem.p && !Object.values(_mem.bySource).some(s => s.rows?.length)) await _mem.p;
-  return { rows: SOURCES.flatMap(s => (_mem.bySource[s.id]?.rows ?? []).filter(r => r.ms > now && r.ms <= now + AHEAD_DAYS * DAY)),
+  return { rows: [...SOURCES.flatMap(s => (_mem.bySource[s.id]?.rows ?? []).filter(r => r.ms > now && r.ms <= now + AHEAD_DAYS * DAY)), ...swissAhead(now)],
     sources: SOURCES.map(s => ({ id: s.id, country: s.country, label: s.label, at: _mem.bySource[s.id]?.at ?? null, rows: _mem.bySource[s.id]?.rows?.length ?? 0, error: _mem.bySource[s.id]?.error ?? null })) };
 }
 export const _reset = () => Object.assign(_mem, { loaded: false, bySource: {}, tried: 0, soon: 0, p: null });

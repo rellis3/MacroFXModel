@@ -119,11 +119,15 @@ export function dailyReadSlice(j, n = 10) {
 }
 /** /api/cot-extremes on ONE scale (owner 2026-12-03): drop the retired raw contract-count percentiles and z (specPct, specZ, commPct, commZ) so the
  *  analyst reads only the share-of-open-interest percentile, the number the core COT store (js/core/cot.js) serves. Every other field is kept. */
+/** A yen, Canadian dollar or franc row comes in USD-pair terms (long = long USD/CHF). It is turned round here, so a row named CHF says what funds hold in francs: until 2 Jan 2027 only a note said so,
+ *  and the franc card read "a crowded long (89th percentile)" of a market that was net short at the 11th. */
+const USD_FIRST = new Set(['JPY', 'CAD', 'CHF']);
+export const cotOwnTerms = r => (!r || !USD_FIRST.has(r.sym) ? r : Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v !== 'number' || /^(oiPct|openInterest|histLen)$/.test(k) ? v : /Pct$/.test(k) ? 100 - v : v === 0 ? 0 : -v])));
 export const COT_RAW_RETIRED = ['specPct', 'specZ', 'commPct', 'commZ'];
 export function cotOneScale(j) {
   if (!j || typeof j !== 'object' || !Array.isArray(j.instruments)) return j;
-  const instruments = j.instruments.map(r => (r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).filter(([k]) => !COT_RAW_RETIRED.includes(k))) : r));
-  return { ...j, instruments, scale: 'percentiles are net as a SHARE of open interest ranked against the prior up to 155 weekly reports (specSharePct, commSharePct); the raw contract-count ranking is retired. JPY, CAD and CHF rows are in USD-pair terms (long = long USDJPY).' };
+  const instruments = j.instruments.map(r => (r && typeof r === 'object' ? Object.fromEntries(Object.entries(cotOwnTerms(r)).filter(([k]) => !COT_RAW_RETIRED.includes(k))) : r));
+  return { ...j, instruments, scale: 'percentiles are net as a SHARE of open interest ranked against the prior up to 155 weekly reports (specSharePct, commSharePct); the raw contract-count ranking is retired. Every currency row is in the terms of that currency itself: a long CHF row is long the franc, so short USD/CHF.' };
 }
 /** /api/oanda-book/history with its latest row NAMED. The row is a bare array [t, spot, longPct, staleShare, longsUW, shortsUW, nearShare] (js/positionBookHistory.js COLS), and the
  *  desk text read the sixth as the share long: "99.4% long USD/JPY" where 65.6% of the book was long and 99.4% of the shorts were under water (2026-12-29). */

@@ -4,7 +4,7 @@
 import { instLabel } from './commandCore.js';
 import { inTheme } from './colourWords.js';
 const fin = v => typeof v === 'number' && Number.isFinite(v), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const FAM = [['Metals', /^(GOLD|SILVER|COPPER|PLATINUM|PALLADIUM)$/], ['Energy', /^(WTI|BRENT|NATGAS)$/], ['Shares', /^(NQ|SPX500|US30|US2000|UK100)$/], ['Crypto', /^BTCUSD$/], ['Food and farm', /^(SOYBEAN|WHEAT|CORN|SUGAR)$/], ['Against the dollar', /^(USD[A-Z]{3}|[A-Z]{3}USD)$/], ['Currency against currency', /^[A-Z]{6}$/]];
+const FAM = [['Metals', /^(GOLD|SILVER|COPPER|PLATINUM|PALLADIUM)$/], ['Energy', /^(WTI|BRENT|NATGAS)$/], ['Shares', /^(NQ|SPX500|US30|US2000|UK100|DE30)$/], ['Crypto', /^BTCUSD$/], ['Food and farm', /^(SOYBEAN|WHEAT|CORN|SUGAR)$/], ['Against the dollar', /^(USD[A-Z]{3}|[A-Z]{3}USD)$/], ['Currency against currency', /^[A-Z]{6}$/]];
 export function tileGroups(L) {
   const all = Object.entries(L ?? {}).filter(([, m]) => fin(m?.nowU) && fin(m.chgPct)).map(([id, m]) => ({ id, n: instLabel(id), c: m.chgPct, u: m.nowU })), used = new Set();
   return FAM.map(([name, re]) => { const xs = all.filter(m => !used.has(m.id) && re.test(m.id)); xs.forEach(m => used.add(m.id)); return { name, xs: xs.sort((a, b) => Math.abs(b.u) - Math.abs(a.u)) }; }).filter(g => g.xs.length);

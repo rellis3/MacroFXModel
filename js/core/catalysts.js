@@ -105,7 +105,8 @@ export const QUALITY = [
 export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
   today ??= londonDate(now);
   const ses = sessions(today, 20), start = Date.parse(`${today}T00:00:00Z`) - 3600e3;   // London midnight is 00:00 UTC in winter, 23:00 UTC in summer
-  const cal = inputs.eventCalendar?.data?.events ?? [], banks = inputs.cbPricing?.data?.banks ?? {}, typ = typicalSurprise(inputs.surpriseHistory ?? inputs.surprise?.data?.releases ?? []);
+  // this week's file, then the event calendar's own rows after it (the Calendar page's list): on 1 Jan 2027 this said "next 5 sessions: 0 high-impact events" with US jobs and two CPIs due
+  const wk = inputs.eventCalendar?.data?.events ?? [], wkEnd = Math.max(0, ...wk.map(e => e.ms).filter(fin)), cal = [...wk, ...(inputs.eventCalendar?.data?.rows ?? []).filter(r => fin(r.ms) && r.ms > wkEnd && r.status !== 'past' && !CB_RX.test(r.event ?? '') && r.kind !== 'holiday')], banks = inputs.cbPricing?.data?.banks ?? {}, typ = typicalSurprise(inputs.surpriseHistory ?? inputs.surprise?.data?.releases ?? []);
   // the undated half: the political-risk board's own `unscheduled` block, passed through untouched (it is built in
   // js/polymarket.js, which owns the wording and the thresholds; nothing is recomputed from it here)
   const pr = inputs.politicalRisk?.data ?? inputs.politicalRisk ?? null;
@@ -161,7 +162,7 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
     ok: cal.length > 0 || meetings.length > 0, version: VERSION, builtAt: new Date(now).toISOString(), asOf: sources.map(s => s.asOf).filter(Boolean).sort().at(-1) ?? null,
     stale: missing.length > 0, staleWhy: missing.length ? `not held: ${missing.join(', ')}` : null, sources, quality: Q.summarise(qItems, { now }),
     notes: [
-      `Releases are known to ${calTo ?? 'n/a'} (the calendar is this week's file); beyond that only central-bank meetings are listed (from the priced strips).`,
+      `Releases are known to ${calTo ?? 'n/a'} (this week's file, then the site's event calendar, where some dates are expected and not confirmed); central-bank meetings come from the priced strips.`,
       'Catalysts raise the expected range (event days validated); a surprise reaction is not a reliable direction call (surprise-size, rate-surprise-* UNDERPOWERED). Event risk and size, not a vote.',
       'surpriseSize: typical = the median |actual - consensus| of that series in the store; oneZ = the size the store scores as 1 z (MAD-scaled).',
       'votes: elections the political board holds, with the market\'s own resolution date (NOT the date of the vote) and how far off it is. A third category, apart from both the other two: a release inside 20 sessions sizes the expected range, an undated risk is a standing tail, and a vote is dated but months out. It is outside byCcy and the counts for the same reason as unscheduled, and the field is what a crowd pays, never a view on what a winner would do to a market. Our own calendar holds no French, German, Japanese, Italian or Canadian election in twenty years, so for those this is the only place the date exists.',

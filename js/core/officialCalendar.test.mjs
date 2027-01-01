@@ -48,4 +48,6 @@ const rows = EC.buildRows({ eco: [{ country: 'EU', event: 'CPI', impact: 'medium
 assert.equal(rows.filter(r => r.country === 'EU').length, 1);
 const gb = rows.filter(r => r.country === 'GB' && r.ms < at('2027-01-25T00:00:00Z')); assert.equal(gb.length, 1);
 assert.equal(gb[0].certainty, 'confirmed'); assert.equal(gb[0].impact, 'medium'); assert.equal(gb[0].prev, '5.1%'); assert.equal(gb[0].sourceLabel, 'ONS');
+// the Swiss office's own printed date, 08:30 in Zurich, and gone once it has passed
+{ const { swissAhead } = await import('./officialCalendar.js'), a = swissAhead(Date.parse('2027-01-01T12:00:00Z')); assert.equal(a.length, 1); assert.equal(new Date(a[0].ms).toISOString(), '2027-01-05T07:30:00.000Z'); assert.equal(a[0].country, 'CH'); assert.equal(swissAhead(Date.parse('2027-01-06T00:00:00Z')).length, 0); }
 console.log('officialCalendar.test.mjs: all checks passed');

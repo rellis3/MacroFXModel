@@ -23,7 +23,7 @@ const ldn = (ms, o) => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/
 const hm = ms => ldn(ms, { hour: '2-digit', minute: '2-digit' }), dayL = ms => ldn(ms, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 const pts = bp => `${(Math.abs(bp) / 100).toFixed(2)} points`;
 const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')}${xs.slice(0, -1).some(x => /,/.test(x)) ? ',' : ''} and ${xs.at(-1)}`);
-export const pc = p => { const n = Math.round(Math.abs(p) * 100); return `${n === 8 || n === 11 || n === 18 || (n >= 80 && n < 90) ? 'an' : 'a'} ${n}% chance`; };
+export const pc = p => { const n = Math.round(Math.abs(p) * 100); return n >= 100 ? 'a near-certain chance' : `${n === 8 || n === 11 || n === 18 || (n >= 80 && n < 90) ? 'an' : 'a'} ${n}% chance`; };
 const cap = s => { const t = String(s ?? ''); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 export const NAME = { USD: 'Dollar', EUR: 'Euro', GBP: 'Pound', JPY: 'Yen', CHF: 'Swiss franc', CAD: 'Canadian dollar', AUD: 'Australian dollar', NZD: 'New Zealand dollar', NOK: 'Norwegian krone', SEK: 'Swedish krona' };
 export const BANK = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', CHF: 'the Swiss National Bank', CAD: 'the Bank of Canada', AUD: 'the Reserve Bank of Australia', NZD: 'the Reserve Bank of New Zealand' };
@@ -54,7 +54,7 @@ export function world({ rates, priced, risk, stress, yields, live, monitor, news
   }
   const c = risk?.data?.components, dirn = risk?.data?.direction;
   if (dirn) {
-    const bits = [fin(c?.vixLevel?.level) ? `the VIX fear gauge is ${c.vixLevel.level} (${dm(c.vixLevel.asOf)})${c.vixLevel.pct1y <= 25 ? ', low for the past year' : c.vixLevel.pct1y >= 75 ? ', high for the past year' : ''}` : '', fin(c?.spxTrend?.ret20Pct) ? `the S&P 500 is ${c.spxTrend.ret20Pct >= 0 ? 'up' : 'down'} ${Math.abs(c.spxTrend.ret20Pct)}% in about a month` : ''].filter(Boolean);
+    const bits = [fin(c?.vixLevel?.level) ? `the VIX fear gauge is ${c.vixLevel.level} (${dm(c.vixLevel.asOf)})${c.vixLevel.pct1y <= 25 ? ', low for the past year' : c.vixLevel.pct1y >= 75 ? ', high for the past year' : ''}` : '', fin(c?.spxTrend?.ret20Pct) ? `the S&P 500 is ${c.spxTrend.ret20Pct >= 0 ? 'up' : 'down'} ${Math.abs(c.spxTrend.ret20Pct)}% in about three weeks` : ''].filter(Boolean);
     const T = stress?.tiles ?? [], LB = { funding: 'overnight dollar borrowing', credit: 'company credit', basis: 'borrowing dollars abroad', em: 'emerging markets', liquidity: 'Fed liquidity', tp: 'long-dated US debt' }, lab = t => LB[t.id] ?? t.label.toLowerCase(), red = T.filter(t => t.level === 'stress').map(lab), amb = T.filter(t => t.level === 'watch' && t.id !== 'cycle').map(lab);
     out.push({ k: 'Mood', go: 'risk', text: `The mood in markets is ${dirn}${bits.length ? `: ${bits.join(', and ')}` : ''}.${red.length ? ` The strain underneath is in ${list(red)}${amb.length ? `, with ${list(amb.slice(0, 2))} on watch` : ''}.` : amb.length ? ` On watch underneath: ${list(amb.slice(0, 3))}.` : ''}` });
   }
