@@ -560,6 +560,7 @@
   },
   {
    "title": "Why noise cancels",
+   "motion": "coin-walk",
    "w": 800,
    "h": 450,
    "steps": [
@@ -742,6 +743,7 @@
   },
   {
    "title": "A straight line and a curve",
+   "motion": "edge-against-noise",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1484,6 +1486,7 @@
   },
   {
    "title": "The second way out: many bets",
+   "motion": "many-bets",
    "w": 800,
    "h": 450,
    "steps": [

@@ -18,5 +18,5 @@ for (const f of fs.readdirSync(new URL('class/', lab)).filter(f => f.endsWith('.
     assert.equal(starts.length, want.length, `${f}: ${s.motion} sentence count`); starts.forEach((x, i) => assert.ok(Math.abs(x - want[i]) < .05, `${f}: ${s.motion} sentence ${i + 1} at ${x}, cue ${want[i]}`));
   }
 }
-assert.deepEqual(Object.keys(table).filter(n => !used.includes(n)), [], 'scenes no class uses'); assert.ok(used.length >= 26, `${used.length} used`);
+assert.deepEqual(Object.keys(table).filter(n => !used.includes(n)), [], 'scenes no class uses'); assert.ok(used.length >= 52, `${used.length} used`);
 console.log(`${used.length} moving scenes match their recordings`);

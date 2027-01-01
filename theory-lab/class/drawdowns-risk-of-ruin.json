@@ -3066,6 +3066,7 @@
   },
   {
    "title": "The climb back is steeper",
+   "motion": "climb-back",
    "w": 800,
    "h": 450,
    "steps": [
@@ -5571,6 +5572,7 @@
   },
   {
    "title": "Ruin is about bet size",
+   "motion": "bet-size",
    "w": 800,
    "h": 450,
    "steps": [
@@ -5675,6 +5677,7 @@
   },
   {
    "title": "Forty traders, one coin",
+   "motion": "forty-traders",
    "w": 800,
    "h": 450,
    "steps": [
