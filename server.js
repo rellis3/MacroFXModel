@@ -9302,6 +9302,8 @@ async function _mbGlobalYields() {
   // CORE BRAIN (2026-12-03): every 2y leg is the core's (KV yield2y_daily_v1, js/core/yield2y.js); the board no longer pulls a Bund 2y or the UK 5y. Older history
   // than the store holds comes only from the SAME issuer series (US FRED DGS2, MoF, BoC, RBA: identical prints); EUR (euro AAA vs Bund) and GBP (GLC 2y vs 5y par)
   // are different series, so they start at the store's first point. No fallback: a currency the store does not hold has an empty 2y leg.
+  // New Zealand has no daily yield (the RBNZ refuses automated readers): the OECD's two monthly averages ride beside the board, marked monthly, never in a row (js/nzMonthly.js; owner 2027-01-01)
+  const nzMonthly = await safe('New Zealand monthly (OECD)', async () => { const N = await import('./js/nzMonthly.js'), r = await _web('oecd')(N.nzMonthlyUrl(), { headers: { 'User-Agent': 'stats-reader/1.0' }, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); const m = N.parseNzMonthly(await r.text()); if (!m.ok) throw new Error('no rows'); return { ...m, line: N.nzMonthlyLine(m) }; });
   const [us2, us10, de10, gb10, jp, ca, au, y2s] = await Promise.all([
     safe('US 2y', () => _mbFred('DGS2', 2)), safe('US 10y', () => _mbFred('DGS10', 2)), safe('Bund 10y', () => _yfBund('10')),
     safe('Gilt 10y', () => _mbFred('BOE_IUDMNZC', 2)), safe('JGB', () => _yfJgb()), safe('Canada', () => _yfCanada()), safe('Australia', () => _yfAustralia()), _y2Read()]);
@@ -9312,7 +9314,7 @@ async function _mbGlobalYields() {
   const raw = { USD: { y2: cut(y2c('USD', us2)), y10: cut(us10) }, EUR: { y2: cut(y2c('EUR')), y10: cut(de10) }, GBP: { y2: cut(y2c('GBP')), y10: cut(gb10) }, JPY: { y2: cut(y2c('JPY', jp?.y2)), y10: cut(jp?.y10) }, CAD: { y2: cut(y2c('CAD', ca?.y2)), y10: cut(ca?.y10) }, AUD: { y2: cut(y2c('AUD', au?.y2)), y10: cut(au?.y10) } };
   _mbYieldRaw = { at: Date.now(), series: raw, errors };   // the same series, for the world monitor's 1d / 1w / YTD changes in bp (/api/world-monitor)
   const board = _mbYields(raw, fx);
-  return { ok: board.rows.some(r => r.y2 != null), fetchedAt: new Date().toISOString(), errors, ...board };
+  return { ok: board.rows.some(r => r.y2 != null), fetchedAt: new Date().toISOString(), errors, ...board, monthly: nzMonthly ? { NZD: nzMonthly } : {} };
 }
 // ONE ANSWER (site review 2026-12-28): the board's 2y level, its gap to the US and the gap's 20-day move are the core rates-read dataset's (js/core/ratesRead.js: the gap on
 // dates both legs hold, 20 common prints), laid over the board at every request and outside its 4-hour cache. Until then the board's own copy read 3.03% on the 23rd

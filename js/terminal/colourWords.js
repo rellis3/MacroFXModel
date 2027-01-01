@@ -13,3 +13,4 @@ export function inTheme(text, id = themeNow()) {
   const n = colourNames(id); if (text == null || Object.keys(BASE).every(k => n[k] === k)) return text;
   return String(text).replace(/\b(green|red|blue)\b/gi, m => { const w = n[m.toLowerCase()]; return m[0] === m[0].toUpperCase() ? w[0].toUpperCase() + w.slice(1) : w; });
 }
+if (typeof document !== 'undefined') globalThis.inTheme = inTheme;   // for the page's own inline text (desk-terminal.html)
