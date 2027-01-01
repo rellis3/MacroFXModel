@@ -8,7 +8,7 @@ test('one bank in plain words: its rate, the next meeting, the year, and the mon
 });
 test('a bank with no market prices says so, and old figures carry their day', () => {
   assert.equal(bankLine(r({ nextPriced: null, m12: null, pricedFrom: null })), 'Its rate is 4.00–4.25%. No market prices are held for what it does next. It next meets on 27 Jan.');
-  assert.match(bankLine(r({ pricedFrom: { asOf: '2026-12-17', ageH: 336 } })), /figures from 17 Dec, the newest published/);
+  assert.match(bankLine(r({ pricedFrom: { asOf: '2026-12-17', ageH: 336 } })), /from the newest full set of figures, 17 Dec/);
 });
 test('the lead names where rates rise and where they fall; no figure, no card', () => {
   assert.equal(banksLead([r(), r({ ccy: 'GBP' }), r({ ccy: 'AUD', m12: -44 }), r({ ccy: 'NZD', m12: null })]), 'Over the next year markets expect interest rates to rise in the US and the UK, and to fall in Australia.');

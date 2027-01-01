@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, plainWhyHtml } from './todayPlain.js';
+import { shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, plainWhyHtml, whyShort, oneLine } from './todayPlain.js';
 const x = o => ({ ccy: 'JPY', move: 'Strong today, flat over the week', dir: 1, facts: [], head: null, text: 'Full text (29 Dec).', fit: '', next: '', ...o });
 test('no fact on the side of the move is said as no clear reason, never filled in', () => {
   const t = plainWhy(x({ facts: [{ k: 'rates', side: -1, span: 'month' }, { k: 'mood', side: -1 }], head: { title: 'Yen gains as Japan warns of intervention', src: 'FXStreet', ms: 0 } }));
@@ -64,4 +64,8 @@ test('New Year\'s Eve: what has already closed is said in the past, and tomorrow
 });
 test('two of today\'s movers that pull a flat currency opposite ways are said together', () => {
   assert.match(plainWhy(x({ ccy: 'JPY', dir: 1, move: 'Flat today, firm over the week', facts: [], sp: -0.9, oil: 4.9 })), /Shares are falling, which usually helps it, but oil is up today, and Japan buys its oil from abroad, which usually hurts it\. Neither has moved it much today\./);
+});
+test('a reason that is only possible is named in the short line, and still not called the cause', () => {
+  const w = x({ ccy: 'USD', dir: 1, move: 'Strong today', facts: [{ k: 'bonds', side: 1, bp: 15 }], fitOf: { bonds: false }, offOf: { bonds: 'steps' }, shape: { broad: true, same: ['EUR'], s: [[0, 0]], since: 0, end: 1 } });
+  assert.match(plainWhy(w), /that may be part of the reason/); assert.equal(whyShort(w), 'possibly helped by higher yields'); assert.doesNotMatch(plainWhy({ ...w, offOf: { bonds: 'hours' } }), /may be part/); assert.match(plainWhy({ ...w, offOf: { bonds: 'hours' } }), /different hours, so that is not the reason/);
 });

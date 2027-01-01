@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { why } from './worldStoryCore.js';
-import { plainWhy } from './todayPlain.js';
+import { plainWhy, oneLine } from './todayPlain.js';
 import { ccyStory, ccyStoryHtml, ratesMeaning, dataMeaning, EIGHT } from './linkStoryCore.js';
 import { pairStory, storyHtml } from './pairStoryCore.js';
 import { wordOf } from './fxMorningCore.js';
@@ -49,10 +49,10 @@ test('a thing the clock or the other currencies rule out is never the reason, fo
     if (c !== 'USD') assert.doesNotMatch(b, /US yields/, `day ${k} ${c}: ${t}`); } }
   assert.ok(seen.out > 500 && seen.kept > 200, JSON.stringify(seen));
 });
-test("News gives the strongest and weakest currency the core's own sentence", () => {
+test("News gives every strong or weak currency the core's own reason, cut from its sentence", () => {
   let n = 0;
   for (let k = 1; k <= DAYS; k += 5) { const i = day(k); i.news = [{ title: 'Oil prices rise on supply fears', ms: now - 36e5, read: { tier: 1 } }]; const t = newsSay(i)?.rows.find(r => r.k === 'Currencies')?.text; if (!t) continue; n++;
-    const S = Object.entries(i.today).sort((a, b) => b[1] - a[1]); for (const [c, v] of [S[0], S.at(-1)]) if (Math.abs(v) >= 0.95 && (v > 0) === (c === S[0][0])) { const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }); assert.ok(t.includes(plainParts(w).b + turnOf(w)), `day ${k} ${c}: ${t}`); } }
+    const S = Object.entries(i.today).sort((a, b) => b[1] - a[1]); for (const [c, v] of S) if (Math.abs(v) >= 0.95) { const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }); assert.ok(t.includes(oneLine(w)), `day ${k} ${c}: ${t}`); } }
   assert.ok(n > 100);
 });
 test('the core, and so Helix, the podcast and the letters, gives the sentence the pages print', () => {

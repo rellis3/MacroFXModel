@@ -11180,6 +11180,9 @@ async function _clYield(name, tRef, nowS, frozen = false) {
   // the bond CFD feed stopped (OANDA printed nothing after 2026-12-04 21:45 UTC): the official close, not an error and not an implied move
   const lastT = Math.max(bars.at(-1)?.t ?? -Infinity, px?.time ?? -Infinity), stale = _ylCfdStale(official, Number.isFinite(lastT) ? [{ t: lastT }] : [], s.cfd);
   if (stale) { const om = _clOfficialMove({ official, fix: s.fix, now: nowS, tRef, stale }); if (!om) throw new Error('no official print'); return { ...om, D, closed: true }; }
+  // the final session of a shut week: once the official figures for both ends are out they are the day's move, not the futures' estimate (31 Dec 2026: +10bp here, +15bp on World and Curve)
+  const om = frozen ? _clOfficialMove({ official, fix: s.fix, now: nowS, tRef, stale: null }) : null;
+  if (om?.deltaBp != null && om.officialDate === new Date(nowS * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) return { ...om, basis: 'official close', D, closed: true };
   if (!px || !bars.length) throw new Error('no CFD bars');
   const mv = _clYieldMove({ bars, step: 300, official, fix: s.fix, D, pNow: px.close, now: nowS, tRef });
   if (!mv) throw new Error('no anchor');

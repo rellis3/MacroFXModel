@@ -132,7 +132,7 @@ export function dayAheadHtml(R, { ref = null, width = 860, horizon = DEFAULT_H, 
 
   const lab = HORIZONS.find(x => x.h === pickHorizon(horizon))?.label ?? '', end = steps.at(-1), at = fin(R.asOf) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }).format(R.asOf) : null;
   const half = (u, d) => (fin(end?.[u]) && fin(end?.[d]) ? `${px(end[d], dp)} and ${px(end[u], dp)}` : null), h50 = half('p50Up', 'p50Dn'), h75 = half('p75Up', 'p75Dn');
-  const nums = h50 || h75 ? `<p class="mono" style="margin:4px 0;font-size:12.5px">${at ? `From ${px(anchor, dp)} at ${at} London, ` : ''}${esc(lab)}: ${[h50 ? `half the paths end between ${h50}` : null, h75 ? `three quarters between ${h75}` : null].filter(Boolean).join('; ')}.</p>` : '';
+  const nums = h50 || h75 ? `<p class="mono" style="margin:4px 0;font-size:12.5px">${globalThis.deskStoryInputs?.()?.live?.open === false ? 'The market is shut, so this is for when it opens again. ' : ''}${at ? `From ${px(anchor, dp)} at ${at} London, ` : ''}${esc(lab)}: ${[h50 ? `half the paths end between ${h50}` : null, h75 ? `three quarters between ${h75}` : null].filter(Boolean).join('; ')}.</p>` : '';
   return `${nums}<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Where the simulated paths put price over the ${esc(lab)}">${h}</svg>`
     + `<div class="ob-key"><span><i style="background:var(--blue);opacity:.22"></i>half the simulated paths</span><span><i style="background:var(--blue);opacity:.14"></i>three quarters</span><span><i style="background:var(--pur2)"></i>an option level, sized by how often paths reach it</span></div>`
     + `<p class="ob-note muted">${esc(AHEAD_NOTE)}</p>`;

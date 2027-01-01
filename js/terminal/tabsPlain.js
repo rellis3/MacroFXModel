@@ -6,7 +6,7 @@
 import { dayWords, lastDay } from './shutDay.js';
 import { sayHtml } from './marketsPlain.js';
 import { pickHeadlines, NAME, levelOff, why, tariffOn } from './worldStoryCore.js';
-import { plainWhy } from './todayPlain.js';
+import { oneLine } from './todayPlain.js';
 import { leadCcy } from './movedWhyCore.js';
 import { instLabel } from './commandCore.js';
 
@@ -72,8 +72,8 @@ export function newsSay(i) {
   if (rest.length) out.push({ k: 'Also moving', text: `${cap(list(rest.map(([k, x]) => `${instLabel(k)} (${sg(x.chgPct)})`)))} ${rest.length > 1 ? 'have' : 'has'} moved more than on a normal day too. ${H.some(h => rest.some(([k]) => MET[k]?.test(h.title))) ? '' : told.has('COPPER') && rest.some(([k]) => /^(SILVER|PLATINUM|PALLADIUM)$/.test(k)) ? 'No headline here explains the metals; they moved on the same day as the copper news, which may be linked.' : `We hold no clear reason for ${rest.length > 1 ? 'these' : 'it'}.`}`.trim() });
   // the day's strongest and weakest currency always get a line, with the newest headline about each or the plain fact that there is none (31 Dec 2026: the euro was the weakest and was not mentioned)
   // why it is there is the core's own sentence, word for word (31 Dec 2026: this row kept a reason of its own and gave the franc a different one)
-  const S = Object.entries(i.today ?? {}).filter(([k, v]) => NAME[k] && fin(v)).sort((a, b) => b[1] - a[1]), ends = [[S[0], 1], [S.at(-1), -1]].filter(([e, s]) => e && e[1] * s >= 0.95);
-  if (ends.length) out.push({ k: 'Currencies', text: ends.map(([[k]]) => plainWhy(W(k))).filter(Boolean).join(' ') });   // "strong today", never "the strongest": only the strength board's own rule names a leader (31 Dec 2026)
+  const S = Object.entries(i.today ?? {}).filter(([k, v]) => NAME[k] && fin(v)).sort((a, b) => b[1] - a[1]), ends = S.filter(e => Math.abs(e[1]) >= 0.95);
+  if (ends.length) out.push({ k: 'Currencies', text: `${ends.map(([k]) => oneLine(W(k))).filter(Boolean).join(' ')} The full reasons are on Currencies.` });   // "strong today", never "the strongest": only the strength board's own rule names a leader (31 Dec 2026)
   // the weekend and holidays: the prices are the last session's, so the words say so
   const w = s => dayWords(s, i.live, i.now ?? Date.now());
   return { rows: out.map(({ k, text, short }) => ({ k, text: w(text), ...(short ? { short: w(short) } : {}) })) };

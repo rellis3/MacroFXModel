@@ -16,7 +16,7 @@ import { inputsFrom } from '../terminal/storyData.js';
 
 export const DATASET = 'ccy-why', VERSION = 'ccy-why-1', EIGHT = Object.freeze(['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD']);
 /** What storyData.js reads that a reason can come from: its key -> the route. */
-export const SOURCES = Object.freeze({ cs: 'core/ccy-strength', rr: 'core/rates-read', sz: 'core/surprise-z', risk: 'core/risk-state', live: 'market-live', bonds: 'bond-futures', cbx: 'cb-expectations', priced: 'priced-vs-desk', mb: 'macro-engines-board', cot: 'core/cot', news: 'desk-news' });
+export const SOURCES = Object.freeze({ cs: 'core/ccy-strength', rr: 'core/rates-read', sz: 'core/surprise-z', risk: 'core/risk-state', live: 'market-live', bonds: 'bond-futures', cbx: 'cb-expectations', priced: 'priced-vs-desk', mb: 'macro-engines-board', cot: 'core/cot', news: 'desk-news', official: 'official-news' });
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 /** One currency's answer from the shared inputs, or null when its strength today is not held (never "it has barely moved" for a figure we do not have). */
 export function answer(ccy, i) {

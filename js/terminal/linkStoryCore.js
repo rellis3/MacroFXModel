@@ -5,7 +5,7 @@
 // Pure: no DOM, no fetch. Tested in linkStoryCore.test.mjs.
 import { pricesToday } from './shutDay.js';
 import { why, bondsToday, esc, NAME, BANK, COUNTRIES, futuresGap, levelOff, tariffOn } from './worldStoryCore.js';
-import { countSay, whyShort, displayFacts, howItWorks, plainFact, plainParts, plainWhy, turnOf, unsureNote, headFits, dataOf, flatToday } from './todayPlain.js';
+import { countSay, whyShort, oneLine, displayFacts, howItWorks, plainFact, plainParts, plainWhy, turnOf, unsureNote, headFits, dataOf, flatToday } from './todayPlain.js';
 import { repriced } from './ratesRepricedCore.js';
 import { shownZ } from '../core/surpriseZ.js';
 import { leadCcy } from './movedWhyCore.js';
@@ -109,7 +109,7 @@ const turnsSay = h4 => {
   return up.length || dn.length ? [`In the last four hours ${[up.length ? `the ${join(up)} rose` : '', dn.length ? `the ${join(dn)} fell` : ''].filter(Boolean).join(' and ')}.`] : [];
 };
 /** One currency's reason in a line, cut from the sentence Currencies prints in full. */
-const oneLine = w => { const p = plainParts(w), s = whyShort(w); return p ? `${p.a}${s ? `${/^with/.test(s) ? ', ' : ' '}${s}` : ', with no clear reason in the data'}.` : ''; };
+// (oneLine is js/terminal/todayPlain.js's, which News prints too)
 /** Rows [{ k, items: [text], none }]: every figure one another tab prints, measured over the last day. A row with nothing new says so. */
 export function sinceYesterday(i) {
   const now = i.now ?? Date.now(), out = [], WHY = [], D = Object.entries(i.day ?? {}).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]);

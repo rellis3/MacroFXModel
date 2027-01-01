@@ -23,7 +23,7 @@ const oldDay = s => { const at = Date.parse(s?.asOf); if (!Number.isFinite(at) |
 /** One bank's sentence. r = a cbSummaryCore row; w4 = how far the rate expected a year out moved in four weeks (hundredths of a point) or null. */
 export function bankLine(r, w4 = null, loading = false) {
   const out = [r.rate ? `Its rate is ${r.rate}.` : ''], nx = nextWords(r.nextPriced), yr = yearWords(r.m12), old = oldDay(r.pricedFrom);
-  if (nx || yr) out.push(`${nx ? `${nx}${yr ? `, and ${yr}` : ''}` : `Markets expect ${yr}`}${old ? ` (figures from ${old}, the newest published)` : ''}.`);
+  if (nx || yr) out.push(`${nx ? `${nx}${yr ? `, and ${yr}` : ''}` : `Markets expect ${yr}`}${old ? ` (from the newest full set of figures, ${old})` : ''}.`);
   else if (loading) return [...out, 'Loading what markets expect next\u2026'].filter(Boolean).join(' ');
   else out.push(`No market prices are held for what it does next.${r.next?.date ? ` It next meets on ${dayMon(r.next.date)}.` : ''}`);
   if (fin(w4) && (nx || yr)) out.push(Math.abs(w4) < 5 ? 'That has barely changed in a month.' : `Expected rates are ${Math.abs(w4) < 20 ? 'a little' : 'clearly'} ${w4 > 0 ? 'higher' : 'lower'} than a month ago.`);
