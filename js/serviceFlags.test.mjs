@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { SERVICES, envNameFor, resolveService, serviceEnabled, servicesSnapshot, getService } from './serviceFlags.js';
+import { serverSource } from './serverSource.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const readRepo = f => readFileSync(path.join(__dirname, '..', f), 'utf8');
@@ -157,14 +158,14 @@ t('every start.sh bot in the registry is actually wired into start.sh', () => {
 });
 
 t('every server service is gated at a real call site in server.js', () => {
-  const src = readRepo('server.js');
+  const src = serverSource();   // server.js and the sections the split moved out of it
   for (const s of SERVICES.filter(x => x.where === 'server')) {
     assert.ok(src.includes(`'${s.id}'`), `${s.id}: nothing in server.js is gated on it — a flag that gates nothing is worse than no flag`);
   }
 });
 
 t('no bare setInterval is left in server.js outside the svcInterval helper', () => {
-  const src = readRepo('server.js');
+  const src = serverSource();
   const stray = src.split('\n')
     .map((line, i) => [i + 1, line])
     .filter(([, line]) => /(?<!svc)setInterval\(/.test(line) && !line.trim().startsWith('//') && !line.includes('svcRun(id, fn)'));
@@ -182,7 +183,7 @@ t('every id server.js gates on is in the registry', () => {
   // scope on boot -- whole site, every route, every scheduled job. svcEnabled
   // now fails open, so the cost is back down to "one job nobody can switch
   // off"; this test is what should catch it first.
-  const src = readRepo('server.js');
+  const src = serverSource();
   const ids = new Set(SERVICES.map(s => s.id));
   const used = new Set([...src.matchAll(/svc(?:Interval|Timeout|Run|Enabled)\(\s*'([A-Za-z0-9_]+)'/g)].map(m => m[1]));
   const orphans = [...used].filter(id => !ids.has(id));

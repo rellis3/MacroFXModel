@@ -75,6 +75,11 @@ A pure move: no logic, name or wording changes in the same push. Each slice pass
   by another session's save at 00:36 (their copy still had the old lines). Staging only the move does not help: their next commit
   of the file would undo it. `move_slice.mjs --write` refuses while `git diff HEAD -- server.js` is not empty.
 
+- **Tests and scripts that read server.js as text** read `serverSource()` from `js/serverSource.js` (server.js plus every moved
+  module, listed in `SPLIT_MODULES`, which the move tool keeps). The full suite names any that still read server.js alone and
+  look for moved code: on 2027-01-01 `js/serviceFlags.test.mjs` (the MVE forward job's switch) and `js/deskPack.test.mjs`
+  (`/api/market-sense/last`).
+
 ## Progress
 
 | Date | Slice | Lines | Routes | Proof |

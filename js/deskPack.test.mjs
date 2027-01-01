@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { SPLIT_MODULES } from './serverSource.js';
+const SPLIT_FILES = ['server.js', ...SPLIT_MODULES];   // server.js and the sections the split moved out of it
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +65,7 @@ t('expandFeeds: swing-map and TDE only for the instruments those routes serve, i
 });
 
 t('every fixed feed path is a route server.js actually serves (catches a typo before it becomes a permanent gap)', () => {
-  const src = ['server.js', 'js/dailyReadRoutes.js', 'js/surfaceLabRoutes.js', 'js/eventOddsRoutes.js', 'js/ladderV2ShadowRoutes.js'].map(p => fs.readFileSync(path.join(root, p), 'utf8')).join('\n');
+  const src = [...SPLIT_FILES, 'js/dailyReadRoutes.js', 'js/surfaceLabRoutes.js', 'js/eventOddsRoutes.js', 'js/ladderV2ShadowRoutes.js'].map(p => fs.readFileSync(path.join(root, p), 'utf8')).join('\n');
   const banks = /app\.get\(`\/api\/\$\{key\}\/latest`/.test(src);
   for (const f of DESK_FEEDS) {
     const p = f.path.replace(/\?.*$/, '');

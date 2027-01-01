@@ -109,4 +109,9 @@ if (fs.existsSync(`js/${mod}.js`)) { console.error(`js/${mod}.js exists already`
 if (!WRITE) { console.log('dry run: nothing written (add --write)'); process.exit(0); }
 fs.writeFileSync(`js/${mod}.js`, out.replace(/\n/g, eol));
 fs.writeFileSync('server.js', next.join('\n'));
-console.log('written');
+// tests and scripts that read server.js as text read js/serverSource.js, which lists every moved module
+const SS = 'js/serverSource.js', MARK = '  // move_slice.mjs adds new modules above this line';
+const ss = fs.readFileSync(SS, 'utf8');
+if (!ss.includes(MARK)) { console.error(`${SS}: marker line missing, add js/${mod}.js to SPLIT_MODULES by hand`); process.exit(1); }
+if (!ss.includes(`'js/${mod}.js'`)) fs.writeFileSync(SS, ss.replace(MARK, `  'js/${mod}.js',\n${MARK}`));
+console.log('written (and listed in js/serverSource.js)');
