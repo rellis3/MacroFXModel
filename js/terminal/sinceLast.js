@@ -29,7 +29,7 @@ export async function build(range, now, { fetchJson = J, rows = [] } = {}) {
   const [A, B] = await Promise.all([pointAt(range.from, { fetchJson }), pointAt(now, { latest: true, fetchJson })]);
   if (!A || !B) return { ok: false, why: 'No saved snapshots were found for that span. The record only begins on 14 Nov 2026.' };
   if (A.point.ts >= B.point.ts) return { ok: false, why: 'The saved record has no earlier point than the latest, so there is nothing to compare yet.' };
-  const printed = printedBetween(rows, A.point.ts, B.point.ts), all = compare(A.point, B.point, { printed, rows }), items = rank(all);
+  const printed = printedBetween(rows, A.point.ts, B.point.ts), all = compare(A.point, B.point, { printed, rows }), /* a board the saver could not read is not a change in the markets: it sits under "smaller changes" */ items = rank(all.filter(x => !/^The latest saved snapshot has no /.test(x.title ?? '')));
   let span = null;
   try { const j = await fetchJson(q(A.point.ts, B.point.ts, Math.max(5, Math.round((B.point.ts - A.point.ts) / 60e3 / 40)), ['stress'])); span = (j.points ?? []).length; } catch { /* the count is optional */ }
   return { ok: true, a: A.point, b: B.point, early: A.early, items, cut: all.length - items.length, rest: [...all].filter(x => !items.includes(x)).sort((x, y) => y.weight - x.weight), span: spanText(A.point, B.point, A.early, span ?? 2), quiet: items.length ? '' : quietText(A.point, B.point) };
