@@ -10,6 +10,7 @@
 // A source that fails keeps its last good rows (KV official_calendar_v1) with the error beside them. Tested in js/core/officialCalendar.test.mjs.
 import { statFetch, URLS } from './officialStats.js';
 import { fromWall, wall } from '../releaseCadence.js';
+import { publishedAhead } from './publishedDates.js';
 
 export const KV_KEY = 'official_calendar_v1', REFRESH_MS = 12 * 36e5, RETRY_MS = 60 * 60e3, SOON_MS = 10 * 60e3, SOON_N = 6, AHEAD_DAYS = 60;
 const DAY = 864e5, fin = Number.isFinite;
@@ -66,17 +67,18 @@ export const SOURCES = [
   { id: 'abs', country: 'AU', label: 'Australian Bureau of Statistics release calendar', read: (get, now) => all(months(now).map(URLS.absCalendar), 'text', absEvents, get),
     map: [[/^Consumer Price Index, Australia/, ['CPI y/y', 'high']], [/^Labour Force, Australia$/, ['Employment Change', 'high'], ['Unemployment Rate', 'high']], [/^Wage Price Index/, ['Wage Price Index q/q', 'high']], [/National Income, Expenditure and Product/, ['GDP q/q', 'high']]] },
   { id: 'statsnz', country: 'NZ', label: 'Stats NZ release calendar', read: (get) => all([URLS.statsNzCalendar], 'text', icsEvents, get),
-    map: [[/^Consumers price index:.*quarter/i, ['CPI q/q', 'high']], [/^Consumers price index: \w+ \d{4}$/i, ['CPI m/m', 'high']], [/^Labour market statistics:.*quarter/i, ['Employment Change q/q', 'high'], ['Unemployment Rate', 'high']], [/^Gross domestic product:.*quarter/i, ['GDP q/q', 'high']], [/^Retail trade survey:/i, ['Retail Sales q/q', 'high']]] },
+    map: [[/^Consumers price index:.*quarter/i, ['CPI q/q', 'high']], [/^Consumers price index: \w+ \d{4}$/i, ['CPI m/m', 'high']], [/^Labour market statistics:.*quarter/i, ['Employment Change q/q', 'high'], ['Unemployment Rate', 'high']], [/^Gross domestic product:.*quarter/i, ['GDP q/q', 'high']], [/^Retail trade survey:/i, ['Retail Sales q/q', 'high']], [/^Building consents issued:/i, ['Building Consents m/m', 'low']], [/^Overseas merchandise trade:/i, ['Trade Balance', 'low']]] },
   { id: 'eurostat', country: 'EU', label: 'Eurostat release calendar', at: [11, 0], read: (get) => all([URLS.eurostatCalendar], 'text', icsEvents, get),
-    map: [[/^Flash estimate inflation euro area$/, ['CPI Flash Estimate y/y', 'medium'], ['Core CPI Flash Estimate y/y', 'medium']], [/^Unemployment$/, ['Unemployment Rate', 'medium']], [/^Preliminary flash estimate GDP/, ['Prelim Flash GDP q/q', 'medium']], [/^Flash estimate GDP and employment/, ['Flash GDP q/q', 'medium']]] },
+    map: [[/^Flash estimate inflation euro area$/, ['CPI Flash Estimate y/y', 'medium'], ['Core CPI Flash Estimate y/y', 'medium']], [/^Unemployment$/, ['Unemployment Rate', 'medium']], [/^Preliminary flash estimate GDP/, ['Prelim Flash GDP q/q', 'medium']], [/^Flash estimate GDP and employment/, ['Flash GDP q/q', 'medium']], [/^Retail trade$/, ['Retail Sales m/m', 'low']], [/^Industrial production$/, ['Industrial Production m/m', 'low']], [/^International trade in goods$/, ['Trade Balance', 'low']]] },
   { id: 'statjp-cpi', country: 'JP', label: 'Statistics Bureau of Japan CPI schedule', at: [8, 30], read: (get) => all([URLS.jpCpiSchedule], 'text', h => jpTable(h, { 1: 'CPI Japan', 3: 'CPI Tokyo' }), get),
     map: [[/^CPI Japan$/, ['National Core CPI y/y', 'medium']], [/^CPI Tokyo$/, ['Tokyo Core CPI y/y', 'medium']]] },
   { id: 'statjp-lfs', country: 'JP', label: 'Statistics Bureau of Japan labour force schedule', at: [8, 30], read: (get) => all([URLS.jpLabourSchedule], 'text', h => jpTable(h, { 1: 'Labour force' }), get), map: [[/^Labour force$/, ['Unemployment Rate', 'medium']]] },
+  { id: 'statjp-kakei', country: 'JP', label: 'Statistics Bureau of Japan household spending schedule', at: [8, 30], read: (get) => all([URLS.jpSpendingSchedule], 'text', h => jpTable(h, { 1: 'Household spending' }), get), map: [[/^Household spending$/, ['Household Spending y/y', 'low']]] },
   { id: 'esri', country: 'JP', label: 'Cabinet Office of Japan GDP schedule', at: [8, 50], read: (get) => all([URLS.jpGdpSchedule], 'text', jpGdp, get), map: [[/^GDP First$/, ['Prelim GDP q/q', 'medium']], [/^GDP Second$/, ['Final GDP q/q', 'low']]] },
   { id: 'ons', country: 'GB', label: 'ONS release calendar', read: (get) => all(['consumer price inflation', 'GDP', 'UK labour market', 'retail sales'].map(URLS.onsCalendar), 'json', onsEvents, get),
     map: [[/^Consumer price inflation, UK:/, ['CPI y/y', 'high'], ['Core CPI y/y', 'high']], [/^GDP monthly estimate, UK:/, ['GDP m/m', 'high']], [/^GDP first quarterly estimate, UK:/, ['Prelim GDP q/q', 'high']], [/^UK Labour Market:? \w+ \d{4}$/, ['Unemployment Rate', 'high'], ['Average Earnings Index 3m/y', 'high'], ['Claimant Count Change', 'high']], [/^Retail Sales[;,] Great Britain/i, ['Retail Sales m/m', 'high']]] },
   { id: 'statcan', country: 'CA', label: 'Statistics Canada release schedule', at: [8, 30], read: (get) => all([URLS.statcanSchedule], 'json', statcanEvents, get),
-    map: [[/^Labour Force Survey$/, ['Employment Change', 'high'], ['Unemployment Rate', 'high']], [/^Consumer Price Index$/, ['CPI m/m', 'high'], ['Median CPI y/y', 'high'], ['Trimmed CPI y/y', 'high']], [/^Gross domestic product by industry$/, ['GDP m/m', 'high']], [/^Retail trade$/, ['Retail Sales m/m', 'high']]] },
+    map: [[/^Labour Force Survey$/, ['Employment Change', 'high'], ['Unemployment Rate', 'high']], [/^Consumer Price Index$/, ['CPI m/m', 'high'], ['Median CPI y/y', 'high'], ['Trimmed CPI y/y', 'high']], [/^Gross domestic product by industry$/, ['GDP m/m', 'high']], [/^Retail trade$/, ['Retail Sales m/m', 'high']], [/^Canadian international merchandise trade$/, ['Trade Balance', 'low']]] },
   { id: 'bea', country: 'US', label: 'US Bureau of Economic Analysis schedule', read: (get) => all([URLS.beaSchedule], 'json', beaEvents, get),
     map: [[/^Gross Domestic Product$/, [gdpUS, 'high']], [/^Personal Income and Outlays$/, ['Core PCE Price Index m/m', 'high']]] },
   { id: 'us-omb', country: 'US', label: 'US government release schedule (Office of Management and Budget)', at: [8, 30], read: async () => usEvents(),
@@ -125,7 +127,7 @@ export async function officialCalendar({ kv = null, now = Date.now(), ...io } = 
   const bare = _mem.soon < SOON_N && SOURCES.some(s => !_mem.bySource[s.id]?.rows?.length);
   if (due && !_mem.p && now - _mem.tried > (bare ? SOON_MS : RETRY_MS)) { _mem.tried = now; _mem.soon++; _mem.p = refresh({ kv, now, held: _mem.bySource, ...io }).then(by => { _mem.bySource = by; }).finally(() => { _mem.p = null; }); }
   if (_mem.p && !Object.values(_mem.bySource).some(s => s.rows?.length)) await _mem.p;
-  return { rows: [...SOURCES.flatMap(s => (_mem.bySource[s.id]?.rows ?? []).filter(r => r.ms > now && r.ms <= now + AHEAD_DAYS * DAY)), ...swissAhead(now)],
+  return { rows: [...SOURCES.flatMap(s => (_mem.bySource[s.id]?.rows ?? []).filter(r => r.ms > now && r.ms <= now + AHEAD_DAYS * DAY)), ...swissAhead(now), ...publishedAhead(now, AHEAD_DAYS)],
     sources: SOURCES.map(s => ({ id: s.id, country: s.country, label: s.label, at: _mem.bySource[s.id]?.at ?? null, rows: _mem.bySource[s.id]?.rows?.length ?? 0, error: _mem.bySource[s.id]?.error ?? null })) };
 }
 export const _reset = () => Object.assign(_mem, { loaded: false, bySource: {}, tried: 0, soon: 0, p: null });

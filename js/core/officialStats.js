@@ -67,6 +67,7 @@ export const URLS = {
   eurostatCalendar: 'https://ec.europa.eu/eurostat/o/calendars/eventsIcal?theme=0&category=0',
   jpCpiSchedule: 'https://www.stat.go.jp/english/data/cpi/1582.html',
   jpLabourSchedule: 'https://www.stat.go.jp/english/data/roudou/1543.html',
+  jpSpendingSchedule: 'https://www.stat.go.jp/english/data/kakei/1562.html',
   jpGdpSchedule: 'https://www.esri.cao.go.jp/en/sna/kouhyou/kouhyou_top.html',
   onsCalendar: query => `https://api.beta.ons.gov.uk/v1/search/releases?limit=100&release-type=type-upcoming&query=${encodeURIComponent(query)}`,
   statcanSchedule: 'https://www150.statcan.gc.ca/n1/dai-quo/ssi/homepage/schedule-key_indicators-eng.json',
