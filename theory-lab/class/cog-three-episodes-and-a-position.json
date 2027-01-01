@@ -615,6 +615,7 @@
   },
   {
    "title": "March 2023: the bank",
+   "motion": "svb-trapped",
    "w": 800,
    "h": 450,
    "steps": [
@@ -731,6 +732,7 @@
   },
   {
    "title": "Forty-eight hours",
+   "motion": "svb-48-hours",
    "w": 800,
    "h": 450,
    "steps": [
