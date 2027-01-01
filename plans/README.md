@@ -19,6 +19,7 @@ lists any plan that is missing from this page.
 | Vol research | OWNER_DECISIONS rows from 2026-12-29 (reset to C.OG's multi-horizon surface) govern; record in `volatilityExhaustion/README.md`; `VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` | `VOL_EXHAUSTION_RUNBOOK.md`, `vol-layer/`, `EXHAUSTION_TRADING_SYSTEM_PLAN.md` |
 | Gold line system | `JORDAN_STEPS.md` | `GOLD_CONTINUATION_PARKED.md` (parked) |
 | Levels | `LEVEL_ENGINE_ROADMAP.md` | `LEVEL_REGISTRY_V1.md` |
+| Auction-market systems (13 untested ideas) | `AUCTION_PLAYBOOK.md` | |
 | Research process | `RESEARCH_REGISTER.md`, `MISC_STUDIES.md`, `RESEARCH_QA_PRECISION.md` | `RESEARCH_QA_SWEEP.md`, `RESEARCH_ROOMS.md`, `RESEARCH_OPPORTUNITY_ENGINE.md`, `PAPER_LIBRARY.md`, `MACRO_DIRECTION_RESEARCH_PROPOSAL.md`, `FORECAST_INFORMATION_ROADMAP.md` |
 | Market stats, multiverse | `MARKET_STATS_BOOK.md`, `MULTIVERSE_ENGINE.md` | `MARKET_STATE_ENGINE_PLAN.md` |
 | Helix (videos, Letter, podcast) | `HELIX_PROGRAMME_MAP.md`, `HELIX_IMPROVEMENTS.md` | `NEWSLETTER_MAGAZINE.md`, `NEWSLETTER_TERMINAL_V2.md`, `DESK_ANALYST_PIPELINE.md` |
