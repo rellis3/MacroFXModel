@@ -1,0 +1,17 @@
+EURUSD: 9064 rows, 2269 sessions 2017-10-02..2026-07-02; big rest-of-session {600: 19.6, 720: 20.1, 840: 18.5, 960: 15.7}  20s
+EURUSD: control walk-forward 5959 test rows  24s
+EURUSD: doses {'0.3': {'lambda': 0.0468, 'in_sample_add_pct': 0.299}, '0.6': {'lambda': 0.0685, 'in_sample_add_pct': 0.6}, '1.0': {'lambda': 0.09, 'in_sample_add_pct': 0.998}}  31s
+EURUSD draw 1/100: placebo -0.1197 pass False; +0.3: -0.0497 False; +0.6: 0.1839 False; +1.0: 0.5233 False  55s
+EURUSD draw 2/100: placebo 0.0992 pass False; +0.3: -0.1478 False; +0.6: -0.1489 False; +1.0: 0.0657 False  76s
+EURUSD draw 3/100: placebo -0.5618 pass False; +0.3: -0.6016 False; +0.6: -0.5693 False; +1.0: -0.1367 False  98s
+EURUSD draw 10/100: placebo 0.1199 pass False; +0.3: 0.3636 False; +0.6: 0.6493 False; +1.0: 0.9935 True  282s
+EURUSD draw 20/100: placebo -0.2435 pass False; +0.3: 0.4516 False; +0.6: 0.8803 False; +1.0: 1.3253 True  456s
+EURUSD draw 30/100: placebo 0.0475 pass False; +0.3: 0.0864 False; +0.6: 0.3208 False; +1.0: 0.7155 False  658s
+EURUSD draw 40/100: placebo -0.2334 pass False; +0.3: -0.0299 False; +0.6: 0.0221 False; +1.0: 0.0332 False  859s
+EURUSD draw 50/100: placebo -0.2625 pass False; +0.3: -0.249 False; +0.6: -0.1147 False; +1.0: 0.1409 False  1036s
+EURUSD draw 60/100: placebo -0.0754 pass False; +0.3: 0.0847 False; +0.6: 0.222 False; +1.0: 0.5579 False  1246s
+EURUSD draw 70/100: placebo -0.183 pass False; +0.3: -0.0317 False; +0.6: 0.3082 False; +1.0: 0.5678 False  1415s
+EURUSD draw 80/100: placebo -0.0301 pass False; +0.3: -0.0272 False; +0.6: 0.167 False; +1.0: 0.3448 False  1542s
+EURUSD draw 90/100: placebo -0.0931 pass False; +0.3: -0.0934 False; +0.6: 0.1326 False; +1.0: 0.2149 False  1727s
+EURUSD draw 100/100: placebo -0.2716 pass False; +0.3: -0.088 False; +0.6: 0.0607 False; +1.0: 0.6376 False  1913s
+EURUSD: done {'placebo': {'pass_rate': 0.0, 'mean_add': -0.1641, 'sd_add': 0.1943, 'mean_ci_width': 0.8424}, '0.3': {'pass_rate': 0.01, 'mean_add': -0.0634, 'sd_add': 0.2674, 'mean_ci_width': 1.0679}, '0.6': {'pass_rate': 0.0, 'mean_add': 0.0688, 'sd_add': 0.3342, 'mean_ci_width': 1.2964}, '1.0': {'pass_rate': 0.06, 'mean_add': 0.3028, 'sd_add': 0.4185, 'mean_ci_width': 1.5935}}  1913s
