@@ -280,7 +280,7 @@ function drawChain() {
   // PLAIN WORDS FIRST (owner, 2026-12-30/31; js/terminal/chainPlain.js): what is working together, what is not and why, then the diagram; every figure and note is the fold under it
   const keep = [...box.querySelectorAll('details[data-keep][open]')].map(d => d.dataset.keep); if (box.querySelector('[data-keep="chain-more"]')) C.moreOpen = keep.includes('chain-more');
   if (!document.getElementById('cpl-css')) { const st = document.createElement('style'); st.id = 'cpl-css'; st.textContent = CPL.CSS; document.head.appendChild(st); }
-  const mapOpen = box.querySelector('[data-cgmap]')?.open ?? !matchMedia('(max-width: 700px)').matches;   // on a phone the map is cut off at the side, so the two lists lead and the map is one press away
+  const mapOpen = C.mapTouched ? box.querySelector('[data-cgmap]')?.open ?? true : !matchMedia('(max-width: 700px)').matches;   // on a phone the map is cut off at the side, so the two lists lead and the map is one press away
   box.innerHTML = `<div class="tt-head"><span class="lbl">How the markets are working together</span><span class="r">${pills}</span></div>
 ${dayWords(CPL.storyHtml(CPL.chainStory(links, win, usual, win === 'live' || +win === 1 ? NS.items && { cad: tariffOn(globalThis.deskStoryInputs?.()?.official, 'CAD', Date.now()), apart: win === 'live' ? ruledOutLinks(globalThis.deskStoryInputs?.()) : [], tariff: NS.items.some(x => Date.now() - x.ms < 864e5 && /\bcopper\b/i.test(x.title) && /\btariffs?\b/i.test(x.title)), war: NS.items.some(x => Date.now() - x.ms < 864e5 && (x.read?.tier ?? x.tier ?? 9) <= 2 && /\b(strikes?|attacks?|houthis?|iran|war|missiles?)\b/i.test(x.title)) } : null)), globalThis.liveLayer?.payload?.())}
 <details class="tdy-n" data-cgmap${mapOpen ? ' open' : ''}><summary>The map of these links</summary><div class="cg-wrap" id="tt-cg">${CB.chainSvg(links, { win, nodeSel: C.nodeSel, linkSel: C.linkSel, showQuiet: C.showQuiet })}</div></details>
@@ -296,6 +296,7 @@ ${linksList(links)}
 ${CSV.breakingHtml(C.stats, h)}
 <p class="tt-note">The arrows are the textbook's order, drawn by hand. Our own lead and lag test finds nearly every link moves on the same day, so an arrow is not proof that one market moved the other; tap a link for its measured correlation. It does not predict: yields → FX forward coupling is a banked null here, and none of these links is a validated forward signal. 5D and 20D count sessions (trading days) on a daily series, and each link compares both ends over the same dates. Floors are set for 20 sessions and scaled by √(sessions/20) on shorter windows (an assumption, not a test).</p></details>`;
   for (const k of keep) box.querySelector(`details[data-keep="${k}"]`)?.setAttribute('open', '');
+  box.querySelector('[data-cgmap] > summary')?.addEventListener('click', () => { C.mapTouched = true; });
 }
 
 /** A change row in plain order: a chain link names the days it is counted over in its title (it sat beside Thursday's reason as if it denied it, 1 Jan 2027); a stress tile says before, then now. */

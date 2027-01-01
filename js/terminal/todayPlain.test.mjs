@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, plainWhyHtml, whyShort, oneLine } from './todayPlain.js';
+import { displayFacts, shutToday, brief, briefHtml, howItFits, moreHtml, plainLean, plainWhy, plainWhyHtml, whyShort, oneLine } from './todayPlain.js';
 const x = o => ({ ccy: 'JPY', move: 'Strong today, flat over the week', dir: 1, facts: [], head: null, text: 'Full text (29 Dec).', fit: '', next: '', ...o });
 test('no fact on the side of the move is said as no clear reason, never filled in', () => {
   const t = plainWhy(x({ facts: [{ k: 'rates', side: -1, span: 'month' }, { k: 'mood', side: -1 }], head: { title: 'Yen gains as Japan warns of intervention', src: 'FXStreet', ms: 0 } }));
