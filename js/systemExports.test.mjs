@@ -6,7 +6,7 @@ import path from 'node:path';
 import { normaliseTrades, toolkitCsv, terminalCsv, parseTerminalCsv, tearsheet, systemFiles, london, TERMINAL_HEADER, expectedShape, drawdownProbabilities, monthlyGrid, outlierSensitivity } from './systemExports.js';
 import { writeSystemOutputs } from '../scripts/systems/writeSystemOutputs.mjs';
 let n = 0; const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
-const FIX = new URL('../tests/fixtures/system_exports/', import.meta.url), fx = f => readFileSync(new URL(f, FIX), 'utf8');
+const FIX = new URL('../tests/fixtures/system_exports/', import.meta.url), fx = f => readFileSync(new URL(f, FIX), 'utf8').replace(/\r\n/g, '\n');   // a Windows checkout turns the fixtures to CRLF; the writer's output is LF
 const { trades } = normaliseTrades(JSON.parse(fx('trades.json')).trades);
 
 await t('the CSVs match the fixtures (the Python writer is checked against the same files)', () => {

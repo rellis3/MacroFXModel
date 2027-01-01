@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const src = readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../server.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');   // same on a Windows (CRLF) checkout
 
 test('the routing is loaded at boot', () => {
   assert.match(src, /^_loadAiOverride\(\)\.catch\(/m);

@@ -64,7 +64,7 @@ export function manifestItems(csv) {
  * text up to the next numbered heading or chapter. "Generalities" sections are not strategies and are skipped.
  */
 export function parse151(md, { maxChars = 6000 } = {}) {
-  const lines = String(md ?? '').split('\n'), out = [];
+  const lines = String(md ?? '').replace(/\r\n?/g, '\n').split('\n'), out = [];   // a Windows checkout has CRLF: read it the same
   let chapter = null, cur = null, started = false;
   const close = () => { if (cur) { cur.text = cur.lines.join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, cur.whole ? 3000 : maxChars); delete cur.lines; delete cur.whole; if (!/^generalities$/i.test(cur.name) && cur.text.length > 80) out.push(cur); cur = null; } };
   for (const l of lines) {
