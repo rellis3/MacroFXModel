@@ -143,16 +143,18 @@ export function buildLiveNodes({ markets = {}, yields = {}, tipsLast = null }) {
 /**
  * Page side: the live node map on top of the page's last-print values. A node with no live price keeps its 1-day
  * last-print value tagged basis 'last-print' (shown dated, never judged live).
+ * `session` ('YYYY-MM-DD', only while the market is shut): the final session on screen. A daily figure OF that day measures the same day as the prices beside it, so it is tagged
+ * 'session close' and judged (1 Jan 2027: the two-year had risen 15bp on Thursday and sat grey beside a dollar that rose with it). An older figure stays a last print.
  */
-export function mergeLive(liveNodes, printVals) {
-  const out = {};
+export function mergeLive(liveNodes, printVals, { session = null } = {}) {
+  const out = {}, same = v => !!session && v?.delta != null && String(v.asOf ?? '').slice(0, 10) === session;
   for (const [k, v] of Object.entries(printVals ?? {})) {
     if (liveNodes?.[k]) continue;
-    out[k] = v ? { ...v, basis: 'last-print' } : null;
+    out[k] = v ? { ...v, basis: same(v) ? 'session close' : 'last-print' } : null;
   }
   for (const [k, v] of Object.entries(liveNodes ?? {})) {
     // an official-close node (the bond CFD feed stopped) is not live: keep the page's own print if it has one, tagged last-print with the reason
-    if (v?.official) { const p = printVals?.[k]; out[k] = p ? { ...p, basis: 'last-print', note: v.basis } : { ...v, basis: 'last-print', note: v.basis }; continue; }
+    if (v?.official) { const p = printVals?.[k]; if (same(p) || same(v)) { out[k] = { ...(same(p) ? p : v), basis: 'session close', note: v.basis }; continue; } out[k] = p ? { ...p, basis: 'last-print', note: v.basis } : { ...v, basis: 'last-print', note: v.basis }; continue; }
     out[k] = v;
   }
   return out;

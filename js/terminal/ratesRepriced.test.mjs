@@ -81,8 +81,8 @@ test('what the 10-year is made of: the stored parts only, each split dated, a se
   const P = parts(ry, tp);
   assert.equal(P.inflation.real + P.inflation.breakeven, 5.07); assert.equal(+(P.expectation.expected + P.expectation.premium).toFixed(2), 5.04);
   const S = sentences(P);
-  assert.match(S[0], /5\.07% is 2\.89% real yield plus 2\.18% expected inflation\. Over 20 sessions it moved \+14bp: \+11bp in the real yield, \+3bp in expected inflation\. .*94th percentile.*10th\./);
-  assert.match(S[1], /0\.90% is the term premium.*\+5bp over 20 sessions and \u221215bp over 60, the 96th percentile of five years\./);
+  assert.match(S[0], /5\.07% is 2\.89% real yield plus 2\.18% expected inflation\. Over 20 sessions it moved \+0\.14 points: \+0\.11 points in the real yield, \+0\.03 points in expected inflation\. .*94th percentile.*10th\./);
+  assert.match(S[1], /0\.90% is the term premium.*\+0\.05 points over 20 sessions and \u22120\.15 points over 60, the 96th percentile of five years\./);
   const h = tenYearHtml(P);
   assert.match(h, /What the US 10-year is made of/); assert.match(h, /29 Dec/); assert.match(h, /24 Dec/); assert.match(h, /a description/);
   assert.equal(tenYearHtml(parts(null, null)), '');

@@ -183,7 +183,7 @@ test('fold lines: a feed that has not landed gives no line, a landed one gives i
   assert.deepEqual(Object.values(foldLines({}, {})).filter(Boolean), []);
   const E = { 'rates-board': { slopes: [{ k: '2s10s', bp: 61, asOf: '2026-12-28' }] }, 'term-premium': { ok: true, value: 0.72, chg20d: null, pctile5y: 91 } };
   const l = foldLines(E, {});
-  assert.match(l.usslopes, /2s10s .*61.*28 Dec/);
+  assert.match(l.usslopes, /ten years pays 0\.61 points more than two.*28 Dec/);
   assert.match(l.termprem, /0\.72% of the 10-year/);
   for (const v of Object.values(l)) assert.doesNotMatch(String(v), /NaN|undefined|null/);
 });

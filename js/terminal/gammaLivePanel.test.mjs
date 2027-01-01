@@ -44,7 +44,7 @@ test('what the browser remembers is cleaned; prices read at the market\'s precis
 test('the line over the chart names the live price and the price the gamma state was read at, with its time', () => {
   const g = { state: 'long', price: 7427.9, priceAt: Date.UTC(2026, 11, 28, 14, 5) };
   assert.equal(statLine(7425.8, 1, g, true), 'live price 7425.8 · dealers estimated long gamma, read at 7427.9 (14:05 London)');
-  assert.match(statLine(7425.8, 1, g, false), /^last price 7425\.8/);
+  assert.equal(statLine(7425.8, 1, g, false), "dealers estimated long gamma, read at 7427.9 (14:05 London)");   // shut: one last price, at the top of the tab
   assert.equal(statLine(50524.4, 1, { state: null, why: 'only 40 contracts are open' }), 'live price 50524.4 · no gamma read: only 40 contracts are open');
   assert.equal(statLine(null, 1, null), '');
 });

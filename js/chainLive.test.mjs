@@ -132,5 +132,10 @@ console.log('[bond CFD feed stopped: official closes only]');
   ok('page: with no print of its own it keeps the official close, still last-print', merged.us10y.basis === 'last-print' && merged.us10y.last === 4.1);
 }
 
+{ // the final session of a shut market: a daily figure of that day is judged beside the prices; an older one stays a last print
+  const m = mergeLive({ us2y: { official: true, delta: 15, last: 4.98, asOf: '2026-12-31T20:30:00Z', basis: 'official close' } }, { real: { delta: 11, last: 3.01, asOf: '2026-12-31' }, tp10: { delta: 0, last: 0.9, asOf: '2026-12-24' } }, { session: '2026-12-31' });
+  ok('session close judged, older stays last print', m.us2y.basis === 'session close' && m.us2y.delta === 15 && m.real.basis === 'session close' && m.tp10.basis === 'last-print');
+  ok('without a shut session nothing changes', mergeLive({}, { real: { delta: 11, asOf: '2026-12-31' } }).real.basis === 'last-print');
+}
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);

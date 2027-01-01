@@ -111,3 +111,11 @@ test('no gamma read says why and for which book; one expiry is singular; no inte
   assert.match(c[4].words, /40 calls over 1 expiry\./);
   assert.doesNotMatch(readHtml(c), /OI Lab/);
 });
+
+test('each card opens on its answer in words; the figures are one press below', () => {
+  const c = readCards(BOOK, { id: 'NQ' }), html = readHtml(c);
+  assert.equal(c[0].answer, 'About 1.7% either way'); assert.match(c[2].plain, /would turn short below 27600\.0/); assert.equal(c[4].answer, 'More calls than puts'); assert.match(c[4].plain, /^1\.2 calls for every put\./);
+  assert.equal(c[1].answer, 'Both are in reach'); assert.equal(c[5].answer, 'Protection against a rise');
+  assert.ok(html.indexOf('The figures behind the six answers') > html.indexOf('Protection against a rise')); assert.match(html, /\+1\.40/);
+  for (const x of c) assert.doesNotMatch(`${x.answer} ${x.plain}`, /undefined|NaN|\bbuy\b|\bsell\b/);
+});

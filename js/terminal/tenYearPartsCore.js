@@ -10,7 +10,14 @@ const fin = v => typeof v === 'number' && Number.isFinite(v);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = d => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(d ?? '')); return m ? `${+m[2]} ${MON[+m[1] - 1]}` : ''; };
-const bp = v => (!fin(v) ? '' : `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(Math.round(v))}bp`);
+// in points, like every sentence of the page (site review 31 Dec 2026: bp is a word a reader has to translate)
+const bp = v => (!fin(v) ? '' : Math.abs(Math.round(v)) === 0 ? 'no change' : `${v > 0 ? '+' : '\u2212'}${(Math.abs(Math.round(v)) / 100).toFixed(2)} points`);
+/** The card's answer in one or two sentences. */
+export function plain(P) {
+  const i = P?.inflation; if (!i || !fin(i.nominal)) return '';
+  const a = Math.abs(i.realBp ?? 0), b = Math.abs(i.breakevenBp ?? 0), big = fin(i.realBp) && fin(i.breakevenBp) ? (Math.max(a, b) < 5 ? ' Neither part has moved much in a month.' : a >= 2 * b ? ` Over the past month the move was nearly all in the first part, ${i.realBp > 0 ? 'up' : 'down'} ${(a / 100).toFixed(2)}.` : b >= 2 * a ? ` Over the past month the move was nearly all in the second part, ${i.breakevenBp > 0 ? 'up' : 'down'} ${(b / 100).toFixed(2)}.` : ' Both parts moved over the past month.') : '';
+  return `The US pays ${i.nominal.toFixed(2)}% for ten years: ${i.real.toFixed(2)} is what lenders earn after inflation, and ${i.breakeven.toFixed(2)} is the inflation they expect.${big}`;
+}
 const ord = n => { const v = Math.round(n), s = ['th', 'st', 'nd', 'rd'], t = v % 100; return `${v}${s[(t - 20) % 10] ?? s[t] ?? s[0]}`; };
 
 /**
@@ -48,8 +55,8 @@ export function html(P) {
   return `<div class="card typ-card"><style>${CSS}</style><div class="ch"><span class="lbl">What the US 10-year is made of</span><span class="r muted">two ways to split the same yield \u00b7 the three boards below hold the detail \u00b7 a description</span></div>
 ${i ? bar('After inflation', i.asOf, [{ name: 'real yield', v: i.real, cls: 'typ-a', chg: fin(i.realBp) ? `${bp(i.realBp)} in ${i.prints ?? 20} sessions` : '', tip: 'the 10-year inflation-protected Treasury yield' }, { name: 'expected inflation', v: i.breakeven, cls: 'typ-b', chg: fin(i.breakevenBp) ? bp(i.breakevenBp) : '', tip: 'the 10-year breakeven' }], i.nominal) : ''}
 ${e ? bar('By expectation', e.asOf, [{ name: 'expected short rates', v: e.expected, cls: 'typ-c', tip: 'the average short rate expected over ten years (model estimate)' }, { name: 'term premium', v: e.premium, cls: 'typ-d', chg: fin(e.chg20) ? `${bp(e.chg20)} in 20 sessions` : '', tip: 'the extra yield for holding a 10-year bond rather than rolling short ones (model estimate)' }], e.nominal) : ''}
-${say.map(s => `<p class="typ-say">${esc(s)}</p>`).join('')}
-<p class="muted typ-note">The two bars can carry different dates: each is the last day its source published, shown on the bar. The term premium is a model estimate (Kim and Wright, Federal Reserve), not a traded price.</p></div>`;
+<p class="typ-say" style="font-size:14.5px">${esc(plain(P))}</p><details class="muted" style="font-size:12.5px"><summary>The same two splits in full</summary>${say.map(s => `<p class="typ-say">${esc(s)}</p>`).join('')}
+<p class="muted typ-note">The two bars can carry different dates: each is the last day its source published, shown on the bar. The term premium is a model estimate (Kim and Wright, Federal Reserve), not a traded price.</p></details></div>`;
 }
 
 /** Scoped to the card (.typ-); theme tokens only. */

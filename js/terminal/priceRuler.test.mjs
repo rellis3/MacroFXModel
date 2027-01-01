@@ -10,3 +10,7 @@ test('inside, been outside, and outside are told apart', () => {
 test('the picture explains the dealers in words and keeps the full sentences', () => {
   const h = rulerHtml({ r: rulerOf(D), name: 'Gold', px: v => v.toFixed(1), dealers: 'short', crowd: 'Big funds are net long.', say: [{ key: 'far', text: 'Going by option prices' }] }); assert.match(h, /short gamma/); assert.match(h, /Going by option prices/); assert.match(h, /behaved no differently/); assert.ok(!/—/.test(h)); assert.equal(rulerHtml({ r: null }), '');
 });
+test('a shut market is said in the past: where the day ended against what options expected', () => {
+  const r = rulerOf({ now: 3576, open: 3521, hi: 3590, lo: 3510, pct: 1.62, pins: [] });
+  assert.match(rulerSay(r, 'Gold', true), /It ended up 1\.56%, just inside that stretch, after going beyond it during the day\.$/); assert.doesNotMatch(rulerSay(r, 'Gold', true), /today|now/);
+});

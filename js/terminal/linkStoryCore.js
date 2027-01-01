@@ -133,7 +133,7 @@ export function sinceYesterday(i) {
   if (Array.isArray(i.cal)) out.push({ k: 'Next 24 hours', items: nx.map(r => `${r.ccy} ${r.event}, ${when(r.ms)}.`), none: 'No high-impact release.' });
   return out;
 }
-export const sinceHtml = rows => (!rows?.length ? '' : `<div class="card lnk"><div class="lnk-h"><span class="lbl">What is new since yesterday</span><span class="chip">description, not a forecast</span></div>${rows.map(r => `<div class="lnk-r"><span class="lnk-k">${esc(r.k)}</span><div>${r.items.length ? r.items.map(esc).join('<br>') : `<span class="muted">${esc(r.none)}</span>`}</div></div>`).join('')}</div>`);
+export const sinceHtml = rows => (!rows?.length ? '' : `<div class="card lnk"><div class="lnk-h"><span class="lbl">What is new since yesterday</span><span class="chip">description, not a forecast</span></div>${rows.map(r => `<div class="lnk-r"><span class="lnk-k">${esc(r.k)}</span><div>${r.k === 'Why' && r.items.length > 1 ? `<details class="lnk-why" data-keep="changed-why"><summary>Why the strongest and weakest moved, in the same words as Currencies</summary>${r.items.map(esc).join('<br>')}</details>` : r.items.length ? r.items.map(esc).join('<br>') : `<span class="muted">${esc(r.none)}</span>`}</div></div>`).join('')}</div>`);
 
 // ── the deep dive's digest: what in these cards is out of the ordinary for this market ──
 /** o = storyInputs plus { inst, name, legs, fv: /api/fair-value, skew: /api/options-skew }. -> { odd: [text], usual: [text] } */

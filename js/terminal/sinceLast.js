@@ -52,7 +52,9 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
   if (doc.body.dataset) doc.body.dataset.slMounted = '1';
   // the morning range starts at the book's own publication time (the page sets deskBookAt once the desk run has loaded)
   const bookAt = () => { const v = Date.parse(win.deskBookAt?.() ?? ''); return Number.isFinite(v) ? v : null; };
-  const lastLook = readLastLook(store), st = { ranges: ranges(now(), lastLook, bookAt()), range: null, res: null, loading: false, error: null }; st.range = st.ranges[0].id;
+  const lastLook = readLastLook(store), st = { ranges: ranges(now(), lastLook, bookAt()), range: null, res: null, loading: false, error: null }; // a shut market has nothing in its last hour: open on the day
+  const first = () => (win.deskStoryInputs?.()?.live?.open === false && st.ranges.some(r => r.id === '24h') ? '24h' : st.ranges[0].id);
+  st.range = first();
   const stamp = () => writeLastLook(now(), store);
   win.addEventListener?.('pagehide', stamp); doc.addEventListener?.('visibilitychange', () => { if (doc.visibilityState === 'hidden') stamp(); });
   let rows = null;
@@ -73,12 +75,12 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
     // under the plain list of what is new in the markets: snapshots of the site come second (31 Dec 2026)
     const top = root.querySelector('[data-new-since]'), html = cardHtml({ ...st, loading: !st.res && !st.error });
     if (top) top.insertAdjacentHTML('afterend', html); else root.insertAdjacentHTML('afterbegin', html);
-    if (!st.res && !st.error && !st.loading) run(st.range);
+    if (!st.res && !st.error && !st.loading) { st.range = first(); run(st.range); }
   }
   let sched = false; const schedule = () => { if (!sched) { sched = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(() => { sched = false; decorate(); }); } };
   const root0 = doc.getElementById('changed'), obs = win.MutationObserver ? new win.MutationObserver(schedule) : null; obs?.observe?.(root0 ?? doc.body, { childList: true, attributes: !!root0, attributeFilter: ['hidden'] });
   const onClick = e => { const b = e.target.closest?.('[data-sl-r]'); if (b) run(b.dataset.slR); };
-  win.addEventListener?.('deskasof', () => { st.res = null; st.error = null; st.ranges = ranges(now(), lastLook, bookAt()); st.range = st.ranges[0].id; doc.querySelector('[data-sl-card]')?.remove(); schedule(); });
+  win.addEventListener?.('deskasof', () => { st.res = null; st.error = null; st.ranges = ranges(now(), lastLook, bookAt()); st.range = first(); doc.querySelector('[data-sl-card]')?.remove(); schedule(); });
   doc.addEventListener('click', onClick);
   decorate();
   // read again every five minutes while the tab is on screen: the card kept the comparison made when the page was opened (2026-12-30)

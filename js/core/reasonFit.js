@@ -36,7 +36,7 @@ export function shapeOf(ccy, markets, dir) {
   let i = s.length - 2; while (i > 0 && (net - s[i][1]) * dir < SHARE * Math.abs(net)) i--;
   const run = (net - s[i][1]) * dir; let j = i + 1; while (j < s.length - 1 && (s[j][1] - s[i][1]) * dir < DONE * run) j++;
   const V = Object.entries(c.vs), same = V.filter(([, v]) => v * dir > 0.01).map(([k]) => k), end = s.at(-1)[0], us = c.vs.USD;
-  return { dir, net, s, since: s[i][0], till: s[j][0], end, same, n: V.length, broad: same.length >= BROAD, late: end - s[i][0] <= 1.6 * H && end - s[0][0] >= 5 * H, againstUsd: ccy !== 'USD' && fin(us) && us * dir <= -0.05 };
+  return { dir, net, s, since: s[i][0], till: s[j][0], end, same, n: V.length, broad: same.length >= BROAD, late: end - s[i][0] <= 1.6 * H && end - s[0][0] >= 5 * H, againstUsd: ccy !== 'USD' && fin(us) && us * dir <= -0.05, levelUsd: ccy !== 'USD' && fin(us) && Math.abs(us) < 0.1 && us * dir > -0.05 };
 }
 /** Did a driver move while the currency did? s = its series, side = the way it moved over the day (+1, -1). true / false / null (cannot test). */
 export function timed(shape, s, side) {

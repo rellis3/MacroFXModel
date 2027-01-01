@@ -26603,7 +26603,7 @@ async function _ustBefore() {
   const today = _dpLondonDate(Date.now()), end = (await _y2Read().catch(() => null))?.byCcy?.USD?.last?.date;
   return end && Date.parse(today) - Date.parse(end) <= 6 * 864e5 ? new Date(Date.parse(`${end}T12:00:00Z`) + 864e5).toISOString().slice(0, 10) : today;      // a y2 store that has stopped must not hold the rest back
 }
-function _ustMovedOn() { _rates.at = 0; _drillBundle.at = 0; _rrdCache = { at: 0, body: null }; delete _mb.yields; delete _mb.worldmon; _vixTopUp().catch(e => console.warn('[FRED] top-up after a new Treasury day:', e.message)); }
+function _ustMovedOn() { _rates.at = 0; _drillBundle.at = 0; _rrdCache = { at: 0, body: null }; for (const k of Object.keys(_mb)) if (/^(yields|worldmon|curveboard|regimeboard|replaycurve\d+)$/.test(k)) delete _mb[k]; _vixTopUp().catch(e => console.warn('[FRED] top-up after a new Treasury day:', e.message)); }
 async function _vixNewest(id, rows) {
   if (!rows?.length) return rows;
   const ust = _UST_FRED[id];      // the US yields: the Treasury's own newer prints, the rule _vixTopUp applies to the history cache (site review, 2026-12-27)
