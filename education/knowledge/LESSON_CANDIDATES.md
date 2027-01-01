@@ -39,3 +39,4 @@ Sources: [concept vs strategy](../intake/technical/matfinog/2026-12-20-concept-v
 [market makers](../intake/technical/matfinog/2026-12-20-market-makers-exposed.md),
 [turtles](../intake/technical/matfinog/2026-12-20-turtles-simple-strategy.md)
 - 2026-12-23 Quant Guild: dice market making (mid = expectation, spread = edge, too wide = no fills) as the on-ramp to option pricing; add adverse selection and the "118,000 trades to see a 0.13 edge on a 14.23 call" example. [note](../intake/technical/quant-guild/2026-12-23-full-course-8h.md)
+- 2027-01-01 Jessinskip: four markets, four questions (stocks = mood, Treasuries = demands, options = uncertainty, prediction markets = expectations), an opener for "How Markets Talk to Each Other". Must add a worked day, breakeven vs real yield for the "why", and the right order for Fed hikes and a flat curve (she reverses it). [note](../intake/informational/jessinskip/2027-01-01-four-markets-one-puzzle.md)
