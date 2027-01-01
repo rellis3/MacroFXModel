@@ -81,6 +81,8 @@ test('buildRows joins the sources, shows nothing invented for a market a source 
   const shut = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc: { tiles: [{ sym: 'EURUSD', ratio: 1.2, clock: { mode: 'last', used: 1.12, date: '2026-12-18' } }] }, ru, now, closed: true })[0];
   assert.equal(shut.used, 0.79); assert.equal(shut.usedMode, 'last'); assert.equal(shut.usedOf.forecastDate, '2026-12-22');
   const alone = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc: { tiles: [{ sym: 'EURUSD', ratio: 1.2, clock: { mode: 'last', used: 1.12, date: '2026-12-18' } }] }, now, closed: true })[0]; assert.equal(alone.used, 1.12); assert.equal(alone.usedOf.forecastDate, '2026-12-18');
+  // the core's route did not answer: the live layer's copy of the same figure, never the older definition
+  const down = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc: { tiles: [{ sym: 'EURUSD', ratio: 1.2, clock: { mode: 'last', used: 1.75, date: '2026-12-18' } }] }, live: { EURUSD: { last: 1.05, rangeUsed: 1.47, rangeUsedOf: { forecastDate: '2026-12-31', basis: 'qlike' } } }, now, closed: true })[0]; assert.equal(down.used, 1.47); assert.equal(down.usedOf.forecastDate, '2026-12-31');
   assert.ok(rows[0].chgPct > 0.9 && rows[0].chgPct < 0.92);
   assert.equal(buildRows({ items: ['NQ'], now: 1 })[0].last, null, 'no bars = no price');
 });

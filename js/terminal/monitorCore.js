@@ -176,8 +176,9 @@ export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, 
   return (items ?? []).map(inst => {
     const b = bars[inst], lc = lastAndChange(b?.bars), t = tiles.get(inst);
     // RANGE USED: the core's row, open or shut: while the markets are shut it holds the last session's own figure. Until 1 Jan 2027 a shut market fell back to the vol clock, which divides by the older
-    // fitted line, so Monitor said 175% where Pair said 147%. The vol clock is read only for a market the core does not hold.
-    const live = ru?.markets?.[inst] ?? null, last = t?.clock?.mode === 'last' && fin(t.clock.used) ? t.clock : null;
+    // fitted line, so Monitor said 175% where Pair said 147%. When the core's route does not answer, the live layer's copy
+    // of the SAME figure stands in (the page showed 175% again the moment that request failed). The vol clock is read only for a market neither of them holds.
+    const lr = liveM?.[inst], core = ru?.markets?.[inst] ?? null, live = fin(core?.used) ? core : fin(lr?.rangeUsed) ? { used: lr.rangeUsed, forecastDate: lr.rangeUsedOf?.forecastDate ?? null, basis: lr.rangeUsedOf?.basis ?? null } : core, last = !core && !lr && t?.clock?.mode === 'last' && fin(t.clock.used) ? t.clock : null;
     const used = live && fin(live.used) ? +live.used : last ? +last.used : null;
     const usedMode = live && fin(live.used) ? (closed ? 'last' : 'live') : last ? 'last' : null;
     const ev = nextEventFor(inst, events, now, impact);
