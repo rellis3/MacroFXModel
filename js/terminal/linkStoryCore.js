@@ -152,6 +152,7 @@ export function deepDigest(o) {
 export const digestHtml = (d, name) => (!d || (!d.odd.length && !d.usual.length) ? '' : `<div class="card lnk"><div class="lnk-h"><span class="lbl">What is out of the ordinary here</span><span class="chip">description, not a forecast</span></div>${d.odd.length ? d.odd.map(t => `<p class="lnk-say" style="margin:8px 0 0">${esc(t)}</p>`).join('') : `<p class="lnk-say">Nothing in these cards is unusual for ${esc(name)} today.</p>`}${d.usual.length ? `<p class="muted lnk-n">Ordinary: ${esc(d.usual.join(' '))}</p>` : ''}<p class="muted lnk-n">The cards below hold the detail.</p></div>`);
 
 export const CSS = `
+#shut-line { margin: 0 0 14px; padding: 9px 14px; border: 1px solid var(--line3); border-radius: 8px; background: var(--bg2); color: var(--tx); font: 400 14px/1.5 var(--sans); }
 .lnk { margin: 0 0 14px; } .lnk-h { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .lnk-say { margin: 10px 0 8px; font-size: 16px; line-height: 1.5; color: var(--tx); } .lnk-fit { color: var(--gold); font-weight: 600; }
 .lnk-r { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.55; color: var(--tx); } .lnk-r p { margin: 0; }

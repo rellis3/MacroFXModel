@@ -69,3 +69,11 @@ test('a reason that is only possible is named in the short line, and still not c
   const w = x({ ccy: 'USD', dir: 1, move: 'Strong today', facts: [{ k: 'bonds', side: 1, bp: 15 }], fitOf: { bonds: false }, offOf: { bonds: 'steps' }, shape: { broad: true, same: ['EUR'], s: [[0, 0]], since: 0, end: 1 } });
   assert.match(plainWhy(w), /that may be part of the reason/); assert.equal(whyShort(w), 'possibly helped by higher yields'); assert.doesNotMatch(plainWhy({ ...w, offOf: { bonds: 'hours' } }), /may be part/); assert.match(plainWhy({ ...w, offOf: { bonds: 'hours' } }), /different hours, so that is not the reason/);
 });
+test('the short reason names what the headline blames, adds the possible reason, and a currency that has not moved keeps its forces', async () => {
+  const { reasonKeys } = await import('./todayPlain.js');
+  const base = { ccy: 'NZD', dir: -1, move: 'Weak today, flat over the week', facts: [], fitOf: { shares: false }, offOf: { shares: 'steps' }, sp: -1.1, shape: { broad: true, same: [] }, heads: [{ title: 'New Zealand dollar falls as Iran fears spark flight to safety' }], havens: [0.3, 0.2], havenDay: [0.1, -0.4] };
+  assert.equal(oneLine(base), 'The New Zealand dollar is weak today, with one headline putting it down to worry over Iran and people moving money to safety, and possibly hurt by falling shares.'); assert.deepEqual(reasonKeys(base), ['shares']);
+  assert.match(plainWhy(base), /That can only be part of it: the Swiss franc, where money usually goes when people are nervous, did not rise today\./);
+  const cad = { ccy: 'CAD', dir: 0, move: 'Little moved today', facts: [], fitOf: {}, offOf: {}, oil: 4.9, tariff: { up: true }, heads: [] };
+  assert.match(oneLine(cad), /has barely moved.*tariffs on its goods usually hurt it too\.$/); assert.doesNotMatch(oneLine(cad), /no clear reason/); assert.deepEqual(reasonKeys(cad), []);
+});

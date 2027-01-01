@@ -57,7 +57,7 @@ export function halves(secs) {
 export function worldMonitorHtml(data, { live = null } = {}) {
   if (!data?.ok) return `<div class="card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span></div><p class="muted">${esc(data?.error ?? 'The world monitor is not available yet.')}</p></div>`;
   return `<div class="card wm-card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span><span class="r">${sourcesHtml(data)}</span></div>
-${data.big?.length ? `<p class="muted" style="margin:0 0 8px;font-size:12.5px">Unusual on the last close: ${data.big.slice(0, 5).map(r => `<b>${esc(r.label)}</b> ${r.unit === 'bp' ? bp(r.d1) : pct(r.d1)} (${Math.abs(r.z).toFixed(1)} times a usual day)`).join(' · ')}</p>` : ''}
+${data.big?.length ? `<p class="muted" style="margin:0 0 8px;font-size:12.5px">Unusual, from one close to the next: ${data.big.slice(0, 5).map(r => `<b>${esc(r.label)}</b> ${r.unit === 'bp' ? bp(r.d1) : pct(r.d1)} (${Math.abs(r.z).toFixed(1)} times its usual daily change)`).join(' · ')}</p>` : ''}
 <div class="wm-cols">${halves(data.sections ?? []).map(part => `<div class="scroll fxp-box"><table class="wm-t">${WM_HEAD}
 ${part.map(s => sectionHtml(s, live)).join('')}</table></div>`).join('')}</div>
 <p class="muted fxp-foot">${esc(data.note ?? '')}</p></div>`;

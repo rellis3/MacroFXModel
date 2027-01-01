@@ -21,3 +21,19 @@ test('the reason beside a last-session move keeps that session\'s headline after
 test('a last-session sentence reads in the past', () => {
   assert.equal(dayWords('Copper is up 9.5% today on news of a tax. Today the dollar is up and US shares are down, as usual, but the yen has hardly moved.', shut, next), 'Copper was up 9.5% on Thursday on news of a tax. On Thursday the dollar was up and US shares were down, as usual, but the yen hardly moved.');
 });
+test('one line at the top says which day the prices are from, and only while they are an earlier day\'s', async () => {
+  const { shutLine } = await import('./shutDay.js');
+  assert.equal(shutLine(shut, next), 'The markets are shut. The prices and reasons here are from Thursday 31 December, the last session. Trading starts again late on Sunday.'); assert.equal(shutLine(shut, eve), ''); assert.equal(shutLine({ ...shut, open: true }, next), '');
+  assert.match(shutLine(shut, Date.parse('2027-01-03T12:00:00Z')), /late this evening\.$/);
+});
+test('every verb of a last-session sentence goes into the past, and yesterday is the day before that session', () => {
+  assert.equal(dayWords('The dollar and the euro are the firmest today; the yen is the softest.', shut, next), 'The dollar and the euro were the firmest on Thursday; the yen was the softest.');
+  assert.equal(dayWords('The clearest pair is EUR/USD: down today, and it has already had more than a normal day\'s range.', shut, next), 'The clearest pair is EUR/USD: down on Thursday, and it had more than a normal day\'s range.');
+  assert.equal(dayWords('Oil is up 4.9%, but that has not lifted it today. So far today it has barely moved.', shut, next), 'Oil is up 4.9%, but that did not lift it on Thursday. On Thursday it barely moved.'.replace('Oil is', 'Oil was'));
+  assert.equal(dayWords('yesterday\'s high, Price now', shut, next), 'the previous day\u2019s high, Last price'); assert.equal(dayWords('yesterday\'s high', shut, eve), 'yesterday\'s high');
+});
+test('a lesson stays in the present, and a sheet for the new day keeps its own today', () => {
+  assert.equal(dayWords('Shares are down and gold is up. Bitcoin often does better when the dollar is weak.', shut, next), 'Shares were down and gold was up. Bitcoin often does better when the dollar is weak.');
+  assert.equal(dayWords('Bank holiday today: EUR and USD. Releases today', shut, next), 'Bank holiday today: EUR and USD. Releases today');
+  assert.equal(dayWords('Mixed since the last New York close (22:00 London): 7 of 11.', shut, next), 'Mixed on Thursday, the last session: 7 of 11.');
+});

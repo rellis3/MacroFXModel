@@ -18,6 +18,7 @@ import { distText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
 import { ccysOf, evCcy } from '../core/marketCcys.js';   // which currencies a market answers to (moved to the core 2026-12-29)
 import { plainLines } from './fxMorningCore.js';
+import { dayWords } from './shutDay.js';
 import './callOfRecord.js';   // the one call per market and the one evidence row (sets globalThis.callOfRecord)
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -320,18 +321,18 @@ export function patch(doc = document) {
       set(el, eventHtml(n, [], LIVE?.reactions)); markSeen(n, mk[n], card);
     } else if (full) {
       // the full view's strip and then-and-now already say whether the day is against the call: the live block starts at the move
-      set(el, (el.closest('#modal') ? agRow : '') + assetHtml(mk[n], at) + eventHtml(n, globalThis.deskEvents?.(), LIVE?.reactions) + retailHtml(LIVE?.retail?.[n]));
+      set(el, (el.closest('#modal') ? agRow : '') + dayWords(assetHtml(mk[n], at), LIVE) + eventHtml(n, globalThis.deskEvents?.(), LIVE?.reactions) + retailHtml(LIVE?.retail?.[n]));
       markSeen(n, mk[n], card);
     } else {
       // the grid card stays short: what changed since you looked, the call's state, the move and the next event in one line each
-      set(el, newSinceHtml(n, mk[n], card) + agRow + assetHtml(mk[n], at, { compact: true }) + eventHtml(n, globalThis.deskEvents?.(), []));
+      set(el, newSinceHtml(n, mk[n], card) + agRow + dayWords(assetHtml(mk[n], at, { compact: true }), LIVE) + eventHtml(n, globalThis.deskEvents?.(), []));
     }
   });
   // the Pair page: the pinned strip, then and now, and the level ladder
   doc.querySelectorAll('[data-lv-pstrip]').forEach(el => {
     const n = el.dataset.lvPstrip, card = globalThis.deskCardOf?.(n), m = mk[n];
     const nx = eventHtml(n, globalThis.deskEvents?.(), []).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    set(el, CT.statusStripHtml({ card, m, against: againstCall(card?.rating, m), planChip: tradeOn() ? (globalThis.twChip?.(n) ?? '') : '', nextEvent: nx, tape: LIVE?.tape, risk: LIVE?.risk, at: globalThis.liveLayer?.at?.() ?? null }));
+    set(el, dayWords(CT.statusStripHtml({ card, m, against: againstCall(card?.rating, m), planChip: tradeOn() ? (globalThis.twChip?.(n) ?? '') : '', nextEvent: nx, tape: LIVE?.tape, risk: LIVE?.risk, at: globalThis.liveLayer?.at?.() ?? null }), LIVE));
   });
   doc.querySelectorAll('[data-lv-thennow]').forEach(el => {
     const n = el.dataset.lvThennow, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
@@ -341,7 +342,7 @@ export function patch(doc = document) {
     const n = el.dataset.lvLadder, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
     if (!card && !m) return;
     const wasOpen = [...el.querySelectorAll('details')].map(d => d.open);   // a price update redraws the ladder: a fold the reader opened stays open
-    set(el, CT.ladderBox(CT.mergedLevels(onLines(n, c), m, optionLevels(n)), m, { dist: d => distText(n, d) }));
+    set(el, dayWords(CT.ladderBox(CT.mergedLevels(onLines(n, c), m, optionLevels(n)), m, { dist: d => distText(n, d) }), LIVE));
     el.querySelectorAll('details').forEach((d, i) => { if (wasOpen[i] != null && d.open !== wasOpen[i]) d.open = wasOpen[i]; });
   });
   doc.querySelectorAll('[data-lv-ccy]').forEach(el => set(el, ccyHtml(ccy[el.dataset.lvCcy], csT?.available ? csAt : at)));

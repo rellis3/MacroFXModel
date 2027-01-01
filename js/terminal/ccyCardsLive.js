@@ -38,7 +38,7 @@ export const orderOf = (payload, mode) => { const h = payload?.horizons?.[HEADLI
 export function thinHtml(rows, now = Date.now()) {
   const h = shutHtml({ holidays: (rows ?? []).filter(r => r.kind === 'holiday').map(r => ({ ms: r.ms, country: r.country, event: r.event })) }, now);
   // 2026-12-30 (site map step 3): the line sits at the top of the tab and opens with a gold chip, so a week with desks away is seen before the strength figures are read
-  return h ? h.replace(/<b>([^<]*?):<\/b>/, '<span class="chip gold">$1</span>').replace('</p>', ' With desks away a small move in per cent can still print as a large multiple.</p>') : '';
+  return h ? h.replace(/<b>([^<]*?):<\/b>/, '<span class="chip gold">$1</span>').replace('</p>', '</p>') : '';
 }
 /** The card's one date: what is next for the currency on the one calendar (core event-calendar rows; js/core/ccyLine.js nextRelease). '' when the calendar lists none. */
 export function nextHtml(rows, ccy, now = Date.now()) {

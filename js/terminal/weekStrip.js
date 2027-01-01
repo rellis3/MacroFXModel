@@ -8,7 +8,9 @@ const fin = v => typeof v === 'number' && Number.isFinite(v), esc = s => String(
 const LDN = 'Europe/London', day = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: LDN }), hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: LDN, hour: '2-digit', minute: '2-digit' });
 const MIN = 10, AREA = { DE: 'EU', FR: 'EU', IT: 'EU', ES: 'EU', EA: 'EU', UK: 'GB' }, CALL = { EU: 'Euro area', GB: 'UK', US: 'US', JP: 'Japan', CA: 'Canada', AU: 'Australia', NZ: 'New Zealand', CH: 'Switzerland', CN: 'China' };
 /** How many ordinary half hours a release is usually worth, or null when it is not measured. */
-export const timesOf = r => { const h = r?.home; return h?.all?.n >= MIN && fin(h.all.m30?.[0]) && h.ord30 > 0 ? h.all.m30[0] / h.ord30 : null; };
+/** The ratio of the two figures as they are printed, so the reader's own sum agrees (0.15% over 0.04% is about 4 times; the unrounded figures said 3). */
+export const timesRatio = (a, b) => { const p = x => +(x / 100).toFixed(2) || x / 100; return p(a) / p(b); };
+export const timesOf = r => { const h = r?.home; return h?.all?.n >= MIN && fin(h.all.m30?.[0]) && h.ord30 > 0 ? timesRatio(h.all.m30[0], h.ord30) : null; };
 /** rows = calendar rows. -> [{ d, items: [{ ms, cc, names, x, pair, bp, r }] }] for the next `n` weekdays, today only while it still has a release to come. */
 export function weekDays(rows, now, n = 8) {
   const up = (rows ?? []).filter(r => fin(r?.ms) && r.ms > now && r.status !== 'released' && !/^(holiday|auction|fiscal)$/.test(r.kind ?? '') && (/^(high|medium)$/.test(r.impact ?? '') || (timesOf(r) ?? 0) >= 1.5)), out = [];

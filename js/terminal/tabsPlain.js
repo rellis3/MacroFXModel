@@ -40,7 +40,8 @@ export function threatOf(hs) {
 /** How much of the day's furthest move has gone again: "about half of its first jump has gone", or ''. m = one market of the live layer. */
 export function gaveBack(m) {
   const up = m?.nowU > 0, far = up ? m?.highU : fin(m?.lowU) ? Math.abs(m.lowU) : null, now = Math.abs(m?.nowU ?? NaN); if (!fin(far) || !fin(now) || far < 1.5) return '';
-  const g = (far - now) / far; return g < 0.28 ? '' : `about ${g < 0.42 ? 'a third' : g < 0.59 ? 'half' : g < 0.71 ? 'two thirds' : 'three quarters'} of its first ${up ? 'jump' : 'fall'} has gone`;
+  // the peak itself, where the day's high and open are held: "half of its first jump has gone" stood beside two figures that made it a third (1 Jan 2027)
+  const g = (far - now) / far, pk = fin(m.open) && m.open > 0 && fin(up ? m.hi : m.lo) ? Math.abs((up ? m.hi : m.lo) / m.open - 1) * 100 : null; if (g >= 0.28 && pk) return `it was ${up ? 'up' : 'down'} ${pk.toFixed(1)}% at its ${up ? 'highest' : 'lowest'}`; return g < 0.28 ? '' : `about ${g < 0.42 ? 'a third' : g < 0.59 ? 'half' : g < 0.71 ? 'two thirds' : 'three quarters'} of its first ${up ? 'jump' : 'fall'} has gone`;
 }
 const MET = { SILVER: /\bsilver\b/i, PLATINUM: /\bplatinum\b/i, PALLADIUM: /\bpalladium\b/i, NATGAS: /natural gas|nat gas/i, BTCUSD: /bitcoin/i, US30: /\bdow\b/i, NQ: /nasdaq/i, DE30: /\bdax\b/i, US2000: /russell/i };
 /** i = storyData inputs (news, live, today). -> { rows } or null. */

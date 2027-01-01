@@ -20,6 +20,12 @@ const defSgn = (x, d = 0) => (x == null || !Number.isFinite(+x) ? '–' : `${x >
 const STALE_DAYS = 4;   // a long weekend plus a day: past this a daily print is late, not just between prints
 
 /** The curve now against a week and a month ago, as an inline SVG on one shared yield scale. */
+/** One date for every point of "now": a tenor published a day ahead of the others is drawn at its day-before figure (1 Jan 2027: a Thursday two-year on Wednesday's five and ten drew a dip that was never there). */
+export function oneDate(curve, tenors = []) {
+  const ps = curve?.now?.pts, ds = [...new Set((ps ?? []).map(p => p.asOf).filter(Boolean))].sort(); if (ds.length !== 2) return curve; const bd = (a, b) => { let n = 0; for (let t = Date.parse(a) + 864e5; t <= Date.parse(b); t += 864e5) if (![0, 6].includes(new Date(t).getUTCDay())) n++; return n; };
+  if (bd(ds[0], ds[1]) !== 1) return curve; const was = p => (p.asOf === ds[1] ? tenors.find(t => t.k === p.k)?.chg1d : 0); if (ps.some(p => !Number.isFinite(was(p)))) return curve;
+  return { ...curve, now: { ...curve.now, date: ds[0], pts: ps.map(p => ({ ...p, v: Math.round((p.v - was(p) / 100) * 100) / 100, asOf: ds[0] })) } };
+}
 export function curveSvg(curve, esc = defEsc) {
   const lines = [['now', curve?.now, 'var(--tx)', '', 2.2], ['5 sessions ago', curve?.w1, 'var(--pur2)', '5 3', 1.6], ['20 sessions ago', curve?.m1, 'var(--tx3)', '2 3', 1.4]].filter(l => l[1]?.pts?.length);
   if (!lines.length || !curve?.now) return '';
@@ -72,7 +78,7 @@ export function boardHtml(rb, fp, gy, h = {}) {
   const tenorCells = rb.tenors.map(t => `<div${dim(t.ageDays)}><span class="lbl">${esc(t.k.toUpperCase())}</span><div class="mono" style="font-size:20px">${t.level.toFixed(2)}%</div><div class="muted mono" style="font-size:11.5px">1d ${bp(t.chg1d)} · 5d ${bp(t.chg5d)} · 20d ${bp(t.chg20d)}</div></div>`).join('');
   const curveCard = `<div class="card"><div class="ch"><span class="lbl">US Treasury curve</span><span class="r muted">${esc(rb.asOf)}${ageChip(rb.asOf, rb.tenors[0]?.ageDays)}</span></div>
 <div class="grid g4"${h.part === 'curve' ? ' style="grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px"' : ''}>${tenorCells}</div>
-<div style="margin-top:10px">${curveSvg(rb.curve, esc)}</div>
+<div style="margin-top:10px">${curveSvg(oneDate(rb.curve, rb.tenors), esc)}</div>${(c => (c !== rb.curve ? `<p class="muted" style="font-size:12px;margin:4px 0 0">The line is for ${esc(new Date(`${c.now.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }))}, the last day with all four figures. A newer figure above is not on it yet.</p>` : ''))(oneDate(rb.curve, rb.tenors))}
 <p class="muted" style="font-size:12px">Constant-maturity yields, daily (FRED H.15), so the last print is the prior close. 5d and 20d are 5 and 20 trading sessions${t2w?.from5d && t2w?.from20d ? ` (from ${esc(t2w.from5d)} and ${esc(t2w.from20d)} to ${esc(t2w.asOf ?? rb.asOf)})` : ''}: the site's one 5-day and 20-day change for yields, the same figures as the Rates overnight card, the Chain chips and the curve card.</p></div>`;
 
   const slopeRows = rb.slopes.map(s => `<tr${dim(s.ageDays)}><td><b>${esc(s.k)}</b> <span class="muted">${esc(s.label)}</span>${s.inverted ? ' <span class="chip dn">inverted</span>' : ''}</td><td class="n mono">${bp(s.bp)}</td><td class="n mono">${bp(s.chg1d)}</td><td class="n mono">${bp(s.chg5d)}</td><td class="n mono">${bp(s.chg20d)}</td><td class="n mono">${pct(s.pct1y, s.n1y)}</td><td class="n mono">${pct(s.pct5y, s.n5y)}</td><td>${spk(s.spark, 90, 22)}</td></tr>`).join('');

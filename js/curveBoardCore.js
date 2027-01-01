@@ -131,12 +131,15 @@ export function describeCurve(cb) {
 
 /** The same reading in plain words, for the top of Curve & yields (owner's plain-words rule, 30 Dec 2026): what the curve looks like, what moved in a month, and what that
  *  usually says. The figures are describeCurve's own. Null without the 2-year and the 10-year. */
-export function plainCurve(cb) {
+export function plainCurve(cb, rb = null) {
   const a = cb?.ok ? cb.slopes.find(s => s.k === '2s10s') : null, t2 = cb?.t2?.level, t10 = cb?.t10?.level; if (!a || !fin(t2) || !fin(t10)) return null;
   const gap = Math.abs(a.bp / 100).toFixed(2), flat = Math.abs(a.bp) < 50;
   const shape = a.bp < 0 ? `The US pays more to borrow for two years (${t2.toFixed(2)}%) than for ten (${t10.toFixed(2)}%). That is upside down, and usually means markets expect rates to be cut later`
     : `The US pays ${t10.toFixed(2)}% to borrow for ten years and ${t2.toFixed(2)}% for two, a gap of ${gap} points${flat ? '. That is a fairly flat curve: lenders are paid little extra for waiting' : '. Lenders are paid clearly more for waiting, which is the ordinary shape'}`;
   const m = cb.move?.['20D'], WHY = { bullsteep: 'Yields fell over the month, short ones most: markets came to expect lower Fed rates, which usually weighs on the dollar', bearsteep: 'Yields rose over the month, long ones most: that is more about borrowing and inflation worries than about the Fed',
     bullflat: 'Yields fell over the month, long ones most: usually a sign of worry about growth, or of demand for safety', bearflat: 'Yields rose over the month, short ones most: markets came to expect higher Fed rates, which usually helps the dollar' };
-  return `${shape}. ${m ? WHY[m.key] ?? (Math.max(Math.abs(m.d2), Math.abs(m.d10)) < 5 ? 'Over the past month neither has moved much. What matters for the dollar is the gap to other countries\u2019 yields, in the table below' : 'Yields have moved over the month, but the shape has not changed') : ''}${m ? '.' : ''}`.trim();
+  const n2 = (rb?.tenors ?? []).find(t => t.k === '2y'), nd = n2?.asOf ?? (rb?.curve?.now?.pts ?? []).find(p => p.k === '2y')?.asOf, D = s => new Date(`${s}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  // the two-year is published before the rest some days: the newest one leads, and the shape is said for the last day that has them all (1 Jan 2027: a 0.15 jump was missing, over a card that showed it)
+  const fresh = fin(n2?.level) && nd > (cb.asOf ?? '') && fin(n2.chg1d) && Math.abs(n2.chg1d) >= 2 ? `US two-year yields ${n2.chg1d > 0 ? 'rose' : 'fell'} ${(Math.abs(n2.chg1d) / 100).toFixed(2)} points to ${n2.level.toFixed(2)}% on ${D(nd)}${Math.abs(n2.chg1d) >= 8 ? ', a big move for one day' : ''}. ${n2.chg1d > 0 ? 'Higher' : 'Lower'} short yields usually ${n2.chg1d > 0 ? 'help' : 'hurt'} the dollar. The other figures for that day are not out yet, so the rest here is to ${D(cb.asOf)}. ` : '';
+  return `${fresh}${shape}. ${m ? WHY[m.key] ?? (Math.max(Math.abs(m.d2), Math.abs(m.d10)) < 5 ? `${fresh ? 'Over the month to that day neither had moved much' : 'Over the past month neither has moved much'}. What matters for the dollar is the gap to other countries\u2019 yields, in the table below` : 'Yields have moved over the month, but the shape has not changed') : ''}${m ? '.' : ''}`.trim();
 }

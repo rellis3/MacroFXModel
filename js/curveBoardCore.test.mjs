@@ -72,3 +72,9 @@ test('the plain sentence: the shape and the month in words, no codes', () => {
   for (const k of ['still', 'bullsteep', 'bearsteep', 'bullflat', 'bearflat']) assert.doesNotMatch(at(23, 1, 9, k), /2s10s|\bbp\b|undefined|null/);
   assert.equal(plainCurve({ ok: false }), null); assert.equal(plainCurve(null), null);
 });
+test('a two-year published a day ahead of the rest leads the sentence, and the chart draws one date', async () => {
+  const { oneDate } = await import('./terminal/ratesBoardView.js');
+  const cb = { ok: true, asOf: '2026-12-30', slopes: [{ k: '2s10s', bp: 23 }], t2: { level: 4.83 }, t10: { level: 5.06 }, move: { '20D': { key: 'still', d2: -1, d10: 0 } } }, pts = [['2y', 4.98, '2026-12-31'], ['5y', 4.87, '2026-12-30'], ['10y', 5.06, '2026-12-30'], ['30y', 5.47, '2026-12-30']].map(([k, v, asOf]) => ({ k, v, asOf })), rb = { tenors: [{ k: '2y', level: 4.98, chg1d: 15 }], curve: { now: { date: '2026-12-31', pts } } };
+  assert.match(plainCurve(cb, rb), /^US two-year yields rose 0\.15 points to 4\.98% on Thursday 31 December, a big move for one day\. .*to Wednesday 30 December\. The US pays 5\.06%.*Over the month to that day neither had moved much\./); assert.doesNotMatch(plainCurve(cb), /4\.98|to that day/);
+  const c = oneDate(rb.curve, rb.tenors); assert.equal(c.now.date, '2026-12-30'); assert.equal(c.now.pts[0].v, 4.83); assert.equal(oneDate({ now: { pts: pts.slice(1) } }, []).now.pts.length, 3); assert.equal(oneDate(rb.curve, []), rb.curve);
+});

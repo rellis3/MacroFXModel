@@ -10,6 +10,7 @@ import { distText, px, whenText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
 import { getFavourites } from './favourites.js';
 import { plainLines } from './fxMorningCore.js';
+import { dayWords } from './shutDay.js';
 import { sheetLines } from './homeMoveView.js';
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -73,9 +74,9 @@ export function sheetHtml(s, { foot = '' } = {}) {
   if (!s) return '';
   const ql = s.lines?.source === 'qlike', cap = t => String(t ?? '').replace(/^./, c => c.toUpperCase()), fc = s.sizes?.forecast;
   // 2026-12-30 (owner): the lines are the QLIKE lines; a chance is the reach model's for that exact price, and the size of day it uses is said, never passed off as the lines'
-  const flags = (s.flags ?? []).map(t => (ql ? String(t).replace('today\'s lines already allow for it', 'the chosen forecast (the size the chances use) already allows for it; the QLIKE lines were not part of that test') : t));
+  const flags = (s.flags ?? []).map(String);
   const tech = [ql ? `Forecast lines: the QLIKE lines for ${dayText(s.lines.date)}, hung on the 00:00 London open and held all day.` : '',
-    ql && s.rows.some(r => fin(r.p)) ? `Each chance is the reach model's for that exact price. It sizes the day from the chosen forecast${fc?.pct ? ` (one standard deviation of ${fc.pct.toFixed(2)}%)` : ''}, which is how it was tested, not from the QLIKE lines: read it as how far, loosely.` : '', ...noChanceNotes(s)].filter(Boolean);
+    ql && s.rows.some(r => fin(r.p)) ? `Each chance is the reach model's for that exact price. It sizes the day from the chosen forecast${fc?.pct ? ` (one standard deviation of ${fc.pct.toFixed(2)}%)` : ''}, which is how it was tested, not from the QLIKE lines: read it as how far, loosely.` : '', ...noChanceNotes(s), flags.some(t => /bigger-than-usual one/.test(t)) ? `After a big day: over 7,467 tested cases about 2% was left over once the chosen forecast had allowed for it, not clear of zero.${ql ? ' The QLIKE lines were not part of that test.' : ''}` : ''].filter(Boolean);
   const notes = [s.clock.line, !ql && s.qlike?.why && s.qlike.covered === false ? `${cap(s.qlike.why)}: any forecast line below is the desk card's own (the ${s.lines.family}), not a QLIKE line.` : '',
     !s.lines.ok ? `Today's forecast lines are not here yet: ${dated(s.lines.why)}. They come with the morning desk run (from 06:55 London on weekdays)${s.lines.date ? `; until then the last run's lines (${dayText(s.lines.date)}) are shown greyed and never count as a nearest level` : ''}.` : '', s.optionsWhy ? `Option levels: ${s.optionsWhy}.` : '', ...flags].filter(Boolean);
   return `<div class="ms-h"><b>Morning sheet</b><span class="chip">${E(nice(s.market))}</span><span class="muted">${dayText(s.date)}${s.priceAt ? ` · price ${hm(s.priceAt)} London` : ''}</span>${s.rows.some(r => fin(r.p)) ? (s.gap ? `<span class="chip gold" title="${E(s.gap.words)}">chances: read loosely, two models disagree</span>` : `<span class="chip" title="${E(s.chance.plain)}">chances: how far only, not which way</span>`) : ''}</div>
@@ -123,7 +124,7 @@ if (typeof document !== 'undefined' && !globalThis.__morningSheet) {
   }
   function drawSheetNow() {
     const box = document.querySelector('[data-ms-sheet]'), n = box?.dataset.msSheet, x = box && S.one[n]; if (!x) return;
-    const s = x.body.sheets?.[n]; put(box, s ? sheetHtml(again(s, false), { foot: x.body.foot }) : `<div class="ms-h"><b>Morning sheet</b></div><p class="muted">${FAIL}</p>`);
+    const s = x.body.sheets?.[n]; put(box, s ? dayWords(sheetHtml(again(s, false), { foot: x.body.foot }), live()) : `<div class="ms-h"><b>Morning sheet</b></div><p class="muted">${FAIL}</p>`);
     box.classList.add('ready');
   }
   function drawBoard() {

@@ -10,7 +10,7 @@ export function rulerOf({ now, open, hi, lo, pct, pins = [] }) {
 }
 export function rulerSay(r, name) {
   const m = (r.now / r.open - 1) * 100, mv = Math.abs(m) < 0.03 ? 'is back where it started the day' : `is ${m > 0 ? 'up' : 'down'} ${Math.abs(m).toFixed(2)}% today`, sm = (r.band ? r.band[1] / r.open - 1 : 0) * 100;
-  if (!r.band) return `${name} ${mv}.`; return `Options expected ${name} to end the day within ${sm.toFixed(2)}% of where it started, on about two days in three. It ${mv}, ${r.out === 'in' ? 'inside that stretch' : r.out === 'been' ? 'inside that stretch now, though it has been outside it' : `outside that stretch, so this is a bigger day than options expected`}.`;
+  if (!r.band) return `${name} ${mv}.`; return `Options expected ${name} to end the day within ${sm.toFixed(2)}% of where it started, on about two days in three. It ${mv}, ${r.out === 'in' ? 'inside that stretch' : r.out === 'been' ? 'inside that stretch now, though it was outside it earlier in the day' : `outside that stretch, so this is a bigger day than options expected`}.`;
 }
 const DEAL = { short: ['Dealers: may add to moves', 'The banks and firms that sold the options protect themselves by trading the market. Our estimate is that, as it rises they must buy, and as it falls they must sell, which would push it further the way it is already going. This is called being short gamma.'],
   long: ['Dealers: may calm moves', 'The banks and firms on the other side of the options protect themselves by trading the market. Our estimate is that, as it rises they sell, and as it falls they buy, which would lean against the move. This is called being long gamma.'] };

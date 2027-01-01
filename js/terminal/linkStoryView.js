@@ -1,6 +1,6 @@
 // js/terminal/linkStoryView.js: draws js/terminal/linkStoryCore.js on the tabs that hold the evidence: [data-lnk="rates"] (Rates), [data-lnk="data"] (Macro, Economy),
 // [data-lnk="credit"] (Macro, Credit), [data-lnk="world"] and [data-lnk="assets"] (js/terminal/marketsPlain.js), [data-lnk="news"] (js/terminal/tabsPlain.js) and [data-ccy-story] (Currencies). Figures from the loader Today and Pair share (js/terminal/storyData.js).
-import { dayWords, lastDay, pricesToday, sessionNow } from './shutDay.js';
+import { dayWords, lastDay, pricesToday, sessionNow, shutLine } from './shutDay.js';
 import { loadStory, storyInputs } from './storyData.js';
 import { bondsToday } from './worldStoryCore.js';
 import { EIGHT, sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, whyWords, CSS } from './linkStoryCore.js';
@@ -18,12 +18,16 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
   if (!document.getElementById('lnk-css')) { const st = document.createElement('style'); st.id = 'lnk-css'; st.textContent = CSS + PUSH_CSS + DAY_CSS + ECM_CSS; document.head.appendChild(st); }
   const vis = e => !!e && e.offsetParent !== null, put = (b, t0) => { const si = storyInputs(), t = si ? dayWords(t0, si.live, si.now) : t0; if (b.lnkHtml !== t || (t && !b.firstChild)) { const op = [...b.querySelectorAll('details')].map(d => d.open); b.innerHTML = t; b.lnkHtml = t; b.querySelectorAll('details').forEach((d, n) => { if (op[n]) d.open = true; }); } b.dataset.done = '1'; }, hosts = () => [...document.querySelectorAll('[data-lnk],[data-ccy-story],[data-new-since],[data-deep-digest]')].filter(b => vis(b.parentElement));
   // one market's own reason, for its Assets card: only a story told about that market itself. '' keeps the card's own headline line
-  const OWN = { COPPER: 'Copper', WTI: 'Oil', BRENT: 'Oil' }, whyHtml = (n, i) => { const c = i?.live?.markets?.[n]?.chgPct, t0 = i && OWN[n] ? newsSay(i)?.rows?.find(r => r.k === OWN[n])?.short : '', t = t0 && n === 'WTI' && Number.isFinite(c) ? t0.replace(/^Oil is (up|down) [\d.]+%/, `This oil is ${c > 0 ? 'up' : 'down'} ${Math.abs(c).toFixed(1)}%`) : t0; return t ? `<div class="nt-latest"><span class="muted">why, from today's headlines:</span><div style="font-size:13px">${t}</div></div>` : ''; };
+  const OWN = { COPPER: 'Copper', WTI: 'Oil', BRENT: 'Oil' }, whyHtml = (n, i) => { const c = i?.live?.markets?.[n]?.chgPct, t0 = i && OWN[n] ? newsSay(i)?.rows?.find(r => r.k === OWN[n])?.short : '', t = t0 && n === 'WTI' && Number.isFinite(c) ? t0.replace(/^Oil (?:is|was) (up|down) [\d.]+%/, `This oil is ${c > 0 ? 'up' : 'down'} ${Math.abs(c).toFixed(1)}%`) : t0; return t ? `<div class="nt-latest"><span class="muted">why, from today's headlines:</span><div style="font-size:13px">${t}</div></div>` : ''; };
   let pick = null, mb = null, asked = false, wasOpen = null;
   // the Deep dive's two slow reads (long-run value, option skew), asked for once an hour when its digest is on screen
   const X = { at: 0, fv: null, skew: null }, extra = () => { if (Date.now() - X.at < 36e5) return; X.at = Date.now(); for (const [k, u] of [['fv', 'fair-value'], ['skew', 'options-skew']]) fetch(`/api/${u}`, { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(j => { if (j?.ok) { X[k] = j; paint(); } }).catch(() => {}); };
   const board = () => { let e = null; try { e = typeof E === 'undefined' ? null : E?.['macro-engines-board']; } catch { e = null; } if (e?.cells) return e; if (!mb && !asked) { asked = true; fetch('/api/macro-engines-board', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(j => { mb = j; paint(); }).catch(() => {}); } return mb; };
+  /** The one line at the top of every page while the markets are shut. */
+  const shut = () => { const nav = document.getElementById('tabs'), t = shutLine(storyInputs()?.live ?? globalThis.liveLayer?.payload?.()); let p = document.getElementById('shut-line'); if (!t) { p?.remove(); return; } if (!p && nav) { p = document.createElement('p'); p.id = 'shut-line'; p.setAttribute('role', 'status'); nav.after(p); } if (p && p.textContent !== t) p.textContent = t; };
+  addEventListener('marketlive', shut);
   function paint() {
+    shut();
     const i = storyInputs(); if (!i) return;
     for (const b of hosts()) try {
       const k = b.dataset.lnk;

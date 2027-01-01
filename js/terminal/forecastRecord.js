@@ -43,7 +43,7 @@ export function qlikeLevels(board, market, open, day) {
   if (!board?.session) return { ok: false, levels: null, covered: null, why: 'the QLIKE lines have not answered yet' };
   if (day && board.session !== day) return { ok: false, levels: null, covered: !!q, why: `the QLIKE lines held are for ${lineDay(board.session)}, not for ${lineDay(day)}` };
   if (!q || !fin(q.oh_p50) || !fin(q.ol_p50)) return { ok: false, levels: null, covered: false, why: 'the QLIKE lines do not cover this market' };
-  if (!fin(open) || !(open > 0)) return { ok: false, levels: null, covered: true, why: 'no 00:00 London open for today yet to hang the lines on' };
+  if (!fin(open) || !(open > 0)) return { ok: false, levels: null, covered: true, why: 'the markets have not opened yet today' };
   const side = (a, sgn) => Object.fromEntries(QS.filter(x => fin(q[`${a}_${x}`])).map(x => [x, open * (1 + sgn * q[`${a}_${x}`] / 100)]));
   return { ok: true, covered: true, why: '', levels: { open, up: side('oh', 1), down: side('ol', -1), close: { up: side('cup', 1), down: side('cdn', -1) }, medianPct: fin(q.hl_p50) ? q.hl_p50 : null,
     rangePct: { p50: q.hl_p50 ?? null, p75: q.hl_p75 ?? null, p90: q.hl_p90 ?? null }, source: 'qlike', date: board.session, builtFrom: q.asof ?? null } };
