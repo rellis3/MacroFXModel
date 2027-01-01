@@ -65,3 +65,14 @@ News (no history long enough). The live QLIKE lines themselves: the range used h
 **QA exemption:** NOT_REPLICATED - a pass would open a forward record as the replication (section 8).
 
 ## Amendments
+
+- **2027-01-01, PRE-RESULTS.** The first run stopped on a code error while fitting the trees (a column with no history in the early years), before any prediction was scored; nothing was printed or saved. Before it was run again the owner asked whether the table held "education and macro analysis, credit data, plumbing, repo, strength of currency, futures info buyers/sellers hedging from open interest, correlation and causation of assets and competing markets". It held some. Added, each dated by when it was published:
+  - *Credit:* Baa and Aaa spreads over the 10-year (level, 5 and 20 days), 3-month commercial paper over the Fed's rate.
+  - *Plumbing:* Fed assets less the Treasury's account less the overnight facility (20-day change), the facility itself, bank reserves, SOFR less the Fed's rate, foreign official repo, custody holdings, swap lines, and cross-currency funding for the euro, pound, yen and franc.
+  - *Economies:* the other country less the US on yearly prices, output and shop sales and the half-year change in unemployment (OECD editions known that day); 90 days of data surprises for all eight currencies.
+  - *Releases:* 7-day surprises now cover all eight currencies.
+  - *Positioning:* retail buyers against sellers (OANDA position book, euro, pound, yen and gold, from May 2017), beside the futures count.
+  - *Currency strength:* the currency against the other six over 5 and 20 days.
+  - *Links between markets:* each market's own 60-day link to the dollar, US 2-year, shares, oil and gold; the move they imply since midnight; the gap to it, weighted by how strong the link is; gold and the DAX since midnight.
+  The cells, gates, bar, seed, models and test years do not change. A link that leads in time is what "causation" can mean in this test; it is not proof of a cause. Options hedging stays a side look on the euro and gold, the only two with history. More inputs on the same rows make the linear model shrink harder; it is not re-tuned.
+- **2027-01-01, PRE-RESULTS.** "News" in section 7 still stands: no headline history long enough.
