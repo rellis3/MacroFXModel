@@ -131,7 +131,7 @@ export function sizeRows({ range = [], board = null, live = {}, names = SIZE_MAR
   return names.map(n => {
     const r = (range ?? []).find(x => alias(n).includes(x.name)) ?? null, q = pick(board?.levels, n), m = pick(live, n);
     const covered = !!q && fin(q.hl_p50), med = covered ? q.hl_p50 : null, p75 = covered && fin(q.hl_p75) ? q.hl_p75 : null;
-    const used = covered && fin(r?.used) && r.basis === 'qlike' ? r.used : covered && fin(m?.hi) && fin(m?.lo) && fin(m?.open) && m.open > 0 ? (m.hi - m.lo) / m.open * 100 / med : null;
+    const used = covered && fin(r?.used) && r.basis === 'qlike' ? r.used : covered && fin(m?.rangeUsed) ? m.rangeUsed /* the core's own figure, on the lines of the day the prices are from: on a shut day the sum below set Thursday's range against Friday's lines (136% for 106%, 1 Jan 2027) */ : covered && fin(m?.hi) && fin(m?.lo) && fin(m?.open) && m.open > 0 ? (m.hi - m.lo) / m.open * 100 / med : null;
     const pip = isFx(n) ? (/JPY$/.test(n) ? 0.01 : 0.0001) : null;
     const leftPct = fin(used) && fin(med) ? Math.max(0, (1 - used) * med) : null;
     const leftPips = pip && fin(leftPct) && fin(m?.open) ? leftPct / 100 * m.open / pip : null, medPips = pip && fin(med) && fin(m?.open) ? med / 100 * m.open / pip : null;

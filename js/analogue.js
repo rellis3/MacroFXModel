@@ -114,6 +114,8 @@ function zVectors(bundle, keys) {
  * current finding is actually about, not everything on the board, or the distance is
  * dominated by markets nobody is talking about.
  */
+/** The middle of a sorted list: with an even count, half way between the two middle values (the upper one alone said +2.3% where it was +1.7%). */
+const mid = a => (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2);
 export function analogues(bundle, keys, {
   i = (bundle?.dates?.length ?? 1) - 1,
   horizon = 20,
@@ -164,9 +166,9 @@ export function analogues(bundle, keys, {
     outs[okey] = {
       n: vals.length,
       up: vals.filter(v => v.pct > 0).length,
-      base: every.length ? { n: every.length, up: every.filter(v => v > 0).length / every.length, median: +every.sort((x, y) => x - y)[Math.floor(every.length / 2)].toFixed(1) } : null,
+      base: every.length ? { n: every.length, up: every.filter(v => v > 0).length / every.length, median: +mid(every.sort((x, y) => x - y)).toFixed(1) } : null,
       lo: +s[0].toFixed(1), hi: +s[s.length - 1].toFixed(1),
-      median: +s[Math.floor(s.length / 2)].toFixed(1),
+      median: +mid(s).toFixed(1),
       each: vals.sort((a, b) => a.date < b.date ? -1 : 1),
     };
   }
