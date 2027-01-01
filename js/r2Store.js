@@ -11,7 +11,7 @@
  */
 
 import { S3Client, GetObjectCommand, HeadObjectCommand, PutObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
-import { noteBytes } from './egressMeter.js';
+import { noteBytes, noteR2Get } from './egressMeter.js';
 
 export const R2_ENDPOINT = process.env.R2_ENDPOINT || 'https://3e867110ae519cd24afc877c72e5026e.r2.cloudflarestorage.com';
 export const R2_BUCKET   = process.env.R2_BUCKET   || 'r2-storage';
@@ -78,6 +78,7 @@ export async function getJSON(key) {
   if (!client) return null;
   try {
     const resp = await client.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    noteR2Get(key, resp.ContentLength);
     const text = await resp.Body.transformToString();
     return JSON.parse(text);
   } catch (e) {
@@ -92,6 +93,7 @@ export async function getBuffer(key) {
   if (!client) return null;
   try {
     const resp = await client.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    noteR2Get(key, resp.ContentLength);
     return Buffer.from(await resp.Body.transformToByteArray());
   } catch (e) {
     if (e?.name === 'NoSuchKey' || e?.$metadata?.httpStatusCode === 404) return null;
@@ -107,12 +109,14 @@ export async function getObjectStream(key, opts = {}) {
   const client = makeR2Client();
   if (!client) return null;
   try {
-    return await client.send(new GetObjectCommand({
+    const resp = await client.send(new GetObjectCommand({
       Bucket: R2_BUCKET, Key: key,
       ...(opts.range ? { Range: opts.range } : {}),
       ...(opts.ifNoneMatch ? { IfNoneMatch: opts.ifNoneMatch } : {}),
       ...(opts.ifMatch ? { IfMatch: opts.ifMatch } : {}),
     }));
+    noteR2Get(key, resp?.ContentLength);   // the caller streams the Body; this is what R2 will send
+    return resp;
   } catch (e) {
     const st = e?.$metadata?.httpStatusCode;
     if (e?.name === 'NoSuchKey' || st === 404) return null;
