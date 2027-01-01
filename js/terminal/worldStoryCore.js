@@ -44,7 +44,7 @@ export function pickHeadlines(items, { now = Date.now(), max = 3, hours = 24 } =
 /** The world in a few lines. Each: { k, text, go } (go = the tab that holds the evidence). */
 /** The countries' main share indices, as the World monitor lists them (closes; owner, 2026-12-30: "should we include a few other countries' indices?"). */
 export const COUNTRIES = [['SPX500', 'the US'], ['EU50', 'the euro zone'], ['UK100', 'the UK'], ['JP225', 'Japan'], ['HK33', 'Hong Kong'], ['AU200', 'Australia']];
-export function world({ rates, priced, risk, stress, yields, live, monitor, news, official, cal, now = Date.now() } = {}) {
+export function world({ rates, priced, risk, stress, yields, live, monitor, news, official, cal, drivers, now = Date.now() } = {}) {
   const out = [], s = rates?.summary, P = (priced?.rows ?? []).filter(r => r.market?.next || r.market?.m12);
   if (fin(s?.hiking) && fin(s?.cutting)) {
     const n = s.banks ?? null, dir = s.hiking > s.cutting * 1.5 ? 'Interest rates are rising around the world' : s.cutting > s.hiking * 1.5 ? 'Interest rates are falling around the world' : 'Central banks are split';
@@ -52,9 +52,10 @@ export function world({ rates, priced, risk, stress, yields, live, monitor, news
     const cuts = P.filter(r => r.market.m12?.bp <= -15), ups = P.filter(r => r.market.m12?.bp >= 15), odd = cuts.length && ups.length ? (cuts.length <= ups.length ? cuts : ups) : [];
     out.push({ k: 'Central banks', go: 'rates', text: `${dir}: ${n ? `of ${n} central banks, ` : ''}${s.hiking} are raising and ${s.cutting} cutting.${nx ? ` Markets see ${pc(nx.market.next.prob)} that ${BANK[nx.ccy]} ${nx.market.next.prob > 0 ? 'raises' : 'cuts'} on ${dm(nx.market.next.date)}.` : ''}${odd.length && odd.length <= 2 ? ` ${cap(list(odd.map(r => BANK[r.ccy])))} ${odd.length === 1 ? 'is' : 'are'} the exception, priced to ${odd === cuts ? 'cut' : 'raise'} over the next year.` : ''}` });
   }
-  const c = risk?.data?.components, dirn = risk?.data?.direction;
+  // the S&P's month is the 20 sessions every other panel counts; the risk state's own figure counts Sunday evenings as days, and on 31 Dec 2026 the two had opposite signs
+  const c = risk?.data?.components, dirn = risk?.data?.direction, s20 = drivers?.ok ? drivers.data?.moves?.SPX500?.d20 : null, mv20 = risk?.data?.move;
   if (dirn) {
-    const bits = [fin(c?.vixLevel?.level) ? `the VIX fear gauge is ${c.vixLevel.level} (${dm(c.vixLevel.asOf)})${c.vixLevel.pct1y <= 25 ? ', low for the past year' : c.vixLevel.pct1y >= 75 ? ', high for the past year' : ''}` : '', fin(c?.spxTrend?.ret20Pct) ? `the S&P 500 is ${c.spxTrend.ret20Pct >= 0 ? 'up' : 'down'} ${Math.abs(c.spxTrend.ret20Pct)}% in about three weeks` : ''].filter(Boolean);
+    const bits = [fin(c?.vixLevel?.level) ? `the VIX fear gauge is ${c.vixLevel.level} (${dm(c.vixLevel.asOf)})${c.vixLevel.pct1y <= 25 ? ', low for the past year' : c.vixLevel.pct1y >= 75 ? ', high for the past year' : ''}` : '', fin(s20?.all) ? `the S&P 500 is ${s20.all >= 0 ? 'up' : 'down'} ${Math.abs(s20.all).toFixed(1)}% over 20 sessions` : fin(c?.spxTrend?.ret20Pct) ? `the S&P 500 is ${c.spxTrend.ret20Pct >= 0 ? 'up' : 'down'} ${Math.abs(c.spxTrend.ret20Pct)}% in about three weeks` : '', fin(mv20?.level) ? `the bond fear gauge (MOVE) is ${Math.round(mv20.level)}${fin(mv20.pct1y) && mv20.pct1y >= 75 ? ', high for the past year' : fin(mv20.pct1y) && mv20.pct1y <= 25 ? ', low for the past year' : ''}${fin(mv20.chg5) && Math.abs(mv20.chg5) >= 8 ? ` and ${mv20.chg5 > 0 ? 'up' : 'down'} ${Math.abs(Math.round(mv20.chg5))} in five days` : ''}` : ''].filter(Boolean);
     const T = stress?.tiles ?? [], LB = { funding: 'overnight dollar borrowing', credit: 'company credit', basis: 'borrowing dollars abroad', em: 'emerging markets', liquidity: 'Fed liquidity', tp: 'long-dated US debt' }, lab = t => LB[t.id] ?? t.label.toLowerCase(), red = T.filter(t => t.level === 'stress').map(lab), amb = T.filter(t => t.level === 'watch' && t.id !== 'cycle').map(lab);
     out.push({ k: 'Mood', go: 'risk', text: `The mood in markets is ${dirn}${bits.length ? `: ${bits.join(', and ')}` : ''}.${red.length ? ` The strain underneath is in ${list(red)}${amb.length ? `, with ${list(amb.slice(0, 2))} on watch` : ''}.` : amb.length ? ` On watch underneath: ${list(amb.slice(0, 3))}.` : ''}` });
   }
@@ -166,7 +167,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   // data: the newest print with a forecast, when it is under a week old
   const L = sz ? lastSurprise(sz.data?.releases, ccy) : null;
   if (L && now - L.ms < 7 * DAY && L.ms <= now) { const s = L.beat === 'inline' || !fin(L.z) || Math.abs(L.z) < 0.5 ? 0 : Math.sign(L.z); facts.push({ k: 'data', side: s, today: dayL(L.ms) === dayL(at), text: s ? `the last data ${s > 0 ? 'beat' : 'missed'} forecasts (${String(L.event).toLowerCase().replace(/\b(gdp|cpi|ppi|pmi|pce|ism)\b/g, x => x.toUpperCase())}, ${dayL(L.ms)})` : 'the last data came in about as forecast' }); }
-  const C = cot?.data?.markets?.[ccy]; if (fin(C?.pct) && (C.pct <= 10 || C.pct >= 90)) facts.push({ k: 'positioning', side: 0, text: `speculators are already ${C.pct <= 10 ? 'heavily short' : 'heavily long'} (${dm(C.reportDate)})` });
+  const C = cot?.data?.markets?.[ccy]; if (fin(C?.pct) && (C.pct <= 10 || C.pct >= 90)) facts.push({ k: 'positioning', side: 0, text: `speculators are ${fin(C.netPctOI) && Math.abs(C.netPctOI) < 5 ? `only slightly net ${C.netPctOI < 0 ? 'short' : 'long'}, but the ${C.pct <= 10 ? 'lowest' : 'highest'} in three years` : `already ${C.pct <= 10 ? 'heavily short' : 'heavily long'}`} (${dm(C.reportDate)})` });
   // the authority's own word, when it is under a week old: the intervention figure, else the newest policy item
   const mine = (official?.items ?? []).filter(x => x.ccy === ccy && now - x.ms < 7 * DAY && (x.kind === 'intervention' || x.kind === 'policy')), ofi = mine.find(x => x.kind === 'intervention') ?? mine[0] ?? null;
   if (ofi) facts.push({ k: 'official', side: 0, text: ofi.say ? `${ofi.say} (${ofi.who.replace(/^The /, 'the ')}, ${dayL(ofi.ms)})` : `${ofi.who} published \u201C${ofi.title}\u201D on ${dayL(ofi.ms)}` });
