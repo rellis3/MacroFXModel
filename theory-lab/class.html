@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theory.css">
 <link rel="stylesheet" href="assets/whiteboard.css">
-<link rel="stylesheet" href="assets/class.css?v=2">
+<link rel="stylesheet" href="assets/class.css?v=3">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body>
@@ -37,11 +37,13 @@
     <button type="button" id="cl-rate" class="cl-btn cl-rate" aria-label="Playback speed">1×</button>
     <button type="button" id="cl-fs" class="cl-btn cl-fs" aria-label="Full screen" hidden>⛶</button>
   </div>
+  <div id="cl-zoom" class="cl-zoom" hidden><b>Zoom it yourself</b><span id="cl-zoom-a"></span><input id="cl-zoom-in" type="range" min="0" max="1" step="0.002" value="1" aria-label="How much you can see"><span id="cl-zoom-b"></span></div>
   <div id="cl-scenes" class="cl-scenes"></div>
   <audio id="cl-audio" preload="auto"></audio>
 </div>
 <script src="assets/whiteboard.js"></script>
-<script src="assets/class.js?v=2"></script>
+<script src="assets/motion.js?v=1"></script>
+<script src="assets/class.js?v=3"></script>
 <script src="assets/topbar.js?v=5" defer></script>
 </body>
 </html>

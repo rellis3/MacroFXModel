@@ -22688,7 +22688,7 @@ function _cogSummary(log) {
 }
 
 // ── NQ-QMR parameter optimizer … moved to js/qmrGoldJournalRoutes.js (the NQ-QMR parameter optimizer and walk-forward retrain, the gold backtest trades store and the gold live trade journal) ──
-mountQmrGoldJournal(app, { NQ_QMR_INSTRUMENTS, QMR_COSTS, QMR_TIMING, __dirname, _computeNqQmr, _getNqQmrBars, _qmrBothSidesRows, _qmrStats });
+mountQmrGoldJournal(app, { NQ_QMR_DEFAULTS, NQ_QMR_INSTRUMENTS, QMR_COSTS, QMR_TIMING, __dirname, _computeNqQmr, _getNqQmrBars, _qmrBothSidesRows, _qmrStats });
 
 // ── CBOE FX/Gold implied vol (EVZCLS/GVZCLS via FRED) ─────────────────────────
 // Serves RegimeV2/macro_overlay.py's CBOEVolFetcher for bots that run outside

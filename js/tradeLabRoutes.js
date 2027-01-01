@@ -1,6 +1,7 @@
 // js/tradeLabRoutes.js: the Trade Lab research page backend and the VuManChu two-timeframe pane. Moved unchanged from server.js on 2027-01-01 (plans/SERVER_SPLIT_PLAN.md);
 // the body below is the old server.js text, not re-indented. server.js calls mountTradeLab() where the code stood.
 import { AGREE_MODES as VM_AGREE_MODES, TF_SECONDS as VM_TF_SECONDS, renderVumanchuMtfPNG, renderVumanchuMtfSVG, vumanchuMtfCaption } from './vumanchuMtf.js';
+import { vumanchuMtfData } from './vumanchuMtf.js';   // missed by the 2027-01-01 move (a `...name` use): added
 import { MIN_BARS as VM_MIN_BARS, renderVumanchuPNG, vumanchuCaption } from './vumanchuChart.js';
 import { resampleTo as _resampleTo } from './barUtils.js';
 import express from 'express';
