@@ -10,7 +10,7 @@
 | Data | S&P same-day futures options: the free 15-minute capture (`scripts/ibkr-fop-capture/capture.py`, kept on the laptop and in R2 `fop_intraday/ES/`). Price: S&P 500 CFD minutes from `/api/ohlc-range` (SPX500_USD, M1: real highs and lows) |
 | Seed | `20270101` |
 | Uncertainty | whole-session bootstrap, B = 5000 |
-| Scripts / outputs | rule: `js/optionMorning.js` (frozen, the same code the page shows); `scripts/open-strike-forward/lines.mjs` counts sessions; scorer to be written before the look, from this file; `analysis/output/open-strike-forward/` |
+| Scripts / outputs | rule: `js/optionMorning.js` (frozen, the same code the page shows); `scripts/open-strike-forward/lines.mjs` counts sessions; scorer `score.py`; `analysis/output/open-strike-forward/` |
 | Harness | own script: option snapshots are outside the shared harness |
 
 ## 1. The claim
@@ -60,3 +60,7 @@ A trade with costs; whether big strikes matter beyond being round numbers; SPX o
 - **Underpowered:** the page says it is unproven; whether to run on is put to the owner.
 
 ## Amendments
+- **2027-01-01, PRE-RESULTS** (before the first session). The scorer is written: `scripts/open-strike-forward/score.py`. It settles what section 3 and 4 left open:
+  the look scores exactly the **first 195** usable sessions and can be taken once; a session needs at least 370 of its 390 minutes of price; the close is the last minute before 16:00; the intervals resample each
+  session's gap from its benchmark, with the benchmark held fixed. Checked on made-up days only: it finds planted effects, and passes at most 2 of 120 cells when nothing is planted.
+  The made-up days also showed a limit: if price were drawn to **one** of the two lines, H1 would barely move (half of all days carried to a line gave only +3.6 points), because it is drawn away from the other. H2 is the cell that sees that.
