@@ -1,7 +1,7 @@
 # server.js split: the plan
 
-**Status: plan, 2026-12-31. No code moves yet.** Owner: plan it now, split later. The split itself waits until the Desk Terminal
-session has finished (`plans/OWNER_DECISIONS.md`). The numbers below come from a read-only scan of `server.js` on 2026-12-31
+**Status: started 2027-01-01.** Owner: start now with slices that cannot collide with the Desk Terminal session (sections no
+Desk Terminal commit has touched, quiet for weeks); the desk areas wait until that session ends (`plans/OWNER_DECISIONS.md`). The numbers below come from a read-only scan of `server.js` on 2026-12-31
 (sections are the `// ── ` headers; "uses" = identifiers it reads that another section declares).
 
 ## What is in it
@@ -22,8 +22,9 @@ session has finished (`plans/OWNER_DECISIONS.md`). The numbers below come from a
 
 ## How it divides
 
-Into `server/<area>/*.js` files, each exporting `mount<Area>(app, deps)`, the pattern the repo already uses
-(`js/multiverseRoutes.js` `mountMultiverse`, `js/deskBoardRoutes.js`). `server.js` keeps the setup, the middleware and the
+Into `js/<area>Routes.js` files, each exporting `mount<Area>(app, deps)`, the pattern the repo already uses
+(`js/multiverseRoutes.js` `mountMultiverse`, `js/deskBoardRoutes.js`). They sit in `js/` (not a new `server/` folder, as first
+planned) because the map builders and the core route guard (`js/core/routeGuard.test.mjs`) already read every `js/*.js`. `server.js` keeps the setup, the middleware and the
 catch-alls, and calls each mount **at the line where its code stood today**, so routes register in exactly the same order
 (Express picks the first match: order is behaviour). The shared kit becomes `server/kit/*.js`, imported by the areas.
 
@@ -56,6 +57,27 @@ A pure move: no logic, name or wording changes in the same push. Each slice pass
 | A hidden shared variable (a `let` one section reassigns that another reads) | the scan lists every cross-section identifier; a reassigned one moves into the kit as an object with a getter, never copied |
 | Tests or builders that read `server.js` text miss the moved code | step 0 changes them first; the API map's route count (1,308) must not drop |
 | A slow, half-done split leaves two places to look | `MODULE_MAP.md` and `API_MAP.md` show each route's file; the split stops at any clean slice boundary |
+
+## Tools
+
+- `scripts/server_split/move_slice.mjs --from "<header>" --to "<next header>" --module <name>Routes --mount mount<Name> --about "…"`:
+  a dry run by default, `--write` to move. It copies the body byte for byte (not re-indented), rewrites `import('./js/x.js')`
+  to `import('./x.js')`, imports what the slice used from the same files, passes the few server.js values it needs, drops
+  server.js imports only the slice used, and refuses when the slice reassigns a server.js name, reads a value declared after
+  it, or uses a name it cannot place (`scripts/server_split/freeNames.mjs`).
+- `scripts/server_split/route_order.mjs [--rev <commit>]`: every route and `app.use` in registration order, with each mount call
+  opened up. Before and after must be byte-identical.
+- Slices are chosen with `git blame`: no line changed in the last 14 days and no Desk Terminal commit in the last 30.
+- **Move only when server.js matches the last commit**, then commit and push the move straight away. Other sessions edit
+  server.js in this same folder and some write the whole file: on 2027-01-01 the first slice was written at 00:30 and overwritten
+  by another session's save at 00:36 (their copy still had the old lines). Staging only the move does not help: their next commit
+  of the file would undo it. `move_slice.mjs --write` refuses while `git diff HEAD -- server.js` is not empty.
+
+## Progress
+
+| Date | Slice | Lines | Routes | Proof |
+|---|---|---:|---:|---|
+| 2027-01-01 | EMA-crossover A/B … Strategy Lab (15 sections, last changed 2026-08-26) → `js/researchBacktestRoutes.js` `mountResearchBacktests` | 1,051 | 31 | **proved, not landed.** Route list identical (1,179 entries), body identical except 2 import paths, 33 server.js imports dropped, a mount test passes. Undone in the working copy by another session's save before it was committed; re-run once server.js is clean |
 
 ## Found on the way (owner's call, not part of the move)
 
