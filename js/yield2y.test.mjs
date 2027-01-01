@@ -127,7 +127,7 @@ await ok('payload: USD says which source served; the EUR proxy is stored beside 
   const q = await buildYield2yPayload(p, { fetchImpl: net(false), fredObs: async () => { throw new Error('not needed'); }, loadXlsx: async () => { throw new Error('x'); }, now: now + 864e5 });
   assert.equal(q.byCcy.EUR.proxy.ok, false); assert.match(q.byCcy.EUR.proxy.error, /504/); assert.equal(q.byCcy.EUR.proxy.points.length, 9); assert.equal(q.byCcy.EUR.ok, true);
   const r = await buildYield2yPayload(p, { fetchImpl: async u => (/treasury\.gov/.test(u) ? resp(500, '') : net(true)(u)), fredObs: async () => new Map([['2026-12-21', 4.86]]), loadXlsx: async () => { throw new Error('x'); }, now });
-  assert.equal(r.byCcy.USD.via, 'fred'); assert.match(r.byCcy.USD.source, /^FRED DGS2: the Treasury file failed/); assert.equal(r.byCcy.USD.last.date, '2026-12-21');
+  assert.equal(r.byCcy.USD.via, 'fred'); assert.match(r.byCcy.USD.source, /^FRED DGS2: the Treasury file failed/); assert.equal(r.byCcy.USD.last.date, '2026-12-22', 'an older backup answer never replaces a newer figure already held (1 Jan 2027)'); assert.equal(r.byCcy.USD.kept, 1); assert.match(r.byCcy.USD.source, /already held is kept$/);
 });
 await ok('change-based estimate: the proxy as bars gives the swing book\'s nowcastY2 the fitted change on the last official level, flagged, never the proxy level', async () => {
   const { nowcastY2 } = await import('./core/swingBook.js');

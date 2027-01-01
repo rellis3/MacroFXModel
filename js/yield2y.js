@@ -417,7 +417,10 @@ export async function buildYield2yPayload(prev, opts = {}) {
         got = u.points;
         extra = { zipLastModified: u.zipLastModified, notModified: u.notModified, archiveTriedOn: u.archive?.triedOn ?? old?.archiveTriedOn ?? null, archive: u.archive ?? old?.archive ?? null };
       } else got = await fetchYield2y(c, { ...opts, now });
-      const pts = got.filter(p => p.date <= ymd(now)).slice(-KEEP_POINTS);
+      // NEVER BACKWARDS (owner, 2027-01-01: "when markets are closed does it not hold the snapshot of data from market close?"): a backup source that runs a day behind must not
+      // replace a newer official figure already held. Newer held days are put back on the end; kept = how many.
+      const fresh = got.filter(p => p.date <= ymd(now)), newest = fresh.at(-1)?.date ?? '', held = newest ? (old?.points ?? []).filter(p => p.date > newest && p.date <= ymd(now)) : [], pts = [...fresh, ...held].slice(-KEEP_POINTS);
+      if (held.length) extra = { ...extra, kept: held.length, ...(extra.source ? { source: `${extra.source}; the newer official figure already held is kept` } : {}) };
       if (!pts.length) throw new Error('no observations in the window');
       byCcy[c] = { ok: true, ...meta, ...extra, points: pts, last: pts.at(-1), lastOkAt: meta.fetchedAt, error: null };
     } catch (e) {
