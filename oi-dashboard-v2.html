@@ -282,7 +282,7 @@ import { hedgingScenario, hedgingRead, bookAt } from './js/hedgingScenario.js';
 import { cmeBookContracts } from './js/hedgingBooks.js';
 // the live gamma chart's maths and drawing: shared with the Desk Terminal's Options tab (2026-12-17), so the two can never disagree
 import { LONG, SHORT, INVERTED, OANDA, LINE_STYLE as PLV_STYLE, MINOR_LINES as PLV_MINOR, BAR_LANES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, barNearest, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from './js/gammaLiveChart.js';
-import { alignFlow, paintFlow, laneWidth, stripRows, flowWords, fetchFlow, FLOW_ROOT, STRIP, STRIP_SCALE } from './js/futuresFlow.js';
+import { alignFlow, flowAt, paintFlow, laneWidth, stripRows, flowWords, fetchFlow, FLOW_ROOT, STRIP, STRIP_SCALE } from './js/futuresFlow.js';
 
 const $ = s => document.querySelector(s);
 const NAMES = {'XAU/USD':'GOLD','NAS100_USD':'NQ','SPX500_USD':'SPX','US2000_USD':'RUT','US30_USD':'US30','EUR/USD':'EURUSD','GBP/USD':'GBPUSD','USD/JPY':'USDJPY','AUD/USD':'AUDUSD','USD/CAD':'USDCAD','USD/CHF':'USDCHF',
@@ -327,6 +327,7 @@ function lwInit(){
   const chart = LightweightCharts.createChart(host, { autoSize: true, ...CHART_LOOK.options });
   const series = chart.addCandlestickSeries(CHART_LOOK.candles);
   const strip = chart.addHistogramSeries(STRIP); chart.priceScale('flow').applyOptions(STRIP_SCALE);
+  chart.subscribeCrosshairMove(e => { const t = e?.point ? e.time ?? null : null; if (t !== FF.hover) { FF.hover = t; FF.rev++; } });
   LW = { chart, series, strip, lines: [] };
   host.addEventListener('mousemove', ev => { if (!CUR) return; const r = host.getBoundingClientRect(); const p = series.coordinateToPrice(ev.clientY - r.top); if (p == null) return hideTip();
     const near = FIELD.length ? FIELD.reduce((b, f) => Math.abs(f.P - p) < Math.abs(b.P - p) ? f : b) : null;
@@ -477,7 +478,7 @@ function paintBars() {
   const sig = [w, h, plotW, D && D.stamp, lanes.map(l => l[0]).join(), BAR.stack, yA && yA.toFixed(1), yB && yB.toFixed(1), FF.rev, S.priceToCoordinate(CUR?.spot ?? 0)?.toFixed(1)].join('|');
   if (sig === BAR.sig) return; BAR.sig = sig;
   paintStrengthBars(cv, { series: S, w, h, plotW, bars: lanes.length ? D : null, show: BAR, stack: BAR.stack });
-  if (FF.on && FF.A) paintFlow(cv, { series: S, h, plotW, x0: lanes.length ? 12 + lanes.length * Math.max(54, Math.min(92, plotW * 0.08)) : 6, flow: FF.A });
+  if (FF.on && FF.A) paintFlow(cv, { series: S, h, plotW, x0: lanes.length ? 12 + lanes.length * Math.max(54, Math.min(92, plotW * 0.08)) : 6, flow: flowAt(FF.A, FF.hover) ?? FF.A });
 }
 // ── Futures flow: futures bought against sold at each price, and the net through the day (js/futuresFlow.js, the same layer as the Desk Terminal's live gamma chart) ──
 const FF = { on: (() => { try { return localStorage.getItem('oiv2.flow') === '1'; } catch (_) { return false; } })(), raw: null, sym: null, A: null, err: null, rev: 0, timer: null };

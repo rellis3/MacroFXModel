@@ -9,7 +9,7 @@
  */
 import { plainLines } from './fxMorningCore.js';
 import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from '../gammaLiveChart.js';
-import { alignFlow, paintFlow, laneWidth, stripRows, flowWords, fetchFlow, FLOW_ROOT, STRIP, STRIP_SCALE } from '../futuresFlow.js';
+import { alignFlow, flowAt, paintFlow, laneWidth, stripRows, flowWords, fetchFlow, FLOW_ROOT, STRIP, STRIP_SCALE } from '../futuresFlow.js';
 import { gammaLine, gammaPx, londonTime } from '../gammaWords.js';
 import { levelsFromDay, dayFromBars, mergeNearLines, groupTitle } from './kchartCore.js';
 import { recordFor, readDay, oldLinesNote } from './forecastRecord.js';
@@ -118,6 +118,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     S.chart = win.LightweightCharts.createChart($('#gl-lw'), { autoSize: true, ...CHART_LOOK.options, localization: { locale: 'en-GB' } });
     S.series = S.chart.addCandlestickSeries(CHART_LOOK.candles);
     S.strip = S.chart.addHistogramSeries(STRIP); S.chart.priceScale('flow').applyOptions(STRIP_SCALE);
+    S.chart.subscribeCrosshairMove(e => { const t = e?.point ? e.time ?? null : null; if (t !== S.hover) { S.hover = t; S.flowRev = (S.flowRev ?? 0) + 1; } });
     // the bands, bars and curve follow the chart's own price scale: redrawn only when it (or the data) changed
     const loop = () => {
       if (!host.isConnected) return;
@@ -130,7 +131,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
       paintBands($('#gl-bg'), { series: S.series, w, h, plotW, field: a == null ? [] : S.field, peaks: S.peaks, on: P.bands, fmt: v => v.toFixed(S.dp), labelX: (bars && S.bars ? 206 : 10) + (P.flow && S.flowOn ? laneWidth(plotW) + 6 : 0) });
       paintCurve(cu, { series: S.series, h, curve: a == null ? null : S.curve, spot: S.D.spot });
       paintStrengthBars($('#gl-bars'), { series: S.series, w, h, plotW, bars: bars && a != null ? S.bars : null, show: { gex: true, vol: true }, stack: false });
-      if (P.flow && a != null) paintFlow($('#gl-bars'), { series: S.series, h, plotW, x0: bars && S.bars ? 200 : 6, flow: S.flowOn });
+      if (P.flow && a != null) paintFlow($('#gl-bars'), { series: S.series, h, plotW, x0: bars && S.bars ? 200 : 6, flow: flowAt(S.flowOn, S.hover) ?? S.flowOn });
     };
     win.requestAnimationFrame(loop);
   }

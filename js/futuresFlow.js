@@ -37,7 +37,17 @@ export function alignFlow(sym, flow, candles) {
     if (t >= candles[i].time + bar) continue;                       // futures trade while the CFD is shut: no candle to stand under
     const x = sides(s, b); net.set(candles[i].time, (net.get(candles[i].time) ?? 0) + x.buy - x.sell);
   }
-  return { day: flow.day, rows, strip: [...net].map(([time, v]) => ({ time, net: v })), buy: rows.reduce((a, x) => a + x.buy, 0), sell: rows.reduce((a, x) => a + x.sell, 0), ratio: k, matched: r.length };
+  const cells = (flow.cells ?? []).map(([m, j, s, b]) => ({ t: t0 + m * 60, j, ...sides(s, b) }));
+  return { day: flow.day, slot: (flow.slot ?? 15) * 60, bar, cells, rows, strip: [...net].map(([time, v]) => ({ time, net: v })), buy: rows.reduce((a, x) => a + x.buy, 0), sell: rows.reduce((a, x) => a + x.sell, 0), ratio: k, matched: r.length };
+}
+
+/** The same lane for one candle only (owner, 2027-01-01: "orders at 10am may be different to orders at 3pm if price touched the same line"). t = the candle's open;
+ *  a candle shorter than the stored block gets the block it sits in. Null when nothing is stored for it. */
+export function flowAt(A, t) {
+  if (!A?.cells?.length || !fin(t)) return null;
+  const from = Math.floor(t / A.slot) * A.slot, to = Math.max(t + A.bar, from + A.slot), rows = new Map();
+  for (const c of A.cells) if (c.t >= from && c.t < to) { const x = rows.get(c.j) ?? rows.set(c.j, { ...A.rows[c.j], buy: 0, sell: 0 }).get(c.j); x.buy += c.buy; x.sell += c.sell; }
+  return rows.size ? { ...A, from, to, rows: [...rows.values()] } : null;
 }
 
 /** The strip under the candles, as rows for a lightweight-charts histogram series. */
@@ -46,6 +56,7 @@ export const stripRows = A => (A?.strip ?? []).map(x => ({ time: x.time, value: 
 export const STRIP = { priceScaleId: 'flow', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false, base: 0 };
 export const STRIP_SCALE = { scaleMargins: { top: 0.88, bottom: 0.01 }, visible: false };
 
+const clock = s => new Date(s * 1000).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' });      // as the chart's own time axis prints it
 const TOP = 31, dayWord = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 /** Width of the lane for a plot this wide. */
 export const laneWidth = plotW => Math.max(84, Math.min(150, plotW * 0.13));
@@ -56,7 +67,7 @@ export function paintFlow(cv, { series: S, h, plotW, x0 = 6, flow: A }) {
   c.fillStyle = 'rgba(8,11,16,.68)'; c.fillRect(x0, 0, w, h);
   c.font = `600 9.5px ${MONO}`; c.textAlign = 'center';
   c.fillStyle = `rgb(${SOLD})`; c.fillText('SOLD', x0 + w / 4, 12); c.fillStyle = `rgb(${BOUGHT})`; c.fillText('BOUGHT', x0 + w * 0.75, 12);
-  c.fillStyle = 'rgba(232,237,245,.85)'; c.fillText(dayWord(A.day), mid, 25);      // just after midnight the newest day held is still the last session's
+  c.fillStyle = 'rgba(232,237,245,.85)'; c.fillText(A.from ? `${clock(A.from)}-${clock(A.to)}` : dayWord(A.day), mid, 25);      // just after midnight the newest day held is still the last session's
   for (const r of A.rows) {
     const a = S.priceToCoordinate(r.hi), b = S.priceToCoordinate(r.lo); if (a == null || b == null || b < TOP || a > h) continue;
     const y = Math.max(TOP, a), ht = Math.max(1, (b - y) * 0.88);
@@ -77,7 +88,7 @@ export function flowWords(sym, flow, A, err = null) {
   if (!A) return `Futures flow: ${day} is recorded, but this chart has no candles for that day to line it up with.`;
   const last = fin(Date.parse(flow.last_trade)) ? new Date(flow.last_trade).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }) : null;
   return `Futures flow: ${flow.instrument ?? flow.sym}, ${day} from 00:00 UTC${last ? ` to ${last} London` : ''}: ${big(A.buy)} contracts bought, ${big(A.sell)} sold`
-    + `${TURNED.has(sym) ? `, turned round to read as ${sym}` : ''}. Every trade has both; "bought" means the buyer paid the asking price. The strip under the candles is bought less sold. It shows who traded where: in our tests it did not predict the next 5 or 15 minutes.`;
+    + `${TURNED.has(sym) ? `, turned round to read as ${sym}` : ''}. Every trade has both; "bought" means the buyer paid the asking price. The bars add up the whole day at each price; point at a candle to see only what traded in it. The strip under the candles is bought less sold. It shows who traded where: in our tests it did not predict the next 5 or 15 minutes.`;
 }
 
 /** One market's newest recorded day, or an Error whose message can be shown. */
