@@ -28,6 +28,9 @@ export const SPLIT_MODULES = [
   'js/liquidityLevelsBacktestRoutes.js',
   'js/macroConditionerRoutes.js',
   'js/eodActivityRoutes.js',
+  'js/backtestAiRoutes.js',
+  'js/historicalSynthesisRoutes.js',
+  'js/explainThisRoutes.js',
   // move_slice.mjs adds new modules above this line
 ];
 

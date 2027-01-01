@@ -25,7 +25,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const SRC = readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+import { serverSource } from './serverSource.js';
+const SRC = serverSource().replace(/\r\n/g, '\n');   // server.js and the sections the split moved out of it
 const LINES = SRC.split('\n');
 
 /** Every `const X = await callModel(` with the line it sits on. */

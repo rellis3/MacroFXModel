@@ -11976,72 +11976,8 @@ HOW TO WRITE IT (style):
 Respond with a single valid JSON object, no markdown, no text outside it:
 {"hook":"one sentence, the thing driving today","read":"4-6 short paragraphs separated by blank lines, 150-240 words total, in the style above","stories":[{"name":"the war trade","legs":"energy up, dollar up","status":"dominant|overshadowed|reloading|absent","evidence":"one clause with the snapshot numbers that show it"}],"shouldHave":"one sentence: what the textbook says should be happening and is not -- or 'nothing is out of place today'","next":"one sentence: the next catalyst and what a surprise would look like","forFx":"1-2 sentences naming the pairs this chain is pushing and through which leg"}`;
 }
-// ── Explain this ────────────────────────────────────────────────────────────
-// A click on any story chip, chain link or the read itself asks for the human
-// version: what the thing IS, how it differs from the other things named today,
-// how you would see it on a screen, and what it means with today's numbers. The
-// page exists to make this second nature; this is the "ask the desk" button.
-// Cached per item per day -- the definitions do not change, only the numbers.
-const _EXPLAIN_TTL_MS = 6 * 60 * 60_000;
-const _explainCache = new Map();
-function buildExplainPrompt(item, ctx) {
-  const others = (ctx?.stories ?? []).filter(x => x?.name && x.name !== item.name).map(x => `${x.name} (${x.legs ?? ''}; ${x.status ?? ''})`).join('; ');
-  const teach = `You are explaining macro to a sharp beginner who trades FX and wants this to become second nature. Plain words. Every term glossed in four words the first time. Short sentences. No hedging filler. Numbers only from what is given below; never invent one.`;
-  if (item.kind === 'story') {
-    return `${teach}
-
-TODAY'S ITEM: "${item.name}" -- legs: ${item.legs ?? 'n/a'}; status today: ${item.status ?? 'n/a'}; evidence today: ${item.evidence ?? 'n/a'}.
-OTHER STORIES NAMED TODAY: ${others || 'none'}.
-THE HOOK TODAY: ${ctx?.hook ?? 'n/a'}
-
-Respond with a single valid JSON object, no markdown:
-{"what":"2-3 sentences: what this story IS -- the mechanism, who is buying what and why","difference":"2-3 sentences: how it differs from the other stories named today, one contrast each, so the reader can tell them apart on a screen","howToSee":"2-3 sentences: which series move which way when this story is running (name them plainly: oil, the 2-year, real yields, the dollar, gold...) and the one tell that says it is THIS story and not its neighbour","today":"1-2 sentences: what today's evidence says and why the status is what it is"}`;
-  }
-  if (item.kind === 'link') {
-    return `${teach}
-
-TODAY'S ITEM: the textbook link "${item.textbook}" -- from ${item.a ?? '?'} to ${item.b ?? '?'}; verdict today: ${item.verdict ?? '?'}; the page's read: ${item.read ?? 'n/a'}.
-THE HOOK TODAY: ${ctx?.hook ?? 'n/a'}
-
-Respond with a single valid JSON object, no markdown:
-{"what":"2-3 sentences: why the textbook says these two move together (or opposite) -- the actual mechanism, who does what","difference":"2-3 sentences: what a HOLDING version of this link looks like versus a BROKEN one, and what each usually means","howToSee":"2 sentences: which two series to put on a screen and over what window, and what counts as a real move versus noise","today":"1-2 sentences: what today's two numbers say and how confident to be, given the verdict"}`;
-  }
-  // kind === 'read': the whole explanation, term by term
-  return `${teach}
-
-THE READ:
-${ctx?.hook ?? ''}
-
-${ctx?.read ?? ''}
-
-STORIES NAMED: ${(ctx?.stories ?? []).map(x => `${x.name} (${x.legs ?? ''}; ${x.status ?? ''})`).join('; ') || 'none'}
-
-Respond with a single valid JSON object, no markdown:
-{"terms":[{"term":"a term or phrase used in the read, in the order it appears","plain":"one or two sentences: what it means, in plain words, and why it matters here"}],"differences":"one short paragraph (60-100 words): the two or three distinctions a beginner most needs to hold apart to follow this read -- e.g. real yield vs breakeven, front end vs long end, dominant vs overshadowed -- each in one sentence","oneLine":"the whole read in one plain sentence a beginner could repeat"}
-List every term a beginner would stumble on (8-14 terms). Do not list plain words.`;
-}
-app.post('/api/explain', _ownerOnly, async (req, res) => {
-  if (!_aiAnyKey()) return res.status(503).json({ error: 'no model provider configured (set ANT_KEY, DEEPSEEK_KEY or MOONSHOT_KEY)' });
-  try {
-    const { item, ctx } = req.body ?? {};
-    if (!item?.kind) return res.status(400).json({ error: 'Missing item' });
-    const day = new Date().toISOString().slice(0, 10);
-    const ck = `${day}|${item.kind}|${item.name ?? item.textbook ?? ''}|${item.status ?? item.verdict ?? ''}|${String(ctx?.hook ?? '').slice(0, 40)}`;
-    const hit = _explainCache.get(ck);
-    if (hit && Date.now() - hit.at < _EXPLAIN_TTL_MS) return res.json({ ok: true, cached: true, explain: hit.data });
-    const prompt = buildExplainPrompt(item, ctx);
-    const antRes = await callModel({ task: 'explain', maxTokens: 3000,
-      system: 'You explain macro markets to a beginner in plain words. You ALWAYS respond with valid complete JSON only -- no markdown, no backticks, no text before or after the JSON object.',
-      prompt: prompt });
-    const j = antRes;
-    const txt = _antText(j);
-    const explain = _parseModelJson(txt, 'explain');
-    if (!explain) return res.status(502).json({ error: 'model did not return parseable JSON' });
-    if (_explainCache.size > 200) _explainCache.clear();
-    _explainCache.set(ck, { at: Date.now(), data: explain });
-    res.json({ ok: true, cached: false, explain });
-  } catch (e) { res.status(e.status ?? 500).json({ error: e.message }); }
-});
+// ── Explain this … moved to js/explainThisRoutes.js (the "Explain this" route: a plain-words read of one panel) ──
+mountExplainThis(app, { _aiAnyKey, _antText, _ownerOnly, _parseModelJson, callModel });
 
 // ── OI Lab: "what am I looking at?" for one panel, on the data the page is showing right now ──
 // Click-only (no interval), cached 10 minutes per panel + data, and capped per day so a stuck button cannot spend money.
@@ -12330,76 +12266,8 @@ app.post('/api/analysis', _ownerOnly, async (req, res) => {
   }
 });
 
-// ── Historical analysis synthesis — sends statistical summary to Claude ────────
-app.post('/api/analysis-historical', _ownerOnly, async (req, res) => {
-  if (!_aiAnyKey()) return res.status(503).json({ error: 'no model provider configured (set ANT_KEY, DEEPSEEK_KEY or MOONSHOT_KEY)' });
-
-  const { summary } = req.body ?? {};
-  if (!summary) return res.status(400).json({ error: 'Missing summary' });
-
-  const prompt = `You are a patient trading coach explaining backtest results to someone who is brand new to trading. They do not understand statistics, percentages, R-multiples, or jargon. Speak like a friend who trades for a living — plain English only.
-
-The data below is from a 5-year test of a strategy that trades specific price levels (Fibonacci confluence levels) during the London and New York sessions. Here are the results broken down by different conditions.
-
-DATA:
-${JSON.stringify(summary, null, 2)}
-
-Your job: translate this into simple plain-English advice. DO NOT use raw numbers, percentages, or R-values in your output. Instead say things like "works well", "rarely works", "about half the time", "strong edge", "avoid this", "best time to trade", etc. Use analogies if helpful.
-
-Return a JSON object with EXACTLY these keys — each value is an array of short plain-English strings (1-2 sentences each, no numbers, no jargon):
-
-{
-  "filter_recommendations": [
-    "Simple rule 1 a beginner can follow tomorrow — what condition to look for",
-    "Simple rule 2",
-    "Simple rule 3",
-    "Simple rule 4"
-  ],
-  "structural_edges": [
-    "One thing that genuinely works — explain WHY in plain English as if explaining to a friend",
-    "Another thing that works"
-  ],
-  "key_findings": [
-    "The single most important thing this data is telling you — no numbers, just what it means",
-    "Second most important finding",
-    "Third finding"
-  ],
-  "regime_insights": [
-    "When does this strategy work best — what market conditions favour it",
-    "When does it struggle"
-  ],
-  "setups_to_avoid": [
-    "A specific situation to avoid — describe it simply so a beginner knows what NOT to do",
-    "Another situation to avoid"
-  ],
-  "data_artefact_warnings": [
-    "One result that looks good in the data but probably won't repeat — warn them not to rely on it"
-  ]
-}
-
-Rules for your response:
-- Write like you are texting a friend who just started trading
-- Never use a percentage, decimal, or R-value
-- Never use words like: quantitative, regime, artefact, confluence, asymmetric, magnitude, percentile, winRate, avgR
-- DO use words like: works, doesn't work, strong, weak, often, rarely, best, worst, avoid, look for, wait for
-- Each string must be one or two plain sentences maximum
-- Respond with valid JSON only, no markdown`;
-
-
-  try {
-    const antRes = await callModel({ task: 'misc', maxTokens: 2000,
-      prompt: prompt });
-    const antData = antRes;
-    const raw   = _antText(antData);
-    const clean = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-    let parsed;
-    try { parsed = JSON.parse(clean); } catch { parsed = { raw_text: clean }; }
-    res.json({ ok: true, analysis: parsed });
-  } catch (e) {
-    console.error('[analysis-historical]', e.message);
-    res.status(500).json({ error: e.message });
-  }
-});
+// ── Historical analysis synthesis — sends statistical summary to Claude … moved to js/historicalSynthesisRoutes.js (the historical analysis synthesis (a statistical summary sent to the model)) ──
+mountHistoricalSynthesis(app, { _aiAnyKey, _antText, _ownerOnly, callModel });
 
 // ── Morning Brief — the top-down macro "front page" (a DIFFERENT instruction set) ──
 // Not per-pair: starts from the macro/policy/risk backdrop and walks down to the
@@ -16820,96 +16688,8 @@ app.get('/api/macro-engines-board', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-// ── Backtest AI analysis — sends config + results to Claude, returns structured feedback ──
-app.post('/api/ai-backtest', async (req, res) => {
-  // Was ANT_KEY-only. callModel picks the provider for this task and throws if THAT
-  // one has no key, so gating on Anthropic would 503 a working DeepSeek setup.
-  if (!_aiAnyKey()) return res.status(503).json({ error: 'no model provider configured (set ANT_KEY, DEEPSEEK_KEY or MOONSHOT_KEY in Railway)' });
-
-  const { symbol, cfg, results } = req.body ?? {};
-  if (!results) return res.status(400).json({ error: 'Missing results' });
-
-  const c = cfg || {};
-  const d = results;
-
-  const feats = Object.entries(c.features || {})
-    .filter(([, v]) => v.enabled).map(([, v]) => v.label).join(', ') || 'none';
-
-  const winPct  = d.winRate   != null ? (d.winRate   * 100).toFixed(1) + '%' : '—';
-  const ddPct   = d.maxDrawdown != null ? (d.maxDrawdown * 100).toFixed(1) + '%' : '—';
-  const cagrPct = d.cagr      != null ? (d.cagr      * 100).toFixed(1) + '%' : '—';
-  const kellyPct= d.kelly     != null ? (d.kelly     * 100).toFixed(1) + '%' : '—';
-
-  const ewStr = String(c.entryWindow || 800).replace(/(\d{2})$/, ':$1');
-
-  const prompt = `You are an expert FX algorithmic trading analyst. Give practical, specific feedback on this backtest.
-
-STRATEGY: Mean-reversion FX — fade Fibonacci confluence levels from the Asia session range
-SYMBOL: ${symbol || 'FX'}  |  MODE: ${c.strategyMode || 'mean_reversion'}
-DATE RANGE: ${c.startDate || '?'} → ${c.endDate || '?'}  (${d.dateRange?.years ?? '?'} years)
-
-CONFIG:
-  R:R ${c.rrRatio}  |  SL: ${c.slMode}${c.slMode === 'range' ? ` ×${c.slFraction}` : ` ×${c.slMult}ATR`}  |  Min SL: ${c.minSlPips}p
-  Confluence: ${c.method}  |  Filter: ${c.signalFilter}  |  Tol: ${c.confTolPips}p
-  Min Conviction: ${c.minConviction}  |  Min Confirms: ${c.minConfirms}
-  Entry window: ${ewStr} London
-  Features: ${feats}
-  Costs: ${c.spread}p spread + ${c.slippage}p slippage${c.commission ? ` + £${c.commission}/lot` : ''}
-  1m Pattern Filter: ${c.m1PatternFilter || 'none'}
-
-RESULTS:
-  Trades: ${d.totalTrades}  |  Wins: ${d.wins}  |  Losses: ${d.losses}
-  Win Rate: ${winPct}  |  Profit Factor: ${d.profitFactor?.toFixed(2) ?? '—'}
-  Mean R: ${d.meanR?.toFixed(3) ?? '—'}  |  Sharpe: ${d.sharpe?.toFixed(2) ?? '—'}  |  Calmar: ${d.calmar?.toFixed(2) ?? '—'}
-  Max Drawdown: ${ddPct}  |  CAGR: ${cagrPct}  |  Kelly: ${kellyPct}
-  Break-even cost: ${d.breakEvenCostPips?.toFixed(1) ?? '—'} pips
-
-Reply in this exact format (use ** for bold headers):
-
-**VERDICT** — one sentence: Good / Marginal / Poor and the single most important reason
-
-**STRENGTHS**
-• what looks solid
-• what looks solid
-
-**CONCERNS**
-• risk or weakness
-• risk or weakness
-
-**TWEAKS** — 3–5 specific suggestions; include exact parameter name and direction
-• suggestion
-• suggestion
-
-**FEEL** — 1–2 sentences of trader instinct on this setup`;
-
-  try {
-    const antRes = await callModel({ task: 'misc', maxTokens: 700,
-      prompt: prompt });
-
-    // Same leftover, same cause as /api/analysis above: callModel throws instead of
-    // returning a Response.
-    const antData = antRes;
-    const text = (_antText(antData) || '(empty)');
-    res.json({ ok: true, text });
-  } catch (e) {
-    console.error('[ai-backtest]', e.message);
-    res.status(500).json({ error: e.message });
-  }
-});
-
-// CME futures live price — proxies Yahoo Finance so the browser avoids CORS issues.
-// Returns { ok, price, symbol } where price is the raw CME futures price.
-// Inverted pairs (6J, 6C, 6S) return the raw CME quote; client converts to spot-equivalent.
-// The futures-price anchor for the OI basis conversion (Basis = Futures − Spot;
-// spot-level = strike − basis). It MUST be a measured price, never an OI estimate
-// (the course, education/open-interest-course-notes.md §Lesson 03). Two sources,
-// tried in order so a Yahoo outage/rate-limit doesn't silently drop the bot back
-// to the bad OI-centroid estimate:
-//   1) Yahoo futures (GC=F, ES=F, 6E=F …) — the real CME future (query1 → query2).
-//   2) OANDA fallback — the instrument's own CFD/spot price. For gold + indices the
-//      retail CFD tracks the future closely (course §Lesson 03: "index CFDs track
-//      the futures, basis small"), so it's a sound anchor; for FX it's spot, giving
-//      basis≈0 (a few pips off) — still far better than a garbage estimate.
+// ── Backtest AI analysis — sends config + results to Claude, returns structured feedback … moved to js/backtestAiRoutes.js (the backtest AI analysis: a backtest's config and results sent to the model for a structured read) ──
+mountBacktestAi(app, { _aiAnyKey, _antText, callModel });
 // ── OI-wall reachability: P(touch) per wall, first-touch race, visit density ──────
 // Server-side because it needs the M5 history the intraday cone warms up on.
 //
@@ -39433,6 +39213,9 @@ import { mountDiversificationBacktest } from './js/diversificationBacktestRoutes
 import { mountLiquidityLevelsBacktest } from './js/liquidityLevelsBacktestRoutes.js';
 import { mountMacroConditioner } from './js/macroConditionerRoutes.js';
 import { mountEodActivity } from './js/eodActivityRoutes.js';
+import { mountBacktestAi } from './js/backtestAiRoutes.js';
+import { mountHistoricalSynthesis } from './js/historicalSynthesisRoutes.js';
+import { mountExplainThis } from './js/explainThisRoutes.js';
 const _MW_TTL_MS = 10 * 60_000, _mw0 = new Map();
 const _mwSym = n => _WB_OANDA[n] ?? _dsOanda[n] ?? null;
 async function _mwM15(ids, session, today) {
