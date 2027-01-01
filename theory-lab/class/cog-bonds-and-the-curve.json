@@ -405,6 +405,7 @@
   },
   {
    "title": "Yields rise",
+   "motion": "bond-price-drops",
    "w": 800,
    "h": 450,
    "steps": [
@@ -645,6 +646,7 @@
   },
   {
    "title": "The seesaw has a length",
+   "motion": "seesaw-length",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1366,6 +1368,7 @@
   },
   {
    "title": "Where the straight line fails",
+   "motion": "convexity-bend",
    "w": 800,
    "h": 450,
    "steps": [

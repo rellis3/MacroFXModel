@@ -102,6 +102,7 @@
   },
   {
    "title": "Two questions, four boxes",
+   "motion": "four-boxes",
    "w": 800,
    "h": 450,
    "steps": [
@@ -238,6 +239,7 @@
   },
   {
    "title": "Direction, not level",
+   "motion": "direction-not-level",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1051,6 +1053,7 @@
   },
   {
    "title": "Seasons change",
+   "motion": "seasons-change",
    "w": 800,
    "h": 450,
    "steps": [

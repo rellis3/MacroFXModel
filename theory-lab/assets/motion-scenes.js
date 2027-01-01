@@ -460,6 +460,414 @@
     return k.done({ slide: 55 });
   } });
 
+  // ── bonds: yield against price ────────────────────────────────────────────────────────────────────────────────
+  const only = k => ({ op: () => k.m === null ? 1 : 0 });
+  const usd = (v, d = 2) => (v < 0 ? '−$' : '$') + Math.abs(v).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/, ',');
+  // a seesaw: yield on the left arm, price on the right; ang is degrees, positive = yield up, price down
+  function seesaw(k, cx, cy, L, R, ang, o = {}) {
+    const G = k.group({ on: o.on, off: o.off, op: o.op }); k.line(`M${cx},${cy + 5}L${cx - 24},${cy + 48}H${cx + 24}Z`, { in: G, tone: 'mute', width: 4 });
+    const b = k.group({ in: G, at: t => [cx, cy, ang(t)] }); k.line([[-L, 0], [R, 0]], { in: b, width: 9 });
+    const end = (d, lab, tone) => { const at = t => { const a = ang(t) * Math.PI / 180; return [cx + d * Math.cos(a), cy + d * Math.sin(a)]; }, g = k.group({ in: G, at }); mk('circle', { r: 13, fill: C[tone], stroke: C.bg, 'stroke-width': 3 }, g); if (d < 0) k.text(0, -29, lab, { in: g, size: 20, tone }); else k.text(22, 2, lab, { in: g, size: 20, tone, anchor: 'start' }); return at; };
+    end(-L, 'yield', 'amber'); return end(R, 'price', 'green');
+  }
+
+  M.add('bond-price-drops', { zoomTitle: 'Move the yield yourself', zoomEnds: ['2%', '8%'], zoomAt: .67, build(st) {
+    const k = kit(st, 'yields rise', 'Your bond pays 5 per cent when new ones pay 6. Each of its payments is worth a little less today, so its price falls from 1000 dollars to 973.27.');
+    const A = { off: 23.9 }, row = (x, n, tone, on) => { for (let i = 0; i < n; i++) k.token(tone, '$', k.group({ ...A, on: on + i * .15, at: () => [x + i * 38, 205] })); };
+    k.box(60, 80, 310, 86, 'your bond: 5%\n$50 a year', { ...A, tone: 'blue', size: 22, on: .3, lit: [6] }); k.box(430, 80, 310, 86, 'a new bond: 6%\n$60 a year', { ...A, tone: 'green', size: 22, on: 2.6 });
+    row(120, 5, 'blue', 6.1); row(471, 6, 'green', 3.6); k.text(400, 250, 'one coin = $10 a year', { ...A, size: 18, tone: 'mute', on: 4.5 });
+    k.man(215, 372, { ...A, tone: 'blue', on: 8.4 }); k.text(215, 395, 'you, selling', { ...A, size: 19, tone: 'blue', on: 8.4 }); k.man(585, 372, { ...A, on: 10.2 }); k.text(585, 395, 'a buyer', { ...A, size: 19, on: 10.2 });
+    k.text(400, 335, t => t < 22.8 ? 'more than $1000,\nor less?' : 'less', { ...A, size: 26, tone: 'amber', on: 10.4 });
+    // the three payments, each divided by (1 + yield) for every year of waiting; the dashed line is its value at 5%
+    const B = { on: 24.4, off: 49.5 }, y = t => k.m !== null ? 2 + 6 * k.m : key([[29.9, 5], [32.6, 6], [42.3, 6], [44, 4]], t), pv = (n, r) => (n === 3 ? 1050 : 50) / Math.pow(1 + r / 100, n), sum = r => pv(1, r) + pv(2, r) + pv(3, r);
+    [1, 2, 3].forEach(n => k.col(70 + (n - 1) * 155, 105, 335, .2, t => pv(n, y(t)), { ...B, tone: 'blue', ref: pv(n, 5), fmt: usd, size: 21, label: `year ${n}: $${n === 3 ? 1050 : 50}` }));
+    k.text(290, 78, t => `each payment, divided by ${(1 + y(t) / 100).toFixed(2)} for every year of waiting`, { ...B, size: 19, tone: 'mute', on: 27.8 });
+    k.text(655, 150, 'worth today', { ...B, size: 21, tone: 'mute' }); k.text(655, 195, t => usd(sum(y(t))), { ...B, size: 38, tone: 'green' }); k.text(655, 245, t => `at a yield of ${y(t).toFixed(1)}%`, { ...B, size: 21, tone: 'amber' });
+    k.text(400, 412, t => k.m !== null ? 'yields up, prices down' : t < 42.3 ? 'down $26.73, and nobody missed a payment' : 'yields fall to 4% instead: the same bond gains', { ...B, size: 22, tone: 'amber', on: 38 });
+    seesaw(k, 400, 235, 230, 230, t => key([[50, 0], [53.7, 0], [55.2, 14]], t), { on: 49.9 }); k.text(400, 365, 'yields up, prices down', { size: 28, tone: 'amber', on: 53.9 }); k.text(400, 408, 'not a theory: just division', { size: 21, on: 56 });
+    return k.done({ slide: 45 });
+  } });
+
+  M.add('seesaw-length', { zoomTitle: 'Push the yield yourself', zoomEnds: ['yield down', 'yield up'], zoomAt: 1, build(st) {
+    const k = kit(st, 'the seesaw has a length', 'Two seesaws are tipped by the same amount. The price end of the long plank swings several times further than the short one.');
+    const a = t => k.m !== null ? -12 + 24 * k.m : t < 11.5 ? 2.5 * Math.sin(t * 1.3) * (1 - ramp(t, 10, 11.5)) : 12 * ramp(t, 11.7, 13.8);
+    const s = seesaw(k, 190, 118, 105, 75, a, { on: 4.6 }), l = seesaw(k, 190, 275, 105, 480, a, { on: 4.6 });
+    k.text(190, 190, 'a short bond', { size: 20, on: 5 }); k.text(190, 347, 'a long bond', { size: 20, on: 7.6 });
+    [[265, 118, s], [670, 275, l]].forEach(q => { k.line(t => [[q[0], q[1]], q[2](t)], { tone: 'red', width: 4, dash: '3 7', on: 11.9 }); });
+    k.text(350, 130, 'small move', { size: 20, tone: 'red', anchor: 'start', on: 12.4 }); k.text(0, 0, 'big move', { size: 24, tone: 'red', in: k.group({ on: 13, at: t => { const p = l(t); return [p[0] + 72, (p[1] + 262) / 2]; } }) });
+    // the plank itself, measured
+    const e = t => { const q = a(t) * Math.PI / 180, n = -20; return [[190 - n * Math.sin(q), 275 + n * Math.cos(q)], [190 + 480 * Math.cos(q) - n * Math.sin(q), 275 + 480 * Math.sin(q) + n * Math.cos(q)]]; };
+    k.line(e, { tone: 'purple', width: 4, on: 17.5 }); k.text(400, 425, 'duration: the length of the plank', { size: 25, tone: 'purple', on: 19.9 });
+    ['years', 'percent', 'dollars'].forEach((w, i) => k.box(430 + i * 112, 62, 102, 50, w, { tone: 'purple', size: 20, on: 25 + i * .7 })); k.text(598, 136, 'one word, three uses', { size: 18, tone: 'mute', on: 25 });
+    return k.done({ slide: 16 });
+  } });
+
+  // price of a 4% bond paying twice a year, per 100, n years, at yield y
+  const px = (y, n) => { const i = y / 200, q = Math.pow(1 + i, -2 * n); return 2 * (1 - q) / i + 100 * q; }, slope4 = n => (px(4.01, n) - px(3.99, n)) / .02;
+  M.add('convexity-bend', { zoomTitle: 'Move the yield yourself', zoomEnds: ['1%', '7%'], zoomAt: .5, build(st) {
+    const k = kit(st, 'the line and the curve', 'A straight dashed line and a curved price line touch at 4 per cent. Away from there the true price is always a little above the line.');
+    const P = k.plot(90, 75, 470, 300, [.9, 7.1], [68, 132], { xt: [[2, '2%'], [4, '4%'], [6, '6%']], yt: [[80, '80'], [100, '100'], [120, '120']] }), D = slope4(10), ln = y => 100 + D * (y - 4), cv = y => px(y, 10), ys = []; for (let y = 1; y <= 7.001; y += .1) ys.push(y);
+    k.text(104, 62, 'price of a 10-year 4% bond, by yield', { size: 18, tone: 'mute', anchor: 'start', on: 3.9 });
+    k.line([...ys.map(y => P.at([y, cv(y)])), ...ys.slice().reverse().map(y => P.at([y, ln(y)]))], { tone: 'none', fill: 'rgba(167,139,250,.35)', on: 28.5 });
+    k.line([P.at([1, ln(1)]), P.at([7, ln(7)])], { tone: 'amber', dash: '8 7', width: 4, on: 6.4 }); k.line(ys.map(y => P.at([y, cv(y)])), { tone: 'green', width: 5, on: 9.5 });
+    const y = t => k.m !== null ? 1 + 6 * k.m : key([[12.5, 4], [13.4, 4.3], [14.4, 3.7], [15.1, 4], [17.2, 4], [18.8, 6], [21.6, 6], [23.6, 2], [30.7, 2], [32.5, 2], [35, 6], [60, 6]], t);
+    k.line(t => [P.at([y(t), ln(y(t))]), P.at([y(t), cv(y(t))])], { tone: 'purple', width: 6, on: 12.4 }); [[ln, 'amber'], [cv, 'green']].forEach(q => mk('circle', { r: 8, fill: C[q[1]], stroke: C.bg, 'stroke-width': 2 }, k.group({ on: 12.4, at: t => P.at([y(t), q[0](y(t))]) })));
+    k.text(675, 110, t => `yield ${y(t).toFixed(1)}%`, { size: 25, on: 12.4 }); k.text(675, 165, t => `the line: ${Math.round(ln(y(t)))}`, { size: 23, tone: 'amber', on: 12.4 }); k.text(675, 205, t => `the truth: ${Math.round(cv(y(t)))}`, { size: 23, tone: 'green', on: 12.4 });
+    k.text(675, 255, t => `gap ${(cv(y(t)) - ln(y(t))).toFixed(1)}`, { size: 22, tone: 'purple', on: 28.5 });
+    k.text(400, 424, t => k.m !== null || t < 30.7 ? 'convexity: the bend' : t < 37.1 ? 'gain a bit more than the line says, lose a bit less' : `the gap when yields rise 2 points: 10-year ${(cv(6) - ln(6)).toFixed(1)}, 30-year ${(px(6, 30) - 100 - 2 * slope4(30)).toFixed(1)}`, { size: 21, tone: 'purple', on: 28.5 });
+    return k.done({ slide: 36 });
+  } });
+
+  // ── water down the stairs: one shock through five markets ─────────────────────────────────────────────────────
+  const STEP = i => [40 + i * 146, 120 + i * 60], FIVE = ['policy rate', 'bonds', 'currencies', 'shares', 'credit'];
+  function stairs(k, wet, named) {
+    FIVE.forEach((n, i) => {
+      const [x, y] = STEP(i), r = mk('rect', { x, y, width: 140, height: 52, rx: 8, fill: C.blue }, k.svg); k.every(t => r.setAttribute('fill-opacity', (.07 + .33 * ramp(t, wet[i], wet[i] + 1)).toFixed(3)));
+      mk('rect', { x, y, width: 140, height: 52, rx: 8, fill: 'none', stroke: C.dim, 'stroke-width': 2.4 }, k.svg); k.text(x + 70, y + 27, `${i + 1}. ${n}`, { size: 19, on: named[i] });
+      k.line(t => [[x, y - 3], [x + 146 * ramp(t, wet[i], wet[i] + .9), y - 3]], { tone: 'blue', width: 6, on: wet[i] }); if (i) k.line(t => [[x, y - 63], [x, y - 63 + 60 * ramp(t, wet[i] - .3, wet[i])]], { tone: 'blue', width: 6, on: wet[i] - .3 });
+    });
+    // drops running down as far as the water has reached
+    const R = []; FIVE.forEach((n, i) => { const [x, y] = STEP(i); R.push([x, y - 8], [x + 146, y - 8]); });
+    for (let j = 0; j < 12; j++) { const g = mk('circle', { r: 5, fill: '#bfdbfe' }, k.svg); k.every(t => { const p = along(R, ((t / 7 + j / 12) % 1 + 1) % 1), i = Math.min(4, Math.floor((p[0] - 40) / 146)); g.setAttribute('cx', p[0]); g.setAttribute('cy', p[1]); g.style.display = t > wet[i] + .9 ? '' : 'none'; }); }
+  }
+  // a bar growing sideways
+  const hbar = (k, x, y, len, tone, a, o = {}) => { const r = mk('rect', { x, y: y - (o.h || 16) / 2, height: o.h || 16, rx: 3, fill: C[tone] }, k.group({ on: a, off: o.off })); k.every(t => r.setAttribute('width', Math.max(0, typeof len === 'function' ? len(t) : len * ramp(t, a, a + 1.6)).toFixed(1))); };
+
+  M.add('water-staircase', { build(st) {
+    const k = kit(st, 'a staircase of water', 'Water poured on the top step runs down through five steps: the policy rate, bonds, currencies, shares and credit.');
+    const B = k.group({ at: t => [84, 78, 62 * ramp(t, 2.8, 3.6) * (1 - ramp(t, 9, 10)), 1], off: 12 }); k.line('M-26,-22L-18,22H18L26,-22Z', { in: B, tone: 'mute', width: 4, fill: '#1b3357' }); k.line('M-26,-22Q0,-54 26,-22', { in: B, tone: 'mute', width: 3 });
+    stairs(k, [3.4, 4.6, 5.7, 6.7, 7.6], [13.9, 17.2, 19.7, 21.9, 23.6]);
+    k.text(560, 105, 'the capital flow hierarchy', { size: 24, tone: 'amber', on: 11.4 }); k.text(250, 392, 'before you act on a step,\nlook at the steps above it', { size: 23, tone: 'amber', on: 30.2 });
+    k.pipe([[758, 322], [232, 106]], { tone: 'amber', width: 4, on: 30.4 });
+    return k.done();
+  } });
+
+  M.add('inflation-morning-one', { build(st) {
+    const k = kit(st, 'one inflation morning, part one', 'A higher inflation number wets the top three steps in turn: the chance of a rate cut drops, yields rise and the dollar gains.');
+    stairs(k, [15.8, 31.5, 45.9, 999, 999], [0, 0, 0, 0, 0]); k.text(110, 84, t => t < 15.6 ? '8:30' : t < 31.3 ? 'one second' : t < 45.6 ? 'a minute' : 'two minutes', { size: 25, tone: 'amber', on: 10.3 });
+    k.box(330, 58, 430, 50, t => t < 12.9 ? 'prices last month: expected +0.3%' : 'expected +0.3%, came out +0.5%', { tone: 'red', size: 21, on: 5.9, lit: [12.9] }); k.text(770, 430, 'the course’s made-up numbers', { size: 18, tone: 'mute', anchor: 'end', on: 2.2 });
+    const c = t => key([[18.6, 80], [22.5, 35]], t); k.text(200, 146, t => `chance of a rate cut: ${Math.round(c(t))}%`, { size: 20, anchor: 'start', on: 16.5 }); mk('rect', { x: 480, y: 137, width: 260, height: 18, rx: 4, fill: 'none', stroke: C.dim, 'stroke-width': 2 }, k.group({ on: 16.5 })); hbar(k, 480, 146, t => 2.6 * c(t), 'green', 16.5, { h: 18 });
+    k.text(346, 188, '2-year yield +0.12', { size: 19, anchor: 'start', on: 33.6 }); hbar(k, 520, 188, 170, 'red', 34.5); k.text(346, 211, '10-year yield +0.07', { size: 19, anchor: 'start', on: 37.3 }); hbar(k, 520, 211, 99, 'red', 38);
+    k.text(492, 256, '$ against yen +0.6%', { size: 18, anchor: 'start', on: 51.3 }); hbar(k, 680, 256, 96, 'green', 51.6); k.text(492, 280, '$ against euro +0.4%', { size: 18, anchor: 'start', on: 53.6 }); hbar(k, 680, 280, 64, 'green', 53.9);
+    k.text(235, 385, t => t < 31.3 ? 'prices rising faster:\ncheaper borrowing is less likely' : t < 45.6 ? 'the short one moves more:\na bet on the next few meetings' : t < 57.1 ? 'American yields got better,\nso the dollar gains' : 'three steps wet, and each move\nexplains the next', { size: 21, tone: 'amber', on: 26, op: t => (t > 30.8 && t < 40.7) || (t > 45.2 && t < 47.9) ? 0 : 1 });
+    return k.done();
+  } });
+
+  M.add('inflation-morning-two', { build(st) {
+    const k = kit(st, 'one inflation morning, part two', 'The water reaches shares, where growth firms fall and banks are flat, and then company debt, before a slow effect that takes months.');
+    stairs(k, [-9, -9, -9, 1.2, 50.2], [-1, -1, -1, -1, -1]); k.text(110, 84, t => t < 15.7 ? '8:35' : t < 49.7 ? '9:30' : t < 60.3 ? 'the close' : 'weeks later', { size: 25, tone: 'amber', on: .2 });
+    k.text(638, 324, 'futures −1.1%', { size: 20, tone: 'red', anchor: 'start', on: 7.4 }); k.text(612, 388, 'spread +0.06', { size: 20, tone: 'red', anchor: 'end', on: 53.2 });
+    // the open: two groups of companies, measured down from the same line
+    const A = { on: 19, off: 59.6 }; k.line([[480, 112], [770, 112]], { ...A, tone: 'mute', width: 2 }); k.text(555, 92, 'tech growth', { ...A, size: 20, tone: 'purple' }); k.text(695, 92, 'banks', { ...A, size: 20, tone: 'blue' });
+    [555, 695].forEach(x => k.text(x, 160, '?', { size: 44, tone: 'amber', on: 24, off: 34.8 })); const r = mk('rect', { x: 510, y: 112, width: 90, fill: C.red, rx: 3 }, k.group({ on: 36.8, off: 59.6 })); k.every(t => r.setAttribute('height', 100 * ramp(t, 36.9, 38.6)));
+    k.text(555, 232, '−2%', { size: 24, tone: 'red', on: 38, off: 59.6 }); k.line([[650, 112], [740, 112]], { tone: 'blue', width: 7, on: 38.6, off: 59.6 }); k.text(695, 138, 'flat', { size: 24, tone: 'blue', on: 38.6, off: 59.6 });
+    const B = { on: 60.6 }, P = k.plot(490, 80, 280, 150, [0, 10], [0, 10], B), f = v => v < 1 ? 9 - 3.5 * ramp(v, 0, 1) : 5.5 - 4.2 * (1 - Math.exp(-(v - 1) / 4)); k.line(t => { const o = [], e = key([[60.8, .2], [62.6, 1.2], [67.8, 2], [72, 10]], t, false, true); for (let v = 0; v <= e; v += .1) o.push(P.at([v, f(v)])); return o; }, { ...B, tone: 'red', width: 5 });
+    k.text(535, 100, 'minutes', { size: 19, tone: 'amber', anchor: 'start', on: 68.1 }); k.text(690, 172, 'months', { size: 19, tone: 'amber', on: 69.6 }); k.text(630, 250, 'a sketch: forecasts cut slowly', { ...B, size: 18, tone: 'mute' });
+    k.text(225, 385, t => t < 15.8 ? 'higher yields,\nlower share prices' : t < 35 ? 'which falls further?' : t < 46 ? 'growth profits are far in the future,\nso a higher rate hurts them more' : t < 49.8 ? 'banks can earn more on loans' : t < 60.4 ? 'the last and smallest move' : 'the first reaction is quick,\nthe full effect is slow', { size: 21, tone: 'amber', on: 11.9, op: t => (t > 15.4 && t < 24) || (t > 34.6 && t < 40.7) || (t > 49.5 && t < 57.2) || (t > 60 && t < 68.1) ? 0 : 1 });
+    return k.done();
+  } });
+
+  // ── noise that cancels ────────────────────────────────────────────────────────────────────────────────────────
+  // the same made-up random numbers every time (mulberry32)
+  const dice = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const bell = r => { let s = 0; for (let i = 0; i < 12; i++) s += r(); return s - 6; };
+
+  M.add('coin-walk', { build(st) {
+    const k = kit(st, 'why noise cancels', 'A walker steps right on heads and left on tails. After sixteen flips the typical distance is four steps, the square root of sixteen.');
+    const A = { off: 18 }, X = s => 400 + s * 75, s = t => key([[4.5, 0], [5.3, 1], [6.4, 1], [7.3, 0], [8.8, 0], [9.5, 1], [11.9, 1], [12.4, 2], [12.7, 2], [13.2, 1], [13.5, 1], [14, 2]], t), side = t => t < 6 ? 'H' : t < 8.4 ? 'T' : t < 12.5 ? 'H' : t < 13.3 ? 'T' : 'H';
+    k.line([[85, 290], [715, 290]], { ...A, tone: 'mute' }); for (let i = -4; i <= 4; i++) { k.line([[X(i), 283], [X(i), 297]], { ...A, tone: 'mute' }); k.text(X(i), 318, i ? String(Math.abs(i)) : 'start', { ...A, size: 18, tone: 'mute' }); }
+    k.man(0, 0, { ...A, tone: 'blue', at: t => [X(s(t)), 284 - 22 * Math.abs(Math.sin(Math.PI * s(t))), 0, 1.3] });
+    const c = k.group({ ...A, on: 2.3, at: () => [400, 120] }), q = mk('g', {}, c); mk('circle', { r: 30, fill: '#3a2e10', stroke: C.amber, 'stroke-width': 4 }, q); k.text(0, 2, side, { in: q, size: 30, tone: 'amber', halo: false }); k.every(t => { const sp = [[2.4, 4.4], [5.8, 6.4], [8.5, 8.9], [11.6, 11.9], [12.45, 12.7], [13.25, 13.5]].some(w => t > w[0] && t < w[1]); q.setAttribute('transform', `scale(${sp ? Math.cos(t * 16).toFixed(3) : 1} 1)`); });
+    k.text(560, 120, t => t < 6.2 ? 'heads: step right' : 'tails: step left', { ...A, size: 22, on: 4.2, off: 8.2 }); k.text(400, 375, t => t < 11.6 ? '1 flip: one step away' : '4 flips, but two steps away', { ...A, size: 24, tone: 'amber', on: 9.2, op: t => t > 11.3 && t < 14.2 ? 0 : 1 }); k.text(400, 410, 'some lefts cancel some rights', { ...A, size: 20, on: 14.8 });
+    // thirty walkers at once, and the square-root line through them
+    const B = { on: 18.3 }, P = k.plot(90, 75, 500, 300, [0, 16], [-11, 11], { ...B, xt: [[0, '0'], [4, '4 flips'], [9, '9'], [16, '16']] }), r = dice(7), W = Array.from({ length: 30 }, () => { const w = [0]; for (let i = 0; i < 16; i++) w.push(w[i] + (r() < .5 ? -1 : 1)); return w; });
+    const n = t => key([[18.5, .1], [19.8, 4], [21.3, 4], [22.5, 9], [23.8, 9], [25.2, 16]], t), cut = (w, e) => { const i = Math.floor(e), o = w.slice(0, i + 1).map((v, j) => P.at([j, v])); if (i < 16) o.push(P.at([e, w[i] + (w[i+1] - w[i]) * (e - i)])); return o; };
+    W.forEach(w => k.line(t => cut(w, n(t)), { ...B, tone: 'blue', width: 1.6, op: () => .55 })); [1, -1].forEach(g => k.line(t => { const o = [], e = n(t); for (let v = 0; v <= e; v += .1) o.push(P.at([v, g * Math.sqrt(v)])); return o; }, { ...B, tone: 'amber', width: 5 }));
+    k.text(690, 130, t => Math.round(n(t)) + ' flips', { ...B, size: 26 }); k.text(690, 180, t => `about ${Math.round(Math.sqrt(n(t)))} steps\naway`, { ...B, size: 24, tone: 'amber' }); k.text(690, 260, 'amber: the\ntypical distance', { ...B, size: 18, tone: 'mute' });
+    k.line([P.at([4, 0]), P.at([4, 2])], { tone: 'green', width: 6, on: 37.5 }); k.line([P.at([16, 0]), P.at([16, 4])], { tone: 'green', width: 6, on: 38.5 });
+    k.text(400, 424, t => t < 37.3 ? '16 flips, but only 4 steps: √16 = 4' : 'four times as long, only twice the wobble', { size: 24, tone: 'amber', on: 28.5 });
+    return k.done();
+  } });
+
+  M.add('edge-against-noise', { zoomTitle: 'Move along the years yourself', zoomEnds: ['1 day', '6 years'], zoomAt: .7, build(st) {
+    const k = kit(st, 'a straight line and a curve', 'An edge of 8 per cent a year is a straight line. A typical swing of 16 per cent grows with the square root of time. They meet at four years.');
+    const A = { off: 11.3 }, r = dice(3); k.text(95, 150, 'an edge', { ...A, size: 22, tone: 'green', on: .5 }); k.text(95, 280, 'noise', { ...A, size: 22, tone: 'red', on: 1 });
+    for (let i = 0; i < 12; i++) { const on = 2.2 + i * .35, x = 175 + i * 48, l = r() < .5; k.pipe([[x, 150], [x + 34, 150]], { ...A, on, tone: 'green', width: 4 }); k.pipe(l ? [[x + 34, 280], [x, 280]] : [[x, 280], [x + 34, 280]], { ...A, on, tone: 'red', width: 4 }); }
+    k.text(430, 195, 'the same way every day: it adds up', { ...A, size: 21, tone: 'green', on: 7 }); k.text(430, 325, 'either way: it mostly cancels', { ...A, size: 21, tone: 'red', on: 8.5 });
+    const B = { on: 11.7 }, P = k.plot(90, 75, 620, 290, [0, 6], [0, 48], { ...B, xt: [[1, '1 year'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']], yt: [[16, '16%'], [32, '32%'], [48, '48%']] }), to = (f, e) => { const o = []; for (let v = 0; v <= 1.0001; v += 1 / 90) o.push(P.at([v * v * e, f(v * v * e)])); return o; }, E = y => 8 * y, V = y => 16 * Math.sqrt(y);
+    k.line(t => to(E, 6 * ramp(t, 13.9, 19.5)), { ...B, tone: 'green', width: 5 }); k.line(t => to(V, 6 * ramp(t, 23, 33.5)), { tone: 'red', width: 5, on: 22.9 }); k.text(P.X(5.3), P.Y(30), 'the edge: 8% a year', { size: 20, tone: 'green', anchor: 'middle', on: 16.6 }); k.text(P.X(2.2), P.Y(33), 'the typical swing', { size: 20, tone: 'red', on: 26.9 });
+    const y = t => k.m !== null ? Math.pow(k.m, 2) * (6 - 1 / 252) + 1 / 252 : key([[38, 1 / 252], [43.7, .08], [46.9, .08], [49.6, 4], [52.7, 4], [55.5, 6]], t);
+    const S = { on: 35.9 }; k.line(t => [P.at([y(t), E(y(t))]), P.at([y(t), V(y(t))])], { ...S, tone: 'amber', width: 5 }); [[E, 'green'], [V, 'red']].forEach(q => mk('circle', { r: 9, fill: C[q[1]], stroke: C.bg, 'stroke-width': 3 }, k.group({ ...S, at: t => P.at([y(t), q[0](y(t))]) })));
+    mk('circle', { r: 44, fill: 'none', stroke: C.amber, 'stroke-width': 3, 'stroke-dasharray': '6 6', cx: P.X(.1), cy: P.Y(2.5) }, k.group({ on: 43.8, off: 46.9, ...only(k) })); k.text(P.X(.1) + 58, P.Y(2.5) - 8, 'day trading lives here', { size: 20, tone: 'amber', anchor: 'start', on: 43.8, off: 46.9, ...only(k) });
+    k.text(400, 422, t => { const v = y(t), d = Math.round(v * 252); return `${d < 2 ? '1 day' : d < 21 ? d + ' days' : v < .97 ? Math.round(v * 12) + (v < .125 ? ' month' : ' months') : v.toFixed(1).replace('.0', '') + (v < 1.05 ? ' year' : ' years')}: edge ${E(v).toFixed(v < 1 ? 2 : 0)}%, typical swing ${V(v).toFixed(v < 1 ? 1 : 0)}%`; }, { ...S, size: 22, tone: 'amber' });
+    return k.done({ slide: 55 });
+  } });
+
+  M.add('many-bets', { zoomTitle: 'Make the 50 bets overlap yourself', zoomEnds: ['not at all', 'completely'], zoomAt: 0, build(st) {
+    const k = kit(st, 'the second way out: many bets', 'Fifty wobbly lines average into one steady line. When the bets overlap, the average wobbles again.');
+    const r = dice(21), walk = () => { const w = [0]; for (let i = 0; i < 50; i++) w.push(w[i] + bell(r) * .42); return w; }, Z = Array.from({ length: 50 }, walk), z0 = walk(), P = k.plot(70, 75, 500, 285, [0, 50], [-7, 10]);
+    const N = t => k.m !== null ? 50 : Math.round(key([[2.6, 1], [7.6, 50], [21.5, 50], [23.6, 10], [31.4, 10], [32.6, 50]], t)), rho = t => k.m !== null ? k.m : key([[24.5, 0], [27.3, .9], [31.3, .9], [32.3, 0], [34.4, 0], [36.4, .1]], t);
+    const mix2 = (i, j, a, b) => .05 * j + a * z0[j] + b * Z[i][j];
+    Z.forEach((z, i) => k.line(t => { const q = rho(t), a = Math.sqrt(q), b = Math.sqrt(1 - q), o = []; for (let j = 0; j <= 50; j += 2) o.push(P.at([j, mix2(i, j, a, b)])); return o; }, { tone: 'blue', width: 1.6, op: t => i < N(t) ? (N(t) === 1 ? 1 : .4) : 0 }));
+    k.line(t => { const q = rho(t), n = N(t), a = Math.sqrt(q), b = Math.sqrt(1 - q), o = []; for (let j = 0; j <= 50; j++) { let s = 0; for (let i = 0; i < n; i++) s += mix2(i, j, a, b); o.push(P.at([j, s / n])); } return o; }, { tone: 'amber', width: 6, on: 2.6 }); k.text(320, 378, 'amber: the average of all the bets (a simulation)', { size: 18, tone: 'mute', on: 3 });
+    const gain = t => { const n = N(t); return Math.sqrt(n / (1 + (n - 1) * rho(t))); };
+    k.text(685, 120, t => N(t) + (N(t) === 1 ? ' bet' : ' bets'), { size: 28, tone: 'blue' }); k.text(685, 180, t => `edge against noise:\n${gain(t).toFixed(1)} times better`, { size: 20, tone: 'amber', on: 14.9 }); k.text(685, 245, t => `overlap ${rho(t).toFixed(1)}`, { size: 20, on: 24.6 });
+    k.text(400, 418, t => k.m !== null ? 'the more they overlap, the less the luck cancels' : t < 14.9 ? 'a casino: a small edge, thousands of spins' : t < 21 ? '50 separate bets: √50 is about 7' : t < 31 ? '10 technology shares: close to one bet' : t < 45 ? 'a little overlap, and 7 times becomes 2.9' : '50 bets, 50 bills', { size: 23, tone: 'amber', on: 8.9, op: t => k.m === null && ((t > 20.9 && t < 24.6) || (t > 30.8 && t < 34.3) || (t > 45 && t < 45.6)) ? 0 : 1 });
+    for (let i = 0; i < 6; i++) k.flow([[610 + i * 30, 285], [610 + i * 30, 360]], 45.8 + i * .2, 50.4, { n: 4, trip: .9, kind: 'red', size: .8 });
+    return k.done({ slide: 42 });
+  } });
+
+  // ── the dollar smile ──────────────────────────────────────────────────────────────────────────────────────────
+  // x from −1 (America winning) to 1 (fear); the higher the curve, the stronger the dollar
+  const SM = x => Math.pow(Math.abs(x), 1.8), smilePts = (cx, cy, w, h) => { const o = []; for (let x = -1; x <= 1.001; x += .04) o.push([cx + x * w, cy - h * SM(x)]); return o; };
+  const smileMini = (k, cx, cy, w, h, balls, o) => { k.line(smilePts(cx, cy, w, h), { ...o, tone: 'amber', width: 5 }); balls.forEach(b => { const g = k.group({ on: b[3], at: () => [cx + b[0] * w, cy - h * SM(b[0]) - 13] }); mk('circle', { r: 11, fill: C[b[2]] }, g); k.text(b[0] < 0 ? 26 : -26, -27, b[1], { in: g, size: 19, tone: b[2] }); }); };
+
+  M.add('dollar-smile', { zoomTitle: 'Roll the ball yourself', zoomEnds: ['America winning', 'the world afraid'], zoomAt: .5, build(st) {
+    const k = kit(st, 'the dollar smile', 'A ball rolls along a smile-shaped curve: high on the left when America is winning, low in the middle, high on the right when the world is afraid.');
+    const x = t => k.m !== null ? -1 + 2 * k.m : t < 41.3 ? key([[2.9, 0], [4.2, -.9], [6, -.9], [7.8, .9], [9.3, .9], [11.2, 0], [19.2, 0], [20.6, -.85], [27.6, -.85], [29.3, .85], [34.1, .85], [37, 0]], t) : .85 * Math.sin((t - 41.3) * .9);
+    k.pipe([[62, 345], [62, 90]], { tone: 'mute' }); k.text(80, 72, 'the dollar, stronger', { size: 18, tone: 'mute', anchor: 'start' }); const pts = smilePts(400, 335, 300, 205);
+    k.line(pts, { tone: 'dim', width: 4, on: 2 }); k.line(pts, { tone: 'amber', width: 7, draw: [16.4, 18.4] }); const g = k.group({ on: 2, at: t => [400 + x(t) * 300, 335 - 205 * SM(x(t)) - 19] }); mk('circle', { r: 15, fill: C.green, stroke: C.bg, 'stroke-width': 3 }, g); k.text(0, 1, '$', { in: g, size: 19, tone: '#0b0d13', halo: false });
+    k.text(400, 180, t => { const v = x(t); return v < -.45 ? 'strong: America is winning' : v > .45 ? 'strong: the world is frightened' : 'weaker: everyone is growing nicely'; }, { size: 23, on: 3.6, op: t => k.m !== null || t < 19 || t > 41.3 ? 1 : 0 });
+    k.text(185, 365, 'high growth, high rates,\nmoney pouring in', { size: 18, on: 21.8 }); k.text(185, 410, 'US exceptionalism', { size: 21, tone: 'green', on: 25 }); k.text(400, 365, 'synchronised growth', { size: 21, tone: 'blue', on: 13.6 }); k.text(615, 365, 'fear: money\nrunning home', { size: 18, on: 28 }); k.text(615, 410, 'global risk-off', { size: 21, tone: 'red', on: 31.6 });
+    for (let i = 0; i < 2; i++) k.flow([[[330, 110], [160, 110]], [[470, 110], [640, 110]]][i], [22, 29.8][i], [27, 33.4][i], { n: 7 });
+    k.text(400, 105, t => t < 43.6 ? 'a way of thinking: no numbers on it' : 'not “is it strong?” but “why is it strong?”', { size: 23, tone: 'amber', on: 36.2, ...only(k) });
+    return k.done({ slide: 45 });
+  } });
+
+  M.add('smile-left-2022', { build(st) {
+    const k = kit(st, 'the left side: 2022', 'In 2022 the Fed raised its rate by four and a quarter points, the dollar index climbed to about 114, and the yen fell from 115 to about 150 a dollar.');
+    const pane = (x, name, tone, on) => { const g = k.group({ on }); mk('path', { d: `M${x},90V265H${x + 205}`, fill: 'none', stroke: C.mute, 'stroke-width': 2 }, g); k.text(x + 102, 72, name, { in: g, size: 21, tone }); k.text(x + 4, 283, 'Jan', { in: g, size: 18, tone: 'mute', anchor: 'start' }); k.text(x + 204, 283, 'Dec', { in: g, size: 18, tone: 'mute', anchor: 'end' }); };
+    pane(55, 'the Fed’s rate', 'red', 2.5); pane(300, 'the dollar index', 'green', 11.5); pane(545, 'yen for a dollar', 'purple', 22.5);
+    // the Fed's seven rises of 2022, by month
+    const H = [[2.5, .25], [4.1, .5], [5.5, .75], [6.9, .75], [8.7, .75], [10.05, .75], [11.45, .5]], st2 = e => { let o = [[55, 255]], v = 0; H.forEach(h => { if (h[0] > e) return; const x = 55 + h[0] * 17; o.push([x, 255 - v * 34]); v += h[1]; o.push([x, 255 - v * 34]); }); o.push([55 + Math.min(12, e) * 17, 255 - v * 34]); return o; };
+    k.line(t => st2(12 * ramp(t, 5.3, 10)), { tone: 'red', width: 6, on: 5.1 }); k.text(118, 120, '+4.25\npoints', { size: 22, tone: 'red', on: 8.5 });
+    const D = [[300, 245], [340, 236], [380, 200], [420, 170], [453, 120]], Y = [[545, 245], [590, 236], [640, 180], [690, 150], [716, 110]];
+    k.line(t => { const u = ramp(t, 13.8, 19.5), s = smooth(D); return s.slice(0, Math.max(1, Math.round(u * (s.length - 1)) + 1)); }, { tone: 'green', width: 6, on: 13.8 }); k.text(453, 100, 'about 114', { size: 20, tone: 'green', on: 19 });
+    k.line(t => { const u = ramp(t, 33.4, 38.4), s = smooth(Y); return s.slice(0, Math.max(1, Math.round(u * (s.length - 1)) + 1)); }, { tone: 'purple', width: 6, on: 33.3 }); k.text(570, 218, '115', { size: 21, tone: 'purple', on: 33.6 }); k.text(700, 103, 'about 150', { size: 20, anchor: 'end', tone: 'purple', on: 37.8 }); k.text(695, 232, 'up = a\nweaker yen', { size: 18, tone: 'mute', on: 27.9 });
+    k.text(300, 309, 'sketches through the figures quoted', { size: 18, tone: 'mute', on: 14 });
+    k.text(560, 365, t => t < 27.9 ? 'the yen is the clue:\nusually a place to hide' : t < 40 ? 'Japan kept its rate near zero,\nso the yen fell hard' : t < 43.4 ? 'not fear: pay' : 'the havens did not join in:\nprobably the left side', { size: 22, tone: 'amber', on: 25, op: t => t > 39.5 && t < 41.9 ? 0 : 1 });
+    smileMini(k, 220, 415, 150, 75, [[-.85, '2022', 'green', 43.6]], { on: 41.9 });
+    return k.done();
+  } });
+
+  M.add('smile-right-2020', { build(st) {
+    const k = kit(st, 'the right side: March 2020', 'The Fed cuts to about zero, yet the dollar jumps to about 103 as everyone needs dollars at once, until the Fed lends dollars through swap lines.');
+    const P = k.plot(75, 110, 285, 215, [0, 31], [93, 106], { xt: [[9, '9 Mar'], [20, '20 Mar']], yt: [[95, '95'], [103, '103']] }); k.text(215, 88, 'the dollar index', { size: 21, tone: 'green' }); k.text(215, 372, 'a sketch through the figures quoted', { size: 18, tone: 'mute', on: 1 });
+    const s = smooth([[1, 97.6], [5, 96.4], [9, 95], [13, 98], [17, 100], [20, 103], [24, 101.5], [28, 98.6]].map(P.at)), e = t => key([[.5, 0], [4, 2], [9.9, 2], [15, 5], [43.6, 5], [46.4, 7]], t, false, true); const at = t => s[Math.min(s.length - 1, Math.round(e(t) * 10))];
+    k.line(t => s.slice(0, Math.round(e(t) * 10) + 1), { tone: 'green', width: 6 }); mk('circle', { r: 10, fill: C.chalk }, k.group({ at }));
+    k.box(440, 130, 310, 120, t => t < 7.5 ? 'the pandemic arrives:\nthe Fed cuts to about zero' : 'no pay at all for\nholding dollars', { tone: 'blue', size: 22, on: 3, off: 15.8 }); k.text(595, 290, 'and yet the dollar jumps', { size: 22, tone: 'amber', on: 9.9, off: 15.8 });
+    // firms all over the world, each owing dollars, selling what they can
+    const F = { on: 17.3, off: 46.3 }, ys = [105, 175, 245, 315]; ys.forEach((y, i) => k.box(415, y - 27, 120, 54, 'owes $', { ...F, on: 17.3 + i * .4, tone: 'red', size: 20 }));
+    k.box(660, 78, 110, 264, 'sell\nanything\nfor cash', { tone: 'amber', size: 20, on: 25.9, off: 33.2 }); ys.forEach((y, i) => { ['shares', 'bonds', 'gold'].forEach((n, j) => k.flow([[540, y - 9], [655, y - 9]], 26 + j * 1.9 + i * .15, 28.4 + j * 1.9 + i * .15, { n: 1, trip: 2.2, kind: 'bond', sym: n, size: 1.1 })); k.flow([[655, y + 12], [540, y + 12]], 28 + i * .2, 33, { n: 2 }); });
+    k.box(660, 78, 110, 264, 'the Fed\nlends $:\nswap lines', { tone: 'blue', size: 20, on: 33.7, off: 46.3, lit: [35.2, 41.5] }); ys.forEach((y, i) => { k.pipe([[655, y], [542, y]], { on: 35.4, off: 46.3 }); k.flow([[655, y], [542, y]], 35.8 + i * .2, 45.8, { n: 9 }); });
+    k.text(590, 372, t => t < 31 ? 'everyone needs dollars on the same day' : t < 43.6 ? 'what ended it was supply' : 'the dollar peaks around the 20th', { size: 20, tone: 'amber', on: 20.6, off: 46.3, op: t => t > 30.5 && t < 33.7 ? 0 : 1 });
+    smileMini(k, 585, 300, 165, 130, [[-.85, '2022', 'green', 47], [.85, '2020', 'red', 47.6]], { on: 46.8 }); k.text(585, 350, 'the same strong dollar', { size: 21, on: 46.9 }); k.text(400, 418, 'a different reason, and a different ending', { size: 23, tone: 'amber', on: 50.3 });
+    return k.done();
+  } });
+
+  // ── macro seasons ─────────────────────────────────────────────────────────────────────────────────────────────
+  M.add('four-boxes', { build(st) {
+    const k = kit(st, 'two questions', 'Two sliding scales, growth and inflation, move together to form a cross. The cross makes four boxes and a dot wanders through them month by month.');
+    const u = t => ramp(t, 29.3, 30.6), gx = t => 215 + 185 * u(t), ix = t => 575 - 175 * u(t), half = t => 150 + 130 * u(t), cy = 215;
+    const Q = [[120, 75, 'green'], [400, 75, 'amber'], [120, 215, 'blue'], [400, 215, 'red']]; Q.forEach((q, i) => mk('rect', { x: q[0], y: q[1], width: 280, height: 140, fill: C[q[2]], 'fill-opacity': .13 }, k.group({ on: 30.5 + i * .5 })));
+    const G = k.group({ on: 2.8, at: t => [gx(t), 0] }); k.line([[0, 352], [0, 79]], { in: G, tone: 'green', width: 5 }); k.text(0, 62, 'growth speeding up', { in: G, size: 20, tone: 'green' }); k.text(0, 374, 'growth slowing down', { in: G, size: 20, tone: 'green' });
+    const I = k.group({ on: 10.5 }); k.line(t => [[ix(t) - half(t), cy], [ix(t) + half(t), cy]], { in: I, tone: 'red', width: 5 }); k.text(0, 0, 'inflation\nfalling', { size: 19, tone: 'red', in: k.group({ in: I, at: t => [ix(t) - half(t) + 8 - 50 * u(t), cy + 34 * (1 - u(t))] }) }); k.text(0, 0, 'inflation\nrising', { size: 19, tone: 'red', in: k.group({ in: I, at: t => [ix(t) + half(t) - 8 + 50 * u(t), cy + 34 * (1 - u(t))] }) });
+    mk('circle', { r: 12, fill: C.green }, k.group({ on: 3.2, off: 29, at: t => [215, cy - 95 * Math.sin((t - 3) * .9)] })); mk('circle', { r: 12, fill: C.red }, k.group({ on: 10.8, off: 29, at: t => [575 + 110 * Math.sin((t - 10.5) * .9), cy] }));
+    k.text(400, 418, '2 answers × 2 answers = ?', { size: 26, tone: 'amber', on: 19.9, off: 29 });
+    // a made-up wander, one dot a month
+    const r = dice(12), W = []; for (let i = 0; i < 40; i++) { const a = i * .36 + bell(r) * .12; W.push([400 + 185 * Math.sin(a) + bell(r) * 16, cy - 92 * Math.cos(a) + bell(r) * 10]); }
+    const e = t => key([[31, 0], [41.5, 39]], t, false, true); W.forEach((w, i) => mk('circle', { r: 5, cx: w[0], cy: w[1], fill: C.mute }, k.group({ op: t => e(t) > i && t > 31 ? .75 : 0 }))); mk('circle', { r: 12, fill: C.chalk, stroke: C.bg, 'stroke-width': 3 }, k.group({ on: 31, at: t => { const q = e(t), i = Math.min(38, Math.floor(q)), f = q - i; return [W[i][0] + (W[i+1][0] - W[i][0]) * f, W[i][1] + (W[i+1][1] - W[i][1]) * f]; } }));
+    k.text(400, 418, t => t < 35 ? 'four boxes, and every month lands in one' : t < 39.2 ? 'a simple map leaves things out' : 'a map of the underground does not show the hills', { size: 23, tone: 'amber', on: 30.6 });
+    return k.done();
+  } });
+
+  M.add('direction-not-level', { build(st) {
+    const k = kit(st, 'direction, not level', 'A business survey slides from 60 to 55, still above the 50 growth line. Like a car slowing from 60 to 55, it is moving forward but less quickly.');
+    const P = k.plot(85, 85, 365, 250, [0, 6], [46, 63], { xt: [[0, 'now'], [6, '6 months']], yt: [[50, '50'], [55, '55'], [60, '60']], on: 5.6 }), m = t => 6 * ramp(t, 13.4, 17), v = x => 60 - 5 * x / 6;
+    k.line([P.at([0, 50]), P.at([6, 50])], { tone: 'amber', dash: '7 7', on: 8.2 }); k.text(P.X(3), P.Y(50) + 20, 'above 50: more firms growing', { size: 18, tone: 'amber', on: 8.6 }); k.text(267, 68, 'the survey score (example numbers)', { size: 18, tone: 'mute', on: 5.8 });
+    k.line(t => [P.at([0, 60]), P.at([m(t), v(m(t))])], { tone: 'blue', width: 6, on: 13.2 }); const g = k.group({ on: 13.2, at: t => P.at([m(t), v(m(t))]) }); mk('circle', { r: 11, fill: C.chalk }, g); k.text(0, -27, t => v(m(t)).toFixed(0), { in: g, size: 24 });
+    k.text(625, 190, 'speeding up,\nor slowing down?', { size: 26, tone: 'amber', on: 19.4, off: 28.4 });
+    const B = { off: 39 }; k.box(510, 90, 230, 84, 'level: above 50\nstill growing', { ...B, tone: 'green', size: 21, on: 30.3 }); k.box(510, 200, 230, 84, 'direction: down\nslowing', { ...B, tone: 'red', size: 21, on: 28.8, lit: [34.4] }); k.text(400, 418, 'the map asks about direction', { ...B, size: 23, tone: 'amber', on: 36 });
+    // the car
+    const A = { on: 39.4 }, mph = t => key([[40.5, 60], [43.2, 55]], t), D = t => t * 60 - 6 * Math.max(0, t - 41); k.line([[500, 285], [770, 285]], { ...A, tone: 'mute', width: 3 }); for (let i = 0; i < 6; i++) k.line(t => { const x = 500 + (((i * 50 - D(t) * 2) % 300) + 300) % 300; return [[Math.min(x, 770), 302], [Math.min(x + 24, 770), 302]]; }, { ...A, tone: 'amber', width: 5 });
+    const c = k.group({ ...A, at: t => [632, 262 + Math.sin(t * 18) * .7] }); k.line('M-62,0V-22L-34,-26L-16,-50H24L42,-26L62,-20V0Z', { in: c, tone: 'blue', width: 4, fill: '#13233d' }); [-36, 36].forEach(x => mk('circle', { cx: x, cy: 4, r: 13, fill: C.bg, stroke: C.chalk, 'stroke-width': 4 }, c));
+    k.text(632, 130, t => Math.round(mph(t)) + ' mph', { ...A, size: 38, tone: 'green' }); k.text(632, 177, t => t < 43.3 ? 'slowing' : 'still moving forward', { ...A, size: 20 }); k.text(400, 418, 'still moving, with your foot off the pedal', { size: 23, tone: 'amber', on: 45.4 });
+    return k.done();
+  } });
+
+  M.add('seasons-change', { build(st) {
+    const k = kit(st, 'seasons change', 'A dot drifts from the Goldilocks box towards Reflation while wages, raw materials and expected inflation rise. The warnings are the change itself.');
+    const X = 50, Y = 72, w = 205, h = 132; [['GOLDILOCKS', 0, 0, 'green'], ['REFLATION', 1, 0, 'amber'], ['DISINFLATION', 0, 1, 'blue'], ['STAGFLATION', 1, 1, 'red']].forEach(q => { const x = X + q[1] * w, y = Y + q[2] * h; mk('rect', { x, y, width: w - 6, height: h - 6, rx: 8, fill: C[q[3]], 'fill-opacity': .12, stroke: C[q[3]], 'stroke-width': 2.4 }, k.svg); k.text(x + w / 2 - 3, y + 22, q[0], { size: 19, tone: q[3] }); });
+    k.text(X + w, 352, 'inflation rising →', { size: 18, tone: 'mute' });
+    const c = (a, b) => [X + w * (.5 + a) - 3, Y + h * (.5 + b) + 8]; const at = t => { if (t < 8) { const a = -Math.PI * 3 / 4 + Math.PI * 2 * ramp(t, .4, 7.8); return [X + w - 3 + 103 * Math.SQRT2 * Math.cos(a), Y + h + 5 + 62 * Math.SQRT2 * Math.sin(a)]; } const u = key([[8.6, 0], [19, .32], [24, .42], [31.3, .62], [36, 1]], t, false, true), q = c(u, 0); return [q[0], q[1] + 6 * Math.sin(t * 1.6)]; };
+    mk('circle', { r: 13, fill: C.chalk, stroke: C.bg, 'stroke-width': 3 }, k.group({ at }));
+    k.text(625, 82, 'warnings for this step', { size: 20, tone: 'amber', on: 8.8 }); [['wages', 12.4], ['raw materials', 14.6], ['expected inflation', 16.6]].forEach((q, i) => { k.box(500, 102 + i * 66, 250, 54, q[0], { tone: 'red', size: 21, on: q[1], lit: [q[1]] }); k.pipe([[772, 150 + i * 66], [772, 110 + i * 66]], { tone: 'red', width: 4, on: q[1] + .3 }); });
+    // leaves already falling
+    const r = dice(5); for (let i = 0; i < 16; i++) { const x = 500 + r() * 260, s = 1.6 + r() * 1.4, d = r() * 6, g = k.group({ on: 24.6, off: 39.8, at: t => [x + 16 * Math.sin(t * 1.5 + i), 300 + ((t * 20 * s / 2 + d * 20) % 95), 40 * Math.sin(t * 1.3 + i)] }); k.line('M-9,0Q0,-10 9,0Q0,10 -9,0Z', { in: g, tone: i % 2 ? 'amber' : 'red', width: 2, fill: i % 2 ? '#5a4310' : '#4a2020' }); }
+    k.text(400, 424, t => t < 27.4 ? 'each one is the season already changing' : t < 32.1 ? 'the first leaves falling, not a calendar' : t < 37.6 ? 'how often were they false? the course does not say' : 'a checklist for noticing', { size: 23, tone: 'amber', on: 24.5 });
+    return k.done();
+  } });
+
+  // ── when everything moves together ────────────────────────────────────────────────────────────────────────────
+  const hum = r => { const a = [1, 2, 3, 5].map(f => [f * (.8 + .4 * r()), r() * 6.28, 1 / Math.sqrt(f)]); return x => a.reduce((s, q) => s + q[2] * Math.sin(q[0] * x * 6.28 + q[1]), 0) / 1.6; };
+  M.add('ten-umbrellas', { zoomTitle: 'Turn up the correlation yourself', zoomEnds: ['0', '1'], zoomAt: .3, build(st) {
+    const k = kit(st, 'ten friends with umbrellas', 'Ten friends are rained on at different times, then one storm hits all of them. Ten market lines wander apart, then move as one as correlation rises.');
+    const A = { off: 20.8 }, order = [3, 7, 1, 9, 5, 0, 8, 2, 6, 4], X = i => 85 + i * 70, rain = (x0, x1, op, n) => { for (let j = 0; j < n; j++) { const x = x0 + (x1 - x0) * (j + .5) / n, s = j * 37 % 100 / 100; k.line(t => { const y = 128 + ((t * 1.6 + s) % 1) * 100; return [[x, y], [x - 4, y + 16]]; }, { ...A, tone: 'blue', width: 3, op }); } };
+    const cloud = (x, y, s, op) => k.line('M-30,12H30A14,14 0 0 0 28,-14A18,18 0 0 0 -4,-22A16,16 0 0 0 -28,-10A12,12 0 0 0 -30,12Z', { in: k.group({ ...A, at: () => [x, y, 0, s], op }), tone: 'mute', width: 3, fill: '#2a3147' });
+    for (let i = 0; i < 10; i++) { const a = 2.8 + order.indexOf(i) * .92, op = t => ramp(t, a, a + .25) * (1 - ramp(t, a + 1.1, a + 1.4)); cloud(X(i), 110, .9, op); rain(X(i) - 22, X(i) + 22, op, 3); const wet = t => Math.max(op(t), ramp(t, 13.6, 14)); k.man(X(i), 300, { ...A, op: t => 1 - .999 * wet(t) }); k.man(X(i), 300, { ...A, tone: 'blue', op: wet }); }
+    const storm = t => ramp(t, 13.1, 13.7); k.line('M90,126H710A26,19 0 0 0 706,88A48,20 0 0 0 610,80A70,22 0 0 0 470,82A80,24 0 0 0 320,80A66,21 0 0 0 190,82A48,19 0 0 0 96,88A26,19 0 0 0 90,126Z', { ...A, op: storm, tone: 'mute', width: 4, fill: '#2a3147' }); rain(70, 730, storm, 46);
+    k.text(400, 370, t => t < 13 ? 'rain at different times: somebody is always dry' : t < 18 ? 'one storm hits all ten' : 'ten people, but today they are one', { ...A, size: 23, tone: 'amber', on: 2.6 });
+    // two lines: in step, ignoring each other, opposite
+    const B = { on: 21.3, off: 33.9 }, r = dice(40), a = hum(r), b = hum(r), rho = t => key([[27.6, 0], [28.8, 1], [29.9, 1], [31.3, -.9]], t), L = (f, y, s) => t => { const o = []; for (let x = 0; x <= 1.001; x += .012) o.push([90 + x * 620, y - f(x + t * .05, t) * s]); return o; };
+    k.line(L(x => a(x), 205, 62), { ...B, tone: 'amber', width: 5 }); k.line(L((x, t) => rho(t) * a(x) + Math.sqrt(1 - rho(t) * rho(t)) * b(x), 205, 62), { ...B, tone: 'blue', width: 5 }); k.text(400, 345, t => `correlation ${rho(t) < -.05 ? '−' : ''}${Math.abs(rho(t)).toFixed(1)}`, { ...B, size: 27, on: 25 }); k.text(400, 385, t => rho(t) > .6 ? 'in step' : rho(t) < -.4 ? 'one rises when the other falls' : 'they ignore each other', { ...B, size: 22, tone: 'amber', on: 25.2 });
+    // ten lines and the course's three bands
+    const D = { on: 34.2 }, c0 = hum(r), Z = Array.from({ length: 10 }, () => hum(r)), q = t => k.m !== null ? k.m : key([[38.6, .3], [39.9, .6], [41.7, .6], [43, .9]], t);
+    Z.forEach((z, i) => k.line(L((x, t) => Math.sqrt(q(t)) * c0(x) + Math.sqrt(1 - q(t)) * z(x), 190, 62), { ...D, tone: ['blue', 'green', 'amber', 'purple', 'red'][i % 5], width: 3 }));
+    const GX = v => 120 + v * 560; k.line([[GX(0), 360], [GX(1), 360]], { ...D, tone: 'dim', width: 14 }); [[.2, .4, 'green', 'normal', 36.5], [.5, .7, 'amber', 'stress', 39.3], [.8, 1, 'red', 'crisis', 42.3]].forEach(v => { k.line([[GX(v[0]), 360], [GX(v[1]), 360]], { tone: v[2], width: 14, on: v[4] }); k.text(GX((v[0] + v[1]) / 2), 392, v[3], { size: 21, tone: v[2], on: v[4] }); });
+    k.text(0, 0, '▼', { size: 26, in: k.group({ ...D, at: t => [GX(q(t)), 338] }) }); k.text(400, 428, t => `ten markets, correlation ${q(t).toFixed(1)}`, { ...D, size: 21, tone: 'mute' });
+    return k.done({ slide: 46 });
+  } });
+
+  M.add('dash-for-cash', { build(st) {
+    const k = kit(st, 'the dash for cash, March 2020', 'Shares fall first while Treasuries and gold hold up. Then funds need cash and sell those too, while the dollar surges, until the Fed steps in.');
+    const P = k.plot(50, 80, 400, 290, [2, 58.5], [-1.05, 1.05]), L = { shares: ['red', [[2.5, .5], [9, .4], [14.5, -.8], [55.4, -.85], [58.5, -.5]]], Treasuries: ['blue', [[2.5, .1], [9, .2], [14, .5], [34.5, .55], [39, .08], [50, .12], [58.5, .35]]], gold: ['amber', [[2.5, -.15], [14, .15], [34.5, .12], [41, -.45], [55.4, -.42], [58.5, -.12]]], dollar: ['green', [[2.5, -.4], [34.5, -.3], [43.5, .9], [55.4, .85], [58.5, .6]]] };
+    // the names ride at the ends of the lines, nudged apart where lines cross
+    const e = t => clamp(t, 2.5, 58.5), tags = t => { const a = Object.entries(L).map(([n, v]) => [n, P.Y(key(v[1], e(t)))]).sort((p, q) => p[1] - q[1]); for (let r = 0; r < 8; r++) for (let i = 1; i < a.length; i++) { const d = 23 - (a[i][1] - a[i-1][1]); if (d > 0) { a[i][1] += d / 2; a[i-1][1] -= d / 2; } } return Object.fromEntries(a); };
+    Object.entries(L).forEach(([n, [tone, K]]) => { k.line(t => { const o = []; for (let s = 2.5; s <= e(t); s += .5) o.push(P.at([s, key(K, s)])); o.push(P.at([e(t), key(K, e(t))])); return o; }, { tone, width: 5 }); k.text(8, 0, n, { size: 19, tone, anchor: 'start', in: k.group({ on: 2.5, at: t => [P.X(e(t)), tags(t)[n]] }) }); });
+    k.text(250, 64, 'prices, up and down', { size: 18, tone: 'mute' }); k.text(250, 388, 'a sketch of the directions, not real prices', { size: 18, tone: 'mute' });
+    k.box(565, 66, 210, 66, 'S&P 500 down\nabout a third', { tone: 'red', size: 19, on: 9.5 }); k.box(565, 144, 210, 66, 'VIX record close:\n82.69', { tone: 'red', size: 19, on: 16.3 }); k.box(565, 222, 210, 66, 'margin calls:\ncash, right now', { tone: 'amber', size: 19, on: 24, lit: [30.6] }); k.box(565, 300, 210, 84, 'the Fed: zero rates,\nbond buying,\nswap lines', { tone: 'blue', size: 19, on: 44.7 });
+    k.text(400, 424, t => t < 34.3 ? 'then the selling spreads to the hedges' : t < 44 ? 'they sold what could still be sold' : t < 55.3 ? 'the Fed steps in' : 'only then do the old relationships start to return', { size: 23, tone: 'amber', on: 23.7 });
+    return k.done();
+  } });
+
+  M.add('tree-collapses', { zoomTitle: 'Push the correlations up yourself', zoomEnds: ['calm', 'all 0.9'], zoomAt: 0, build(st) {
+    const k = kit(st, 'when every distance shrinks', 'Five currencies joined in a tree, lengths showing distance. When every correlation goes to 0.9 each line shrinks to 0.45 and the tree collapses into a clump.');
+    const U = 165, calm = { EUR: [330, 175] }; const put = (n, f, d, deg) => { const a = deg * Math.PI / 180; calm[n] = [calm[f][0] + d * U * Math.cos(a), calm[f][1] + d * U * Math.sin(a)]; }; put('GBP', 'EUR', .63, 205); put('CHF', 'EUR', .77, 125); put('AUD', 'EUR', 1, 42); put('JPY', 'AUD', 1.1, -48);
+    const names = ['EUR', 'JPY', 'AUD', 'CHF', 'GBP'], R = .45 * U / 1.1756 * 1.12, clump = Object.fromEntries(names.map((n, i) => { const a = (-90 + i * 72) * Math.PI / 180; return [n, [400 + R * Math.cos(a), 225 + R * Math.sin(a)]]; }));
+    const u = t => k.m !== null ? k.m : ramp(t, 28.3, 32.6), at = n => t => calm[n].map((v, i) => v + (clump[n][i] - v) * u(t));
+    names.forEach((a, i) => names.slice(i + 1).forEach(b => k.line(t => [at(a)(t), at(b)(t)], { tone: 'red', width: 2.5, op: t => ramp(u(t), .6, 1) })));
+    [['EUR', 'GBP', .63], ['EUR', 'CHF', .77], ['EUR', 'AUD', 1], ['AUD', 'JPY', 1.1]].forEach(e => { k.line(t => [at(e[0])(t), at(e[1])(t)], { tone: 'green', width: 5, op: t => 1 - ramp(u(t), .6, 1) }); k.text(0, 0, t => (e[2] + (.45 - e[2]) * u(t)).toFixed(2), { size: 19, tone: 'green', in: k.group({ op: t => 1 - ramp(u(t), .55, .9), at: t => { const p = at(e[0])(t), q = at(e[1])(t); const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, g = dx > 0 ? 1 : -1; return [(p[0] + q[0]) / 2 + g * dy / l * 24, (p[1] + q[1]) / 2 - g * dx / l * 18]; } }) }); });
+    k.pipe(arc([590, 140], [506, 187], -12), { tone: 'amber', width: 4, on: 46.3, ...only(k) }); names.forEach(n => { const g = k.group({ at: at(n) }), c = mk('circle', { r: 27, fill: '#171b26', stroke: C.blue, 'stroke-width': 3 }, g); k.every(t => c.setAttribute('stroke', n === 'JPY' && t > 44 && k.m === null ? C.amber : u(t) > .8 ? C.red : C.blue)); k.text(0, 1, n, { in: g, size: 18, halo: false }); });
+    k.text(400, 72, t => u(t) < .5 ? 'the calm tree: length = distance' : 'every line about 0.45', { size: 21, tone: 'mute', op: t => Math.abs(u(t) - .5) > .1 ? 1 : 0 });
+    k.text(655, 290, 'the shortest calm\nline was 0.63', { size: 19, tone: 'mute', on: 31.5 }); k.text(400, 372, 'every correlation 0.9: how long is each line?', { size: 23, tone: 'amber', on: 10.7, off: 22.7, ...only(k) }); k.text(400, 372, '√(2 × (1 − 0.9)) = √0.2 ≈ 0.45', { size: 24, tone: 'amber', on: 26.2, ...only(k) });
+    k.text(400, 418, t => t < 43.9 ? 'the hub and the outlier are gone: one clump' : 'the far-away one moved in, just when you needed it away', { size: 22, tone: 'red', on: 38.2, ...only(k) });
+    return k.done({ slide: 20 });
+  } });
+
+  // ── eating through the order book ─────────────────────────────────────────────────────────────────────────────
+  const ASK = [1.1005, 1.1006, 1.1007], eaten = (s, Q) => Q.map(q => { const a = Math.max(0, Math.min(s, q)); s -= a; return a; }), paid = (s, Q) => eaten(s, Q).reduce((c, a, i) => c + a * ASK[i], 0), worse = (s, Q) => s < 1 ? 0 : (paid(s, Q) / s - ASK[0]) * 1e4;
+  // three price levels, the best at the bottom; size(t) units have been bought so far
+  function ladder(k, size, Q, o = {}) {
+    const Y = i => 255 - i * 68, U = .62; k.text(150, 78, 'price', { ...o, size: 18, tone: 'mute', anchor: 'end' }); k.text(170, 78, 'units for sale', { ...o, size: 18, tone: 'mute', anchor: 'start' });
+    ASK.forEach((p, i) => {
+      k.text(150, Y(i), p.toFixed(4), { ...o, size: 23, tone: 'red', anchor: 'end' }); const g = k.group(o), r = mk('rect', { x: 170, y: Y(i) - 22, height: 44, rx: 5, fill: C.red, 'fill-opacity': .22, stroke: C.red, 'stroke-width': 2.4 }, g), f = mk('rect', { x: 170, y: Y(i) - 22, height: 44, rx: 5, fill: C.amber, 'fill-opacity': .8 }, g);
+      k.every(t => { r.setAttribute('width', Math.max(0, Q(t)[i] * U)); f.setAttribute('width', Math.max(0, eaten(size(t), Q(t))[i] * U)); }); k.text(0, 0, t => String(Math.round(Q(t)[i] - eaten(size(t), Q(t))[i])), { size: 21, in: k.group({ ...o, at: t => [170 + Q(t)[i] * U + 32, Y(i) + 1] }) });
+    });
+  }
+  const order = (k, left, o = {}) => { k.text(150, 345, 'your order', { ...o, size: 21, tone: 'amber', anchor: 'end' }); const r = mk('rect', { x: 170, y: 323, height: 44, rx: 5, fill: C.amber, 'fill-opacity': .8 }, k.group(o)); k.every(t => r.setAttribute('width', Math.max(0, left(t) * .62))); k.text(0, 0, t => left(t) < 1 ? 'filled' : Math.round(left(t)) + ' to fill', { size: 21, tone: 'amber', anchor: 'start', in: k.group({ ...o, at: t => [180 + left(t) * .62, 346] }) }); };
+
+  M.add('walk-the-book', { zoomTitle: 'Send your own order', zoomEnds: ['50 units', '1000 units'], zoomAt: .58, build(st) {
+    const k = kit(st, 'walking the book', 'A 600 unit market buy takes all 200 units at the best price, all 300 at the next and 100 at the third, so its average price is worse than the best.');
+    const Q = () => [200, 300, 500], s = t => k.m !== null ? 50 + 950 * k.m : key([[10.4, 0], [14.2, 200], [23, 200], [26.8, 500], [35.3, 500], [38.6, 600]], t); ladder(k, s, Q); order(k, t => 600 - s(t), { on: 2.2, ...only(k) });
+    k.text(660, 110, t => 'bought ' + Math.round(s(t)), { size: 25, on: 9 }); k.text(660, 150, t => 'paid ' + paid(s(t), Q()).toFixed(2), { size: 24, tone: 'amber', on: 11 }); k.text(660, 215, t => 'average price\n' + (s(t) < 1 ? '' : (paid(s(t), Q()) / s(t)).toFixed(5)), { size: 22, tone: 'green', on: 11 }); k.text(660, 272, t => `${worse(s(t), Q()).toFixed(2)} pips worse\nthan the best`, { size: 20, tone: 'red', on: 23.5 });
+    k.text(400, 418, t => k.m !== null ? `an order of ${Math.round(s(t))} units` : t < 20.5 ? 'level one: all 200, and 400 still to fill' : t < 33.6 ? 'level two: all 300, and 100 still to fill' : t < 46.5 ? 'level three: only 100, the other 400 stay' : 'level after level, at worse and worse prices', { size: 23, tone: 'amber', on: 9 });
+    return k.done({ slide: 52 });
+  } });
+
+  M.add('thin-book', { build(st) {
+    const k = kit(st, 'smaller orders, thinner books', 'A 450 unit order stops at the second level. A 600 unit order into a thinner book reaches further up. The average only ever gets worse as size grows.');
+    const A = { off: 81 }, big = [200, 300, 500], thin = [50, 300, 500], Q = t => [200 - 150 * ramp(t, 45.5, 47.2), 300, 500], N = t => t < 45.3 ? 450 : 600, s = t => t < 45.3 ? key([[23.7, 0], [26.3, 200], [29.5, 450]], t) : key([[48.6, 0], [49.3, 50], [51.3, 350], [54, 600]], t); ladder(k, s, Q, A); order(k, t => N(t) - s(t), { ...A, on: 5.5 });
+    k.text(660, 130, t => s(t) < 1 ? 'average price?' : 'average price\n' + (paid(s(t), Q(t)) / s(t)).toFixed(5), { ...A, size: 24, tone: 'green', on: 9 }); k.text(660, 205, t => `${worse(s(t), Q(t)).toFixed(2)} pips worse\nthan the best`, { ...A, size: 21, tone: 'red', on: 30.5, op: t => t > 45 && t < 49 ? 0 : 1 });
+    k.text(400, 418, t => t < 23.4 ? 'the same ladder, but only 450 units' : t < 38 ? '200, then 250: it never touches level three' : t < 45 ? '450 units: 0.56 pips worse. 600 units: 0.83' : t < 57 ? '600 again, but only 50 at the best price' : t < 60.2 ? '1.33 pips worse, not 0.83' : 'why can it never beat the best price?', { size: 23, tone: 'amber', on: 1.6, off: 81, op: t => t > 60 && t < 62.4 ? 0 : 1 });
+    // what the average does as the order grows
+    const B = { on: 81.5 }, P = k.plot(110, 85, 560, 260, [0, 1000], [-.1, 1.6], { ...B, xt: [[200, '200'], [500, '500'], [1000, '1000 units']], yt: [[0, 'best'], [.5, '0.5'], [1, '1.0'], [1.5, '1.5']] }), e = t => key([[81.8, 1], [85.3, 200], [89.3, 620], [92.5, 1000]], t), C2 = q => t => { const o = []; for (let v = 1; v <= Math.min(e(t), q[0] + q[1] + q[2]); v += 8) o.push(P.at([v, worse(v, q)])); return o; };
+    k.line([P.at([0, 0]), P.at([1000, 0])], { ...B, tone: 'mute', dash: '5 7' }); k.line(C2(big), { ...B, tone: 'green', width: 6 }); k.line(C2(thin), { tone: 'red', width: 6, on: 93.2 }); k.text(200, 68, 'pips worse than the best price', { ...B, size: 18, tone: 'mute' }); k.text(P.X(620), P.Y(.55), '200 at the top', { size: 20, tone: 'green', on: 89 }); k.text(P.X(300), P.Y(1.25), 'only 50 at the top', { size: 20, tone: 'red', on: 93.6 });
+    k.text(400, 418, t => t < 85.4 ? 'the first units get the best price' : t < 89.4 ? 'every unit after that: the same price or worse' : t < 92.9 ? 'so the average can only be pulled away' : 'a big order on a thin top: a big gap', { ...B, size: 23, tone: 'amber' });
+    return k.done();
+  } });
+
+  // ── futures meeting spot ──────────────────────────────────────────────────────────────────────────────────────
+  M.add('futures-meet-spot', { zoomTitle: 'Choose what you pay for the contract', zoomEnds: ['$65', '$77'], zoomAt: .8, build(st) {
+    const k = kit(st, 'every contract ends at spot', 'With oil flat at 70 dollars, a contract bought at 75.08 slides down to 70 and one bought at 66.59 climbs to 70 by the last day.');
+    const P = k.plot(95, 80, 500, 265, [0, 12], [64, 78], { xt: [[0, 'today'], [12, 'last day']], yt: [[65, '$65'], [70, '$70'], [75, '$75']] }), F = (s, m) => 70 + (s - 70) * (1 - m / 12); k.line([P.at([0, 70]), P.at([12, 70])], { tone: 'amber', width: 4, dash: '8 7', on: .4 }); k.text(P.X(3), P.Y(70) + (19), 'spot: oil today, flat at $70', { size: 19, tone: 'amber', on: 1 });
+    const run = (s, tone, a, b, o = {}) => { const m = t => 12 * ramp(t, a + .6, b), sv = typeof s === 'function' ? s : () => s; k.line(t => [P.at([0, sv(t)]), P.at([m(t), F(sv(t), m(t))])], { tone, width: 6, on: a, ...o }); mk('circle', { r: 11, fill: C[tone], stroke: C.bg, 'stroke-width': 3 }, k.group({ on: a, ...o, at: t => P.at([m(t), F(sv(t), m(t))]) })); };
+    run(73, 'chalk', 2.5, 8.2, { off: 9.5 }); k.text(345, 395, 'on its last day it is a deal for oil right now', { size: 21, on: 4, off: 9.6 });
+    run(75.08, 'red', 10, 19.3, only(k)); k.text(P.X(.5), P.Y(75.08) - 20, 'pay $75.08', { size: 21, tone: 'red', anchor: 'start', on: 10.5, ...only(k) }); run(66.59, 'green', 22.7, 28.8, only(k)); k.text(P.X(.5), P.Y(66.59) + 22, 'pay $66.59', { size: 21, tone: 'green', anchor: 'start', on: 23, ...only(k) });
+    k.text(695, 130, 'contango:\n$5.08 lost,\noil never moved', { size: 20, tone: 'red', on: 18, ...only(k) }); k.text(695, 290, 'backwardation:\nthe slope paid you', { size: 20, tone: 'green', on: 27.8, ...only(k) }); k.text(695, 190, '−6.8%', { size: 28, tone: 'red', on: 30, ...only(k) }); k.text(695, 335, '+5.1%', { size: 28, tone: 'green', on: 30.6, ...only(k) });
+    const s = () => 65 + 12 * (k.m === null ? 0 : k.m), z = { on: 0, op: () => k.m === null ? 0 : 1 }; run(s, 'blue', 0, 2, z); k.text(695, 200, () => `pay $${s().toFixed(2)}\nends at $70`, { ...z, size: 22, tone: 'blue' }); k.text(695, 270, () => { const r = (70 / s() - 1) * 100; return (r < 0 ? '−' : '+') + Math.abs(r).toFixed(1) + '%'; }, { ...z, size: 30, tone: 'blue' });
+    k.text(400, 418, 'roll yield: what the slope costs you or pays you', { size: 23, tone: 'amber', on: 29.7 });
+    return k.done({ slide: 32 });
+  } });
+
+  M.add('the-roll', { build(st) {
+    const k = kit(st, 'the roll, and the usual mistake', 'On roll day you sell at 70 and buy at 71, losing nothing. Each new contract then slides from 71 to 70, so twelve rolls lose 12,000 dollars while oil stays flat.');
+    const P = k.plot(95, 75, 620, 190, [0, 13], [69.6, 71.5], { xt: [[1, 'roll day'], [13, '12 months on']], yt: [[70, '$70'], [71, '$71']] }); k.line([P.at([0, 70]), P.at([13, 70])], { tone: 'amber', dash: '8 7', width: 4, on: 6 }); k.text(P.X(10.8), P.Y(70) + 18, 'oil: $70 all year', { size: 18, tone: 'amber', on: 6.2 });
+    const dot = (v, tone, on, lab, dy, off) => { const g = k.group({ on, at: () => P.at([1, v]) }); mk('circle', { r: 12, fill: C[tone] }, g); k.text(22, dy, lab, { in: g, size: 21, tone, anchor: 'start', off }); }; dot(70, 'red', 1, t => t < 11.8 ? 'this month’s contract' : 'sell at $70', -16, 36); dot(71, 'blue', 5, t => t < 11.8 ? 'the next month’s' : 'buy at $71', -16, 36); k.pipe([P.at([1, 70.17]), P.at([1, 70.83])], { tone: 'mute', on: 4.3, off: 36 });
+    k.text(400, 340, 'did the swap lose you $1?', { size: 27, tone: 'amber', on: 17.9, off: 25.5 }); k.box(165, 312, 470, 84, 'two different contracts, each at a fair price:\nnothing lost on the day', { size: 20, tone: 'green', on: 26.9, off: 35.6 });
+    const m = t => key([[36.2, 1], [40.6, 2], [44.6, 2], [48.5, 13]], t, false, true), val = x => 71 - (x - 1) % 1;
+    k.line(t => { const o = [], e = m(t); for (let j = 1; j < e; j++) { o.push(P.at([j, 71]), P.at([Math.min(e, j + 1), 71 - (Math.min(e, j + 1) - j)])); } return o; }, { tone: 'blue', width: 5, on: 36.1 }); mk('circle', { r: 11, fill: C.chalk }, k.group({ on: 36.1, at: t => P.at([m(t), m(t) >= 13 || (m(t) === 2 && t < 44.6) ? 70 : val(m(t))]) }));
+    k.text(400, 335, t => `lost while holding 1,000 barrels: ${usd(Math.round((m(t) - 1) * 100) * 10, 0)}`, { size: 26, tone: 'red', on: 36.3, off: 60 }); k.text(400, 385, t => t < 49.4 ? 'and oil did nothing' : 'the cost is in the holding, not in the roll day', { size: 22, tone: 'amber', on: 47, off: 60 });
+    k.text(300, 330, '2020: the front oil contract', { size: 20, anchor: 'end', on: 60.6 }); hbar(k, 320, 330, 105, 'amber', 61.5, { h: 26 }); k.text(440, 330, '−21%', { size: 23, tone: 'amber', anchor: 'start', on: 62.5 }); k.text(300, 372, 'the best known oil fund', { size: 20, anchor: 'end', on: 63.8 }); hbar(k, 320, 372, 340, 'red', 64.5, { h: 26 }); k.text(675, 372, '−68%', { size: 23, tone: 'red', anchor: 'start', on: 66 }); k.text(400, 420, 'not all of that was the slope, but some of it was', { size: 21, tone: 'amber', on: 68.5 });
+    return k.done();
+  } });
+
+  M.add('glued-chart', { build(st) {
+    const k = kit(st, 'the false gap in a backtest', 'Two contracts glued together show a false gain of 1.10. Adding the 1.20 gap to every older price makes the join disappear and shows the real loss of 10 cents.');
+    const P = k.plot(95, 75, 610, 225, [-.1, 3.35], [69.7, 72.3], { xt: [[0, 'Mon'], [1, 'Tue'], [2, 'Wed: roll'], [3, 'Thu']], yt: [[70, '$70'], [71, '$71'], [72, '$72']] }), up = t => 1.2 * ramp(t, 27.8, 29.8), old = t => [[0, 70.05], [1, 70.25], [2, 70.4]].map(p => P.at([p[0], p[1] + up(t)]));
+    k.line(old, { tone: 'amber', width: 6, on: 3 }); [0, 1, 2].forEach(i => mk('circle', { r: 8, fill: C.amber }, k.group({ on: 3, at: t => old(t)[i] }))); k.text(0, 0, 'the old contract', { size: 20, tone: 'amber', in: k.group({ on: 3.4, at: t => [P.X(.55), P.Y(70.15 + up(t)) - 28] }) }); k.text(P.X(2), P.Y(70.4) + 24, '$70.40', { size: 20, tone: 'amber', on: 8.6, off: 27.4 });
+    const n = t => 2 + ramp(t, 13.4, 15); k.line(t => [P.at([2, 71.6]), P.at([n(t), 71.6 - .1 * (n(t) - 2)])], { tone: 'blue', width: 6, on: 9.5 }); [[2, 71.6, 10], [3, 71.5, 14.9]].forEach(q => mk('circle', { r: 8, fill: C.blue }, k.group({ on: q[2], at: () => P.at([q[0], q[1]]) }))); k.text(P.X(2), P.Y(71.6) - 24, '$71.60', { size: 20, tone: 'blue', on: 10.2 }); k.text(P.X(3) + 8, P.Y(71.5) - 24, '$71.50', { size: 20, tone: 'blue', on: 15 });
+    k.line([P.at([2, 70.4]), P.at([3, 71.5])], { tone: 'red', width: 4, dash: '8 7', on: 16.8, off: 27.4 }); k.text(P.X(3) + 4, P.Y(70.35), 'the glued chart:\n+$1.10', { size: 21, tone: 'red', on: 17.2, off: 27.4 }); k.text(P.X(2.36), P.Y(71.55) + 28, 'really −$0.10', { size: 21, tone: 'green', on: 22 }); k.text(P.X(.9), P.Y(70.35), 'every older price + $1.20', { size: 21, tone: 'green', on: 29.2 });
+    k.text(400, 385, t => t < 32.7 ? 'back-adjusting: the join disappears' : 'skip it, and every roll books $1,200 nobody earned', { size: 24, tone: 'amber', on: 30, off: 38.9 });
+    // trading volume: the next month overtakes
+    const V = { on: 41.6 }, vb = (i, v, dx, tone) => { const r = mk('rect', { x: P.X(i) + dx, width: 28, rx: 3, fill: C[tone], 'fill-opacity': .8 }, k.group({ on: 41.6 + i * .6 })); k.every(t => { const h = v * 7.5 * ramp(t, 41.6 + i * .6, 42.6 + i * .6); r.setAttribute('height', h); r.setAttribute('y', 412 - h); }); }; [9, 7, 4, 2].forEach((v, i) => vb(i, v, -31, 'amber')); [2, 4, 6, 9].forEach((v, i) => vb(i, v, 3, 'blue'));
+    k.line([[95, 412], [705, 412]], { ...V, tone: 'mute', width: 2 }); k.text(42, 375, 'how\nmuch\ntrades', { ...V, size: 18, tone: 'mute' }); k.text(400, 432, 'switch when the next month trades more, and write the rule down', { size: 20, tone: 'amber', on: 44 });
+    return k.done();
+  } });
+
+  // ── how deep, and how big ─────────────────────────────────────────────────────────────────────────────────────
+  M.add('climb-back', { zoomTitle: 'Dig a deeper hole yourself', zoomEnds: ['no loss', 'down 90%'], zoomAt: .55, build(st) {
+    const k = kit(st, 'the climb back is steeper', 'An account falls by half and needs a 100 per cent gain to get back. The needed gain shoots up as the fall gets deeper. Ten sweets, halved, must be doubled.');
+    const A = { off: 36.1 }, d = t => k.m !== null ? .9 * k.m : t < 24 ? .5 * ramp(t, 5, 7.4) : key([[24, .5], [25.5, .1], [31.5, .8], [33, .5]], t), v = t => 1 - d(t) + (k.m === null ? d(t) * ramp(t, 18.2, 20.6) * (1 - ramp(t, 22.3, 23.2)) : 0);
+    k.col(95, 110, 345, 235, v, { ...A, tone: 'blue', ref: 1, ghost: true, fmt: q => Math.round(q * 100) + '% left', size: 23 }); k.text(150, 372, 'the account', { ...A, size: 20, tone: 'blue' }); k.text(240, 112, 'the peak', { ...A, size: 19, anchor: 'start', on: 2.8, off: 22.3, op: () => k.m === null ? 1 : 0 });
+    k.text(510, 195, t => t < 15.1 ? 'a gain is a percentage\nof what is left' : 'what is left is smaller,\nso the climb is steeper', { size: 24, tone: 'amber', on: 11, off: 22.3, ...only(k) });
+    const B = { on: 22.8, off: 36.1 }, P = k.plot(360, 85, 370, 260, [0, .92], [0, 9.3], { ...B, xt: [[0, '0'], [.5, 'down 50%'], [.9, '90%']], yt: [[1, '100%'], [4, '400%'], [9, '900%']] }), g = x => x / (1 - x), pts = []; for (let x = 0; x <= .9001; x += .01) pts.push(P.at([x, g(x)])); k.line(pts, { ...B, tone: 'red', width: 5 }); k.text(545, 68, 'the gain you need to get back', { ...B, size: 19, tone: 'mute' });
+    k.line(t => [P.at([d(t), 0]), P.at([d(t), g(d(t))])], { ...B, tone: 'amber', dash: '5 6' }); mk('circle', { r: 11, fill: C.amber, stroke: C.bg, 'stroke-width': 3 }, k.group({ ...B, at: t => P.at([d(t), g(d(t))]) })); k.text(520, 170, 'gain = d ÷ (1 − d)', { ...B, size: 23, tone: 'purple', on: 24 });
+    k.text(400, 418, t => `down ${Math.round(d(t) * 100)}%: you need +${Math.round(g(d(t)) * 100)}%`, { ...B, size: 26, tone: 'amber', on: 24.5 });
+    // ten sweets; half a sweet is drawn as half a sweet
+    const S = { on: 36.6 }, c = t => key([[39, 10], [40.2, 5], [41.3, 5], [42.5, 7.5], [43.6, 7.5], [43.9, 5], [44.8, 5], [46, 10]], t); for (let i = 0; i < 10; i++) { const x = 130 + i * 60; mk('circle', { cx: x, cy: 200, r: 24, fill: 'none', stroke: C.dim, 'stroke-width': 2, 'stroke-dasharray': '4 5' }, k.group(S)); [0, 1].forEach(h => mk('path', { d: `M${x},176A24,24 0 0 ${h} ${x},224Z`, fill: i < 5 ? C.purple : C.green, stroke: i < 5 ? C.purple : C.green }, k.group({ ...S, op: t => clamp((c(t) - i - h * .5) * 2, 0, 1) }))); }
+    k.text(400, 290, t => t < 39 ? '10 sweets' : t < 41.2 ? 'lose half: 5 left' : t < 43.8 ? 'win half of 5: only 7½' : 'double them: back to 10', { ...S, size: 28, tone: 'amber' });
+    return k.done({ slide: 34 });
+  } });
+
+  M.add('bet-size', { zoomTitle: 'Change the size of the bet yourself', zoomEnds: ['risk 0%', 'risk 30%'], zoomAt: .33, build(st) {
+    const k = kit(st, 'ruin is about bet size', 'An account that risks a fixed fraction never reaches zero, but half gone is the end. For a 55 per cent coin, growth peaks when 10 per cent is risked.');
+    const A = { off: 12.1 }, v = t => Math.pow(.9, 10 * ramp(t, 2.4, 6.3) + 4 * ramp(t, 6.3, 11.5)); k.col(150, 130, 340, 230, v, { ...A, tone: 'blue', fmt: q => Math.round(q * 100) + '%', label: 'the account' }); k.line([[120, 225], [310, 225]], { ...A, tone: 'red', dash: '8 7', width: 4, on: 6.6 });
+    k.text(535, 145, 'lose 10% of it, again and again:\nit shrinks, but never hits zero', { ...A, size: 21, on: 2.6 }); k.text(535, 228, 'half gone = the end', { ...A, size: 25, tone: 'red', on: 6.8 }); k.text(535, 275, 'clients leave, limits trip,\nthe trader quits', { ...A, size: 20, tone: 'mute', on: 9 });
+    const B = { on: 12.6, off: 26.3 }; k.text(400, 88, 'E = p × b − q', { ...B, size: 30, tone: 'purple', on: 14 }); k.text(400, 130, 'chance of a win × its size, minus chance of a loss', { ...B, size: 20, on: 15.2 }); [['average win', 'green', 190, 230], ['average loss', 'red', 250, 120]].forEach((q, i) => { k.text(230, 190 + i * 62, q[0], { ...B, size: 20, tone: q[1], anchor: 'end', on: 18.5 + i }); hbar(k, 250, 190 + i * 62, [260, 260][i], q[1], 18.7 + i, { h: 30, off: 26.3 }); });
+    k.text(610, 221, 'b = 1 here:\nthe same size', { ...B, size: 20, tone: 'amber', on: 20.6 }); k.text(400, 335, 'E is counted in R: the amount you risk', { ...B, size: 23, tone: 'amber', on: 22.7 });
+    const D = { on: 26.8 }, G = f => .55 * Math.log(1 + f) + .45 * Math.log(1 - f), P = k.plot(130, 80, 560, 255, [0, .3], [-.017, .0072], { ...D, xt: [[0, '0'], [.1, 'risk 10%'], [.2, '20%'], [.3, '30%']] }), f = t => k.m !== null ? Math.max(.001, .3 * k.m) : key([[28, .002], [31.6, .1], [34.6, .1], [36.5, .2], [39.5, .29], [42.6, .1]], t); k.line([P.at([0, 0]), P.at([.3, 0])], { ...D, tone: 'dim', dash: '5 6' }); k.text(120, 148, 'grows', { ...D, size: 18, tone: 'green', anchor: 'end' }); k.text(120, 250, 'shrinks', { ...D, size: 18, tone: 'red', anchor: 'end' });
+    const o = []; for (let x = 0; x <= .3001; x += .005) o.push(P.at([x, G(x)])); k.line(o, { tone: 'blue', width: 6, draw: [27, 31.5] }); mk('circle', { r: 11, fill: C.amber, stroke: C.bg, 'stroke-width': 3 }, k.group({ on: 28, at: t => P.at([f(t), G(f(t))]) }));
+    k.text(P.X(.1), P.Y(.005) - 26, 'Kelly: f* = p − q ÷ b', { size: 22, tone: 'purple', on: 31.9 }); k.text(625, 112, 'p = 0.55, b = 1\nE = 0.1 R', { size: 21, on: 36 });
+    k.text(400, 418, t => `risk ${Math.round(f(t) * 100)}% a trade: ${G(f(t)) < -.00005 ? 'shrinks' : 'grows'} ${Math.abs((Math.exp(G(f(t))) - 1) * 100).toFixed(2)}% a trade in the long run`, { size: 22, tone: 'amber', on: 28.5 });
+    return k.done({ slide: 45 });
+  } });
+
+  // the lesson's own twenty simulated traders: wins in each group of three trades, 300 trades each
+  const FLIPS = '1121222221211312123212111212223221302212311222021222112012120321222011213222221222101231132221103113 3322311330332231130021122111220221222312103200230312311223120020223301211211132211223133001311110222 1232231121021231222211211212111311131220322311301112112221113202303313212122230122111112132221211222 1332313111313321122122122321212220303211112211223222010132121221312111321222121011311222122300123123 0122231333212312223223211312221113222121211122202222032322211331031212212110221311203222010221223121 2222320111221121021122033221201123233112233212021223112232221213131301312022312123212121332122012332 0103312012332102133223121112021221221132112010010213211222122233211233121112211012212211210122322221 2121121121323132110113221120321120300220101222120212301223211211211132202132220211133321110203121102 2123201031010121112112221112220321221310103121221212132120121302331122230121222313222122203221203322 0132333221111023320213210122232013221222122021222323130112312102222112122200321010132121310221021100 1123021233222222121111212211131221103022233213102112201223112331312113232222223210323112211211112012 3113213123222122312123111023223221112312120111211113121133131321102312101320322131122213121321231121 3212123313121111121211120222223213222203011331232312233332311212122322112222011131112112323121111221 1123113021331302132223331130103112112122112022001121023312023033222220222031122112233111232011201112 1331022122320210221232222331323213121323101200011111331321110112112322221121332222312121231122132222 1220122131012221022112022032331223232110002302322322322213132231031202212202232112320212212120222123 2322222012230211222020222121111003221211211222132121223010111212102312212233221321123221311101300123 3121122121322121101021211122113122221212222232222121201222221211221302231112211211333312311331011133 1320121003212111220220112211232122111231330223213230301322122221121220121132121232221121122203210132 2102113221121111121121021222113313232111132232232312110321311220302230112221222312112220332231233222'.split(' ');
+  M.add('forty-traders', { zoomTitle: 'Change the bet yourself', zoomEnds: ['risk 1%', 'risk 20%'], zoomAt: .47, build(st) {
+    const k = kit(st, 'twenty traders, one coin, two bets', 'The same twenty traders and the same 300 trades. Risking 2 per cent, nobody touches half. Risking 10 per cent, eight of the twenty do.');
+    const path = (w, f) => { const a = Math.log2(1 + f), b = Math.log2(1 - f), o = [0]; let c = 0; for (const x of w) { c += x * a + (3 - x) * b; o.push(c); } return o; }, yt = [[-4, '1/16'], [-1, 'half'], [0, 'start'], [2, '4×'], [4, '16×'], [6, '64×']];
+    const pane = (x, on, a, b, risk) => {
+      const P = k.plot(x, 95, 290, 265, [0, 100], [-5.2, 7.4], { on, yt, xt: [[0, '0'], [50, '150 trades'], [100, '300']] }); k.line([P.at([0, -1]), P.at([100, -1])], { on: Math.max(on, 7.5), tone: 'red', dash: '8 6', width: 4 }); let F = null, W;
+      const e = t => k.m !== null ? 100 : Math.round(100 * clamp((t - a) / (b - a), 0, 1)), all = t => { const f = risk(); if (f !== F) { F = f; W = FLIPS.map(w => { const p = path(w, f); return { p, hit: p.findIndex(v => v <= -1) }; }); } return W; };
+      FLIPS.forEach((_, i) => { const n = k.line(t => all(t)[i].p.slice(0, e(t) + 1).map((v, j) => P.at([j, clamp(v, -5.2, 7.4)])), { on, width: 2, op: () => .85 }); k.every(t => { const h = all(t)[i].hit; n.setAttribute('stroke', h >= 0 && h <= e(t) ? C.red : C.blue); }); });
+      k.text(x + 145, 72, () => `risking ${Math.round(risk() * 100)}% a trade`, { size: 22, tone: on < 5 ? 'blue' : 'amber', on }); k.text(x + 145, 402, t => { const c = all(t).filter(q => q.hit >= 0 && q.hit <= e(t)).length; return `${c || 'nobody'} of 20 touched half`.replace('nobody of 20', 'nobody'); }, { size: 20, on: on + 1 }); return P;
+    };
+    pane(75, 1.2, 1.5, 9.6, () => .02); pane(480, 13.8, 14, 20.2, () => k.m === null ? .1 : Math.round((.01 + .19 * k.m) * 100) / 100);
+    k.text(400, 434, t => t < 31 ? 'the lesson’s 2,000 traders: 0.1% at the small bet, 42% at the big one' : 'same coin, same trades: only the bet changed', { size: 20, tone: 'amber', on: 24, ...only(k) });
+    return k.done({ slide: 37 });
+  } });
+
   // when each sentence of the scene starts in its recording (class/<slug>.timing.json), seconds from the scene’s start
   M.cues({
     'fed-makes-money': [0.0, 1.39, 4.16, 7.71, 10.53, 13.92, 16.59, 20.71, 22.96, 25.77, 29.23, 33.93],
@@ -486,6 +894,32 @@
     'dealer-leans': [0.0, 1.54, 5.06, 11.27, 15.14, 26.77, 28.09, 31.3, 33.77, 35.42, 38.9],
     'long-short-gamma': [0.0, 3.01, 5.74, 8.95, 12.15, 15.63, 18.77, 22.12, 24.09, 27.97],
     'calm-or-fuel': [0.0, 2.65, 5.94, 9.72, 15.78, 20.56, 23.44, 27.8, 31.89, 33.28, 38.34],
-    'gamma-gathers': [0.0, 2.01, 5.17, 6.6, 10.04, 12.43, 14.97, 17.94, 22.94, 26.8, 29.89, 41.57, 42.72, 48.16, 50.62]
+    'gamma-gathers': [0.0, 2.01, 5.17, 6.6, 10.04, 12.43, 14.97, 17.94, 22.94, 26.8, 29.89, 41.57, 42.72, 48.16, 50.62],
+    'bond-price-drops': [0.0, 2.01, 5.94, 8.35, 10.08, 13.69, 22.78, 24.38, 27.61, 29.85, 33.78, 37.88, 42.28, 49.92, 53.72, 55.9],
+    'seesaw-length': [0.0, 1.84, 4.51, 6.49, 11.28, 17.32, 19.88, 22.27],
+    'convexity-bend': [0.0, 3.91, 6.38, 9.35, 12.38, 15.18, 17.21, 21.76, 28.2, 30.68, 33.65, 37.13],
+    'water-staircase': [0.0, 2.82, 9.07, 13.7, 17.16, 19.68, 21.86, 23.38, 27.63, 30.13, 33.31],
+    'inflation-morning-one': [0.0, 2.14, 5.76, 10.23, 12.94, 15.59, 18.15, 24.72, 25.86, 31.26, 33.56, 37.34, 40.67, 45.6, 47.89, 51.35, 57.11, 59.59],
+    'inflation-morning-two': [0.0, 2.56, 9.14, 11.78, 15.84, 18.94, 20.9, 24.0, 34.99, 36.83, 40.58, 46.05, 49.78, 52.11, 57.17, 60.44, 62.6, 68.12, 72.26],
+    'coin-walk': [0.0, 2.18, 3.97, 6.15, 8.57, 11.6, 14.63, 18.37, 21.18, 23.7, 26.74, 28.43, 31.07, 37.33, 40.08],
+    'edge-against-noise': [0.0, 2.05, 6.9, 11.68, 13.86, 16.53, 20.78, 22.93, 26.95, 29.53, 35.7, 38.15, 43.66, 46.95, 49.36, 52.69],
+    'many-bets': [0.0, 2.54, 8.75, 10.82, 14.86, 21.31, 23.65, 27.37, 31.28, 34.18, 40.97, 45.54, 48.63],
+    'dollar-smile': [0.0, 2.88, 9.44, 13.53, 16.35, 19.24, 21.78, 25.02, 27.69, 29.72, 31.62, 34.14, 36.09, 41.34, 43.56, 45.72],
+    'smile-left-2022': [0.0, 2.41, 5.08, 11.27, 13.83, 22.29, 24.96, 27.86, 33.3, 40.03, 41.93, 43.42],
+    'smile-right-2020': [0.0, 2.75, 4.85, 9.89, 16.18, 17.32, 20.54, 25.88, 28.25, 31.02, 33.59, 35.21, 41.46, 43.71, 46.74, 50.15],
+    'four-boxes': [0.0, 2.67, 5.87, 10.42, 13.54, 17.17, 19.86, 22.25, 29.28, 30.52, 35.02, 39.34],
+    'direction-not-level': [0.0, 2.63, 5.62, 13.11, 17.01, 19.26, 28.57, 30.19, 34.33, 39.26, 43.32, 45.33],
+    'seasons-change': [0.0, 2.05, 8.54, 11.46, 19.36, 21.92, 24.53, 27.45, 32.07, 37.59],
+    'ten-umbrellas': [0.0, 2.46, 6.66, 9.65, 13.09, 15.86, 18.02, 21.27, 25.05, 27.74, 30.02, 34.08, 36.43, 39.29, 42.26],
+    'dash-for-cash': [0.0, 2.16, 9.26, 16.03, 23.65, 26.1, 30.54, 34.32, 38.96, 44.53, 55.41],
+    'tree-collapses': [0.0, 2.16, 6.38, 10.59, 12.41, 22.84, 26.13, 28.2, 31.34, 38.13, 40.6, 44.04, 46.14],
+    'walk-the-book': [0.0, 2.09, 5.74, 8.9, 10.38, 14.67, 17.77, 20.65, 23.02, 27.27, 30.88, 33.74, 35.26, 39.16, 42.54, 46.63, 48.49, 52.98],
+    'thin-book': [0.0, 1.39, 5.38, 8.9, 12.06, 23.5, 30.22, 38.16, 45.27, 50.05, 57.11, 60.42, 62.47, 68.9, 71.33, 81.43, 85.53, 89.52, 93.04],
+    'futures-meet-spot': [0.0, 2.52, 6.73, 9.99, 14.88, 22.73, 27.79, 29.57],
+    'the-roll': [0.0, 4.16, 5.89, 11.89, 15.5, 17.93, 25.69, 26.82, 30.32, 34.04, 36.13, 41.04, 44.5, 49.54, 52.35, 55.86, 60.32, 68.45],
+    'glued-chart': [0.0, 2.75, 6.36, 13.15, 16.67, 19.75, 25.06, 27.56, 32.81, 39.28, 41.54, 46.03],
+    'climb-back': [0.0, 2.69, 4.4, 7.6, 10.83, 15.2, 18.04, 22.72, 26.82, 32.09, 36.47, 38.05, 41.0, 44.65],
+    'bet-size': [0.0, 2.29, 6.49, 12.38, 14.05, 17.57, 22.61, 26.67, 31.81, 34.8, 38.56, 42.76],
+    'forty-traders': [0.0, 1.48, 7.45, 11.59, 13.77, 18.34, 21.52, 23.49, 31.55, 34.37]
   });
 })();
