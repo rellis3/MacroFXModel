@@ -183,6 +183,7 @@ export function chooseStep(rangeMs, requestedMin, max = 800) {
 export const FULL_FEEDS = [
   'desk-score/record', 'desk-update', 'desk-quality', 'macro-scorecard', 'rate-diff', 'real-yield', 'cot-state', 'oanda-book/history', 'gpr', 'events', 'trade-watch', 'desk-weekly',
   'policy-rates', 'cb-expectations', 'desk-dayfc', 'pair-select',
+  'country-money',   // who owes the world (about 5 KB), from 2027-01-01: quarterly, and the IMF revises back quarters
   'china-em', 'core/econ-levels',   // the China/EM board (about 6 KB) and the core's economic levels (about 18 KB), from 2026-12-28: OECD and office series revise under them
   'risk-flags', 'em-gauges', 'world-rates', 'fed-path', 'funding-read?spark=0', 'nowcast', 'labor-market', 'bank-credit', 'wider-market', 'chain-extra', 'hedging-summary', 'cot-extremes', 'global-yields',
   'credit-board', 'credit-cycle', 'liquidity-board', 'term-premium', 'xccy-basis', 'world-stress',

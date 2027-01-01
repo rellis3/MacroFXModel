@@ -265,6 +265,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `world-rates` | 1 | World rates and cycle | /api/world-rates |
 | `xccy-basis` | 1 | Cross-currency basis | /api/xccy-basis |
 | `tic-holders` | 1 | US Treasury holders by country (TIC, monthly; holdings by custody location, not flows): the Money Globe's "Who funds America" mode | /api/tic-holders |
+| `country-money` | 1 | Who owes the world and who is owed, 13 economies (IMF, World Bank, quarterly): the Currencies picture and two globe layers | /api/country-money |
 | `em-gauges` | 1 | EM carry gauges | /api/em-gauges |
 | `china-em` | 1 | China and emerging markets board (2026-12-28: policy rates, China 10-year, inflation, exports, EM credit spreads) | /api/china-em |
 | `credit-board` | 1 | Credit board (HY, IG, CCC spreads) | /api/credit-board |
