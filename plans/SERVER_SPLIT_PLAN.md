@@ -67,8 +67,10 @@ A pure move: no logic, name or wording changes in the same push. Each slice pass
   it, or uses a name it cannot place (`scripts/server_split/freeNames.mjs`).
 - `scripts/server_split/route_order.mjs [--rev <commit>]`: every route and `app.use` in registration order, with each mount call
   opened up. Before and after must be byte-identical.
-- Slices are chosen with `git blame`: no line changed in the last 14 days and no Desk Terminal commit in the last 30.
-- **Move only when server.js matches the last commit**, then commit and push the move straight away. Other sessions edit
+- `scripts/server_split/candidates.mjs <blame.txt>` lists the movable runs: nothing else in server.js uses a name the section declares,
+  no background job or `app.use`, no line changed in the last 14 days and no Desk Terminal commit in the last 30.
+- **Work in a worktree outside the shared folder** (`git worktree add --detach <dir> origin/main`, link `node_modules`), push
+  from there, then `git pull` in the laptop clone. Otherwise, **move only when server.js matches the last commit**, then commit and push the move straight away. Other sessions edit
   server.js in this same folder and some write the whole file: on 2027-01-01 the first slice was written at 00:30 and overwritten
   by another session's save at 00:36 (their copy still had the old lines). Staging only the move does not help: their next commit
   of the file would undo it. `move_slice.mjs --write` refuses while `git diff HEAD -- server.js` is not empty.
@@ -78,6 +80,7 @@ A pure move: no logic, name or wording changes in the same push. Each slice pass
 | Date | Slice | Lines | Routes | Proof |
 |---|---|---:|---:|---|
 | 2027-01-01 | EMA-crossover A/B … Strategy Lab (15 sections, last changed 2026-08-26) → `js/researchBacktestRoutes.js` `mountResearchBacktests` | 1,051 | 31 | Route list identical (1,179 entries), body identical except 2 import paths, 33 server.js imports dropped, `js/researchBacktestRoutes.test.mjs`, full suite. (A first try at 00:30 was undone by another session's save; re-run at 01:17 on a clean server.js.) |
+| 2027-01-01 | Nine quiet runs (last changed 86 to 133 days ago, research and backtest routes only) → `js/rangeSpreadBacktestRoutes.js`, `mveRoutes.js`, `forecastHarnessRoutes.js`, `factorBookRoutes.js`, `tradeLabRoutes.js`, `asiaRangeBacktestRoutes.js`, `fadeResearchRoutes.js`, `qmrGoldJournalRoutes.js`, `reversalResearchRoutes.js` | 3,067 | 124 | route list identical (1,179 entries); each body byte-identical to the removed text; every value passed in is a `const` or a function declaration nothing reassigns; `js/serverSplitMounts.test.mjs` mounts all ten moved modules; full suite. Done in a worktree outside the shared folder, so no other session's save could undo it |
 
 ## Found on the way (owner's call, not part of the move)
 

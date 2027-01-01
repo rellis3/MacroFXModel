@@ -34,8 +34,15 @@ if (rep.assignedInSlice.length) problems.push(`slice assigns server.js names: ${
 if (rep.reassignedInServer.length) problems.push(`server.js reassigns: ${rep.reassignedInServer}`);
 if (rep.declaredAfter.length) problems.push(`declared after the slice: ${rep.declaredAfter}`);
 if (rep.unknownReal.length) problems.push(`names it cannot place: ${rep.unknownReal}`);
-if (/import\.meta|\brequire\(|__dirname|__filename/.test(bodyText)) problems.push('uses import.meta, require, __dirname or __filename');
+if (/import\.meta|\brequire\(|__filename/.test(bodyText)) problems.push('uses import.meta, require or __filename');
+// __dirname is server.js's own constant (path of the repo root): passed in as a value it means the same thing
+if (/\b__dirname\b/.test(bodyText) && !rep.needDep.some(d => d.n === '__dirname')) problems.push('uses __dirname that server.js does not declare');
 if (body.some(l => /^(?:const|let|var)?\s*\S.*\bawait\b/.test(l) && !/^\s/.test(l) && !/^\/\//.test(l))) problems.push('possible top-level await');
+// nothing left in server.js may use a name the slice declares at its top level (it would be out of scope after the move)
+const restForUse = [...L.slice(0, a), ...L.slice(end)].join('\n').replace(/^\s*\/\/.*$/gm, '');
+const topNames = body.flatMap(l => { const m = /^(?:export\s+)?(?:async\s+)?(?:function\*?\s+([\w$]+)|(?:const|let|var|class)\s+([\w$]+))/.exec(l); return m ? [m[1] || m[2]] : []; });
+const usedOutside = topNames.filter(n => new RegExp(`(?<![.\\w$])${n.replace(/\$/g, '\\$')}\\b`).test(restForUse));
+if (usedOutside.length) problems.push(`server.js still uses names the slice declares: ${usedOutside}`);
 const dyn = [...bodyText.matchAll(/import\(\s*(['"`])([^'"`]+)\1/g)].map(m => m[2]);
 if (dyn.some(s => !s.startsWith('./js/'))) problems.push(`dynamic import outside ./js/: ${dyn.filter(s => !s.startsWith('./js/'))}`);
 

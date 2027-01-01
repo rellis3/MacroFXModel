@@ -43,6 +43,15 @@ for (const m of code.matchAll(/(\.\s*|\?\.\s*)?\b([A-Za-z_$][\w$]*)\b(\s*:)?/g))
 const decl = new Set();
 for (const m of code.matchAll(/\b(?:const|let|var)\s+([^=;]+?)(?==|;|\bof\b|\bin\b)/g)) for (const w of m[1].matchAll(/[A-Za-z_$][\w$]*/g)) decl.add(w[0]);
 for (const m of code.matchAll(/\b(?:function\*?|class)\s+([A-Za-z_$][\w$]*)/g)) decl.add(m[1]);
+// destructuring patterns (const { a = 1, b: c, d } = …, nested too): every word in the balanced pattern counts as declared.
+// Over-inclusive, and safe: `decl` only narrows `unknown`; server.js names are still found through needImport/needDep.
+for (const m of code.matchAll(/\b(?:const|let|var)\s*([{[])/g)) {
+  let d = 0, k = m.index + m[0].length - 1;
+  for (; k < code.length; k++) { const c = code[k]; if (c === '{' || c === '[') d++; else if ((c === '}' || c === ']') && --d === 0) break; }
+  for (const w of code.slice(m.index + m[0].length, k).matchAll(/[A-Za-z_$][\w$]*/g)) decl.add(w[0]);
+}
+// destructured parameters: ({ a, b = 2 }) => …, function f({ a }) …
+for (const m of code.matchAll(/\(\s*\{([^()]*)\}\s*\)\s*=>|function\s*[\w$]*\s*\(\s*\{([^()]*)\}/g)) for (const w of (m[1] ?? m[2]).matchAll(/[A-Za-z_$][\w$]*/g)) decl.add(w[0]);
 for (const m of code.matchAll(/\bfunction\*?\s*[\w$]*\s*\(([^)]*)\)/g)) for (const w of m[1].matchAll(/[A-Za-z_$][\w$]*/g)) decl.add(w[0]);
 for (const m of code.matchAll(/\(([^()]*)\)\s*=>/g)) for (const w of m[1].matchAll(/[A-Za-z_$][\w$]*/g)) decl.add(w[0]);
 for (const m of code.matchAll(/\b([A-Za-z_$][\w$]*)\s*=>/g)) decl.add(m[1]);
