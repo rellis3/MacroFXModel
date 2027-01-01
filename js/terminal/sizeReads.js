@@ -49,8 +49,8 @@ export function mount({ doc = document, win = window, fetchJson }) {
   };
   let queued = false;
   if (win.MutationObserver) new win.MutationObserver(() => {
-    if (queued || !doc.querySelector('[data-sr-ov]:not([data-sr-done]),[data-sr-asset]:not([data-sr-done])')) return;
-    queued = true; (win.requestAnimationFrame ?? win.setTimeout)(() => { queued = false; patch(); poll(); });
+    if (queued) return;
+    queued = true; win.setTimeout(() => { queued = false; if (!doc.querySelector('[data-sr-ov]:not([data-sr-done]),[data-sr-asset]:not([data-sr-done])')) return; patch(); poll(); }, 120);
   }).observe(doc.body, { childList: true, subtree: true });
   win.setInterval(() => { if (!doc.hidden) poll(); }, 60e3);
   poll();

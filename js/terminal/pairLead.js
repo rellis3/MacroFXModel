@@ -8,7 +8,7 @@
 import { USED_TITLE } from '../core/rangeUsed.js';
 import { nearestLevels } from './cardTidy.js';
 import { ordinal } from './ordinal.js';
-import { plainLines } from './fxMorningCore.js';
+import { plainLines, sayLevel } from './fxMorningCore.js';
 
 /** The macro bias in a few words, or null when the market has none. */
 export const leanText = b => (b ? { up: { tone: 'up', text: 'Macro facts lean up' }, down: { tone: 'dn', text: 'Macro facts lean down' }, mixed: { tone: '', text: 'Macro facts are mixed' }, none: { tone: '', text: 'Macro facts show no lean' } }[b.lean] ?? null : null);
@@ -68,7 +68,7 @@ export function leadHtml(o) {
   T.push(m && fin(m.rangeUsed) ? tile('range', 'Range used today', `<span class="pl-big mono ${m.rangeUsed >= 1 ? 'gold' : ''}">${Math.round(m.rangeUsed * 100)}%</span>`,
     [usedBar(m.rangeUsed), sub(`of a normal day by today's forecast, high to low${m.rangeUsedOf?.forecastDate ? ` (${E(DAY.format(new Date(`${m.rangeUsedOf.forecastDate}T12:00:00Z`)).replace(/^\w+,? /, ''))})` : ''}`), sub(`${E(m.where ?? '')}${fin(m.hi) && fin(m.lo) ? `${m.where ? ' · ' : ''}${px(m.lo)} to ${px(m.hi)}, ${distText(inst, m.hi - m.lo)}` : ''}`), m.touched?.length ? sub(`lines reached: ${E(plainLines(m.touched.join(', ')))}`, 'gold') : ''], USED_TITLE)
     : tile('range', 'Range used today', '<span class="pl-big mono">–</span>', [sub('needs a live price and today\'s forecast')]));
-  const nl = nearestLevels(o.rows, m?.last), lv = (r, a) => (r ? `<span class="pl-lv"><i class="${a > 0 ? 'up' : 'dn'}">${a > 0 ? '▲' : '▼'}</i><b class="mono">${px(r.price)}</b><span>${E(plainLines(r.labels.join(' · ')))} <span class="muted">${fin(m?.last) ? `${distText(inst, r.price - m.last)} away` : ''}${r.traded ? ' · traded today' : ''}</span></span></span>` : `<span class="pl-lv"><i>${a > 0 ? '▲' : '▼'}</i><span class="muted">no forecast, option or earlier level ${a > 0 ? 'above' : 'below'} price</span></span>`);
+  const nl = nearestLevels(o.rows, m?.last), lv = (r, a) => (r ? `<span class="pl-lv"><i class="${a > 0 ? 'up' : 'dn'}">${a > 0 ? '▲' : '▼'}</i><b class="mono">${px(r.price)}</b><span>${E(sayLevel(plainLines(r.labels.join(' · '))))} <span class="muted">${fin(m?.last) ? `${distText(inst, r.price - m.last)} away` : ''}${r.traded ? ' · traded today' : ''}</span></span></span>` : `<span class="pl-lv"><i>${a > 0 ? '▲' : '▼'}</i><span class="muted">no forecast, option or earlier level ${a > 0 ? 'above' : 'below'} price</span></span>`);
   T.push(tile('levels', 'Next levels price has not touched', '', [m ? lv(nl.above, 1) : '', m ? lv(nl.below, -1) : sub('needs a live price; the list below has every level'), sub('today\'s open, high and low are not counted on their own; how far, never which way')]));
   // 2026-12-30: with no call, the tile leads on the macro bias; the call's own chip and score stay in the call card further down
   const flat = !/^(LONG|SHORT)$/.test(c?.call ?? ''), lean = flat && !c?.plan ? leanText(o.bias) : null, mt = lean ? o.bias.matters : null;

@@ -7,6 +7,7 @@
 <script src="js/terminal/callOfRecord.js"></script>
 <script src="js/terminal/loadFail.js"></script>
 <script src="js/terminal/biasLead.js"></script>
+<script type="module" src="js/terminal/fastDates.js"></script>
 <script type="module" src="js/terminal/stableRender.js"></script>
 <script>try{var __t=localStorage.getItem('deskTheme');if(__t&&/^[a-z]{3,12}$/.test(__t)&&__t!=='default'){document.documentElement.setAttribute('data-theme',__t);if(__t==='console'){var __l=document.createElement('link');__l.id='themeFont';__l.rel='stylesheet';__l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap';document.head.appendChild(__l)}}}catch(e){}</script>
 <title>Desk Terminal</title>
@@ -803,7 +804,9 @@ async function drawGlobe(el) {
   const state = GLOBE = { spin: !reduce, timer: null, last: null };
   let dragging = false;
   d3.select(svg.node()).call(d3.drag().on('start', () => { dragging = true; state.spin = false; }).on('drag', ev => { const r = proj.rotate(); proj.rotate([r[0] + ev.dx * 0.35, Math.max(-60, Math.min(60, r[1] - ev.dy * 0.35))]); render(); }).on('end', () => { dragging = false; setTimeout(() => { if (GLOBE === state && !reduce) state.spin = true; }, 2500); }));
-  state.timer = d3.timer(t => { if (!state.spin || dragging || document.hidden || !el.isConnected) { state.last = t; return; } const dt = t - (state.last ?? t); state.last = t; const r = proj.rotate(); proj.rotate([r[0] + dt * 0.006, r[1]]); render(); });
+  // it kept turning, and redrawing every country, while the map was folded away or scrolled off: it now moves only while it can be seen, and 30 times a second is plenty for a slow turn (1 Jan 2027)
+  let seen = !window.IntersectionObserver; if (!seen) new IntersectionObserver(xs => { seen = xs.at(-1).intersectionRatio > 0; }).observe(el);
+  state.timer = d3.timer(t => { if (!seen || !state.spin || dragging || document.hidden || !el.isConnected) { state.last = t; return; } if (state.last != null && t - state.last < 32) return; const dt = t - (state.last ?? t); state.last = t; const r = proj.rotate(); proj.rotate([r[0] + dt * 0.006, r[1]]); render(); });
 }
 
 // a semicircle dial: risk-off on the left, risk-on on the right, the needle at the ruling times its conviction
@@ -2064,7 +2067,7 @@ const moveKey = n => { const m = globalThis.liveLayer?.move?.(n); return m ? Mat
 // the numbers in a plan's text with thousands separators kept whole ("4,066-4,070" is 4066 and 4070): the same rule as js/tradeWatch.js priceNums
 const priceNums = s => (String(s ?? '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
 // a card without forecast lines says why, instead of drawing nothing: a run made before the session opens (a weekend or pre-open run) has no open to hang them on
-const noLevels = () => { const at = D.run?.startedAt ? new Date(D.run.startedAt) : null, wk = at ? at.toLocaleDateString('en-GB', { weekday: 'long', timeZone: LONDON }) : '';
+const noLevels = () => { if (globalThis.deskStoryInputs?.()?.live?.open === false) return '<div class="muted" style="margin-top:6px;font-size:12px">The markets are shut, so there are no new forecast lines. They come with the next session.</div>'; const at = D.run?.startedAt ? new Date(D.run.startedAt) : null, wk = at ? at.toLocaleDateString('en-GB', { weekday: 'long', timeZone: LONDON }) : '';
   return `<div class="muted" style="margin-top:6px;font-size:12px">No forecast lines on this card: this run${at ? ` was made ${esc(wk)} ${esc(at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: LONDON }))}` : ''}${/Saturday|Sunday/.test(wk) ? ', before the next session opened, so there was no open to hang them on. The weekday morning run carries them.' : `, and the forecaster had no session open for this market in it. Where this card prints a "range used", the live forecast measures it, which has one. The next morning run carries the lines if the market has opened by then.`}</div>`; };
 // THE CARDS' FORECAST LINES ARE THE QLIKE LINES (owner, 26 Nov and 30 Dec 2026; site map section 3: one set of lines, dated on every tag). The same call the Pair page
 // makes (js/terminal/qlikeDay.js): the desk card with today's QLIKE lines in place of its own, or the card as it was with the reason in words. Nothing is worked out here.

@@ -6,7 +6,7 @@
 // of the Calendar section that this file shows and hides with the tab.
 //
 // A PREVIEW feature (registry id panel.cal.drills): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
-import { earningsByDay, recentScorecards, scorecardLines, nowcastGap, similarReleases, rowSignature, sameRow } from './calendarDrillsCore.js';
+import { earningsByDay, recentScorecards, scorecardLines, nowcastGap, similarReleases, rowSignature } from './calendarDrillsCore.js';
 import { chipFor } from './corrEvidence.js';
 
 export const REFRESH_MS = 10 * 60_000;
@@ -83,12 +83,13 @@ export function mountCalendarDrills({ doc = document, win = window, getEvents = 
   // put a drill button in the event cell of each row and tie the row to its event by time, country and name
   function decorate() {
     scheduled = false;
-    const events = getEvents().filter(e => !/holiday/i.test(e.impact ?? '')), used = new Map();
+    const events = getEvents().filter(e => !/holiday/i.test(e.impact ?? '')), used = new Map(), bySig = new Map();
+    for (const e of events) { const s = rowSignature(e), k = `${s.time}|${s.country}|${s.event}`; if (!bySig.has(k)) bySig.set(k, []); bySig.get(k).push(e); }   // each event's text worked out once, not once a row
     for (const tr of root.querySelectorAll('tbody tr')) {
       if (tr.querySelector('.cd-btn')) continue;
       const cells = cellsOf(tr); if (cells.length < 3) continue;
       const sig = { time: ownText(cells[0]), country: ownText(cells[1]), event: ownText(cells[2]) };
-      const matches = events.filter(e => sameRow(sig, rowSignature(e))), k = `${sig.time}|${sig.country}|${sig.event}`, nth = used.get(k) ?? 0; used.set(k, nth + 1);
+      const k = `${sig.time}|${sig.country}|${sig.event}`, matches = bySig.get(k) ?? [], nth = used.get(k) ?? 0; used.set(k, nth + 1);
       const ev = matches[Math.min(nth, matches.length - 1)]; if (!ev) continue;
       const idx = events.indexOf(ev);
       const b = doc.createElement('button'); b.type = 'button'; b.className = 'cd-btn'; b.setAttribute('data-cd', String(idx)); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', `What is known about ${sig.event}`); b.title = 'What this release has done before, and the nowcast gap where there is one'; b.textContent = '▸';
@@ -96,7 +97,7 @@ export function mountCalendarDrills({ doc = document, win = window, getEvents = 
       const hm = cells[2].querySelector?.('.hm, .hm-one'); if (hm) cells[2].insertBefore(b, hm); else cells[2].appendChild(b);
     }
   }
-  const schedule = () => { if (!scheduled) { scheduled = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(decorate); } };
+  const schedule = () => { if (open && !scheduled) { scheduled = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(decorate); } };
   const obs = win.MutationObserver ? new win.MutationObserver(schedule) : null; obs?.observe?.(root, { childList: true, subtree: true });
   root.addEventListener('click', e => {
     const b = e.target.closest?.('.cd-btn'); if (!b) return;

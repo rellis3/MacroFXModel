@@ -7,12 +7,16 @@
  * It DESCRIBES what changed. It never says what the change means for direction (the Evidence Book has no validated direction rule for any of these), and every point is point in time:
  * each side is the saved record as it was published then, nothing is rebuilt. No model call.
  */
+import { ordinal } from './terminal/ordinal.js';
 import { zonedEpoch } from './yieldLegs.js';
 import { listReleases, unitFor, familyLabel, marketLabel, niceDay, hhmm, fin } from './eventReplayCore.js';
 
 /** The snapshot sections this comparison needs (the `fields` of /api/desk-snapshots). */
 export const FIELDS = ['stress', 'risk', 'strength', 'fed', 'regime', 'cb', 'curve', 'vol', 'termprem', 'market'];
 
+// the gauges' codes in words (site review 1 Jan 2027: "MOVE went from 71 to 84")
+const GAUGE = { VIX: 'Fear in US shares (VIX)', VVIX: 'Nerves about the fear gauge itself (VVIX)', MOVE: 'Fear in US bonds (MOVE)', OVX: 'Fear in oil (OVX)', GVZ: 'Fear in gold (GVZ)' };
+const SLOPE = { '2s10s': 'two- and ten-year US yields', '5s30s': 'five- and thirty-year US yields', '3m10y': 'three-month and ten-year US yields' };
 const LEVEL = { ok: 0, calm: 0, watch: 1, stress: 2 };   // the overall light says 'calm' where a tile says 'ok' (js/marketBoards.js worldStress)
 const TILE = { risk: 'Risk flags', credit: 'Credit', funding: 'Dollar funding', em: 'EM carry', liquidity: 'Fed liquidity', tp: 'Term premium', cycle: 'Global rate cycle', basis: 'Borrowing dollars abroad' };
 const FLAG = { vix_level: 'VIX level', vix_term: 'VIX term structure', hy_speed: 'the speed of the high-yield spread', jpy_bid: 'the yen bid', evz_stress: 'euro vol stress', stock_bond_corr: 'the correlation of stocks with bond prices' };
@@ -113,13 +117,13 @@ export function compare(a, b, ctx = {}) {
   }
   // the curve
   if (A.curve?.slopes && B.curve?.slopes) for (const k of Object.keys(B.curve.slopes)) {
-    const x = A.curve.slopes[k]?.[0], y = B.curve.slopes[k]?.[0]; if (fin(x) && fin(y) && Math.abs(y - x) >= 4) push('curve', `curve-${k}`, 3 + Math.abs(y - x) / 4, `The ${k} slope ${y > x ? 'steepened' : 'flattened'} by ${Math.abs(y - x).toFixed(0)} bp`, `${x} bp to ${y} bp`);
+    const x = A.curve.slopes[k]?.[0], y = B.curve.slopes[k]?.[0]; if (fin(x) && fin(y) && Math.abs(y - x) >= 4) push('curve', `curve-${k}`, 3 + Math.abs(y - x) / 4, `The gap between ${SLOPE[k] ?? `${k}`} ${y > x ? 'widened' : 'narrowed'} by ${(Math.abs(y - x) / 100).toFixed(2)} points`, `${(x / 100).toFixed(2)} to ${(y / 100).toFixed(2)} points`);
   }
   // the vol gauges (only where the gauge's own data date moved, so a stale one is not a change)
   if (A.vol?.gauges && B.vol?.gauges) for (const k of Object.keys(B.vol.gauges)) {
     if (k === 'VIX' && out.some(x => x.key === 'vix')) continue;   // the risk read above already said the VIX moved
     const x = A.vol.gauges[k], y = B.vol.gauges[k]; if (!x || !y || x[3] === y[3]) continue;
-    const dp = (y[1] ?? NaN) - (x[1] ?? NaN); if (fin(dp) && Math.abs(dp) >= 10) push('vol', `vol-${k}`, 3 + Math.abs(dp) / 10, `${k} went from ${x[0]} to ${y[0]}`, `${x[1]}th to ${y[1]}th percentile of its own five years`);
+    const dp = (y[1] ?? NaN) - (x[1] ?? NaN); if (fin(dp) && Math.abs(dp) >= 10) push('vol', `vol-${k}`, 3 + Math.abs(dp) / 10, `${GAUGE[k] ?? k} ${y[0] > x[0] ? 'rose' : 'fell'} from ${x[0]} to ${y[0]}`, `${ordinal(x[1])} to ${ordinal(y[1])} out of 100 against its own five years, where 100 is the highest`);
   }
   if (A.termprem && B.termprem && fin(A.termprem.value) && fin(B.termprem.value) && Math.abs(B.termprem.value - A.termprem.value) >= 0.04) push('termprem', 'tp', 2.5, `The term premium moved from ${A.termprem.value}% to ${B.termprem.value}%`);
   if (A.market && B.market && A.market.name && B.market.name && A.market.name !== B.market.name) push('market', 'mkt', 4, `The wider-market state went from ${A.market.name} to ${B.market.name}`);

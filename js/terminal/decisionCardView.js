@@ -32,7 +32,7 @@ export const CSS = `.dc-wrap{display:grid;grid-template-columns:repeat(auto-fill
 .dc-next .ch a{color:var(--pur2)}`;
 
 function sizeHtml(size, note) {
-  if (!size?.length) return `<span class="muted">${E(note ?? 'no options read and no release history held')}</span>`;
+  if (!size?.length) return `<span class="muted">${E(note ?? 'no options price and no full-day history held for it')}</span>`;
   return `<span class="dc-mk">${size.map(s => `<span title="${E([s.tenor ? `${s.tenor} ATM options` : '', s.quiet != null ? `a quiet day ±${pc(s.quiet)}` : '', s.past ? `past decisions: median session ${pc(s.past.med)}, 80th pct ${pc(s.past.p80)}, n ${s.past.n}` : 'no past decisions held'].filter(Boolean).join('; '))}">${E(s.label)} <b class="mono">${s.implied != null ? `±${pc(s.implied)}` : '–'}</b>${s.vsQuiet != null ? ` <span class="muted">${s.vsQuiet.toFixed(1)}× a quiet day</span>` : ''}${s.past ? ` <span class="muted">· past ${pc(s.past.med)} (n ${s.past.n})</span>` : ''}</span>`).join('')}</span>`;
 }
 const leanHtml = l => (l.short ? `<div class="dc-lean" title="${E(l.text)}"><span class="tag muted">TESTED LEAN</span>${E(l.short)} <span class="muted mono" style="font-size:10px">${E(l.id)}</span></div>`

@@ -213,7 +213,7 @@ export function bookNoteHtml(h) {
   const sup = grp('supports'), ag = grp('against');
   if (!sup && !ag) return '';
   const note = h.read?.book && noteAgrees(h.read.book, h.pairs) ? ` <span class="muted">· ${esc(h.read.book)}</span>` : '';
-  return `<div style="color:var(--gold);font-size:12.5px" title="Worked out from the arrows and today's cards; the analyst's own note is shown only when it agrees">The book: ${sup ? `supports ${sup}` : ''}${sup && ag ? '; ' : ''}${ag ? `against ${ag}` : ''}${note}</div>`;
+  return `<div class="nt-book" style="color:var(--gold);font-size:12.5px" title="Worked out from the arrows and today's cards; the analyst's own note is shown only when it agrees">The book: ${sup ? `supports ${sup}` : ''}${sup && ag ? '; ' : ''}${ag ? `against ${ag}` : ''}${note}</div>`;
 }
 
 /** The latest headlines that bear on a market (tier 1-2 by default), newest first, with what each implies for it. */

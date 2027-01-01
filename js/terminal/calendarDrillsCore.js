@@ -99,8 +99,10 @@ export const recentScorecards = (cards, n = 6) => (Array.isArray(cards) ? cards 
 
 // ── tying a drawn row back to its event ──
 /** The text a row shows, so a row in the DOM can be matched to an event: { time, country, event } (time in the given zone, HH:MM). */
+// one formatter a zone: toLocaleTimeString builds a new one each call, and this ran for every row against every event (7 seconds of Today's first load, 1 Jan 2027)
+const HM = new Map(), hm = tz => HM.get(tz) ?? HM.set(tz, new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' })).get(tz);
 export function rowSignature(e, tz = 'Europe/London') {
   const ms = Number(e?.ms ?? Date.parse(e?.time));
-  return { time: Number.isFinite(ms) ? new Date(ms).toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }) : '', country: String(e?.country ?? ''), event: String(e?.event ?? '').trim() };
+  return { time: Number.isFinite(ms) ? hm(tz).format(new Date(ms)) : '', country: String(e?.country ?? ''), event: String(e?.event ?? '').trim() };
 }
 export const sameRow = (sig, other) => sig.time === other.time && sig.country === other.country && sig.event === other.event;

@@ -91,6 +91,6 @@ test('the view: a column on upcoming high-impact grid rows, and the week\'s pane
   const plain = cardHtml(grid, f, {});
   assert.ok(!/Implied vs past move/.test(plain) && /colspan="10"/.test(plain), 'without the moves the grid is as before');
   const p = panelHtml(B);
-  assert.match(p, /data-surface="panel\.cal\.eventmoves"/); assert.match(p, /no release history held/); assert.match(p, /Event implied moves/);
+  assert.match(p, /data-surface="panel\.cal\.eventmoves"/); assert.match(p, /not in this study/); assert.ok(!/no release history held/.test(p), 'the calendar above may hold a half-hour figure'); assert.match(p, /Event implied moves/);
   assert.equal(panelHtml(null), ''); assert.match(panelHtml({ ok: false, error: 'x' }), /not available: x/);
 });

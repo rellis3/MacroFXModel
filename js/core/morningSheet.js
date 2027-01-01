@@ -200,7 +200,7 @@ export const BIG_DAY = 1.5;
 export function afterBigDay(l) {
   const r = l?.features?.res1, norm = l?.hl?.p50 / l?.sigma_used_pct; if (!fin(r) || !fin(norm) || !(norm > 0)) return null;
   const times = Math.round(Math.exp(r) / norm * 10) / 10; if (times < BIG_DAY) return null;
-  return { times, words: `The last full day ran ${times} times its normal size. Big days are often followed by another bigger-than-usual one, and the forecast already allows for that. It says how far, not which way.` };
+  return { times, words: `The last full day was much bigger than usual. Big days are often followed by another bigger-than-usual one, and the forecast already allows for that. It says how far, not which way.` };
 }
 export const APART = 0.2;
 /**

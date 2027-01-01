@@ -49,7 +49,7 @@ export function rowHtml(r, { drill = false, moves = null, say = '', same = false
 }
 
 /** The consensus cell with nothing in it. A top release weeks ahead has none on any free feed: the forward lists carry dates and previous values only. */
-const noCons = r => (r.numberless || r.kind === 'decision' || r.kind === 'auction' || r.kind === 'fiscal' || r.kind === 'document' || r.status !== 'upcoming' ? '' : '<span class="muted" title="No free source gives a consensus this far ahead. It appears when the release reaches the current week\'s file, and some releases never get one.">–</span>');
+const noCons = r => (r.numberless || r.kind === 'decision' || r.kind === 'auction' || r.kind === 'fiscal' || r.kind === 'document' || r.status !== 'upcoming' ? '' : '<span class="muted" title="No free source gives a consensus this far ahead. It appears when the release reaches the current week\'s file, and some releases never get one.">not out yet</span>');
 const movesTd = (r, moves) => { const m = r.status === 'upcoming' && r.impact === 'high' ? moves.get(r.key) : null; return `<td class="eco-mv muted" style="font-size:11px;white-space:nowrap"${m?.title ? ` title="${esc(m.title)}"` : ''}>${m ? esc(m.text) : ''}</td>`; };
 
 /** now: when given, the grid opens at today (London): the earlier days fold into one button (`past` = true shows them) and today always has its heading,
