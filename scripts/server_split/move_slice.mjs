@@ -15,7 +15,8 @@ import { analyse, unspread } from './freeNames.mjs';
 
 const arg = k => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
 const WRITE = process.argv.includes('--write');
-const [fromText, toText, mod, mount, about] = ['from', 'to', 'module', 'mount', 'about'].map(arg);
+// line breaks (a stray \r from a list file) would end the // comment the text goes into and break server.js
+const [fromText, toText, mod, mount, about] = ['from', 'to', 'module', 'mount', 'about'].map(arg).map(v => (v == null ? v : v.replace(/[\r\n\u2028\u2029]+/g, ' ').trim()));
 if (!fromText || !toText || !mod || !mount || !about) { console.error('need --from --to --module --mount --about'); process.exit(2); }
 
 const raw = fs.readFileSync('server.js', 'utf8');

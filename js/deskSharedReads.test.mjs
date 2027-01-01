@@ -119,11 +119,12 @@ test('route lists: shared reads are viewer-callable, free-form model routes are 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { serverSource } from './serverSource.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
 
 test('server.js: every owner-only model route carries the _ownerOnly guard on its own app.post line', () => {
-  const src = rd('server.js');
+  const src = serverSource(root); // server.js plus the route files split out of it
   for (const p of OWNER_ONLY_POSTS) {
     const line = src.split(/\r?\n/).find(l => l.startsWith(`app.post('${p}',`));
     assert.ok(line, `no app.post for ${p}`);
@@ -132,7 +133,7 @@ test('server.js: every owner-only model route carries the _ownerOnly guard on it
 });
 
 test('server.js: the shared routes exist and use the decision + single flight, and never regenerate for a viewer', () => {
-  const src = rd('server.js');
+  const src = serverSource(root); // server.js plus the route files split out of it
   for (const p of VIEWER_SHARED_POSTS) assert.ok(src.includes(`app.post('${p}'`), `no app.post for ${p}`);
   assert.ok(src.includes("app.get('/api/desk-shared-reads'"), 'no GET /api/desk-shared-reads');
   assert.equal((src.match(/_srFlight\.run\(/g) ?? []).length, 2, 'asset and chain each generate through the single flight');
