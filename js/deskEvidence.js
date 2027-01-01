@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'four-hour-direction', domain: 'macro', verdict: 'null', date: '2027-01-01', doc: 'forge/FOUR_HOUR_DIRECTION_PREREG.md', also: ['analysis/output/four-hour-direction/RESULTS.md'],
+    claim: 'At 08:00 and 12:00 London, the site\'s inputs taken together (price, range used, currency strength, rates, mood, commodities, releases, positioning, credit, plumbing, the economies, links between markets) say which way a market goes over the next four hours, and pay the spread',
+    result: 'NULL in all four model cells, walk-forward 2019 to August 2026, 51,220 calls on 13 markets. Linear: right 50.6%, +0.005 of a usual four-hour move [-0.013, +0.022]; its strongest fifth after the spread -0.060 [-0.095, -0.026]. Boosted trees: right 50.0%, -0.005 [-0.023, +0.012]; after the spread -0.052 [-0.089, -0.014]. Bar +0.04. Halves, random-side placebo and the simple rules were failed too. A planted signal was found (+0.05) and shifted inputs found nothing. No input family had an interval above zero (closest: commodities +0.018 [-0.000, +0.036]). An audit found faults in the inputs; corrected and re-run, no verdict changed. All-currency surprises are missing after about April 2025.',
+    use: 'A four-hour card may show how far, what is driving it, what is due and what would change the story. It must not show a side from these inputs: say "no tested edge on direction". News, intraday order flow and options beyond the euro and gold were not tested.',
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD', 'GOLD', 'SPX500', 'NQ', 'DE30', 'UK100', 'WTI'],
+  },
+  {
+    id: 'four-hour-direction-lag', domain: 'macro', verdict: 'underpowered', date: '2027-01-01', doc: 'forge/FOUR_HOUR_DIRECTION_PREREG.md', also: ['analysis/output/four-hour-direction/RESULTS.md'],
+    claim: 'When a dollar pair has gone the other way from the other six since midnight, it follows them over the next four hours',
+    result: 'UNDERPOWERED before costs: +0.026 of a usual four-hour move [-0.010, +0.065], right 50.6%, 5,427 calls, MDE 0.055 against a bar of 0.04; positive in all eight years. After the spread it loses: -0.042 [-0.078, -0.003], NULL.',
+    use: 'Not a trade: the spread is larger than the effect. May be mentioned as background on a dollar pair that is out of line, never as a side.',
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD'],
+  },
+  {
     id: 'implied-term-dislocation', domain: 'volatility', verdict: 'underpowered', date: '2026-12-31', doc: 'forge/IMPLIED_TERM_DISLOCATION_PREREG.md', also: ['analysis/output/implied-term-dislocation/RESULTS.md'],
     claim: 'The S&P options market\'s own short- vs longer-dated implied vol (VIX9D / VIX / VIX3M / VIX6M gaps) adds to next-day big-session odds beyond the daily strong control (forecast, realised vol 1/5/22 days, releases, weekday).',
     result: 'Power step only; no implied-vol feature was read. On 1,484 out-of-sample S&P days (2017-10 to 2026-07; big session 21.0%) a planted signal passes the rule (add > 0, 95% range clear of 0, both halves > 0) 3% of the time at +0.3%, 8% at +0.6%, 20% at +1.0% and 38% at +2.0% with 3 random columns (6 columns: 0 / 4 / 4 / 14%); placebo false-pass 0% at both widths. 80% power is not reached even at +2.0%, so the effect size of interest (the intraday gaps\' +0.3 to +1.0%) cannot be detected on daily S&P. Owner 2026-12-31: banked UNDERPOWERED, no real run.',
@@ -1459,7 +1473,7 @@ export const DESK_EVIDENCE = [
     instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCAD', 'USDCHF'],
     claim: 'When the dollar and the 2-year since 07:00 imply one direction for a market and the market has gone the other way, the market moves toward its drivers over the next 3 hours',
     result: 'VALIDATED for the dollar pairs: +0.076 of a 3-hour sigma [+0.005, +0.143] call-weighted (prereg statistic +0.084 [+0.024, +0.141], BH pass), halves +0.084 / +0.070, 8 of 12, 3,824 calls. By market EURUSD +0.15, AUDUSD +0.23, NZDUSD +0.24, USDCAD +0.23, USDCHF +0.08, GBPUSD +0.06, USDJPY +0.02. Gold -0.055 and the indices about 0, so not those. Strong gaps (|z| >= 1, n 640) +0.35 [+0.10, +0.58], descriptive.',
-    use: 'Research-only. Through the day may flag a dollar pair that has gone against the rest of the dollar and the 2-year since 07:00, as likely to catch up over the next 3 hours (about 0.08 sigma, more on big gaps), with a forward record. Never for gold or indices: a dollar move gold has not followed is not a reason to expect gold to follow within hours.',
+    use: 'Research-only. Through the day may flag a dollar pair that has gone against the rest of the dollar and the 2-year since 07:00, as likely to catch up over the next 3 hours (about 0.08 sigma, more on big gaps), with a forward record. It does not pay the spread in the four-hour version (`four-hour-direction-lag`, 2027-01-01). Never for gold or indices: a dollar move gold has not followed is not a reason to expect gold to follow within hours.',
   },
 
   {
@@ -7426,6 +7440,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'four-hour-direction': { n: '3,963 four-hour windows on about 1,990 days, 20-day blocks', note: 'MDE 0.025 vs bar 0.04: powered; net cells MDE about 0.05, whole interval below zero' },
+  'four-hour-direction-lag': { n: '5,427 calls, 20-day blocks', note: 'MDE 0.055 vs bar 0.04: cannot rule the bar out before costs' },
   'implied-term-dislocation': { n: '1,484 test days (day bootstrap)', note: 'Planted-signal power 3/8/20/38% at +0.3/+0.6/+1.0/+2.0% (3 columns); 80% not reached at +2.0%: MDE above 2.0% vs an effect of interest of 0.3-1.0%' },
   'macro-lean-backtest-sameday': { n: '2,067 mornings, 20-session blocks', note: 'MDE 0.033 vs bar 0.05: powered' },
   'macro-lean-backtest-5d': { n: '2,074 overlapping mornings, 20-session blocks', note: 'MDE 0.055 vs bar 0.05; the interval top (-0.022) rules the bar out' },
