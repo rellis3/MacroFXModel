@@ -21870,6 +21870,22 @@ async function _coreCcyWhyStore() {
   })().finally(() => { _cwhyBusy = null; }));
 }
 app.get('/api/core/ccy-why', _coreStoreRoute(_coreCcyWhyStore));
+// ── dataset: how much of today's move each cause accounts for (js/core/moveSplit.js, L3; owner 2027-01-01: sized reasons). Daily closes held an hour, the split a minute.
+let _msplD = { at: 0, p: null }, _msplC = { at: 0, body: null }, _msplBusy = null;
+async function _coreMoveSplitStore() {
+  if (_msplC.body && Date.now() - _msplC.at < 60_000) return _msplC.body;
+  return (_msplBusy ??= (async () => {
+    const M = await import('./js/core/moveSplit.js'), SH = await import('./js/core/stateHorizon.js');
+    if (!_msplD.p || Date.now() - _msplD.at > 3600_000) {
+      const ids = [...new Set([...SH.FX, ...Object.keys(M.EARNED), 'SPX500', 'WTI', 'COPPER'])], errors = {}, prices = {}; let next = 0;
+      _msplD = { at: Date.now(), p: Promise.all(Array.from({ length: 4 }, async () => { while (next < ids.length) { const k = ids[next++]; try { prices[k] = await _shD1(_dsOanda[k], 130); } catch (e) { errors[k] = e.message; } } })).then(async () => ({ prices, errors, y2: _shLiveY2(await _y2Read()).USD ?? [] })) };
+      _msplD.p.then(d => { if (Object.keys(d.errors).length) _msplD.at = Date.now() - 3300_000; }, () => { _msplD = { at: 0, p: null }; });   // a series that did not answer is asked again in five minutes
+    }
+    const [d, live, bonds] = await Promise.all([_msplD.p, _coreLocal('market-live'), _coreLocal('bond-futures')]), body = M.coreStore({ ...d, live, bonds }, Date.now());
+    _msplC = { at: Date.now(), body }; return body;
+  })().finally(() => { _msplBusy = null; }));
+}
+app.get('/api/core/move-split', _coreStoreRoute(_coreMoveSplitStore));
 // ── dataset: days like today (js/core/daysLike.js, L3; owner 2026-12-30). One market a call; kept until the London date changes, or 30 minutes while a part is missing.
 const _dlkC = new Map(), _dlkBusy = new Map();
 async function _coreDaysLikeStore(market) {

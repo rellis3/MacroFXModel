@@ -311,6 +311,15 @@ export const DATASETS = {
     readers: ['Desk terminal: Today, Pair, Record'],
     findings: ['2026-12-30 BUILT (owner: "Yes, build the macro bias"): a description the owner weighs, not a signal. 46 related tests found no proven edge in macro facts agreeing; forge/MACRO_BIAS_FORWARD_PREREG.md scores the lean itself, forward only.'],
   },
+  'move-split': {
+    layer: 3, status: 'shadow', name: 'How much of today\'s move each cause accounts for', since: '2027-01-01',
+    module: 'js/core/moveSplit.js', routes: { core: '/api/core/move-split' },
+    shape: 'data: { date, rows[MARKET]: { total (% since 00:00 London), units (usual days), parts[] { k dollar|yields|shares|oil|copper, name, v (%) }, rest (% not accounted for), missing[], fit, linksTo, text (the sentence the pages print) } }; only EURUSD GBPUSD AUDUSD NZDUSD USDJPY USDCHF USDCAD DE30',
+    builtOn: 'OANDA daily closes (17:00 New York), the core US 2-year, /api/market-live, /api/bond-futures; the daily changes are stateHorizon.js changes()',
+    oldWays: [],
+    readers: ['Desk terminal: Pair (pairStoryCore.js)'],
+    findings: ['2027-01-01 CHECKED on 2019 to 2026, days not fitted on (analysis/output/move-split/results.json, exploratory): accounts for 40% to 70% of the daily variance of the seven dollar pairs and half of the DAX. Gold, silver, oil, copper, the FTSE and the US indices did not pass and are not split. Yields add nothing for the euro and the pound once the dollar is counted. The dollar\'s own move did not pass either.'],
+  },
   'ccy-why': {
     layer: 4, status: 'shadow', name: 'Why each currency is where it is (one reason, for every page, Helix and the letters)', since: '2026-12-31',
     module: 'js/core/ccyWhy.js', routes: { core: '/api/core/ccy-why' },
