@@ -10,6 +10,7 @@ import { readSeconds } from './showCore.js';
 import { holidayTag, londonParts } from './dayAheadCore.js';
 import { overWords } from '../jarvis/chainMap.js';
 import { tuneHeadline } from './broadcastHeadline.js';
+import { inTheme } from './colourWords.js';
 import { planWeek, marketsClosed, lastPricedLabel, closedDay, weekendWords, explainSay } from './weekProgrammeCore.js';
 import { voice, moversSay } from './speech/phrasing.js';
 import { isDisputed, dropSentences } from './helixFactCheckCore.js';
@@ -392,7 +393,7 @@ export const GUIDE_TEXT = {
   ccy: "Currencies as an orrery: each major is a sphere on its own ring, and the pairs that moved most today are gold tubes strung between them.",
   stress: "Stress and positioning: what companies pay to borrow over the government, the dollar liquidity in the system, from the Fed's balance sheet to bank reserves, and where speculators sit in the futures market, crowded or stretched.",
   skew: 'Options skew: the twenty-five delta risk reversal for each futures market, which side, calls or puts, traders are paying more for. Negative in stocks means paying up for downside protection.',
-  net: 'The correlation network: each market is a node, and markets that have moved together over the last sixty trading days are pulled close, those that moved opposite pushed apart. Green links moved together, red moved opposite, and node size is the day’s move against its usual. In the briefs it is used to show which markets are really one trade, and which usual partners split.',
+  get net() { return inTheme('The correlation network: each market is a node, and markets that have moved together over the last sixty trading days are pulled close, those that moved opposite pushed apart. Green links moved together, red moved opposite, and node size is the day’s move against its usual. In the briefs it is used to show which markets are really one trade, and which usual partners split.'); },   // the colour words are the theme's own (colourWords.js): the recorder's page decides, as it decides the colours
   vol: "The volatility landscape: each ridge is how stretched a day's range was against that market's own normal, over the last sixty sessions, newest at the front. Indices, majors, crosses, metals and energy are grouped left to right. One is a normal day; three or more is capped.",
   ivsurf: 'The volatility surface: implied volatility by strike and expiry, from the options market, the price of protection across the curve.',
   gpillar: 'The gamma pillar: one market’s option book as a glass column, strikes rising like a price chart. Call open interest glows to the right, puts to the left. The gold ring is the gamma flip: above it dealers are modelled long gamma, below it short gamma. On equity indices long gamma has come with quieter days, partly because markets were rising; in currencies the desk found no effect. The white plane is spot.',
@@ -435,7 +436,7 @@ export const LOOK_TEXT = {
   rangeused: 'Each bar is how much of its usual day a market has already covered.',
   curve: "Today's Treasury curve, against a week and a month ago.",
   skew: 'Below zero in stocks means traders are paying more for protection against falls.',
-  net: 'Markets that travel together sit close; green links went the same way, red links the opposite way.',
+  get net() { return inTheme('Markets that travel together sit close; green links went the same way, red links the opposite way.'); },
   shocktoday: "Today's reaction is the bright line, laid over every past one.",
   odds: 'The bars are the odds the prediction markets gave each outcome before the release, with the print marked.',
   oddsahead: 'The bars are the odds the prediction markets give each outcome now, with the consensus marked.',
