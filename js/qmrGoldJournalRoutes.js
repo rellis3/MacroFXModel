@@ -5,7 +5,7 @@ import fs from 'fs';
 import { instrument } from './instrumentRegistry.js';
 import path from 'path';
 
-export function mountQmrGoldJournal(app, { NQ_QMR_INSTRUMENTS, QMR_COSTS, QMR_TIMING, __dirname, _computeNqQmr, _getNqQmrBars, _qmrBothSidesRows, _qmrStats }) {
+export function mountQmrGoldJournal(app, { NQ_QMR_DEFAULTS, NQ_QMR_INSTRUMENTS, QMR_COSTS, QMR_TIMING, __dirname, _computeNqQmr, _getNqQmrBars, _qmrBothSidesRows, _qmrStats }) {
 // ── NQ-QMR parameter optimizer ────────────────────────────────────────────────
 app.get('/api/nq-qmr/optimize', async (req, res) => {
   if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
