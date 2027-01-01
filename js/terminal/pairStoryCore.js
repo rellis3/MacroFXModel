@@ -3,6 +3,7 @@
 // (js/terminal/worldStoryCore.js why(), the same sentences as Today). For gold, an index or a commodity: what it has moved with lately and whether that holds today.
 // BY RULE, NO MODEL, NO CALL. Every figure is one another panel prints. "Pulling" means the fact usually goes with that side; it is not proof of a cause and says nothing about what
 // comes next, and the card says so. Pure: no DOM, no fetch. Tested in pairStoryCore.test.mjs.
+import { tugHtml, CSS as TUG_CSS } from './tugPicture.js';
 import { why, whyHtml, futuresGap, bondsToday, esc, pc, NAME, BANK } from './worldStoryCore.js';
 import { howItWorks, marketHow, pairFit, plainWhyHtml } from './todayPlain.js';
 import { distText, px } from './pairLead.js';
@@ -78,7 +79,7 @@ export function pairStory(o) {
   // the read across: do the facts point the way the pair has moved?
   const same = still ? null : chg > 0 ? up : down, opp = same === up ? down : up, hd = same && [Math.abs(sb ?? 0) >= Math.abs(sq ?? 0) ? wb.head : wq.head, wb.head, wq.head].find(Boolean);
   const verdict = !same ? '' : same.length && !opp.length ? 'The facts point the way it has moved.' : same.length ? 'The facts are split.' : opp.length ? `The facts point the other way, so they do not explain this move.${hd ? ` The headline is the lead: \u201C${hd.title}\u201D.` : ''}` : `No fact here points either way.${hd ? ` The headline is the lead: \u201C${hd.title}\u201D.` : ''}`;
-  return { fx: true, dir: still ? 0 : Math.sign(chg), verdict, name, base: b, quote: q, lead: moved, side, drivers: dr, up, down, both, votes, official: offs.length ? `${cap(list(offs))}.` : '', banks: banks.length ? `Markets expect ${banks.join(', and ')}.` : '', legs: [{ ccy: b, ...wb, score: sb, sp: spx }, { ccy: q, ...wq, score: sq, sp: spx }] };
+  return { fx: true, u: m?.nowU ?? null, dir: still ? 0 : Math.sign(chg), verdict, name, base: b, quote: q, lead: moved, side, drivers: dr, up, down, both, votes, official: offs.length ? `${cap(list(offs))}.` : '', banks: banks.length ? `Markets expect ${banks.join(', and ')}.` : '', legs: [{ ccy: b, ...wb, score: sb, sp: spx }, { ccy: q, ...wq, score: sq, sp: spx }] };
 }
 
 /** A side that is already crowded is a main fact about a pair, so it stands with the forces: what is left to buy or sell is small and a surprise can move it fast. */
@@ -92,10 +93,10 @@ export function storyHtml(s, bias = '', change = '') {
   const legs = s.fx ? `<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><button type="button" class="pst-c" data-pst-ccy="${esc(l.ccy)}" title="Opens the Currencies tab on ${esc(l.ccy)}">${esc(NAME[l.ccy] ?? l.ccy)} <span class="mono ${l.score >= 0.45 ? 'up' : l.score <= -0.45 ? 'dn' : ''}">${sg(l.score)}</span> \u203A</button>${plainWhyHtml(l)}</div>`).join('')}</div>` : '';
   // plain words first, the figures behind them in one fold (owner, 2026-12-30: "yes, do the Pair page the same way")
   const full = s.fx ? `${pull}${d}<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><b>${esc(NAME[l.ccy] ?? l.ccy)}</b><br>${howItWorks(l) ? `<b>How it works.</b> ${esc(howItWorks(l))}<br>` : ''}${whyHtml({ ...l, fit: '' })}</div>`).join('')}</div>` : pull + d;
-  const fit = s.fx ? row('How it fits', esc(pairFit(s) + crowdSay(s))) + legs : row('How it fits', esc([s.link ? `Lately ${s.name} ${s.link.replace('corporate credit spreads widen', 'it gets dearer for companies to borrow')}.` : '', s.drivers?.now ?? ''].filter(Boolean).join(' '))) + row('How it works', esc(marketHow(s.inst))) + row('The news', s.head ? `\u201C${esc(s.head.title)}\u201D` : '');
+  const crowd = s.fx ? crowdSay(s).trim() : '', fit = s.fx ? tugHtml(s) + row('Watch out', esc(crowd)) + `<details class="tdy-n" data-keep="pair-words"><summary>How it fits together, in full sentences</summary>${row('How it fits', esc(pairFit(s)))}${legs}</details>` : row('How it fits', esc([s.link ? `Lately ${s.name} ${s.link.replace('corporate credit spreads widen', 'it gets dearer for companies to borrow')}.` : '', s.drivers?.now ?? ''].filter(Boolean).join(' '))) + row('How it works', esc(marketHow(s.inst))) + row('The news', s.head ? `\u201C${esc(s.head.title)}\u201D` : '');
   return `<div class="pst"><p class="pst-lead"><b>${esc(s.lead)}</b> ${esc(s.side)}</p>${fit}${row('Over the past weeks', bias)}${row('What would change it', change)}<details class="tdy-n" data-keep="pair-story"><summary>The details: figures, dates and sources</summary>${full}<p class="muted pst-foot">Facts the site holds, set beside the move. "Pulling" and "favours" mean the fact usually goes with that side. It is not proof of a cause, and not a view on what comes next.</p></details></div>`;
 }
-export const CSS = `
+export const CSS = `${TUG_CSS}
 .pst { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line2); border-radius: 12px; background: var(--bg2); }
 .pst-lead { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: var(--tx2); } .pst-lead b { font-size: 17px; color: var(--tx); } .pst-lead .pst-v { font-size: 15px; color: var(--gold); }
 .pst-r { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--tx); }

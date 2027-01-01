@@ -17,7 +17,7 @@ export function dayWords(html, live, now = Date.now()) {
   const d = lastDay(live, now); if (!d || !html) return html;
   const say = t => t.replace(/\bToday in short\b/g, `${d} in short: the last session`).replace(/\btoday, since 00:00 London\b/g, `${d}, the last session`).replace(/\b([Tt])oday(?:['\u2019]|&#39;)s\b/g, `${d}\u2019s`)
     .replace(/\bToday\b(?! at \d| \d\d:\d\d)/g, `On ${d}`).replace(/(?<!release is )\btoday\b(?! at \d| \d\d:\d\d)/g, `on ${d}`)
-    .replace(new RegExp(`\\b(is|are) ((?:strong|weak|firm|soft|flat|up|down|rising|falling)\\b(?:[^.,;]|\\.\\d){0,40}? on ${d}\\b)`, 'g'), (_, v, r) => `${v === 'is' ? 'was' : 'were'} ${r}`)
-    .replace(new RegExp(`\\bOn ${d}\\b(?:[^.]|\\.\\d)*`, 'g'), s => s.replace(/\b(is|are) (?=(?:strong|weak|firm|soft|flat|up|down|rising|falling|pulling|moving)\b)/g, v => (v === 'is ' ? 'was ' : 'were ')).replace(/\b(?:has|have) hardly moved\b/g, 'hardly moved'));
+    .replace(new RegExp(`\\b(is|are) ((?:strong|weak|firm|soft|flat|up|down|winning|rising|falling)\\b(?:[^.,;]|\\.\\d){0,40}? on ${d}\\b)`, 'g'), (_, v, r) => `${v === 'is' ? 'was' : 'were'} ${r}`)
+    .replace(new RegExp(`\\bOn ${d}\\b(?:[^.]|\\.\\d)*`, 'g'), s => s.replace(/\b(is|are) (?=(?:strong|weak|firm|soft|flat|up|down|winning|rising|falling|pulling|moving)\b)/g, v => (v === 'is ' ? 'was ' : 'were ')).replace(/\b(?:has|have) hardly moved\b/g, 'hardly moved'));
   return String(html).split(/(<[^>]+>|\u201C[^\u201D]*\u201D)/).map((p, n) => (n % 2 ? p : say(p))).join('');
 }
