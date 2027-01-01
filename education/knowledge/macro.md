@@ -60,3 +60,14 @@ the curve then flattens because slower growth is expected *later*. A steeper cur
 Status: PARTLY ON FILE: `stock-bond-flip` CONTEXT; `curve-inversion` NULL (steepenings did no better); prediction markets
 as an explainer of yields, and cyclical/defensive ratios as a lead, UNTESTED. Tags: mechanism, reasoning, cross-asset.
 Source: [note](../intake/informational/jessinskip/2027-01-01-four-markets-one-puzzle.md)
+
+### 2026 as one chain, and who holds the debt (2027-01-01, Jessinskip, informational)
+Iran war → oil to about $113 → CPI 2.4% to 4.2% → a Fed that hiked twice (to 4–4.25%) → 2-year up more than the 10-year (2s10s
+71 → 23 bp, a bear flattener) → dearer borrowing as big tech funds AI data centres with debt. Underneath, central banks (who hold
+whatever the price) own less: their Treasuries held at the New York Fed fell about $220bn from late February to 30 December. Buyers who
+care about price can also sell, which she says makes bonds jumpier. Reasoning: she fixes levels in advance and judges by the close.
+Desk correction: the 10-year's 0.88 pp rise over the year was all real yield (1.93 → 2.90%); the 10-year breakeven didn't rise
+(2.25 → about 2.2%). Inflation worked through the Fed's response, not long-run inflation expectations.
+Status: PARTLY ON FILE: `yield-ladder-*` UNDERPOWERED; `nbfi-rates-vol` UNDERPOWERED (a different holder group); custody holdings
+against bond volatility UNTESTED. Tags: mechanism, reasoning, rates, fiscal.
+Source: [note](../intake/informational/jessinskip/2027-01-01-2026-year-in-review.md)
