@@ -5,7 +5,7 @@
  * The colour is the size of the surprise against that release's own history, in economic-strength terms (unemployment,
  * claims and deficits inverted); it is never a market direction. Pure string builders, tested in macroEngines.test.mjs.
  */
-import { FAMILIES, FAMILY_BY_KEY, CCYS, isStopped, shownUnit, measureOf, calendarDays, doubtfulPrior, isAdvanceRow, cadenceOf, STALE_AFTER_DAYS } from './macroEnginesCore.js';
+import { FAMILIES, FAMILY_BY_KEY, CCYS, isStopped, shownUnit, measureOf, calendarDays, doubtfulPrior, isAdvanceRow, cadenceOf, STALE_AFTER_DAYS, scoredPrint, servicesCell } from './macroEnginesCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { parseCalNumber } from '../econSurprise.js';
 
@@ -42,7 +42,8 @@ export function cellHtml(ccy, f, c, esc = escD) {
   const sel = _sel && _sel.ccy === ccy && _sel.fam === f.key ? ' me-sel' : '';
   const open = `onclick="ttMacroPick('${ccy}','${f.key}')"`;
   if (!c || c.status === 'none') return `<td class="mecell me-none" title="${esc(`${ccy} ${f.label}: no feed. No release of this family is in the surprise store and no engine scores it.`)}"><span class="muted">–</span></td>`;
-  const arrow = c.strength > 0 ? '▲' : c.strength < 0 ? '▼' : c.strength === 0 ? '=' : '';
+  // the figure on the face is the newest; the beat or miss is the FIRST estimate's (macroEnginesCore.js scoredPrint)
+  const f1 = scoredPrint(c), arrow = f1.strength > 0 ? '▲' : f1.strength < 0 ? '▼' : f1.strength === 0 ? '=' : '';
   if (c.status === 'engine') {
     return `<td class="mecell me-eng${sel}" ${open} title="${esc(`${ccy} ${f.label}: no release with a consensus in the store; the engine reads ${sg(c.engine.score)} (latest level against its own history).`)}"><span class="muted mono" style="font-size:11px">level ${sg(c.engine.score)}</span></td>`;
   }
@@ -52,9 +53,9 @@ export function cellHtml(ccy, f, c, esc = escD) {
   }
   const dim = c.stale ? ' me-stale' : '';
   const faceCls = c.basis === 'consensus' ? '' : ' muted';
-  const bg = c.basis === 'consensus' ? heat(c) : 'transparent';
-  const bits = [c.basis === 'consensus' && fin(c.z) ? `z ${sg(c.z, 1)}` : c.basis === 'prior' ? 'vs prior' : c.basis === 'consensus' ? '' : 'no consensus', ageText(ageOf(c))].filter(Boolean).join(' · ');
-  const tip = `${ccy} ${f.label}: ${c.event} printed ${c.actual}${c.estimate != null ? ` against ${c.estimate} expected` : ''}${c.prev != null && !doubtfulPrior(c, c) ? ` (prior ${c.prev})` : ''}, ${when(c.ms)}.${c.next ? ` Next: ${c.next.event}, ${c.next.about ? 'about ' : ''}${when(c.next.ms)}.` : ''}${c.stale ? ' OLDER THAN ITS CADENCE: dimmed.' : ''}`;
+  const bg = f1.basis === 'consensus' ? heat(f1) : 'transparent', big = fin(f1.z) && Math.abs(f1.z) > 3;
+  const bits = [f1.basis === 'consensus' && fin(f1.z) ? (big ? `z beyond ${f1.z > 0 ? '+' : '−'}3` : `z ${sg(f1.z, 1)}`) : c.basis === 'prior' ? 'vs prior' : c.basis === 'consensus' ? '' : 'no consensus', f1.firstEstimate ? 'first estimate' : '', c.official?.period ? `for ${c.official.period}` : ageText(ageOf(c))].filter(Boolean).join(' · ');
+  const tip = `${ccy} ${f.label}: ${c.event} printed ${c.actual}${c.estimate != null ? ` against ${c.estimate} expected` : ''}${c.prev != null && !doubtfulPrior(c, c) ? ` (prior ${c.prev})` : ''}, ${when(c.ms)}.${c.next ? ` Next: ${c.next.event}, ${c.next.about ? 'about ' : ''}${when(c.next.ms)}.` : ''}${f1.firstEstimate ? ` Scored on the first estimate: ${f1.event} ${f1.actual} against ${f1.estimate} expected, ${when(f1.ms)}.` : ''}${big ? ` z is ${sg(f1.z, 1)}: this release usually misses by very little, so a small gap scores high.` : ''}${c.stale ? ' OLDER THAN ITS CADENCE: dimmed.' : ''}`;
   return `<td class="mecell${sel}${dim}" ${open} style="background:${bg}" title="${esc(tip)}"><div class="mono${faceCls}" style="font-weight:600">${esc(c.actual)}${tagOf(ccy, c) ? ` <span class="muted" style="font-size:10px;font-weight:400">${esc(tagOf(ccy, c))}</span>` : ''}</div><div class="mono" style="font-size:11px;color:var(--tx2);white-space:nowrap">${arrow ? `<b>${arrow}</b> ` : ''}${esc(bits)}</div></td>`;
 }
 
@@ -109,10 +110,10 @@ export function boardHtml(p, esc = escD, evidence = null) {
   if (!p?.ok) return p?.error ? `<div class="sec"><h2>Macro engines</h2></div><div class="card muted">${esc(p.error)}</div>` : '';
   _p = p; _esc = esc;
   // no cell is opened for the reader: the Swiss growth history stood open under the grid on 31 Dec 2026
-  const head = `<tr><th></th>${FAMILIES.map(f => `<th title="${esc(`engine: ${f.dim}`)}">${esc(f.label)}</th>`).join('')}<th class="n" title="the composite on the Macro scorecard below">Composite</th></tr>`;
+  const head = `<tr><th></th>${FAMILIES.map(f => `<th title="${esc(`engine: ${f.dim}`)}">${esc(f.label)}</th>${f.key === 'pmi' ? '<th title="the services survey, where the calendar carries one">Services PMI</th>' : ''}`).join('')}<th class="n" title="the composite on the Macro scorecard below">Composite</th></tr>`;
   const body = CCYS.map(ccy => {
     const cm = p.composite?.[ccy] ?? {};
-    return `<tr><td class="n me-ccy"${ccy === 'EUR' ? ' title="Producer prices, PMI, retail, trade and confidence are scored from Germany\'s own series; growth, prices and labour are the euro area\'s"' : ''}><b>${FLAG[ccy] ?? ''} ${esc(ccy)}</b>${ccy === 'EUR' ? '<div class="muted" style="font-size:10.5px">largely German data</div>' : ''}</td>${FAMILIES.map(f => cellHtml(ccy, f, p.cells?.[ccy]?.[f.key], esc)).join('')}<td class="n mono ${cm.composite > 0 ? 'up' : cm.composite < 0 ? 'dn' : ''}" title="${esc(cm.factorsTotal ? `${cm.factorsScored} of ${cm.factorsTotal} factors scored` : 'no composite')}">${fin(cm.composite) ? sg(cm.composite) : '–'}</td></tr>`;
+    return `<tr><td class="n me-ccy"${ccy === 'EUR' ? ' title="Producer prices, PMI, retail, trade and confidence are scored from Germany\'s own series; growth, prices and labour are the euro area\'s"' : ''}><b>${FLAG[ccy] ?? ''} ${esc(ccy)}</b>${ccy === 'EUR' ? '<div class="muted" style="font-size:10.5px">largely German data</div>' : ''}</td>${FAMILIES.map(f => cellHtml(ccy, f, p.cells?.[ccy]?.[f.key], esc) + (f.key === 'pmi' ? cellHtml(ccy, { ...f, label: 'services survey' }, servicesCell(p.cells?.[ccy]?.pmi), esc).replace(' me-sel', '') : '')).join('')}<td class="n mono ${cm.composite > 0 ? 'up' : cm.composite < 0 ? 'dn' : ''}" title="${esc(cm.factorsTotal ? `${cm.factorsScored} of ${cm.factorsTotal} factors scored` : 'no composite')}">${fin(cm.composite) ? sg(cm.composite) : '–'}</td></tr>`;
   }).join('');
   const cov = CCYS.map(ccy => { const c = p.coverage?.[ccy]; return c ? `<b>${esc(ccy)}</b> ${c.surprise} with consensus${c.prior ? `, ${c.prior} vs prior` : ''}${c.engineOnly ? `, ${c.engineOnly} engine only` : ''}${c.none ? `, no feed: ${esc(c.missing.join(', '))}` : ''}${c.stopped?.length ? `, feed stopped: ${esc(c.stopped.join(', '))}` : ''}` : ''; }).filter(Boolean).join(' · ');
   // the pill reads the verdict in plain words; the sample and the registry detail stay in the hover (site review 2026-12-29: the pill printed

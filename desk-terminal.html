@@ -1417,7 +1417,7 @@ function mxSection(sub) {
     const lead = ML?.economyLeadHtml?.(ML.economyLead({ mb: E['macro-engines-board'], rows: globalThis.ccyMacro?.countryRows?.(ctIn) ?? [], events: D.cal ?? [], now: Date.now(), nowcast: E.nowcast }), { flag: FLAG }) ?? '';
     const world = insOn('economies') ? fd('worldeconomies', 'World economies: growth, prices, jobs and spending, each against its own anchor', '<div class="sfc" data-surface="panel.insight.economies"><div class="mxl-world" data-mxl-world><p class="muted">Reading the economy prints…</p></div></div>') : '';
     if (say) PV.releases = say;
-    return lead + (globalThis.ccyMacro?.countryTableHtml?.(ctIn, { flag: FLAG }) ?? '') + world + sf('panel.macro.engines', fd('engines', 'Every economy against every indicator: the newest figures against forecast, scored', globalThis.ttMacroBoardHtml?.(E['macro-engines-board']) ?? ''))
+    return sf('panel.macro.economyline', globalThis.economyLineHtml?.(E['core/economy-line']) ?? '') + lead + (globalThis.ccyMacro?.countryTableHtml?.(ctIn, { flag: FLAG }) ?? '') + world + sf('panel.macro.engines', fd('engines', 'Every economy against every indicator: the newest figures against forecast, scored', globalThis.ttMacroBoardHtml?.(E['macro-engines-board']) ?? ''))
       + grp('The United States', 'the one economy with a nowcast: the headline word and what it is made of', ['nowcasts'], hw && now && on('nowcasts') ? `<div class="grid g2 mx-top" style="align-items:start">${hw}${now}</div>` : hw + now)
       + grp('Releases', 'the list of what is due is the Calendar; who is crowded into it is Options, Positioning', ['releases'], fd('releases', 'Releases and who is positioned: the next ten days, the crowd in each currency and what the last releases did', more('releases-board', { sayAbove: false }) + ML?.handHtml?.([{ go: 't:cal', label: 'The full list, with the usual move: Calendar', title: 'The Calendar tab' }, { go: 't:pos', label: 'Who is positioned: Options, Positioning', title: 'Speculator and retail positioning' }])))
       + grp('Reference', 'slower readings: the answer is on each bar', ['scorecard', 'cli'], sf('panel.macro.scorecard', fd('scorecard', 'Macro scorecard: six factors per currency · another view of the grid', mxScorecard())) + sf('panel.macro.cli', fd('cli', 'Leading indicators · OECD, monthly', DB.cli)) + (E['china-em'] !== undefined ? fd('chinaem', 'China and emerging markets · also on Today', `<div class="sfc" data-surface="panel.ov.em">${globalThis.chinaEmHtml?.(E['china-em']) ?? ''}</div>`) : '')); }
@@ -2719,6 +2719,7 @@ setInterval(() => { if (!document.hidden) { ANA = null; ASC = null; load(); if (
 </script>
 <script type="module" src="js/terminal/dataAge.js"></script>
 <script type="module" src="js/terminal/ccyMacroStrip.js"></script>
+<script type="module" src="js/terminal/economyLineView.js"></script>
 <script type="module" src="js/terminal/worldBoards.js"></script>
 <script type="module" src="js/terminal/ratesReadView.js"></script>
 <script type="module" src="js/terminal/signalNoiseView.js"></script>

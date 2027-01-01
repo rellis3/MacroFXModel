@@ -98,7 +98,8 @@ export function gdpScore(obsMap, meta = null) {
   if (series.length < 8) return { latestGrowth: round2(latest?.value), latestDate: latest?.date ?? null, z: null, score: null, recessionFlag: false };
   const z = latestZScore(series.map(p => p.value));
   const recessionFlag = latest?.value < 0 && prev?.value < 0;
-  return { latestGrowth: round2(latest?.value), latestDate: latest?.date ?? null, z, score: zToScore(z), recessionFlag, ...(meta?.source ? { source: meta.source } : {}) };
+  // prev: the quarter before, on this same series, so a page can say which way growth went without mixing two sources (panel review, 1 Jan 2027). Display only.
+  return { latestGrowth: round2(latest?.value), latestDate: latest?.date ?? null, prev: round2(prev?.value), z, score: zToScore(z), recessionFlag, ...(meta?.source ? { source: meta.source } : {}) };
 }
 
 // Fetch the one configured series for one currency. Never throws — a

@@ -124,7 +124,7 @@ test('render: cells say what they are; no-feed cells say so; stale cells are dim
   const b = buildMacroBoard({ rows, now: NOW });
   const f = k => FAMILIES.find(x => x.key === k);
   const ok = cellHtml('USD', f('cpi'), b.cells.USD.cpi);
-  assert.match(ok, /0\.90%/); assert.match(ok, /▲/); assert.match(ok, /z \+/); assert.match(ok, /rgba\(var\(--uprgb\)/);
+  assert.match(ok, /0\.90%/); assert.match(ok, /▲/); assert.match(ok, /z beyond \+3/); assert.match(ok, /rgba\(var\(--uprgb\)/);
   assert.match(cellHtml('AUD', f('gdp'), b.cells.AUD.gdp), /me-stale/);
   assert.match(cellHtml('CAD', f('cpi'), b.cells.CAD.cpi), /no feed/);
   assert.doesNotMatch(cellHtml('USD', f('cpi'), { ...b.cells.USD.cpi, event: '<b>x</b>' }), /<b>x<\/b>/);
@@ -235,4 +235,18 @@ test('official prints: a release the calendar stopped carrying is filled from th
   assert.equal(cell.AUD.ppi.strength, -1, '0.3% against a prior 0.8%: lower than the prior print');
   assert.equal(cell.AUD.retail.official, undefined);
   assert.deepEqual(officialPrintRows({}, store, { now }), []);
+});
+
+test('a release is scored once, at its first estimate, and the newest figure is still the one shown', async () => {
+  const { scoredPrint, periodFor, servicesCell } = await import('./macroEnginesCore.js'), T = d => Date.parse(`${d}T10:00:00Z`);
+  const eu = { family: 'cpi', event: 'Final CPI y/y', ms: T('2026-12-17'), actual: '3.7%', estimate: '3.7%', z: null, strength: 0, basis: 'consensus', also: [{ event: 'Core CPI Flash Estimate y/y', ms: T('2026-12-01'), actual: '2.4%', estimate: '2.6%', z: -1.35 }, { event: 'CPI Flash Estimate y/y', ms: T('2026-12-01'), actual: '3.7%', estimate: '3.8%', z: -0.67 }] };
+  const s = scoredPrint(eu); assert.deepEqual([s.event, s.strength, s.z, s.firstEstimate], ['CPI Flash Estimate y/y', -1, -0.67, true]);
+  const us = { family: 'gdp', event: 'Final GDP q/q', ms: T('2026-12-23'), actual: '4.3%', estimate: '4.3%', strength: 0, basis: 'consensus', also: [{ event: 'Prelim GDP q/q', ms: T('2026-11-25'), actual: '4.3%', estimate: '3.5%', z: 5.4 }, { event: 'Advance GDP q/q', ms: T('2026-10-29'), actual: '3.4%', estimate: '3.2%', z: 0.34 }] };
+  assert.equal(scoredPrint(us).event, 'Advance GDP q/q'); assert.equal(scoredPrint({ ...eu, also: [] }).strength, 0, 'no first estimate held: the cell stands'); assert.equal(scoredPrint({ ...eu, ms: T('2027-02-17') }).strength, 0, 'another month\'s flash is not this one\'s');
+  const h = cellHtml('EUR', FAMILIES.find(f => f.key === 'cpi'), { ...eu, status: 'surprise', cadence: 'monthly', unit: 'y/y' }); assert.match(h, /3\.7%/); assert.match(h, /▼/); assert.match(h, /first estimate/);
+  // the period a print is for, by each office's own timetable
+  const P = (c, f, e, d) => { const x = periodFor(c, f, e, T(d)); return `${x.date}${x.quarter ? ' q' : ''}${x.span ? ` ${x.span}` : ''}`; };
+  assert.equal(P('USD', 'cpi', 'CPI y/y', '2026-12-10'), '2026-11-01'); assert.equal(P('EUR', 'labour', 'Unemployment Rate', '2027-01-07'), '2026-11-01'); assert.equal(P('EUR', 'labour', 'Unemployment Rate', '2026-12-02'), '2026-10-01'); assert.equal(P('GBP', 'labour', 'Unemployment Rate', '2026-12-15'), '2026-10-01 3');
+  assert.equal(P('JPY', 'labour', 'Unemployment Rate', '2026-10-01'), '2026-08-01'); assert.equal(P('NZD', 'labour', 'Unemployment Rate', '2026-11-03'), '2026-07-01 q'); assert.equal(P('USD', 'pmi', 'S&P Global Manufacturing PMI', '2026-12-16'), '2026-12-01'); assert.equal(P('USD', 'pmi', 'ISM Manufacturing PMI', '2027-01-04'), '2026-12-01'); assert.equal(P('USD', 'gdp', 'Final GDP q/q', '2026-12-23'), '2026-07-01 q'); assert.equal(P('CAD', 'gdp', 'GDP m/m', '2026-12-23'), '2026-10-01');
+  const v = servicesCell({ also: [{ event: 'Flash Services PMI', ms: T('2025-06-23'), actual: '50' }, { event: 'S&P Global Services PMI', ms: T('2026-12-16'), actual: '51.7', estimate: '54.5', z: -3.19 }] }, T('2027-01-01')); assert.deepEqual([v.actual, v.strength, v.ageDays], ['51.7', -1, 16]); assert.equal(servicesCell({ also: [] }), null);
 });
