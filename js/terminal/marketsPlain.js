@@ -5,6 +5,7 @@
 // missing, late or from another day leaves its words out. How the markets sat together, never a forecast. Pure: no DOM, no fetch. Tested in marketsPlain.test.mjs.
 import { esc, NAME, COUNTRIES, bondsToday } from './worldStoryCore.js';
 import { instLabel } from './commandCore.js';
+import { tilesHtml } from './marketTiles.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '');
 const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
@@ -85,4 +86,6 @@ export function sinceClose(L, { story = null, news = null, now = Date.now(), bon
 /** Every row under today's says which day it is about (31 Dec 2026: "gold is up 1.8%" stood over "gold fell 0.5%" with no date on either). */
 export const worldHtml = (m, L = null, o = {}) => { const x = worldSay(m, o), t = x && sinceClose(L, o); if (t && o.date === x.asOf) { const f = x.rows.find(r => r.k === 'How it fits'); x.rows = [...(t.rows ?? [t]), ...(x.asia ? [{ k: 'Asia, earlier', text: x.asia }] : []), ...(f ? [f] : [])]; return sayHtml(x, 'The markets in short: today'); } if (t) { x.rows = x.rows.map(r => ({ ...r, k: `${x.day}: ${r.k.toLowerCase()}` })); x.rows.unshift(...(t.rows ?? [t])); } return sayHtml(x, `The markets in short: ${t ? 'today, then ' : ''}${x?.day}'s close`); };
 /** story = the News tab's rows (tabsPlain.js newsSay): the reason behind the big movers, in its short form. */
-export const assetsHtml = (L, story = null) => { const x = assetsSay(L), t = (story ?? []).filter(r => r.short); if (x && t.length) x.rows.splice(1, 0, { k: 'Why', text: t.map(r => r.short).join(' ') }); return sayHtml(x, 'Today in short'); };
+export const assetsHtml = (L, story = null) => { const x = assetsSay(L), t = (story ?? []).filter(r => r.short); if (x && t.length) x.rows.splice(1, 0, { k: 'Why', text: t.map(r => r.short).join(' ') }); const tl = tilesHtml(L); if (!tl || !x) return sayHtml(x, 'Today in short');
+  // the tiles already show what moved and by how much: the sentences that only repeat them are behind a press, the reasons stay out
+  const why = x.rows.filter(r => r.k === 'Why'), rest = x.rows.filter(r => r.k !== 'Why'); return tl + sayHtml({ rows: why }, 'Why, today') + `<details class="tdy-n" data-keep="assets-words"><summary>The same thing in sentences, and who has used up a normal day</summary>${sayHtml({ rows: rest }, 'Today in short')}</details>`; };
