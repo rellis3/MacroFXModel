@@ -185,10 +185,9 @@ test('a stale or missing feed is said, never filled in', () => {
   assert.match(ageChip({ laptop: true, ageH: 60, asOf: 'x' }), /chip gold/);
 });
 
-test('the panel: the strip for all eight, one folded table per bank, the age chip and the desk bias as context', () => {
+test('the panel: the strip for all eight, one folded table per bank, the age chip', () => {
   const P = buildPricing({ futures: stripFromExpectations(FIX.cbx), boe: FIX.boe, policy: FIX.policy, calendars: CALS, now: NOW });
-  const call = c => ({ USD: { dir: 1, bias: 1 }, EUR: { dir: -1, bias: -2 }, JPY: { dir: 0, bias: 0 } }[c] ?? null);
-  const h = panelHtml(P, { call, now: NOW });
+  const h = panelHtml(P, { now: NOW });
   assert.equal((h.match(/class="cbp-cell"/g) ?? []).length, 8);
   assert.equal((h.match(/<details class="cbp-bank"/g) ?? []).length, 8);
   assert.ok(!/<details class="cbp-bank"[^>]* open/.test(h), 'every bank table starts folded');
@@ -198,7 +197,8 @@ test('the panel: the strip for all eight, one folded table per bank, the age chi
   assert.match(h, /rate futures · 1\.7 days old/); 
   // 2026-12-29: a dated official curve gives its date and its age in trading days, the site's one unit
   assert.match(h, /official · curve of \d+ \w{3} · \d+ trading days? old/);
-  assert.match(h, /desk: long \+1/); assert.match(h, /desk: short −2/); assert.match(h, /desk: flat/); assert.match(h, /desk: no call/);
+  // 2027-01-02 (panel review): no long or short label beside a description of pricing; 3 and 6 months stand under the year
+  assert.doesNotMatch(h, /desk: (long|short|flat|no call)/); assert.match(h, /3m [+−]?\d+bp · 6m [+−]?\d+bp/); assert.match(deskChip({ dir: 1, bias: 1 }), /desk: long \+1/); assert.match(deskChip({ dir: -1, bias: -2 }), /desk: short −2/); assert.match(deskChip({ dir: 0, bias: 0 }), /desk: flat/);
   assert.match(stripHtml(P), /no pricing/, 'the RBNZ cell says so');
   assert.equal(panelHtml(null), ''); assert.match(panelHtml({ ok: false, error: 'x' }), /not available: x/);
   assert.match(deskChip(null), /no call/);

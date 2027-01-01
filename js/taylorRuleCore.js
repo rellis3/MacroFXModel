@@ -89,7 +89,7 @@ export function inputsFromStores({ cpiStore = null, labourStore = null, policy =
     const u = labourStore?.byCcy?.[ccy]?.dims?.unemploymentTrend;
     if (fin(u?.latestLevel)) unemp[ccy] = { value: u.latestLevel, date: u.latestDate ?? null, measure: u.source ?? (ccy === 'EUR' ? 'Germany, harmonised (OECD via FRED)' : ccy === 'USD' ? 'BLS U-3 (FRED UNRATE)' : 'harmonised unemployment rate (OECD via FRED)') };
     const m = cbx?.banks?.[ccy]?.m12;
-    if (market && fin(m?.rate)) market[ccy] = { rate: m.rate, ...(fin(m.bp) ? { bp: m.bp } : {}), month: m.month ?? null, source: cbx.banks[ccy].source ?? null, asOf: cbx.asOf ?? null };
+    if (market && fin(m?.rate)) market[ccy] = { rate: m.rate, ...(fin(m.bp) ? { bp: m.bp } : {}), month: m.month ?? null, source: cbx.banks[ccy].source ?? null, asOf: cbx.banks[ccy].asOf ?? cbx.asOf ?? null };
   }
   return { cpi, unemp, policy: policy ?? {}, market, marketAsOf: cbx?.asOf ?? null };
 }

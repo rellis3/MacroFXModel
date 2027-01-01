@@ -10,6 +10,7 @@
 //   F  Jarvis rate paths      js/terminal/ratePathsCore.js buildLanes: picks D for the Fed, E for the BoE, B's strips for the rest
 // SHADOW ONLY. Nothing reads this file's output to make a call yet: products switch to it one at a time once the comparison (compare()) says it agrees or
 // explains why it does not. The maths of A is not changed here; this file only gives it one fixed shape and adds the horizon reads every product asks for.
+// (2027-01-02: an end-of-month rule changed in A, see its header; source.asOf became the day of the prices. The scored records read m12.scoredBp / scoredW1Bp, which did not move.)
 //
 // THE ONE SHAPE, per bank: policy rate; source (label, as-of, age, laptop or not); next meeting (step, chance of 25bp, cumulative); priced by about 3, 6 and
 // 12 months (the cumulative bp at the last meeting inside the horizon: the rate cannot move without a meeting, so a horizon with no meeting in it is 0bp);
@@ -20,6 +21,7 @@
 
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
+import { curveAge } from '../terminal/boeCurveNote.js';
 
 /** The quant check on every bank's priced path (js/core/quality.js). fail = withheld (status 'withheld', next / m3 / m6 / m12 null, meetings []). */
 export const QUALITY = [
@@ -35,7 +37,9 @@ export const QUALITY = [
 ];
 export const STALE_BASE_STEP_BP = 35;   // 2026-12-22: the ECB read +58.9bp "priced for the next meeting" five days after it moved 25bp, against a 2.50 the publisher had not changed; the 75bp step warn let it pass
 
-export const DATASET = 'cb-pricing', VERSION = 'core-cbp-1';
+export const DATASET = 'cb-pricing', VERSION = 'core-cbp-2';   // 2 (2027-01-02): source.asOf is the day of the prices, and a late-month meeting is read from the clean contract after it
+/** source.asOf of a bank is the day of the PRICES (YYYY-MM-DD); source.pulledAt is when the laptop pulled them; source.ageH is hours since the pull (for the Bank of England's curve, since
+ *  its date); source.behind is finished trading days since the prices; source.carried = the last pull got nothing for this bank. */
 export const FUTURES_KV = 'cb_rate_futures_v1';
 /** Layer 0 -> core: the one read of the laptop's short-rate futures pull (KV cb_rate_futures_v1), parsed and unwrapped exactly as every
  *  reader did it before (2026-12-04, plans/archive/core_duplicate_reads.md family 1). A failed read is null, as before. */
@@ -54,6 +58,7 @@ export async function readMpt(kv, { kvSafe = false } = {}) {
   const raw = await (kvSafe ? kv.get(MPT_KV).catch(() => null) : kv.get(MPT_KV)), p = raw ? JSON.parse(raw) : null;
   return p?.data ?? p;
 }
+export const STALE_BEHIND = 3;   // finished trading days behind: prices this old are stale however recent the pull that carried them
 export const STALE_H = 50;   // the laptop futures pull runs once a day: older than this it has missed one (weekends excepted; the age is always shown)
 export const HORIZONS = { m3: 92, m6: 183, m12: 366 };   // days
 
@@ -68,6 +73,16 @@ export function priceBy(meetings, days, now) {
   const r = rows.filter(m => String(m.date) <= lim).at(-1);
   return r ? { bp: r1(num(r.cumBp)), date: r.date, w1Bp: r1(num(r.w1Bp)) } : { bp: 0, date: null, w1Bp: 0, noMeeting: true };
 }
+const bpBy = (rows, h, now) => priceBy(rows, HORIZONS[h], now)?.bp ?? null;
+/**
+ * TWO BANKS ON ONE DAY. Each bank's { m3, m6, m12 } on the newest day BOTH hold a price for: the newest prices when they are from the same day, else the later bank steps back to its
+ * close before. { on, a, b } or null when no common day is held. 1 Jan 2027: the Fed's 31 Dec prices were set against the ECB's 30 Dec ones, across a day when US yields rose 0.15.
+ */
+export function onSameDay(a, b) {
+  const reads = x => [x?.source?.asOf && x.m3 ? { on: String(x.source.asOf).slice(0, 10), m3: x.m3?.bp ?? null, m6: x.m6?.bp ?? null, m12: x.m12?.bp ?? null } : null, x?.dayAgo ? { on: x.dayAgo.asOf, m3: x.dayAgo.m3, m6: x.dayAgo.m6, m12: x.dayAgo.m12 } : null].filter(Boolean);
+  for (const p of reads(a)) for (const q of reads(b)) if (p.on === q.on) return { on: p.on, a: p, b: q };
+  return null;
+}
 
 /** /api/cb-pricing body -> the core store. */
 export function coreStore(pricing, now = Date.now()) {
@@ -78,28 +93,33 @@ export function coreStore(pricing, now = Date.now()) {
     const bank = {
       ccy: b.ccy, bank: b.bank, policy: b.policy ?? null, policyAsOf: b.policyAsOf ?? null, lastDecision: b.lastMeeting ?? null,
       ...(pricing?.policyWarnings?.[b.ccy] ? { policyWarning: pricing.policyWarnings[b.ccy] } : {}), status: priced ? 'priced' : 'calendar-only',
-      source: b.source ? { label: b.source.label ?? null, asOf: b.source.asOf ?? null, ageH: fin(num(b.source.ageH)) ? num(b.source.ageH) : null, laptop: !!b.source.laptop } : null,
+      source: b.source ? { label: b.source.label ?? null, asOf: b.source.asOf ?? null, ageH: fin(num(b.source.ageH)) ? num(b.source.ageH) : null, laptop: !!b.source.laptop,
+        pulledAt: b.source.pulledAt ?? null, carried: !!b.source.carried, ...(b.source.oldest ? { oldest: b.source.oldest } : {}), behind: curveAge(String(b.source.asOf ?? '').slice(0, 10), now).behind ?? null } : null,
       next: priced ? { date: n0.date, stepBp: n0.stepBp, prob: n0.prob, cumBp: n0.cumBp } : (b.calendar?.[0] ? { date: b.calendar[0].date, stepBp: null, prob: null, cumBp: null } : null),
       m3: priced ? priceBy(meetings, HORIZONS.m3, now) : null,
       m6: priced ? priceBy(meetings, HORIZONS.m6, now) : null,
       // scoredBp: the figure on the assumed overnight spread of before 2026-12-30, read ONLY by the scored records (js/core/swingBias.js, js/core/macroRegime.js score); never printed
-      m12: priced ? (x => (x && fin(num(b.m12ScoredBp)) ? { ...x, scoredBp: r1(num(b.m12ScoredBp)) } : x))(priceBy(meetings, HORIZONS.m12, now)) : null,
+      m12: priced ? (x => (x && fin(num(b.m12ScoredBp)) ? { ...x, scoredBp: r1(num(b.m12ScoredBp)), ...(fin(num(b.m12ScoredW1Bp)) ? { scoredW1Bp: r1(num(b.m12ScoredW1Bp)) } : {}) } : x))(priceBy(meetings, HORIZONS.m12, now)) : null,
+      // the same path on the close before these prices: what onSameDay() sets a later bank back to
+      ...(priced && b.dayAgo?.rows?.length ? { dayAgo: { asOf: b.dayAgo.asOf, m3: bpBy(b.dayAgo.rows, 'm3', now), m6: bpBy(b.dayAgo.rows, 'm6', now), m12: bpBy(b.dayAgo.rows, 'm12', now) } } : {}),
+      // the UK's other source (the Bank's own curve beside the futures, or the other way round): pages print the range
+      ...(priced && b.alt ? { alt: b.alt } : {}),
       meetings, ...(b.base ? { base: b.base } : {}), ...(b.history?.w1?.asOf ? { w1AsOf: b.history.w1.asOf } : {}), notes: b.notes ?? [],
     };
     const qi = priced ? qualityOf(bank, now) : null;
     if (qi) qItems[b.ccy] = qi;
     banks[b.ccy] = qi?.status === 'fail'
-      ? { ...bank, status: 'withheld', next: null, m3: null, m6: null, m12: null, meetings: [], withheld: qi.issues.filter(x => x.status === 'fail').map(x => x.why).join('; ') }
+      ? { ...bank, status: 'withheld', next: null, m3: null, m6: null, m12: null, dayAgo: null, meetings: [], withheld: qi.issues.filter(x => x.status === 'fail').map(x => x.why).join('; ') }
       : bank;
   }
   // sources: one per distinct feed behind the banks; asOf: the newest of them; stale: any priced bank's source past STALE_H
   const srcMap = new Map();
-  for (const b of Object.values(banks)) if (b.source?.label) srcMap.set(b.source.label, { id: b.source.laptop ? 'cb_rate_futures_v1' : 'boe_ois_path_v1', label: b.source.label, asOf: b.source.asOf ?? null, ageH: b.source.ageH });
+  for (const b of Object.values(banks)) if (b.source?.label) srcMap.set(b.source.label, { id: b.source.laptop ? 'cb_rate_futures_v1' : 'boe_ois_path_v1', label: b.source.label, asOf: b.source.asOf ?? null, ageH: b.source.ageH, pulledAt: b.source.pulledAt ?? null, carried: !!b.source.carried });
   const sources = [...srcMap.values()], times = sources.map(x => Date.parse(String(x.asOf ?? ''))).filter(fin);
-  const old = Object.values(banks).filter(b => b.status === 'priced' && fin(b.source?.ageH) && b.source.ageH > STALE_H).map(b => `${b.bank} ${Math.round(b.source.ageH)}h`);
+  const old = Object.values(banks).filter(b => b.status === 'priced' && ((fin(b.source?.ageH) && b.source.ageH > STALE_H) || b.source?.behind >= STALE_BEHIND)).map(b => (b.source.ageH > STALE_H ? `${b.bank} ${Math.round(b.source.ageH)}h` : `${b.bank} prices of ${b.source.asOf}`));
   const asOfIso = times.length ? new Date(Math.max(...times)).toISOString() : null;
   return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: !!pricing?.ok, version: VERSION, builtAt: new Date(now).toISOString(), asOf: asOfIso, stale: old.length > 0,
-    staleWhy: old.length ? `pricing older than ${STALE_H}h: ${old.join(', ')}` : null, sources, data: { banks },
+    staleWhy: old.length ? `pricing older than ${STALE_H}h or ${STALE_BEHIND} trading days: ${old.join(', ')}` : null, sources, data: { banks },
     notes: ['Built on /api/cb-pricing (js/terminal/cbPricingCore.js). PRICED, NOT FORECAST.', ...(banks.NZD?.status !== 'priced' ? ['RBNZ: no market pricing source held.'] : [])] });
 }
 

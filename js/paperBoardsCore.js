@@ -15,6 +15,8 @@
  *   inflationBoard / skewHistory      5y5y + core PCE; the SKEW index with the 2022 daily-expiry break marked
  */
 
+import { onSameDay } from './core/cbPricing.js';
+
 export const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const num = v => (fin(v) ? +v : null);
 const mean = a => a.reduce((s, x) => s + x, 0) / (a.length || 1);
@@ -259,15 +261,20 @@ export function oiWallDistance(data) {
 
 // ── Path differential ────────────────────────────────────────────────────────────────────────────────────────────
 const PAIRS = [['EUR', 'USD'], ['GBP', 'USD'], ['USD', 'JPY'], ['AUD', 'USD'], ['USD', 'CAD'], ['USD', 'CHF'], ['NZD', 'USD'], ['EUR', 'GBP'], ['EUR', 'JPY'], ['GBP', 'JPY'], ['AUD', 'NZD'], ['EUR', 'CHF']];
-/** cb = /api/cb-expectations. Per pair: base minus quote of the priced move (bp) at 3 / 6 / 12 months, and the week's change. Positive = the base's priced path sits higher. */
+/** cb = /api/cb-expectations. Per pair: base minus quote of the priced move (bp) at 3 / 6 / 12 months, and the week's change. Positive = the base's priced path sits higher.
+ *  ONE DAY FOR BOTH LEGS (2027-01-02): when the two banks' newest prices are from different days the later one steps back to the day both hold (js/core/cbPricing.js onSameDay); `on` is that
+ *  day, `stepped` the bank that stepped back. No common day: the pair is listed in `unmatched`, never subtracted. The week's change is given only when both prices are from one day. */
 export function pathDifferential(cb, pairs = PAIRS) {
   const B = cb?.banks ?? {}, get = (c, k) => (fin(B[c]?.[k]?.bp) ? +B[c][k].bp : null), wk = (c, k) => (fin(B[c]?.[k]?.weekBp) ? +B[c][k].weekBp : null);
+  const asBank = c => { const x = B[c]; return x?.pricedOn ? { source: { asOf: x.pricedOn }, m3: x.m3 ?? { bp: null }, m6: x.m6, m12: x.m12, dayAgo: x.dayAgo } : null; }, unmatched = [];
   const rows = pairs.map(([a, b]) => {
-    const d = k => (get(a, k) != null && get(b, k) != null ? get(a, k) - get(b, k) : null), w = k => (wk(a, k) != null && wk(b, k) != null ? wk(a, k) - wk(b, k) : null);
-    return { pair: a + b, base: a, quote: b, m3: d('m3'), m6: d('m6'), m12: d('m12'), w3: w('m3'), w6: w('m6'), w12: w('m12') };
+    const A = asBank(a), Z = asBank(b), dated = A && Z, one = dated ? onSameDay(A, Z) : null, same = !dated || B[a].pricedOn === B[b].pricedOn;
+    if (dated && !one && get(a, 'm12') != null && get(b, 'm12') != null) { unmatched.push({ pair: a + b, a: B[a].pricedOn, b: B[b].pricedOn }); return { m3: null, m6: null, m12: null }; }
+    const d = k => { const x = one && !same ? one.a[k] : get(a, k), y = one && !same ? one.b[k] : get(b, k); return x != null && y != null ? x - y : null; }, w = k => (same && wk(a, k) != null && wk(b, k) != null ? wk(a, k) - wk(b, k) : null);
+    return { pair: a + b, base: a, quote: b, m3: d('m3'), m6: d('m6'), m12: d('m12'), w3: w('m3'), w6: w('m6'), w12: w('m12'), ...(one ? { on: one.on, ...(same ? {} : { stepped: B[a].pricedOn > B[b].pricedOn ? a : b }) } : {}) };
   }).filter(r => r.m3 != null || r.m6 != null || r.m12 != null);
-  const own = Object.fromEntries(Object.keys(B).map(c => [c, { m3: get(c, 'm3'), m6: get(c, 'm6'), m12: get(c, 'm12'), source: B[c].source, kind: B[c].kind }]));
-  return { asOf: cb?.asOf ?? null, ageH: cb?.ageH ?? null, rows, own };
+  const own = Object.fromEntries(Object.keys(B).map(c => [c, { m3: get(c, 'm3'), m6: get(c, 'm6'), m12: get(c, 'm12'), source: B[c].source, kind: B[c].kind, ...(B[c].pricedOn ? { pricedOn: B[c].pricedOn, carried: !!B[c].carried } : {}) }]));
+  return { asOf: cb?.asOf ?? null, ageH: cb?.ageH ?? null, rows, own, ...(unmatched.length ? { unmatched } : {}) };
 }
 
 // ── Inflation: 5y5y + core PCE ───────────────────────────────────────────────────────────────────────────────────

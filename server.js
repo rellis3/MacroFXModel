@@ -9665,7 +9665,7 @@ async function _taylorBoardBuild() {
   let cbx = null;
   try {
     const core = await _coreCbpStore(), banks = {};
-    for (const [ccy, b] of Object.entries(core?.data?.banks ?? {})) { const r = policy?.[ccy]?.rate; if (Number.isFinite(b?.m12?.bp) && Number.isFinite(r)) banks[ccy] = { source: b.source?.label ?? 'core cb-pricing', m12: { rate: +(r + b.m12.bp / 100).toFixed(3), bp: b.m12.bp, month: b.m12.date ?? null } }; }
+    for (const [ccy, b] of Object.entries(core?.data?.banks ?? {})) { const r = policy?.[ccy]?.rate; if (Number.isFinite(b?.m12?.bp) && Number.isFinite(r)) banks[ccy] = { source: b.source?.label ?? 'core cb-pricing', asOf: b.source?.asOf ?? null, m12: { rate: +(r + b.m12.bp / 100).toFixed(3), bp: b.m12.bp, month: b.m12.date ?? null } }; }
     cbx = { asOf: core?.asOf ?? null, banks };
   } catch (e) { console.warn('[taylor-board] core cb-pricing:', e.message); }
   const board = TR.taylorBoard(TR.inputsFromStores({ cpiStore, labourStore, policy, cbx }));
@@ -37568,7 +37568,8 @@ async function _pcRun() {
   const [pex, boeP, ryd] = await Promise.all(['policy-extra', 'cb-path/boe', 'real-yields'].map(soft)), bankOf = c => cbBanks.find(b => b.ccy === c), usdP = bankOf('USD');
   for (const b of cbBanks) if (b.ccy !== 'USD' && Number.isFinite(b.policy) && Number.isFinite(usdP?.policy))
     same.push({ key: `polgap:${b.ccy}`, label: `${b.ccy} policy rate minus the Fed's (bp)`, tol: 0.01, items: [{ route: '/api/policy-rates', value: prt?.spreadToUsdBp?.[b.ccy] }, { route: '/api/core/cb-pricing', value: _prRoundBp((b.policy - usdP.policy) * 100) }] });
-  if (pex?.pathDiff?.asOf && pex.pathDiff.asOf === usdP?.source?.asOf) for (const r of pex.pathDiff.rows ?? []) for (const h of ['m3', 'm6', 'm12']) {
+  // a pair whose legs are priced on different days is set on the day both hold (stepped), so it is not the plain difference of the two newest figures and is not compared here
+  if (pex?.pathDiff?.asOf && pex.pathDiff.asOf === (usdP?.source?.pulledAt ?? usdP?.source?.asOf)) for (const r of (pex.pathDiff.rows ?? []).filter(x => !x.stepped)) for (const h of ['m3', 'm6', 'm12']) {
     const a = bankOf(r.base)?.[h]?.bp, b = bankOf(r.quote)?.[h]?.bp;
     if (Number.isFinite(a) && Number.isFinite(b)) same.push({ key: `pathgap:${r.pair}:${h}`, label: `${r.pair} priced policy path gap, ${h.slice(1)} months (bp)`, tol: 0.11, items: [{ route: '/api/policy-extra', value: r[h] }, { route: '/api/core/cb-pricing', value: a - b }] }); }
   const boeSrc = bankOf('GBP')?.source, boeDay = boeSrc && !boeSrc.laptop ? String(boeSrc.asOf ?? '').slice(0, 10) : null, boe12 = (boeP?.meetings ?? []).find(m => m.date === bankOf('GBP')?.m12?.date);
