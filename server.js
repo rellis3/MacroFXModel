@@ -21218,8 +21218,8 @@ async function _coreStateLiquidityStore() {
 }
 async function _coreStateCatalystStore() {
   const M = await import('./js/core/stateCatalyst.js'), now = Date.now();
-  const [catalysts, surpriseZ, index] = await Promise.all([_stateSafe('catalysts', _coreCatalystsStore()), _stateSafe('surprise-z', _coreSzStore()), _stateIndex('state-catalyst')]);
-  return M.coreStore({ catalysts, surpriseZ, index }, now, _dpLondonDate(now));
+  const [catalysts, surpriseZ, index, cal] = await Promise.all([_stateSafe('catalysts', _coreCatalystsStore()), _stateSafe('surprise-z', _coreSzStore()), _stateIndex('state-catalyst'), _stateSafe('event-calendar', _coreEventCalendarStore())]);
+  return M.coreStore({ catalysts, surpriseZ, index, ahead: cal?.data?.rows ?? [] }, now, _dpLondonDate(now));
 }
 async function _coreStateVolStore() {
   const M = await import('./js/core/stateVol.js');

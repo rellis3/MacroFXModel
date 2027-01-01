@@ -150,7 +150,7 @@ export function pendingLines({ wk = null, dfc = null } = {}) {
  * liveCalls = how many markets carry a long or short call now (the bias system's live count, the one Today's book prints); null when it is not known.
  */
 export function build(inp = {}) {
-  const rows = [biasRow(inp.bias), callsRow(inp.calls), engineRow(inp.calls), sizeRow(inp.pressure), rangeRow(inp.extra?.coverage), volRow(inp.vol, inp.volName), touchRow(inp.touch), releaseRow(inp.release), newsRow(inp.news), deskRow(inp.desk), analystRow(inp.analysts), bookRow(inp.book)].filter(Boolean);
+  const rows = [biasRow(inp.bias), callsRow(inp.calls), engineRow(inp.calls), sizeRow(inp.pressure), rangeRow(inp.lines), volRow(inp.vol, inp.volName), touchRow(inp.touch), releaseRow(inp.release), newsRow(inp.news), deskRow(inp.desk), analystRow(inp.analysts), bookRow(inp.book)].filter(Boolean);
   return { ok: rows.length > 0, rows, lead: leadOf(rows, inp), pending: pendingLines(inp) };
 }
 /** The plain answer above the table: which records have passed a test set in advance, which have not, and whether there is a call today. A summary of the rows, never a new score. */
@@ -160,7 +160,7 @@ export function leadOf(rows, { liveCalls = null } = {}) {
     ? `${good.length} of the ${reads.length} records here ${good.length === 1 ? 'has' : 'have'} passed a test set in advance: ${good.map(r => r.short || r.name.toLowerCase()).join('; ')}.`
     : `None of the ${reads.length} records here has passed a test set in advance yet.`;
   const not = reads.filter(r => r.word !== 'VALIDATED' && r.short).map(r => ({ key: r.id, text: r.short, tone: r.kind === 'direction' ? 'dn' : 'plain' }));
-  const call = liveCalls == null ? null : liveCalls === 0 ? 'No market carries a call today.' : `${n1(liveCalls, 'market')} ${liveCalls === 1 ? 'carries' : 'carry'} a call now: experimental, unproven.`;
+  const call = liveCalls == null ? null : liveCalls === 0 ? 'No market carries a call today.' : `Right now ${n1(liveCalls, 'market')} ${liveCalls === 1 ? 'carries' : 'carry'} a call: experimental, unproven. The morning book below was written earlier and can differ.`;
   const so = good.length && good.every(r => r.kind === 'size') ? 'So far the site has earned trust on how big a day may be, not on which way.' : good.length ? '' : 'Nothing here has earned trust yet: read every panel as a description.';
   return { head, so, not, call, what: 'a summary of the records below, in their own words; no new score' };
 }

@@ -52,7 +52,7 @@ test('the Credit lead reads the headline words and the plumbing table\'s own fla
   const fr = { ok: true, flags: ['a'], items: [{ id: 'a', label: 'SOFR − IORB' }, { id: 'b', label: 'Reserves' }] };
   const L = creditLead({ hw, fr });
   assert.equal(L.say[0], 'Credit is wide, narrowing: US high yield pays 352bp over Treasuries (close of 28 Dec).');
-  assert.match(L.say[1], /^Overnight dollar cash is tight \(/);
+  assert.match(L.say[1], /^Overnight dollar borrowing is tight \(/);
   assert.equal(L.say[2], '1 of 2 plumbing rows is at a level the table flags as stressed (SOFR − IORB).'); assert.equal(L.stressed, true);
   assert.match(creditLead({ fr: { ok: true, flags: [], items: [{}, {}] } }).say[0], /None of the 2 plumbing rows/);
   assert.match(creditLeadHtml(L), /data-mxl-go="ccyblock:panel\.ccy\.dollar"/);
@@ -64,9 +64,9 @@ test('the Markets lead: alarms, one dated VIX, the headline words by name, and w
   const L = marketsLead({ rb, vb: { gauges: [{ id: 'VIX', last: 15.55, asOf: '2026-12-29' }] }, hw: { growth: { word: 'below trend' }, credit: { word: 'wide, narrowing' } }, range: [{ used: 1.3 }, { used: 0.4 }] });
   assert.match(L.say[0], /No daily stress alarm is on \(0 of 5\); the VIX closed at 15\.6 on 29 Dec; markets are moving together about as much as usual\./);
   assert.match(L.say[1], /US growth below trend, credit wide, narrowing/); assert.doesNotMatch(L.say.join(' '), /Stagflation|tightening/);
-  assert.match(L.say[2], /One tested condition is on: it is a month-end session/); assert.deepEqual(L.on, ['forecast-miss-month-end-fx']);   // a fragile finding is not counted
+  assert.match(L.say[2], /Signs of a bigger day than normal: one tested condition is on: it is one of the last two or first two sessions of a month/); assert.deepEqual(L.on, ['forecast-miss-month-end-fx']);   // a fragile finding is not counted
   assert.match(L.say[3], /1 of 2 markets has already used a full median day/);
-  assert.match(marketsLead({ rb: { edges: [{ id: 'a', active: false }] } }).say[0], /None of the tested conditions/);
+  assert.match(marketsLead({ rb: { edges: [{ id: 'a', active: false }] } }).say[0], /none of the tested conditions/);
   assert.match(marketsLeadHtml(L, { linked: 'EURUSD' }), /data-mxl-go="pair:EURUSD"[^>]*>EUR\/USD: Pair/);
   assert.match(marketsLeadHtml(L), /data-mxl-go="g:today"/);
 });

@@ -16,7 +16,7 @@ const RELEASE = { ok: true, summaryText: 'ALL: 303 releases (27 live). 30 min: m
 const DESK = { eligibleDays: 35, S: { mean: 0.0994, ci: { lo: -0.0934, hi: 0.2902 } }, placebo: { meanOfDayMeans: 0.0615 } };
 const ANALYSTS = { ok: true, days: 35, from: '2026-11-04', to: '2026-12-29', analysts: { a: { status: 'no clear edge', decided: 100, hits: 51 }, b: { status: 'unproven', decided: 10, hits: 4 } } };
 const BOOK = { ok: true, from: '2026-12-01', n: 137, counts: { validated: 12, null: 56, underpowered: 54, context: 15 } };
-const ALL = { calls: CALLS, pressure: PRESSURE, extra: EXTRA, vol: VOL, volName: 'EUR/USD', news: NEWS, touch: TOUCH, release: RELEASE, desk: DESK, analysts: ANALYSTS, book: BOOK, wk: { ok: false }, dfc: { record: { days: 0 } }, liveCalls: 0 };
+const ALL = { calls: CALLS, pressure: PRESSURE, lines: EXTRA.coverage, vol: VOL, volName: 'EUR/USD', news: NEWS, touch: TOUCH, release: RELEASE, desk: DESK, analysts: ANALYSTS, book: BOOK, wk: { ok: false }, dfc: { record: { days: 0 } }, liveCalls: 0 };
 const NOW = new Date('2026-12-30T12:00:00Z');
 
 test('a verdict word is shown only when the evidence line opens with it, and is never made up from a number', () => {
@@ -65,7 +65,7 @@ test('the first lines say in plain words which records have earned trust, before
   // the Evidence Book is the source of the words, not one of the site's reads: it is not counted
   assert.equal(v.rows.at(-1).id, 'book');
   const none = leadOf(build({ ...ALL, pressure: null }).rows, { liveCalls: 2 });
-  assert.match(none.head, /^None of the 9 records here has passed a test set in advance yet\.$/); assert.match(none.so, /read every panel as a description/); assert.equal(none.call, '2 markets carry a call now: experimental, unproven.');
+  assert.match(none.head, /^None of the 9 records here has passed a test set in advance yet\.$/); assert.match(none.so, /read every panel as a description/); assert.equal(none.call, 'Right now 2 markets carry a call: experimental, unproven. The morning book below was written earlier and can differ.');
   const h = html(v, { market: 'EUR/USD' });
   assert.ok(h.indexOf('rb-lead') < h.indexOf('rb-t"'), 'the sentence comes before the table');
   assert.match(h, /Were the reads right\?/); assert.match(h, /data-rb-go="group:today"/); assert.match(h, /Pair: EUR\/USD/);

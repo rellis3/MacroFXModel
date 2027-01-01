@@ -18,7 +18,7 @@ import { distText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
 import { ccysOf, evCcy } from '../core/marketCcys.js';   // which currencies a market answers to (moved to the core 2026-12-29)
 import { plainLines } from './fxMorningCore.js';
-import { dayWords } from './shutDay.js';
+import { dayWords, lastDay } from './shutDay.js';
 import './callOfRecord.js';   // the one call per market and the one evidence row (sets globalThis.callOfRecord)
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -355,7 +355,7 @@ export function patch(doc = document) {
     el.hidden = false; el.style.left = `${Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100))}%`; el.title = `live ${px(v)}`;
   });
   const tc = doc.getElementById('lvtape');
-  if (tc) { const c = tapeChip(LIVE?.tape, globalThis.deskRiskFlags?.(), LIVE?.risk, globalThis.deskWorldStress?.()); tc.textContent = c.text; tc.className = `chip ${c.cls}`; tc.title = c.title; tc.dataset.riskWord = LIVE?.risk?.direction ?? ''; }
+  if (tc) { const c = tapeChip(LIVE?.tape, globalThis.deskRiskFlags?.(), LIVE?.risk, globalThis.deskWorldStress?.()); { const d = lastDay(LIVE); tc.textContent = d ? c.text.replace(/\btoday\b/i, d.slice(0, 3)) : c.text; } tc.className = `chip ${c.cls}`; tc.title = c.title; tc.dataset.riskWord = LIVE?.risk?.direction ?? ''; }
   const cards = globalThis.deskCardsAll?.() ?? {}, called = Object.entries(cards).filter(([, c]) => DIRN[c?.rating]);
   const agRows = called.map(([n, c]) => ({ n, label: `${n} ${c.rating.replace('STRONG_', 'strong ').toLowerCase()}${fin(mk[n]?.nowU) ? ` · ${sg(mk[n].nowU)}u since the open` : ''}`, why: againstCall(c.rating, mk[n]) })).filter(r => r.why.length);
   doc.querySelectorAll('[data-lv-against]').forEach(el => set(el, LIVE ? againstHtml(agRows, called.filter(([n]) => fin(mk[n]?.nowU)).length) : ''));

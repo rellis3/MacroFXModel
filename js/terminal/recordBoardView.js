@@ -43,7 +43,7 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
 
   function make() {
     const d = page(), r = S.raw ?? {};
-    S.view = S.raw ? build({ ...r, calls: on('panel.ov.callrecord') ? r.calls : null, pressure: on('panel.ov.sizesignals') ? r.pressure : null, extra: on('panel.macro.rangecoverage') ? r.extra : null,
+    S.view = S.raw ? build({ ...r, calls: on('panel.ov.callrecord') ? r.calls : null, pressure: on('panel.ov.sizesignals') ? r.pressure : null, lines: on('panel.macro.rangecoverage') ? r.lines : null,
       vol: on('panel.ana.volfc') ? r.vol : null, volName: nice(r.vol?.inst), news: on('tab.news') ? r.news : null, analysts: on('panel.ana.analysts') ? r.analysts : null,
       book: on('panel.insight.evidence') ? r.book : null, desk: on('panel.ov.record') ? d?.rec?.record ?? null : null, wk: d?.wk ?? null, dfc: d?.dfc ?? null, liveCalls: liveCalls() }) : undefined;
   }
@@ -61,9 +61,9 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
     if (S.busy) return; S.busy = true;
     try {
       const m = linked() ?? 'EURUSD';
-      const [bias, calls, pressure, extra, vol, news, touch, release, analysts, book, leans] = await Promise.all([j('/api/core/macro-bias/record'), j('/api/core/bias-call/record'), j('/api/core/range-pressure'), j('/api/markets-extra'),
-        j(`/api/desk-volcheck?inst=${encodeURIComponent(m)}&days=90`), j('/api/desk-news/record'), j('/api/core/line-touch'), j('/api/release-reactions?n=1'), j('/api/analyst-scorecard'), j('/api/evidence-week?days=30'), j('/api/core/macro-bias')]);
-      S.raw = { bias, calls, pressure, extra, vol, news, touch, release, analysts, book, leans }; S.market = m;
+      const [bias, calls, pressure, extra, vol, news, touch, release, analysts, book, leans, lr] = await Promise.all([j('/api/core/macro-bias/record'), j('/api/core/bias-call/record'), j('/api/core/range-pressure'), j('/api/markets-extra'),
+        j(`/api/desk-volcheck?inst=${encodeURIComponent(m)}&days=90`), j('/api/desk-news/record'), j('/api/core/line-touch'), j('/api/release-reactions?n=1'), j('/api/analyst-scorecard'), j('/api/evidence-week?days=30'), j('/api/core/macro-bias'), j('/api/core/line-record')]);
+      S.raw = { bias, calls, pressure, extra, vol, news, touch, release, analysts, book, leans, lines: lr?.data ?? null }; S.market = m;
     } finally { S.busy = false; S.at = Date.now(); }
     paint();
   }

@@ -71,6 +71,11 @@ const surpriseZ = env('surprise-z', { ccys: { USD: { score: 0.6, status: 'scored
 const mkCat = evs => catalystsStore({ eventCalendar: cal(evs), cbPricing, surprise: surpriseZ, surpriseHistory: {}, politicalRisk: null }, { now, today });
 const busy = mkCat([['USD', 'CPI m/m', 'high', at(today, '13:30')], ['EUR', 'German Ifo', 'medium', at(today, '09:00')], ['GBP', 'CPI y/y', 'high', at('2026-12-23', '07:00')]]);
 const ce = C.coreStore({ catalysts: busy, surpriseZ, index: [] }, now, today);
+// releases after this week's file come from the event calendar: counted in the windows, never in today's word, and a rate decision is left to the meetings
+{ const DAY = 864e5, row = (d, ccy, event, impact = 'high') => ({ ms: now + d * DAY, ccy, event, impact }), val = (e, id) => e.data.components.find(c => c.id === id).value;
+  const base = C.coreStore({ catalysts: busy, surpriseZ, index: [] }, now, today), late = [3, 4, 5, 6, 7, 8, 9, 10].find(d => new Date(now + d * DAY).toISOString().slice(0, 10) > busy.data.calendarTo);
+  const more = C.coreStore({ catalysts: busy, surpriseZ, index: [], ahead: [row(late, 'USD', 'Nonfarm Payrolls'), row(late, 'USD', 'Federal Funds Rate'), row(late, 'EUR', 'Trade Balance', 'low'), row(-1, 'USD', 'CPI m/m')] }, now, today);
+  assert.equal(val(more, 'next20'), val(base, 'next20') + 1); assert.equal(val(more, 'today'), val(base, 'today')); assert.equal(more.data.state, base.data.state); }
 whole(ce);
 assert.equal(ce.data.state, 'release-today'); assert.equal(ce.quality.status === 'fail', false);
 assert.equal(ce.data.components[0].value, 1); assert.equal(ce.data.components[1].value, 2);

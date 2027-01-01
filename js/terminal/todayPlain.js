@@ -308,6 +308,7 @@ export function brief(v, i = {}) {
   }
   if (i.shut && !lastDay(i.live, now)) out.push({ k: 'Trading', text: i.shut });
   const d = (i.cal ?? []).filter(r => fin(r.ms) && r.ms > now && r.kind !== 'holiday' && r.tier === 1).sort((p, q) => p.ms - q.ms)[0];
+  if (i.far) out.push({ k: 'How far', text: i.far });   // the next session's usual size, from the site's forecast lines (js/terminal/howFar.js)
   if (d) { const td = dayL(d.ms) === dayL(now), nm = plainName(d); out.push({ k: 'Next', text: td ? `The next big release is today at ${hm(d.ms)}: ${nm}.` : `No big release until ${dayL(d.ms)}: ${nm}${d.certainty === 'expected' ? ' (date expected, not confirmed)' : ''}.` }); }
   return out;
 }

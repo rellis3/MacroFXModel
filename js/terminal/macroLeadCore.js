@@ -88,7 +88,7 @@ export function creditLead({ hw = null, fr = null } = {}) {
   // the word, then the one figure behind it (the text before the first colon of the headline word's own line); the full line is in the headline card under this one
   const fig = w => String(w ?? '').split(/: /)[0].replace(/\.$/, '');
   if (c?.word) say.push(`Credit is ${c.word}${c.why ? `: ${fig(c.why)}` : ''}.`);
-  if (l?.word) { const m = /^overnight cash: (.+)$/.exec(l.word); say.push(`${m ? `Overnight dollar cash is ${m[1]}` : `Dollar funding: ${l.word}`}${l.why ? ` (${String(l.why).replace(/\.$/, '').replace(/^Overnight/, 'overnight')})` : ''}.`); }
+  if (l?.word) { const m = /^overnight cash: (.+)$/.exec(l.word); say.push(`${m ? `Overnight dollar borrowing is ${m[1]}` : `Dollar funding: ${l.word}`}${l.why ? ` (${String(l.why).replace(/\.$/, '').replace(/^Overnight/, 'overnight')})` : ''}.`); }
   if (fr?.ok) { const n = (fr.flags ?? []).length, t = (fr.items ?? []).length, names = (fr.items ?? []).filter(i => (fr.flags ?? []).includes(i.id)).map(i => i.label);
     say.push(n ? `${n} of ${t} plumbing rows ${n === 1 ? 'is' : 'are'} at a level the table flags as stressed${names.length ? ` (${list(names)})` : ''}.` : `None of the ${t} plumbing rows is at a level the table flags as stressed.`); }
   return { say, stressed: fr?.ok ? (fr.flags ?? []).length > 0 : null, label: LABEL };
@@ -96,7 +96,7 @@ export function creditLead({ hw = null, fr = null } = {}) {
 
 // ── MARKETS & FX ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // the measured size of each range condition, as its Evidence Book entry gives it (the same words as the Registered range edges card)
-export const EDGE_SAY = { 'forecast-miss-month-end-fx': 'it is a month-end session, and FX ranges ran about 7% beyond the forecast on those', 'forecast-miss-shock-fx': 'equity and volatility stress is stacked, and FX ranges ran 6% to 15% beyond the forecast on those days',
+export const EDGE_SAY = { 'forecast-miss-month-end-fx': 'it is one of the last two or first two sessions of a month, and FX ranges ran about 7% beyond the forecast on those', 'forecast-miss-shock-fx': 'equity and volatility stress is stacked, and FX ranges ran 6% to 15% beyond the forecast on those days',
   'forecast-miss-shock-idx': 'the S&P fell or the VIX rose over five sessions, and index ranges ran about 6% beyond the forecast on those days', 'vix-inversion': 'the VIX curve is inverted, and the week after it first inverts ran wider' };
 /**
  * The Markets & FX lead. rb = /api/regime-board; vb = /api/vol-board; hw = headlineWords(); range = the live layer's range rows (state.range.rows).
@@ -111,8 +111,8 @@ export function marketsLead({ rb = null, vb = null, hw = null, range = [] } = {}
   const back = [hw?.growth?.word ? `US growth ${hw.growth.word}` : '', hw?.credit?.word ? `credit ${hw.credit.word}` : ''].filter(Boolean);
   if (back.length) say.push(`Backdrop: ${back.join(', ')} (the headline words on Economy and on Credit & liquidity).`);
   const edges = (rb?.edges ?? []).filter(e => e.active === true && e.grade !== 'FRAGILE'), on = edges.map(e => e.id);
-  if (rb?.edges?.length) say.push(edges.length ? `Bigger than normal today? ${edges.length === 1 ? 'One tested condition is' : `${edges.length} tested conditions are`} on: ${edges.map(e => EDGE_SAY[e.id] ?? String(e.label ?? '').toLowerCase()).join('; ')}.`
-    : 'Bigger than normal today? None of the tested conditions that widen the day is on.');
+  if (rb?.edges?.length) say.push(edges.length ? `Signs of a bigger day than normal: ${edges.length === 1 ? 'one tested condition is' : `${edges.length} tested conditions are`} on: ${edges.map(e => EDGE_SAY[e.id] ?? String(e.label ?? '').toLowerCase()).join('; ')}.`
+    : 'Signs of a bigger day than normal: none of the tested conditions that widen the day is on.');
   const rr = (range ?? []).filter(r => fin(r.used)), over = rr.filter(r => r.used >= 1);
   if (rr.length) say.push(over.length ? `${over.length} of ${rr.length} markets ${over.length === 1 ? 'has' : 'have'} already used a full median day.` : `No market has used a full median day yet (${rr.length} read).`);
   return { say, on, label: LABEL };

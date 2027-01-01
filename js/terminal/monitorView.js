@@ -5,6 +5,7 @@
 //
 // A PREVIEW feature (registry id tab.monitor): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
 import { monitorSayHtml } from './tabsPlain.js';
+import { dayWords } from './shutDay.js';
 import { STARTERS, VIEW_COLUMNS, TRADE_COLUMNS, IMPACTS, buildRows, sortRows, fmtPrice, fmtPct, fmtU, rowsToTable, callText, sizeText, entryText, invalText } from './monitorCore.js';
 import { createMonitorState, FAV_MONITOR } from './monitorState.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
@@ -104,7 +105,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
     const th = cols().map(c => `<th scope="col" class="${c.align}" aria-sort="${sortCol === c.id ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="mon-sort" data-sort="${c.id}" title="${esc(c.help)}">${esc(c.label)}${sortCol === c.id ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
     const ctl = r => `<td class="mon-ctl"><button type="button" class="mon-x" data-up="${esc(r.inst)}" aria-label="Move ${esc(r.inst)} up" title="Move up">↑</button><button type="button" class="mon-x" data-dn="${esc(r.inst)}" aria-label="Move ${esc(r.inst)} down" title="Move down">↓</button><button type="button" class="mon-x" data-rm="${esc(r.inst)}" aria-label="Remove ${esc(r.inst)}" title="Remove">✕</button></td>`;
     table.innerHTML = `<thead><tr>${th}<th class="mon-ctl" scope="col"><span class="sr">Move or remove</span></th></tr></thead><tbody>${rs.length ? rs.map(r => `<tr tabindex="0" data-inst="${esc(r.inst)}" aria-selected="${r.inst === selInst}">${cols().map(c => cell(r, c.id)).join('')}${ctl(r)}</tr>`).join('') : `<tr><td colspan="${cols().length + 1}" class="muted">Nothing here yet: add a market above.</td></tr>`}</tbody>`;
-    const sayEl = $('#mon-say'), sayT = monitorSayHtml(rs.map(r => r.inst), win.liveLayer?.payload?.()?.markets ?? data.live); if (sayEl && sayEl.innerHTML !== sayT) sayEl.innerHTML = sayT;
+    const sayEl = $('#mon-say'), sayT = dayWords(monitorSayHtml(rs.map(r => r.inst), win.liveLayer?.payload?.()?.markets ?? data.live), win.liveLayer?.payload?.() ?? null); if (sayEl && sayEl.innerHTML !== sayT) sayEl.innerHTML = sayT;
     drawLevels(rs);
     drawTrade(rs);
     stampEl.textContent = data.at ? `${clockState(now()).open ? 'updated' : 'market shut · as at'} ${hm(data.at)} London` : 'loading…';

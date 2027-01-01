@@ -175,11 +175,11 @@ export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, 
   const tiles = new Map((vc?.tiles ?? []).map(t => [t.sym, t]));
   return (items ?? []).map(inst => {
     const b = bars[inst], lc = lastAndChange(b?.bars), t = tiles.get(inst);
-    // RANGE USED: the core's row for the market while it trades (the same number the cards print); while it is shut, the vol clock's last finished
-    // session (the same definition on that day's forecast). The vol clock's own live figure is not read here: one source per state.
-    const live = !closed ? ru?.markets?.[inst] : null, last = t?.clock?.mode === 'last' && fin(t.clock.used) ? t.clock : null;
+    // RANGE USED: the core's row, open or shut: while the markets are shut it holds the last session's own figure. Until 1 Jan 2027 a shut market fell back to the vol clock, which divides by the older
+    // fitted line, so Monitor said 175% where Pair said 147%. The vol clock is read only for a market the core does not hold.
+    const live = ru?.markets?.[inst] ?? null, last = t?.clock?.mode === 'last' && fin(t.clock.used) ? t.clock : null;
     const used = live && fin(live.used) ? +live.used : last ? +last.used : null;
-    const usedMode = live && fin(live.used) ? 'live' : last ? 'last' : null;
+    const usedMode = live && fin(live.used) ? (closed ? 'last' : 'live') : last ? 'last' : null;
     const ev = nextEventFor(inst, events, now, impact);
     // ONE READ PER ROW (2026-12-30: LAST was the hourly bars' price of four minutes ago beside a move, a range and levels from the live read: 1.06231 beside "0.00%"). Where the
     // live read holds the market, the price, the move, the 24-hour change and the age all come from it; the bars give only the price of 24 hours ago.
@@ -188,7 +188,7 @@ export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, 
     return {
       inst, label: instLabel(inst), last: lastPx, chgPct: own && ref24 ? (lastPx / ref24 - 1) * 100 : lc.chgPct,
       dayPct: fin(liveM?.[inst]?.chgPct) ? +liveM[inst].chgPct : null, dayU: fin(liveM?.[inst]?.nowU) ? +liveM[inst].nowU : null,
-      used, usedMode, usedOf: usedMode === 'live' ? { forecastDate: live.forecastDate ?? null, basis: live.basis ?? null, ...(live.line ? { line: live.line } : {}) } : usedMode === 'last' ? { forecastDate: last.date ?? null, basis: 'hl_p50' } : null, ratio: fin(t?.ratio) ? +t.ratio : null, tag: t?.tag ?? null,
+      used, usedMode, usedOf: live && fin(live.used) ? { forecastDate: live.forecastDate ?? null, basis: live.basis ?? null, ...(live.line ? { line: live.line } : {}) } : usedMode === 'last' ? { forecastDate: last.date ?? null, basis: 'hl_p50' } : null, ratio: fin(t?.ratio) ? +t.ratio : null, tag: t?.tag ?? null,
       call: deskCallOf(cards?.[inst]), dist: planDistance(cards?.[inst], lastPx),
       next: ev ? { ...ev, when: inWords(ev.ms, now) } : null,
       // the age of the QUOTE, not of the bar it sits in: a forming hourly bar opened up to an hour ago while its close is the price just read (site review

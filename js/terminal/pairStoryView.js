@@ -1,6 +1,7 @@
 // js/terminal/pairStoryView.js: draws the story of the market the Pair page is on (js/terminal/pairStoryCore.js) into [data-pair-story], directly under the market's name.
 // Figures come from the loader Today shares (js/terminal/storyData.js); what the market has moved with comes from the morning sheet the page already loads.
 import { dayWords } from './shutDay.js';
+import { farSay, boardNow } from './howFar.js';
 import { loadStory, storyInputs } from './storyData.js';
 import { pairStory, storyHtml, CSS } from './pairStoryCore.js';
 import { leansOn } from './leansOff.js'; import { biasLine } from './macroBiasCard.js'; import { changeRows, CSS as SCSS } from './storyChangeCard.js';
@@ -10,7 +11,7 @@ if (typeof document !== 'undefined' && !globalThis.pairStoryUi) {
   const box = () => document.querySelector('[data-pair-story]'), vis = e => !!e && e.offsetParent !== null, leadOf = n => globalThis.morningSheet?.sheet?.(n)?.lead ?? null;
   function paint() {
     const b = box(), i = storyInputs(); if (!b || !i) return; const inst = b.dataset.pairStory, legs = (b.dataset.pstLegs || '').split(',').filter(Boolean);
-    try { const t = dayWords(storyHtml(pairStory({ ...i, inst, name: b.dataset.pstName || inst, legs: legs.length === 2 ? legs : null, lead: leadOf(inst) }), biasLine(i.bias, inst), leansOn() ? changeRows(i.bias, inst) : ''), i.live, i.now); b.dataset.pstLead = leadOf(inst) ? '1' : ''; if (b.pstHtml !== t || !b.firstChild) { const op = [...b.querySelectorAll('details')].filter(d => d.open).map(d => d.dataset.keep); b.innerHTML = t; b.pstHtml = t; b.querySelectorAll('details').forEach(d => { if (op.includes(d.dataset.keep)) d.open = true; }); } b.classList.add('ready'); if (i.bias?.ok && b.dataset.pstBias !== inst) { b.dataset.pstBias = inst; dispatchEvent(new Event('macrobias')); } } catch (e) { console.warn('pair story', e); b.innerHTML = ''; b.classList.add('ready'); }
+    try { const t = dayWords(storyHtml(pairStory({ ...i, far: farSay(inst, boardNow(), i.live, i.lines?.data), inst, name: b.dataset.pstName || inst, legs: legs.length === 2 ? legs : null, lead: leadOf(inst) }), biasLine(i.bias, inst), leansOn() ? changeRows(i.bias, inst) : ''), i.live, i.now); b.dataset.pstLead = leadOf(inst) ? '1' : ''; if (b.pstHtml !== t || !b.firstChild) { const op = [...b.querySelectorAll('details')].filter(d => d.open).map(d => d.dataset.keep); b.innerHTML = t; b.pstHtml = t; b.querySelectorAll('details').forEach(d => { if (op.includes(d.dataset.keep)) d.open = true; }); } b.classList.add('ready'); if (i.bias?.ok && b.dataset.pstBias !== inst) { b.dataset.pstBias = inst; dispatchEvent(new Event('macrobias')); } } catch (e) { console.warn('pair story', e); b.innerHTML = ''; b.classList.add('ready'); }
   }
   function draw() { const b = box(); if (document.hidden || !vis(b)) return; paint(); loadStory().then(x => { if (x || !b.classList.contains('ready')) paint(); }).catch(() => {}); }
   document.addEventListener('click', e => { const c = e.target.closest?.('[data-pst-ccy]'); if (c) globalThis.openCurrency?.(c.dataset.pstCcy); });

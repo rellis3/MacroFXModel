@@ -37,26 +37,30 @@ const fin = Number.isFinite;
 const wordOf = (meeting, high) => (meeting ? 'decision-today' : high > 0 ? 'release-today' : 'quiet');
 
 /** inputs: { catalysts: the core catalysts envelope, surpriseZ: the core surprise-z envelope, index } -> the state-catalyst envelope. */
-export function coreStore({ catalysts = null, surpriseZ = null, index = [] } = {}, now = Date.now(), today = new Date(now).toISOString().slice(0, 10)) {
+export function coreStore({ catalysts = null, surpriseZ = null, index = [], ahead = [] } = {}, now = Date.now(), today = new Date(now).toISOString().slice(0, 10)) {
   const c = catalysts?.data ?? null, asOf = catalysts?.asOf ?? catalysts?.builtAt ?? null, held = !!c && catalysts.ok !== false && !!asOf;
   const events = c?.events ?? [], meetings = c?.meetings ?? [];
   const d1 = events.filter(x => x.window === 'd1' && x.impact === 'high'), m1 = meetings.filter(x => x.window === 'd1');
   const state = held ? wordOf(m1.length > 0, d1.length) : null;
-  const count = w => ({ high: events.filter(x => (w === 'd5' ? x.window !== 'd20' : true) && x.impact === 'high').length, decisions: meetings.filter(x => (w === 'd5' ? x.window !== 'd20' : true)).length });
+  // the catalysts' calendar is this week's file; releases after it come from the core event calendar (`ahead` = its rows), which the Calendar page shows. Without them a Friday said "0 big events in
+  // the next 5 sessions" with US payrolls a week away (1 Jan 2027). Counts only: today's word, which is stored and scored, still reads the catalysts alone
+  const ld = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), from = c?.calendarTo ?? '', far = (ahead ?? []).filter(x => fin(x.ms) && x.impact === 'high' && x.kind !== 'cb-decision' && !/rate decision|official bank rate|cash rate|funds rate|policy rate|refinancing rate/i.test(x.event ?? '') && ld(x.ms) > from && ld(x.ms) > today);
+  const more = (w, ccy = null) => far.filter(x => ld(x.ms) <= (c?.sessions?.[w] ?? '') && (!ccy || x.ccy === ccy)), held20 = far.length ? ld(Math.max(...far.map(x => x.ms))) : c?.calendarTo;
+  const count = w => ({ high: more(w).length + events.filter(x => (w === 'd5' ? x.window !== 'd20' : true) && x.impact === 'high').length, decisions: meetings.filter(x => (w === 'd5' ? x.window !== 'd20' : true)).length });
   const miss = (id, name, window) => ({ id, name, held: false, why: 'catalysts not held', window, value: null, state: null, asOf: null, source: null });
   const components = held ? [
     { id: 'today', name: 'High-impact events today', held: true, value: d1.length, unit: 'events', state, decisions: m1.map(m => ({ ccy: m.ccy, bank: m.bank, priced: m.priced, surprise: m.surprise })),
       events: d1.slice(0, 8).map(x => ({ at: x.at, ccy: x.ccy, event: x.event, kind: x.kind, consensus: x.consensus ?? null, surpriseSize: x.surpriseSize ?? null })), window: W_TODAY, asOf, source: 'core catalysts' },
     { id: 'next5', name: 'Next 5 sessions', held: true, value: count('d5').high, unit: 'high-impact events', state: null, decisions: count('d5').decisions, window: `today to ${c.sessions?.d5 ?? 'the 5th session'}`, asOf, source: 'core catalysts' },
     { id: 'next20', name: 'Next 20 sessions', held: true, value: count('d20').high, unit: 'high-impact events', state: null, decisions: count('d20').decisions,
-      window: `today to ${c.sessions?.d20 ?? 'the 20th session'}; the calendar is held to ${c.calendarTo ?? 'n/a'}, so releases past that are not listed yet`, asOf, source: 'core catalysts' },
+      window: `today to ${c.sessions?.d20 ?? 'the 20th session'}; the calendar is held to ${held20 ?? 'n/a'}, so releases past that are not listed yet`, asOf, source: 'core catalysts' },
   ] : [miss('today', 'High-impact events today', W_TODAY), miss('next5', 'Next 5 sessions', 'next 5 sessions'), miss('next20', 'Next 20 sessions', 'next 20 sessions')];
   const sz = surpriseZ?.data?.ccys ?? {};
   const items = held ? CCYS.map(ccy => {
     const b = c.byCcy?.[ccy] ?? {}, t = b.d1 ?? {}, z = sz[ccy] ?? null, mt = b.d20?.meeting ?? b.d5?.meeting ?? null;
     return { id: ccy, name: ccy, state: wordOf(!!t.meeting, t.high ?? 0), components: [
       { id: 'today', name: 'High-impact today', held: true, value: t.high ?? 0, unit: 'events', state: null, top: t.top ?? [], window: W_TODAY, asOf, source: 'core catalysts' },
-      { id: 'next5', name: 'High-impact, next 5 sessions', held: true, value: b.d5?.high ?? 0, unit: 'events', state: null, top: b.d5?.top ?? [], window: 'next 5 sessions', asOf, source: 'core catalysts' },
+      { id: 'next5', name: 'High-impact, next 5 sessions', held: true, value: (b.d5?.high ?? 0) + more('d5', ccy).length, unit: 'events', state: null, top: [...(b.d5?.top ?? []), ...more('d5', ccy).map(x => `${ld(x.ms).slice(5)} ${x.event}`)].slice(0, 6), window: 'next 5 sessions', asOf, source: 'core catalysts' },
       mt ? { id: 'decision', name: 'Next decision in the window', held: true, value: mt.stepBp ?? null, unit: 'bp priced', state: null, date: mt.date, priced: mt.priced, surprise: mt.surprise, window: 'the next 20 sessions', asOf, source: 'core catalysts (cb-pricing)' }
         : { id: 'decision', name: 'Next decision in the window', held: false, why: 'no decision in the next 20 sessions', window: 'the next 20 sessions', value: null, state: null, asOf: null, source: null },
       z && fin(z.score) && (z.lastPrint ?? surpriseZ.asOf) ? { id: 'surprise', name: 'Data surprise score', held: true, value: z.score, unit: 'sigma', state: null, n: z.n ?? null, status: z.status ?? null, window: W_Z, asOf: z.lastPrint ?? surpriseZ.asOf, source: 'core surprise-z' }

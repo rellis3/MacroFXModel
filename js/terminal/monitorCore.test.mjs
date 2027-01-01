@@ -77,9 +77,10 @@ test('buildRows joins the sources, shows nothing invented for a market a source 
   assert.equal(rows[1].used, null); assert.equal(rows[1].ratio, null); assert.match(rows[1].why.used, /does not cover/);
   // no core rows: no figure (the vol clock's live number is not a fallback)
   assert.equal(buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc, now, closed: false })[0].used, null);
-  // shut market: the last finished session from the vol clock (the same definition on that day's forecast), and the core's Friday row is not shown as "today"
+  // shut market: the core's own row for the last session, marked as the last one, so Monitor and Pair say one figure (1 Jan 2027: 175% here, 147% there); the vol clock only where the core holds none
   const shut = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc: { tiles: [{ sym: 'EURUSD', ratio: 1.2, clock: { mode: 'last', used: 1.12, date: '2026-12-18' } }] }, ru, now, closed: true })[0];
-  assert.equal(shut.used, 1.12); assert.equal(shut.usedMode, 'last'); assert.equal(shut.usedOf.forecastDate, '2026-12-18');
+  assert.equal(shut.used, 0.79); assert.equal(shut.usedMode, 'last'); assert.equal(shut.usedOf.forecastDate, '2026-12-22');
+  const alone = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc: { tiles: [{ sym: 'EURUSD', ratio: 1.2, clock: { mode: 'last', used: 1.12, date: '2026-12-18' } }] }, now, closed: true })[0]; assert.equal(alone.used, 1.12); assert.equal(alone.usedOf.forecastDate, '2026-12-18');
   assert.ok(rows[0].chgPct > 0.9 && rows[0].chgPct < 0.92);
   assert.equal(buildRows({ items: ['NQ'], now: 1 })[0].last, null, 'no bars = no price');
 });
