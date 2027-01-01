@@ -17,7 +17,7 @@ import path                         from 'path';
 import { fileURLToPath }            from 'url';
 import { parquetRead, parquetMetadataAsync } from 'hyparquet';
 import { S3Client, GetObjectCommand, PutObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
-import { noteBytes } from './egressMeter.js';
+import { noteBytes, noteR2Get } from './egressMeter.js';
 import {
   ewmaVarSeries, hvVarSeries, yzVolSeries, garchSigmas, classifyRegime, ASSET_PARAMS,
   BM_P50, BM_P75, HN_P50, HN_P75, fetchD1, INSTRUMENTS,
@@ -80,6 +80,7 @@ async function fetchFromR2(pairKey) {
       const resp  = await client.send(cmd);
       const bytes = await resp.Body.transformToByteArray();
       const buf   = Buffer.from(bytes);
+      noteR2Get(key, buf.length);
       console.log(`[M1] R2 OK: ${pairKey} (${(buf.length / 1e6).toFixed(1)} MB)`);
       return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
     } catch (err) {
@@ -175,6 +176,7 @@ async function loadDecodedSnapshot(client, pairKey) {
     const key = `${M1_DECODED_PREFIX}/${pairKey}.bin`;
     const resp = await client.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
     const bytes = await resp.Body.transformToByteArray();
+    noteR2Get(key, bytes.byteLength);      // ~24 bytes/bar: a full snapshot is ~90 MB, MORE than the parquet it caches
     return packFromBinary(bytes);
   } catch {
     return null;   // no snapshot yet, or unreadable — fall through to a full decode
@@ -1565,7 +1567,9 @@ export async function _loadM1WindowForPair(pairKey, days, client = makeR2Client(
     const key = `${M1_DECODED_PREFIX}/${pairKey}.bin`;
     const range = async (a, b) => {
       const r = await client.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key, Range: `bytes=${a}-${b}` }));
-      const u8 = await r.Body.transformToByteArray(); const ab = new ArrayBuffer(u8.byteLength); new Uint8Array(ab).set(u8); return ab;
+      const u8 = await r.Body.transformToByteArray();
+      noteR2Get(key, u8.byteLength);       // range read: the cheap path, and now visibly so next to the full load
+      const ab = new ArrayBuffer(u8.byteLength); new Uint8Array(ab).set(u8); return ab;
     };
     const head = Buffer.from(await range(0, 255));
     const n = head.readUInt32LE(0), ver = head.readUInt32LE(4), etagLen = head.readUInt32LE(8);
@@ -1794,6 +1798,7 @@ export async function loadRegimeHistoryFromR2(bot, pair) {
   try {
     const resp  = await client.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
     const bytes = await resp.Body.transformToByteArray();
+    noteR2Get(key, bytes.byteLength);
     return JSON.parse(Buffer.from(bytes).toString('utf8'));
   } catch {
     return null;

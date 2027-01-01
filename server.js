@@ -42,7 +42,7 @@ import { crossSourceRead } from './js/sourceConflict.js';
 import { loadCvolSeries as cvolSeriesFor } from './js/impliedVolCore.js';
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
-import { dueNow as _fwDue, tried as _fwTried, settled as _fwSettled, withNotes as _fwNotes } from './js/feedWatch.js';   // an old feed is asked for again, and its line says so
+import { dueNow as _fwDue, emptyNow as _fwEmpty, tried as _fwTried, settled as _fwSettled, withNotes as _fwNotes } from './js/feedWatch.js';   // an old feed is asked for again, and its line says so
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
 import { readDoc as _coreCblRead } from './js/core/cbLanguage.js';   // the one door to the central-bank reads (raw text, each page its own parse)
 import { readKey as _coreCotRead } from './js/core/cot.js';   // the one door to the COT stores (raw text, each reader its own parse)
@@ -63,7 +63,7 @@ import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
 import { FEEDS as _DATA_FEEDS, FEED_CATEGORIES as _DATA_FEED_CATEGORIES, IGNORE_HOSTS as _DATA_IGNORE_HOSTS } from './js/dataFeeds.js';
 import { CATALOGUE as _SERIES_CATALOGUE } from './js/dataCatalogue.js';
-import { scanUsage as _dcScanUsage, pageTitle as _dcPageTitle, uncataloguedHosts as _dcUncatalogued, buildCatalogue as _dcBuild, stampOf as _dcStampOf } from './js/dataCatalogueCore.js';
+import { scanUsage as _dcScanUsage, pageTitle as _dcPageTitle, uncataloguedHosts as _dcUncatalogued, buildCatalogue as _dcBuild, stampOf as _dcStampOf, newestInside as _dcNewestInside } from './js/dataCatalogueCore.js';
 import { computeHMM5m } from './hmm5m.js';
 import { computeHMM5mV2, computeMacroContext } from './hmm5m-v2.js';
 import { trainHMM5mAll, loadTrainedParams, fetchFredMacro } from './hmm5m-train.js';
@@ -406,6 +406,7 @@ import { buildTradesText as _oiTradesText } from './js/oiTradesExport.js';   // 
 import { emptyBook as _oiShadowEmptyBook, syncPlan as _oiShadowSyncPlan, stepBar as _oiShadowStepBar, summarize as _oiShadowSummarize } from './js/oiShadowExec.js';   // CME-vs-Cboe OI plan paper-trader (forward test, no orders)
 import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELDS, slimSnapshot as _cboeSlimSnapshot, volumeBetween as _cboeVolumeBetween, flowByStrike as _cboeFlowByStrike } from './js/cboeIntraday.js';
 import { strikesDay as _fopStrikesDay, STRIKE_ROOTS as _FOP_STRIKE_ROOTS } from './js/optionStrikesDay.js';
+import { morningStrikes as _fopMorning, MORNING_ROOTS as _FOP_MORNING_ROOTS, openMs as _fopOpenMs, LOOK_BACK as _FOP_LOOK_BACK } from './js/optionMorning.js';
 import { chooseIndexBook as _chooseIndexBook, IBKR_BOOK_KEYS as _IBKR_BOOK_KEYS } from './js/indexBookSource.js';   // Cboe chain first, else the laptop's IBKR book from KV (scripts/ibkr/refresh_index_smile.py)
 import { CBOE_PAIRS as _CBOE_PAIRS, parseCboeChain as _parseCboeChain, cboeLadder as _cboeLadder, cboeSnapshotRow as _cboeSnapshotRow, cboeOverlayInst as _cboeOverlayInst, cfdCashOffset as _cfdCashOffset, cboeShift as _cboeShift, cashRefTime as _cashRefTime } from './js/cboeChain.js';   // free delayed Cboe index-options chain (additive to CME; dashboard toggle + tracking)   // per-expiry strike ladder for oi-dashboard (built on read, never stored)
 import { dailyCsv as _cboeDaily, chain as _cboeChain } from './js/core/cboe.js';   // the one door to Cboe (core layer 0): daily index CSVs and delayed option chains
@@ -500,7 +501,7 @@ import { cmeBookContracts as _cmeBook, priceDigits as _priceDigits } from './js/
 import { buildOiProfile, buildProfileText, shiftProfilePrices, chunkText } from './js/oiProfile.js';   // OI Profile indicator export   // CME listed book → hedging contracts (FX, US30)
 import compression from 'compression';
 import { tfOf as _dbTfOf, clampDays as _dbClampDays, candlesQuery as _dbCandlesQuery, shapeCandles as _dbShape, describeBars as _dbDescribe } from './js/deskBarsCore.js';
-import { egressMiddleware, egressSnapshot, egressPersist, noteBytes as _egressNoteBytes } from './js/egressMeter.js';
+import { egressMiddleware, egressSnapshot, egressPersist, installFetchMeter, noteBytes as _egressNoteBytes } from './js/egressMeter.js';
 import { spreadProfileInit, spreadProfileSample, spreadProfileFlush, spreadProfileReport, MOTIF_UNIVERSE as _SPREAD_UNIVERSE } from './js/spreadProfile.js';
 import { loadM1Resampled as _loadM1ForAB } from './js/weeklyVolBacktestEngine.js';
 import { evaluateSessions, dailySessionContributions } from './js/forecastSessionResearch.js';
@@ -3399,6 +3400,13 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
 }
 
 // ── Express app ───────────────────────────────────────────────────────────────
+
+// Ingress meter before anything fetches: wraps global fetch and counts every
+// response body (content-length only -- the body is never read, so no caller is
+// affected). Until 2027-01-01 nothing in this repo weighed what came IN: the job
+// meter timed jobs, the egress meter counted what left, and ~100 GB/day of pulls
+// was unattributable. Read it at /api/egress-audit -> ingress.top.
+installFetchMeter();
 
 const app = express();
 // Egress meter FIRST (counts on-the-wire bytes), then gzip. Until 2026-09-17
@@ -24305,6 +24313,7 @@ app.get('/api/priced-vs-desk', async (_req, res) => {
 let _dataHealthCache = { at: 0, data: null };
 let _storeSeedDone = false;
 const _BOOTED_AT = Date.now();
+const _dataInside = {};   // { [store key]: { last } | { empty: true } } for the stores nobody recorded a save time for, read once after a restart
 async function _buildDataHealth() {
   const srcs = [];
   // ALWAYS push, even with a null timestamp. A source whose in-memory cache has not filled
@@ -24348,7 +24357,7 @@ async function _buildDataHealth() {
   try { const ds = (_frLast.read?.items ?? []).map(i => i.stat.date).sort(); push('fundingRead', 'Funding & leverage read (FRED + CFTC)', ds[0] ?? null, 12, { market: false, refreshEveryH: 6 }); }
   catch { push('fundingRead', 'Funding & leverage read (FRED + CFTC)', null, 12, { market: false, refreshEveryH: 6 }); }
   // bank credit: judged on the DATA date (quarter end), quarterly with a ~4-month publication lag, so ~7 months is normal
-  try { const q = _bcLast.snap?.latest; const qe = q ? `${q.slice(0, 4)}-${['03-31', '06-30', '09-30', '12-31'][+q.slice(6) - 1]}` : null; push('bankCredit', 'Bank credit (BIS LBS)', qe, 230, { market: false, refreshEveryH: 12 }); }
+  try { const q = (await _bcRead())?.snap?.latest; const qe = q ? `${q.slice(0, 4)}-${['03-31', '06-30', '09-30', '12-31'][+q.slice(6) - 1]}` : null; push('bankCredit', 'Bank credit (BIS LBS)', qe, 230, { market: false, refreshEveryH: 12 }); }
   catch { push('bankCredit', 'Bank credit (BIS LBS)', null, 230, { market: false, refreshEveryH: 12 }); }
   try { const k = _rates.series ? Object.keys(_rates.series)[0] : null; push('rates', 'Rates complex (FRED)', k ? lastOf(_rates.series[k]) : null, 1, { refreshEveryH: 6 }); } catch { push('rates', 'Rates complex (FRED)', null, 1, { refreshEveryH: 6 }); }
   try { const k = _chapters.data?.series ? Object.keys(_chapters.data.series)[0] : null; push('chapters', 'Chapter series (FRED)', k ? lastOf(_chapters.data.series[k]) : null, 1, { refreshEveryH: 24 }); } catch { push('chapters', 'Chapter series (FRED)', null, 1, { refreshEveryH: 24 }); }
@@ -24450,8 +24459,10 @@ async function _buildDataHealth() {
     _storeSeedDone = true;
     const seed = {};
     for (const f of _DATA_FEEDS) {
-      if (!f.id.startsWith('store:') || wt[f.kvStamp.key]) continue;
-      try { const raw = await kv.get(f.kvStamp.key); const st = raw ? _dcStampOf(typeof raw === 'string' ? JSON.parse(raw) : raw) : null; if (st && Number.isFinite(Date.parse(st))) seed[f.kvStamp.key] = Date.parse(st); } catch { /* unseeded: shows 'not seen' */ }
+      if (!f.kvStamp || wt[f.kvStamp.key]) continue; const key = f.kvStamp.key;
+      // no recorded save and no stamp: the newest date inside it, kept apart from the write times because it is the age of the data, not of the save
+      try { const raw = await kv.get(key), v = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null, st = v ? _dcStampOf(v) : null;
+        if (!raw) _dataInside[key] = { empty: true }; else if (st && Number.isFinite(Date.parse(st))) { if (f.id.startsWith('store:')) seed[key] = Date.parse(st); } else _dataInside[key] = { last: _dcNewestInside(v) }; } catch { /* unread: shows 'not seen' */ }
     }
     kv.seedWriteTimes(seed); Object.assign(wt, seed);
     kv.flushWriteTimes().catch(() => {});
@@ -24462,8 +24473,9 @@ async function _buildDataHealth() {
     let last = null;
     if (f.id.startsWith('store:')) last = wt[key] ? new Date(wt[key]).toISOString() : null;
     else try { const raw = await kv.get(key); if (raw) last = _dcStampOf(typeof raw === 'string' ? JSON.parse(raw) : raw) ?? (wt[key] ? new Date(wt[key]).toISOString() : null); } catch {}   // no date inside it: the time it was last written
+    const ins = last ? null : _dataInside[key] ?? null; if (ins?.last) last = ins.last;
     // retired (a bot switched off) and on-request stores (js/storeRegistry.js) are listed, never alarming
-    srcs.push({ id: `kv:${key}`, label: `${f.name} (KV ${key})`, last, cadenceDays, market,
+    srcs.push({ id: `kv:${key}`, label: `${f.name} (KV ${key})`, last, cadenceDays, market, ...(ins?.empty ? { empty: true } : ins?.last ? { inside: true } : {}),
       ...(f.retired ? { kind: 'retired', retiredNote: f.retired } : f.onRequest ? { kind: 'manual', manualNote: f.onRequest } : {}) });
   }
 
@@ -24525,9 +24537,11 @@ async function _buildDataHealth() {
 // The watcher: every 20 minutes the same grades are read, and a feed that is behind has its own job run again sooner than its timer would (js/feedWatch.js). Free sources only.
 let _fwTries = {};
 const _FW_JOBS = { boePath: () => _boePathTick(), crack: () => _refreshCrack(), rates: () => _refreshRates(), intlYields: () => _refreshIntlYields(), chapters: () => _refreshChapters(), fredDash: () => refreshFredDashboard(), drill: () => _refreshDrillBundle() };
+const _fwOwn = p => async () => { const r = await fetch(`http://127.0.0.1:${PORT}${p}`, { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); };
+const _FW_WARM = { jgbCurve: _fwOwn('/api/jgb-curve'), auctionResults: _fwOwn('/api/treasury-auction-results'), spreads: _fwOwn('/api/spreads'), goldEtf: _fwOwn('/api/gold-etf-flow') };   // emptied by a restart, filled by a page view
 async function _feedWatchTick() {
-  const h = await _buildDataHealth(), due = _fwDue(h.rows, _fwTries, new Set(Object.keys(_FW_JOBS)), Date.now());
-  for (const id of due) { const last = h.rows.find(r => r.id === id)?.last ?? null; let err = null; try { await _FW_JOBS[id](); } catch (e) { err = e.message; } _fwTries = _fwTried(_fwTries, id, last, Date.now(), err); }
+  const h = await _buildDataHealth(), due = [..._fwDue(h.rows, _fwTries, new Set(Object.keys(_FW_JOBS)), Date.now()), ..._fwEmpty(h.rows, _fwTries, new Set(Object.keys(_FW_WARM)), Date.now())];
+  for (const id of due) { const last = h.rows.find(r => r.id === id)?.last ?? null; let err = null; try { await (_FW_JOBS[id] ?? _FW_WARM[id])(); } catch (e) { err = e.message; } _fwTries = _fwTried(_fwTries, id, last, Date.now(), err); }
   if (due.length) { _dataHealthCache = { at: 0, data: null }; console.log(`[feed-watch] asked again: ${due.join(', ')}`); }
 }
 svcInterval('feedWatch', () => _feedWatchTick().catch(e => console.warn('[feed-watch]', e.message)), 20 * 60_000);
@@ -30177,6 +30191,7 @@ app.get('/api/cboe-intraday', async (req, res) => {
 // GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=minute -> the one-minute capture of today's expiry (17 strikes; buyer/seller split is an estimate)
 // GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=strikes&book=today|later -> contracts and dollar gamma per contract at each snapshot (js/optionStrikesDay.js),
 // for the terminal's OI Replay panel. No captures that day answers ok with day:null, so the page can say so.
+// GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=morning -> the biggest same-day put and call strikes as read before the New York open (js/optionMorning.js); morning:null when there was no reading
 const _fopStrikesCache = new Map();   // the last few answers, keyed by the number of snapshots held, so a new capture is never hidden
 const _FOP_INTRA_R2 = 'fop_intraday/';
 const _FOP_INTRA_KEY_RE = /^fop_intraday\/([A-Z]+)\/(\d{4}-\d{2}-\d{2})\/(\d{6})\.json$/;
@@ -30189,6 +30204,14 @@ app.get('/api/fop-intraday', async (req, res) => {
       if (!rec?.rows) return res.json({ ok: true, sym, date, minutes: [] });
       const zlib = await import('node:zlib');
       return res.json({ ok: true, sym, date, src: rec.src, fields: rec.fields, minutes: JSON.parse(zlib.gunzipSync(Buffer.from(rec.rows, 'base64')).toString()) });
+    }
+    if (req.query.view === 'morning') {
+      if (!_FOP_MORNING_ROOTS.includes(sym) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'the morning strikes are sym=ES or NQ with date YYYY-MM-DD' });
+      const stamp = k => { const h = k.match(_FOP_INTRA_KEY_RE)[3]; return Date.parse(`${date}T${h.slice(0, 2)}:${h.slice(2, 4)}:${h.slice(4, 6)}Z`); };
+      const pre = _r2Ok() ? (await _r2ListKeys(`${_FOP_INTRA_R2}${sym}/${date}/`)).filter(k => _FOP_INTRA_KEY_RE.test(k) && stamp(k) < _fopOpenMs(date)).sort().slice(-_FOP_LOOK_BACK) : [];
+      const zlib = await import('node:zlib'), snaps = [];
+      for (const k of pre) { const rec = await _r2GetJSON(k); if (rec?.rows) snaps.push({ t: rec.t, spot: rec.spot, und: rec.und, rows: JSON.parse(zlib.gunzipSync(Buffer.from(rec.rows, 'base64')).toString()) }); }
+      return res.json({ ok: true, sym, date, src: 'ibkr-delayed', morning: _fopMorning(snaps, { root: sym, date }) });
     }
     const strikesView = req.query.view === 'strikes' && sym && date;
     if (strikesView && (!_FOP_STRIKE_ROOTS[sym] || !/^\d{4}-\d{2}-\d{2}$/.test(date))) return res.status(400).json({ ok: false, error: 'sym must be one of ' + Object.keys(_FOP_STRIKE_ROOTS).join(', ') + ' and date YYYY-MM-DD' });

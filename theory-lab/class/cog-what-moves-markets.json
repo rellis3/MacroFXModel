@@ -115,6 +115,7 @@
   },
   {
    "title": "A staircase of water",
+   "motion": "water-staircase",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1250,6 +1251,7 @@
   },
   {
    "title": "One inflation morning, part one",
+   "motion": "inflation-morning-one",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1373,6 +1375,7 @@
   },
   {
    "title": "One inflation morning, part two",
+   "motion": "inflation-morning-two",
    "w": 800,
    "h": 450,
    "steps": [

@@ -24,13 +24,30 @@ export const KV_KEY = 'egress_audit';
 const FLUSH_MS = 5 * 60_000;
 const DAYS_KEPT = 60;
 
-const _buckets = { http: new Map(), kv: new Map(), r2: new Map() };
-const _days = new Map();                 // 'YYYY-MM-DD' -> { http, kv, r2 } bytes
+// Bytes OUT are what Railway bills ($0.05/GB). Bytes IN are not billed, but on
+// 2026-12-31 the service pulled ~100 GB/day of ingress and nothing in this repo
+// could attribute a single byte of it: the job meter (/api/services) times jobs
+// but never weighs them, and everything below counted only what left the box.
+// The two totals stay APART so the egress cost projection keeps its meaning --
+// folding ingress into it would quietly triple a number the owner reads as a bill.
+//   r2in  -- every R2 GET (the M1 archive and its decoded snapshots live here)
+//   fetch -- every outbound HTTP response body, by host + path prefix
+const OUT_BUCKETS = ['http', 'kv', 'r2'];
+const IN_BUCKETS  = ['r2in', 'fetch'];
+const ALL_BUCKETS = [...OUT_BUCKETS, ...IN_BUCKETS];
+export const INGRESS_BUCKETS = IN_BUCKETS;
+
+const _buckets = Object.fromEntries(ALL_BUCKETS.map(b => [b, new Map()]));
+const _zeroDay = () => Object.fromEntries(ALL_BUCKETS.map(b => [b, 0]));
+const _days = new Map();                 // 'YYYY-MM-DD' -> per-bucket bytes
 let _since = new Date().toISOString();
 let _deploys = 1;
-let _totalBytes = 0;
+let _totalBytes = 0;                     // OUT only -- drives projected_usd_per_month
+let _totalIn = 0;                        // IN only
 let _bootAt = Date.now();
 let _dirty = false;
+let _fetchNoLength = 0;                  // responses with no content-length: coverage, not bytes (since boot)
+let _fetchWrapped = false;
 let _kv = null;                          // { get(key), put(key, value) } -- injected by server.js
 
 function _today() { return new Date().toISOString().slice(0, 10); }
@@ -44,18 +61,19 @@ export function noteBytes(bucket, label, bytes) {
   row.count += 1;
   m.set(label, row);
   const d = _today();
-  const day = _days.get(d) || { http: 0, kv: 0, r2: 0 };
-  day[bucket] += bytes;
+  const day = _days.get(d) || _zeroDay();
+  day[bucket] = (day[bucket] || 0) + bytes;
   _days.set(d, day);
-  _totalBytes += bytes;
+  if (IN_BUCKETS.includes(bucket)) _totalIn += bytes; else _totalBytes += bytes;
   _dirty = true;
 }
 
 function _serialize() {
   const obj = m => Object.fromEntries([...m.entries()]);
   const days = [..._days.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-DAYS_KEPT);
-  return { since: _since, deploys: _deploys, total_bytes: _totalBytes, savedAt: new Date().toISOString(),
-           buckets: { http: obj(_buckets.http), kv: obj(_buckets.kv), r2: obj(_buckets.r2) },
+  return { since: _since, deploys: _deploys, total_bytes: _totalBytes, total_in_bytes: _totalIn,
+           savedAt: new Date().toISOString(),
+           buckets: Object.fromEntries(ALL_BUCKETS.map(b => [b, obj(_buckets[b])])),
            days: Object.fromEntries(days) };
 }
 
@@ -64,17 +82,19 @@ function _restore(saved) {
   _since = saved.since || _since;
   _deploys = (saved.deploys || 0) + 1;
   _totalBytes += saved.total_bytes || 0;
+  _totalIn += saved.total_in_bytes || 0;          // absent in ledgers written before the ingress buckets existed
   // ADD the saved totals onto whatever this boot already counted (requests
   // served while the ledger was loading), never replace.
-  for (const b of ['http', 'kv', 'r2']) {
+  for (const b of ALL_BUCKETS) {
     for (const [label, row] of Object.entries(saved.buckets?.[b] || {})) {
       const cur = _buckets[b].get(label) || { bytes: 0, count: 0 };
       _buckets[b].set(label, { bytes: cur.bytes + (row.bytes || 0), count: cur.count + (row.count || 0) });
     }
   }
   for (const [d, row] of Object.entries(saved.days || {})) {
-    const cur = _days.get(d) || { http: 0, kv: 0, r2: 0 };
-    _days.set(d, { http: cur.http + (row.http || 0), kv: cur.kv + (row.kv || 0), r2: cur.r2 + (row.r2 || 0) });
+    const cur = _days.get(d) || _zeroDay();
+    for (const b of ALL_BUCKETS) cur[b] = (cur[b] || 0) + (row[b] || 0);
+    _days.set(d, cur);
   }
   _dirty = true;
 }
@@ -135,12 +155,12 @@ export function egressMiddleware(req, res, next) {
   next();
 }
 
-function _rank(m, limit) {
+function _rank(m, limit, total = _totalBytes) {
   return [...m.entries()]
     .map(([label, r]) => ({ label, bytes: r.bytes, count: r.count, avg_kb: +(r.bytes / r.count / 1024).toFixed(1) }))
     .sort((a, b) => b.bytes - a.bytes)
     .slice(0, limit)
-    .map(r => ({ ...r, mb: +(r.bytes / 1e6).toFixed(2), share_pct: +((100 * r.bytes) / Math.max(1, _totalBytes)).toFixed(1) }));
+    .map(r => ({ ...r, mb: +(r.bytes / 1e6).toFixed(2), share_pct: +((100 * r.bytes) / Math.max(1, total)).toFixed(1) }));
 }
 
 export function egressSnapshot(limit = 40) {
@@ -148,7 +168,11 @@ export function egressSnapshot(limit = 40) {
   const sum = m => [...m.values()].reduce((a, r) => a + r.bytes, 0);
   const gbPerDay = (_totalBytes / 1e9) * (24 / hours);
   const days = [..._days.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-14)
-    .map(([d, r]) => ({ day: d, gb: +((r.http + r.kv + r.r2) / 1e9).toFixed(3), http_gb: +(r.http / 1e9).toFixed(3), kv_gb: +(r.kv / 1e9).toFixed(3), r2_gb: +(r.r2 / 1e9).toFixed(3) }));
+    .map(([d, r]) => ({ day: d, gb: +(((r.http || 0) + (r.kv || 0) + (r.r2 || 0)) / 1e9).toFixed(3),
+                        http_gb: +((r.http || 0) / 1e9).toFixed(3), kv_gb: +((r.kv || 0) / 1e9).toFixed(3), r2_gb: +((r.r2 || 0) / 1e9).toFixed(3),
+                        in_gb: +(((r.r2in || 0) + (r.fetch || 0)) / 1e9).toFixed(3),
+                        r2in_gb: +((r.r2in || 0) / 1e9).toFixed(3), fetch_gb: +((r.fetch || 0) / 1e9).toFixed(3) }));
+  const inGbPerDay = (_totalIn / 1e9) * (24 / hours);
   return {
     since: _since,
     deploys: _deploys,
@@ -160,10 +184,79 @@ export function egressSnapshot(limit = 40) {
     projected_usd_per_month: +(gbPerDay * 30 * 0.05).toFixed(2),
     by_bucket_gb: { http: +(sum(_buckets.http) / 1e9).toFixed(3), kv: +(sum(_buckets.kv) / 1e9).toFixed(3), r2: +(sum(_buckets.r2) / 1e9).toFixed(3) },
     top: [
-      ..._rank(_buckets.http, limit).map(r => ({ bucket: 'http', ...r })),
-      ..._rank(_buckets.kv, limit).map(r => ({ bucket: 'kv', ...r })),
-      ..._rank(_buckets.r2, limit).map(r => ({ bucket: 'r2', ...r })),
+      ..._rank(_buckets.http, limit, _totalBytes).map(r => ({ bucket: 'http', ...r })),
+      ..._rank(_buckets.kv, limit, _totalBytes).map(r => ({ bucket: 'kv', ...r })),
+      ..._rank(_buckets.r2, limit, _totalBytes).map(r => ({ bucket: 'r2', ...r })),
     ].sort((a, b) => b.bytes - a.bytes).slice(0, limit),
-    note: 'Bytes leaving this process only. Python loops (refresh_m1 R2 uploads: ~26 x ~25MB per market hour until throttled) are not visible here.',
+    // Bytes IN. Not billed, but this is the half nobody could see: sort `ingress.top`
+    // by bytes and the job that is re-pulling an archive names itself.
+    ingress: {
+      total_gb: +(_totalIn / 1e9).toFixed(3),
+      projected_gb_per_day: +inGbPerDay.toFixed(2),
+      by_bucket_gb: Object.fromEntries(IN_BUCKETS.map(b => [b, +(sum(_buckets[b]) / 1e9).toFixed(3)])),
+      top: IN_BUCKETS.flatMap(b => _rank(_buckets[b], limit, _totalIn).map(r => ({ bucket: b, ...r })))
+        .sort((a, b) => b.bytes - a.bytes).slice(0, limit),
+      unmetered_responses_since_boot: _fetchNoLength,
+    },
+    note: 'Bytes leaving this process (http/kv/r2) and entering it (r2in/fetch). Python loops (refresh_m1 R2 uploads: ~26 x ~25MB per market hour until throttled) are not visible here. A fetch response without content-length is counted in ingress.unmetered_responses, not in the bytes.',
   };
+}
+
+// ── Ingress collectors ───────────────────────────────────────────────────────
+// Two sources cover essentially all of it: R2 GETs (the M1 archive and its
+// decoded snapshots, tens of MB a call) and outbound HTTP (OANDA, FRED, Yahoo,
+// Finnhub, RSS). Both label by a COARSE key -- a key prefix or host + two path
+// segments -- so the ledger stays small and a per-instrument path cannot blow
+// the map up to thousands of rows.
+
+/** 'm1-decoded/eurusd.bin' -> 'm1-decoded/*' : one row per prefix, not per object. */
+export function r2KeyLabel(key = '') {
+  const k = String(key);
+  return k.includes('/') ? k.replace(/\/[^/]+$/, '/*') : (k || '(root)');
+}
+
+/** Count one R2 download. `bytes` is resp.ContentLength (exact, free, already in the reply). */
+export function noteR2Get(key, bytes) { noteBytes('r2in', r2KeyLabel(key), bytes); }
+
+/**
+ * Host + first two path segments. The QUERY IS ALWAYS DROPPED: FRED (?api_key=),
+ * Finnhub (?token=) and others carry credentials there, and this ledger is
+ * persisted to KV and served by /api/egress-audit. Never put a raw URL in a label.
+ */
+export function fetchLabel(url) {
+  try {
+    const raw = typeof url === 'string' ? url : (url?.url ?? String(url));
+    const u = new URL(raw);
+    const seg = u.pathname.split('/').filter(Boolean).slice(0, 2).join('/');
+    return seg ? `${u.host}/${seg}` : u.host;
+  } catch { return '(unparsed)'; }
+}
+
+/**
+ * Wrap global fetch so every response body counts towards ingress. Idempotent,
+ * and deliberately forgiving: metering must never change what a caller sees, so
+ * the body is NOT read (content-length only -- reading it would consume the
+ * stream) and every failure inside the meter is swallowed. Responses with no
+ * content-length (chunked) are counted as coverage, not as bytes.
+ */
+export function installFetchMeter(target = globalThis) {
+  if (_fetchWrapped || typeof target?.fetch !== 'function') return false;
+  const orig = target.fetch;
+  target.fetch = async function meteredFetch(input, init) {
+    const res = await orig.call(this, input, init);
+    try {
+      const len = Number(res?.headers?.get?.('content-length'));
+      if (Number.isFinite(len) && len > 0) noteBytes('fetch', fetchLabel(input), len);
+      else _fetchNoLength += 1;
+    } catch { /* never break a caller */ }
+    return res;
+  };
+  _fetchWrapped = true;
+  return true;
+}
+
+/** Tests only: undo installFetchMeter and reset the coverage counter. */
+export function _resetFetchMeter(target = globalThis, orig = null) {
+  if (orig) target.fetch = orig;
+  _fetchWrapped = false; _fetchNoLength = 0;
 }

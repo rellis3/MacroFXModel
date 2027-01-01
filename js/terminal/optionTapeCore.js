@@ -25,7 +25,7 @@ export function daysTo(last, first = MARKETS.ES.first) {
   return out;
 }
 
-const side = n => ({ size: new Array(n).fill(null), buy: new Array(n).fill(0), sell: new Array(n).fill(0), unk: new Array(n).fill(0), vol: 0, oi: 0, g: 0, gi: -99, b: 0, s: 0, u: 0 });
+const side = n => ({ size: new Array(n).fill(null), unit: new Array(n).fill(null), cum: new Array(n).fill(0), buy: new Array(n).fill(0), sell: new Array(n).fill(0), unk: new Array(n).fill(0), vol: 0, oi: 0, g: 0, gi: -99, b: 0, s: 0, u: 0 });
 
 /** minutes: [{ t, spot, rows: [[id, bid, ask, last, volume, oi, iv, gamma, buy, sell, unknown]] }] -> the day, or null when nothing in market hours was kept. */
 export function buildTape(minutes, { basis = 'traded', mult = MARKETS.ES.mult } = {}) {
@@ -41,7 +41,8 @@ export function buildTape(minutes, { basis = 'traded', mult = MARKETS.ES.mult } 
       s.vol = Math.max(s.vol, +r[4] || 0); s.oi = Math.max(s.oi, +r[5] || 0);   // both only ever grow in a day: a dip is the feed dropping a field
       if (+r[7] > 0) { s.g = +r[7]; s.gi = i; }
       const g = i - s.gi <= 5 ? s.g : 0;                                           // a missed gamma is carried a few minutes, never longer
-      s.size[i] = (s.vol + (basis === 'all' ? s.oi : 0)) * g * mult * x.px * x.px * 0.01;
+      s.unit[i] = g * mult * x.px * x.px * 0.01; s.cum[i] = s.vol;
+      s.size[i] = (s.vol + (basis === 'all' ? s.oi : 0)) * s.unit[i];
       s.b += +r[8] || 0; s.s += +r[9] || 0; s.u += +r[10] || 0;
     }
     for (const k of by.values()) for (const cp of 'CP') { const s = k[cp]; s.buy[i] = s.b; s.sell[i] = s.s; s.unk[i] = s.u; }
@@ -83,6 +84,16 @@ export function lead(d, i) {
 export function flow(d, i) {
   const known = d.buyC[i] + d.sellC[i] + d.buyP[i] + d.sellP[i], all = known + d.unk[i];
   return { calls: d.buyC[i] - d.sellC[i], puts: d.buyP[i] - d.sellP[i], known: all > 0 ? known / all : null };
+}
+
+/**
+ * How one of the morning's strikes (js/optionMorning.js) has grown by minute i, in two parts that add up: the same contracts re-sized because price moved and
+ * time passed, and contracts traded since the reading. Trades can close positions too, so the second part is the most it could be. Null while the strike is not recorded.
+ */
+export function split(d, i, cp, m) {
+  const s = m && d.strikes.find(k => k.K === m.K)?.[cp], u = s?.unit[i]; if (!(u > 0)) return null;
+  const held = m.oi * u, traded = Math.max(0, s.cum[i] - m.n) * u;
+  return { start: m.size, now: held + traded, move: held - m.size, traded };
 }
 
 /** The strikes worth drawing: those within `pad` points of the day's path (20 on the S&P). */

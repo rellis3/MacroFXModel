@@ -20,7 +20,7 @@ paths:
       tags: ["no layer"]
       summary: "All other /api/* routes — call _worker.js and return the JSON response."
       x-layer: null
-      x-code: "server.js:44722"
+      x-code: "server.js:44728"
       responses:
         "200":
           description: "JSON"
@@ -193,7 +193,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "AnalogML motif-tracker state JSON written by motif_track.py"
       x-layer: 3
-      x-code: "server.js:37279"
+      x-code: "server.js:37285"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "today.html"]
       responses:
         "200":
@@ -203,7 +203,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "AnalogML motif-bot trades JSON written by motif_track.py"
       x-layer: 3
-      x-code: "server.js:37636"
+      x-code: "server.js:37642"
       x-read-by: ["bot-config.html", "js/core/catalogue.js", "js/dataFeeds.js"]
       responses:
         "200":
@@ -213,7 +213,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "AnalogML paper-trade log JSON written by paper_track.py"
       x-layer: 6
-      x-code: "server.js:37264"
+      x-code: "server.js:37270"
       x-read-by: ["bot-config.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -223,7 +223,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "AnalogML shape-matching state JSON written by paper_track.py"
       x-layer: 3
-      x-code: "server.js:37258"
+      x-code: "server.js:37264"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -338,7 +338,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Today's Asia-session range per instrument versus its 14-day ATR, cached 5 minutes"
       x-layer: 3
-      x-code: "server.js:33541"
+      x-code: "server.js:33547"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/core/registry.js", "js/core/sessionRefs.js", "js/feedCoverage.js", "js/helixBundle.js", "js/terminal/broadcastHeadline.js", "js/terminal/jarvisModBroadcast.js"]
       responses:
         "200":
@@ -359,7 +359,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Exit-strategy study over the enriched backtest trades file, cached 30 minutes."
       x-layer: 3
-      x-code: "server.js:29574"
+      x-code: "server.js:29580"
       x-read-by: ["backtest-exit-study.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -369,7 +369,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Backtest of the VMC oscillator exhaustion signal for a timeframe and band, cached 30 minutes."
       x-layer: 3
-      x-code: "server.js:29522"
+      x-code: "server.js:29528"
       x-read-by: ["backtest-vmc.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -520,7 +520,7 @@ paths:
       summary: "Downsampled beta history records for correlation dashboard"
       description: "Beta history — reads bot/data/beta_history.jsonl for the correlation dashboard. Optional query params: limit (max records, default 3000), downsample (bool)."
       x-layer: 1
-      x-code: "server.js:42425"
+      x-code: "server.js:42431"
       x-read-by: ["correlations.html", "js/core/catalogue.js", "js/infoMap.js", "js/infoMapDerived.js"]
       responses:
         "200":
@@ -531,7 +531,7 @@ paths:
       summary: "Triggers background rebuild of beta estimates from OANDA data"
       description: "Manual beta rebuild trigger"
       x-layer: null
-      x-code: "server.js:42471"
+      x-code: "server.js:42477"
       responses:
         "200":
           description: "JSON"
@@ -540,7 +540,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Bias engine V1"
       x-layer: 4
-      x-code: "server.js:31182"
+      x-code: "server.js:31188"
       x-cadence-hours: 48
       x-read-by: ["desk-terminal.html", "js/core/cot.js", "js/core/engines.js", "js/core/fundamentalCore.js", "js/core/registry.js", "js/core/riskState.js", "js/deskSnapshot.js", "js/deskViewerView.js", "js/serviceFlags.js", "scripts/desk-anchor-composite/fetch.mjs"]
       responses:
@@ -552,7 +552,7 @@ paths:
       summary: "Bias engine V2"
       description: "GET /api/bias-engine-v2 today's stored V2 record (variants v2 and v1r only unless ?variant=all), or 404 before the issue GET /api/bias-engine-v2?date=D a stored day; ?variant=|all; ?market=X one market from each served variant; ?index=1 the index GET /api/bias-engine-v2?live=1 410: the live compute was removed 2026-12-05 Owner only (not in the desk login's route list, js/deskAccess.js)."
       x-layer: 4
-      x-code: "server.js:31315"
+      x-code: "server.js:31321"
       x-cadence-hours: 48
       x-read-by: ["js/core/engines.js", "js/core/fundamentalCore.js", "js/core/registry.js", "js/core/riskState.js", "scripts/desk-anchor-composite/fetch.mjs"]
       responses:
@@ -563,7 +563,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "GET /api/bias-engine-v2/compare?date=D: per market, the production V1 issue, v1r (V1 on the V2 snapshot) and v2 side by side; each switch's attribution (score with the switch alone on V1, and V2's sc…"
       x-layer: 4
-      x-code: "server.js:31337"
+      x-code: "server.js:31343"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -573,7 +573,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "/api/bias-engine-v2/intraday"
       x-layer: 4
-      x-code: "server.js:31287"
+      x-code: "server.js:31293"
       x-read-by: ["js/biasIntraday.js", "js/core/catalogue.js", "js/serviceFlags.js"]
       responses:
         "200":
@@ -583,7 +583,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "GET /api/bias-engine/eve the newest stored 22:00 issue GET /api/bias-engine/eve?date=D the 22:00 issue FOR London day D (issued the evening before); 404 when none (never back-issued) GET /api/bias-en…"
       x-layer: 4
-      x-code: "server.js:31090"
+      x-code: "server.js:31096"
       x-read-by: ["js/core/catalogue.js", "js/deskSnapshot.js", "js/serviceFlags.js"]
       responses:
         "200":
@@ -797,7 +797,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Daily bot-vs-market reconciliation audit; single date or days=N trend from cached results."
       x-layer: 3
-      x-code: "server.js:28771"
+      x-code: "server.js:28777"
       x-read-by: ["bot-audit.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -886,7 +886,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Upcoming economic calendar rows for the next nine days, cached six hours"
       x-layer: 1
-      x-code: "server.js:38153"
+      x-code: "server.js:38159"
       x-read-by: ["atlas.html", "js/calendarAhead.js", "js/core/catalogue.js", "js/econCalendar.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/newsletterTermV2.js", "js/terminal/chainBoard.js", "js/terminal/ecoGridCore.js", "js/terminal/eventMovesCore.js"]
       responses:
         "200":
@@ -896,7 +896,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Calendar events (CSV + live top-up) filtered by date/pair/impact"
       x-layer: 1
-      x-code: "server.js:39449"
+      x-code: "server.js:39455"
       x-read-by: ["forecast-path.html", "js/calendarAhead.js", "js/calendarFeed.js", "js/core/catalogue.js", "js/dataFeeds.js", "js/jarvis/jarvisLogic.js", "js/jarvis/jarvisMorning.js", "js/terminal/dayAheadCore.js", "js/terminal/jarvisViewDayAhead.js", "market-view.html"]
       responses:
         "200":
@@ -906,7 +906,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Calendar with actuals"
       x-layer: 1
-      x-code: "server.js:39189"
+      x-code: "server.js:39195"
       x-cadence-hours: 24
       x-read-by: ["atlas.html", "js/core/engines.js", "js/core/eventCalendar.js", "js/core/registry.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixPodcastLookback.js", "js/jarvis/helixWeekCore.js", "js/terminal/dayAheadCore.js", "js/terminal/jarvisViewDayAhead.js", "js/terminal/newsView.js", "js/terminal/terminalTabs.js", "market-view.html", "today.html"]
       responses:
@@ -971,7 +971,7 @@ paths:
       summary: "Central-bank speech log (scored, skipped, failed), newest first; bank and n filters"
       description: "GET /api/cb-speeches?bank=Fed&n=40: the speech log (scored, skipped and failed), newest first, and the last runs"
       x-layer: 1
-      x-code: "server.js:38442"
+      x-code: "server.js:38448"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/serviceFlags.js"]
       responses:
         "200":
@@ -981,7 +981,7 @@ paths:
       tags: ["no layer"]
       summary: "Manually triggers a central-bank speech reader run"
       x-layer: null
-      x-code: "server.js:38449"
+      x-code: "server.js:38455"
       responses:
         "200":
           description: "JSON"
@@ -990,7 +990,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Cboe options chain-derived data for an FX pair's mapped index (pair required)."
       x-layer: 1
-      x-code: "server.js:29985"
+      x-code: "server.js:29991"
       x-read-by: ["js/core/catalogue.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -1000,7 +1000,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Per-contract Cboe option book for the dealer-hedging map (pair, window, maxDte)."
       x-layer: 1
-      x-code: "server.js:30278"
+      x-code: "server.js:30284"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/smileChart.js", "js/terminal/optionsView.js", "js/terminal/terrainPanel.js", "js/terrainChart.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -1011,7 +1011,7 @@ paths:
       summary: "Cboe intraday snapshots: index of stored days, or snapshots for a sym and date."
       description: "GET /api/cboe-intraday -> stored days and snapshot times per symbol GET /api/cboe-intraday?sym=SPX&date=YYYY-MM-DD -> that day's snapshots, decoded, plus the volume traded between each pair (flow: per-strike calls/puts, in contracts and dollar gamma)"
       x-layer: 1
-      x-code: "server.js:30147"
+      x-code: "server.js:30153"
       x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js", "oi-dashboard-v2.html", "scripts/gex-balance-mirrors-price/day.mjs", "scripts/preview-check.mjs"]
       responses:
         "200":
@@ -1021,7 +1021,7 @@ paths:
       tags: ["no layer"]
       summary: "Forces an immediate Cboe intraday snapshot capture."
       x-layer: null
-      x-code: "server.js:30226"
+      x-code: "server.js:30232"
       responses:
         "200":
           description: "JSON"
@@ -1031,7 +1031,7 @@ paths:
       summary: "Archived raw Cboe chains: index of days, or one symbol's chain for a date."
       description: "GET /api/cboe-raw -> archived days per symbol (R2 + any KV days) GET /api/cboe-raw?sym=SPX&date=YYYY-MM-DD -> that day's full chain, decoded ({fields, rows}) POST /api/cboe-raw/capture -> run the archive now (ignores the after-close gate)"
       x-layer: 1
-      x-code: "server.js:30234"
+      x-code: "server.js:30240"
       x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js", "scripts/preview-check.mjs"]
       responses:
         "200":
@@ -1041,7 +1041,7 @@ paths:
       tags: ["no layer"]
       summary: "Forces an immediate raw Cboe chain archive capture."
       x-layer: null
-      x-code: "server.js:30253"
+      x-code: "server.js:30259"
       responses:
         "200":
           description: "JSON"
@@ -1050,7 +1050,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Stored Cboe snapshots book, optionally for one pair."
       x-layer: 1
-      x-code: "server.js:31898"
+      x-code: "server.js:31904"
       x-read-by: ["js/core/catalogue.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -1070,7 +1070,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Extra chain-link series (SMH, XLE, XLRE, MOVE, CCC) from the drill bundle, cached six hours"
       x-layer: 1
-      x-code: "server.js:38217"
+      x-code: "server.js:38223"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixPodcastCore.js", "js/jarvis/helixPodcastData.js", "js/jarvis/jarvisWatch.js", "js/stateSources.js", "js/terminal/chainBoard.js", "js/terminal/terminalTabs.js", "js/terminal/traderReadView.js", "today.html"]
       responses:
         "200":
@@ -1111,7 +1111,7 @@ paths:
       summary: "Chain transmission statistics per link (correlation, lead/lag, divergence, trend); link= selects one"
       description: "GET /api/chain-stats[?link=real-gold]: per chain link, correlation, lead/lag, divergence and trend. Context, not a signal."
       x-layer: 1
-      x-code: "server.js:39178"
+      x-code: "server.js:39184"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/deskAlerts.js", "js/serviceFlags.js", "js/terminal/chainStatsView.js", "js/terminal/terminalTabs.js"]
       responses:
         "200":
@@ -1121,7 +1121,7 @@ paths:
       tags: ["no layer"]
       summary: "Forces a rebuild of the chain transmission statistics"
       x-layer: null
-      x-code: "server.js:39186"
+      x-code: "server.js:39192"
       responses:
         "200":
           description: "JSON"
@@ -1130,7 +1130,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Chapter data for the learning/market-reading pages, cached for twelve hours."
       x-layer: 0
-      x-code: "server.js:25495"
+      x-code: "server.js:25501"
       x-read-by: ["chapters.html", "js/chapterSpec.js", "js/core/catalogue.js", "js/dataFeeds.js", "js/deskSnapshot.js", "js/infoMap.js", "js/infoMapDerived.js", "js/paperBoardsCore.js", "js/realYields.js", "js/terminal/jarvisViewYields.js", "js/terminal/jarvisYieldsCore.js"]
       responses:
         "200":
@@ -1213,7 +1213,7 @@ paths:
       summary: "COG day-of-week weighting probe: reference forecast metrics versus realised, by weekday"
       description: "weekday. Demeaned PER INSTRUMENT so the constant σ-source gap (e.g. NQ's CC-HV) doesn't masquerade as a weekday effect: `rel` = (COG/ours on that weekday) ÷ (that instrument's overall COG/ours). rel≈1.00 on every weekday ⇒ COG applies no day-of-week weight; a consistent Mon1 tilt across metrics ⇒ he does."
       x-layer: 3
-      x-code: "server.js:34034"
+      x-code: "server.js:34040"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -1248,7 +1248,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Reversion at COG’s forecast levels vs ours on matched days"
       x-layer: 3
-      x-code: "server.js:34119"
+      x-code: "server.js:34125"
       x-read-by: ["cog-level-poc.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -1318,7 +1318,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Tests overlaying COG reference forecasts against realised OANDA ranges"
       x-layer: 0
-      x-code: "server.js:33947"
+      x-code: "server.js:33953"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -1365,7 +1365,7 @@ paths:
       summary: "Infers COG’s vol estimator/daily anchor from his published vol"
       description: "test which daily ANCHOR he uses. For each COG day + instrument we recompute candidate σ on D1 history strictly before the date, under THREE daily boundaries, then check which (anchor, estimator) reproduces his PUBLISHED annualized vol (ratio ≈ 1), and reconstruct his levels from his own vol × the back-solved COG constants. Railway only (KV + OANDA)."
       x-layer: 3
-      x-code: "server.js:34226"
+      x-code: "server.js:34232"
       x-read-by: ["cog-reverse-engineer.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -1421,7 +1421,7 @@ paths:
       summary: "Gate/exit/execution config/thresholds the UI renders"
       description: "Exposes the gate/exit/execution config the UI renders threshold/weight breakdowns from, so the dashboard never hardcodes a second copy of numbers that already live in js/cogConfig.js (\"no black boxes\" applies to the UI too — every weight/threshold shown must trace back to this one source)."
       x-layer: 0
-      x-code: "server.js:41706"
+      x-code: "server.js:41712"
       x-read-by: ["js/core/catalogue.js", "nasdaq-threshold-backtest.html", "nasdaq-threshold-engine.html"]
       responses:
         "200":
@@ -1432,7 +1432,7 @@ paths:
       summary: "Live synthetic-dataset snapshot: gate states + open trade"
       description: "exactly the synthetic stand-in for \"still open as of now\" in Phase 1, so we detect it and re-report it as the live open trade (with a freshly computed exit score, since the engine's forced close never bothers scoring an exit that didn't actually happen)."
       x-layer: 4
-      x-code: "server.js:41764"
+      x-code: "server.js:41770"
       x-read-by: ["js/core/catalogue.js", "nasdaq-threshold-engine.html"]
       responses:
         "200":
@@ -1442,7 +1442,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Latest saved COG threshold backtest results"
       x-layer: 3
-      x-code: "server.js:41690"
+      x-code: "server.js:41696"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -1452,7 +1452,7 @@ paths:
       tags: ["no layer"]
       summary: "4-gate COG threshold backtest (daily or event engine)"
       x-layer: null
-      x-code: "server.js:41574"
+      x-code: "server.js:41580"
       x-read-by: ["nasdaq-threshold-backtest.html"]
       responses:
         "200":
@@ -1462,7 +1462,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls COG threshold job"
       x-layer: 0
-      x-code: "server.js:41678"
+      x-code: "server.js:41684"
       x-read-by: ["js/core/catalogue.js", "nasdaq-threshold-backtest.html"]
       parameters:
         - name: "jobId"
@@ -1499,7 +1499,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Latest saved COG V2 backtest results"
       x-layer: 3
-      x-code: "server.js:41929"
+      x-code: "server.js:41935"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -1509,7 +1509,7 @@ paths:
       tags: ["no layer"]
       summary: "COG V2 persistent-state-machine backtest on synthetic data"
       x-layer: null
-      x-code: "server.js:41854"
+      x-code: "server.js:41860"
       x-read-by: ["cog-v2-engine.html"]
       responses:
         "200":
@@ -1530,7 +1530,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls COG V2 job"
       x-layer: 0
-      x-code: "server.js:41917"
+      x-code: "server.js:41923"
       x-read-by: ["cog-v2-engine.html", "js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -1793,7 +1793,7 @@ paths:
       summary: "Currency strength (snapshot)"
       description: "GET /api/core/ccy-strength/london: ?date=YYYY-MM-DD for one stored day, else the index. Built on: /api/ccy-strength (js/ccyStrengthCore.js buildStrength via js/deskBoardRoutes.js makeStrengthFeed, app.locals.strengthFeed): 28 OANDA pairs, weighted least squares, σ units, rolling 1H/4H/1D/1W; fxday/london from js/ccyStrengthCore.js buildAnchored on the same cached bars"
       x-layer: 1
-      x-code: "server.js:31162"
+      x-code: "server.js:31168"
       x-module: "js/core/ccyStrength.js"
       x-read-by: ["js/core/registry.js", "js/serviceFlags.js"]
       responses:
@@ -2098,7 +2098,7 @@ paths:
       tags: ["no layer"]
       summary: "Core helper route (belongs to no one dataset)"
       x-layer: null
-      x-code: "server.js:36493"
+      x-code: "server.js:36499"
       x-read-by: ["js/core/registry.js", "js/serviceFlags.js", "js/terminal/helixLiveView.js"]
       responses:
         "200":
@@ -2108,7 +2108,7 @@ paths:
       tags: ["no layer"]
       summary: "Core helper route (belongs to no one dataset)"
       x-layer: null
-      x-code: "server.js:36451"
+      x-code: "server.js:36457"
       x-read-by: ["js/core/registry.js", "js/jarvis/helixLetterLead.js", "js/terminal/helixLiveDesk.js", "js/terminal/helixLiveView.js", "js/terminal/jarvisModBroadcast.js"]
       responses:
         "200":
@@ -2118,7 +2118,7 @@ paths:
       tags: ["no layer"]
       summary: "Core helper route (belongs to no one dataset)"
       x-layer: null
-      x-code: "server.js:36452"
+      x-code: "server.js:36458"
       x-read-by: ["js/core/registry.js", "js/terminal/helixLiveView.js"]
       responses:
         "200":
@@ -2362,7 +2362,7 @@ paths:
       tags: ["no layer"]
       summary: "Core helper route (belongs to no one dataset)"
       x-layer: null
-      x-code: "server.js:36525"
+      x-code: "server.js:36531"
       x-read-by: ["js/core/registry.js", "js/infoMap.js", "js/terminal/callsOnFile.js", "js/terminal/helixLiveView.js", "oracle-ledger.html"]
       responses:
         "200":
@@ -2372,7 +2372,7 @@ paths:
       summary: "Core helper route (belongs to no one dataset)"
       description: "POST { op: 'add', call, checkBy, speaker?, level? } | { op: 'mark', id, status, note? } | { op: 'unmark' | 'remove', id }: one write at a time, then the ledger afresh"
       x-layer: null
-      x-code: "server.js:36534"
+      x-code: "server.js:36540"
       x-read-by: ["js/core/registry.js", "js/infoMap.js", "js/terminal/callsOnFile.js", "js/terminal/helixLiveView.js", "oracle-ledger.html"]
       responses:
         "200":
@@ -2471,7 +2471,7 @@ paths:
       tags: ["no layer"]
       summary: "Core helper route (belongs to no one dataset)"
       x-layer: null
-      x-code: "server.js:38591"
+      x-code: "server.js:38597"
       x-read-by: ["js/core/registry.js", "js/terminal/helixLiveRelease.js", "js/terminal/helixLiveView.js"]
       responses:
         "200":
@@ -2673,7 +2673,7 @@ paths:
       tags: ["no layer"]
       summary: "Core helper route (belongs to no one dataset)"
       x-layer: null
-      x-code: "server.js:36474"
+      x-code: "server.js:36480"
       x-read-by: ["js/core/registry.js", "js/dataFeeds.js", "js/terminal/helixLiveDesk.js", "js/terminal/helixLiveView.js"]
       responses:
         "200":
@@ -2834,7 +2834,7 @@ paths:
       summary: "Full (or lite) correlation history JSON"
       description: "Correlation history — serves bot/data/corr_history.json built by build_corr_history.py Optional ?lite=1 returns only avg_corr + regime_stats (strips the full records array)"
       x-layer: 1
-      x-code: "server.js:42504"
+      x-code: "server.js:42510"
       x-read-by: ["correlations.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js"]
       responses:
         "200":
@@ -2845,7 +2845,7 @@ paths:
       summary: "Polls in-progress correlation history build progress"
       description: "Build progress — polled every few seconds while corrRunning"
       x-layer: 0
-      x-code: "server.js:42487"
+      x-code: "server.js:42493"
       x-read-by: ["correlations.html", "js/core/catalogue.js", "today.html"]
       responses:
         "200":
@@ -2856,7 +2856,7 @@ paths:
       summary: "Triggers background rebuild of 5-year correlation history"
       description: "Manual rebuild trigger — fires buildCorrHistoryJS() in background and returns immediately."
       x-layer: null
-      x-code: "server.js:42479"
+      x-code: "server.js:42485"
       x-read-by: ["correlations.html", "js/terminal/corrView.js", "today.html"]
       responses:
         "200":
@@ -2867,7 +2867,7 @@ paths:
       summary: "Correlation history file existence/age/staleness"
       description: "Build status"
       x-layer: 0
-      x-code: "server.js:42492"
+      x-code: "server.js:42498"
       x-read-by: ["correlations.html", "js/core/catalogue.js", "today.html"]
       responses:
         "200":
@@ -2877,7 +2877,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Correlation terminal panel, or a build-in-progress status if not yet computed"
       x-layer: 3
-      x-code: "server.js:42546"
+      x-code: "server.js:42552"
       x-read-by: ["js/core/catalogue.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/corrMath.js", "js/terminal/corrView.js", "js/terminal/fxMorningView.js", "js/terminal/jarvisViewNet.js", "js/terminal/netCore.js", "js/terminal/togetherCore.js"]
       responses:
         "200":
@@ -3047,7 +3047,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Crude and the 3-2-1 crack spread (refining margin, $/bbl) from FRED's EIA spot prices: the level, its normal band since 2010, the 20-session change, a year of history and the C1-C3 verdicts. Cached s…"
       x-layer: 3
-      x-code: "server.js:25181"
+      x-code: "server.js:25187"
       x-read-by: ["js/claimWatch.js", "js/core/catalogue.js", "js/dataFeeds.js", "js/deskWatch.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixPodcastData.js", "js/jarvis/jarvisWatch.js", "js/stateSources.js", "js/terminal/chainBoard.js", "js/terminal/terminalTabs.js", "js/terminal/traderReadView.js", "market-view.html", "today.html"]
       responses:
         "200":
@@ -3165,7 +3165,7 @@ paths:
       summary: "Synthesizes cross-pair consistency/trust-tiers from persisted research JSON"
       description: "A cheap, deterministic SYNTHESIS over the already-persisted per-pair research: reads the latest vfr_research (+ intraday_research if present) and computes the cross-pair consistency / trust-tiers / pair-type profiles / reliability ranking. No heavy compute, no job — it just re-reads the output JSON and folds it."
       x-layer: 3
-      x-code: "server.js:39880"
+      x-code: "server.js:39886"
       x-read-by: ["cross-pair-research.html", "js/core/catalogue.js", "vol-research-book.html"]
       responses:
         "200":
@@ -3195,7 +3195,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Implied vol (CVOL, VIX family)"
       x-layer: 1
-      x-code: "server.js:24587"
+      x-code: "server.js:24593"
       x-cadence-hours: 48
       x-read-by: ["js/commandHub.js", "js/core/engines.js", "js/dataCatalogue.js", "js/dataFeeds.js", "js/dataHealth.js", "js/feedCoverage.js", "js/helixBundle.js", "js/infoMap.js", "js/infoMapDerived.js", "js/riskFlagStripCore.js", "today.html"]
       responses:
@@ -3206,7 +3206,7 @@ paths:
       tags: ["L5 narrative"]
       summary: "Daily brief"
       x-layer: 5
-      x-code: "server.js:35277"
+      x-code: "server.js:35283"
       x-cadence-hours: 72
       x-read-by: ["atlas.html", "discipline-map.html", "js/core/engines.js", "js/feedCoverage.js", "js/helixBundle.js", "js/terminal/broadcastHeadline.js", "js/terminal/jarvisModBroadcast.js", "today.html", "vol-forecast-v3.html"]
       responses:
@@ -3307,7 +3307,7 @@ paths:
       tags: ["no layer"]
       summary: "Runs the daily data archive job now; auth required"
       x-layer: null
-      x-code: "server.js:44616"
+      x-code: "server.js:44622"
       responses:
         "200":
           description: "JSON"
@@ -3316,7 +3316,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Status of the R2 data archive: archived days per source and stored series ids"
       x-layer: 0
-      x-code: "server.js:44607"
+      x-code: "server.js:44613"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js"]
       responses:
         "200":
@@ -3326,7 +3326,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Data Map catalogue of every feed, where it is used and how fresh; summary=1 returns only the count."
       x-layer: 6
-      x-code: "server.js:24575"
+      x-code: "server.js:24581"
       x-read-by: ["js/commandHub.js", "js/core/catalogue.js", "js/dataMap.js"]
       responses:
         "200":
@@ -3336,7 +3336,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Data health board (every source on its own cadence)"
       x-layer: 6
-      x-code: "server.js:24534"
+      x-code: "server.js:24540"
       x-cadence-hours: 24
       x-read-by: ["js/core/engines.js", "js/dataFeeds.js", "js/dataMap.js", "js/deskAlerts.js", "js/serviceFlags.js", "js/terminal/dataStatusView.js", "scripts/build_site_maps.mjs"]
       responses:
@@ -3347,7 +3347,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Browser-written rolling decision-engine proximity/gate audit log"
       x-layer: 3
-      x-code: "server.js:35651"
+      x-code: "server.js:35657"
       x-read-by: ["backtest-viewer.html", "js/anonGate.js", "js/core/catalogue.js", "js/deskAccess.js"]
       responses:
         "200":
@@ -3358,7 +3358,7 @@ paths:
       summary: "Surface ids the current session may see; owners also get saved switches"
       description: "GET /api/desk-access -> the surface ids this session may see (owner: all; viewer: the defaults overridden by the owner's switches), plus, for the owner, the saved switches so the admin page can draw them. Fails closed: a viewer with no saved switches gets the defaults."
       x-layer: 0
-      x-code: "server.js:44639"
+      x-code: "server.js:44645"
       x-read-by: ["desk-admin.html", "js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/access.js", "js/terminal/asofBoot.js", "js/terminal/previewSwitches.js", "js/terminal/tabRegistry.js", "scripts/asof-check.mjs", "scripts/flow-check.mjs", "scripts/ghost-walk-shot.mjs", "scripts/insight-overflow.mjs", "scripts/level-engine-shot.mjs", "scripts/oi-time-shot.mjs", "scripts/overview-sections-check.mjs", "scripts/path-replay-shot.mjs", "scripts/phone-header-check.mjs", "scripts/preview-check.mjs", "scripts/roc-check.mjs", "scripts/spreads-check.mjs", "scripts/sweep-matrix.mjs"]
       responses:
         "200":
@@ -3368,7 +3368,7 @@ paths:
       summary: "Saves Desk Terminal visibility switches per surface; owner only"
       description: "POST /api/desk-access { [id]: true|false } -> saves the switches. Owner only (the main login): a desk cookie is refused whatever the body says."
       x-layer: 0
-      x-code: "server.js:44646"
+      x-code: "server.js:44652"
       x-read-by: ["desk-admin.html", "js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/access.js", "js/terminal/asofBoot.js", "js/terminal/previewSwitches.js", "js/terminal/tabRegistry.js", "scripts/asof-check.mjs", "scripts/flow-check.mjs", "scripts/ghost-walk-shot.mjs", "scripts/insight-overflow.mjs", "scripts/level-engine-shot.mjs", "scripts/oi-time-shot.mjs", "scripts/overview-sections-check.mjs", "scripts/path-replay-shot.mjs", "scripts/phone-header-check.mjs", "scripts/preview-check.mjs", "scripts/roc-check.mjs", "scripts/spreads-check.mjs", "scripts/sweep-matrix.mjs"]
       responses:
         "200":
@@ -3378,7 +3378,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Reads Desk Terminal alert rules and how many were sent today"
       x-layer: 0
-      x-code: "server.js:44713"
+      x-code: "server.js:44719"
       x-read-by: ["js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js", "js/terminal/alertsView.js", "js/terminal/helixNav.js", "js/terminal/jarvisView.js", "js/terminal/newsSearchView.js"]
       responses:
         "200":
@@ -3387,7 +3387,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Adds, deletes, mutes, unmutes or renames a Desk Terminal alert rule"
       x-layer: 0
-      x-code: "server.js:44714"
+      x-code: "server.js:44720"
       x-read-by: ["js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js", "js/terminal/alertsView.js", "js/terminal/helixNav.js", "js/terminal/jarvisView.js", "js/terminal/newsSearchView.js"]
       responses:
         "200":
@@ -3398,7 +3398,7 @@ paths:
       summary: "Desk alert log (sent and held), watched states and last check; n limits rows"
       description: "GET /api/desk-alerts?n=40: the alert log (sent and held), the states being watched and the last check"
       x-layer: 0
-      x-code: "server.js:38959"
+      x-code: "server.js:38965"
       x-read-by: ["js/asofCore.js", "js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js"]
       responses:
         "200":
@@ -3408,7 +3408,7 @@ paths:
       tags: ["no layer"]
       summary: "Manually runs the desk-alerts check now; owner only"
       x-layer: null
-      x-code: "server.js:38968"
+      x-code: "server.js:38974"
       responses:
         "200":
           description: "JSON"
@@ -3417,7 +3417,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "GET /api/desk-anchor: ?date=YYYY-MM-DD for one stored day, else the index."
       x-layer: 3
-      x-code: "server.js:31170"
+      x-code: "server.js:31176"
       x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js"]
       responses:
         "200":
@@ -3518,7 +3518,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Desk bias process (V1 against V2, rechecks)"
       x-layer: 4
-      x-code: "server.js:31562"
+      x-code: "server.js:31568"
       x-cadence-hours: 72
       x-read-by: ["js/core/engines.js", "js/deskAccess.js", "js/deskSnapshot.js", "js/deskViewerView.js", "js/serviceFlags.js", "scripts/bias-scoreboard/h2h.mjs"]
       responses:
@@ -3529,7 +3529,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Head-to-head comparison of desk bias process records, cached 30 minutes."
       x-layer: 6
-      x-code: "server.js:31679"
+      x-code: "server.js:31685"
       x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js"]
       responses:
         "200":
@@ -3539,7 +3539,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "GET /api/desk-bias-process/rechecks?date=D the day's stored rechecks, the schedule (done / due / missed / later) and each market's current call and timeline. Computed from stored records only; nothin…"
       x-layer: 6
-      x-code: "server.js:31541"
+      x-code: "server.js:31547"
       x-read-by: ["js/core/catalogue.js", "js/deskSnapshot.js", "js/deskViewerView.js", "js/serviceFlags.js"]
       responses:
         "200":
@@ -3644,7 +3644,7 @@ paths:
       summary: "Shared Desk Terminal panel layouts per tab, readable by desk login."
       description: "Desk Terminal shared panel layouts (js/terminal/layoutView.js): the owner saves a tab's panel order, everyone with the layout feature reads it. { [tab]: { groups, hidden, at } }. GET is open to the desk login (data only); POST is owner-only. Same KV pattern as /api/nav-layout."
       x-layer: 0
-      x-code: "server.js:32225"
+      x-code: "server.js:32231"
       x-read-by: ["js/core/catalogue.js", "js/terminal/layoutView.js"]
       responses:
         "200":
@@ -3653,7 +3653,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Owner-only: saves a validated shared Desk Terminal panel layout for a tab."
       x-layer: 0
-      x-code: "server.js:32229"
+      x-code: "server.js:32235"
       x-read-by: ["js/core/catalogue.js", "js/terminal/layoutView.js"]
       responses:
         "200":
@@ -3674,7 +3674,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Reads the Desk Terminal monitor watch-lists"
       x-layer: 3
-      x-code: "server.js:44692"
+      x-code: "server.js:44698"
       x-read-by: ["js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/monitorState.js", "js/terminal/monitorView.js"]
       responses:
         "200":
@@ -3683,7 +3683,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Saves or deletes a monitor watch-list; owner only"
       x-layer: 3
-      x-code: "server.js:44693"
+      x-code: "server.js:44699"
       x-read-by: ["js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/monitorState.js", "js/terminal/monitorView.js"]
       responses:
         "200":
@@ -3705,7 +3705,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Reads saved Desk Terminal news searches"
       x-layer: 0
-      x-code: "server.js:44702"
+      x-code: "server.js:44708"
       x-read-by: ["js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/newsSearchView.js"]
       responses:
         "200":
@@ -3714,7 +3714,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Saves or deletes a saved news search; owner only"
       x-layer: 0
-      x-code: "server.js:44703"
+      x-code: "server.js:44709"
       x-read-by: ["js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/newsSearchView.js"]
       responses:
         "200":
@@ -3977,7 +3977,7 @@ paths:
       summary: "Current session role (owner, viewer or none) and whether desk login and auth are enabled"
       description: "── Desk Terminal access (registered BEFORE the /api/* worker catch-all below, which would swallow them) ────────────────────── GET /api/desk-session -> { role: 'owner' | 'viewer' | null, deskLogin: bool, auth: bool (false = no passwords set, nothing to sign out of) }. Works with either cookie. No cookie and auth configured => role null."
       x-layer: 0
-      x-code: "server.js:44622"
+      x-code: "server.js:44628"
       x-read-by: ["desk-admin.html", "js/core/catalogue.js", "js/deskAccess.js", "js/terminal/access.js", "js/terminal/asofBoot.js", "scripts/asof-check.mjs", "scripts/flow-check.mjs", "scripts/ghost-walk-shot.mjs", "scripts/insight-overflow.mjs", "scripts/level-engine-shot.mjs", "scripts/oi-time-shot.mjs", "scripts/overview-sections-check.mjs", "scripts/path-replay-shot.mjs", "scripts/phone-header-check.mjs", "scripts/preview-check.mjs", "scripts/roc-check.mjs", "scripts/spreads-check.mjs", "scripts/sweep-matrix.mjs"]
       responses:
         "200":
@@ -4154,7 +4154,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Reads the Desk Terminal saved workspaces"
       x-layer: 0
-      x-code: "server.js:44682"
+      x-code: "server.js:44688"
       x-read-by: ["js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/workspaceState.js", "js/terminal/workspaceView.js"]
       responses:
         "200":
@@ -4163,7 +4163,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Saves or deletes Desk Terminal workspaces"
       x-layer: 0
-      x-code: "server.js:44683"
+      x-code: "server.js:44689"
       x-read-by: ["js/core/catalogue.js", "js/deskAccess.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/workspaceState.js", "js/terminal/workspaceView.js"]
       responses:
         "200":
@@ -4173,7 +4173,7 @@ paths:
       tags: ["L5 narrative"]
       summary: "Builds the daily digest; dry-run preview unless send=1."
       x-layer: 5
-      x-code: "server.js:25799"
+      x-code: "server.js:25805"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -4183,7 +4183,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Direction-ledger issues archive from R2; sameday=1 returns the same-day bias score route."
       x-layer: 3
-      x-code: "server.js:30616"
+      x-code: "server.js:30622"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/deskEvidence.js", "js/feedCoverage.js", "js/serviceFlags.js", "scripts/bias-scoreboard/h2h.mjs", "scripts/bias-scoreboard/score.mjs", "today.html"]
       responses:
         "200":
@@ -4214,7 +4214,7 @@ paths:
       summary: "One reading-drill question generated from today's real data board; optional topic, seeded by the day."
       description: "Reading an explanation feels like learning and mostly is not. Being asked, committing to an answer, and THEN seeing the working is what sticks. So the question moves to the page that actually gets opened, and the ~700KB bundle it needs stays on the server: the question itself is about a kilobyte."
       x-layer: 3
-      x-code: "server.js:25517"
+      x-code: "server.js:25523"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/drillChart.js", "today.html"]
       responses:
         "200":
@@ -4224,7 +4224,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Six years of daily closes for the drill, as a shared date index plus one numeric array per series (a quarter the bytes of the object form). Cached a day; the client builds every question from it loca…"
       x-layer: 1
-      x-code: "server.js:25576"
+      x-code: "server.js:25582"
       x-read-by: ["analysis/breadth_narrowing_study.mjs", "analysis/breadth_tilt_semis_study.mjs", "analysis/calibrate_thresholds.mjs", "analysis/outcome_loop.mjs", "atlas.html", "drill.html", "js/claimWatch.js", "js/closeBasis.js", "js/core/catalogue.js", "js/core/rangePressure.js", "js/dataFeeds.js", "js/deskEvidence.js", "js/feedCoverage.js", "js/helixBundle.js", "js/infoMap.js", "js/infoMapDerived.js", "js/marketDrill.js", "js/newsletterTermV2.js", "js/replayVizCore.js", "js/terminal/analogueView.js", "js/terminal/broadcastHeadline.js", "js/terminal/goldCore.js", "js/terminal/helixFactCheckCore.js", "js/terminal/insightData.js", "js/terminal/jarvisModBroadcast.js", "js/terminal/jarvisViewReactor.js", "js/terminal/matrixCore.js", "js/terminal/spreadsDerived.js", "js/terminal/spreadsLibrary.js", "market-view.html", "research-log.html", "scripts/build_info_map.mjs", "scripts/spreads-check.mjs"]
       responses:
         "200":
@@ -4235,7 +4235,7 @@ paths:
       summary: "Date stamp and size of the drill series bundle, for cache checks."
       description: "from the generators themselves (DRILL_SERIES), so adding a generator that reads a new series cannot silently ship a bundle missing it. A few bytes saying which day the bundle is built to, so a client holding a cached copy can ask \"is mine still current?\" without pulling 42KB to find out it was."
       x-layer: 0
-      x-code: "server.js:25567"
+      x-code: "server.js:25573"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -4246,7 +4246,7 @@ paths:
       summary: "Dynamic-anchor EMA/slope forecast per pair, cached to KV"
       description: "GET /api/dyn-anchor-forecast?pairs=EUR/USD,GBP/USD,... Computes next-session EWMA vol + regime for each requested pair (or the default 25-pair list) and stores the result to dyn_anchor_forecast KV."
       x-layer: 4
-      x-code: "server.js:42106"
+      x-code: "server.js:42112"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -4256,7 +4256,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Upcoming earnings releases over the next nine days"
       x-layer: 1
-      x-code: "server.js:38250"
+      x-code: "server.js:38256"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/earningsReported.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/calendarDrillsCore.js", "js/terminal/calendarDrillsView.js", "js/terminal/helixLiveView.js"]
       responses:
         "200":
@@ -4266,7 +4266,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Reported EPS and revenue against consensus for mega-caps and key Nasdaq names"
       x-layer: 1
-      x-code: "server.js:38301"
+      x-code: "server.js:38307"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/earningsReported.js", "js/feedCoverage.js"]
       responses:
         "200":
@@ -4362,7 +4362,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "/api/eco-grid"
       x-layer: 3
-      x-code: "server.js:39338"
+      x-code: "server.js:39344"
       x-read-by: ["js/core/catalogue.js", "js/core/eventCalendar.js", "js/core/registry.js", "js/core/surpriseZ.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/ecoGridCore.js", "js/terminal/eventMovesCore.js", "js/terminal/movedWhyCore.js"]
       responses:
         "200":
@@ -4372,7 +4372,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Economic surprise index"
       x-layer: 1
-      x-code: "server.js:26359"
+      x-code: "server.js:26365"
       x-cadence-hours: 72
       x-read-by: ["analysis/market_sense_studies.mjs", "atlas.html", "desk-terminal.html", "js/atlasPosition.js", "js/core/engines.js", "js/core/registry.js", "js/core/surpriseZ.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/stateCountries.js", "js/terminal/factorScorecardCore.js", "js/terminal/jarvisViewSurprise.js", "js/terminal/macroEnginesCore.js", "js/terminal/surpriseHoloCore.js", "js/terminal/terminalTabs.js", "scripts/build_surprise_hole_fill.mjs", "scripts/reopened-audit-rerun/surprise_size_within.mjs", "today.html"]
       responses:
@@ -4383,7 +4383,7 @@ paths:
       tags: ["no layer"]
       summary: "Merges the bundled economic-surprise backfill file into the store; force re-merges."
       x-layer: null
-      x-code: "server.js:26354"
+      x-code: "server.js:26360"
       responses:
         "200":
           description: "JSON"
@@ -4392,7 +4392,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Status of the Nasdaq economic-surprise backfill job."
       x-layer: 0
-      x-code: "server.js:26328"
+      x-code: "server.js:26334"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -4401,7 +4401,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Starts a Nasdaq economic-surprise backfill job over the last N days."
       x-layer: 0
-      x-code: "server.js:26323"
+      x-code: "server.js:26329"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -4411,7 +4411,7 @@ paths:
       tags: ["no layer"]
       summary: "/api/econ-surprise/fred-recheck"
       x-layer: null
-      x-code: "server.js:25947"
+      x-code: "server.js:25953"
       x-read-by: ["js/fredRecheck.js"]
       responses:
         "200":
@@ -4421,7 +4421,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "read-only: the file's coverage and the saved run record; ?store=1 also counts what the store holds inside the hole now (reads the whole store)"
       x-layer: 0
-      x-code: "server.js:26025"
+      x-code: "server.js:26031"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -4431,7 +4431,7 @@ paths:
       tags: ["no layer"]
       summary: "Merges this week's printed releases into the rolling econ_surprise_v1 store (also runs hourly on a timer)"
       x-layer: null
-      x-code: "server.js:26393"
+      x-code: "server.js:26399"
       responses:
         "200":
           description: "JSON"
@@ -4440,7 +4440,7 @@ paths:
       tags: ["no layer"]
       summary: "/api/econ-surprise/us-jobs-gap"
       x-layer: null
-      x-code: "server.js:25991"
+      x-code: "server.js:25997"
       responses:
         "200":
           description: "JSON"
@@ -4511,7 +4511,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Latest stored Yang-Zhang vs Realized-Variance+HAR A/B rankings"
       x-layer: 6
-      x-code: "server.js:37810"
+      x-code: "server.js:37816"
       x-read-by: ["estimator-ab.html", "js/core/catalogue.js", "vol-research-book.html"]
       responses:
         "200":
@@ -4521,7 +4521,7 @@ paths:
       tags: ["no layer"]
       summary: "Runs HAR-vs-YZ σ-estimator A/B per pair"
       x-layer: null
-      x-code: "server.js:37819"
+      x-code: "server.js:37825"
       x-read-by: ["estimator-ab.html"]
       responses:
         "200":
@@ -4531,7 +4531,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls estimator-ab run"
       x-layer: 0
-      x-code: "server.js:37864"
+      x-code: "server.js:37870"
       x-read-by: ["estimator-ab.html", "js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -4556,7 +4556,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "/api/event-moves"
       x-layer: 3
-      x-code: "server.js:39350"
+      x-code: "server.js:39356"
       x-read-by: ["desk-terminal.html", "js/core/catalogue.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/ecoGridView.js", "js/terminal/eventMovesCore.js", "js/terminal/eventMovesView.js", "js/terminal/tabRegistry.js", "js/terminal/worldBoards.js"]
       responses:
         "200":
@@ -4597,7 +4597,7 @@ paths:
       tags: ["no layer"]
       summary: "Fade-back line (k_fade×σ) + range-budget-gated fade, IS/OOS"
       x-layer: null
-      x-code: "server.js:37879"
+      x-code: "server.js:37885"
       x-read-by: ["exhaustion-forecast.html"]
       responses:
         "200":
@@ -4607,7 +4607,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls exhaustion-forecast job"
       x-layer: 0
-      x-code: "server.js:37909"
+      x-code: "server.js:37915"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -4622,7 +4622,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Latest fitted exhaustion-ladder results, from disk or the KV fallback"
       x-layer: 3
-      x-code: "server.js:37963"
+      x-code: "server.js:37969"
       x-read-by: ["asia-npoc-confluence.html", "forecast-reversion.html", "js/core/catalogue.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js", "today.html"]
       responses:
         "200":
@@ -4632,7 +4632,7 @@ paths:
       tags: ["no layer"]
       summary: "Starts an async exhaustion-ladder fit for one pair or all; poll status"
       x-layer: null
-      x-code: "server.js:37976"
+      x-code: "server.js:37982"
       x-read-by: ["asia-npoc-confluence.html", "forecast-reversion.html", "js/exhaustionLadderWorker.js", "today.html"]
       responses:
         "200":
@@ -4642,7 +4642,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Status or result of an exhaustion-ladder job"
       x-layer: 0
-      x-code: "server.js:38032"
+      x-code: "server.js:38038"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -4657,7 +4657,7 @@ paths:
       tags: ["no layer"]
       summary: "Runs the Cone A/B blend + dayTypeScore + GEX wall read across all (or selected) pairs, background job"
       x-layer: null
-      x-code: "server.js:39994"
+      x-code: "server.js:40000"
       x-read-by: ["expected-moves.html"]
       responses:
         "200":
@@ -4667,7 +4667,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls the expected-moves job; returns per-pair results when done"
       x-layer: 0
-      x-code: "server.js:40054"
+      x-code: "server.js:40060"
       x-read-by: ["expected-moves.html", "js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -4682,7 +4682,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Expiry-tracking series of option OI per pair and expiry; needs R2"
       x-layer: 6
-      x-code: "server.js:44263"
+      x-code: "server.js:44269"
       x-read-by: ["js/core/catalogue.js", "swing-map.html"]
       responses:
         "200":
@@ -4692,7 +4692,7 @@ paths:
       tags: ["no layer"]
       summary: "Runs the expiry-track fold, optionally rebuilding from scratch; auth required"
       x-layer: null
-      x-code: "server.js:44598"
+      x-code: "server.js:44604"
       responses:
         "200":
           description: "JSON"
@@ -4794,7 +4794,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Upcoming Fed speakers and events from the Federal Reserve calendar"
       x-layer: 1
-      x-code: "server.js:38323"
+      x-code: "server.js:38329"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js"]
       responses:
         "200":
@@ -4925,7 +4925,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Cached flow-chain dataset linking macro flows across assets."
       x-layer: 1
-      x-code: "server.js:25132"
+      x-code: "server.js:25138"
       x-read-by: ["flow-chain.html", "js/core/catalogue.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/moneyChain.js", "js/terminal/tabRegistry.js"]
       responses:
         "200":
@@ -5071,7 +5071,7 @@ paths:
       tags: ["L1 core data"]
       summary: "/api/fop-intraday"
       x-layer: 1
-      x-code: "server.js:30183"
+      x-code: "server.js:30189"
       x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js", "js/terminal/oiFlowView.js", "js/terminal/optionTapeCore.js", "js/terminal/optionTapeView.js", "js/terminal/optionsLeadCore.js", "js/terminal/terminalTabs.js", "oi-dashboard-v2.html", "scripts/gex-balance-mirrors-price/day.mjs"]
       responses:
         "200":
@@ -5333,7 +5333,7 @@ paths:
       summary: "Latest forecast audit, built on first call if the scheduled tick has not run yet"
       description: "GET /api/forecast-audit → the latest audit (built on first call if the tick has not run yet)"
       x-layer: 3
-      x-code: "server.js:33006"
+      x-code: "server.js:33012"
       x-read-by: ["js/core/catalogue.js", "js/forecastAuditView.js"]
       responses:
         "200":
@@ -5344,7 +5344,7 @@ paths:
       summary: "Status or result of a forecast-audit backtest by id; without id lists stored runs and options"
       description: "GET /api/forecast-audit/backtest?id= → status / the result; without id → the stored runs (headline only)"
       x-layer: 3
-      x-code: "server.js:33118"
+      x-code: "server.js:33124"
       x-read-by: ["js/core/catalogue.js", "js/forecastAuditView.js"]
       responses:
         "200":
@@ -5354,7 +5354,7 @@ paths:
       summary: "Starts an async forecast-audit backtest replay over chosen sets and instruments using OANDA history; poll with GET"
       description: "POST /api/forecast-audit/backtest { sets: ['persist'], instruments: ['EURUSD'] | 'all' | 'IV13', from, to } → { id, status }"
       x-layer: 3
-      x-code: "server.js:33103"
+      x-code: "server.js:33109"
       x-read-by: ["js/core/catalogue.js", "js/forecastAuditView.js"]
       responses:
         "200":
@@ -5365,7 +5365,7 @@ paths:
       summary: "Rolling-60 audit snapshot per audited session plus the drift alarm log"
       description: "GET /api/forecast-audit/history → one rolling-60 snapshot per audited session + the alarm log"
       x-layer: 3
-      x-code: "server.js:33019"
+      x-code: "server.js:33025"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -5376,7 +5376,7 @@ paths:
       summary: "Sets the opt-in flag for Telegram forecast-drift messages (default off)"
       description: "POST /api/forecast-audit/telegram { on } → the opt-in for drift messages (default off; the forecastDrift switch can still mute)"
       x-layer: null
-      x-code: "server.js:33026"
+      x-code: "server.js:33032"
       x-read-by: ["js/forecastAuditView.js"]
       responses:
         "200":
@@ -5412,7 +5412,7 @@ paths:
       summary: "Compares volatility-bot plan lines vs the reference forecaster"
       description: "Measures whether the volatility bot's entry lines (frozen volSigmaSeries + forecastCore corrections) sit systematically inside/outside the dashboard's reference forecaster (recalibrated YZ/GARCH). Answers \"is the forecaster funky?\" with a number per pair instead of eyeballing one chart. Live D1 → 502 in the sandbox (OANDA 403), fine on Railway."
       x-layer: 3
-      x-code: "server.js:27311"
+      x-code: "server.js:27317"
       x-read-by: ["js/bot-config.js", "js/core/catalogue.js"]
       parameters:
         - name: "pair"
@@ -5428,7 +5428,7 @@ paths:
       summary: "Forecast-path surprise-alert config with Telegram credentials masked"
       description: "GET config (creds masked). POST persists config (creds + thresholds + pairs)."
       x-layer: 0
-      x-code: "server.js:40441"
+      x-code: "server.js:40447"
       x-read-by: ["forecast-path.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -5437,7 +5437,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Saves forecast-path surprise-alert config (credentials, thresholds, pairs), keeping existing masked credentials"
       x-layer: 0
-      x-code: "server.js:40447"
+      x-code: "server.js:40453"
       x-read-by: ["forecast-path.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -5448,7 +5448,7 @@ paths:
       summary: "Manually scans for stretched or quiet pairs and sends alerts; dry=1 previews without sending"
       description: "Manual scan poke — ?dry=1 previews the alert text without sending or deduping."
       x-layer: null
-      x-code: "server.js:40479"
+      x-code: "server.js:40485"
       x-read-by: ["forecast-path.html"]
       responses:
         "200":
@@ -5459,7 +5459,7 @@ paths:
       summary: "Sends a test Telegram ping to verify forecast-path alert credentials"
       description: "Test ping — verifies creds by sending a sample stretched+quiet message."
       x-layer: null
-      x-code: "server.js:40468"
+      x-code: "server.js:40474"
       x-read-by: ["forecast-path.html"]
       responses:
         "200":
@@ -5469,7 +5469,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Forward-tracking metadata and summary statistics for forecast cones"
       x-layer: 6
-      x-code: "server.js:40360"
+      x-code: "server.js:40366"
       x-read-by: ["forecast-path.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -5479,7 +5479,7 @@ paths:
       tags: ["no layer"]
       summary: "Refreshes the forward-tracking log of forecast cones, for one pair or all"
       x-layer: null
-      x-code: "server.js:40351"
+      x-code: "server.js:40357"
       responses:
         "200":
           description: "JSON"
@@ -5489,7 +5489,7 @@ paths:
       summary: "Daily implied-vol history (FRED) for the cone’s width-conditioner A/B"
       description: "Implied-vol daily history for the width-conditioner A/B on forecast-path.html. Only the instruments with a clean implied series (EUR/USD, GOLD, US indices); others return supported:false so the page hides the toggle."
       x-layer: 3
-      x-code: "server.js:40286"
+      x-code: "server.js:40292"
       x-read-by: ["analysis/feed_coverage.mjs", "forecast-path.html", "js/core/catalogue.js", "js/feedCoverage.js", "today.html"]
       responses:
         "200":
@@ -5499,7 +5499,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Calibrated probability price touches a target within a window (Monte-Carlo)"
       x-layer: 3
-      x-code: "server.js:40259"
+      x-code: "server.js:40265"
       x-read-by: ["analysis/feed_coverage.mjs", "js/core/catalogue.js", "js/feedCoverage.js"]
       responses:
         "200":
@@ -5509,7 +5509,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Live 4h event-aware forecast cone summary per pair, 15-min cached"
       x-layer: 3
-      x-code: "server.js:40185"
+      x-code: "server.js:40191"
       x-read-by: ["js/core/catalogue.js", "js/surpriseAlertCore.js", "position-sizer.html", "today.html"]
       responses:
         "200":
@@ -5519,7 +5519,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Trend direction for one pair (pair=) used by the forecast-path cone, cached"
       x-layer: 3
-      x-code: "server.js:40229"
+      x-code: "server.js:40235"
       x-read-by: ["js/core/catalogue.js", "today.html"]
       responses:
         "200":
@@ -5530,7 +5530,7 @@ paths:
       summary: "Forecast track record"
       description: "GET /api/forecast-scorecard → the rolled-up forward record (raw=1 adds the per-day rows)"
       x-layer: 6
-      x-code: "server.js:32917"
+      x-code: "server.js:32923"
       x-cadence-hours: 192
       x-read-by: ["daily-plan.html", "js/core/engines.js", "js/serviceFlags.js", "live-range.html"]
       responses:
@@ -5566,7 +5566,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Pooled forward-tracking stats split at tracking-start vs pre-tracking"
       x-layer: 6
-      x-code: "server.js:39771"
+      x-code: "server.js:39777"
       x-read-by: ["forward-track.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -5576,7 +5576,7 @@ paths:
       tags: ["no layer"]
       summary: "Scans newly completed sessions, appends confirmed fade signals to forward KV log"
       x-layer: null
-      x-code: "server.js:39723"
+      x-code: "server.js:39729"
       x-read-by: ["forward-track.html"]
       responses:
         "200":
@@ -5586,7 +5586,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls forward-track refresh job"
       x-layer: 0
-      x-code: "server.js:39764"
+      x-code: "server.js:39770"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -5622,7 +5622,7 @@ paths:
       summary: "Fundamental-bias log rows for a date, today plus the index, or all days with all=1."
       description: "GET /api/fundabias-log?date=D that day's rows; no date: today's rows and the index; ?all=1 every logged day (for h2h.mjs)"
       x-layer: 4
-      x-code: "server.js:31689"
+      x-code: "server.js:31695"
       x-read-by: ["js/biasForecasters.js", "js/core/catalogue.js", "js/deskSnapshot.js", "js/storeRegistry.js", "kv.js"]
       responses:
         "200":
@@ -5631,7 +5631,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Owner-only: logs today's fundamental bias call for a market."
       x-layer: 4
-      x-code: "server.js:31603"
+      x-code: "server.js:31609"
       x-read-by: ["js/biasForecasters.js", "js/core/catalogue.js", "js/deskSnapshot.js", "js/storeRegistry.js", "kv.js"]
       responses:
         "200":
@@ -5641,7 +5641,7 @@ paths:
       tags: ["no layer"]
       summary: "/api/fundabias-log/intraday"
       x-layer: null
-      x-code: "server.js:31234"
+      x-code: "server.js:31240"
       responses:
         "200":
           description: "JSON"
@@ -5755,7 +5755,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Factor scorecard"
       x-layer: 3
-      x-code: "server.js:39300"
+      x-code: "server.js:39306"
       x-cadence-hours: 72
       x-read-by: ["desk-terminal.html", "js/core/cot.js", "js/core/engines.js", "js/core/fundamentalCore.js", "js/core/registry.js", "js/core/surpriseZ.js", "js/core/swingBias.js", "js/core/yield2y.js", "js/deskAnchor.js", "js/deskEngines.js", "js/deskFactCheck.js", "js/deskVoice.js", "js/terminal/factorScorecardCore.js", "js/terminal/factorScorecardView.js", "js/terminal/liveFigures.js"]
       responses:
@@ -5787,7 +5787,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "/api/fx-performance"
       x-layer: 3
-      x-code: "server.js:39223"
+      x-code: "server.js:39229"
       x-read-by: ["js/core/catalogue.js", "js/core/ccyStrength.js", "js/core/registry.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/fxPerfCore.js", "js/terminal/fxPerfView.js", "js/terminal/movedWhyCore.js", "js/terminal/worldBoards.js"]
       responses:
         "200":
@@ -5862,7 +5862,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Profit giveback analysis across bots' trade logs, cached five minutes."
       x-layer: 6
-      x-code: "server.js:29612"
+      x-code: "server.js:29618"
       x-read-by: ["giveback.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -6008,7 +6008,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Combined GLD and IAU gold ETF AUM flow series."
       x-layer: 1
-      x-code: "server.js:26554"
+      x-code: "server.js:26560"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/goldEtfFlowCore.js", "js/goldEtfSources.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/goldCore.js", "js/terminal/goldView.js", "js/yahooFundAum.js", "today.html"]
       responses:
         "200":
@@ -6094,7 +6094,7 @@ paths:
       summary: "Compact avg/std correlation + last beta summary for dashboard"
       description: "Hedge alerts — compact summary for the dashboard beta panel. Returns avg_corr, corr_std (computed from records), last rolling corr, and last betas. Much smaller than the full corr-history response."
       x-layer: 0
-      x-code: "server.js:42612"
+      x-code: "server.js:42618"
       x-read-by: ["bot-config.html", "index.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/levels.js", "js/regimeBoardCore.js", "kv.js", "today.html"]
       responses:
         "200":
@@ -6104,7 +6104,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Logged advisory hedge-suggestion audit entries"
       x-layer: 4
-      x-code: "server.js:42672"
+      x-code: "server.js:42678"
       x-read-by: ["bot-config.html", "js/anonGate.js", "js/core/catalogue.js"]
       responses:
         "200":
@@ -6115,7 +6115,7 @@ paths:
       summary: "Appends new hedge-suggestion audit entries (dedup by ticket)"
       description: "POST body: array of { ticket, symbol, direction, lots, open_price, bot, bot_key, hedge_symbol, hedge_direction, hedge_corr, hedge_corr_std, hedge_beta, account_login }"
       x-layer: null
-      x-code: "server.js:42684"
+      x-code: "server.js:42690"
       x-read-by: ["bot-config.html"]
       responses:
         "200":
@@ -6126,7 +6126,7 @@ paths:
       summary: "Records actual hedge close data (prices, closed_at) on an existing hedge-audit entry by ticket"
       description: "PATCH body: { hedge_close_price?, hedge_entry_price?, closed_at? } Records actual close data on an existing audit entry for forward-test P&L tracking."
       x-layer: null
-      x-code: "server.js:42708"
+      x-code: "server.js:42714"
       x-read-by: ["bot-config.html"]
       parameters:
         - name: "ticket"
@@ -6142,7 +6142,7 @@ paths:
       summary: "Live prices + vol ATR estimates (named for the retired hedge signals; a generic price feed)"
       description: "Live prices + vol forecast ATR estimates. Named for the retired hedge signals but kept: it is a generic price feed (today.html proximity watch, bot-config.html hedge sizing)."
       x-layer: 4
-      x-code: "server.js:42757"
+      x-code: "server.js:42763"
       x-read-by: ["bot-config.html", "js/core/catalogue.js", "today.html"]
       responses:
         "200":
@@ -6152,7 +6152,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Hedge today (session hedge card)"
       x-layer: 4
-      x-code: "server.js:42593"
+      x-code: "server.js:42599"
       x-cadence-hours: 72
       x-read-by: ["js/core/engines.js", "js/hedgeTodayCore.js", "js/terminal/hedgeView.js"]
       responses:
@@ -6163,7 +6163,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Hedging forward-test records from R2: counts per day, or one date's record."
       x-layer: 6
-      x-code: "server.js:31701"
+      x-code: "server.js:31707"
       x-read-by: ["js/core/catalogue.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -6173,7 +6173,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Today's dealer-hedging trade plan payload; fresh=1 rebuilds."
       x-layer: 4
-      x-code: "server.js:31759"
+      x-code: "server.js:31765"
       x-read-by: ["js/core/catalogue.js", "js/hedgingPlanExport.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -6184,7 +6184,7 @@ paths:
       summary: "Today's OI-based dealer-hedging plan payload; fresh=1 rebuilds."
       description: "2026-12-29: the reply also carries today's STORED plan (record), read only. `markets` is redrawn from the live price every five minutes; what is scored is the one snapshot the tick below writes between 07:00 and 08:00 London. The card used to print the redrawn orders under words that said they were the kept ones."
       x-layer: 4
-      x-code: "server.js:31786"
+      x-code: "server.js:31792"
       x-read-by: ["js/core/catalogue.js", "js/terminal/optionsOrders.js", "js/terminal/terminalTabs.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -6195,7 +6195,7 @@ paths:
       summary: "OI-based hedging plan as a text block for the OI Bot Trades Pine script, with live order states."
       description: "GET /api/hedging-plan-oi/export -> the same plan as the text block pine/OI Bot Trades.pine draws (TZ lines; mode word oi-fade / oi-follow), each order with its live state."
       x-layer: 0
-      x-code: "server.js:31795"
+      x-code: "server.js:31801"
       x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -6206,7 +6206,7 @@ paths:
       summary: "Counts and descriptive R of the OI and old hedging plans per asset class and regime."
       description: "GET /api/hedging-plan-oi/record -> counts and descriptive R of both plans per asset class and regime; no verdict before the judge date."
       x-layer: 6
-      x-code: "server.js:31854"
+      x-code: "server.js:31860"
       x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -6216,7 +6216,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Today's hedging plan as a text block for the Pine script, with live order states."
       x-layer: 0
-      x-code: "server.js:31880"
+      x-code: "server.js:31886"
       x-read-by: ["js/core/catalogue.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -6226,7 +6226,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Dealer-hedging summary across markets, cached 20 minutes; fresh=1 rebuilds."
       x-layer: 4
-      x-code: "server.js:30414"
+      x-code: "server.js:30420"
       x-read-by: ["js/core/catalogue.js", "js/gammaState.js", "js/hedgingBooks.js", "js/serviceFlags.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -6884,7 +6884,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Hourly HMM regime windows per pair over the last N days (default 2)"
       x-layer: 3
-      x-code: "server.js:38201"
+      x-code: "server.js:38207"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/serviceFlags.js", "js/stateStrip.js", "today.html"]
       responses:
         "200":
@@ -7068,7 +7068,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Daily 10-year gilt (BoE), JGB (Japan MoF) and bund (Bundesbank) yields, three years, cached six hours — the foreign legs of the chain's gap chips (foreign minus Treasury 10Y vs the pair). FRED only m…"
       x-layer: 1
-      x-code: "server.js:25142"
+      x-code: "server.js:25148"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixPodcastData.js", "js/jarvis/jarvisWatch.js", "js/stateSources.js", "js/terminal/chainBoard.js", "js/terminal/jarvisViewYields.js", "js/terminal/terminalTabs.js", "js/terminal/traderReadView.js", "market-view.html", "rates.html", "today.html"]
       responses:
         "200":
@@ -7078,7 +7078,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Latest persisted intraday-research (expansion/touch stats) file"
       x-layer: 3
-      x-code: "server.js:39804"
+      x-code: "server.js:39810"
       x-read-by: ["js/core/catalogue.js", "today.html", "vol-research-book.html"]
       responses:
         "200":
@@ -7088,7 +7088,7 @@ paths:
       tags: ["no layer"]
       summary: "Runs expansion-curve + level-touch/excursion research, all horizons"
       x-layer: null
-      x-code: "server.js:39812"
+      x-code: "server.js:39818"
       responses:
         "200":
           description: "JSON"
@@ -7097,7 +7097,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls intraday-research job"
       x-layer: 0
-      x-code: "server.js:39867"
+      x-code: "server.js:39873"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -7234,7 +7234,7 @@ paths:
       summary: "Jobs-report read (one score per employment report: US, GB, CA, AU, NZ)"
       description: "GET /api/jobs-read?country=US&n=6: the latest jobs reports read as one score each (-1 weaker .. +1 stronger), with every part"
       x-layer: 3
-      x-code: "server.js:38697"
+      x-code: "server.js:38703"
       x-cadence-hours: 960
       x-read-by: ["desk-terminal.html", "js/core/engines.js", "js/dataFeeds.js", "js/jarvis/helixConsistency.js", "labor-market.html"]
       responses:
@@ -7266,7 +7266,7 @@ paths:
       summary: "KV persistence backend status + round-trip probe of critical keys"
       description: "KV persistence health — does bot config/credentials survive a redeploy? The bot-config page polls this to show a red banner when the backend is the ephemeral file store (the \"account details keep being lost\" failure) so it's never silent."
       x-layer: 0
-      x-code: "server.js:32182"
+      x-code: "server.js:32188"
       x-read-by: ["js/bot-config.js", "js/core/catalogue.js", "js/deskAccess.js", "kv.js"]
       responses:
         "200":
@@ -7350,7 +7350,7 @@ paths:
       summary: "Education Terminal: what this session may open; owners also get the switches"
       description: "GET /api/learn-hub -> { role, tracks, items } for this session (a learner gets only what is on). POST { [id]: true|false } saves the owner's switches: main login only."
       x-layer: 0
-      x-code: "server.js:44656"
+      x-code: "server.js:44662"
       x-read-by: ["education-terminal.html", "js/core/catalogue.js", "js/learnHub.js"]
       responses:
         "200":
@@ -7359,7 +7359,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Saves which hub items the education login may open; main login only"
       x-layer: 0
-      x-code: "server.js:44662"
+      x-code: "server.js:44668"
       x-read-by: ["education-terminal.html", "js/core/catalogue.js", "js/learnHub.js"]
       responses:
         "200":
@@ -7446,7 +7446,7 @@ paths:
       summary: "Which of the given instruments are enabled in the Vote Atlas v2 bot config."
       description: "(\"EUR/USD\") and the bot's stored canonical key (\"eurusd\") are bridged by resolveKey the same way every other Level Atlas route already does. Echoes each input alias back as the object key (not the resolved pair) so the caller can match straight off whatever name it already has."
       x-layer: 0
-      x-code: "server.js:28826"
+      x-code: "server.js:28832"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -7602,7 +7602,7 @@ paths:
       summary: "Combined per-pair Vote Atlas state for today: config, status and decision log for the drawer Systems tab."
       description: "the first): is it actually enabled on the bot, what's its spread cap, what has the bot decided about it today (entered/skipped/rejected + why), any open position or trade closed today. One call instead of the 3-4 separate KV reads this would otherwise take client-side."
       x-layer: 4
-      x-code: "server.js:28912"
+      x-code: "server.js:28918"
       x-read-by: ["js/core/catalogue.js", "today.html"]
       parameters:
         - name: "instrument"
@@ -7656,7 +7656,7 @@ paths:
       summary: "Tags M1 touches by level-source confluence count, measures edge per bucket"
       description: "POST /api/levels-v2/confluence-test — does confluence amplify probability? Streams M1 per pair, tags each touch by how many independent sources align at its price, returns reversion rate + after-cost fade expectancy per confluence bucket (pooled + per-pair). Read-only research — does NOT change the live policy."
       x-layer: null
-      x-code: "server.js:41289"
+      x-code: "server.js:41295"
       x-read-by: ["telegram-v2.html"]
       responses:
         "200":
@@ -7667,7 +7667,7 @@ paths:
       summary: "Live v2 entries + policy metadata/bands"
       description: "GET /api/levels-v2/entries — read the live v2 entries for the dashboard page."
       x-layer: 4
-      x-code: "server.js:40906"
+      x-code: "server.js:40912"
       x-read-by: ["js/core/catalogue.js", "telegram-v2.html"]
       responses:
         "200":
@@ -7677,7 +7677,7 @@ paths:
       tags: ["no layer"]
       summary: "Offline-learns + freezes per-cell expectancy policy from M1"
       x-layer: null
-      x-code: "server.js:40806"
+      x-code: "server.js:40812"
       x-read-by: ["js/levelsV2Learn.js", "levelsV2Engine.js", "telegram-v2.html"]
       responses:
         "200":
@@ -7688,7 +7688,7 @@ paths:
       summary: "Persistent (KV-backed) learn progress/status, survives restarts"
       description: "Stable learn status (no jobId) — survives page refresh / server restart."
       x-layer: 0
-      x-code: "server.js:40879"
+      x-code: "server.js:40885"
       x-read-by: ["js/core/catalogue.js", "telegram-v2.html"]
       responses:
         "200":
@@ -7699,7 +7699,7 @@ paths:
       summary: "Realized-vs-policy ledger stats, per-cell refit candidates"
       description: "GET /api/levels-v2/ledger — realized-vs-policy stats from the running ledger; ?refit=1 also returns a refit candidate (realized expectancy per cell, review-only)."
       x-layer: 4
-      x-code: "server.js:40926"
+      x-code: "server.js:40932"
       x-read-by: ["js/core/catalogue.js", "telegram-v2.html"]
       responses:
         "200":
@@ -7710,7 +7710,7 @@ paths:
       summary: "Applies frozen v2 policy to live OANDA bars, writes live entries"
       description: "POST /api/levels-v2/refresh — apply the frozen policy to live OANDA bars."
       x-layer: null
-      x-code: "server.js:40897"
+      x-code: "server.js:40903"
       x-read-by: ["telegram-v2.html"]
       responses:
         "200":
@@ -7720,7 +7720,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls learn job status (in-memory jobId variant)"
       x-layer: 0
-      x-code: "server.js:40888"
+      x-code: "server.js:40894"
       x-read-by: ["js/core/catalogue.js", "telegram-v2.html"]
       parameters:
         - name: "jobId"
@@ -7818,7 +7818,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Net-liquidity/curve/credit-gated backtest for one instrument"
       x-layer: 3
-      x-code: "server.js:26921"
+      x-code: "server.js:26927"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "liquidity-gate-backtest.html"]
       responses:
         "200":
@@ -7828,7 +7828,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Today’s live liquidity-gate signal per instrument"
       x-layer: 4
-      x-code: "server.js:26986"
+      x-code: "server.js:26992"
       x-read-by: ["bot-config.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/newsletterTermV2.js"]
       responses:
         "200":
@@ -7838,7 +7838,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Liquidity-gate backtest run across all instruments"
       x-layer: 3
-      x-code: "server.js:26951"
+      x-code: "server.js:26957"
       x-read-by: ["js/core/catalogue.js", "liquidity-gate-backtest.html"]
       responses:
         "200":
@@ -7848,7 +7848,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "RRP/TGA liquidity-pulse vs NQ return correlation data"
       x-layer: 3
-      x-code: "server.js:26593"
+      x-code: "server.js:26599"
       x-read-by: ["js/core/catalogue.js", "js/core/registry.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "liquidity-pulse.html"]
       responses:
         "200":
@@ -8036,7 +8036,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Currency regime table"
       x-layer: 3
-      x-code: "server.js:24918"
+      x-code: "server.js:24924"
       x-cadence-hours: 1080
       x-read-by: ["js/core/engines.js", "js/dataFeeds.js", "js/deskPack.js", "js/globalReadCore.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js", "js/terminal/terminalTabs.js", "today.html"]
       responses:
@@ -8047,7 +8047,7 @@ paths:
       tags: ["no layer"]
       summary: "Forces a rebuild of the 8y regime study (~11 sequential FRED calls; runs daily on a timer)"
       x-layer: null
-      x-code: "server.js:24932"
+      x-code: "server.js:24938"
       responses:
         "200":
           description: "JSON"
@@ -8281,7 +8281,7 @@ paths:
       tags: ["L5 narrative"]
       summary: "GET /api/moved-why[?session=auto|today|last]: the top movers of the session by z, each with its matched causes, the related rate's move and the times."
       x-layer: 5
-      x-code: "server.js:39438"
+      x-code: "server.js:39444"
       x-read-by: ["js/core/catalogue.js", "js/core/overnight.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixStoryCore.js", "js/terminal/broadcastPanels.js", "js/terminal/movedWhyCore.js", "js/terminal/movedWhyView.js", "js/terminal/worldBoards.js"]
       responses:
         "200":
@@ -8577,7 +8577,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Whether FRED_KEY is configured (real-data eligibility)"
       x-layer: 0
-      x-code: "server.js:41442"
+      x-code: "server.js:41448"
       x-read-by: ["js/core/catalogue.js", "nasdaq-liquidity-continuation.html"]
       responses:
         "200":
@@ -8587,7 +8587,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Latest saved NASDAQ liquidity backtest results"
       x-layer: 3
-      x-code: "server.js:41458"
+      x-code: "server.js:41464"
       x-read-by: ["js/core/catalogue.js", "nasdaq-liquidity-continuation.html"]
       responses:
         "200":
@@ -8597,7 +8597,7 @@ paths:
       tags: ["no layer"]
       summary: "4-gate NASDAQ liquidity-continuation backtest + reports"
       x-layer: null
-      x-code: "server.js:41377"
+      x-code: "server.js:41383"
       x-read-by: ["nasdaq-liquidity-continuation.html"]
       responses:
         "200":
@@ -8607,7 +8607,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls NASDAQ liquidity job"
       x-layer: 0
-      x-code: "server.js:41446"
+      x-code: "server.js:41452"
       x-read-by: ["js/core/catalogue.js", "nasdaq-liquidity-continuation.html"]
       parameters:
         - name: "jobId"
@@ -8623,7 +8623,7 @@ paths:
       summary: "Manually runs the Nasdaq macro-lead refresh now instead of waiting for the 4-hour tick; synchronous"
       description: "H4 pulls + 4 FRED calls, seconds not minutes, so there's no job-polling dance here — same shape as POST /api/yield-spread/refresh-plan above. Returns the REAL error (OANDA response body, FRED HTTP status, whatever actually failed) in the response body, not just a Railway log line."
       x-layer: null
-      x-code: "server.js:37618"
+      x-code: "server.js:37624"
       x-read-by: ["nasdaq-macro-lead.html"]
       responses:
         "200":
@@ -8633,7 +8633,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Candles + walk-forward OOS projected-line series + honesty stats, refreshed every 4h by NasdaqMacroLead/dashboard_export.py"
       x-layer: 3
-      x-code: "server.js:37606"
+      x-code: "server.js:37612"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "nasdaq-macro-lead.html"]
       responses:
         "200":
@@ -8644,7 +8644,7 @@ paths:
       summary: "Saved dashboard nav dropdown ordering from KV"
       description: "and its order within that category, as dragged/reordered in \"Edit Nav\" mode. Synced via KV so the layout follows the user across browsers/devices, not just localStorage on one machine. `layout` is { [categoryId]: [href, ...] }; missing or unknown keys fall back to the page's hardcoded default grouping client-side."
       x-layer: 0
-      x-code: "server.js:32208"
+      x-code: "server.js:32214"
       x-read-by: ["js/commandHub.js", "js/core/catalogue.js", "js/deskAccess.js", "js/terminal/asofBoot.js"]
       responses:
         "200":
@@ -8653,7 +8653,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Saves the dashboard nav dropdown ordering/layout to KV"
       x-layer: 0
-      x-code: "server.js:32214"
+      x-code: "server.js:32220"
       x-read-by: ["js/commandHub.js", "js/core/catalogue.js", "js/deskAccess.js", "js/terminal/asofBoot.js"]
       responses:
         "200":
@@ -8715,7 +8715,7 @@ paths:
       tags: ["no layer"]
       summary: "Buckets sessions by news impact, tests fade/follow expectancy"
       x-layer: null
-      x-code: "server.js:39494"
+      x-code: "server.js:39500"
       x-read-by: ["news-exhaustion.html"]
       responses:
         "200":
@@ -8725,7 +8725,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls news-exhaustion job"
       x-layer: 0
-      x-code: "server.js:39526"
+      x-code: "server.js:39532"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -8815,7 +8815,7 @@ paths:
       tags: ["L2 fundamentals"]
       summary: "Macro nowcast series with its test notes, refreshed daily."
       x-layer: 2
-      x-code: "server.js:25858"
+      x-code: "server.js:25864"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/calendarDrillsCore.js", "js/terminal/calendarDrillsView.js", "js/terminal/economyMap.js", "js/terminal/liveFigures.js", "scripts/build_info_map.mjs", "today.html"]
       responses:
         "200":
@@ -8955,7 +8955,7 @@ paths:
       summary: "SSE live OANDA price stream (proxied via Cloudflare worker)"
       description: "SSE live price stream — must be handled before the generic /api/* catch-all because it returns an infinite ReadableStream, not a text body."
       x-layer: 1
-      x-code: "server.js:27029"
+      x-code: "server.js:27035"
       x-read-by: ["_worker.js", "js/core/catalogue.js", "js/dataFeeds.js", "js/deskAccess.js", "js/main.js", "today.html"]
       responses:
         "200":
@@ -8995,7 +8995,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Lists instruments available for OANDA history fetch"
       x-layer: 0
-      x-code: "server.js:35887"
+      x-code: "server.js:35893"
       x-read-by: ["bot-config.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -9005,7 +9005,7 @@ paths:
       tags: ["no layer"]
       summary: "Starts an async OANDA history fetch job; one at a time, poll status by jobId"
       x-layer: null
-      x-code: "server.js:35895"
+      x-code: "server.js:35901"
       x-read-by: ["bot-config.html"]
       responses:
         "200":
@@ -9015,7 +9015,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Status and log of an OANDA fetch job"
       x-layer: 0
-      x-code: "server.js:35955"
+      x-code: "server.js:35961"
       x-read-by: ["bot-config.html", "js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -9031,7 +9031,7 @@ paths:
       summary: "Lists OANDA account instruments, optionally filtered"
       description: "List available OANDA instruments — useful for finding exact index/CFD names on this account."
       x-layer: 0
-      x-code: "server.js:42454"
+      x-code: "server.js:42460"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js"]
       responses:
         "200":
@@ -9072,7 +9072,7 @@ paths:
       tags: ["no layer"]
       summary: "Sends OI-bot’s planned levels + rationale to Telegram"
       x-layer: null
-      x-code: "server.js:29678"
+      x-code: "server.js:29684"
       x-read-by: ["js/bot-config.js"]
       responses:
         "200":
@@ -9082,7 +9082,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Shadow comparison of the Cboe-sourced OI plan against the live CME plan over the last N days."
       x-layer: 6
-      x-code: "server.js:32051"
+      x-code: "server.js:32057"
       x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js", "oi-zones.html"]
       responses:
         "200":
@@ -9092,7 +9092,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "OI bot hold-time calibration from KV, computed on demand if missing."
       x-layer: 6
-      x-code: "server.js:29193"
+      x-code: "server.js:29199"
       x-read-by: ["js/core/catalogue.js", "oi-zones.html"]
       responses:
         "200":
@@ -9102,7 +9102,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "OI bot position-size calibration from KV, computed on demand if missing."
       x-layer: 6
-      x-code: "server.js:29185"
+      x-code: "server.js:29191"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -9112,7 +9112,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "OI bot trades as a plain-text export for Pine; bot=oi, vol or both, src=cboe for the Cboe plan."
       x-layer: 0
-      x-code: "server.js:32032"
+      x-code: "server.js:32038"
       x-read-by: ["bot-config.html", "js/bot-config.js", "js/core/catalogue.js", "oi-zones.html"]
       responses:
         "200":
@@ -9122,7 +9122,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "OI gamma-regime bot’s planned trade zones per instrument"
       x-layer: 4
-      x-code: "server.js:29319"
+      x-code: "server.js:29325"
       x-read-by: ["bot-config.html", "js/core/catalogue.js", "js/dataFeeds.js"]
       responses:
         "200":
@@ -9132,7 +9132,7 @@ paths:
       tags: ["no layer"]
       summary: "Rebuilds the OI-bot’s planned zones from latest OI store"
       x-layer: null
-      x-code: "server.js:29427"
+      x-code: "server.js:29433"
       x-read-by: ["bot-config.html", "oi-zones.html"]
       responses:
         "200":
@@ -9143,7 +9143,7 @@ paths:
       summary: "Review of the three OI bots: executor health, config sanity, plan and forward trade record."
       description: "── The OI bots at a glance: executor health, config sanity, plan, and the forward trade record ───────────────────────────────────── GET /api/oi-bots/review — read-only. One block per bot (OI Gamma, OI-Vol): is the executor reporting, live vs paper, risk settings, open positions, zones per instrument, and the trade log summarised (n, win rate, net P&L, average R, by mode and instrument, last trades)."
       x-layer: 6
-      x-code: "server.js:29352"
+      x-code: "server.js:29358"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -9164,7 +9164,7 @@ paths:
       summary: "Per-pair day-over-day OI deltas/stability"
       description: "History + day-over-day deltas. With ?pair= → one pair's full history + deltas (the card detail + AI feed). Without → EVERY pair's latest delta in one call (the brief page renders all cards at once). Deltas computed server-side by the single `oiDeltas` brick — no client re-implementation."
       x-layer: 1
-      x-code: "server.js:28095"
+      x-code: "server.js:28101"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/oiBoard.js", "js/terminal/gammaHoloCore.js", "js/terminal/jarvisViewGammaPillar.js", "js/terminal/jarvisViewGammaTerrain.js", "kv.js", "market-view.html", "scripts/oi-time-shot.mjs", "today.html"]
       responses:
         "200":
@@ -9204,7 +9204,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Options open-interest levels"
       x-layer: 1
-      x-code: "server.js:29855"
+      x-code: "server.js:29861"
       x-cadence-hours: 48
       x-read-by: ["analytics-desk.html", "atlas.html", "js/core/engines.js", "js/core/morningSheet.js", "js/core/registry.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/impliedMove.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/morningSheetCheck.js", "js/oiConfluence.js", "js/oiLevelExport.js", "oi_recon/compare_entries.mjs", "vol-forecast-v3.html"]
       responses:
@@ -9216,7 +9216,7 @@ paths:
       summary: "OI Profile export, the paste for the OI Profile v2 indicator: walls, gamma peak, flips, expected move, gamma / vanna / volume bars. ?pair=nq (or a list, core, all); &terms=futures = CME futures price…"
       description: "GET /api/oi-profile/export?pair=nq&books=all the same paste with the walls / gamma peak of EVERY expiry bucket, not just the strongest one (the OI Lab v2 \"All lines\" button); hidden-book lines are tagged and faint GET …&terms=futures every price as the CME contract quotes it (NQ1!, GC1!, 6E1!, 6J1!); &json=1 gives JSON instead of the paste (honours terms too) Built by js/oiProfile.js: the strongest-DTE book's walls / gamma / vanna, volume, the IV smile (real strikes only), the hedging-map curves, and P(touch)/ETA per level (the same calibrated reachability as the other exports). Read-only; nothing here trades."
       x-layer: 0
-      x-code: "server.js:33229"
+      x-code: "server.js:33235"
       x-read-by: ["js/core/catalogue.js", "js/oiReplay.js", "js/serviceFlags.js", "js/terminal/gammaLivePanel.js", "js/terminal/optionsExport.js", "oi-dashboard-v2.html", "oi-profile-lines.html", "scripts/oi-profile-lines/replay.mjs"]
       responses:
         "200":
@@ -9237,7 +9237,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "OI Replay (every OI line per archived capture day, the live Profile build on all books)"
       x-layer: 3
-      x-code: "server.js:44281"
+      x-code: "server.js:44287"
       x-cadence-hours: 96
       x-read-by: ["js/core/engines.js", "js/infoMap.js", "js/infoMapDerived.js", "js/oiReplay.js", "js/terminal/oiReplayCore.js", "js/terminal/oiReplayView.js", "js/terminal/tabRegistry.js", "oi-replay.html"]
       responses:
@@ -9248,7 +9248,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Futures 1m candles for the OI Replay (NT8 bars in R2 fut_m1, laptop upload)"
       x-layer: 1
-      x-code: "server.js:44348"
+      x-code: "server.js:44354"
       x-cadence-hours: 168
       x-read-by: ["js/core/engines.js", "js/futM1.js", "js/terminal/oiReplayCore.js", "js/terminal/oiReplayView.js", "oi-replay.html"]
       responses:
@@ -9259,7 +9259,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "OI Ripple forward log: dates accumulated and plan rows per date."
       x-layer: 0
-      x-code: "server.js:29340"
+      x-code: "server.js:29346"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -9269,7 +9269,7 @@ paths:
       tags: ["no layer"]
       summary: "Rebuilds the OI Ripple shadow plan."
       x-layer: null
-      x-code: "server.js:29346"
+      x-code: "server.js:29352"
       responses:
         "200":
           description: "JSON"
@@ -9279,7 +9279,7 @@ paths:
       summary: "OI Ripple shadow plan (read-only, no bot trades it)."
       description: "Ripple shadow plan + the forward log (dates accumulated, plans per date). Read-only; no bot trades these."
       x-layer: 4
-      x-code: "server.js:29335"
+      x-code: "server.js:29341"
       x-read-by: ["js/core/catalogue.js", "js/feedCoverage.js"]
       responses:
         "200":
@@ -9289,7 +9289,7 @@ paths:
       tags: ["L1 core data"]
       summary: "The stored OI data with each instrument's gamma profile self-healed; cmdty=1 adds commodities."
       x-layer: 1
-      x-code: "server.js:29885"
+      x-code: "server.js:29891"
       x-read-by: ["cot-extremes.html", "js/core/catalogue.js", "js/core/oi.js", "js/core/registry.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/liveBook.js", "js/paperBoardsCore.js", "js/terminal/gammaHoloCore.js", "js/terminal/gammaLivePanel.js", "js/terminal/helixFetch.js", "js/terminal/ivSurfaceCore.js", "js/terminal/jarvisGammaCore.js", "js/terminal/jarvisNewViewsCore.js", "js/terminal/jarvisViewFlip.js", "js/terminal/jarvisViewGamma.js", "js/terminal/jarvisViewGammaPillar.js", "js/terminal/jarvisViewVolSurface.js", "js/terminal/optionsView.js", "js/terminal/terrainPanel.js", "js/terrainChart.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -9300,7 +9300,7 @@ paths:
       summary: "Text export of OI tiers per instrument, built from the latest vol forecast and stored OI"
       description: "grouped into zones either side of spot and ranked by DISTANCE (js/oiTiers.js). Same OI line format the indicator already parses; tier text rides in the heat/note slots, other sources are extra OI lines of unknown type (drawn grey). The block title still contains \"OI WALLS\" so the indicator reads it as its OI block — paste it INSTEAD of the OI section of the normal export, not with it (they would draw the same levels twice). Query: mode=today|full · terms=futures|spot · reach=0 (skip P(touch); default on)."
       x-layer: 0
-      x-code: "server.js:33321"
+      x-code: "server.js:33327"
       x-read-by: ["js/core/catalogue.js", "js/terminal/optionsExport.js", "oi-dashboard-v2.html"]
       responses:
         "200":
@@ -9310,7 +9310,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Options open interest today"
       x-layer: 1
-      x-code: "server.js:29749"
+      x-code: "server.js:29755"
       x-cadence-hours: 48
       x-read-by: ["atlas.html", "js/atlasPosition.js", "js/core/engines.js", "js/core/registry.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/gammaState.js", "js/globalReadInputs.js", "js/infoMap.js", "js/infoMapDerived.js", "js/oiBoard.js", "js/optionZone.js", "js/terminal/helixLiveDesk.js", "js/terminal/helixLiveView.js", "js/terminal/optionsView.js", "js/terminal/terminalTabs.js", "market-view.html", "state.html", "today.html"]
       responses:
@@ -9322,7 +9322,7 @@ paths:
       summary: "Level audit comparing OI bot and OI-Vol bot plans: shared versus single-bot levels with reasons."
       description: "One row per planned level across BOTH plans: in both / only the OI bot / only the OI-Vol bot, with the reason a level was left out, its calibrated touch odds, the regime + traded expiry each plan used, what has fired, and the open MT5 positions of each bot."
       x-layer: 4
-      x-code: "server.js:29397"
+      x-code: "server.js:29403"
       x-read-by: ["bot-config.html", "js/bot-config.js", "js/core/catalogue.js"]
       responses:
         "200":
@@ -9332,7 +9332,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "OI-Vol bot plan as a plain-text trades export."
       x-layer: 0
-      x-code: "server.js:32046"
+      x-code: "server.js:32052"
       x-read-by: ["bot-config.html", "js/bot-config.js", "js/core/catalogue.js"]
       responses:
         "200":
@@ -9343,7 +9343,7 @@ paths:
       summary: "OI-Vol bot's current zone plan from KV."
       description: "── OI-VOL bot: its own plan, and the LEVEL AUDIT against the live OI bot ─────────────────────────────────────"
       x-layer: 4
-      x-code: "server.js:29329"
+      x-code: "server.js:29335"
       x-read-by: ["bot-config.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -9353,7 +9353,7 @@ paths:
       tags: ["no layer"]
       summary: "Rebuilds the OI-Vol bot zone plan."
       x-layer: null
-      x-code: "server.js:29391"
+      x-code: "server.js:29397"
       x-read-by: ["bot-config.html"]
       responses:
         "200":
@@ -9363,7 +9363,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Whether the OI feed target is live (oi_store) or the Python store (oi_store_py)."
       x-layer: 4
-      x-code: "server.js:32130"
+      x-code: "server.js:32136"
       x-read-by: ["js/core/catalogue.js", "js/oiAutoTarget.js", "oi_recon/ingest.mjs"]
       responses:
         "200":
@@ -9372,7 +9372,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Switches the OI feed target live or back; only boolean true arms live."
       x-layer: 4
-      x-code: "server.js:32137"
+      x-code: "server.js:32143"
       x-read-by: ["js/core/catalogue.js", "js/oiAutoTarget.js", "oi_recon/ingest.mjs"]
       responses:
         "200":
@@ -9383,7 +9383,7 @@ paths:
       summary: "Re-analyses every stored pair from the OI data already in oi_store."
       description: "Writes back with a union-merge (a fresh pair wins; a pair is never dropped) and refreshes the OI-bot plan off the new store. This is also the shape an automated upload would use: push the raw chains into `oi_store`, then POST here to derive every level in one place."
       x-layer: null
-      x-code: "server.js:29447"
+      x-code: "server.js:29453"
       x-read-by: ["js/oiLevelExport.js", "js/siteSettings.js"]
       responses:
         "200":
@@ -9394,7 +9394,7 @@ paths:
       summary: "Receives the nightly OI sweep heartbeat and sends a Telegram alert on failure."
       description: "firing altogether — the machine asleep, the task disabled by a Windows update — sends nothing at all, and silence is indistinguishable from success unless the last heartbeat is recorded. So every run stamps `oi_sweep_last`, and the audit reads it to spot the nights that never reported."
       x-layer: null
-      x-code: "server.js:32159"
+      x-code: "server.js:32165"
       responses:
         "200":
           description: "JSON"
@@ -9404,7 +9404,7 @@ paths:
       summary: "Options-tab history per market: put/call OI ratio and total call/put open interest over time, from oi_history."
       description: "GET /api/options-history: the Options tab's history (owner, 2026-11-04): per market the put/call open-interest ratio, total call and put OI and the dealer gamma sign over the last ~120 archived days (weekday rows; a weekend re-save of Friday's book is dropped), plus the VIX and the 3-month VIX for the term structure. Read-only: KV oi_history and FRED."
       x-layer: 1
-      x-code: "server.js:28134"
+      x-code: "server.js:28140"
       x-read-by: ["js/core/catalogue.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/optionsView.js", "js/terminal/terminalTabs.js"]
       responses:
         "200":
@@ -9521,7 +9521,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Aggregated M1 candles for a pair at a chosen timeframe and from/to range"
       x-layer: 1
-      x-code: "server.js:42317"
+      x-code: "server.js:42323"
       x-read-by: ["js/core/catalogue.js", "pattern-lab.html"]
       parameters:
         - name: "pair"
@@ -9536,7 +9536,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Lists Pattern Lab instruments and which have precomputed results"
       x-layer: 0
-      x-code: "server.js:42310"
+      x-code: "server.js:42316"
       x-read-by: ["js/core/catalogue.js", "pattern-lab.html"]
       responses:
         "200":
@@ -9546,7 +9546,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Live OANDA candles for a pair at a chosen timeframe"
       x-layer: 1
-      x-code: "server.js:42350"
+      x-code: "server.js:42356"
       x-read-by: ["PatternBot/pattern_live_bot.mjs", "js/core/catalogue.js", "three-steps.html"]
       parameters:
         - name: "pair"
@@ -9561,7 +9561,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Pattern scan for a pair and timeframe, cached; refresh forces a rescan"
       x-layer: 3
-      x-code: "server.js:42368"
+      x-code: "server.js:42374"
       x-read-by: ["PatternBot/pattern_live_bot.mjs", "js/core/catalogue.js", "pattern-lab.html"]
       parameters:
         - name: "pair"
@@ -9576,7 +9576,7 @@ paths:
       tags: ["no layer"]
       summary: "Pivot-spike touch/SL backtest with IS/OOS split"
       x-layer: null
-      x-code: "server.js:43112"
+      x-code: "server.js:43118"
       x-read-by: ["pivot-spike-backtest.html"]
       responses:
         "200":
@@ -9586,7 +9586,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls pivot-spike job"
       x-layer: 0
-      x-code: "server.js:43142"
+      x-code: "server.js:43148"
       x-read-by: ["js/core/catalogue.js", "pivot-spike-backtest.html"]
       parameters:
         - name: "jobId"
@@ -9651,7 +9651,7 @@ paths:
       tags: ["no layer"]
       summary: "Starts an async POI-reaction backtest (entry timeframe, tolerance, confluence settings); poll status"
       x-layer: null
-      x-code: "server.js:35980"
+      x-code: "server.js:35986"
       x-read-by: ["poi-reaction-backtest.html"]
       responses:
         "200":
@@ -9661,7 +9661,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Status and progress (pairs done) or result of a POI-reaction job"
       x-layer: 0
-      x-code: "server.js:36091"
+      x-code: "server.js:36097"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -9819,7 +9819,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "The check after publishing: the newest Helix Letter as read, one quantity across every route that serves it, and a missing issue"
       x-layer: 6
-      x-code: "server.js:38952"
+      x-code: "server.js:38958"
       x-cadence-hours: 24
       x-read-by: ["js/core/engines.js", "js/jarvis/publishedCheck.js", "js/serviceFlags.js", "scripts/check_live.mjs"]
       responses:
@@ -9876,7 +9876,7 @@ paths:
       summary: "Lists R2 bucket object keys under a prefix"
       description: "List R2 bucket contents under a prefix — useful to confirm which M1 parquets are uploaded"
       x-layer: 3
-      x-code: "server.js:42727"
+      x-code: "server.js:42733"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -9886,7 +9886,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Range calls"
       x-layer: 4
-      x-code: "server.js:25800"
+      x-code: "server.js:25806"
       x-cadence-hours: 72
       x-read-by: ["js/core/engines.js", "js/serviceFlags.js"]
       responses:
@@ -9988,7 +9988,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Today’s computed confluence levels artifact from KV"
       x-layer: 4
-      x-code: "server.js:27468"
+      x-code: "server.js:27474"
       x-read-by: ["js/core/catalogue.js", "js/core/intradayLevels.js", "js/core/registry.js", "level-scenarios.html"]
       responses:
         "200":
@@ -9998,7 +9998,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Returns stored OI levels for a date per instrument"
       x-layer: 4
-      x-code: "server.js:27569"
+      x-code: "server.js:27575"
       x-read-by: ["js/core/catalogue.js", "range-zones.html"]
       responses:
         "200":
@@ -10008,7 +10008,7 @@ paths:
       summary: "Saves manually-pasted OI levels for an instrument/date into KV"
       description: "Store the day's OI levels for an instrument. Accumulates by date (history is built going forward — never wipes prior days). Body: {instrument, text, date?}."
       x-layer: 4
-      x-code: "server.js:27546"
+      x-code: "server.js:27552"
       x-read-by: ["js/core/catalogue.js", "range-zones.html"]
       responses:
         "200":
@@ -10019,7 +10019,7 @@ paths:
       summary: "Forward-test audit: trade log vs OI levels, expectancy stats"
       description: "The forward-test audit: join the accumulated trade log against the per-date OI artifact → tagged-vs-untagged expectancy, per OI type, + round-number independence."
       x-layer: 4
-      x-code: "server.js:29706"
+      x-code: "server.js:29712"
       x-read-by: ["js/core/catalogue.js", "range-zones.html"]
       responses:
         "200":
@@ -10030,7 +10030,7 @@ paths:
       summary: "Pulls OI analyser data into today’s forward-test OI slot"
       description: "On-demand: pull the analyser's OI into today's forward-test slot now."
       x-layer: null
-      x-code: "server.js:27788"
+      x-code: "server.js:27794"
       x-read-by: ["range-zones.html"]
       responses:
         "200":
@@ -10040,7 +10040,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Frozen per-instrument fade/follow/skip policy plan from KV"
       x-layer: 4
-      x-code: "server.js:27405"
+      x-code: "server.js:27411"
       x-read-by: ["bot-config.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -10050,7 +10050,7 @@ paths:
       tags: ["no layer"]
       summary: "Async recompute of today’s structural confluence levels into KV"
       x-layer: null
-      x-code: "server.js:27463"
+      x-code: "server.js:27469"
       x-read-by: ["range-zones.html"]
       responses:
         "200":
@@ -10060,7 +10060,7 @@ paths:
       tags: ["no layer"]
       summary: "Async refresh of per-instrument range-line policy plan into KV"
       x-layer: null
-      x-code: "server.js:27400"
+      x-code: "server.js:27406"
       x-read-by: ["bot-config.html"]
       responses:
         "200":
@@ -10071,7 +10071,7 @@ paths:
       summary: "Joins live bot status, plan and confluence into tradeable zones"
       description: "Range-line ZONES — today's tradeable zones per pair for the range-zones page: joins the live bot status (ladders + price), the frozen plan (fade/follow/skip) and the confluence artifact (which sources make a zone stronger). Pure join in js/rangeLineZones.js; this just reads KV + resolves pip."
       x-layer: 4
-      x-code: "server.js:27497"
+      x-code: "server.js:27503"
       x-read-by: ["js/core/catalogue.js", "js/core/registry.js", "range-zones.html"]
       responses:
         "200":
@@ -10081,7 +10081,7 @@ paths:
       tags: ["no layer"]
       summary: "Learns fade/follow/skip per (line×approach) cell, triple-barrier exit"
       x-layer: null
-      x-code: "server.js:40593"
+      x-code: "server.js:40599"
       x-read-by: ["js/rangeLineAnalyser.js", "range-line-strategy.html"]
       responses:
         "200":
@@ -10091,7 +10091,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls range-line job"
       x-layer: 0
-      x-code: "server.js:40771"
+      x-code: "server.js:40777"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -10186,7 +10186,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Latest rates series with levels and changes over several horizons, refreshed every six hours."
       x-layer: 1
-      x-code: "server.js:25042"
+      x-code: "server.js:25048"
       x-read-by: ["desk-terminal.html", "js/core/catalogue.js", "js/core/usOfficial.js", "js/dataCatalogueCore.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/marketBoards.js", "js/replayVizCore.js", "js/terminal/liveFigures.js", "js/terminal/ratesBoardCore.js", "js/terminal/replayViz.js", "js/terminal/terminalTabs.js", "rates.html", "scripts/validate/daily_check.mjs"]
       responses:
         "200":
@@ -10196,7 +10196,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Rates board"
       x-layer: 3
-      x-code: "server.js:25064"
+      x-code: "server.js:25070"
       x-cadence-hours: 48
       x-read-by: ["js/core/engines.js", "js/core/registry.js", "js/core/yield2y.js", "js/dataFeeds.js", "js/fedPathYieldsCore.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/broadcastPanels.js", "js/terminal/fedPathYieldsView.js", "js/terminal/helixFactCheckCore.js", "js/terminal/ratesBoardCore.js", "js/terminal/ratesBoardView.js", "js/terminal/terminalTabs.js", "scripts/validate/daily_check.mjs"]
       responses:
@@ -10297,7 +10297,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Regime"
       x-layer: 3
-      x-code: "server.js:25008"
+      x-code: "server.js:25014"
       x-cadence-hours: 72
       x-read-by: ["atlas.html", "desk-terminal.html", "js/atlasPosition.js", "js/core/countryRegime.js", "js/core/engines.js", "js/core/macroRegime.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/replayVizCore.js", "js/terminal/tabsPlain.js", "regime.html", "today.html"]
       responses:
@@ -10328,7 +10328,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls the regime-log backfill job"
       x-layer: 0
-      x-code: "server.js:43035"
+      x-code: "server.js:43041"
       x-read-by: ["js/core/catalogue.js", "regime-viewer.html"]
       parameters:
         - name: "jobId"
@@ -10343,7 +10343,7 @@ paths:
       tags: ["no layer"]
       summary: "Async job wrapper: parses regime bot logs, writes to KV"
       x-layer: null
-      x-code: "server.js:42985"
+      x-code: "server.js:42991"
       x-read-by: ["regime-viewer.html"]
       responses:
         "200":
@@ -10373,7 +10373,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Merged R2 + local-KV regime records/events for a pair"
       x-layer: 1
-      x-code: "server.js:43046"
+      x-code: "server.js:43052"
       x-read-by: ["_worker.js", "js/core/catalogue.js", "regime-viewer.html"]
       responses:
         "200":
@@ -10384,7 +10384,7 @@ paths:
       summary: "Uploads local regime-history JSON to R2 (local-only tool)"
       description: "Export local data/regime_history JSON files to R2 (run once to seed history). POST /api/regime-history-export → { uploaded: N, results: [...] }"
       x-layer: null
-      x-code: "server.js:43081"
+      x-code: "server.js:43087"
       responses:
         "200":
           description: "JSON"
@@ -10434,7 +10434,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Past releases of one economic event for a country (country and event required), with surprise history."
       x-layer: 3
-      x-code: "server.js:26384"
+      x-code: "server.js:26390"
       x-read-by: ["js/core/catalogue.js", "js/core/registry.js", "js/core/surpriseZ.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixLetter.js", "js/jarvis/helixPodcast.js", "js/jarvis/helixPodcastLookback.js", "js/jarvis/helixPodcastShows.js", "js/jarvis/helixWeekCore.js", "js/releaseHistory.js", "js/terminal/calendarDrillsView.js", "js/terminal/ecoGridView.js", "scripts/helix_podcast_script.mjs", "scripts/validate/daily_check.mjs"]
       responses:
         "200":
@@ -10485,7 +10485,7 @@ paths:
       summary: "Live post-release moves, study backfill and summary by release family; n and pack options"
       description: "GET /api/release-reactions?n=30[&pack=1]: the live reactions, the study backfill and the summary by family and regime"
       x-layer: 3
-      x-code: "server.js:39114"
+      x-code: "server.js:39120"
       x-read-by: ["js/core/catalogue.js", "js/core/eventCalendar.js", "js/dataFeeds.js", "js/helixBundle.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixPodcast.js", "js/jarvis/helixPodcastCore.js", "js/jarvis/helixPodcastData.js", "js/jarvis/helixPodcastLookback.js", "js/jarvis/helixPodcastShows.js", "js/jarvis/publishedCheck.js", "js/jarvis/releaseSnapCore.js", "js/newsletterTermV2.js", "js/releasesBoardCore.js", "js/serviceFlags.js", "js/terminal/dayAheadCore.js", "js/terminal/decisionCardCore.js", "js/terminal/eveningCore.js", "js/terminal/jarvisViewDayAhead.js", "js/terminal/reactionPanel.js", "js/terminal/recordBoardCore.js", "js/terminal/recordBoardView.js", "js/terminal/traderReadView.js", "js/terminal/worldBoards.js"]
       responses:
         "200":
@@ -10495,7 +10495,7 @@ paths:
       tags: ["no layer"]
       summary: "Manually runs the release-reaction measurement tick"
       x-layer: null
-      x-code: "server.js:39130"
+      x-code: "server.js:39136"
       responses:
         "200":
           description: "JSON"
@@ -10526,7 +10526,7 @@ paths:
       summary: "Last high-impact releases read live with surprise versus consensus and z-score; n limits rows"
       description: "GET /api/release-surprises?n=30: the last high-impact prints read live, with the surprise and the playbook"
       x-layer: 3
-      x-code: "server.js:38621"
+      x-code: "server.js:38627"
       x-read-by: ["js/core/catalogue.js", "js/core/registry.js", "js/core/surpriseZ.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/publishedCheck.js", "js/serviceFlags.js", "js/terminal/ecoGridCore.js", "js/terminal/terminalTabs.js"]
       responses:
         "200":
@@ -11410,7 +11410,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Risk flags"
       x-layer: 3
-      x-code: "server.js:24760"
+      x-code: "server.js:24766"
       x-cadence-hours: 72
       x-read-by: ["atlas.html", "js/core/engines.js", "js/core/registry.js", "js/core/riskLead.js", "js/core/riskState.js", "js/core/stateRisk.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/broadcastPanels.js", "js/terminal/flagsView.js", "js/terminal/panelGuidesCore.js", "today.html"]
       responses:
@@ -11494,7 +11494,7 @@ paths:
       summary: "User’s free-text scratchpad notes from KV"
       description: "index.html scratchpad modal — free-text personal notes, synced via KV so they follow the user across browsers/devices (same pattern as /api/nav-layout)."
       x-layer: 0
-      x-code: "server.js:32242"
+      x-code: "server.js:32248"
       x-read-by: ["js/core/catalogue.js", "js/deskAccess.js", "js/scratchpad.js"]
       responses:
         "200":
@@ -11503,7 +11503,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Saves the user’s free-text scratchpad notes to KV"
       x-layer: 0
-      x-code: "server.js:32248"
+      x-code: "server.js:32254"
       x-read-by: ["js/core/catalogue.js", "js/deskAccess.js", "js/scratchpad.js"]
       responses:
         "200":
@@ -11524,7 +11524,7 @@ paths:
       summary: "Every background job: on/off flag, what decided it, and measured"
       description: "of the workload. Read it after a day of uptime, sort by totalMs, and the expensive jobs name themselves. GET /api/services?on=1 to list only what is running."
       x-layer: 0
-      x-code: "server.js:43748"
+      x-code: "server.js:43754"
       x-read-by: ["js/anonGate.js", "js/core/catalogue.js", "js/deskAccess.js", "js/processMemory.js", "js/serviceFlags.js", "js/serviceStats.js", "js/terminal/jarvisCore.js", "js/terminal/jarvisView.js", "kv.js"]
       responses:
         "200":
@@ -11675,7 +11675,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Session-research dashboard summary JSON exported by SessionResearch"
       x-layer: 0
-      x-code: "server.js:37296"
+      x-code: "server.js:37302"
       x-read-by: ["js/core/catalogue.js", "js/serviceFlags.js", "today.html"]
       responses:
         "200":
@@ -11685,7 +11685,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Pre-computed Asia/London/NY session-consumption stats"
       x-layer: 0
-      x-code: "server.js:35291"
+      x-code: "server.js:35297"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/sessionStats.js", "today.html"]
       responses:
         "200":
@@ -11695,7 +11695,7 @@ paths:
       tags: ["no layer"]
       summary: "Triggers background recompute of session-consumption stats"
       x-layer: null
-      x-code: "server.js:35302"
+      x-code: "server.js:35308"
       responses:
         "200":
           description: "JSON"
@@ -11735,7 +11735,7 @@ paths:
       summary: "Sends a test Telegram alert using the Signal Copier config."
       description: "Signal Copier's copy of the telegram-test route above."
       x-layer: null
-      x-code: "server.js:28990"
+      x-code: "server.js:28996"
       x-read-by: ["js/bot-config.js"]
       responses:
         "200":
@@ -11746,7 +11746,7 @@ paths:
       summary: "Signal Copier closed-trade log for a date range, each joined to the signal it copied."
       description: "Signal Copier trade log: closed trades from the durable trade_hist buckets (same source as Trade History, like /api/fib-atlas-bot/trade-log), each joined to the signal it copied — his entry vs our fill (slip_r, + = worse) and our R vs the outcome record's R."
       x-layer: 4
-      x-code: "server.js:29005"
+      x-code: "server.js:29011"
       x-read-by: ["js/bot-config.js", "js/core/catalogue.js"]
       responses:
         "200":
@@ -11757,7 +11757,7 @@ paths:
       summary: "Signal journal: today's level touches with odds and outcomes, open positions, closed trades and calibration of stated odds"
       description: "GET /api/signal-journal → the Journal panel on daily-plan.html: today's touches (odds, outcomes), open yield-spread trades, closed trades, and the forward calibration of every stated odds type so far."
       x-layer: 0
-      x-code: "server.js:32894"
+      x-code: "server.js:32900"
       x-read-by: ["daily-plan.html", "js/core/catalogue.js", "js/serviceFlags.js", "js/yieldSpreadLive.js"]
       responses:
         "200":
@@ -11768,7 +11768,7 @@ paths:
       summary: "Per bank, how its speakers sound against its last statement, plus scored speeches of the last 14 days"
       description: "GET /api/speech-drift: per bank, how its speakers sound against its last statement, and the scored speeches of the last 14 days"
       x-layer: 3
-      x-code: "server.js:38451"
+      x-code: "server.js:38457"
       x-read-by: ["js/core/catalogue.js", "js/core/cbLanguage.js", "js/core/registry.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/serviceFlags.js"]
       responses:
         "200":
@@ -11848,7 +11848,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Spread profile report from the built-in per-instrument spread table."
       x-layer: 0
-      x-code: "server.js:26445"
+      x-code: "server.js:26451"
       x-read-by: ["daily-plan.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/serviceFlags.js"]
       responses:
         "200":
@@ -11858,7 +11858,7 @@ paths:
       tags: ["L1 core data"]
       summary: "LIVE dealing spread for many instruments in ONE OANDA call, 20s cached. Batched sibling of _worker.js's single-symbol /api/spread, which is uncached and unusable on a 25-instrument board"
       x-layer: 1
-      x-code: "server.js:26404"
+      x-code: "server.js:26410"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/volStateEngine.js", "today.html"]
       responses:
         "200":
@@ -11975,7 +11975,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Swing map for an instrument (default GOLD) with live price attached outside the cache"
       x-layer: 4
-      x-code: "server.js:44494"
+      x-code: "server.js:44500"
       x-read-by: ["forecast-path.html", "js/core/catalogue.js", "js/pathSources.js", "js/terminal/optionsView.js", "js/terminal/terminalTabs.js", "scripts/path-replay-shot.mjs", "swing-map.html"]
       responses:
         "200":
@@ -11995,7 +11995,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Swing-walk tracking record for an instrument (default GOLD), cached 30 minutes"
       x-layer: 6
-      x-code: "server.js:44439"
+      x-code: "server.js:44445"
       x-read-by: ["js/core/catalogue.js", "swing-map.html"]
       responses:
         "200":
@@ -12316,7 +12316,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Last completed TDE backfill report"
       x-layer: 0
-      x-code: "server.js:43994"
+      x-code: "server.js:44000"
       x-read-by: ["js/core/catalogue.js", "trade-decision-engine.html"]
       responses:
         "200":
@@ -12326,7 +12326,7 @@ paths:
       tags: ["no layer"]
       summary: "Replays M1 history through decide() to build labeled log"
       x-layer: null
-      x-code: "server.js:43977"
+      x-code: "server.js:43983"
       x-read-by: ["trade-decision-engine.html"]
       responses:
         "200":
@@ -12336,7 +12336,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls TDE backfill job"
       x-layer: 0
-      x-code: "server.js:43986"
+      x-code: "server.js:43992"
       x-read-by: ["js/core/catalogue.js", "trade-decision-engine.html"]
       parameters:
         - name: "jobId"
@@ -12351,7 +12351,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "TDE runtime config (backfill schedule, gap-fill flag)"
       x-layer: 0
-      x-code: "server.js:44098"
+      x-code: "server.js:44104"
       x-read-by: ["js/core/catalogue.js", "trade-decision-engine.html"]
       responses:
         "200":
@@ -12360,7 +12360,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Updates TDE runtime config in KV"
       x-layer: 0
-      x-code: "server.js:44102"
+      x-code: "server.js:44108"
       x-read-by: ["js/core/catalogue.js", "trade-decision-engine.html"]
       responses:
         "200":
@@ -12371,7 +12371,7 @@ paths:
       summary: "Fast-loop per-event go/skip/size score for a pair+price touch"
       description: "The bot-facing endpoint — pair + price is enough, the engine sorts the rest: { pair, price?, action?, direction?, approach_sigma?, own_level?, intraday?, mode? } intraday (optional bot override): { rangeUsed, posInRange, vwapDistSigma, approachSigma } — fresher than the snapshot's slow-loop block if you have it."
       x-layer: null
-      x-code: "server.js:43202"
+      x-code: "server.js:43208"
       x-read-by: ["today.html", "trade-cards.html", "trade-decision-engine.html", "upcoming-trades.html"]
       responses:
         "200":
@@ -12381,7 +12381,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Model version, weights, calibration flag, snapshot summary"
       x-layer: 0
-      x-code: "server.js:43836"
+      x-code: "server.js:43842"
       x-read-by: ["continuation-fade-ticker.html", "js/core/catalogue.js", "trade-cards.html", "trade-decision-engine.html", "upcoming-trades.html"]
       responses:
         "200":
@@ -12391,7 +12391,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Recent logged decide() calls/results"
       x-layer: 0
-      x-code: "server.js:43735"
+      x-code: "server.js:43741"
       x-read-by: ["js/core/catalogue.js", "trade-decision-engine.html"]
       responses:
         "200":
@@ -12401,7 +12401,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Last computed macro-verdict result"
       x-layer: 4
-      x-code: "server.js:44067"
+      x-code: "server.js:44073"
       x-read-by: ["js/core/catalogue.js", "trade-decision-engine.html"]
       responses:
         "200":
@@ -12411,7 +12411,7 @@ paths:
       tags: ["no layer"]
       summary: "Computes macro-alignment bucket + ablation verdict"
       x-layer: null
-      x-code: "server.js:44058"
+      x-code: "server.js:44064"
       x-read-by: ["trade-decision-engine.html"]
       responses:
         "200":
@@ -12422,7 +12422,7 @@ paths:
       summary: "Runs the slow loop (OANDA+macro) to rebuild snapshot(s)"
       description: "Slow-loop refresh (OANDA + Finnhub) — { pair } or { pairs: [...] }"
       x-layer: null
-      x-code: "server.js:43721"
+      x-code: "server.js:43727"
       x-read-by: ["js/deskDataQuality.js", "today.html", "trade-cards.html", "trade-decision-engine.html", "upcoming-trades.html"]
       responses:
         "200":
@@ -12432,7 +12432,7 @@ paths:
       tags: ["no layer"]
       summary: "Shadow-scores every open bot position read-only, logs for calibration"
       x-layer: null
-      x-code: "server.js:43402"
+      x-code: "server.js:43408"
       x-read-by: ["bot-config.html"]
       responses:
         "200":
@@ -12443,7 +12443,7 @@ paths:
       summary: "Reads the durable shadow-scoring book, optionally by ticket ids"
       description: "Read the shadow book (optionally a subset by ?ids=a,b,c) — the audit joins it."
       x-layer: 6
-      x-code: "server.js:43551"
+      x-code: "server.js:43557"
       x-read-by: ["bot-config.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -12454,7 +12454,7 @@ paths:
       summary: "Inspects a pair’s cached feature snapshot (regime, zones, staleness)"
       description: "Snapshot inspection (staleness, regime, zones) — ?mode=synthetic for the demo path"
       x-layer: 4
-      x-code: "server.js:43561"
+      x-code: "server.js:43567"
       x-read-by: ["js/core/catalogue.js", "today.html", "trade-cards.html", "trade-decision-engine.html", "upcoming-trades.html"]
       parameters:
         - name: "pair"
@@ -12469,7 +12469,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "One call per tick: continuation vs fade probabilities, zone quality, confidence and WATCHING/APPROACHING/TESTING/CONFIRMED state at the live price"
       x-layer: 4
-      x-code: "server.js:43253"
+      x-code: "server.js:43259"
       x-read-by: ["continuation-fade-ticker.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -12602,7 +12602,7 @@ paths:
       tags: ["L1 core data"]
       summary: "Upcoming US Treasury auctions from TreasuryDirect"
       x-layer: 1
-      x-code: "server.js:38316"
+      x-code: "server.js:38322"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/dataFeeds.js", "js/feedCoverage.js", "js/infoMap.js", "js/infoMapDerived.js"]
       responses:
         "200":
@@ -12682,7 +12682,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Diversified time-series-momentum trend-following backtest, broad basket"
       x-layer: 3
-      x-code: "server.js:27108"
+      x-code: "server.js:27114"
       x-read-by: ["js/core/catalogue.js", "trend.html"]
       responses:
         "200":
@@ -12771,7 +12771,7 @@ paths:
       summary: "Full stats (Sharpe, equity curves, by regime/dow/session) for latest backtest"
       description: "Latest cached backtest results"
       x-layer: 3
-      x-code: "server.js:35474"
+      x-code: "server.js:35480"
       x-read-by: ["js/core/catalogue.js", "vol-backtest.html"]
       responses:
         "200":
@@ -12806,7 +12806,7 @@ paths:
       tags: ["L1 core data"]
       summary: "M1 candles for a pair/date range (chart rendering)"
       x-layer: 1
-      x-code: "server.js:42275"
+      x-code: "server.js:42281"
       x-read-by: ["analysis/m1_archive_gap_audit.mjs", "analysis/vote_atlas_live_trade_validation.mjs", "analysis/vote_atlas_this_week_drift_audit.mjs", "asia-range-backtest.html", "backtest-viewer.html", "forecaster-backtest.html", "gold-zones.html", "js/core/catalogue.js", "multi-spread-sleeve.html", "range-fib-backtest.html", "regime-backtest.html", "regime-viewer.html", "system-backtest.html", "trend-flip-backtest.html", "vol-backtest.html"]
       parameters:
         - name: "pair"
@@ -12822,7 +12822,7 @@ paths:
       summary: "Env vars, R2 connectivity and OANDA connectivity diagnostic"
       description: "OWNER ONLY (2026-12-05): this report shows the OANDA account id and the R2 address, and it is registered before the global login check, so it was open to anyone on the internet. Same owner test as _ownerOnly (_srIsOwner); anyone else gets a 403 and nothing else."
       x-layer: 3
-      x-code: "server.js:36625"
+      x-code: "server.js:36631"
       x-read-by: ["forecaster-backtest.html", "js/core/catalogue.js", "regime-backtest.html"]
       responses:
         "200":
@@ -12832,7 +12832,7 @@ paths:
       tags: ["no layer"]
       summary: "Job-queued level-hit analysis across instruments"
       x-layer: null
-      x-code: "server.js:40501"
+      x-code: "server.js:40507"
       x-read-by: ["vol-backtest.html"]
       responses:
         "200":
@@ -12842,7 +12842,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls level-analysis job"
       x-layer: 0
-      x-code: "server.js:40544"
+      x-code: "server.js:40550"
       x-read-by: ["js/core/catalogue.js", "vol-backtest.html"]
       parameters:
         - name: "jobId"
@@ -12858,7 +12858,7 @@ paths:
       summary: "How many M1 parquet pairs are cached locally + Drive IDs"
       description: "Report M1 cache status and Drive IDs for download instructions"
       x-layer: 0
-      x-code: "server.js:36614"
+      x-code: "server.js:36620"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -12868,7 +12868,7 @@ paths:
       tags: ["no layer"]
       summary: "Async daily vol-range backtest job with strategy/SL/regime options"
       x-layer: null
-      x-code: "server.js:35752"
+      x-code: "server.js:35758"
       x-read-by: ["vol-backtest.html"]
       responses:
         "200":
@@ -12878,7 +12878,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls vol-backtest job"
       x-layer: 0
-      x-code: "server.js:35844"
+      x-code: "server.js:35850"
       x-read-by: ["js/core/catalogue.js", "vol-backtest.html"]
       parameters:
         - name: "jobId"
@@ -12893,7 +12893,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Every filled trade (cached) for the Backtest Viewer"
       x-layer: 3
-      x-code: "server.js:35689"
+      x-code: "server.js:35695"
       x-read-by: ["backtest-viewer.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -12924,7 +12924,7 @@ paths:
       summary: "Vol forecast"
       description: "{ ok, session_date, session_label, computed_at, instruments: { GOLD, EURUSD, NQ }, meta } ?line=site: the same forecast as a page should SHOW it, on the line it was made with (js/core/rangeLine.js). Without it: the stored record as made, which the bots, the integrity checks and the registered shadows read. The two are one and the same object while the range-line switch is off."
       x-layer: 3
-      x-code: "server.js:27079"
+      x-code: "server.js:27085"
       x-cadence-hours: 48
       x-read-by: ["atlas.html", "bot-config.html", "daily-plan.html", "drift.html", "js/core/engines.js", "js/core/rangeLine.js", "js/core/volForecast.js", "js/dataFeeds.js", "js/deskEvidence.js", "js/feedCoverage.js", "js/helixBundle.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/morningSheetCheck.js", "js/levels.js", "js/main.js", "js/newsletterTermV2.js", "js/state.js", "js/terminal/broadcastHeadline.js", "js/terminal/levelEngineCore.js", "js/terminal/levelEngineView.js", "js/terminal/reachCore.js", "level-scenarios.html", "live-range-shadow.html", "live-range.html", "position-sizer.html", "scripts/data_integrity.mjs", "today.html", "vol-forecast-v3.html"]
       responses:
@@ -12960,7 +12960,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Latest stored forecast-quality research (skill, bias, recalibration)"
       x-layer: 3
-      x-code: "server.js:37229"
+      x-code: "server.js:37235"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-research.html", "vol-forecast-v3.html", "vol-research-book.html"]
       responses:
         "200":
@@ -12970,7 +12970,7 @@ paths:
       tags: ["no layer"]
       summary: "Async walk-forward evaluation of the forecast itself per instrument"
       x-layer: null
-      x-code: "server.js:37642"
+      x-code: "server.js:37648"
       x-read-by: ["vol-forecast-research.html"]
       responses:
         "200":
@@ -12980,7 +12980,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls the vol-forecast-research job"
       x-layer: 0
-      x-code: "server.js:37777"
+      x-code: "server.js:37783"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-research.html"]
       parameters:
         - name: "jobId"
@@ -12996,7 +12996,7 @@ paths:
       summary: "Lists all stored daily forecast archive entries"
       description: "Archive index — list of all stored daily forecasts (compact, one read from KV). GET /api/vol-forecast/archive"
       x-layer: 3
-      x-code: "server.js:33803"
+      x-code: "server.js:33809"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13007,7 +13007,7 @@ paths:
       summary: "Stored daily forecast for a given date"
       description: "Archive — retrieve a stored daily forecast from KV by date (path param). GET /api/vol-forecast/archive/:date (date = YYYY-MM-DD)"
       x-layer: 3
-      x-code: "server.js:33815"
+      x-code: "server.js:33821"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       parameters:
         - name: "date"
@@ -13023,7 +13023,7 @@ paths:
       summary: "Plain-text export of a past date’s stored forecast"
       description: "Archive plain-text export — same format as the ⬇ Export button but for a past date. GET /api/vol-forecast/archive/:date/export"
       x-layer: 0
-      x-code: "server.js:33846"
+      x-code: "server.js:33852"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "date"
@@ -13039,7 +13039,7 @@ paths:
       summary: "Plain-text export of every stored forecast concatenated"
       description: "Bulk archive export — returns every stored forecast as plain text in one response. GET /api/vol-forecast/archive/bulk-export"
       x-layer: 0
-      x-code: "server.js:33860"
+      x-code: "server.js:33866"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -13060,7 +13060,7 @@ paths:
       tags: ["no layer"]
       summary: "Session audit — retrieve a saved end-of-day session snapshot from KV. GET /api/vol-forecast/audit/:date (date = YYYY-MM-DD, defaults to today)"
       x-layer: null
-      x-code: "server.js:34465"
+      x-code: "server.js:34471"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "date"
@@ -13086,7 +13086,7 @@ paths:
       summary: "Query-param alias to fetch a stored forecast by date"
       description: "Historical forecast by date — query param version used by vol-forecast.html nav. GET /api/vol-forecast/by-date?date=YYYY-MM-DD"
       x-layer: 3
-      x-code: "server.js:33830"
+      x-code: "server.js:33836"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13096,7 +13096,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Close-to-close HV σ reproducing COG’s method per index"
       x-layer: 3
-      x-code: "server.js:39599"
+      x-code: "server.js:39605"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13106,7 +13106,7 @@ paths:
       tags: ["L6 views and records"]
       summary: "Compares cc-HV lookback windows vs stored COG vol"
       x-layer: 6
-      x-code: "server.js:39618"
+      x-code: "server.js:39624"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13116,7 +13116,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Forge walk-forward out-of-sample vol forecasts for one date, for comparison with the live engine"
       x-layer: 3
-      x-code: "server.js:34426"
+      x-code: "server.js:34432"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       parameters:
         - name: "date"
@@ -13132,7 +13132,7 @@ paths:
       summary: "Forge comparison for one pair across a date range (pair, from, to), day by day"
       description: "cope over multiple days\" view `compare-forge/:date` can't answer (it's a single-date lookup). Same static export, same zero-risk-to-live-KV separation as the endpoint above; just a different slice of the same file. GET /api/vol-forecast/compare-forge/range?pair=gold&from=2024-01-01&to=2024-06-01"
       x-layer: 3
-      x-code: "server.js:34441"
+      x-code: "server.js:34447"
       x-read-by: ["forecast-range-timeline.html", "js/core/catalogue.js"]
       responses:
         "200":
@@ -13143,7 +13143,7 @@ paths:
       summary: "Side-by-side our forecast vs saved reference + shadow estimators"
       description: "GET /api/vol-forecast/compare/:date — our archived forecast vs saved reference side-by-side Includes GARCH and Yang-Zhang shadow columns so both estimators can be compared to reference."
       x-layer: 3
-      x-code: "server.js:34312"
+      x-code: "server.js:34318"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       parameters:
         - name: "date"
@@ -13158,7 +13158,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Stored event-vs-range-expansion study (FOMC/NFP/CPI)"
       x-layer: 3
-      x-code: "server.js:34968"
+      x-code: "server.js:34974"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/helixBundle.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13168,7 +13168,7 @@ paths:
       tags: ["no layer"]
       summary: "Triggers background recompute of event vol-impact study"
       x-layer: null
-      x-code: "server.js:34976"
+      x-code: "server.js:34982"
       x-read-by: ["vol-forecast-v3.html"]
       responses:
         "200":
@@ -13179,7 +13179,7 @@ paths:
       summary: "Plain-text export of the latest forecast"
       description: "Plain-text forecast export — same format as the ⬇ Export button on the dashboard."
       x-layer: 0
-      x-code: "server.js:33210"
+      x-code: "server.js:33216"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -13190,7 +13190,7 @@ paths:
       summary: "Extended text export: vol percentile, O-H/O-L legs, weekly/monthly ranges"
       description: "Extended forecast export — vol percentile, O-H/O-L legs, weekly and monthly ranges."
       x-layer: 0
-      x-code: "server.js:34503"
+      x-code: "server.js:34509"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -13201,7 +13201,7 @@ paths:
       summary: "Last 5 computed forecast sessions"
       description: "History — last 5 computed sessions, newest first."
       x-layer: 3
-      x-code: "server.js:27087"
+      x-code: "server.js:27093"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13211,7 +13211,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Stored per-level historical hit-rate/reach-time results"
       x-layer: 3
-      x-code: "server.js:34992"
+      x-code: "server.js:34998"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/helixBundle.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13221,7 +13221,7 @@ paths:
       tags: ["no layer"]
       summary: "Triggers background backfill computation of level hit rates"
       x-layer: null
-      x-code: "server.js:35042"
+      x-code: "server.js:35048"
       x-read-by: ["vol-forecast-v3.html"]
       responses:
         "200":
@@ -13232,7 +13232,7 @@ paths:
       summary: "Downloadable plain-text daily hit-rate log"
       description: "TXT export of per-day hit log — same ──── NAME ──── style as forecast exports"
       x-layer: 0
-      x-code: "server.js:35002"
+      x-code: "server.js:35008"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13242,7 +13242,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Cached per-instrument vol-forecast intelligence summary built from the latest forecast"
       x-layer: 3
-      x-code: "server.js:33598"
+      x-code: "server.js:33604"
       x-read-by: ["js/core/catalogue.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/volStateEngine.js", "today.html", "vol-forecast-v3.html", "volatility-intelligence.html"]
       responses:
         "200":
@@ -13253,7 +13253,7 @@ paths:
       summary: "Per-instrument hourly volatility profile"
       description: "── Intraday vol profile ────────────────────────────────────────────────────── Extracts per-instrument hourly profile from the session-stats payload. Requires session stats to have been computed (includes hourly key from the updated _computeStats() in sessionStats.js)."
       x-layer: 0
-      x-code: "server.js:34880"
+      x-code: "server.js:34886"
       x-read-by: ["js/core/catalogue.js", "js/terminal/dayAheadCore.js", "js/terminal/jarvisModBroadcast.js", "js/terminal/jarvisViewDayAhead.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13263,7 +13263,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Plain-text IV ladder export built from the latest forecast."
       x-layer: 0
-      x-code: "server.js:32433"
+      x-code: "server.js:32439"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13273,7 +13273,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Plain-text IV-adjusted daily ladder export built from the latest forecast."
       x-layer: 0
-      x-code: "server.js:32496"
+      x-code: "server.js:32502"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13284,7 +13284,7 @@ paths:
       summary: "IV-adjusted daily ladders as JSON for the v3 chart; instruments without usable IV are absent."
       description: "GET /api/vol-forecast/ivadj-ladder/json — the same IV-adjusted daily ladders as the export above, as JSON, for the v3 chart's \"Forecast · IV-adjusted\" view. Instruments without a usable IV are absent (the chart then draws the plain ladder and says so)."
       x-layer: 3
-      x-code: "server.js:32519"
+      x-code: "server.js:32525"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13295,7 +13295,7 @@ paths:
       summary: "JSON view of the latest daily, weekly and monthly vol-forecast ladders per instrument"
       description: "JSON view of the same ladder, for the charts and any downstream consumer."
       x-layer: 3
-      x-code: "server.js:33194"
+      x-code: "server.js:33200"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -13366,7 +13366,7 @@ paths:
       summary: "Plain-text forecast ladder export for daily, weekly, monthly or weekly_rev horizon."
       description: "the page fetches it rather than rendering its own copy, which is what stops the browser and the server from quietly disagreeing the way the old Export / Calibrated / Export-v2 / Extended builders did. GET /api/vol-forecast/ladder/export?horizon=daily|weekly|monthly|weekly_rev[&session=1]"
       x-layer: 0
-      x-code: "server.js:32385"
+      x-code: "server.js:32391"
       x-read-by: ["js/bot-config.js", "js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13377,7 +13377,7 @@ paths:
       summary: "Frozen period-start ladder for the chart's weekly or monthly modes (kind=weekly|monthly)"
       description: "Deliberately UNCONDITIONED on events (eventTag null -> x1.0). A weekly or monthly envelope conditioned on one day's calendar would be claiming something it cannot support, and the archive has no historical event record to do it properly. GET /api/vol-forecast/ladder/frozen?kind=weekly|monthly"
       x-layer: 3
-      x-code: "server.js:33152"
+      x-code: "server.js:33158"
       x-read-by: ["js/core/catalogue.js", "js/ladderPathStats.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13388,7 +13388,7 @@ paths:
       summary: "Conditional rung chain — P(reach next rung | reached this one), per instrument and side, re-expressed from the ladder's own walk-forward OOS exceedance rates (no second backtest, so it cannot drift f…"
       description: "the fit (js/ladderPathStats.js explains why the conditional is exact). Static from the fitted params — no forecast state needed, so it answers even before the first refresh. GET /api/vol-forecast/ladder/path-stats[?instrument=EURUSD][&horizon=daily]"
       x-layer: 3
-      x-code: "server.js:32344"
+      x-code: "server.js:32350"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13399,7 +13399,7 @@ paths:
       summary: "Level-proximity alert config + dedicated-bot status"
       description: "Config: GET status, POST save, (levels/threshold/cooldown/pairs)."
       x-layer: 0
-      x-code: "server.js:41228"
+      x-code: "server.js:41234"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13408,7 +13408,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Saves level-proximity alert config"
       x-layer: 0
-      x-code: "server.js:41236"
+      x-code: "server.js:41242"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13419,7 +13419,7 @@ paths:
       summary: "Previews the vol-forecast level-alert Telegram text without needing Telegram configured"
       description: "demoing/inspecting the alert copy (e.g. from the Upcoming Trades dashboard) and for local dev where no bot is configured. ?pair=eurusd restricts to one instrument; ?thresholdMult=N widens the per-pair pip threshold (default 1×) so a preview can force a look even when live price isn't currently near a level."
       x-layer: 0
-      x-code: "server.js:41172"
+      x-code: "server.js:41178"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -13430,7 +13430,7 @@ paths:
       summary: "Manually triggers one level-proximity alert scan cycle"
       description: "Manual scan trigger (also runs automatically on the loop below)."
       x-layer: null
-      x-code: "server.js:41281"
+      x-code: "server.js:41287"
       x-read-by: ["vol-forecast-v3.html"]
       responses:
         "200":
@@ -13440,7 +13440,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Removes dedicated vol-level-alert Telegram bot credentials"
       x-layer: 0
-      x-code: "server.js:41267"
+      x-code: "server.js:41273"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13450,7 +13450,7 @@ paths:
       summary: "Whether dedicated vol-level-alert Telegram bot is configured"
       description: "Dedicated bot creds: GET status / POST save / DELETE."
       x-layer: 0
-      x-code: "server.js:41255"
+      x-code: "server.js:41261"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13459,7 +13459,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Saves dedicated vol-level-alert Telegram bot token/chatId"
       x-layer: 0
-      x-code: "server.js:41259"
+      x-code: "server.js:41265"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13469,7 +13469,7 @@ paths:
       tags: ["no layer"]
       summary: "Sends test message via dedicated vol-level-alert bot"
       x-layer: null
-      x-code: "server.js:41271"
+      x-code: "server.js:41277"
       x-read-by: ["vol-forecast-v3.html"]
       responses:
         "200":
@@ -13480,7 +13480,7 @@ paths:
       summary: "Per-instrument historical hit rates + median reach time per level"
       description: "── Levels hit history ──────────────────────────────────────────────────────── Reads stored session audits and computes per-instrument, per-level hit rates and median reach times. Used by the strategy model / levels history panel. GET /api/vol-forecast/levels-history?days=90"
       x-layer: 4
-      x-code: "server.js:34794"
+      x-code: "server.js:34800"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -13491,7 +13491,7 @@ paths:
       summary: "Intraday live session status vs forecast"
       description: "Live session status — intraday tracking (actual OHLC vs forecast). Fetches today's current/latest daily bar from Oanda and computes consumed range, directional bias, shape, and outlook per instrument."
       x-layer: 3
-      x-code: "server.js:33528"
+      x-code: "server.js:33534"
       x-read-by: ["js/core/catalogue.js", "js/core/ccyStrength.js", "js/levels.js", "js/terminal/helixScoreCore.js", "js/terminal/jarvisCandles.js", "js/terminal/jarvisCcyCore.js", "js/terminal/jarvisMarkets.js", "js/terminal/jarvisModMarkets.js", "js/terminal/jarvisNewViewsCore.js", "js/terminal/jarvisSessionCore.js", "js/terminal/jarvisView.js", "js/terminal/jarvisViewBoard.js", "js/terminal/jarvisViewBook.js", "js/terminal/jarvisViewCcy.js", "js/terminal/jarvisViewDaySoFar.js", "js/terminal/jarvisViewFlip.js", "js/terminal/jarvisViewNet.js", "js/terminal/jarvisViewRangeUsed.js", "js/terminal/jarvisViewSession.js", "js/terminal/jarvisViewWx.js"]
       responses:
         "200":
@@ -13502,7 +13502,7 @@ paths:
       summary: "Plain-text export of the live session status"
       description: "Plain-text live session export — same format as the ⬇ Session button on the dashboard."
       x-layer: 0
-      x-code: "server.js:33789"
+      x-code: "server.js:33795"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -13512,7 +13512,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Plain-text persistence-adjusted ladder export built from the latest forecast."
       x-layer: 0
-      x-code: "server.js:32567"
+      x-code: "server.js:32573"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -13522,7 +13522,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Persistence-adjusted forecast ladders as JSON."
       x-layer: 3
-      x-code: "server.js:32611"
+      x-code: "server.js:32617"
       x-read-by: ["daily-plan.html", "decision-lab.html", "js/core/catalogue.js", "js/core/morningSheet.js", "js/core/rangeLine.js", "js/hedgingPlan.js", "js/howMuch.js", "js/jarvis/forecastCheck.js", "js/jarvis/morningSheetCheck.js", "js/lastGoodCloses.js", "js/terminal/levelEngineView.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13533,7 +13533,7 @@ paths:
       summary: "Dumps all stored COG reference forecasts, keyed by date, as one JSON"
       description: "GET /api/vol-forecast/reference-dump — every stored COG reference date parsed to { date: { INST: { vol, hl_med, hl_75, oc_med, oc_75 } } }. Feeds an offline test of candidate σ adjustments against COG's actual published numbers (the analysis runs on local price history; only COG's values need to come from KV)."
       x-layer: 3
-      x-code: "server.js:33916"
+      x-code: "server.js:33922"
       x-read-by: ["cog-replay.html", "cog-standalone/server.js", "js/core/catalogue.js"]
       responses:
         "200":
@@ -13544,7 +13544,7 @@ paths:
       summary: "Saved external reference forecast for a date"
       description: "GET /api/vol-forecast/reference/:date"
       x-layer: 3
-      x-code: "server.js:33899"
+      x-code: "server.js:33905"
       x-read-by: ["cog-replay.html", "cog-standalone/server.js", "js/core/catalogue.js", "vol-forecast-v3.html"]
       parameters:
         - name: "date"
@@ -13559,7 +13559,7 @@ paths:
       summary: "Saves a pasted external (COG) reference forecast for a date"
       description: "Reference data store — save/retrieve the external reference forecast for a date. POST /api/vol-forecast/reference/:date body: { text: \"...raw paste...\" }"
       x-layer: 3
-      x-code: "server.js:33880"
+      x-code: "server.js:33886"
       x-read-by: ["cog-replay.html", "cog-standalone/server.js", "js/core/catalogue.js", "vol-forecast-v3.html"]
       parameters:
         - name: "date"
@@ -13595,7 +13595,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Live/historical session status alias for v2 dashboard"
       x-layer: 0
-      x-code: "server.js:33558"
+      x-code: "server.js:33564"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/core/rangeLine.js", "js/core/rangeUsed.js", "js/feedCoverage.js", "js/globalReadCore.js", "js/helixBundle.js", "js/terminal/jarvisView.js", "today.html", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13606,7 +13606,7 @@ paths:
       summary: "Pre-computed session consumption stats"
       description: "Session-stats aliases used by vol-forecast-v3.html."
       x-layer: 0
-      x-code: "server.js:33768"
+      x-code: "server.js:33774"
       x-read-by: ["js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13616,7 +13616,7 @@ paths:
       tags: ["no layer"]
       summary: "Triggers background recompute of session consumption stats"
       x-layer: null
-      x-code: "server.js:33777"
+      x-code: "server.js:33783"
       x-read-by: ["vol-forecast-v3.html"]
       responses:
         "200":
@@ -13626,7 +13626,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Week-to-date range consumption + directional bias vs forecast"
       x-layer: 3
-      x-code: "server.js:34772"
+      x-code: "server.js:34778"
       x-read-by: ["atlas.html", "js/core/catalogue.js", "js/feedCoverage.js", "today.html", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13636,7 +13636,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Plain-text export of the weekly range tracker status"
       x-layer: 0
-      x-code: "server.js:34780"
+      x-code: "server.js:34786"
       x-read-by: ["js/core/catalogue.js"]
       responses:
         "200":
@@ -13646,7 +13646,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "Text export of confluence zones (Fib/pivots/levels)"
       x-layer: 4
-      x-code: "server.js:33424"
+      x-code: "server.js:33430"
       x-read-by: ["js/core/catalogue.js", "js/terminal/optionsExport.js", "oi-dashboard-v2.html", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13656,7 +13656,7 @@ paths:
       tags: ["no layer"]
       summary: "Races 8 σ-forecasters vs next-day realized vol (QLIKE/MZ), OOS"
       x-layer: null
-      x-code: "server.js:39666"
+      x-code: "server.js:39672"
       x-read-by: ["vol-horse-race.html"]
       responses:
         "200":
@@ -13666,7 +13666,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls vol-horse-race job"
       x-layer: 0
-      x-code: "server.js:39702"
+      x-code: "server.js:39708"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "jobId"
@@ -13727,7 +13727,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Returns the volatility-bot’s current KV plan"
       x-layer: 3
-      x-code: "server.js:27194"
+      x-code: "server.js:27200"
       x-read-by: ["bot-config.html", "js/core/catalogue.js", "vol-forecast-v3.html"]
       responses:
         "200":
@@ -13738,7 +13738,7 @@ paths:
       summary: "Chains gap-fill → dataset refresh → book rebuild → plan refresh"
       description: "Manual one-click trigger (mirrors the monthly schedule). Registered here, BEFORE the /api/* catch-all, so it isn't swallowed by the worker proxy."
       x-layer: null
-      x-code: "server.js:27262"
+      x-code: "server.js:27268"
       x-read-by: ["js/caps.js"]
       responses:
         "200":
@@ -13748,7 +13748,7 @@ paths:
       tags: ["no layer"]
       summary: "Recomputes + writes the volatility-bot’s daily KV plan"
       x-layer: null
-      x-code: "server.js:27190"
+      x-code: "server.js:27196"
       x-read-by: ["bot-config.html"]
       responses:
         "200":
@@ -13758,7 +13758,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Today’s session M1 candles for one pair (chart modal)"
       x-layer: 0
-      x-code: "server.js:27289"
+      x-code: "server.js:27295"
       x-read-by: ["js/bot-config.js", "js/core/catalogue.js"]
       parameters:
         - name: "pair"
@@ -13906,7 +13906,7 @@ paths:
       summary: "Full stats (by instrument/level/regime/velocity/fill-day) for latest weekly backtest"
       description: "Latest cached weekly backtest results"
       x-layer: 3
-      x-code: "server.js:36845"
+      x-code: "server.js:36851"
       x-read-by: ["expected-moves.html", "forecast-blend.html", "forecast-path.html", "js/core/catalogue.js", "weekly-vol-backtest.html"]
       responses:
         "200":
@@ -13916,7 +13916,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "OANDA D1 candles for a pair/date-range (cone chart viewer)"
       x-layer: 3
-      x-code: "server.js:39917"
+      x-code: "server.js:39923"
       x-read-by: ["forecast-path.html", "js/core/catalogue.js"]
       parameters:
         - name: "pair"
@@ -13931,7 +13931,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Paginated OANDA M15 candles for a pair/date-range"
       x-layer: 3
-      x-code: "server.js:39969"
+      x-code: "server.js:39975"
       x-read-by: ["js/core/catalogue.js", "weekly-vol-backtest.html"]
       parameters:
         - name: "pair"
@@ -13946,7 +13946,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Paginated OANDA M5 candles for a pair/date-range"
       x-layer: 3
-      x-code: "server.js:39970"
+      x-code: "server.js:39976"
       x-read-by: ["js/core/catalogue.js"]
       parameters:
         - name: "pair"
@@ -13961,7 +13961,7 @@ paths:
       tags: ["no layer"]
       summary: "Async weekly-horizon backtest job with strategy/exit/filter options"
       x-layer: null
-      x-code: "server.js:37066"
+      x-code: "server.js:37072"
       x-read-by: ["weekly-vol-backtest.html"]
       responses:
         "200":
@@ -13971,7 +13971,7 @@ paths:
       tags: ["L0 ops (not analysis)"]
       summary: "Polls weekly-vol-backtest job"
       x-layer: 0
-      x-code: "server.js:37187"
+      x-code: "server.js:37193"
       x-read-by: ["js/core/catalogue.js", "weekly-vol-backtest.html"]
       parameters:
         - name: "jobId"
@@ -13986,7 +13986,7 @@ paths:
       tags: ["L4 decisions"]
       summary: "The week, scored"
       x-layer: 4
-      x-code: "server.js:25650"
+      x-code: "server.js:25656"
       x-cadence-hours: 72
       x-read-by: ["js/core/engines.js", "js/dataFeeds.js", "js/infoMap.js", "js/infoMapDerived.js", "js/jarvis/helixConsistency.js", "js/jarvis/helixWeekCore.js", "js/jarvis/publishedCheck.js", "js/terminal/helixWeek.fixtures.mjs", "js/terminal/tabRegistry.js", "js/terminal/weekLine.js", "today.html", "weekmap.html"]
       responses:
@@ -13997,7 +13997,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Wider market board"
       x-layer: 3
-      x-code: "server.js:25545"
+      x-code: "server.js:25551"
       x-cadence-hours: 72
       x-read-by: ["js/core/engines.js", "js/dataFeeds.js", "js/helixBundle.js", "js/infoMap.js", "js/infoMapDerived.js", "today.html"]
       responses:
@@ -14008,7 +14008,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "World monitor"
       x-layer: 3
-      x-code: "server.js:39236"
+      x-code: "server.js:39242"
       x-cadence-hours: 72
       x-read-by: ["js/core/engines.js", "js/core/yield2y.js", "js/infoMap.js", "js/infoMapDerived.js", "js/terminal/dollarView.js", "js/terminal/marketsPlain.js", "js/terminal/movedWhyCore.js", "js/terminal/worldBoards.js", "js/terminal/worldMonitorCore.js", "js/terminal/worldMonitorView.js"]
       responses:
@@ -14158,7 +14158,7 @@ paths:
       tags: ["L3 derived engines"]
       summary: "Returns the yield-spread bot’s current KV plan"
       x-layer: 3
-      x-code: "server.js:27221"
+      x-code: "server.js:27227"
       x-read-by: ["bot-config.html", "js/core/catalogue.js", "js/outlookEngine.js", "js/yieldSpreadLive.js", "today.html"]
       responses:
         "200":
@@ -14168,7 +14168,7 @@ paths:
       tags: ["no layer"]
       summary: "Recomputes + writes the yield-spread bot’s KV plan"
       x-layer: null
-      x-code: "server.js:27216"
+      x-code: "server.js:27222"
       x-read-by: ["bot-config.html", "js/bot-config.js"]
       responses:
         "200":
@@ -14215,7 +14215,7 @@ paths:
       summary: "Stored 2-year yield series per currency with source status; refresh=1 refetches."
       description: "GET /api/yield2y: the stored 2y series with each currency's source status; ?refresh=1 refetches first."
       x-layer: 3
-      x-code: "server.js:30887"
+      x-code: "server.js:30893"
       x-read-by: ["js/core/catalogue.js", "js/core/registry.js", "js/core/yield2y.js", "js/dataFeeds.js", "js/serviceFlags.js"]
       responses:
         "200":

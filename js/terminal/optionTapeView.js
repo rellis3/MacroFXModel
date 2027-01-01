@@ -14,8 +14,31 @@ export function attachTape({ host, win = window, store = null, getJson, now = ()
   const save = () => { try { store?.setItem(KEY, JSON.stringify(cfg)); } catch { /* private window */ } };
   const today = () => C.nyDate(now()), raw = new Map(), mk = () => C.MARKETS[cfg.mkt], days = () => C.daysTo(today(), mk().first);   // raw: day -> minutes[], of the chosen market
   let on = false, dead = false, day = null, d = null, at = -1, follow = true, play = null, busy = false, err = '', width = 0, heat = false, G = null, searched = false;
-  host.innerHTML = '<div class="tp-head"></div><div class="tp-tiles od-tiles"></div><div class="tp-stage"><canvas class="tp-heat" aria-hidden="true"></canvas><div class="tp-over"></div></div><div class="tp-foot"></div>';
-  const $ = s => host.querySelector(s), head = $('.tp-head'), tiles = $('.tp-tiles'), stage = $('.tp-stage'), cv = $('.tp-heat'), over = $('.tp-over'), foot = $('.tp-foot');
+  host.innerHTML = '<div class="tp-head"></div><div class="tp-am"></div><div class="tp-tiles od-tiles"></div><div class="tp-stage"><canvas class="tp-heat" aria-hidden="true"></canvas><div class="tp-over"></div></div><div class="tp-foot"></div>';
+  const $ = s => host.querySelector(s), head = $('.tp-head'), amEl = $('.tp-am'), tiles = $('.tp-tiles'), stage = $('.tp-stage'), cv = $('.tp-heat'), over = $('.tp-over'), foot = $('.tp-foot');
+
+  // the biggest strikes as read before the open (js/optionMorning.js): fixed once New York opens, so only a reading taken before then is asked for again
+  const am = new Map(), amKey = x => `${cfg.mkt}|${x}`;
+  async function morning(x) {
+    const k = amKey(x), h = am.get(k); if (!x || dead || (h && !(x === today() && C.nyMin(h.at) < C.OPEN + 1 && now() - h.at > 9 * 60e3))) return;
+    try { const j = await getJson(`/api/fop-intraday?sym=${cfg.mkt}&date=${x}&view=morning`); if (j?.ok) { am.set(k, { at: now(), m: j.morning ?? null }); if (!dead) paint(); } } catch { /* the day itself still shows */ }
+  }
+  const mornings = () => { const t = today(); for (const x of new Set([days().includes(t) ? t : null, day])) morning(x); };
+  function amHtml() {
+    const t = today(), pts = (x, px) => `${Math.abs(x.K - px).toFixed(0)} points ${x.K < px ? 'below' : 'above'}`;
+    const line = x => {
+      const h = am.get(amKey(x)); if (!h) return '';
+      const m = h.m; if (!m) return x === t && C.nyMin(now()) < C.OPEN ? `<p><b>Before the open, ${esc(dayName(x))}:</b> no reading yet. They are taken every 15 minutes from 07:00 London.</p>` : '';
+      const at1 = (cp, s) => (s ? `most ${cp === 'P' ? 'puts below' : 'calls above'} price at <b class="${cp === 'P' ? 'dn' : 'up'}">${C.strike(s.K)}</b> (${s.oi.toLocaleString('en-GB')} contracts held, ${pts(s, m.px)})` : '');
+      const parts = x === day && d ? [['P', m.put, 'puts'], ['C', m.call, 'calls']].map(([cp, s, w]) => {
+        const g = C.split(d, at, cp, s); if (!g) return s && !d.strikes.some(k => k.K === s.K) ? `${C.strike(s.K)} ${w}: price never came near enough to record.` : '';
+        return `${C.strike(s.K)} ${w}: ${C.money(g.start)} then, up to ${C.money(g.now)} at ${C.ldClock(d.t[at])}. ${g.move >= 0 ? 'Price and time added' : 'Price and time took away'} ${C.money(Math.abs(g.move))}; trading since then up to ${C.money(g.traded)}.`;
+      }).filter(Boolean) : [];
+      return `<p><b>Before the open, ${esc(dayName(x))}:</b> ${[at1('P', m.put), at1('C', m.call)].filter(Boolean).join('; ')}.${m.ratio ? ` ${m.ratio >= 1 ? `Puts ${m.ratio.toFixed(1)}× calls` : `Calls ${(1 / m.ratio).toFixed(1)}× puts`}.` : ''} <span class="muted">Price ${C.ldClock(m.t - C.DELAY_MS)} London.</span></p>${parts.length ? `<p class="muted">${parts.join(' ')}</p>` : ''}`;
+    };
+    const s = [...new Set([days().includes(t) ? t : null, day])].filter(Boolean).map(line).join('');
+    return s && `${s}<p class="muted">A map of where hedging sits, not a forecast: whether price goes to these strikes more than anywhere else as far away is being tested from 4 January 2027.</p>`;
+  }
 
   async function load(want, { quiet = false } = {}) {
     if (busy || dead) return;
@@ -32,7 +55,7 @@ export function attachTape({ host, win = window, store = null, getJson, now = ()
       }
       searched = true;
     } catch (e) { if (!quiet) err = e.message; }   // a failed refresh keeps what is shown; the age line says when it is old
-    busy = false; if (!dead) rebuild(!quiet);
+    busy = false; if (!dead) { rebuild(!quiet); mornings(); }
   }
   function rebuild(jump = false) {
     const ms = d?.t[at]; d = day && !err ? C.buildTape(raw.get(day), { basis: cfg.basis, mult: mk().mult }) : null; heat = false;
@@ -96,8 +119,9 @@ export function attachTape({ host, win = window, store = null, getJson, now = ()
     }).join('');
     const lv = (x, cls, name) => (x ? `<line class="tp-lv ${cls}" x1="0" x2="${pathW}" y1="${Y(x.K).toFixed(1)}" y2="${Y(x.K).toFixed(1)}"/><text class="tp-lvt ${cls}" x="3" y="${(Y(x.K) - 4).toFixed(1)}">${name} ${C.strike(x.K)}</text>` : '');
     const same = tp && tc && tp.K === tc.K, gaps = C.holes(d).filter(g => g.i < at).map(g => `<rect class="tp-hole" x="${X(g.a).toFixed(1)}" y="${top}" width="${(X(g.b) - X(g.a)).toFixed(1)}" height="${H}"><title>Not recorded ${C.ldClock(g.a)} to ${C.ldClock(g.b)}</title></rect>`).join('');
+    const m = am.get(amKey(day))?.m, amLine = (s, cls, w) => { if (!s) return ''; const y = Y(s.K); return y < top || y > top + H ? '' : `<line class="tp-aml ${cls}" x1="0" x2="${pathW}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="tp-lvt ${cls}" x="${pathW - 3}" y="${(y + 11).toFixed(1)}" text-anchor="end">${G.narrow ? "" : "before open: "}${w} ${C.strike(s.K)}</text>`; };
     return `<svg width="${W}" height="${H + top + 18}" role="img" aria-label="Where the day's ${esc(mk().name)} options trading has built, by strike and minute, with the price"><rect class="tp-cover" x="${(nowX + 1.5).toFixed(1)}" y="0" width="${Math.max(0, pathW - nowX).toFixed(1)}" height="${H + top}"/>${hours(top, H, true)}${gaps}
-${same ? lv(tp, 'g', 'most of both') : lv(tc, 'c', 'most calls') + lv(tp, 'p', 'most puts')}<path class="tp-pxb" d="${pathOf(d.px, Y)}"/><path class="tp-px" d="${pathOf(d.px, Y)}"/>
+${same ? lv(tp, 'g', 'most of both') : lv(tc, 'c', 'most calls') + lv(tp, 'p', 'most puts')}${m ? amLine(m.put, 'p', 'puts') + amLine(m.call, 'c', 'calls') : ''}<path class="tp-pxb" d="${pathOf(d.px, Y)}"/><path class="tp-px" d="${pathOf(d.px, Y)}"/>
 <text x="4" y="12">${esc(mk().name)} future</text><text x="${mid - 5}" y="12" text-anchor="end">${fl ? 'sold' : 'calls'}</text><text x="${mid + 5}" y="12">${fl ? 'bought' : 'puts'}</text><line class="tp-ax" x1="${mid}" x2="${mid}" y1="${top}" y2="${top + H}"/>${rows}
 <line class="tp-now" x1="0" x2="${W}" y1="${Y(px).toFixed(1)}" y2="${Y(px).toFixed(1)}"/><circle class="tp-dot" cx="${nowX.toFixed(1)}" cy="${Y(px).toFixed(1)}" r="4"/></svg>`;
   }
@@ -129,7 +153,7 @@ ${same ? lv(tp, 'g', 'most of both') : lv(tc, 'c', 'most calls') + lv(tp, 'p', '
   }
   function paint() {
     if (dead) return;
-    drawHead();
+    drawHead(); amEl.innerHTML = amHtml();
     if (!d) {
       cv.style.display = 'none'; tiles.innerHTML = ''; foot.innerHTML = '';
       over.innerHTML = err ? `<p class="muted">The recording did not load: ${esc(err)}. <button type="button" class="btn" data-tp-retry>Try again</button></p>`
@@ -166,7 +190,7 @@ ${same ? lv(tp, 'g', 'most of both') : lv(tc, 'c', 'most calls') + lv(tp, 'p', '
   const ro = win.ResizeObserver ? new win.ResizeObserver(() => { const w = Math.floor(stage.clientWidth); if (w > 0 && Math.abs(w - width) > 2) { width = w; heat = false; if (d) paint(); } }) : null;
   ro?.observe(stage);
   const seen = () => on && !doc.hidden && host.offsetParent !== null;   // another tab of the terminal, or another window: nothing is fetched
-  const timer = win.setInterval(() => { const c = C.nyMin(now()); if (seen() && follow && !play && day === today() && c >= C.OPEN && c < C.CLOSE + 30) load(day, { quiet: true }); }, EVERY);
+  const timer = win.setInterval(() => { const c = C.nyMin(now()); if (seen() && follow && !play && day === today() && c >= C.OPEN && c < C.CLOSE + 30) load(day, { quiet: true }); else if (seen() && searched && !busy && c < C.OPEN) mornings(); }, EVERY);
   return {
     /** Called whenever the section opens or closes: nothing is fetched until it is first seen. */
     show(v) {

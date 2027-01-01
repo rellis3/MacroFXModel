@@ -324,6 +324,7 @@
   },
   {
    "title": "Every contract ends at spot",
+   "motion": "futures-meet-spot",
    "w": 800,
    "h": 450,
    "steps": [
@@ -574,6 +575,7 @@
   },
   {
    "title": "The roll, and the usual mistake",
+   "motion": "the-roll",
    "w": 800,
    "h": 450,
    "steps": [
@@ -681,6 +683,7 @@
   },
   {
    "title": "The false gap in a backtest",
+   "motion": "glued-chart",
    "w": 800,
    "h": 450,
    "steps": [

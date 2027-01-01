@@ -1354,6 +1354,7 @@
   },
   {
    "title": "Ten friends with umbrellas",
+   "motion": "ten-umbrellas",
    "w": 800,
    "h": 450,
    "steps": [

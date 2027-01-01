@@ -9,10 +9,12 @@ export const BEHIND = new Set(['lagging', 'stale', 'dead']);
 export function dueNow(rows, tries, able, now) {
   return (rows ?? []).filter(r => BEHIND.has(r.state) && able.has(r.id)).filter(r => { const t = tries[r.id]; return !t || now - t.at >= WAITS[Math.min(t.n - 1, WAITS.length - 1)]; }).map(r => r.id);
 }
+/** Caches a restart emptied that nobody has asked for yet: filled once the server has settled, so their age is known without waiting for a visitor. warm = the ids that have a job. */
+export function emptyNow(rows, tries, warm, now, afterMin = 10) { return (rows ?? []).filter(r => r.state === 'unknown' && r.waiting && (r.bootMin ?? 0) >= afterMin && warm.has(r.id)).filter(r => { const t = tries[r.id]; return !t || now - t.at >= WAITS[Math.min(t.n - 1, WAITS.length - 1)]; }).map(r => r.id); }
 /** After a try: counted against the date the feed held then, so a feed that moved on starts afresh. */
 export function tried(tries, id, last, now, error = null) { const t = tries[id]; return { ...tries, [id]: { n: t && t.last === last ? t.n + 1 : 1, at: now, last, error } }; }
 /** Feeds that are current again are forgotten. */
-export function settled(tries, rows) { const bad = new Set((rows ?? []).filter(r => BEHIND.has(r.state)).map(r => r.id)); return Object.fromEntries(Object.entries(tries).filter(([id]) => bad.has(id))); }
+export function settled(tries, rows) { const bad = new Set((rows ?? []).filter(r => BEHIND.has(r.state) || r.state === 'unknown').map(r => r.id)); return Object.fromEntries(Object.entries(tries).filter(([id]) => bad.has(id))); }
 const hm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
 /** The rows with what was done added to each old one's reason. instead = { [id]: 'what the pages use meanwhile' }. */
 export function withNotes(rows, tries, instead = {}) {
