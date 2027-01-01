@@ -352,6 +352,15 @@ export function latestDueSlot(now, londonDate, londonMs) {
   return due.length ? Math.max(...due) : null;
 }
 
+/**
+ * A store whose US yield came from the fallback (the Treasury's own file failed) owes another build an hour later, whatever the slot: on 1 Jan 2027 a fixed source still left every US yield
+ * a day old until 18:30, because the whole curve waits for this store's newest day (server.js _ustBefore).
+ */
+export function owesRetry(store, now, { gapMs = 55 * 60_000 } = {}) {
+  const at = Date.parse(store?.generatedAt ?? ''), us = store?.byCcy?.USD;
+  return Number.isFinite(at) && now - at >= gapMs && !!us && (us.ok === false || us.via === 'fred');
+}
+
 const getUs = (fetchImpl, url, { accept, ms = 45_000 } = {}) => usFetch(url, { as: 'text', timeoutMs: ms, headers: { 'User-Agent': BROWSER_UA, ...(accept ? { Accept: accept } : {}) },
   fetchImpl: fetchImpl === fetch ? undefined : fetchImpl, label: s => `HTTP ${s}` });
 

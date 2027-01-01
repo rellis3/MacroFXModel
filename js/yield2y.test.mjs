@@ -163,11 +163,19 @@ await ok('build slots (London): 05:30, 18:30, 21:40, 23:40 on weekdays, 23:40 on
 await ok('server wiring: the tick builds on the slot rule, the swing book\'s midnight issue catches up a missed late build before it reads the store, and passes the proxy as bars', () => {
   const src = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
   const tick = src.slice(src.indexOf('async function _y2Tick()'), src.indexOf("svcInterval('yield2y'"));
-  assert.match(tick, /_y2DueSlot\(Date\.now\(\), _dpLondonDate, _bsLondonMs\)/); assert.match(tick, /Date\.parse\(cur\.generatedAt\) >= due\) return/);
+  assert.match(tick, /_y2DueSlot\(Date\.now\(\), _dpLondonDate, _bsLondonMs\)/); assert.match(tick, /Date\.parse\(cur\.generatedAt\) >= due && !_y2OwesRetry\(cur, Date\.now\(\)\)\) return/);
+  assert.match(src, /function _ustMovedOn\(\) \{ _rates\.at = 0; _drillBundle\.at = 0;/);
   assert.match(src, /svcInterval\('yield2y', \(\) => _y2Tick\(\)/);                                           // the registered service, no new timer
   const mid = src.slice(src.indexOf('async function _swingBookMidnightTick()'), src.indexOf("svcInterval('swingBookMidnight'"));
   assert.ok(mid.indexOf('_y2Tick()') > 0 && mid.indexOf('_y2Tick()') < mid.indexOf('_sbBuild(date, now)'), 'the y2 catch-up runs before the issue is built');
   const hist = src.slice(src.indexOf('async function _sbHistory()'), src.indexOf('async function _sbBuild('));
   assert.match(hist, /bars\[sym\] = Y2\.proxyBars\(px\.points\)/); assert.match(hist, /filter\(s => s === sym\)\.length !== 1/);   // only a slot one currency alone uses
+});
+await ok('a US yield that came from the fallback owes another build an hour later; the Treasury\'s own does not', async () => {
+  const { owesRetry } = await import('./yield2y.js'), now = Date.parse('2027-01-01T08:30:00Z'), at = (iso, USD) => ({ generatedAt: iso, byCcy: { USD } });
+  assert.equal(owesRetry(at('2027-01-01T05:35:00Z', { ok: true, via: 'fred', treasuryError: 'HTTP 404' }), now), true);
+  assert.equal(owesRetry(at('2027-01-01T08:00:00Z', { ok: true, via: 'fred', treasuryError: 'HTTP 404' }), now), false);   // tried half an hour ago
+  assert.equal(owesRetry(at('2027-01-01T05:35:00Z', { ok: true, via: 'treasury+fred' }), now), false);
+  assert.equal(owesRetry(null, now), false);
 });
 console.log(`yield2y: ${n} tests passed`);

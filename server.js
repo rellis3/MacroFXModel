@@ -509,7 +509,7 @@ import { INSTRUMENTS as _DL_INSTRUMENTS, HORIZONS as _DL_HORIZONS, closesFromCan
 import { RESEARCH as _DL_RESEARCH, volFlags as _dlVolFlags, FX_CARRY_EUR_OFFSET as _DL_EUR_OFFSET, FX_CARRY_MAX_AGE_DAYS as _DL_RATE_MAX_AGE_DAYS } from './js/directionResearch.js';
 import { SAMEDAY_INSTRUMENTS as _BS_INSTRUMENTS, SAMEDAY_TARGETS as _BS_TARGETS, issueSameDay as _bsIssue, outcomeSameDay as _bsOutcome, summariseSameDay as _bsSummarise, midAt as _bsMidAt, sigmaDay as _bsSigmaDay, londonMs as _bsLondonMs, targetEndMs as _bsEndMs, isWeekday as _bsIsWeekday, MID_LOOKBACK_MS as _BS_LOOKBACK } from './js/directionLedger.js';   // bias-scoreboard same-day rows (forge/BIAS_SCOREBOARD_PREREG.md)
 import { buildBiasRecord as _beBuild, marketView as _beMarket, fillPolicyFallback as _beFillPolicy, WD_VERSION as _BE_WD_VERSION } from './js/biasEngine.js';   // bias engine v1 (plans/BIAS_ENGINE_SPEC.md)
-import { YIELD2Y_KV as _Y2_KV, buildYield2yPayload as _y2Payload, yieldWeekChange as _y2Week, latestDueSlot as _y2DueSlot } from './js/yield2y.js';   // 2y government yields: the bias engine's policy fallback
+import { YIELD2Y_KV as _Y2_KV, buildYield2yPayload as _y2Payload, yieldWeekChange as _y2Week, latestDueSlot as _y2DueSlot, owesRetry as _y2OwesRetry } from './js/yield2y.js';   // 2y government yields: the bias engine's policy fallback
 import { biasEngine as _bsBiasEngine, h4Trend as _bsH4Trend, deskRating as _bsDeskRating, deskCcy as _bsDeskCcy, maxSignals as _bsMaxSignals, surpriseRule as _bsSurpriseRule, fundabias as _bsFundabias, FUNDABIAS_ENABLED as _BS_FUNDABIAS_ON, processAi as _bsProcessAi, processSystem as _bsProcessSystem, instOfMarket as _bsInstOf, DESK_NAME as _BS_DESK_NAME } from './js/biasForecasters.js';
 import { PROCESS_MARKETS as _DBP_MARKETS, OANDA as _DBP_OANDA, buildLayers as _dbpLayers, buildPack as _dbpPack, historyFor as _dbpHistory, runProcessAi as _dbpAi, finishCard as _dbpFinish, dayRecord as _dbpDay, PROCESS_VERSION as _DBP_VERSION } from './js/deskBiasProcess.js';   // Desk Bias Process (plans/DESK_BIAS_PROCESS_SPEC.md)
 // Bias Engine V2's frozen identity, as its stored records carry it (the engine and its compute were removed 2026-12-05; V2 was off
@@ -26603,7 +26603,7 @@ async function _ustBefore() {
   const today = _dpLondonDate(Date.now()), end = (await _y2Read().catch(() => null))?.byCcy?.USD?.last?.date;
   return end && Date.parse(today) - Date.parse(end) <= 6 * 864e5 ? new Date(Date.parse(`${end}T12:00:00Z`) + 864e5).toISOString().slice(0, 10) : today;      // a y2 store that has stopped must not hold the rest back
 }
-function _ustMovedOn() { _rates.at = 0; _rrdCache = { at: 0, body: null }; delete _mb.yields; delete _mb.worldmon; _vixTopUp().catch(e => console.warn('[FRED] top-up after a new Treasury day:', e.message)); }
+function _ustMovedOn() { _rates.at = 0; _drillBundle.at = 0; _rrdCache = { at: 0, body: null }; delete _mb.yields; delete _mb.worldmon; _vixTopUp().catch(e => console.warn('[FRED] top-up after a new Treasury day:', e.message)); }
 async function _vixNewest(id, rows) {
   if (!rows?.length) return rows;
   const ust = _UST_FRED[id];      // the US yields: the Treasury's own newer prints, the rule _vixTopUp applies to the history cache (site review, 2026-12-27)
@@ -33276,14 +33276,14 @@ function _y2Build() {
 /** The stored payload, rebuilt first when it is missing or older than 20 hours (a failed rebuild falls back to what is stored). */
 async function _y2Ensure(maxAgeMs = 20 * 3600e3) {
   const cur = await _y2Read();
-  if (cur && Date.now() - Date.parse(cur.generatedAt ?? 0) < maxAgeMs) return cur;
+  if (cur && Date.now() - Date.parse(cur.generatedAt ?? 0) < maxAgeMs && !_y2OwesRetry(cur, Date.now())) return cur;
   try { return await _y2Build(); } catch (e) { console.warn('[yield2y]', e.message); return cur; }
 }
 async function _y2Tick() {
   const due = _y2DueSlot(Date.now(), _dpLondonDate, _bsLondonMs);   // the newest slot at or before now: 05:30, 18:30, 21:40, 23:40 (late slot on Sunday too)
   if (due == null) return;
   const cur = await _y2Read();
-  if (cur?.generatedAt && Date.parse(cur.generatedAt) >= due) return;   // once per slot
+  if (cur?.generatedAt && Date.parse(cur.generatedAt) >= due && !_y2OwesRetry(cur, Date.now())) return;   // once per slot, and hourly while the US yield is the fallback's
   await _y2Build();
 }
 svcInterval('yield2y', () => _y2Tick().catch(e => console.error('[yield2y]', e.message)), 15 * 60_000);
