@@ -937,7 +937,7 @@
      ]
     },
     {
-     "say": "In between, when everyone is growing nicely, it's usually weak. Draw that and you get a smile.",
+     "say": "In between, when everyone is growing nicely, it's usually weak. The course calls that synchronised growth. Draw that and you get a smile.",
      "do": [
       {
        "dot": "m",
@@ -946,16 +946,16 @@
         0,
         -0.6
        ],
-       "text": "the middle: weak",
+       "text": "synchronised growth: weak",
        "tone": "amber",
        "dx": 0,
-       "dy": -20,
+       "dy": -48,
        "anchor": "middle"
       }
      ]
     },
     {
-     "say": "The left side is America winning. High growth, high interest rates, money pouring in. The right side is fear. Money running home.",
+     "say": "The left side is America winning. High growth, high interest rates, money pouring in. That's called US exceptionalism. The right side is fear. Money running home. That's global risk-off.",
      "do": [
       {
        "dot": "l",
@@ -964,7 +964,7 @@
         -0.85,
         0.5560000000000002
        ],
-       "text": "left: America wins",
+       "text": "US exceptionalism",
        "tone": "blue",
        "dx": 16,
        "dy": -2,
@@ -977,13 +977,14 @@
         0.85,
         0.5560000000000002
        ],
-       "text": "right: fear",
+       "text": "global risk-off",
        "tone": "red",
        "dx": -16,
        "dy": -2,
        "anchor": "end"
       }
-     ]
+     ],
+     "speak": "The left side is America winning. High growth, high interest rates, money pouring in. That's called U S exceptionalism. The right side is fear. Money running home. That's global risk-off."
     },
     {
      "say": "It's a way of thinking. There are no numbers on that curve, and nobody can tell you exactly where you're standing on it. But it asks the right question. Not, is the dollar strong? Why is it strong?",
@@ -1120,7 +1121,7 @@
      ]
     },
     {
-     "say": "So this wasn't fear. It was pay. When the havens don't join in, you're probably on the left.",
+     "say": "So this wasn't fear. It was pay. When the havens don't join in, you're probably on the left, in US exceptionalism.",
      "do": [
       {
        "box": "e",
@@ -1133,7 +1134,8 @@
        "tone": "amber",
        "sub": "it's about pay"
       }
-     ]
+     ],
+     "speak": "So this wasn't fear. It was pay. When the havens don't join in, you're probably on the left, in U S exceptionalism."
     }
    ]
   },
@@ -1473,7 +1475,7 @@
      ]
     },
     {
-     "say": "It's the right side. The dollar's strength on its own tells you nothing, because it's strong on both ends. The deciding clues are the yields and the havens. On the left, yields would be rising and the yen would be sinking.",
+     "say": "It's the right side, global risk-off. The dollar's strength on its own tells you nothing, because it's strong on both ends. The deciding clues are the yields and the havens. On the left, yields would be rising and the yen would be sinking.",
      "do": [
       {
        "hide": "q"
@@ -1484,7 +1486,7 @@
        "y": 200,
        "w": 300,
        "h": 80,
-       "text": "the RIGHT side",
+       "text": "right: global risk-off",
        "size": 27,
        "tone": "red",
        "sub": "fear, not pay"

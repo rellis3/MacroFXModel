@@ -1,9 +1,9 @@
 {
  "slug": "cog-five-lenses-on-options",
- "hash": "a957c2b8",
+ "hash": "b0f76f9d",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 966.409,
+ "duration": 972.367,
  "steps": [
   {
    "start": 2.6,
@@ -573,1292 +573,1302 @@
     ],
     [
      290.341,
-     293.967,
+     292.474,
+     "That shape is called contango."
+    ],
+    [
+     292.754,
+     296.381,
      "Nothing special, just more time, and more that nobody knows."
     ]
    ],
-   "end": 293.967
+   "end": 296.381
   },
   {
-   "start": 294.717,
+   "start": 297.131,
    "sents": [
     [
-     294.717,
-     298.28,
+     297.131,
+     300.693,
      "Sometimes it is upside down, with the nearest dates dearest."
     ],
     [
-     298.56,
-     300.565,
-     "That is what stress looks like."
+     300.973,
+     304.173,
+     "That is called backwardation, and it's what stress looks like."
     ],
     [
-     300.845,
-     303.043,
+     304.453,
+     306.651,
      "Everyone wants cover for this week."
     ]
    ],
-   "end": 303.043
+   "end": 306.651
   },
   {
-   "start": 303.793,
+   "start": 307.401,
    "sents": [
     [
-     303.793,
-     305.883,
+     307.401,
+     309.491,
      "And sometimes there is a step."
     ],
     [
-     306.163,
-     308.211,
+     309.771,
+     311.819,
      "Flat, then a jump at one date."
     ],
     [
-     308.491,
-     313.099,
+     312.099,
+     316.707,
      "If one week of insurance costs far more than the week before, what would you guess is in it?"
     ]
    ],
-   "end": 313.099,
+   "end": 316.707,
    "ask": {
     "q": "Insurance jumps in price at one particular date. What is probably in that window?",
-    "at": 313.099,
+    "at": 316.707,
     "wait": 7.0
    }
   },
   {
-   "start": 320.849,
+   "start": 324.457,
    "sents": [
     [
-     320.849,
-     322.812,
+     324.457,
+     326.42,
      "An event with a date on it."
     ],
     [
-     323.092,
-     326.569,
+     326.7,
+     330.177,
      "A central bank meeting, an election, a company's results."
     ],
     [
-     326.849,
-     332.844,
+     330.457,
+     336.452,
      "The options market is marking its calendar, and you can read the mark, even though nobody has said a word."
     ]
    ],
-   "end": 332.844
+   "end": 336.452
   },
   {
-   "start": 334.144,
+   "start": 337.752,
    "sents": [
     [
-     334.144,
-     337.365,
+     337.752,
+     340.973,
      "There is a sum that goes with a step, and it is a good one."
     ],
     [
-     337.645,
-     342.061,
+     341.253,
+     345.669,
      "Say options ending just before an event have an IV of 20%."
     ],
     [
-     342.341,
-     347.525,
+     345.949,
+     351.133,
      "Options ending just after it, in 30 days, have an IV of 25%."
     ],
     [
-     347.805,
-     351.176,
+     351.413,
+     354.784,
      "How big a move is being paid for on the event day itself?"
     ]
    ],
-   "end": 351.176
+   "end": 354.784
   },
   {
-   "start": 351.926,
+   "start": 355.534,
    "sents": [
     [
-     351.926,
-     354.785,
+     355.534,
+     358.393,
      "It is tempting to say 5%, the gap."
     ],
     [
-     355.065,
-     358.798,
+     358.673,
+     362.406,
      "But that's two yearly numbers, and widths don't subtract like that."
     ],
     [
-     359.078,
-     360.55,
+     362.686,
+     364.158,
      "Their squares do."
     ]
    ],
-   "end": 360.55
+   "end": 364.158
   },
   {
-   "start": 361.3,
+   "start": 364.908,
    "sents": [
     [
-     361.3,
-     364.585,
+     364.908,
+     368.193,
      "So 25 squared is 625."
     ],
     [
-     364.865,
-     367.297,
+     368.473,
+     370.905,
      "Take away 20 squared, 400."
     ],
     [
-     367.577,
-     369.924,
+     371.185,
+     373.532,
      "That leaves 225."
     ]
    ],
-   "end": 369.924
+   "end": 373.532
   },
   {
-   "start": 370.674,
+   "start": 374.282,
    "sents": [
     [
-     370.674,
-     375.517,
+     374.282,
+     379.125,
      "Those are still yearly, and we only have 30 days out of 365."
     ],
     [
-     375.797,
-     382.047,
+     379.405,
+     385.655,
      "225 times 30, over 365, is about 18.5."
     ],
     [
-     382.327,
-     385.826,
+     385.935,
+     389.434,
      "Take the square root, and you get about 4.3%."
     ]
    ],
-   "end": 385.826
+   "end": 389.434
   },
   {
-   "start": 386.576,
+   "start": 390.184,
    "sents": [
     [
-     386.576,
-     392.123,
+     390.184,
+     395.731,
      "So the market is paying for a move of roughly 4.3%, up or down, on that one day."
     ],
     [
-     392.403,
-     397.416,
+     396.011,
+     401.024,
      "That's what a step is worth, if the event really is the only difference between the two dates."
     ],
     [
-     397.696,
-     399.317,
+     401.304,
+     402.925,
      "Keep that sum handy."
     ],
     [
-     399.597,
-     401.517,
+     403.205,
+     405.125,
      "We'll need it in a few minutes."
     ]
    ],
-   "end": 401.517
+   "end": 405.125
   },
   {
-   "start": 402.817,
+   "start": 406.425,
    "sents": [
     [
-     402.817,
-     406.017,
+     406.425,
+     409.625,
      "So is an IV of 18.6 high or low?"
     ],
     [
-     406.297,
-     408.089,
+     409.905,
+     411.697,
      "On its own you can't say."
     ],
     [
-     408.369,
-     411.463,
+     411.977,
+     415.071,
      "It is like asking whether 18 degrees is warm."
     ],
     [
-     411.743,
-     413.407,
+     415.351,
+     417.015,
      "In January, yes."
     ],
     [
-     413.687,
-     415.308,
+     417.295,
+     418.916,
      "In July, no."
     ]
    ],
-   "end": 415.308
+   "end": 418.916
   },
   {
-   "start": 416.058,
+   "start": 419.666,
    "sents": [
     [
-     416.058,
-     418.341,
+     419.666,
+     421.949,
      "So compare it with its own past."
     ],
     [
-     418.621,
-     423.335,
+     422.229,
+     426.943,
      "Rank today's number against, say, the last month, and ask what share of days were lower."
     ],
     [
-     423.615,
-     425.578,
+     427.223,
+     429.186,
      "That rank is a percentile."
     ],
     [
-     425.858,
-     429.207,
+     429.466,
+     432.815,
      "Draw it for every expiry, and you have a volatility cone."
     ]
    ],
-   "end": 429.207
+   "end": 432.815
   },
   {
-   "start": 429.957,
+   "start": 433.565,
    "sents": [
     [
-     429.957,
-     431.451,
+     433.565,
+     435.059,
      "Let me make one up."
     ],
     [
-     431.731,
-     436.829,
+     435.339,
+     440.437,
      "Over the last month, IV ran from 17 to 29, spread fairly evenly."
     ],
     [
-     437.109,
-     439.115,
+     440.717,
+     442.723,
      "Today, 18.6."
     ],
     [
-     439.395,
-     441.933,
+     443.003,
+     445.541,
      "That is near the bottom, so it looks cheap."
     ]
    ],
-   "end": 441.933
+   "end": 445.541
   },
   {
-   "start": 442.683,
+   "start": 446.291,
    "sents": [
     [
-     442.683,
-     444.283,
+     446.291,
+     447.891,
      "Now stretch the window."
     ],
     [
-     444.563,
-     449.086,
+     448.171,
+     452.694,
      "Suppose most of the last year was quieter, and sat between 12 and 18."
     ],
     [
-     449.366,
-     453.227,
+     452.974,
+     456.835,
      "Same 18.6, and now it is higher than most days."
     ],
     [
-     453.507,
-     454.659,
+     457.115,
+     458.267,
      "Same number."
     ],
     [
-     454.939,
-     456.283,
+     458.547,
+     459.891,
      "Opposite answer."
     ]
    ],
-   "end": 456.283
+   "end": 459.891
   },
   {
-   "start": 457.033,
+   "start": 460.641,
    "sents": [
     [
-     457.033,
-     461.108,
+     460.641,
+     464.716,
      "So whenever somebody gives you a percentile, ask: against what window?"
     ],
     [
-     461.388,
-     463.927,
+     464.996,
+     467.535,
      "If they can't say, it isn't a reading yet."
     ]
    ],
-   "end": 463.927
+   "end": 467.535
   },
   {
-   "start": 465.227,
+   "start": 468.835,
    "sents": [
     [
-     465.227,
-     466.507,
+     468.835,
+     470.115,
      "Last question."
     ],
     [
-     466.787,
-     469.347,
+     470.395,
+     472.955,
      "So far we haven't asked about direction."
     ],
     [
-     469.627,
-     473.552,
+     473.235,
+     477.16,
      "Take one expiry, and look at the IV of options at different strikes."
     ],
     [
-     473.832,
-     475.731,
+     477.44,
+     479.339,
      "Usually it isn't flat."
     ]
    ],
-   "end": 475.731
+   "end": 479.339
   },
   {
-   "start": 476.481,
+   "start": 480.089,
    "sents": [
     [
-     476.481,
-     481.131,
+     480.089,
+     484.739,
      "In our example, options in the middle, near today's price, have an IV of 20."
     ],
     [
-     481.411,
-     483.993,
+     485.019,
+     487.089,
+     "Those are called at-the-money."
+    ],
+    [
+     487.369,
+     489.95,
      "Far-down puts, 22.5."
     ],
     [
-     484.273,
-     486.641,
+     490.23,
+     492.598,
      "Far-up calls, 19.5."
     ]
    ],
-   "end": 486.641
+   "end": 492.598
   },
   {
-   "start": 487.391,
+   "start": 493.348,
    "sents": [
     [
-     487.391,
-     491.551,
+     493.348,
+     497.508,
      "Join them up, and traders call it the smile, though this one is more of a smirk."
     ],
     [
-     491.831,
-     493.388,
+     497.788,
+     499.345,
      "The puts are dearer."
     ],
     [
-     493.668,
-     496.377,
+     499.625,
+     502.335,
      "People are paying up for cover against a fall."
     ]
    ],
-   "end": 496.377
+   "end": 502.335
   },
   {
-   "start": 497.127,
+   "start": 503.085,
    "sents": [
     [
-     497.127,
-     498.429,
+     503.085,
+     504.386,
      "Careful, though."
     ],
     [
-     498.709,
-     501.29,
+     504.666,
+     507.247,
      "It tells you which side people are paying for."
     ],
     [
-     501.57,
-     504.13,
+     507.527,
+     510.087,
      "It doesn't tell you which way price will go."
     ],
     [
-     504.41,
-     508.57,
+     510.367,
+     514.527,
      "Homes by a river have dear flood cover, and most years they don't flood."
     ]
    ],
-   "end": 508.57
+   "end": 514.527
   },
   {
-   "start": 509.87,
+   "start": 515.827,
    "sents": [
     [
-     509.87,
-     514.03,
+     515.827,
+     519.987,
      "You'll hear that shape quoted as two numbers, so let's learn to unpack them."
     ],
     [
-     514.31,
-     516.23,
+     520.267,
+     522.187,
      "First, the risk reversal."
     ],
     [
-     516.51,
-     518.814,
+     522.467,
+     524.771,
      "Call IV minus put IV."
     ],
     [
-     519.094,
-     523.446,
+     525.051,
+     529.403,
      "Here, 19.5 minus 22.5, which is minus 3."
     ]
    ],
-   "end": 523.446
+   "end": 529.403
   },
   {
-   "start": 524.196,
+   "start": 530.153,
    "sents": [
     [
-     524.196,
-     526.479,
+     530.153,
+     532.436,
      "Negative means the puts are dearer."
     ],
     [
-     526.759,
-     528.401,
+     532.716,
+     534.359,
      "Second, the butterfly."
     ],
     [
-     528.681,
-     531.433,
+     534.639,
+     537.391,
      "Average the two sides, then take off the middle."
     ],
     [
-     531.713,
-     534.252,
+     537.671,
+     540.209,
      "21 minus 20, which is 1."
     ],
     [
-     534.532,
-     539.332,
+     540.489,
+     545.289,
      "That says both ends together cost extra: big moves either way are being paid for."
     ]
    ],
-   "end": 539.332
+   "end": 545.289
   },
   {
-   "start": 540.082,
+   "start": 546.039,
    "sents": [
     [
-     540.082,
-     541.533,
+     546.039,
+     547.49,
      "Now go backwards."
     ],
     [
-     541.813,
-     547.061,
+     547.77,
+     553.018,
      "Someone gives you a middle of 20, a risk reversal of minus 3, and a butterfly of 1."
     ],
     [
-     547.341,
-     549.837,
+     553.298,
+     555.794,
      "Start at the middle and add the butterfly."
     ],
     [
-     550.117,
-     552.037,
+     556.074,
+     557.994,
      "21 for both sides."
     ]
    ],
-   "end": 552.037
+   "end": 557.994
   },
   {
-   "start": 552.787,
+   "start": 558.744,
    "sents": [
     [
-     552.787,
-     555.453,
+     558.744,
+     561.411,
      "Then split the risk reversal, half each way."
     ],
     [
-     555.733,
-     558.933,
+     561.691,
+     564.891,
      "The put gets one and a half more, 22.5."
     ],
     [
-     559.213,
-     562.563,
+     565.171,
+     568.52,
      "The call gets one and a half less, 19.5."
     ],
     [
-     562.843,
-     564.613,
+     568.8,
+     570.571,
      "We're back where we started."
     ]
    ],
-   "end": 564.613
+   "end": 570.571
   },
   {
-   "start": 565.363,
+   "start": 571.321,
    "sents": [
     [
-     565.363,
-     566.451,
+     571.321,
+     572.409,
      "You try."
     ],
     [
-     566.731,
-     570.273,
+     572.689,
+     576.23,
      "Middle 10, risk reversal plus 1, butterfly a half."
     ],
     [
-     570.553,
-     572.366,
+     576.51,
+     578.323,
      "What are the put and the call?"
     ]
    ],
-   "end": 572.366,
+   "end": 578.323,
    "ask": {
     "q": "Middle 10, risk reversal +1, butterfly 0.5. What are the put IV and the call IV?",
-    "at": 572.366,
+    "at": 578.323,
     "wait": 12.0
    }
   },
   {
-   "start": 585.116,
+   "start": 591.073,
    "sents": [
     [
-     585.116,
-     587.591,
+     591.073,
+     593.548,
      "Both sides start at 10.5."
     ],
     [
-     587.871,
-     591.241,
+     593.828,
+     597.199,
      "The risk reversal is positive, so the call is dearer."
     ],
     [
-     591.521,
-     593.313,
+     597.479,
+     599.271,
      "Call 11, put 10."
     ],
     [
-     593.593,
-     595.94,
+     599.551,
+     601.897,
      "This crowd is paying up for a rise."
     ]
    ],
-   "end": 595.94
+   "end": 601.897
   },
   {
-   "start": 597.24,
+   "start": 603.197,
    "sents": [
     [
-     597.24,
-     599.587,
+     603.197,
+     605.544,
      "One trap before the real example."
     ],
     [
-     599.867,
-     602.939,
+     605.824,
+     608.896,
      "Interest rate futures are quoted upside down."
     ],
     [
-     603.219,
-     606.333,
+     609.176,
+     612.291,
      "The price is 100 minus the interest rate."
     ]
    ],
-   "end": 606.333
+   "end": 612.291
   },
   {
-   "start": 607.083,
+   "start": 613.041,
    "sents": [
     [
-     607.083,
-     612.289,
+     613.041,
+     618.246,
      "So a price of 96.35 means a rate of 3.65%."
     ]
    ],
-   "end": 612.289
+   "end": 618.246
   },
   {
-   "start": 613.039,
+   "start": 618.996,
    "sents": [
     [
-     613.039,
-     615.3,
+     618.996,
+     621.257,
      "If rates fall, that price goes up."
     ],
     [
-     615.58,
-     620.572,
+     621.537,
+     626.529,
      "So a call on it, which pays when price rises, is really a bet on which way for rates?"
     ]
    ],
-   "end": 620.572,
+   "end": 626.529,
    "ask": {
     "q": "Price = 100 minus the rate. A call pays when price rises. Which way have rates gone?",
-    "at": 620.572,
+    "at": 626.529,
     "wait": 7.0
    }
   },
   {
-   "start": 628.322,
+   "start": 634.279,
    "sents": [
     [
-     628.322,
-     629.261,
+     634.279,
+     635.218,
      "Down."
     ],
     [
-     629.541,
-     633.402,
+     635.498,
+     639.359,
      "So when calls are the dear side here, people are paying for rate cuts."
     ],
     [
-     633.682,
-     637.245,
+     639.639,
+     643.202,
      "Read it like a share chart, and you get the whole story backwards."
     ]
    ],
-   "end": 637.245
+   "end": 643.202
   },
   {
-   "start": 638.545,
+   "start": 644.502,
    "sents": [
     [
-     638.545,
-     641.169,
+     644.502,
+     647.126,
      "Now the five questions on a real day."
     ],
     [
-     641.449,
-     647.785,
+     647.406,
+     653.742,
      "The course includes a research note dated 21 April 2026, kept as it was written."
     ],
     [
-     648.065,
-     652.609,
+     654.022,
+     658.566,
      "It looked at options on American interest rates, and on the Nasdaq share index."
     ]
    ],
-   "end": 652.609
+   "end": 658.566
   },
   {
-   "start": 653.359,
+   "start": 659.316,
    "sents": [
     [
-     653.359,
-     655.129,
+     659.316,
+     661.087,
      "In rates, it saw steps."
     ],
     [
-     655.409,
-     659.719,
+     661.367,
+     665.676,
      "The IV jumped at the options named July, and again at October."
     ],
     [
-     659.999,
-     662.26,
+     665.956,
+     668.217,
      "The skew leaned towards rate cuts."
     ],
     [
-     662.54,
-     667.681,
+     668.497,
+     673.639,
      "That lean was near its strongest of the month, yet the overall level of IV was ordinary."
     ]
    ],
-   "end": 667.681
+   "end": 673.639
   },
   {
-   "start": 668.431,
+   "start": 674.389,
    "sents": [
     [
-     668.431,
-     670.821,
+     674.389,
+     676.778,
      "In the Nasdaq, it saw a smooth line."
     ],
     [
-     671.101,
-     672.295,
+     677.058,
+     678.253,
      "No steps."
     ],
     [
-     672.575,
-     676.202,
+     678.533,
+     682.159,
      "The IV was at about the 30th percentile of the month."
     ],
     [
-     676.482,
-     679.49,
+     682.439,
+     685.447,
      "And less demand than usual for downside cover."
     ]
    ],
-   "end": 679.49
+   "end": 685.447
   },
   {
-   "start": 680.24,
+   "start": 686.197,
    "sents": [
     [
-     680.24,
-     682.907,
+     686.197,
+     688.864,
      "Same economy, same calendar, two moods."
     ],
     [
-     683.187,
-     685.597,
+     689.144,
+     691.555,
      "One market was marking its diary."
     ],
     [
-     685.877,
-     687.584,
+     691.835,
+     693.541,
      "The other was whistling."
     ],
     [
-     687.864,
-     692.045,
+     693.821,
+     698.003,
      "The note's view was that rates were pricing a risk that shares were ignoring."
     ]
    ],
-   "end": 692.045
+   "end": 698.003
   },
   {
-   "start": 693.345,
+   "start": 699.303,
    "sents": [
     [
-     693.345,
-     697.676,
+     699.303,
+     703.633,
      "It is a lovely story, so let's do what you should always do with a lovely story."
     ],
     [
-     697.956,
-     698.873,
+     703.913,
+     704.831,
      "Check it."
     ],
     [
-     699.153,
-     702.951,
+     705.111,
+     708.908,
      "The note said those steps were the July and October Fed meetings."
     ]
    ],
-   "end": 702.951
+   "end": 708.908
   },
   {
-   "start": 703.701,
+   "start": 709.658,
    "sents": [
     [
-     703.701,
-     706.218,
+     709.658,
+     712.175,
      "But when does the July option stop trading?"
     ],
     [
-     706.498,
-     710.893,
+     712.455,
+     716.85,
      "By the exchange's rule, on the Friday before the third Wednesday of the month."
     ],
     [
-     711.173,
-     714.522,
+     717.13,
+     720.479,
      "In July 2026 that is the 10th."
     ]
    ],
-   "end": 714.522
+   "end": 720.479
   },
   {
-   "start": 715.272,
+   "start": 721.229,
    "sents": [
     [
-     715.272,
-     718.195,
+     721.229,
+     724.152,
      "The Fed met on the 28th and 29th."
     ],
     [
-     718.475,
-     720.416,
+     724.432,
+     726.373,
      "The option was already gone."
     ],
     [
-     720.696,
-     724.472,
+     726.653,
+     730.429,
      "It can't insure you against a storm that comes after the policy ends."
     ]
    ],
-   "end": 724.472
+   "end": 730.429
   },
   {
-   "start": 725.222,
+   "start": 731.179,
    "sents": [
     [
-     725.222,
-     727.526,
+     731.179,
+     733.483,
      "What it did cover was the June meeting."
     ],
     [
-     727.806,
-     734.846,
+     733.763,
+     740.803,
      "The October one has the same problem: it ended on the 16th, before that month's meeting, so the one it covers is September."
     ],
     [
-     735.126,
-     738.475,
+     741.083,
+     744.433,
      "The steps may well be real, and pinned to the wrong meetings."
     ]
    ],
-   "end": 738.475
+   "end": 744.433
   },
   {
-   "start": 739.225,
+   "start": 745.183,
    "sents": [
     [
-     739.225,
-     740.505,
+     745.183,
+     746.463,
      "And the size?"
     ],
     [
-     740.785,
-     744.668,
+     746.743,
+     750.625,
      "The note spoke of a move of 40 to 50 hundredths of a percent."
     ],
     [
-     744.948,
-     749.833,
+     750.905,
+     755.791,
      "Put its own numbers through our sum: 55 against 40, with 80 days to run."
     ],
     [
-     750.113,
-     751.841,
+     756.071,
+     757.799,
      "You get about 18."
     ],
     [
-     752.121,
-     754.98,
+     758.079,
+     760.937,
      "Still a real event, but less than half as big."
     ]
    ],
-   "end": 754.98
+   "end": 760.937
   },
   {
-   "start": 755.73,
+   "start": 761.687,
    "sents": [
     [
-     755.73,
-     758.013,
+     761.687,
+     763.97,
      "None of that makes the note worthless."
     ],
     [
-     758.293,
-     761.514,
+     764.25,
+     767.471,
      "It makes it a normal piece of work, which somebody then checked."
     ],
     [
-     761.794,
-     766.018,
+     767.751,
+     771.975,
      "The habit to take away: check when the option dies before you name the event."
     ]
    ],
-   "end": 766.018
+   "end": 771.975
   },
   {
-   "start": 767.318,
+   "start": 773.275,
    "sents": [
     [
-     767.318,
-     769.814,
+     773.275,
+     775.771,
      "The note is honest about something else."
     ],
     [
-     770.094,
-     772.889,
+     776.051,
+     778.846,
      "Its percentiles were read off charts by eye."
     ],
     [
-     773.169,
-     776.091,
+     779.126,
+     782.049,
      "One person, one day, one 30-day window."
     ]
    ],
-   "end": 776.091
+   "end": 782.049
   },
   {
-   "start": 776.841,
+   "start": 782.799,
    "sents": [
     [
-     776.841,
-     779.487,
+     782.799,
+     785.444,
      "It then gave odds to four explanations."
     ],
     [
-     779.767,
-     784.929,
+     785.724,
+     790.887,
      "The favourite, that the rates market was right and shares were asleep, got 45%."
     ]
    ],
-   "end": 784.929
+   "end": 790.887
   },
   {
-   "start": 785.679,
+   "start": 791.637,
    "sents": [
     [
-     785.679,
-     789.967,
+     791.637,
+     795.925,
      "Those are the author's own weights, and he says others could choose different ones."
     ],
     [
-     790.247,
-     795.261,
+     796.205,
+     801.218,
      "Notice that the favourite, at 45%, is still more likely wrong than right."
     ]
    ],
-   "end": 795.261
+   "end": 801.218
   },
   {
-   "start": 796.561,
+   "start": 802.518,
    "sents": [
     [
-     796.561,
-     799.355,
+     802.518,
+     805.313,
      "Here is the part I'd most like you to copy."
     ],
     [
-     799.635,
-     803.625,
+     805.593,
+     809.582,
      "The note ends with six ways it could be wrong, and what to watch for each."
     ],
     [
-     803.905,
-     804.737,
+     809.862,
+     810.694,
      "One."
     ],
     [
-     805.017,
-     810.819,
+     810.974,
+     816.777,
      "Nasdaq options may be cheap simply because so many funds sell them, not because anyone feels calm."
     ]
    ],
-   "end": 810.819
+   "end": 816.777
   },
   {
-   "start": 811.569,
+   "start": 817.527,
    "sents": [
     [
-     811.569,
-     812.529,
+     817.527,
+     818.487,
      "Two."
     ],
     [
-     812.809,
-     816.564,
+     818.767,
+     822.521,
      "The meetings pass quietly, and the extra price just melts away."
     ]
    ],
-   "end": 816.564
+   "end": 822.521
   },
   {
-   "start": 817.314,
+   "start": 823.271,
    "sents": [
     [
-     817.314,
-     818.167,
+     823.271,
+     824.125,
      "Three."
     ],
     [
-     818.447,
-     822.522,
+     824.405,
+     828.479,
      "Rates do move, but for a reason shares like, such as falling inflation."
     ],
     [
-     822.802,
-     824.189,
+     828.759,
+     830.146,
      "Nothing spreads."
     ]
    ],
-   "end": 824.189
+   "end": 830.146
   },
   {
-   "start": 824.939,
+   "start": 830.896,
    "sents": [
     [
-     824.939,
-     825.899,
+     830.896,
+     831.856,
      "Four."
     ],
     [
-     826.179,
-     829.848,
+     832.136,
+     835.805,
      "Everything gets stressed at once: gold, currencies, credit."
     ],
     [
-     830.128,
-     834.395,
+     836.085,
+     840.352,
      "Then the trade might work, but for a different reason, and you'd have learned the wrong lesson."
     ]
    ],
-   "end": 834.395
+   "end": 840.352
   },
   {
-   "start": 835.145,
+   "start": 841.102,
    "sents": [
     [
-     835.145,
-     836.062,
+     841.102,
+     842.019,
      "Five."
     ],
     [
-     836.342,
-     837.686,
+     842.299,
+     843.643,
      "It is noise."
     ],
     [
-     837.966,
-     843.363,
+     843.923,
+     849.321,
      "Gaps between two markets happen all the time, and if you go looking for one, you will find one."
     ],
     [
-     843.643,
-     847.995,
+     849.601,
+     853.953,
      "So try a 60-day or a 90-day window, and see if it is still there."
     ]
    ],
-   "end": 847.995
+   "end": 853.953
   },
   {
-   "start": 848.745,
+   "start": 854.703,
    "sents": [
     [
-     848.745,
-     849.748,
+     854.703,
+     855.705,
      "And six."
     ],
     [
-     850.028,
-     852.609,
+     855.985,
+     858.567,
      "The idea is right, and the costs eat it."
     ]
    ],
-   "end": 852.609
+   "end": 858.567
   },
   {
-   "start": 853.909,
+   "start": 859.867,
    "sents": [
     [
-     853.909,
-     857.323,
+     859.867,
+     863.28,
      "That note is one day, and one day can't test an idea."
     ],
     [
-     857.603,
-     859.523,
+     863.56,
+     865.48,
      "We haven't tested its call."
     ],
     [
-     859.803,
-     861.915,
+     865.76,
+     867.872,
      "But we have tested some of the pieces."
     ],
     [
-     862.195,
-     864.157,
+     868.152,
+     870.115,
      "Question one, the big strikes."
     ],
     [
-     864.437,
-     867.061,
+     870.395,
+     873.019,
      "Do they hold price better than made-up levels?"
     ],
     [
-     867.341,
-     868.195,
+     873.299,
+     874.152,
      "No."
     ],
     [
-     868.475,
-     869.371,
+     874.432,
+     875.328,
      "Null."
     ]
    ],
-   "end": 869.371
+   "end": 875.328
   },
   {
-   "start": 870.121,
+   "start": 876.078,
    "sents": [
     [
-     870.121,
-     871.827,
+     876.078,
+     877.785,
      "Question five, skew."
     ],
     [
-     872.107,
-     876.161,
+     878.065,
+     882.118,
      "If the options lean against a move, is that move more likely to fail?"
     ],
     [
-     876.441,
-     879.918,
+     882.398,
+     885.875,
      "About 38 to 41% failed with the skew against them or without."
     ],
     [
-     880.198,
-     881.478,
+     886.155,
+     887.435,
      "No difference."
     ],
     [
-     881.758,
-     882.654,
+     887.715,
+     888.611,
      "Null."
     ]
    ],
-   "end": 882.654
+   "end": 888.611
   },
   {
-   "start": 883.404,
+   "start": 889.361,
    "sents": [
     [
-     883.404,
-     885.793,
+     889.361,
+     891.751,
      "And question four has a surprise."
     ],
     [
-     886.073,
-     893.711,
+     892.031,
+     899.668,
      "When options on American shares look very dear against recent actual movement, people often say: too much fear, things will calm down."
     ],
     [
-     893.991,
-     895.911,
+     899.948,
+     901.868,
      "What do you think happened next?"
     ]
    ],
-   "end": 895.911,
+   "end": 901.868,
    "ask": {
     "q": "Options look very dear against recent movement. Are the next days calmer, or wilder?",
-    "at": 895.911,
+    "at": 901.868,
     "wait": 8.0
    }
   },
   {
-   "start": 904.661,
+   "start": 910.618,
    "sents": [
     [
-     904.661,
-     906.41,
+     910.618,
+     912.367,
      "Wilder, on average."
     ],
     [
-     906.69,
-     914.69,
+     912.647,
+     920.647,
      "After 88 such days, the next week's range on the Nasdaq ran wider than normal, by about 0.4 of an average day's range."
     ],
     [
-     914.97,
-     917.103,
+     920.927,
+     923.061,
      "That one held up in our testing."
     ]
    ],
-   "end": 917.103
+   "end": 923.061
   },
   {
-   "start": 917.853,
+   "start": 923.811,
    "sents": [
     [
-     917.853,
-     922.291,
+     923.811,
+     928.248,
      "So the price of insurance did say something about how big the storm might be."
     ],
     [
-     922.571,
-     925.515,
+     928.528,
+     931.472,
      "It said nothing about which way the wind would blow."
     ],
     [
-     925.795,
-     928.184,
+     931.752,
+     934.141,
      "That fits everything we've done today."
     ]
    ],
-   "end": 928.184
+   "end": 934.141
   },
   {
-   "start": 929.484,
+   "start": 935.441,
    "sents": [
     [
-     929.484,
-     930.7,
+     935.441,
+     936.657,
      "Let's close."
     ],
     [
-     930.98,
-     932.943,
+     936.937,
+     938.9,
      "Five questions, in order."
     ],
     [
-     933.223,
-     935.953,
+     939.18,
+     941.911,
      "Where, how much, when, rich or cheap, which way."
     ]
    ],
-   "end": 935.953
+   "end": 941.911
   },
   {
-   "start": 936.703,
+   "start": 942.661,
    "sents": [
     [
-     936.703,
-     939.007,
+     942.661,
+     944.965,
      "IV is a price and a width."
     ],
     [
-     939.287,
-     941.826,
+     945.245,
+     947.783,
      "Divide by 16 to feel one day."
     ]
    ],
-   "end": 941.826
+   "end": 947.783
   },
   {
-   "start": 942.576,
+   "start": 948.533,
    "sents": [
     [
-     942.576,
-     947.824,
+     948.533,
+     953.781,
      "A percentile means nothing until you know its window, so always ask how far back it looks."
     ]
    ],
-   "end": 947.824
+   "end": 953.781
   },
   {
-   "start": 948.574,
+   "start": 954.531,
    "sents": [
     [
-     948.574,
-     951.817,
+     954.531,
+     957.774,
      "Skew shows which side is dear, not where price is going."
     ],
     [
-     952.097,
-     955.147,
+     958.054,
+     961.105,
      "And check when the option dies before you name the event."
     ]
    ],
-   "end": 955.147
+   "end": 961.105
   },
   {
-   "start": 955.897,
+   "start": 961.855,
    "sents": [
     [
-     955.897,
-     959.716,
+     961.855,
+     965.673,
      "And before you trust your own reading, write down the ways it could be wrong."
     ],
     [
-     959.996,
-     962.3,
+     965.953,
+     968.257,
      "That is the real lesson in that note."
     ],
     [
-     962.58,
-     964.009,
+     968.537,
+     969.967,
      "Thanks for watching."
     ]
    ],
-   "end": 964.009
+   "end": 969.967
   }
  ]
 }

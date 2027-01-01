@@ -1,9 +1,9 @@
 {
  "slug": "cog-risk-appetite-and-flows",
- "hash": "a425dcaa",
+ "hash": "f672195d",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1028.904,
+ "duration": 1036.955,
  "steps": [
   {
    "start": 2.6,
@@ -1337,690 +1337,705 @@
     ],
     [
      696.417,
-     699.041,
+     698.166,
+     "That's called rebalancing."
+    ],
+    [
+     698.446,
+     701.07,
      "And the better they did, the more it has to sell."
     ]
    ],
-   "end": 699.041
+   "end": 701.07
   },
   {
-   "start": 700.341,
+   "start": 702.37,
    "sents": [
     [
-     700.341,
-     703.007,
+     702.37,
+     705.037,
      "Add up thousands of funds with the same rule."
     ],
     [
-     703.287,
-     706.423,
+     705.317,
+     708.453,
      "You'd expect shares to sag at the end of a strong month."
     ],
     [
-     706.703,
-     708.517,
+     708.733,
+     710.546,
      "It's a lovely idea."
     ],
     [
-     708.797,
-     710.098,
+     710.826,
+     712.127,
      "Does it happen?"
     ]
    ],
-   "end": 710.098
+   "end": 712.127
   },
   {
-   "start": 710.848,
+   "start": 712.877,
    "sents": [
     [
-     710.848,
-     715.008,
+     712.877,
+     717.037,
      "We checked 229 months of the S&P 500."
     ],
     [
-     715.288,
-     720.152,
+     717.317,
+     722.181,
      "After the strongest months, the last three days came out at plus 0.11%."
     ],
     [
-     720.432,
-     721.691,
+     722.461,
+     723.72,
      "That's nothing."
     ],
     [
-     721.971,
-     724.317,
+     724.0,
+     726.347,
      "If anything, it's the wrong way round."
     ]
    ],
-   "end": 724.317
+   "end": 726.347
   },
   {
-   "start": 725.067,
+   "start": 727.097,
    "sents": [
     [
-     725.067,
-     727.499,
+     727.097,
+     729.529,
      "So the sum is right, the fund does sell."
     ],
     [
-     727.779,
-     731.641,
+     729.809,
+     733.67,
      "But everybody knows it's coming, and the market seems to have it covered."
     ],
     [
-     731.921,
-     735.099,
+     733.95,
+     737.129,
      "A real mechanism isn't the same thing as a trade."
     ]
    ],
-   "end": 735.099
+   "end": 737.129
   },
   {
-   "start": 735.849,
+   "start": 737.879,
    "sents": [
     [
-     735.849,
-     737.577,
+     737.879,
+     739.607,
      "One thing did show up."
     ],
     [
-     737.857,
-     740.844,
+     739.887,
+     742.873,
      "Currencies move further around the turn of the month."
     ],
     [
-     741.124,
-     746.137,
+     743.153,
+     748.167,
      "On those four days, dollar pairs ranged about 7% beyond our normal forecast."
     ],
     [
-     746.417,
-     748.039,
+     748.447,
+     750.068,
      "How far, that is."
     ],
     [
-     748.319,
-     749.577,
+     750.348,
+     751.607,
      "Not which way."
     ]
    ],
-   "end": 749.577
+   "end": 751.607
   },
   {
-   "start": 750.877,
+   "start": 752.907,
    "sents": [
     [
-     750.877,
-     752.264,
+     752.907,
+     754.293,
      "Now the crowd."
     ],
     [
-     752.544,
-     756.384,
+     754.573,
+     758.413,
      "Picture a small boat with forty people on it, spread out evenly."
     ],
     [
-     756.664,
-     758.84,
+     758.693,
+     760.869,
      "Someone shouts, look, a dolphin."
     ],
     [
-     759.12,
-     760.827,
+     761.149,
+     762.856,
      "The boat rocks a little."
     ]
    ],
-   "end": 760.827
+   "end": 762.856
   },
   {
-   "start": 761.577,
+   "start": 763.606,
    "sents": [
     [
-     761.577,
-     764.926,
+     763.606,
+     766.955,
      "Now put all forty on the left rail before anyone shouts."
     ],
     [
-     765.206,
-     769.537,
+     767.235,
+     771.566,
      "It takes one more person, or one loud noise, and the whole thing goes over."
     ]
    ],
-   "end": 769.537
+   "end": 771.566
   },
   {
-   "start": 770.287,
+   "start": 772.316,
    "sents": [
     [
-     770.287,
-     772.548,
+     772.316,
+     774.577,
      "In markets, that's called positioning."
     ],
     [
-     772.828,
-     775.025,
+     774.857,
+     777.055,
      "It means who already owns what."
     ],
     [
-     775.305,
-     779.7,
+     777.335,
+     781.729,
      "If everyone who wants to buy has already bought, who's left to push the price up?"
     ],
     [
-     779.98,
-     783.436,
+     782.009,
+     785.465,
      "And if something frightens them, they'll all want the same exit."
     ]
    ],
-   "end": 783.436
+   "end": 785.465
   },
   {
-   "start": 784.186,
+   "start": 786.215,
    "sents": [
     [
-     784.186,
-     788.837,
+     786.215,
+     790.866,
      "One place to look is a weekly American report called the Commitments of Traders."
     ],
     [
-     789.117,
-     792.829,
+     791.146,
+     794.858,
      "It shows how big speculators are leaning in futures markets."
     ],
     [
-     793.109,
-     794.154,
+     795.138,
+     796.183,
      "It's free."
     ]
    ],
-   "end": 794.154
+   "end": 796.183
   },
   {
-   "start": 794.904,
+   "start": 796.933,
    "sents": [
     [
-     794.904,
-     796.952,
+     796.933,
+     798.981,
      "But be careful what you ask of it."
     ],
     [
-     797.232,
-     799.856,
+     799.261,
+     801.885,
      "The lean tells you how hard the boat could tip."
     ],
     [
-     800.136,
-     802.547,
+     802.165,
+     804.576,
      "It doesn't tell you when, or who'll shout."
     ]
    ],
-   "end": 802.547
+   "end": 804.576
   },
   {
-   "start": 803.847,
+   "start": 805.876,
    "sents": [
     [
-     803.847,
-     806.428,
+     805.876,
+     808.457,
      "January 2021."
     ],
     [
-     806.708,
-     809.759,
+     808.737,
+     811.788,
      "GameStop, an American chain of video game shops."
     ],
     [
-     810.039,
-     813.26,
+     812.068,
+     815.289,
      "Many funds were sure it would fail, so they sold it short."
     ],
     [
-     813.54,
-     817.679,
+     815.569,
+     819.708,
      "That means borrowing shares, selling them, and hoping to buy them back cheaper."
     ]
    ],
-   "end": 817.679
+   "end": 819.708
   },
   {
-   "start": 818.429,
+   "start": 820.458,
    "sents": [
     [
-     818.429,
-     822.482,
+     820.458,
+     824.511,
      "So many had done it that more shares were sold short than were free to trade."
     ],
     [
-     822.762,
-     824.661,
+     824.791,
+     826.69,
      "Over 100%."
     ],
     [
-     824.941,
-     826.925,
+     826.97,
+     828.954,
      "Everyone was on one rail."
     ]
    ],
-   "end": 826.925
+   "end": 828.954
   },
   {
-   "start": 827.675,
+   "start": 829.704,
    "sents": [
     [
-     827.675,
-     830.107,
+     829.704,
+     832.136,
      "Then small investors started buying."
     ],
     [
-     830.387,
-     831.944,
+     832.416,
+     833.973,
      "The price rose."
     ],
     [
-     832.224,
-     836.704,
+     834.253,
+     838.733,
      "A short seller loses money when that happens, and can be told to pay up or get out."
     ],
     [
-     836.984,
-     838.819,
+     839.013,
+     840.848,
      "Getting out means buying."
     ],
     [
-     839.099,
-     840.997,
+     841.128,
+     843.027,
      "Which pushes the price up."
     ],
     [
-     841.277,
-     843.304,
+     843.307,
+     845.333,
      "Which forces out the next one."
     ]
    ],
-   "end": 843.304
+   "end": 845.333
   },
   {
-   "start": 844.054,
+   "start": 846.083,
    "sents": [
     [
-     844.054,
-     848.15,
+     846.083,
+     850.179,
      "It closed near 17 dollars on the first trading day of January."
     ],
     [
-     848.43,
-     852.121,
+     850.459,
+     854.15,
      "On the 27th, it closed near 348."
     ],
     [
-     852.401,
-     855.195,
+     854.43,
+     857.225,
      "About twenty times higher, in under four weeks."
     ],
     [
-     855.475,
-     858.206,
+     857.505,
+     860.235,
      "And it sold the same games in the same shops."
     ]
    ],
-   "end": 858.206
+   "end": 860.235
   },
   {
-   "start": 858.956,
+   "start": 860.985,
    "sents": [
     [
-     858.956,
-     862.263,
+     860.985,
+     864.292,
      "That's an extreme case, so don't use it as your yardstick."
     ],
     [
-     862.543,
-     865.764,
+     864.572,
+     867.793,
      "But it's the forced buyer again, for the third time today."
     ]
    ],
-   "end": 865.764
+   "end": 867.793
   },
   {
-   "start": 867.064,
+   "start": 869.093,
    "sents": [
     [
-     867.064,
-     869.133,
+     869.093,
+     871.163,
      "Here's the tempting next step."
     ],
     [
-     869.413,
-     872.656,
+     871.443,
+     874.685,
      "If the crowd is leaning hard one way, bet the other way."
     ],
     [
-     872.936,
-     874.365,
+     874.965,
+     876.395,
      "It sounds clever."
     ],
     [
-     874.645,
-     875.84,
+     876.675,
+     877.869,
      "Does it work?"
     ]
    ],
-   "end": 875.84
+   "end": 877.869
   },
   {
-   "start": 876.59,
+   "start": 878.619,
    "sents": [
     [
-     876.59,
-     877.849,
+     878.619,
+     879.878,
      "We tested it."
     ],
     [
-     878.129,
-     884.401,
+     880.158,
+     886.43,
      "Eight markets, with weekly reports, and the scoring done on 2018 to 2026."
     ],
     [
-     884.681,
-     887.774,
+     886.71,
+     889.803,
      "Did an extreme lean tell you which way the price went next?"
     ]
    ],
-   "end": 887.774
+   "end": 889.803
   },
   {
-   "start": 888.524,
+   "start": 890.553,
    "sents": [
     [
-     888.524,
-     889.847,
+     890.553,
+     891.876,
      "It didn't pass."
     ],
     [
-     890.127,
-     892.623,
+     892.156,
+     894.652,
      "And the markets disagreed with each other."
     ],
     [
-     892.903,
-     895.975,
+     894.932,
+     898.004,
      "Gold went a little one way, the pound went the other."
     ]
    ],
-   "end": 895.975
+   "end": 898.004
   },
   {
-   "start": 896.725,
+   "start": 898.754,
    "sents": [
     [
-     896.725,
-     898.197,
+     898.754,
+     900.226,
      "That fits the boat."
     ],
     [
-     898.477,
-     901.079,
+     900.506,
+     903.109,
      "Being crowded tells you a move could be violent."
     ],
     [
-     901.359,
-     903.706,
+     903.389,
+     905.735,
      "It doesn't tell you who gets hurt first."
     ],
     [
-     903.986,
-     908.359,
+     906.015,
+     910.389,
      "So a crowded trade is a reason to be smaller, not a reason to be clever."
     ]
    ],
-   "end": 908.359
+   "end": 910.389
   },
   {
-   "start": 909.659,
+   "start": 911.689,
    "sents": [
     [
-     909.659,
-     914.054,
+     911.689,
+     916.083,
      "Let's put our own results side by side, because the pattern is worth seeing."
     ],
     [
-     914.334,
-     915.934,
+     916.363,
+     917.963,
      "First, what held up."
     ]
    ],
-   "end": 915.934
+   "end": 917.963
   },
   {
-   "start": 916.684,
+   "start": 918.713,
    "sents": [
     [
-     916.684,
-     923.767,
+     918.713,
+     925.796,
      "When the VIX for the next month climbs above the VIX for three months, people are paying more for protection now than for later."
     ],
     [
-     924.047,
-     928.164,
+     926.076,
+     928.252,
+     "That shape is called backwardation."
+    ],
+    [
+     928.532,
+     931.817,
+     "The usual one, with later dates dearer, is contango."
+    ],
+    [
+     932.097,
+     936.215,
      "We found that over the next five days, prices moved further than usual."
     ],
     [
-     928.444,
-     931.345,
+     936.495,
+     939.396,
      "That happened in shares, in gold and in the yen."
     ]
    ],
-   "end": 931.345
+   "end": 939.396
   },
   {
-   "start": 932.095,
+   "start": 940.146,
    "sents": [
     [
-     932.095,
-     934.869,
+     940.146,
+     942.919,
      "And currencies at month-end, wider again."
     ],
     [
-     935.149,
-     937.261,
+     943.199,
+     945.311,
      "Both of those are about how far."
     ]
    ],
-   "end": 937.261
+   "end": 945.311
   },
   {
-   "start": 938.011,
+   "start": 946.061,
    "sents": [
     [
-     938.011,
-     939.824,
+     946.061,
+     947.875,
      "Now the ones that failed."
     ],
     [
-     940.104,
-     942.131,
+     948.155,
+     950.181,
      "Shares sagging at month-end."
     ],
     [
-     942.411,
-     944.672,
+     950.461,
+     952.723,
      "The crowd telling you the direction."
     ],
     [
-     944.952,
-     946.765,
+     953.003,
+     954.816,
      "Both are about which way."
     ]
    ],
-   "end": 946.765
+   "end": 954.816
   },
   {
-   "start": 947.515,
+   "start": 955.566,
    "sents": [
     [
-     947.515,
-     949.905,
+     955.566,
+     957.955,
      "So here's the honest use of all this."
     ],
     [
-     950.185,
-     954.579,
+     958.235,
+     962.63,
      "The mood, the calendar and the crowd can help you judge how rough the sea might be."
     ],
     [
-     954.859,
-     958.465,
+     962.91,
+     966.515,
      "None of them, in our tests, told us which way the boat would go."
     ]
    ],
-   "end": 958.465
+   "end": 966.515
   },
   {
-   "start": 959.765,
+   "start": 967.815,
    "sents": [
     [
-     959.765,
-     961.429,
+     967.815,
+     969.479,
      "One board to finish."
     ],
     [
-     961.709,
-     963.394,
+     969.759,
+     971.445,
      "First, read the mood."
     ],
     [
-     963.674,
-     965.509,
+     971.725,
+     973.559,
      "Risk-on or risk-off."
     ],
     [
-     965.789,
-     970.418,
+     973.839,
+     978.469,
      "And in a scare, ask what they're scared of, because in the third case bonds fall too."
     ]
    ],
-   "end": 970.418
+   "end": 978.469
   },
   {
-   "start": 971.168,
+   "start": 979.219,
    "sents": [
     [
-     971.168,
-     974.432,
+     979.219,
+     982.483,
      "Second, don't trust your spread of assets on the worst day."
     ],
     [
-     974.712,
-     977.4,
+     982.763,
+     985.451,
      "Correlation rises, and protection melts."
     ]
    ],
-   "end": 977.4
+   "end": 985.451
   },
   {
-   "start": 978.15,
+   "start": 986.201,
    "sents": [
     [
-     978.15,
-     980.305,
+     986.201,
+     988.355,
      "Third, know who's forced to trade."
     ],
     [
-     980.585,
-     982.206,
+     988.635,
+     990.257,
      "A fund with a rule."
     ],
     [
-     982.486,
-     984.15,
+     990.537,
+     992.201,
      "A borrower of yen."
     ],
     [
-     984.43,
-     986.478,
+     992.481,
+     994.529,
      "A short seller being squeezed."
     ]
    ],
-   "end": 986.478
+   "end": 994.529
   },
   {
-   "start": 987.228,
+   "start": 995.279,
    "sents": [
     [
-     987.228,
-     989.617,
+     995.279,
+     997.668,
      "And fourth, know where the crowd is leaning."
     ],
     [
-     989.897,
-     992.18,
+     997.948,
+     1000.231,
      "It tells you how hard, not which way."
     ]
    ],
-   "end": 992.18
+   "end": 1000.231
   },
   {
-   "start": 992.93,
+   "start": 1000.981,
    "sents": [
     [
-     992.93,
-     994.082,
+     1000.981,
+     1002.133,
      "Last one."
     ],
     [
-     994.362,
-     996.239,
+     1002.413,
+     1004.29,
      "Shares fall 3%."
     ],
     [
-     996.519,
-     998.119,
+     1004.57,
+     1006.17,
      "Bonds fall as well."
     ],
     [
-     998.399,
-     999.765,
+     1006.45,
+     1007.815,
      "The yen jumps."
     ],
     [
-     1000.045,
-     1002.135,
+     1008.095,
+     1010.186,
      "What two things might be going on?"
     ]
    ],
-   "end": 1002.135,
+   "end": 1010.186,
    "ask": {
     "q": "Shares down 3%, bonds down too, yen up sharply. What two things might be going on?",
-    "at": 1002.135,
+    "at": 1010.186,
     "wait": 10.0
    }
   },
   {
-   "start": 1012.885,
+   "start": 1020.936,
    "sents": [
     [
-     1012.885,
-     1016.107,
+     1020.936,
+     1024.157,
      "Bonds falling says it isn't a simple run to safety."
     ],
     [
-     1016.387,
-     1019.501,
+     1024.437,
+     1027.552,
      "It could be fear of higher rates, or a scramble for cash."
     ],
     [
-     1019.781,
-     1023.088,
+     1027.832,
+     1031.139,
      "And the yen says borrowed trades are being closed in a hurry."
     ],
     [
-     1023.368,
-     1026.504,
+     1031.419,
+     1034.555,
      "You can't be certain, but now you know what to look at next."
     ]
    ],
-   "end": 1026.504
+   "end": 1034.555
   }
  ]
 }

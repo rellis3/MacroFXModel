@@ -188,7 +188,7 @@
      ]
     },
     {
-     "say": "The course sees markets like that. At the top is the central bank and its interest rate. One step down, government bonds. Then currencies.",
+     "say": "The course sees markets like that, and calls it the capital flow hierarchy. At the top is the central bank and its interest rate. One step down, government bonds. Then currencies.",
      "do": [
       {
        "note": "n1",
@@ -213,6 +213,14 @@
        "text": "3. currencies",
        "size": 19,
        "tone": "green"
+      },
+      {
+       "note": "nm",
+       "x": 500,
+       "y": 115,
+       "text": "the capital flow hierarchy",
+       "size": 20,
+       "tone": "amber"
       }
      ]
     },
@@ -2180,7 +2188,7 @@
    "h": 450,
    "steps": [
     {
-     "say": "Let's put it on one board. Five steps. Policy rate, bond yield, exchange rate, share price, company debt. Each one is an ingredient in the next.",
+     "say": "Let's put it on one board. Five steps, the capital flow hierarchy. Policy rate, bond yield, exchange rate, share price, company debt. Each one is an ingredient in the next.",
      "do": [
       {
        "note": "t",
@@ -2196,7 +2204,7 @@
        "y": 75,
        "w": 680,
        "h": 58,
-       "text": "1. each price feeds the next",
+       "text": "1. the hierarchy: each price feeds the next",
        "size": 22,
        "tone": "blue"
       }

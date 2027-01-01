@@ -2027,7 +2027,7 @@
      ]
     },
     {
-     "say": "6.3 minus 6.18 is 0.12 billion, or 120 million dollars. It sells shares and buys bonds, just because shares did well. And the better they did, the more it has to sell.",
+     "say": "6.3 minus 6.18 is 0.12 billion, or 120 million dollars. It sells shares and buys bonds, just because shares did well. That's called rebalancing. And the better they did, the more it has to sell.",
      "do": [
       {
        "hide": "q"
@@ -2047,7 +2047,7 @@
        "note": "m2",
        "x": 400,
        "y": 410,
-       "text": "the winners get sold, by rule",
+       "text": "rebalancing: the winners get sold, by rule",
        "size": 22,
        "tone": "amber"
       }
@@ -2504,7 +2504,7 @@
      ]
     },
     {
-     "say": "When the VIX for the next month climbs above the VIX for three months, people are paying more for protection now than for later. We found that over the next five days, prices moved further than usual. That happened in shares, in gold and in the yen.",
+     "say": "When the VIX for the next month climbs above the VIX for three months, people are paying more for protection now than for later. That shape is called backwardation. The usual one, with later dates dearer, is contango. We found that over the next five days, prices moved further than usual. That happened in shares, in gold and in the yen.",
      "do": [
       {
        "box": "a1",
@@ -2512,7 +2512,7 @@
        "y": 110,
        "w": 320,
        "h": 80,
-       "text": "near-term fear on top",
+       "text": "VIX in backwardation",
        "size": 21,
        "sub": "wider next 5 days",
        "tone": "green"

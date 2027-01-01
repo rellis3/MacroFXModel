@@ -1215,6 +1215,111 @@
    ]
   },
   {
+   "title": "Two sizes for one contract",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before we move on, a warning about big numbers. A contract has two sizes, and people mix them up. Take a contract on 1,000 units of something priced at $50. It refers to $50,000 worth. That is called the notional.",
+     "speak": "Before we move on, a warning about big numbers. A contract has two sizes, and people mix them up. Take a contract on 1,000 units of something priced at 50 dollars. It refers to 50,000 dollars' worth. That is called the notional.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "two sizes for one contract",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "n",
+       "x": 60,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "notional",
+       "size": 24,
+       "sub": "1,000 × $50 = $50,000",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now, what is that contract worth on the day it opens? Nothing, to either side. Nobody has won or lost yet. It only gains a value when the price moves, and that is called its market value.",
+     "do": [
+      {
+       "box": "m",
+       "x": 410,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "market value",
+       "size": 24,
+       "sub": "$0 on the first day",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here are both for the whole world of off-exchange derivatives, in the middle of 2025. The notional was about $846 trillion. What do you think the market value was?",
+     "speak": "Here are both for the whole world of off-exchange derivatives, in the middle of 2025. The notional was about 846 trillion dollars. What do you think the market value was?",
+     "ask": {
+      "q": "Off-exchange derivatives, mid-2025: notional about $846 trillion. Roughly what was the market value?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "w",
+       "x": 60,
+       "y": 205,
+       "w": 680,
+       "h": 70,
+       "text": "$846 trillion",
+       "size": 24,
+       "sub": "notional, mid-2025",
+       "tone": "blue"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 320,
+       "text": "and the market value?",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "About $22 trillion. That's nearly forty times smaller. Both numbers are true, they just answer different questions. And the 28.6 billion we worked out a moment ago was notional too. So whenever you hear a giant number, ask which size it is.",
+     "speak": "About 22 trillion dollars. That's nearly forty times smaller. Both numbers are true, they just answer different questions. And the 28 point six billion we worked out a moment ago was notional too. So whenever you hear a giant number, ask which size it is.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "v",
+       "x": 60,
+       "y": 295,
+       "w": 150,
+       "h": 70,
+       "text": "$22 trillion",
+       "size": 18,
+       "sub": "market value",
+       "tone": "green"
+      },
+      {
+       "note": "e",
+       "x": 480,
+       "y": 330,
+       "text": "big number? ask which size",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "title": "Why the lines don't fit your chart",
    "w": 800,
    "h": 450,
@@ -1272,7 +1377,7 @@
      ]
     },
     {
-     "say": "Why is there a gap? If I buy euros for delivery next month, someone has to hold money until then, and dollars and euros earn different interest. The basis is mostly that interest difference, and it shrinks to nothing by the delivery date.",
+     "say": "Why is there a gap? If I buy euros for delivery next month, someone has to hold money until then, and dollars and euros earn different interest. The basis is mostly that interest difference, which traders call the cost of carry, and it shrinks to nothing by the delivery date.",
      "do": [
       {
        "chart": "c",
@@ -1280,7 +1385,7 @@
        "y": 250,
        "w": 620,
        "h": 180,
-       "title": "the basis runs off to zero",
+       "title": "the basis (cost of carry) runs off to zero",
        "xd": [
         0,
         32

@@ -105,13 +105,13 @@
    "h": 450,
    "steps": [
     {
-     "say": "First, who is in the room. Nineteen people take part in a Fed rate meeting, and twelve of them vote. They meet eight times a year.",
+     "say": "First, who is in the room. The group that sets the rate is the Federal Open Market Committee, or FOMC. Nineteen people take part in its meetings, and twelve of them vote. They meet eight times a year.",
      "do": [
       {
        "note": "t",
        "x": 400,
        "y": 36,
-       "text": "who is in the room",
+       "text": "who is in the room: the FOMC",
        "size": 28,
        "tone": "amber"
       },
@@ -134,12 +134,21 @@
        "size": 26,
        "sub": "8 meetings a year"
       }
-     ]
+     ],
+     "speak": "First, who is in the room. The group that sets the rate is the Federal Open Market Committee, or F O M C. Nineteen people take part in its meetings, and twelve of them vote. They meet eight times a year."
     },
     {
-     "say": "They have two jobs: keep prices stable, which they define as 2% inflation, and keep people in work. Someone more worried about prices is called a hawk. Someone more worried about jobs is called a dove.",
-     "speak": "They have two jobs: keep prices stable, which they define as 2 percent inflation, and keep people in work. Someone more worried about prices is called a hawk. Someone more worried about jobs is called a dove.",
+     "say": "They have two jobs: keep prices stable, which they define as 2% inflation, and keep people in work. That pair is called the dual mandate. Someone more worried about prices is called a hawk. Someone more worried about jobs is called a dove.",
+     "speak": "They have two jobs: keep prices stable, which they define as 2 percent inflation, and keep people in work. That pair is called the dual mandate. Someone more worried about prices is called a hawk. Someone more worried about jobs is called a dove.",
      "do": [
+      {
+       "note": "dm",
+       "x": 400,
+       "y": 250,
+       "text": "two jobs: the dual mandate",
+       "size": 22,
+       "tone": "amber"
+      },
       {
        "box": "h",
        "x": 120,
@@ -161,6 +170,19 @@
        "size": 26,
        "tone": "blue",
        "sub": "worry: jobs"
+      }
+     ]
+    },
+    {
+     "say": "So how do two worries become one interest rate? By a pattern you can learn. When inflation runs hot, the Fed leans towards raising. When jobs weaken, it leans towards cutting. That pattern is called its reaction function. So when a number comes out, don't only ask if it was good. Ask what it does to the Fed's next decision.",
+     "do": [
+      {
+       "note": "rf",
+       "x": 400,
+       "y": 410,
+       "text": "reaction function: how the Fed answers the data",
+       "size": 22,
+       "tone": "green"
       }
      ]
     },
