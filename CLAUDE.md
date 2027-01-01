@@ -71,8 +71,9 @@ Read `plans/CORE_BRAIN_ARCHITECTURE.md` first (owner, 2026-12-04).
   sweep or backtest longer than a few minutes at below-normal priority:
   PowerShell `Start-Process python -ArgumentList 'script.py','ARGS' -NoNewWindow -PassThru | % { $_.PriorityClass = 'BelowNormal' }`,
   or in Python `import psutil; psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)`.
-- Only the Signal Copier trades: never lower its priority or stop it. The atlas, fib, vol, motif and OI bots are off
-  (owner, 2026-12-03): never start one without being asked. Stop only processes you started.
+- Only the Signal Copier trades: never lower its priority or stop it. The atlas, fib, vol and motif bots are off
+  (owner, 2026-12-03); the OI bots are in use (owner, 2027-01-01): be careful around their code. Never start, stop
+  or change a bot without being asked. Stop only processes you started.
 
 ## Results and honesty
 

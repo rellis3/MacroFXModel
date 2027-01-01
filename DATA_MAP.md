@@ -138,7 +138,7 @@ Key prefixes in the R2 bucket that code reads or writes, found on lines that tal
 | `helix/podcast/` | js/jarvis/helixBroadcast.js, js/jarvis/helixMedia.js, js/jarvis/helixPodcastLookback.js, js/jarvis/helixPodcastPublic.js, js/jarvis/helixPodcastShows.js |
 | `helix/scores/` | js/helixMemoryRoutes.js, js/helixRoutes.js, js/jarvis/helixMedia.js, js/jarvis/helixPodcast.js, server.js |
 | `level-atlas/` | js/levelAtlasRoutes.js |
-| `m1-decoded/` | js/volBacktestM1Engine.js |
+| `m1-decoded/` | js/egressMeter.js, js/volBacktestM1Engine.js |
 | `m1-tail/` | js/volBacktestM1Engine.js |
 | `m1/` | scripts/fetch_m1_oanda.py, scripts/r2_download.py, server.js, volatilityExhaustion/tier8_multi_index_conviction.py |
 | `market-stats/` | js/core/marketStats.js |

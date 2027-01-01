@@ -502,7 +502,7 @@ import { cmeBookContracts as _cmeBook, priceDigits as _priceDigits } from './js/
 import { buildOiProfile, buildProfileText, shiftProfilePrices, chunkText } from './js/oiProfile.js';   // OI Profile indicator export   // CME listed book → hedging contracts (FX, US30)
 import compression from 'compression';
 import { tfOf as _dbTfOf, clampDays as _dbClampDays, candlesQuery as _dbCandlesQuery, shapeCandles as _dbShape, describeBars as _dbDescribe } from './js/deskBarsCore.js';
-import { egressMiddleware, egressSnapshot, egressPersist, noteBytes as _egressNoteBytes } from './js/egressMeter.js';
+import { egressMiddleware, egressSnapshot, egressPersist, installFetchMeter, noteBytes as _egressNoteBytes } from './js/egressMeter.js';
 import { spreadProfileInit, spreadProfileSample, spreadProfileFlush, spreadProfileReport, MOTIF_UNIVERSE as _SPREAD_UNIVERSE } from './js/spreadProfile.js';
 import { loadM1Resampled as _loadM1ForAB } from './js/weeklyVolBacktestEngine.js';
 import { evaluateSessions, dailySessionContributions } from './js/forecastSessionResearch.js';
@@ -3401,6 +3401,13 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
 }
 
 // ── Express app ───────────────────────────────────────────────────────────────
+
+// Ingress meter before anything fetches: wraps global fetch and counts every
+// response body (content-length only -- the body is never read, so no caller is
+// affected). Until 2027-01-01 nothing in this repo weighed what came IN: the job
+// meter timed jobs, the egress meter counted what left, and ~100 GB/day of pulls
+// was unattributable. Read it at /api/egress-audit -> ingress.top.
+installFetchMeter();
 
 const app = express();
 // Egress meter FIRST (counts on-the-wire bytes), then gzip. Until 2026-09-17
