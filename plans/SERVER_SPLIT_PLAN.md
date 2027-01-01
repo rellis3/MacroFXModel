@@ -1,0 +1,68 @@
+# server.js split: the plan
+
+**Status: plan, 2026-12-31. No code moves yet.** Owner: plan it now, split later. The split itself waits until the Desk Terminal
+session has finished (`plans/OWNER_DECISIONS.md`). The numbers below come from a read-only scan of `server.js` on 2026-12-31
+(sections are the `// ── ` headers; "uses" = identifiers it reads that another section declares).
+
+## What is in it
+
+- **52,332 lines, 459 sections, about 1,115 routes registered directly, 169 background-job registrations (`svcInterval`), 589 import lines.**
+- Changed by 218 commits in the 14 days to 31 Dec (about 15 a day, 5,700 lines), from every workstream: it is where parallel
+  sessions collide most. Only 3 of the 33 Desk Terminal commits in that time touched it.
+- **A small shared kit everything leans on.** The setup before the first section (653 lines, used by 110 sections) and seven
+  sections used by 40 to 140 others: in-memory monitoring state (140), the boot runner that skips a recent run (129), the
+  Surface Lab helpers (79), the one call path for every model call (44), the Telegram master switch (42), the spend ledger (40)
+  and the macro-equity data cache (40).
+- **116 sections (about 7,400 lines) are self-contained**: they read at most two other sections and nothing reads them. These
+  can move first with almost no risk.
+- By area (from section titles, rough): vol, ranges and forecast lines about 8,400 lines; rates, central banks, macro and
+  releases about 6,200; Desk Terminal and desk about 4,900; options, OI and Cboe about 3,800; research and backtests about 3,500;
+  AI calls, spend, Telegram and monitoring about 2,700; data feeds and stores about 2,500; C.OG and levels about 2,300; Helix and
+  the newsletter about 1,900; bots and paper records about 1,700; about 14,500 not yet placed.
+
+## How it divides
+
+Into `server/<area>/*.js` files, each exporting `mount<Area>(app, deps)`, the pattern the repo already uses
+(`js/multiverseRoutes.js` `mountMultiverse`, `js/deskBoardRoutes.js`). `server.js` keeps the setup, the middleware and the
+catch-alls, and calls each mount **at the line where its code stood today**, so routes register in exactly the same order
+(Express picks the first match: order is behaviour). The shared kit becomes `server/kit/*.js`, imported by the areas.
+
+## The order
+
+0. **The checks before any move** (one push): a script that lists every route in registration order, with its method, path and
+   middleware, from the running app (`app._router.stack`), saved as the before-list. The 33 tests and 8 scripts that read
+   `server.js` as text (the map builders, the route guard, coverage) learn to read `server.js` plus `server/**/*.js`.
+1. **Self-contained slices**, about ten sections at a time, area by area, starting with areas few sessions touch (bots and paper
+   records, C.OG and levels), each its own push.
+2. **The shared kit**, one piece at a time, most-used last (the monitoring state and the boot runner are read by 130 or more
+   sections, so they move when everything around them already imports cleanly).
+3. **The remaining areas**, busiest last (vol and lines, rates and macro, the desk), each split into slices of under 1,500 lines.
+
+## How each slice is proven identical
+
+A pure move: no logic, name or wording changes in the same push. Each slice passes all of these before it is pushed:
+- the route list in registration order is **byte-identical** to the before-list;
+- the background job list (`js/serviceFlags.js` names, intervals, boot order) is identical;
+- `node --check`, the full suite (`node scripts/run_tests.mjs`, the seven laptop-only failures excepted) and the push guard;
+- after deploy, `node scripts/check_live.mjs` CLEAN, and the same answers from a fixed set of live GETs before and after;
+- pushed outside 00:00 to 01:15 London, at a quiet hour, with a line in the active handoffs so other sessions pull first.
+
+## Risks and how they are handled
+
+| Risk | Handling |
+|---|---|
+| Another session has an unpushed edit to a section that moves | Announce each slice in the handoffs; move quiet areas first; a session that hits a conflict re-applies its edit in the new file (the slice's commit lists old line → new file) |
+| Route order changes behaviour | mounts are called at the old position; the route list must be byte-identical |
+| A hidden shared variable (a `let` one section reassigns that another reads) | the scan lists every cross-section identifier; a reassigned one moves into the kit as an object with a getter, never copied |
+| Tests or builders that read `server.js` text miss the moved code | step 0 changes them first; the API map's route count (1,308) must not drop |
+| A slow, half-done split leaves two places to look | `MODULE_MAP.md` and `API_MAP.md` show each route's file; the split stops at any clean slice boundary |
+
+## Found on the way (owner's call, not part of the move)
+
+Sections for bots that have been off since 2026-12-03 (for example the Vote Atlas live bot state fed to the model, `volatility_bot_v2`) and the diagnostic
+heap sampler (629 lines) are candidates to retire rather than move. That is a removal, so it needs the owner's yes first, and
+is listed separately when the split starts.
+
+## Size of the job
+
+About 40 to 50 pushes over several sessions, at about 1,000 to 1,500 lines each. Step 0 and the first slices fit in one session.
