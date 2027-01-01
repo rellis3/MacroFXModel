@@ -22,7 +22,7 @@ const fin = v => typeof v === 'number' && Number.isFinite(v);
 export function answer(ccy, i) {
   if (!fin(i?.today?.[ccy])) return null;
   const x = { ...why(ccy, { ...i, today: i.today[ccy], week: i.week?.[ccy] }), head: null, heads: [] }, on = s => [...new Set(displayFacts(x).filter(f => f.side === s && f.fit !== false).map(f => f.k))];
-  return { ccy, score: i.today[ccy], week: i.week?.[ccy] ?? null, dir: x.dir, move: x.move, text: plainWhy(x), helping: on(1), hurting: on(-1) };
+  return { ccy, score: i.today[ccy], week: i.week?.[ccy] ?? null, dir: x.dir, move: x.move, text: plainWhy(x), helping: on(1), hurting: on(-1), hourHead: x.hour?.headId ? { id: x.hour.headId, from: x.hour.from, kind: x.hour.headKind, held: x.hour.headHeld } : null };
 }
 export const build = i => Object.fromEntries(EIGHT.map(c => [c, answer(c, i)]).filter(([, a]) => a));
 export const QUALITY = [

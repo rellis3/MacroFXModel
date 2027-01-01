@@ -126,6 +126,16 @@ export function withOfficial(bonds, rr, now = Date.now()) {
   const y = rr?.data?.ccys?.USD?.y2, d = y?.chg?.d1, zt = bonds?.today?.ZT; if (!zt || !y?.official || !fin(d?.bp) || d.toDate !== new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) || Math.sign(d.bp) !== Math.sign(zt.bp)) return bonds;
   return { ...bonds, today: { ...bonds.today, ZT: { ...zt, bp: d.bp, live: zt.bp, official: true } } };
 }
+/** The headline to set beside the hour a currency moved, when nothing we follow stood out in it. Taken by time: from ten minutes before the hour to its end. Best first: one the server has
+ *  already frozen for this currency and hour (`pin`); one led by the currency; one that names or touches it; then a world story led by no other currency. A note that reads the other way to
+ *  the move is passed over. kind says which, so the page can say plainly that the same hour is not proof of cause (owner 2027-01-01). */
+export function hourHead(hour, ccy, news, { live = null, dir = 0 } = {}) {
+  if (!hour) return null; const inH = (news ?? []).filter(x => x?.title && fin(x.ms) && x.ms >= hour.from - 6e5 && x.ms <= hour.to && !levelOff(x.title, ccy, live));
+  const kind = x => { const lead = leadCcy(x.title), c = causeScore(x.title), t = tierOf(x), imp = x.read?.impact?.[ccy]; if (fin(imp) && imp * dir < 0) return null;
+    return lead === ccy && t <= 2 ? 0 : (lead === ccy || imp || x.touches?.includes(ccy)) && (t <= 2 || c > 0) ? 1 : !lead && (t <= 2 || c > 0) ? 2 : null; };
+  const pin = inH.find(x => x.pin?.[ccy] === hour.from), h = pin ?? inH.map(x => [kind(x), x]).filter(r => r[0] != null).sort((a, b) => a[0] - b[0] || tierOf(a[1]) - tierOf(b[1]) || causeScore(b[1].title) - causeScore(a[1].title) || a[1].ms - b[1].ms)[0]?.[1];
+  return h ? { title: cleanTitle(h.title), src: srcOf(h), ms: h.ms, id: h.id ?? null, kind: ['own', 'named', 'world'][kind(h) ?? 2], held: !!pin } : null;
+}
 export function why(ccy, { today, week, rr, priced, sz, cot, live, news, official, cal, cbx, risk, bonds, prints, h4, dollar, now = Date.now() } = {}) {
   const at = sessionNow(live, now);   // the day the prices are from: a move is set beside its own day's news. The sides and the counting windows keep the real clock (the frozen macro bias reads them)
   const word = v => (!fin(v) || Math.abs(v) < MOVE ? 'flat' : v >= STRONG ? 'strong' : v > 0 ? 'firm' : v <= -STRONG ? 'weak' : 'soft'), t = word(today), w = word(week), sg = v => (!fin(v) || Math.abs(v) < MOVE ? 0 : Math.sign(v));
@@ -177,7 +187,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   // the hour it made its biggest move, and what else happened in that hour (js/core/hourReason.js): what jumped with it then is a reason for today, whatever the rest of the day looked like
   const hour = sg(today) ? hourReason(ccy, M, sg(today), { releases: sz?.data?.releases ?? [], yields: [2, 10].map(t => bonds?.today?.[FUT[ccy]?.[t]]).filter(Boolean) }) : null;
   for (const b of hour?.by ?? []) fitOf[b.k] = true; if (hour?.print) fitOf.data = true;
-  if (hour && hour.label === 'none') { const h = hs.find(q => q.ms >= hour.from - 6e5 && q.ms <= hour.to); if (h) hour.head = cleanTitle(h.title); }
+  if (hour && hour.label === 'none') { const h = hourHead(hour, ccy, news, { live, dir: sg(today) }); if (h) Object.assign(hour, { head: h.title, headKind: h.kind, headSrc: h.src, headMs: h.ms, headId: h.id, headHeld: h.held }); }
   return { ccy, move, dir, facts, fit, offOf, hour, tariff: tariffOn(official, ccy, at), head, heads, havens: ['JPY', 'CHF'].map(c => { const s = ccyPath(c, M)?.s; return s ? s.at(-1)[1] - (shape ? atTime(s, shape.since) : s[0][1]) : null; }), havenDay: ['JPY', 'CHF'].map(c => { const s = ccyPath(c, M)?.s; return s ? s.at(-1)[1] - s[0][1] : null; }), next, shape, fitOf, ownYields: own?.side ?? null, unsureRates: unsureMonth(R, rr?.data?.ccys?.USD), prints: prints?.[ccy] ?? null, h4: h4?.[ccy] ?? null, sp: live?.markets?.SPX500?.chgPct ?? null, oil: live?.markets?.BRENT?.chgPct ?? null, text: facts.length ? `${cap(facts.map(f => f.text).join('; '))}.` : 'The rates and data reads have not loaded.' };
 }
 export const whys = (scores, week, inputs) => Object.fromEntries((scores ?? CCYS8.map(c => ({ ccy: c }))).map(s => [s.ccy, why(s.ccy, { ...inputs, today: s.score, week: week?.[s.ccy] })]));

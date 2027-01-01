@@ -150,6 +150,7 @@ export const hourSay = x => {
   const h = x?.hour; if (!h || flatToday(x)) return ''; const span = `${hm(h.from)} to ${hm(h.to)} London`, v = b => `${Math.abs(b.move).toFixed(1)}%`;
   if (h.print) return ` Its biggest hour was ${span}, when ${plainName(h.print)} came out ${x.dir > 0 ? 'better' : 'worse'} than forecast.`;
   const b = h.by?.[0]; if (b) return ` Its biggest hour was ${span}, the same hour ${b.k === 'bonds' ? `its yields ${b.move > 0 ? 'jumped' : 'dropped'}` : `${DROVE[b.k]} ${b.move > 0 ? 'jumped' : 'dropped'} ${v(b)}`}.`;
+  if (h.head && h.headKind === 'world') return ` Its biggest hour was ${span}. Nothing we follow stood out in it. A headline from the same hour: \u201C${h.head}\u201D (${h.headSrc ? `${h.headSrc}, ` : ''}${hm(h.headMs)}). The timing matches, which is not proof it was the cause.`;
   return ` Its biggest hour was ${span}. ${h.head ? `The one headline about it then: \u201C${h.head}\u201D.` : 'Nothing we follow stood out in that hour.'}`;
 };
 /** How sure the reason is, in one word (owner, 1 Jan 2027: known, likely, or no clear reason). known = its own figure came out and it moved at once; likely = something it follows moved with it;

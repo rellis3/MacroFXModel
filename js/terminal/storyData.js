@@ -13,7 +13,7 @@ const S = { raw: {}, slowAt: 0, fastAt: 0, busy: null };
 export function loadStory({ now = Date.now(), fetcher = u => fetch(u, { cache: 'no-store', credentials: 'same-origin' }) } = {}) {
   const slow = now - S.slowAt > SLOW_MS, fast = now - S.fastAt > FAST_MS; if (S.busy) return S.busy; if (!slow && !fast) return Promise.resolve(false);
   const ks = Object.keys(PATHS).filter(k => (FAST.has(k) ? fast : slow));
-  S.busy = Promise.all(ks.map(async k => { try { const r = await fetcher(`/api/${PATHS[k]}${k === 'news' ? `?hours=${S.raw.live?.open === true ? 30 : 72}` : ''}`), j = r.ok ? await r.json() : null; if (j) S.raw[k] = j; } catch { /* kept as it was */ } }))
+  S.busy = Promise.all(ks.map(async k => { try { const r = await fetcher(`/api/${PATHS[k]}${k === 'news' ? `?hours=${S.raw.live?.open === true ? 30 : 72}${/^\d{4}-\d{2}-\d{2}$/.test(S.raw.live?.date ?? '') ? `&day=${S.raw.live.date}` : ''}` : ''}`), j = r.ok ? await r.json() : null; if (j) S.raw[k] = j; } catch { /* kept as it was */ } }))
     .then(() => { if (slow) S.slowAt = now; if (fast) S.fastAt = now; try { globalThis.deskStoryLoaded?.(); } catch (e) { console.warn('story loaded', e); } return true; }).finally(() => { S.busy = null; });
   return S.busy;
 }

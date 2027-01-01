@@ -298,7 +298,7 @@ import { mergeCloses as _lgcMerge, usableStored as _lgcStored, nextAskAt as _lgc
 import { policyGapsBp as _prGapsBp, roundBp as _prRoundBp } from './js/terminal/bpRound.js';
 import { policyRates as _prRates, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
-import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, pickWide as _nwPickWide, wireText as _nwText, pricedLines as _nwPricedLines } from './js/newsAnalyst.js';   // agent 21
+import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, pickWide as _nwPickWide, withDay as _nwWithDay, wireText as _nwText, pricedLines as _nwPricedLines } from './js/newsAnalyst.js';   // agent 21
 import { createNewsStore as _createNewsStore } from './js/newsStore.js';
 import { isPreview as _nwIsPreview, pairImpacts as _nwPairs, reactionMarkets as _nwReactMarkets, reactionStart as _nwReactStart, scoreMarket as _nwScoreMarket, headlineReaction as _nwHeadReact, recordRow as _nwRecordRow, appendRecord as _nwAppendRecord, aggregateRecord as _nwAggregate } from './js/newsImpact.js';
 import { CHANNEL_KV_KEY as _NC_KEY, MAX_PER_TICK as _NC_MAX_PER_TICK, channelMessage as _ncMessage, channelCandidates as _ncCandidates, allowChannel as _ncAllow, validateConfig as _ncValidate, publicView as _ncPublic, parseConfig as _ncParse, explainTelegramError as _ncExplain, persistConfig as _ncPersist, removeConfig as _ncRemove } from './js/newsChannel.js';   // the shared news channel: its own bot, tier 1-2, no book lines
@@ -8484,11 +8484,16 @@ svcInterval('deskWeekly', async () => {
 // the book. The desk's markets each read touches, and the book card it supports or goes against, are worked out in
 // js/newsImpact.js (no model). A light pass then prices each read headline's markets at +5 and +30 min against
 // their typical move (OANDA M1) and labels the reaction; final ones go to the record (desk_news_record_v1). A tier-1
-// read goes to Telegram once (tgMaster.newsBreaking, at most 6 an hour). Stored 72 h in desk_news_wire. Feeds the
+// read goes to Telegram once (tgMaster.newsBreaking, at most 6 an hour). Stored five days in desk_news_wire. Feeds the
 // terminal, the session updates, the chief of staff and the Desk Pack. Context, never a signal.
 const _NW_KEY = 'desk_news_wire', _NW_REC_KEY = 'desk_news_record_v1';
 let _nwState = { at: 0, health: {}, src: {}, running: false, recAt: 0, recDirty: false };
 let _nwBookCache = { at: 0, date: null, book: {}, sized: {} };
+// A headline set beside the hour a currency moved is frozen there (owner 2027-01-01): the core reason (/api/core/ccy-why) names it, `pin` = { CCY: the hour's start } goes on the wire item,
+// and the pages and writers then read that one whatever comes in later. The day record keeps a pinned headline whatever its tier (js/newsStore.js).
+const _nwPins = new Map();
+const _nwPin = (id, ccy, from) => { if (id && ccy && Number.isFinite(from)) _nwPins.set(id, { ...(_nwPins.get(id) ?? {}), [ccy]: from }); };
+const _nwPinned = wire => { if (_nwPins.size) for (const h of wire ?? []) { const p = _nwPins.get(h.id); if (p) h.pin = { ...(h.pin ?? {}), ...p }; } return wire; };
 // The wire above is a local-file key: a deploy empties it. js/newsStore.js keeps each day's tier 1-2 headlines, first-seen times, reads and reactions under a dated permanent
 // key (kv.js isCfKey desk_news_day_*, at most every 15 min), puts the last 72 h back after a start, and never writes a day or the record it could not read.
 const _NW_DAY_KEY = d => `desk_news_day_${d}`;
@@ -8557,6 +8562,7 @@ async function _nwTick() {
     } catch (e) { console.warn('[news] earnings:', e.message); }
     for (const h of incoming) h.title = _redactFedChairName(h.title);   // the desk never names an official
     const { wire, added } = _nwMerge(store.wire, incoming, { now, catchUp: !_nwState.at || !_nwStore.restored() });
+    _nwPinned(wire); if (_nwPins.size > 200) { const ids = new Set(wire.map(h => h.id)); for (const k of _nwPins.keys()) if (!ids.has(k)) _nwPins.delete(k); }
     for (const h of wire) if (h.earn && !h.read) { h.tier = h.earn.tier; h.read = h.earn.read; h.touches = ['EQUITIES']; h.topic = 'earnings'; }   // the earnings read is set by rule, never sent to the model
     const { book, sized } = await _nwBook();
     // one model call at most: new tier-1/2 headlines not yet read (tier 1 first, newest first), up to 20; none → no call
@@ -8693,17 +8699,18 @@ async function _nwChecked(items) {
     return N.checkItems(items, { live, priced, today: Object.fromEntries((T0?.available ? T0.scores : []).map(s => [s.ccy, s.score])) });
   } catch (e) { _nwChkC.at = 0; console.warn('news note check', e.message); return items; }
 }
-// GET /api/desk-news?hours=24&tier=2&ccy=USD: the wire. ?pack=1 is the Desk Pack feed (last 18 h, tiers 1-2, compact).
+// GET /api/desk-news?hours=24&tier=2&ccy=USD&day=YYYY-MM-DD: the wire (kept five days). day adds every headline of that London day, whatever the hours. ?pack=1 is the Desk Pack feed (last 18 h, tiers 1-2, compact).
 // Each read item carries `pairs` (the desk's markets it touches, against today's book) and, once known, `react`.
 app.get('/api/desk-news', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const store = await _nwLoad();
     if (req.query.pack === '1') { const hs = await _nwChecked(_nwPick(store.wire, { sinceMs: Date.now() - 18 * 3600e3, tier: 2, limit: 30 })); return res.json({ ok: true, asOf: store.updatedAt ?? null, label: 'headlines: context, never a signal', text: _nwText(hs), items: hs.map(h => ({ t: new Date(h.ms).toISOString(), source: h.source, title: h.title, tier: h.read?.tier ?? h.tier, impact: h.read?.impact ?? null, why: h.read?.why ?? null })) }); }
-    const hours = Math.min(Math.max(parseFloat(req.query.hours) || 24, 1), 72), tier = Math.min(3, Math.max(1, parseInt(req.query.tier, 10) || 3));
+    const hours = Math.min(Math.max(parseFloat(req.query.hours) || 24, 1), 120), tier = Math.min(3, Math.max(1, parseInt(req.query.tier, 10) || 3));
     const ccy = req.query.ccy ? String(req.query.ccy).toUpperCase() : null;
     const { book } = await _nwBook().catch(() => ({ book: {} }));
-    const items = (await _nwChecked(_nwPickWide(store.wire, { sinceMs: Date.now() - hours * 3600e3, tier, ccy })))
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.day ?? '')) ? String(req.query.day) : null; _nwPinned(store.wire);
+    const items = (await _nwChecked(_nwWithDay(_nwPickWide(store.wire, { sinceMs: Date.now() - hours * 3600e3, tier, ccy }), store.wire, { day, londonDate: _dpLondonDate, tier, ccy })))
       .map(h => (Object.keys(h.read?.impact ?? {}).length ? { ...h, pairs: _nwPairs(h.read.impact, { book, title: h.title, extra: 3 }) } : h));
     res.json({ ok: true, updatedAt: store.updatedAt ?? null, health: store.health ?? _nwState.health, backoff: store.backoff ?? {}, label: 'headlines and their read: context, never a signal', items });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -21852,8 +21859,11 @@ let _cwhyC = { at: 0, body: null }, _cwhyBusy = null;
 async function _coreCcyWhyStore() {
   if (_cwhyC.body && Date.now() - _cwhyC.at < 60_000) return _cwhyC.body;
   return (_cwhyBusy ??= (async () => {
-    const CW = await import('./js/core/ccyWhy.js'), ks = Object.keys(CW.SOURCES), got = await Promise.all(ks.map(k => _coreLocal(CW.SOURCES[k])));
+    // the headlines of the day the prices are from, as the pages ask for them (js/terminal/storyData.js), so the hour a currency moved is matched against the same list everywhere
+    const CW = await import('./js/core/ccyWhy.js'), ks = Object.keys(CW.SOURCES), live = _coreLocal(CW.SOURCES.live);
+    const got = await Promise.all(ks.map(k => (k === 'live' ? live : k === 'news' ? live.then(l => _coreLocal(`${CW.SOURCES.news}?hours=72${/^\d{4}-\d{2}-\d{2}$/.test(l?.date ?? '') ? `&day=${l.date}` : ''}`)) : _coreLocal(CW.SOURCES[k]))));
     const body = CW.coreStore(Object.fromEntries(ks.map((k, n) => [k, got[n]])), { now: Date.now() });
+    for (const [c, r] of Object.entries(body?.data?.rows ?? {})) if (r?.hourHead?.id && !r.hourHead.held) _nwPin(r.hourHead.id, c, r.hourHead.from);   // frozen from here on
     _cwhyC = { at: Date.now(), body }; return body;
   })().finally(() => { _cwhyBusy = null; }));
 }
