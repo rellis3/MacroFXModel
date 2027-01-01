@@ -1589,16 +1589,15 @@ export default {
         const cacheTtl = period === '90d' ? 21600 : 43200; // 6h or 12h
         // The 90d series are held one by one (server.js refreshFredHistory + _vixTopUp), so they are read first. A joined copy kept for 6h
         // went on serving the 22 Dec VIX (17.35) for hours after the held series had the 23 Dec close (15.7): 2026-12-24.
+        // Each held series is used whatever the others do: until 2027-01-01 ONE series not held yet (after a restart) threw the fresh ones away too, and the joined copy
+        // served Wednesday's VIX beside the core's Thursday close.
+        const held = {};
         if (period === '90d' && env.FX_SCORES) {
-          const assembled = {};
-          let allFound = true;
           for (const key of requestedKeys) {
             const raw = await env.FX_SCORES.get(`fredhistory_series_${key}`);
-            if (raw) {
-              try { assembled[key] = JSON.parse(raw); } catch { allFound = false; break; }
-            } else { allFound = false; break; }
+            if (raw) { try { const v = JSON.parse(raw); if (Array.isArray(v) && v.length) held[key] = v; } catch { /* read below */ } }
           }
-          if (allFound) return json(assembled);
+          if (requestedKeys.every(k => held[k])) return json(held);
         }
         if (env.FX_SCORES) {
           const cached = await env.FX_SCORES.get(cacheKey);
@@ -1608,7 +1607,7 @@ export default {
               // Validate all requested keys have data — partial caches from rate-limited
               // sessions have some empty arrays; invalidate them so they get rebuilt.
               if (requestedKeys.every(k => Array.isArray(parsed[k]) && parsed[k].length >= 20)) {
-                return json(parsed);
+                return json({ ...parsed, ...held });
               }
               env.FX_SCORES.delete(cacheKey).catch(() => {});
             } catch {}
@@ -1640,7 +1639,7 @@ export default {
           await env.FX_SCORES.put(cacheKey, JSON.stringify(payload), { expirationTtl: cacheTtl });
         }
 
-        return json(payload);
+        return json({ ...payload, ...held });
       }
 
       // -- /api/events ------------------------------------------
