@@ -1,5 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { biasHtml, biasLine, factsOf } from './macroBiasCard.js';
+import { setLeans } from './leansOff.js'; setLeans(true); /* the leans are off the main pages since 2027-01-01 (leansOff.js); this file checks they still work when switched on, and leansOff.test.mjs checks them off */
 const r = o => ({ id: 'USDJPY', name: 'USD/JPY', lean: 'up', clear: true, for: ['the gap <b>rose</b>'], against: [], neither: [], matters: { word: 'a lot', pct: 51, text: 'x' }, crowd: null, ...o }), env = (rows, d = {}) => ({ ok: true, data: { rows, changed: [], missing: [], frozenAt: null, ...d } });
 test('leans first, the rest in one folded line; no trade words; what the wire sends is escaped', () => {
   const h = biasHtml(env([r({ id: 'GOLD', name: 'Gold', lean: 'mixed', for: ['a'], against: ['b'] }), r()])); assert.ok(h.indexOf('USD/JPY') < h.indexOf('Gold')); assert.match(h, /No clear lean: Gold \(mixed\)/);

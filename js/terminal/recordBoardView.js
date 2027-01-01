@@ -2,6 +2,7 @@
 // folds the call panels that are empty when no market carries a call to one line (Record > Calls, Analytics and Book & history), and draws the "Studies and reference"
 // fold at the foot of Record > Calls, where Evidence week now lives (site map change 3; its surface id panel.insight.evidence and its Access switch are kept).
 // Reads only what the site already serves, each asked for at most once in 15 minutes and only while Record > Calls is on screen. Nothing is posted. Nothing is worked out here.
+import { leansOn } from './leansOff.js'; import { biasHtml } from './macroBiasCard.js'; import { dueHtml } from './morningLetter.js';
 import { build, html, CSS, EMPTY_CALLS, EMPTY_LS, emptyShut, emptyBarHtml, studiesHtml } from './recordBoardCore.js';
 import { sidedCalls } from '../publishedBook.js';
 import { memFold } from './memFold.js';
@@ -48,16 +49,21 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
   }
   function paint() {
     const h = host(); if (!h) return;
-    make(); const t = html(S.view, { market: nice(S.market) });
+    make(); const t = html(S.view, { market: nice(S.market) }) + leansNow();
     if (h.innerHTML !== t) h.innerHTML = t;
+  }
+  /** This morning's leans and what would turn them, whole (owner, 2027-01-01: off the main pages, kept here beside their own score). */
+  function leansNow() {
+    const env = S.raw?.leans, i = globalThis.deskStoryInputs?.(); if (!env?.ok || leansOn()) return '';
+    return `<div class="sec"><h2>The leans, moved here from Today</h2><span class="lbl">off the main pages until their record earns them a place; over 8 years of past mornings, following them lost money after costs</span></div>${biasHtml(env, i?.live?.markets)}${dueHtml(i?.cal ?? [], env)}`;
   }
   async function load() {
     if (S.busy) return; S.busy = true;
     try {
       const m = linked() ?? 'EURUSD';
-      const [bias, calls, pressure, extra, vol, news, touch, release, analysts, book] = await Promise.all([j('/api/core/macro-bias/record'), j('/api/core/bias-call/record'), j('/api/core/range-pressure'), j('/api/markets-extra'),
-        j(`/api/desk-volcheck?inst=${encodeURIComponent(m)}&days=90`), j('/api/desk-news/record'), j('/api/core/line-touch'), j('/api/release-reactions?n=1'), j('/api/analyst-scorecard'), j('/api/evidence-week?days=30')]);
-      S.raw = { bias, calls, pressure, extra, vol, news, touch, release, analysts, book }; S.market = m;
+      const [bias, calls, pressure, extra, vol, news, touch, release, analysts, book, leans] = await Promise.all([j('/api/core/macro-bias/record'), j('/api/core/bias-call/record'), j('/api/core/range-pressure'), j('/api/markets-extra'),
+        j(`/api/desk-volcheck?inst=${encodeURIComponent(m)}&days=90`), j('/api/desk-news/record'), j('/api/core/line-touch'), j('/api/release-reactions?n=1'), j('/api/analyst-scorecard'), j('/api/evidence-week?days=30'), j('/api/core/macro-bias')]);
+      S.raw = { bias, calls, pressure, extra, vol, news, touch, release, analysts, book, leans }; S.market = m;
     } finally { S.busy = false; S.at = Date.now(); }
     paint();
   }

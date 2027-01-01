@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makePage, makeWin, memStore } from './feelFakeDom.fixtures.mjs';
 import { loadBars, httpApi } from './monitorView.js';
+import { setLeans } from './leansOff.js'; setLeans(true); /* the leans are off the main pages since 2027-01-01 (leansOff.js); this file checks they still work when switched on, and leansOff.test.mjs checks them off */
 
 const nowMs = Date.parse('2026-11-16T10:00:00Z');
 const bars = c => ({ ok: true, asOf: nowMs - 120000, bars: [{ time: nowMs / 1000 - 90000, close: c * 0.99 }, { time: nowMs / 1000 - 600, close: c }] });

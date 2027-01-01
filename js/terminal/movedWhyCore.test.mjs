@@ -7,6 +7,7 @@ import { nyFivePm, sessionBounds, sessionDateAt, pickSession, sessionMove, pathO
 import { shiftDate } from './fxPerfCore.js';
 import { movedWhyHtml } from './movedWhyView.js';
 import './callOfRecord.js';
+import { setLeans } from './leansOff.js'; setLeans(true); /* the leans are off the main pages since 2027-01-01 (leansOff.js); this file checks they still work when switched on, and leansOff.test.mjs checks them off */
 const { callOf } = globalThis.callOfRecord;
 
 // weekday series ending on `end`; a deterministic wiggle of +-0.3% a day, then `last` as the final close

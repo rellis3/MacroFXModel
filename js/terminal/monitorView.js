@@ -5,7 +5,7 @@
 //
 // A PREVIEW feature (registry id tab.monitor): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
 import { monitorSayHtml } from './tabsPlain.js';
-import { STARTERS, VIEW_COLUMNS as COLUMNS, TRADE_COLUMNS, IMPACTS, buildRows, sortRows, fmtPrice, fmtPct, fmtU, rowsToTable, callText, sizeText, entryText, invalText } from './monitorCore.js';
+import { STARTERS, VIEW_COLUMNS, TRADE_COLUMNS, IMPACTS, buildRows, sortRows, fmtPrice, fmtPct, fmtU, rowsToTable, callText, sizeText, entryText, invalText } from './monitorCore.js';
 import { createMonitorState, FAV_MONITOR } from './monitorState.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { TAGS } from '../volClockCore.js';
@@ -15,9 +15,11 @@ import { oldForecast } from './forecastRecord.js';
 import { distText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
 import { sparkSvg } from './liveLayer.js';
+import { leansOn } from './leansOff.js';
 import { memFold } from './memFold.js';
 import { clockState } from '../marketClock.js';
 import { tagWords } from '../core/rangeLine.js';   // which daily range line a figure is on ('' while the switch is off)
+const cols = () => VIEW_COLUMNS.filter(c => c.id !== 'call' || leansOn());   // the call is in Record (owner, 2027-01-01)
 
 export const REFRESH_MS = 60_000;
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -99,9 +101,9 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
   };
   function drawTable() {
     const rs = rows();
-    const th = COLUMNS.map(c => `<th scope="col" class="${c.align}" aria-sort="${sortCol === c.id ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="mon-sort" data-sort="${c.id}" title="${esc(c.help)}">${esc(c.label)}${sortCol === c.id ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
+    const th = cols().map(c => `<th scope="col" class="${c.align}" aria-sort="${sortCol === c.id ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="mon-sort" data-sort="${c.id}" title="${esc(c.help)}">${esc(c.label)}${sortCol === c.id ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
     const ctl = r => `<td class="mon-ctl"><button type="button" class="mon-x" data-up="${esc(r.inst)}" aria-label="Move ${esc(r.inst)} up" title="Move up">↑</button><button type="button" class="mon-x" data-dn="${esc(r.inst)}" aria-label="Move ${esc(r.inst)} down" title="Move down">↓</button><button type="button" class="mon-x" data-rm="${esc(r.inst)}" aria-label="Remove ${esc(r.inst)}" title="Remove">✕</button></td>`;
-    table.innerHTML = `<thead><tr>${th}<th class="mon-ctl" scope="col"><span class="sr">Move or remove</span></th></tr></thead><tbody>${rs.length ? rs.map(r => `<tr tabindex="0" data-inst="${esc(r.inst)}" aria-selected="${r.inst === selInst}">${COLUMNS.map(c => cell(r, c.id)).join('')}${ctl(r)}</tr>`).join('') : `<tr><td colspan="${COLUMNS.length + 1}" class="muted">Nothing here yet: add a market above.</td></tr>`}</tbody>`;
+    table.innerHTML = `<thead><tr>${th}<th class="mon-ctl" scope="col"><span class="sr">Move or remove</span></th></tr></thead><tbody>${rs.length ? rs.map(r => `<tr tabindex="0" data-inst="${esc(r.inst)}" aria-selected="${r.inst === selInst}">${cols().map(c => cell(r, c.id)).join('')}${ctl(r)}</tr>`).join('') : `<tr><td colspan="${cols().length + 1}" class="muted">Nothing here yet: add a market above.</td></tr>`}</tbody>`;
     const sayEl = $('#mon-say'), sayT = monitorSayHtml(rs.map(r => r.inst), win.liveLayer?.payload?.()?.markets ?? data.live); if (sayEl && sayEl.innerHTML !== sayT) sayEl.innerHTML = sayT;
     drawLevels(rs);
     drawTrade(rs);

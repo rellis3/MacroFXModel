@@ -3,6 +3,7 @@
 // Each row: the market, the move (% or bp, green / red only on the move), its z (neutral: how unusual, not which way), the causes with their times
 // (London), the "rates moved too" line, and where the desk's call of record (callOfRecord.callOf) sits against the move. Evidence, not a call.
 import { esc, cls } from './fxPerfView.js';
+import { leansOn } from './leansOff.js';
 import { deskLine } from './movedWhyCore.js';
 
 const fin = v => v != null && Number.isFinite(+v);
@@ -38,7 +39,7 @@ export function plainMove(r) {
 }
 /** One mover. maxCauses > 0 is the short form (Today): the causes it reacted to, and a count of what printed without a reaction; 0 lists everything. */
 export function moverHtml(r, { callOf = null, maxCauses = 0, seen = null } = {}) {
-  const call = typeof callOf === 'function' && r.group !== 'yield' ? callOf(r.id) : null, dl = deskLine(call, r);
+  const call = typeof callOf === 'function' && r.group !== 'yield' && leansOn() ? callOf(r.id) : null, dl = deskLine(call, r);
   const peak = r.peak ? `<span class="muted" title="the hour (at most) that moved most in the day's direction, M15 bars">biggest part ${esc(r.peak.fromHm)}–${esc(r.peak.toHm)}${fin(r.peak.share) ? (r.peak.share > 1 ? ` (${esc(sg(r.peak.move, r.unit === 'bp' ? 1 : 2, r.unit === 'bp' ? ' bp' : '%'))} in that hour, more than the net move: part was given back after)` : ` (${Math.round(r.peak.share * 100)}% of the move)`) : ''}</span>` : '<span class="muted" title="no intraday bars for this market: causes are matched by day only">day level</span>';
   const all = ownFirst(r.id, r.causes ?? []), short = maxCauses > 0, flat = all.filter(c => c.noReact), late = all.filter(c => !c.noReact && c.after), cs = short ? all.filter(c => !c.noReact && !c.after) : all;
   const shownC = short ? cs.slice(0, maxCauses) : cs, moreC = cs.length - shownC.length;

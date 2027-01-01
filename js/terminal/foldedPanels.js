@@ -9,6 +9,8 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'panel.ov.fxmorning', sel: '.mbi', tab: 'Record \u203a Calls', hash: '#overview/records', title: 'The up/down leans and calls: the macro lean board, what would turn it, the call on each asset card, the call column and the lean tile on Pair', state: 'moved', date: '2027-01-01',
+    why: 'Tested and not useful for direction: following the macro lean lost money after costs over 8 years, and the desk calls have done no better than always backing the dollar. They are still scored every day in Record. One switch brings them back: js/terminal/leansOff.js.', asked: '30 Dec 2026: "Yes, build the macro bias". Moved 1 Jan 2027: "All that sounds good".' },
   { surface: 'panel.macro.ratesnight', tab: 'Rates \u203a Curve & yields', hash: '#macro/rates/ratesnight', title: 'Rates overnight', state: 'folded', date: '2026-12-31',
     why: 'Curve ran nine sections of basis points in the open. It now opens on the curve, the gaps to the US and what the 10-year is made of; the overnight table is one press away (since 30 Dec its rows without today\'s print sit behind a second press inside it).', asked: '31 Dec 2026: "Yeah fix all you suggest" (simplify Options, Curve and Changed).' },
   { surface: 'panel.macro.realyields', tab: 'Rates \u203a Curve & yields', hash: '#macro/rates/realyields', title: 'Real-yield layer: TIPS, breakevens and Australia\'s indexed bond', state: 'folded', date: '2026-12-31',

@@ -41,7 +41,7 @@ export function cardHtml(state) {
   const body = state.loading ? '<p class="muted">Comparing the saved snapshots…</p>' : state.error ? `<p class="muted">${esc(state.error)}</p>`
     : !state.res ? '' : !state.res.ok ? `<p class="muted">${esc(state.res.why)}</p>`
       : `${state.res.items.length ? `<ul class="sl-list">${state.res.items.map(list).join('')}</ul>${state.res.cut ? (state.res.rest?.length ? `<details class="sl-rest"><summary class="sl-span" style="cursor:pointer">${state.res.cut} smaller change${state.res.cut === 1 ? '' : 's'}: show${state.res.cut === 1 ? ' it' : ' them'}</summary><ul class="sl-list">${state.res.rest.map(list).join('')}</ul></details>` : `<p class="sl-span">${state.res.cut} smaller change${state.res.cut === 1 ? '' : 's'} not listed.</p>`) : ''}` : `<p class="muted">${esc(state.res.quiet)}</p>`}<p class="sl-span">${esc(state.res.span)}</p>`;
-  return `<div class="card glow sl-card" data-sl-card data-noexport data-surface="panel.changed.since"><div class="tt-head"><span class="lbl">Since you last looked</span><h2 style="flex-basis:100%">Currencies, the lean, stress and releases</h2></div>
+  return `<div class="card glow sl-card" data-sl-card data-noexport data-surface="panel.changed.since"><div class="tt-head"><span class="lbl">Since you last looked</span><h2 style="flex-basis:100%">Currencies, stress and releases</h2></div>
 <div class="sl-pills" role="group" aria-label="Compare with">${pills}</div>${body}<p class="tt-note">Description of changes between saved snapshots of the terminal, not a signal: none of these changes has a validated meaning for direction. Releases show the size of the move in the 30 minutes after them, against the typical size for that kind.</p></div>`;
 }
 

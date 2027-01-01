@@ -138,7 +138,7 @@ export function snapRow(cbPricing, date, now = Date.now()) {
   const banks = {};
   for (const [c, b] of Object.entries(cbPricing?.data?.banks ?? {})) {
     if (b?.status !== 'priced' || !b.next) continue;
-    banks[c] = { policy: fin(num(b.policy)) ? num(b.policy) : null, nextDate: b.next.date ?? null, nextBp: r1(num(b.next.stepBp)), m12Bp: r1(num(b.m12?.bp)), m12Date: b.m12?.date ?? null, asOf: b.source?.asOf ?? null, ...(fin(num(b.base?.spreadBp)) ? { onBp: num(b.base.spreadBp) } : {}) };
+    banks[c] = { policy: fin(num(b.policy)) ? num(b.policy) : null, nextDate: b.next.date ?? null, nextBp: r1(num(b.next.stepBp)), m12Bp: r1(num(b.m12?.bp)), m12Date: b.m12?.date ?? null, asOf: b.source?.asOf ?? null, src: b.source?.label ?? null, ...(fin(num(b.base?.spreadBp)) ? { onBp: num(b.base.spreadBp) } : {}) };
   }
   return { date, savedAt: new Date(now).toISOString(), pricingAsOf: cbPricing?.asOf ?? null, banks };
 }
@@ -193,6 +193,8 @@ export function pricingMove(snaps, ccy, cur, today) {
   const age = (dayMs(today) - dayMs(prev.date)) / 864e5;
   if (age > SNAP_MAX_AGE_D) return { ...none(`the previous stored snapshot (${prev.date}) is ${age} days old, limit ${SNAP_MAX_AGE_D}`), since: prev.date };
   const p = prev.banks[ccy];
+  // two different sources a day apart are not a move (1 Jan 2027: the Bank of England's paused curve, a plain date, gave way to the futures, a dated time)
+  const dayOnly = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x ?? '')); if (cur.asOf && p.asOf && (cur.src && p.src ? cur.src !== p.src : dayOnly(cur.asOf) !== dayOnly(p.asOf))) return { ...none(`the price now comes from a different source than in the ${prev.date} snapshot, so the two are not compared`), since: prev.date };
   if (cur.asOf && p.asOf && cur.asOf === p.asOf) return { ...none(`the pricing source has not updated since the ${prev.date} snapshot (still as of ${String(cur.asOf).slice(0, 16)})`), since: prev.date };
   const policyMoved = fin(cur.policy) && fin(p.policy) && Math.abs(cur.policy - p.policy) > 1e-9 ? `the policy rate changed between the two snapshots (${p.policy} to ${cur.policy}), so the priced change is against a new base` : baseMoved(ccy, cur, p) ? `the ${prev.date} snapshot was measured from a different overnight rate, so a change against it would not be a repricing` : null;
   const one = (field, sameQty, whyNot) => {

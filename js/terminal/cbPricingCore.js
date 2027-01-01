@@ -201,7 +201,9 @@ export function bankPricing(meta, { futures = null, boe = null, boeSince = null,
     calendar: dates.map(d => ({ date: d, daysAway: Math.round((isoMs(d) - Math.floor(now / DAY) * DAY) / DAY) })), meetings: [], status: 'calendar-only', source: null,
     history: { w1: null, since: null }, notes: [] };
   // the Bank of England: its own OIS curve first
-  if (c === 'GBP' && boe?.ok && Array.isArray(boe.meetings) && boe.meetings.length) {
+  // the Bank pauses its curve over holidays: past the site's four finished trading days a newer futures price is used instead, with its own name and date (1 Jan 2027: a 17 December curve stood beside 30 December futures)
+  const oldCurve = c === 'GBP' && futures?.banks?.GBP?.rungs?.length && (curveAge(boe?.asOf, now).behind ?? 0) > 4 && String(futures?.asOf ?? '').slice(0, 10) > String(boe?.asOf ?? '').slice(0, 10);
+  if (c === 'GBP' && !oldCurve && boe?.ok && Array.isArray(boe.meetings) && boe.meetings.length) {
     const br = num(boe.bankRate?.pct), t0 = iso(Math.floor(now / DAY) * DAY);
     const rows = boe.meetings.filter(m => String(m?.date) > t0 && fin(num(m?.levelPct)) && fin(num(m?.stepBp))).slice(0, MAX_MEETINGS).map(m => {
       const post = num(m.levelPct), row = { date: m.date, daysAway: Math.round((isoMs(m.date) - Math.floor(now / DAY) * DAY) / DAY), rate: r3(post), stepBp: r1(num(m.stepBp)),

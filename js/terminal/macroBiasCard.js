@@ -2,6 +2,7 @@
 // returns the card for Today and the one line for Pair. Nothing is worked out here: the lean, its facts and how much macro has driven the market are the core's.
 // A description the owner weighs, not a signal: no entry, no size, and the word is "leans", never long or short. Tested in macroBiasCard.test.mjs.
 import { esc } from './worldStoryCore.js';
+import { leansOn } from './leansOff.js';
 import { plainLean } from './todayPlain.js';
 
 const asOfDay = d => (/^\d{4}-\d{2}-\d{2}/.test(String(d ?? '')) ? new Date(`${String(d).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : 'an older day');
@@ -38,6 +39,8 @@ ${no.length ? `<details class="mbi-n" data-keep="nolean"><summary>No clear lean:
 /** The one line on the Pair page, or '' when the market is not on the list. */
 export function biasLine(env, id) {
   const r = env?.ok ? env.data?.rows?.find(x => x.id === id) : null; if (!r) return '';
+  // off the main pages (owner, 2027-01-01): what has driven the pair, and a crowd into a release, are facts and stay; which way it leans is in Record
+  if (!leansOn()) return `${esc((mattersSay(r.matters) + NOYLD(r.matters)).trim())}${r.matters.stale ? ` (Measured to ${esc(asOfDay(r.matters.asOf))}.)` : ''}${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}`.trim();
   return `${chip(r)} <span class="muted">(${esc(stampOf(env.data))})</span> ${esc(plainLean(r) ?? factsOf(r))} ${esc(mattersSay(r.matters) + NOYLD(r.matters))}${r.matters.stale ? ` (Measured to ${esc(asOfDay(r.matters.asOf))}.)` : ''}${r.crowd ? ` <b>${esc(r.crowd.text)}</b>` : ''}`;
 }
 export const CSS = `

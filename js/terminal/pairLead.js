@@ -7,6 +7,7 @@
 // Pure: no fetch and no DOM. Tested in js/terminal/pairLead.test.mjs.
 import { USED_TITLE } from '../core/rangeUsed.js';
 import { nearestLevels } from './cardTidy.js';
+import { leansOn } from './leansOff.js';
 import { ordinal } from './ordinal.js';
 import { plainLines, sayLevel } from './fxMorningCore.js';
 
@@ -71,8 +72,8 @@ export function leadHtml(o) {
   const nl = nearestLevels(o.rows, m?.last), lv = (r, a) => (r ? `<span class="pl-lv"><i class="${a > 0 ? 'up' : 'dn'}">${a > 0 ? '▲' : '▼'}</i><b class="mono">${px(r.price)}</b><span>${E(sayLevel(plainLines(r.labels.join(' · '))))} <span class="muted">${fin(m?.last) ? `${distText(inst, r.price - m.last)} away` : ''}${r.traded ? ' · traded today' : ''}</span></span></span>` : `<span class="pl-lv"><i>${a > 0 ? '▲' : '▼'}</i><span class="muted">no forecast, option or earlier level ${a > 0 ? 'above' : 'below'} price</span></span>`);
   T.push(tile('levels', 'Next levels price has not touched', '', [m ? lv(nl.above, 1) : '', m ? lv(nl.below, -1) : sub('needs a live price; the list below has every level'), sub('today\'s open, high and low are not counted on their own; how far, never which way')]));
   // 2026-12-30: with no call, the tile leads on the macro bias; the call's own chip and score stay in the call card further down
-  const flat = !/^(LONG|SHORT)$/.test(c?.call ?? ''), lean = flat && !c?.plan ? leanText(o.bias) : null, mt = lean ? o.bias.matters : null;
-  T.push(tile('bias', lean ? 'Macro lean' : 'The call', lean ? `<span class="pl-med"><b class="${lean.tone}">${E(lean.text)}</b></span>` : `<span class="pl-chips">${o.callHtml ?? ''}</span>`,
+  const flat = !/^(LONG|SHORT)$/.test(c?.call ?? ''), lean = leansOn() && flat && !c?.plan ? leanText(o.bias) : null, mt = lean || !leansOn() ? o.bias?.matters ?? null : null;
+  if (leansOn()) T.push(tile('bias', lean ? 'Macro lean' : 'The call', lean ? `<span class="pl-med"><b class="${lean.tone}">${E(lean.text)}</b></span>` : `<span class="pl-chips">${o.callHtml ?? ''}</span>`,
     [lean ? sub('a guide to weigh, not a signal; the reasons are in the story above') : c && fin(c.score) ? `${scoreBar(c.score)}${sub(`score ${sg(c.score)}${c.call === 'FLAT' ? `; a call needs 0.35 either way${Math.abs(c.score) >= 0.3 && Math.abs(c.score) < 0.35 ? `, so this is ${(0.35 - Math.abs(c.score)).toFixed(2)} short of one` : ''}` : ''}`)}` : '',
       // the analysts' up or down marks left the first screen (owner, 2026-12-30, item 4 of the list); they are in the fold below, their score is in Record
       '']));
@@ -82,7 +83,7 @@ export function leadHtml(o) {
     : tile('event', 'Next release', '<span class="pl-med">None in 7 days</span>', [sub(`no medium or high-impact release for ${E((o.ccys ?? []).join(' or '))} on the calendar`)]));
   if (mt) T.push(tile('drives', 'Does macro drive it?', `<span class="pl-med"><b>${/USD/.test(inst) && /mostly the dollar/.test(mt.text ?? '') ? 'It mostly follows the dollar' : E(mt.word)}</b>${fin(mt.pct) ? ` <span class="mono">${mt.pct}%</span>` : ''}</span>`, [sub(E(mt.text)), /USD/.test(inst) && /mostly the dollar/.test(mt.text ?? '') ? sub('the dollar is half of this pair, so this says little about yields') : '', mt.stale ? sub(`measured to ${E(new Date(`${String(mt.asOf).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }))}`, 'gold') : '', o.drives ?? '']));
   const L = c?.topLayers ?? [], mx = Math.max(0.05, ...L.map(l => Math.abs(l.contribution ?? 0)));
-  if (!mt) T.push(tile('drives', 'What drives it', '', [L.length ? `<span class="pl-drv">${L.map(l => `<span><span>${E(l.name)}</span><span class="pl-bar"><i class="${l.contribution > 0 ? 'up' : 'dn'}" style="left:${l.contribution > 0 ? 50 : 50 - (Math.abs(l.contribution) / mx) * 48}%;width:${(Math.abs(l.contribution) / mx) * 48}%"></i><em class="z" style="left:50%"></em></span><b class="mono ${l.contribution > 0 ? 'up' : 'dn'}">${sg(l.contribution)}</b></span>`).join('')}</span>` : sub(E(c?.callWhy ?? 'the bias system has nothing to say here')),
+  if (!mt && leansOn()) T.push(tile('drives', 'What drives it', '', [L.length ? `<span class="pl-drv">${L.map(l => `<span><span>${E(l.name)}</span><span class="pl-bar"><i class="${l.contribution > 0 ? 'up' : 'dn'}" style="left:${l.contribution > 0 ? 50 : 50 - (Math.abs(l.contribution) / mx) * 48}%;width:${(Math.abs(l.contribution) / mx) * 48}%"></i><em class="z" style="left:50%"></em></span><b class="mono ${l.contribution > 0 ? 'up' : 'dn'}">${sg(l.contribution)}</b></span>`).join('')}</span>` : sub(E(c?.callWhy ?? 'the bias system has nothing to say here')),
     L.length ? sub(`largest inputs to the site's score${c.tag === 'V' ? '' : '; untested'}`) : '', o.drives ?? '']));
   // a currency pair's story above these tiles already gives the lean with its reason and the next releases with what each would change, so those two sit one press away (31 Dec 2026)
   const said = t => /^<div class="pl-tile" data-pl="event"/.test(t) || (lean && /^<div class="pl-tile" data-pl="bias"/.test(t)), more2 = FX.test(inst) ? T.filter(said) : [];

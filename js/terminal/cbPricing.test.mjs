@@ -218,3 +218,11 @@ test('single voice: the summary row\'s 12-month path is the panel\'s number (BoE
   assert.equal(nzd.m12, null); assert.equal(nzd.m12Source, null);
   assert.match(summaryHtml(r), /title="meeting by meeting, by the 2027-11-04 meeting \(Bank of England OIS curve/);
 });
+
+test('a Bank of England curve more than four trading days old gives way to a newer futures price, and never to nothing (1 Jan 2027)', () => {
+  const fut = stripFromExpectations(FIX.cbx);
+  const src = (boe, futures) => bankPricing(META.GBP, { boe, futures, policy: FIX.policy.GBP, calendar: CALS.GBP, now: NOW }).source?.label;
+  assert.ok(fut.banks.GBP.rungs.length, 'the pull holds the SONIA strip'); const old = { ...FIX.boe, asOf: '2026-10-01' };
+  assert.match(src(FIX.boe, fut), /OIS curve/); assert.match(src(old, fut), /SONIA/); assert.doesNotMatch(src(old, fut), /OIS curve/);
+  assert.match(src(old, null), /OIS curve/); assert.match(src(old, { ...fut, asOf: '2026-09-20T06:30:00Z' }), /OIS curve/);
+});
