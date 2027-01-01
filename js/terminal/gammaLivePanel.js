@@ -9,7 +9,7 @@
  */
 import { plainLines } from './fxMorningCore.js';
 import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from '../gammaLiveChart.js';
-import { alignFlow, flowAt, paintFlow, laneWidth, stripRows, flowWords, fetchFlow, FLOW_ROOT, STRIP, STRIP_SCALE } from '../futuresFlow.js';
+import { alignFlow, flowAt, paintFlow, laneWidth, stripRows, flowWords, fetchFlow, FLOW_ROOT, FLOW_MODES, STRIP, STRIP_SCALE } from '../futuresFlow.js';
 import { gammaLine, gammaPx, londonTime } from '../gammaWords.js';
 import { levelsFromDay, dayFromBars, mergeNearLines, groupTitle } from './kchartCore.js';
 import { recordFor, readDay, oldLinesNote } from './forecastRecord.js';
@@ -21,7 +21,7 @@ const SWITCHES = [['bands', 'Gamma bands', 'Estimated dealer gamma by price: gre
   ['vol', 'Forecast lines', 'Today\'s forecast lines of record: the same prices as the Pair page\'s ladder and the Chart tab. Before the morning run they are the last run\'s, greyed and dated'], ['bars', 'Strength bars', 'Net gamma and option volume at each price, on the left edge'],
   ['flow', 'Futures flow', 'Futures bought against sold at each price today, and the net through the day under the candles. Who traded where, not a forecast']];
 const OFF_FIRST = new Set(['flow']);
-const LS = 'deskGammaLive:v1', POLL_MS = 15_000, PROFILE_MS = 180_000, VOL_MS = 300_000, FLOW_MS = 60_000;
+const LS = 'deskGammaLive:v1', POLL_MS = 15_000, PROFILE_MS = 180_000, VOL_MS = 300_000, FLOW_MS = 30_000;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fin = Number.isFinite;
 
@@ -30,7 +30,7 @@ export const dpFor = (sym, p) => (/JPY/.test(sym) ? 3 : Math.abs(p) < 10 ? (/\//
 /** What this browser remembers, cleaned: the bar size and the switches. */
 export function readPrefs(raw) {
   let j = null; try { j = JSON.parse(raw); } catch { /* nothing saved */ }
-  return { tf: TFS.some(([k]) => k === j?.tf) ? j.tf : 'M15', ...Object.fromEntries(SWITCHES.map(([k]) => [k, typeof j?.[k] === 'boolean' ? j[k] : !OFF_FIRST.has(k)])) };
+  return { tf: TFS.some(([k]) => k === j?.tf) ? j.tf : 'M15', flowMode: FLOW_MODES[j?.flowMode] ? j.flowMode : 'net', ...Object.fromEntries(SWITCHES.map(([k]) => [k, typeof j?.[k] === 'boolean' ? j[k] : !OFF_FIRST.has(k)])) };
 }
 /** The option lines to draw: the Profile's (its minor ones left to OI Lab), or the stored entry's four when the Profile has not loaded. */
 const cut = s => String(s ?? '').replace(' expiries', '').replace('expiries within', 'within').replace(/^main expiry (\S+), /, 'main ');
@@ -87,7 +87,7 @@ export function gammaLiveHtml() {
 <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px">
 <b id="gl-name" style="font-size:13px"></b><span class="chip dn" style="font-size:9px" title="In our tests price held at these option lines no more often than at made-up lines beside them (wall-placebo): a map of positioning, not a signal.">TESTED: NO BETTER THAN CHANCE</span><span id="gl-stat" class="mono" style="font-size:12.5px" role="status"></span>
 <span id="gl-tf" class="tt-pills" role="group" aria-label="Bar size" style="margin-left:auto">${TFS.map(([k, t]) => `<button type="button" data-tf="${k}" aria-pressed="false">${t}</button>`).join('')}</span>
-<span id="gl-sw" class="tt-pills" role="group" aria-label="What the chart shows">${SWITCHES.map(([k, t, n]) => `<button type="button" data-sw="${k}" aria-pressed="false" title="${esc(n)}">${t}</button>`).join('')}</span></div>
+<span id="gl-sw" class="tt-pills" role="group" aria-label="What the chart shows">${SWITCHES.map(([k, t, n]) => `<button type="button" data-sw="${k}" aria-pressed="false" title="${esc(n)}">${t}</button>`).join('')}<button type="button" id="gl-fm" hidden title="What the futures side bars show: the difference between bought and sold at each price, or both sides"></button></span></div>
 <details class="muted" style="font-size:12.5px;margin-bottom:8px"><summary>How to read the colours: <b style="color:var(--up)">green</b> long gamma, <b style="color:var(--dn)">red</b> short gamma, a star for the four headline levels</summary><b style="color:var(--up)">Green</b>: prices where the open positions are modelled as long gamma for dealers. <b style="color:var(--dn)">Red</b>: short gamma. Brighter means more. The curve on the right is the gamma if price were at each level. The note under the chart says which expiries each part is read from. The colours come from one group of expiries, so the price can stand in a green band while the whole book is short gamma, or the other way round: the market's one state is the whole book's, written above the chart, and it turns at the line marked ★ Gamma flip · whole book. A star marks the site's four headline levels.</details>
 <p class="muted" style="margin:0 0 8px;font-size:12.5px">The words at the top of the page add up every option on the book. The colours here show one price at a time, so the price can stand in a green patch while the whole book is short gamma. In our tests neither told you what price would do next.</p>
 <div style="display:flex;gap:10px;align-items:stretch;height:clamp(400px,60vh,600px)">
@@ -128,11 +128,11 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
       const w = host.clientWidth, h = host.clientHeight, plotW = w - S.chart.priceScale('right').width(), cu = $('#gl-curve'); if (!w || !h) return;
       const a = S.series.priceToCoordinate(S.D.spot), b = S.series.priceToCoordinate(S.D.spot + S.D.rm);
       const bars = P.bars && w >= 520;      // on a phone the bars would cover half the candles
-      const sig = [w, h, plotW, cu.clientWidth, a?.toFixed(1), b?.toFixed(1), S.rev, P.bands, bars, P.flow, S.flowRev].join('|'); if (sig === S.sig) return; S.sig = sig;
+      const sig = [w, h, plotW, cu.clientWidth, a?.toFixed(1), b?.toFixed(1), S.rev, P.bands, bars, P.flow, P.flowMode, S.flowRev].join('|'); if (sig === S.sig) return; S.sig = sig;
       paintBands($('#gl-bg'), { series: S.series, w, h, plotW, field: a == null ? [] : S.field, peaks: S.peaks, on: P.bands, fmt: v => v.toFixed(S.dp), labelX: (bars && S.bars ? 206 : 10) + (P.flow && S.flowOn ? laneWidth(plotW) + 6 : 0) });
       paintCurve(cu, { series: S.series, h, curve: a == null ? null : S.curve, spot: S.D.spot });
       paintStrengthBars($('#gl-bars'), { series: S.series, w, h, plotW, bars: bars && a != null ? S.bars : null, show: { gex: true, vol: true }, stack: false });
-      if (P.flow && a != null) paintFlow($('#gl-bars'), { series: S.series, h, plotW, x0: bars && S.bars ? 200 : 6, flow: flowAt(S.flowOn, S.hover) ?? S.flowOn });
+      if (P.flow && a != null) paintFlow($('#gl-bars'), { series: S.series, h, plotW, x0: bars && S.bars ? 200 : 6, flow: flowAt(S.flowOn, S.hover) ?? S.flowOn, mode: P.flowMode });
     };
     win.requestAnimationFrame(loop);
   }
@@ -149,7 +149,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
   const stat = () => {
     const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {};
     $('#gl-stat').textContent = statLine(c, S.dp, S.gamma, /is live/.test(priceWord(S.rows, now())));
-    const fl = $('#gl-flow'); fl.hidden = !(P.flow && S.sym); fl.textContent = fl.hidden ? '' : flowWords(S.sym, S.flow, S.flowOn, S.flowErr);
+    const fl = $('#gl-flow'); fl.hidden = !(P.flow && S.sym); fl.textContent = fl.hidden ? '' : flowWords(S.sym, S.flow, S.flowOn, S.flowErr, P.flowMode);
     $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; the bands, the numbered walls and the gamma strikes are from the ${M.book} expiries only (the group with the most gamma near the price; it can change from one day to the next, and the lines move with it). A wall marked "by gamma" is counted by gamma, not by open contracts: wall 1 is the strike with the most call gamma above the price, or the most put gamma below it, in those expiries, and wall 2 the next, so a wall can change number as the price crosses a strike` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
       finishedWords(S.D?.e),
       S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? (S.vol.old ? S.vol.words : `Blue dotted lines: ${S.vol.words}`) : '',
@@ -197,9 +197,10 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, core = 
     S.key = `${S.sym}|${P.tf}`; S.rows = null; S.series.setData([]); S.flowOn = null; S.strip.setData([]); msg(`Loading ${nameOf(S.id)} candles…`);
     candles(true).catch(() => msg('The candles did not load. Trying again in a few seconds.'));
   }
-  const marks = () => { root.querySelectorAll('#gl-tf button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tf === P.tf))); root.querySelectorAll('#gl-sw button').forEach(b => b.setAttribute('aria-pressed', String(P[b.dataset.sw]))); };
+  const marks = () => { root.querySelectorAll('#gl-tf button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tf === P.tf))); root.querySelectorAll('#gl-sw button').forEach(b => b.setAttribute('aria-pressed', String(P[b.dataset.sw])));
+    const m = $('#gl-fm'); m.hidden = !P.flow; m.textContent = `Side bars: ${FLOW_MODES[P.flowMode]}`; };
   $('#gl-tf').onclick = e => { const b = e.target.closest('[data-tf]'); if (!b || b.dataset.tf === P.tf) return; P.tf = b.dataset.tf; save(); marks(); if (S.D?.L) load(); };
-  $('#gl-sw').onclick = e => { const b = e.target.closest('[data-sw]'); if (!b) return; P[b.dataset.sw] = !P[b.dataset.sw]; save(); marks(); if (!S.D?.L) return; drawLines(); stat(); if (b.dataset.sw === 'vol' && P.vol && !S.vol?.lines?.length) vol(); if (b.dataset.sw === 'flow') { drawFlow(); stat(); flow(); } };
+  $('#gl-sw').onclick = e => { if (e.target.closest('#gl-fm')) { P.flowMode = P.flowMode === 'net' ? 'both' : 'net'; save(); marks(); stat(); return; } const b = e.target.closest('[data-sw]'); if (!b) return; P[b.dataset.sw] = !P[b.dataset.sw]; save(); marks(); if (!S.D?.L) return; drawLines(); stat(); if (b.dataset.sw === 'vol' && P.vol && !S.vol?.lines?.length) vol(); if (b.dataset.sw === 'flow') { drawFlow(); stat(); flow(); } };
   marks();
 
   const stamp = D ? `${sym}|${store[sym].savedAtMs ?? store[sym].savedAt ?? ''}|${D.spot}|${D.e.finished?.length ?? 0}` : null;

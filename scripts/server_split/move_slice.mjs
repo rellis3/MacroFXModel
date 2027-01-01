@@ -34,8 +34,15 @@ if (rep.assignedInSlice.length) problems.push(`slice assigns server.js names: ${
 if (rep.reassignedInServer.length) problems.push(`server.js reassigns: ${rep.reassignedInServer}`);
 if (rep.declaredAfter.length) problems.push(`declared after the slice: ${rep.declaredAfter}`);
 if (rep.unknownReal.length) problems.push(`names it cannot place: ${rep.unknownReal}`);
-if (/import\.meta|\brequire\(|__dirname|__filename/.test(bodyText)) problems.push('uses import.meta, require, __dirname or __filename');
+if (/import\.meta|\brequire\(|__filename/.test(bodyText)) problems.push('uses import.meta, require or __filename');
+// __dirname is server.js's own constant (path of the repo root): passed in as a value it means the same thing
+if (/\b__dirname\b/.test(bodyText) && !rep.needDep.some(d => d.n === '__dirname')) problems.push('uses __dirname that server.js does not declare');
 if (body.some(l => /^(?:const|let|var)?\s*\S.*\bawait\b/.test(l) && !/^\s/.test(l) && !/^\/\//.test(l))) problems.push('possible top-level await');
+// nothing left in server.js may use a name the slice declares at its top level (it would be out of scope after the move)
+const restForUse = [...L.slice(0, a), ...L.slice(end)].join('\n').replace(/^\s*\/\/.*$/gm, '');
+const topNames = body.flatMap(l => { const m = /^(?:export\s+)?(?:async\s+)?(?:function\*?\s+([\w$]+)|(?:const|let|var|class)\s+([\w$]+))/.exec(l); return m ? [m[1] || m[2]] : []; });
+const usedOutside = topNames.filter(n => new RegExp(`(?<![.\\w$])${n.replace(/\$/g, '\\$')}\\b`).test(restForUse));
+if (usedOutside.length) problems.push(`server.js still uses names the slice declares: ${usedOutside}`);
 const dyn = [...bodyText.matchAll(/import\(\s*(['"`])([^'"`]+)\1/g)].map(m => m[2]);
 if (dyn.some(s => !s.startsWith('./js/'))) problems.push(`dynamic import outside ./js/: ${dyn.filter(s => !s.startsWith('./js/'))}`);
 
@@ -102,4 +109,9 @@ if (fs.existsSync(`js/${mod}.js`)) { console.error(`js/${mod}.js exists already`
 if (!WRITE) { console.log('dry run: nothing written (add --write)'); process.exit(0); }
 fs.writeFileSync(`js/${mod}.js`, out.replace(/\n/g, eol));
 fs.writeFileSync('server.js', next.join('\n'));
-console.log('written');
+// tests and scripts that read server.js as text read js/serverSource.js, which lists every moved module
+const SS = 'js/serverSource.js', MARK = '  // move_slice.mjs adds new modules above this line';
+const ss = fs.readFileSync(SS, 'utf8');
+if (!ss.includes(MARK)) { console.error(`${SS}: marker line missing, add js/${mod}.js to SPLIT_MODULES by hand`); process.exit(1); }
+if (!ss.includes(`'js/${mod}.js'`)) fs.writeFileSync(SS, ss.replace(MARK, `  'js/${mod}.js',\n${MARK}`));
+console.log('written (and listed in js/serverSource.js)');

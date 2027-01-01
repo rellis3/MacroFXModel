@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { flowSummary } from './footprintCore.js';
-import { alignFlow, flowAt, flowWords, stripRows, fetchFlow, FLOW_ROOT } from './futuresFlow.js';
+import { alignFlow, flowAt, netRows, flowWords, stripRows, fetchFlow, FLOW_ROOT } from './futuresFlow.js';
 import { OANDA } from './gammaLiveChart.js';
 
 const T0 = Date.parse('2026-12-30T00:00:00Z') / 1000;
@@ -38,6 +38,11 @@ test('two visits to one price stay apart: a candle shows its own trades, and the
   assert.equal(sum(f.cells, 2), 96); assert.equal(sum(f.cells, 3), 81);
   const am = flowAt(A, T0 + 36000), pm = flowAt(A, T0 + 54000); assert.deepEqual([am.rows[0].sell, am.rows[0].buy], [90, 10]); assert.deepEqual([pm.rows[0].sell, pm.rows[0].buy, pm.rows.length], [5, 70, 2]);
   assert.equal(flowAt(A, T0 + 615 * 60), null); assert.equal(flowAt(A, undefined), null); assert.equal(A.rows[0].sell, 95);
+});
+test('the difference: no contract lost when rows are put together, and the three biggest are marked', () => {
+  const rows = Array.from({ length: 150 }, (_, i) => ({ lo: i, hi: i + 1, buy: 10 + (i === 40 ? 90 : 0), sell: 10 + (i === 90 ? 50 : 0) })).reverse(), R = netRows(rows);
+  assert.ok(R.length <= 48); assert.equal(R.reduce((a, r) => a + r.vol, 0), 3140); assert.equal(R.reduce((a, r) => a + r.net, 0), 40);
+  assert.deepEqual(R.filter(r => r.top).map(r => r.net), [90, -50]); assert.ok(R.every((r, i) => !i || r.lo === R[i - 1].hi)); assert.equal(netRows(rows.slice(0, 5)).length, 5);
 });
 test('the words: no market, no day, no match, and the day itself; every market drawn has candles', async () => {
   assert.match(flowWords('XPT/USD', null, null), /not recorded/); assert.match(flowWords('EUR/USD', null, null, 'nothing recorded for this market yet.'), /nothing recorded/);

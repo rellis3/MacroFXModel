@@ -58,21 +58,43 @@ export const STRIP_SCALE = { scaleMargins: { top: 0.88, bottom: 0.01 }, visible:
 
 const clock = s => new Date(s * 1000).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' });      // as the chart's own time axis prints it
 const TOP = 31, dayWord = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+/** What the side bars show (owner, 2027-01-01: "add that as configuration to the view"). Over a day the two sides nearly cancel, so the difference is the default. */
+export const FLOW_MODES = { net: 'difference', both: 'both sides' };
+/** The difference at each price, with close rows put together so a phone can show them: at most `max` rows, and the three biggest marked. */
+export function netRows(rows, max = 48) {
+  const s = [...rows].sort((a, b) => a.lo - b.lo), n = Math.max(1, Math.ceil(s.length / max)), out = [];
+  for (let i = 0; i < s.length; i += n) { const g = s.slice(i, i + n), buy = g.reduce((a, r) => a + r.buy, 0), sell = g.reduce((a, r) => a + r.sell, 0); out.push({ lo: g[0].lo, hi: g.at(-1).hi, net: buy - sell, vol: buy + sell }); }
+  for (const r of [...out].sort((a, b) => Math.abs(b.net) - Math.abs(a.net)).slice(0, 3)) if (r.net) r.top = true;
+  return out;
+}
 /** Width of the lane for a plot this wide. */
 export const laneWidth = plotW => Math.max(84, Math.min(150, plotW * 0.13));
 /** The lane: sold to the left of its middle line, bought to the right, one row per price, drawn on the candles' own price scale. It does not clear the canvas. */
-export function paintFlow(cv, { series: S, h, plotW, x0 = 6, flow: A }) {
+export function paintFlow(cv, { series: S, h, plotW, x0 = 6, flow: A, mode = 'net' }) {
   if (!A?.rows?.length) return 0;
-  const c = cv.getContext('2d'), w = laneWidth(plotW), mid = x0 + w / 2, half = w / 2 - 4, mx = Math.max(1, ...A.rows.flatMap(r => [r.buy, r.sell]));
+  const c = cv.getContext('2d'), w = laneWidth(plotW), mid = x0 + w / 2, half = w / 2 - 4, net = mode !== 'both';
   c.fillStyle = 'rgba(8,11,16,.68)'; c.fillRect(x0, 0, w, h);
   c.font = `600 9.5px ${MONO}`; c.textAlign = 'center';
-  c.fillStyle = `rgb(${SOLD})`; c.fillText('SOLD', x0 + w / 4, 12); c.fillStyle = `rgb(${BOUGHT})`; c.fillText('BOUGHT', x0 + w * 0.75, 12);
+  c.fillStyle = `rgb(${SOLD})`; c.fillText(net ? '+SOLD' : 'SOLD', x0 + w / 4, 12); c.fillStyle = `rgb(${BOUGHT})`; c.fillText(net ? '+BOUGHT' : 'BOUGHT', x0 + w * 0.75, 12);
   c.fillStyle = 'rgba(232,237,245,.85)'; c.fillText(A.from ? `${clock(A.from)}-${clock(A.to)}` : dayWord(A.day), mid, 25);      // just after midnight the newest day held is still the last session's
-  for (const r of A.rows) {
-    const a = S.priceToCoordinate(r.hi), b = S.priceToCoordinate(r.lo); if (a == null || b == null || b < TOP || a > h) continue;
-    const y = Math.max(TOP, a), ht = Math.max(1, (b - y) * 0.88);
-    c.fillStyle = `rgba(${SOLD},.88)`; c.fillRect(mid - r.sell / mx * half, y, r.sell / mx * half, ht);
-    c.fillStyle = `rgba(${BOUGHT},.88)`; c.fillRect(mid, y, r.buy / mx * half, ht);
+  const at = r => { const a = S.priceToCoordinate(r.hi), b = S.priceToCoordinate(r.lo); if (a == null || b == null || b < TOP || a > h) return null; const y = Math.max(TOP, a); return [y, Math.max(1, (b - y) * 0.88)]; };
+  if (net) {
+    const R = netRows(A.rows), mv = Math.max(1, ...R.map(r => r.vol)), mn = Math.max(1, ...R.map(r => Math.abs(r.net))), marks = [];
+    for (const r of R) {
+      const q = at(r); if (!q) continue; const [y, ht] = q, v = r.vol / mv * half, d = Math.abs(r.net) / mn * half;
+      c.fillStyle = 'rgba(168,177,189,.20)'; c.fillRect(mid - v, y, 2 * v, ht);
+      c.fillStyle = `rgba(${r.net >= 0 ? BOUGHT : SOLD},.95)`; c.fillRect(r.net >= 0 ? mid : mid - d, y, d, ht);
+      if (r.top) marks.push([y + ht / 2, r.net]);
+    }
+    const put = []; c.font = `600 10px ${MONO}`;      // the size goes on the empty side of its bar
+    for (const [y, v] of marks.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))) { if (put.some(p => Math.abs(p - y) < 12)) continue; put.push(y); c.textAlign = v >= 0 ? 'right' : 'left'; c.fillStyle = '#e8edf5'; c.fillText(Math.abs(v).toLocaleString('en-GB'), mid + (v >= 0 ? -4 : 4), y + 3.5); }
+  } else {
+    const mx = Math.max(1, ...A.rows.flatMap(r => [r.buy, r.sell]));
+    for (const r of A.rows) {
+      const q = at(r); if (!q) continue; const [y, ht] = q;
+      c.fillStyle = `rgba(${SOLD},.88)`; c.fillRect(mid - r.sell / mx * half, y, r.sell / mx * half, ht);
+      c.fillStyle = `rgba(${BOUGHT},.88)`; c.fillRect(mid, y, r.buy / mx * half, ht);
+    }
   }
   c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1; c.beginPath(); c.moveTo(mid, TOP); c.lineTo(mid, h); c.stroke();
   return w;
@@ -80,7 +102,7 @@ export function paintFlow(cv, { series: S, h, plotW, x0 = 6, flow: A }) {
 
 const big = n => (n >= 1e6 ? `${(n / 1e6).toFixed(2)} million` : Math.round(n).toLocaleString('en-GB'));
 /** The line of words under the chart. */
-export function flowWords(sym, flow, A, err = null) {
+export function flowWords(sym, flow, A, err = null, mode = 'net') {
   if (!FLOW_ROOT[sym]) return 'Futures flow is not recorded for this market.';
   if (err) return `Futures flow: ${err}`;
   if (!flow) return 'Futures flow is loading.';
@@ -88,7 +110,7 @@ export function flowWords(sym, flow, A, err = null) {
   if (!A) return `Futures flow: ${day} is recorded, but this chart has no candles for that day to line it up with.`;
   const last = fin(Date.parse(flow.last_trade)) ? new Date(flow.last_trade).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }) : null;
   return `Futures flow: ${flow.instrument ?? flow.sym}, ${day} from 00:00 UTC${last ? ` to ${last} London` : ''}: ${big(A.buy)} contracts bought, ${big(A.sell)} sold`
-    + `${TURNED.has(sym) ? `, turned round to read as ${sym}` : ''}. Every trade has both; "bought" means the buyer paid the asking price. The bars add up the whole day at each price; point at a candle to see only what traded in it. The strip under the candles is bought less sold. It shows who traded where: in our tests it did not predict the next 5 or 15 minutes.`;
+    + `${TURNED.has(sym) ? `, turned round to read as ${sym}` : ''}. Every trade has both; "bought" means the buyer paid the asking price. ${mode === 'both' ? 'The side bars are the two sides at each price over the whole day' : 'The side bars are the difference at each price over the whole day, left for more sold and right for more bought, the three biggest with their size; the faint shape behind is how much traded there'}; point at a candle to see only what traded in it. The strip under the candles is bought less sold. It shows who traded where: in our tests it did not predict the next 5 or 15 minutes.`;
 }
 
 /** One market's newest recorded day, or an Error whose message can be shown. */
