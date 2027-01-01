@@ -8,7 +8,8 @@
  * speed stay in step with the voice and nothing runs on its own timer. A scene is written against the sentence starts of
  * the recording it was made for (`cues`); a later recording of the same sentences is mapped onto them.
  *
- *   TLMotion.make(name, stageElement, sentenceStarts) -> { draw(t), zoom(u) | undefined, zoomEnds } or null
+ *   TLMotion.make(name, stageElement, sentenceStarts, stepEnds) -> { draw(t), zoom(u) | undefined, zoomEnds, ... } or null
+ *   TLMotion.add(name, { zoomTitle, zoomEnds, zoomAt, build(stage) })   the scenes themselves: assets/motion-scenes.js
  *
  * Inline SVG, no libraries. Use it where the movement is the idea; a still drawing is better as whiteboard ops.
  */
@@ -27,6 +28,141 @@
       return log ? a * Math.pow(b / a, u) : a + (b - a) * u;
     }
     return ks[ks.length-1][1];
+  }
+
+  // ── the kit the other scenes are drawn with (assets/motion-scenes.js). Nothing here keeps time: every moving thing is
+  //    a function of t, run from draw(t). `on` / `off` fade a thing in and out at those seconds. ──
+  const C = { chalk: '#e8eaf2', mute: '#a9b0c6', dim: '#39405a', blue: '#60a5fa', green: '#34d399', red: '#f87171', amber: '#fbbf24', purple: '#a78bfa', bg: '#11141c' };
+  const tone = t => C[t] || t || C.chalk;
+  // a route is a list of points; along(route, u) is the point a fraction u of its length from the start
+  function along(r, u) {
+    let L = 0; const d = [];
+    for (let i = 1; i < r.length; i++) { const l = Math.hypot(r[i][0] - r[i-1][0], r[i][1] - r[i-1][1]); d.push(l); L += l; }
+    let s = clamp(u, 0, 1) * L;
+    for (let i = 0; i < d.length; i++) {
+      if (s <= d[i] || i === d.length - 1) { const q = d[i] ? s / d[i] : 0; return [r[i][0] + (r[i+1][0] - r[i][0]) * q, r[i][1] + (r[i+1][1] - r[i][1]) * q]; }
+      s -= d[i];
+    }
+    return r[0];
+  }
+  // a bent route from a to b: bend is how far the middle is pushed sideways
+  function arc(a, b, bend) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, c = [(a[0] + b[0]) / 2 - dy / l * bend * 2, (a[1] + b[1]) / 2 + dx / l * bend * 2], o = [];
+    for (let i = 0; i <= 24; i++) { const u = i / 24, v = 1 - u; o.push([v*v*a[0] + 2*v*u*c[0] + u*u*b[0], v*v*a[1] + 2*v*u*c[1] + u*u*b[1]]); }
+    return o;
+  }
+  const pathOf = pts => pts.length ? 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L') : '';
+  function kit(stage, title, label) {
+    const svg = mk('svg', { viewBox: '0 0 800 450', role: 'img', 'aria-label': label || title }, stage), ups = [];
+    const fade = (n, o) => {
+      if (o.on !== undefined || o.off !== undefined || o.op) ups.push(t => {
+        const v = (o.on === undefined ? 1 : ramp(t, o.on, o.on + .5)) * (o.off === undefined ? 1 : 1 - ramp(t, o.off, o.off + .4)) * (o.op ? o.op(t) : 1);
+        n.setAttribute('opacity', v.toFixed(3)); n.style.display = v < .004 ? 'none' : '';
+      });
+      return n;
+    };
+    const k = {
+      svg, m: null, C,
+      every(f) { ups.push(f); },
+      // o.at(t) gives [x, y, rotation, scale]
+      group(o = {}) {
+        const g = mk('g', {}, o.in || svg);
+        if (o.at) ups.push(t => { const p = o.at(t); g.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})` + (p[2] === undefined ? '' : ` rotate(${p[2].toFixed(1)})`) + (p[3] === undefined ? '' : ` scale(${p[3].toFixed(3)})`)); });
+        return fade(g, o);
+      },
+      text(x, y, s, o = {}) {
+        const size = o.size || 20, halo = o.halo === false ? '' : `;paint-order:stroke;stroke:${C.bg};stroke-width:5px;stroke-linejoin:round`;
+        const n = mk('text', { x, y, 'font-size': size, 'font-weight': 700, 'text-anchor': o.anchor || 'middle', 'dominant-baseline': 'middle', style: `fill:${tone(o.tone)}${halo}` }, o.in || svg);
+        let last;
+        const put = v => {
+          if (v === last) return; last = v; n.textContent = '';
+          const L = String(v).split('\n');
+          L.forEach((ln, i) => { const sp = mk('tspan', { x, dy: i ? size * 1.15 : -(L.length - 1) * size * .575 }, n); sp.textContent = ln; });
+        };
+        if (typeof s === 'function') ups.push(t => put(s(t))); else put(s);
+        return fade(n, o);
+      },
+      // a rounded box with centred text; o.lit = [seconds] makes its edge glow for a moment
+      box(x, y, w, h, s, o = {}) {
+        const g = k.group({ in: o.in, at: o.at, on: o.on, off: o.off, op: o.op });
+        const r = mk('rect', { x, y, width: w, height: h, rx: 10, fill: o.fill || '#171b26', stroke: tone(o.tone), 'stroke-width': 2.6 }, g);
+        k.text(x + w / 2, y + h / 2 + 1, s, { size: o.size || 20, tone: o.ink || o.tone, in: g, halo: false });
+        if (o.lit) ups.push(t => r.setAttribute('stroke-width', 2.6 + 5 * Math.max(0, ...o.lit.map(a => Math.sin(Math.PI * clamp((t - a) / 1.4, 0, 1))))));
+        return g;
+      },
+      // a line: d is a path string, a list of points, or a function of t giving either; o.draw = [from, to] draws it on
+      line(d, o = {}) {
+        const n = mk('path', { fill: o.fill || 'none', stroke: tone(o.tone), 'stroke-width': o.width || 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, o.in || svg);
+        const put = v => n.setAttribute('d', typeof v === 'string' ? v : pathOf(v));
+        if (typeof d === 'function') ups.push(t => put(d(t))); else put(d);
+        if (o.dash) n.setAttribute('stroke-dasharray', o.dash);
+        if (o.draw) {
+          n.setAttribute('pathLength', 1); n.setAttribute('stroke-dasharray', '1 1');
+          ups.push(t => { const u = ramp(t, o.draw[0], o.draw[1]); n.setAttribute('stroke-dashoffset', (1 - u).toFixed(4)); n.style.visibility = u ? '' : 'hidden'; });
+        }
+        return fade(n, o);
+      },
+      // a route drawn as a faint pipe with an arrowhead at its end
+      pipe(r, o = {}) {
+        const g = k.group(o), e = r[r.length - 1], p = along(r, .97), a = Math.atan2(e[1] - p[1], e[0] - p[0]), h = q => [e[0] - 13 * Math.cos(a + q), e[1] - 13 * Math.sin(a + q)];
+        mk('path', { d: pathOf(r) + pathOf([h(.5), e, h(-.5)]), fill: 'none', stroke: tone(o.tone || 'dim'), 'stroke-width': o.width || 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+        return g;
+      },
+      // a coin or a bond certificate, centred on (0,0)
+      token(kind, sym, g, size = 1) {
+        const q = mk('g', { transform: `scale(${size})` }, g);
+        if (kind === 'bond') { mk('rect', { x: -21, y: -14, width: 42, height: 28, rx: 4, fill: '#12263f', stroke: C.blue, 'stroke-width': 2.4 }, q); k.text(0, 1, sym || 'bond', { size: 15, tone: 'blue', in: q, halo: false }); }
+        else { mk('circle', { r: 13, fill: '#0f2b22', stroke: C[kind] || C.green, 'stroke-width': 2.6 }, q); k.text(0, 1, sym || '$', { size: 17, tone: C[kind] ? kind : 'green', in: q, halo: false }); }
+        return q;
+      },
+      // tokens travelling a route between two times, one after another
+      flow(route, from, to, o = {}) {
+        const n = o.n || 4, trip = o.trip || Math.min(1.5, to - from), gap = n > 1 ? (to - from - trip) / (n - 1) : 0;
+        for (let i = 0; i < n; i++) {
+          const g = mk('g', {}, o.in || svg); k.token(o.kind, o.sym, g, o.size);
+          ups.push(t => {
+            const u = (t - from - i * gap) / trip, on = u > 0 && u < 1; g.style.display = on ? '' : 'none'; if (!on) return;
+            const p = along(route, ease(u)); g.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`); g.setAttribute('opacity', Math.min(1, u * 8, (1 - u) * 8).toFixed(2));
+          });
+        }
+      },
+      // a column whose height is a value: dashed line at its starting value (o.ref), the change shaded amber
+      col(x, w, base, scale, v, o = {}) {
+        const g = k.group(o), c = tone(o.tone), r = mk('rect', { x, width: w, rx: 4, fill: c, 'fill-opacity': .32, stroke: c, 'stroke-width': 2.4 }, g);
+        const slab = mk('rect', { x, width: w, fill: C.amber, 'fill-opacity': .55 }, g), has = o.ref !== undefined;
+        const gh = has && mk('path', { d: `M${x - 10},${base - o.ref * scale}h${w + 20}`, stroke: C.chalk, 'stroke-width': 2, 'stroke-dasharray': '5 5' }, g);
+        const fmt = o.fmt || (q => '$' + q.toFixed(1) + 'tn'), top = k.text(0, 0, t => fmt(v(t)), { size: o.size || 24, tone: o.tone, in: g });
+        if (o.label) k.text(x + w / 2, base + 20 + (o.label.includes('\n') ? 10 : 0), o.label, { size: 19, tone: o.tone, in: g });
+        ups.push(t => {
+          const q = Math.max(0, v(t)), h = q * scale; r.setAttribute('y', base - h); r.setAttribute('height', h);
+          top.setAttribute('transform', `translate(${x + w / 2} ${base - Math.max(h, (o.ref || 0) * scale) - 20})`);
+          const a = has ? Math.abs(q - o.ref) * scale : 0; slab.setAttribute('height', a); slab.setAttribute('y', base - Math.max(q, o.ref || 0) * scale);
+          if (gh) gh.style.display = a > .5 || o.ghost ? '' : 'none';
+        });
+        return g;
+      },
+      // a stick figure, feet at (x, y)
+      man(x, y, o = {}) {
+        const g = k.group({ in: o.in, at: o.at || (() => [x, y, 0, o.scale || 1]), on: o.on, off: o.off, op: o.op });
+        mk('path', { d: 'M0,-42V-20M0,-20L9,0M0,-20L-9,0M0,-35L-12,-24M0,-35L' + (o.reach || '12,-24'), fill: 'none', stroke: tone(o.tone), 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+        mk('circle', { cy: -50, r: 8, fill: C.bg, stroke: tone(o.tone), 'stroke-width': 4 }, g); return g;
+      },
+      // a plotting frame: returns its two scales
+      plot(x, y, w, h, xd, yd, o = {}) {
+        const X = v => x + (v - xd[0]) / (xd[1] - xd[0]) * w, Y = v => y + h - (v - yd[0]) / (yd[1] - yd[0]) * h, g = k.group(o);
+        mk('path', { d: `M${x},${y}V${y + h}H${x + w}`, fill: 'none', stroke: C.mute, 'stroke-width': 2 }, g);
+        (o.xt || []).forEach(q => k.text(X(q[0]), y + h + 18, q[1], { size: 18, tone: 'mute', in: g }));
+        (o.yt || []).forEach(q => k.text(x - 8, Y(q[0]), q[1], { size: 18, tone: 'mute', anchor: 'end', in: g }));
+        return { X, Y, g, at: p => [X(p[0]), Y(p[1])] };
+      },
+      // o.slide: the second whose picture the reader's own slider works on; k.m is then the slider's value (0 to 1)
+      done(o = {}) {
+        const run = t => { for (const f of ups) f(t); };
+        return { draw(t) { k.m = null; run(t); }, zoom: o.slide === undefined ? undefined : u => { k.m = u; run(o.slide); } };
+      }
+    };
+    if (title) k.text(400, 32, title, { size: 27, tone: 'amber' });
+    return k;
   }
 
 
@@ -162,12 +298,19 @@
 
   const STILL = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.TLMotion = {
-    make(name, stage, starts) {
-      const S = SCENES[name]; if (!S || starts.length !== S.cues.length) return null;
+    C, kit, key, ramp, clamp, ease, arc, along, mk,
+    add(name, def) { SCENES[name] = def; },
+    cues(all) { for (const n in all) if (SCENES[n]) SCENES[n].cues = all[n]; },
+    names: () => Object.keys(SCENES),
+    // starts: when each sentence of the scene is spoken; ends: when each step ends (the still pictures for reduced motion)
+    make(name, stage, starts, ends) {
+      const S = SCENES[name]; if (!S || !S.cues || starts.length !== S.cues.length) return null;
       const s = S.build(stage), a = starts, c = S.cues, n = c.length - 1;
       const warp = t => { if (t <= a[0]) return t - a[0]; let i = 1; while (i <= n && t > a[i]) i++;
         return i > n ? c[n] + t - a[n] : c[i-1] + (t - a[i-1]) * (c[i] - c[i-1]) / (a[i] - a[i-1]); };
-      return { draw(t) { const u = warp(t); s.draw(STILL ? S.stills.find(x => x >= u) || S.stills[S.stills.length - 1] : u); }, zoom: s.zoom, zoomEnds: S.zoomEnds };
+      const hold = S.stills || (ends || []).map(warp);
+      return { draw(t) { const u = warp(t); s.draw(STILL && hold.length ? hold.find(x => x >= u) || hold[hold.length - 1] : u); },
+        zoom: s.zoom, zoomEnds: S.zoomEnds, zoomTitle: S.zoomTitle || 'Zoom it yourself', zoomAt: S.zoomAt === undefined ? 1 : S.zoomAt };
     }
   };
 })();

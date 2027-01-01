@@ -1150,6 +1150,7 @@
   },
   {
    "title": "Four ways the curve moves",
+   "motion": "curve-four-moves",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1262,6 +1263,7 @@
   },
   {
    "title": "The see-saw",
+   "motion": "curve-see-saw",
    "w": 800,
    "h": 450,
    "steps": [

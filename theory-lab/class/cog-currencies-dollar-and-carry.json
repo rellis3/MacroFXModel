@@ -1511,6 +1511,7 @@
   },
   {
    "title": "The carry trade",
+   "motion": "carry-trade",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1776,6 +1777,7 @@
   },
   {
    "title": "Adding borrowed money",
+   "motion": "carry-leverage",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1917,6 +1919,7 @@
   },
   {
    "title": "Why it falls so fast",
+   "motion": "carry-unwind",
    "w": 800,
    "h": 450,
    "steps": [
@@ -2064,6 +2067,7 @@
   },
   {
    "title": "5 August 2024",
+   "motion": "carry-august-2024",
    "w": 800,
    "h": 450,
    "steps": [

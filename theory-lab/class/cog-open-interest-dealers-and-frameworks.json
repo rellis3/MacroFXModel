@@ -470,6 +470,7 @@
   },
   {
    "title": "Gamma: the hedge goes stale",
+   "motion": "stale-hedge",
    "w": 800,
    "h": 450,
    "steps": [
@@ -571,6 +572,7 @@
   },
   {
    "title": "The seller chases the price",
+   "motion": "dealer-chases",
    "w": 800,
    "h": 450,
    "steps": [
@@ -661,6 +663,7 @@
   },
   {
    "title": "The owner leans against it",
+   "motion": "dealer-leans",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1039,6 +1042,7 @@
   },
   {
    "title": "Long gamma, short gamma",
+   "motion": "long-short-gamma",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1618,6 +1622,7 @@
   },
   {
    "title": "Near expiry, gamma gathers",
+   "motion": "gamma-gathers",
    "w": 800,
    "h": 450,
    "steps": [

@@ -35,7 +35,7 @@
       { "say": "That's why expiry days can feel strange. The same options suddenly force about five times as much hedging for every point the index moves.",
         "do": [ {"note":"x5","chart":"c","at":[1.7,0.33],"text":"about 5× the hedging","tone":"amber","size":22} ] }
     ]},
-    { "title": "Calm or fuel", "w": 800, "h": 450, "steps": [
+    { "title": "Calm or fuel", "motion": "calm-or-fuel", "w": 800, "h": 450, "steps": [
       { "say": "Now the part that matters most. It isn't the option that decides the effect. It's which side of the trade the dealer is on.",
         "do": [ {"note":"t3","x":400,"y":40,"text":"which side the dealer is on decides","size":26} ] },
       { "say": "If dealers are long gamma, they have to sell when the price rises and buy when it falls. They lean against every move, and that calms the market down.",

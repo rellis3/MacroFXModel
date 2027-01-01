@@ -84,8 +84,8 @@
       boards.push(new window.TLWhiteboard.Board(root));
       if (TM && sc.motion && window.TLMotion) {
         var pic = document.createElement('div'); pic.className = 'wb-stage';
-        var from = steps.length, heardAt = TM.steps.slice(from, from + sc.steps.length).reduce(function (a, s) { return a.concat(s.sents.map(function (x) { return x[0]; })); }, []);
-        var mo = window.TLMotion.make(sc.motion, pic, heardAt);
+        var from = steps.length, told = TM.steps.slice(from, from + sc.steps.length), heardAt = told.reduce(function (a, s) { return a.concat(s.sents.map(function (x) { return x[0]; })); }, []);
+        var mo = window.TLMotion.make(sc.motion, pic, heardAt, told.map(function (s) { return s.end; }));
         if (mo) { root.querySelector('.wb-stage').hidden = true; root.insertBefore(pic, root.firstChild); motions[si] = mo; }
       }
       sc.steps.forEach(function (t, k) { steps.push({ scene: si, k: k, say: t.say, speak: t.speak || t.say, ask: t.ask || null }); });
@@ -198,16 +198,19 @@
       }
       var bar = $('#cl-prog i'), clock = $('#cl-time'), lastT = null, inStep = {};
       // moving scenes: painted from the clock; the zoom slider takes over while the class is paused, until it plays or seeks again
-      var zBox = $('#cl-zoom'), zIn = $('#cl-zoom-in'), byHand = false, drawn = null;
+      var zBox = $('#cl-zoom'), zIn = $('#cl-zoom-in'), byHand = false, drawn = null, labelled = null;
       function motion(t) {
         var mo = motions[scene]; zBox.hidden = !(mo && mo.zoom) || VIDEO;
         if (!mo) { drawn = null; byHand = false; return; }
+        if (mo !== labelled) {
+          labelled = mo; drawn = null; byHand = false;
+          if (mo.zoom) { $('#cl-zoom-t').textContent = mo.zoomTitle; $('#cl-zoom-a').textContent = mo.zoomEnds[0]; $('#cl-zoom-b').textContent = mo.zoomEnds[1]; zIn.value = mo.zoomAt; }
+        }
         if (byHand && A.paused && t === drawn) return;
         byHand = false; if (t !== drawn) { mo.draw(t); drawn = t; }
       }
       zIn.addEventListener('input', function () { var mo = motions[scene]; if (!mo || !mo.zoom) return; A.pause(); drawn = now(); byHand = true; mo.zoom(+zIn.value); });
       A.addEventListener('play', function () { if (byHand) drawn = null; });
-      motions.forEach(function (mo) { $('#cl-zoom-a').textContent = mo.zoomEnds[0]; $('#cl-zoom-b').textContent = mo.zoomEnds[1]; });
       (function tick() {
         if (!VIDEO) hop();
         var t = now();

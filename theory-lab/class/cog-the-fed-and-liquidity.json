@@ -1848,6 +1848,7 @@
   },
   {
    "title": "Money made, money unmade",
+   "motion": "fed-makes-money",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1936,6 +1937,7 @@
   },
   {
    "title": "The same shrink, no pain",
+   "motion": "who-pays-the-bill",
    "w": 800,
    "h": 450,
    "steps": [
@@ -2209,6 +2211,7 @@
   },
   {
    "title": "Net liquidity",
+   "motion": "net-liquidity",
    "w": 800,
    "h": 450,
    "steps": [

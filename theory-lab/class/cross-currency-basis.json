@@ -113,6 +113,7 @@
   },
   {
    "title": "An FX swap, in plain words",
+   "motion": "fx-swap",
    "w": 800,
    "h": 450,
    "steps": [
