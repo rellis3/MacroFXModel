@@ -13,6 +13,8 @@
 //   VIX                  the fear complex's own gauge, last finished close, dated
 // A description is labelled a description. How far, never which way.
 
+import { econPoints, econSay, econMapHtml } from './economyMap.js';
+
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -73,7 +75,7 @@ export function economyLead({ mb = null, rows = [], events = [], now = Date.now(
   }
   say.push(...beats);
   const high = e => (e.tier ?? (/high/i.test(e.impact ?? '') ? 1 : 3)) === 1, next = (events ?? []).filter(e => fin(e.ms) && e.ms > now && e.kind !== 'holiday' && high(e)).sort((a, b) => a.ms - b.ms)[0] ?? null;
-  return { rows: out, say, due: next ? { country: next.country ?? '', event: next.event ?? '', ms: next.ms, expected: next.certainty === 'expected' } : null, label: LABEL };
+  return { rows: out, say, map: econPoints({ rows, drift: Object.fromEntries(out.map(r => [r.ccy, r.drift])), nowcast }), due: next ? { country: next.country ?? '', event: next.event ?? '', ms: next.ms, expected: next.certainty === 'expected' } : null, label: LABEL };
 }
 
 // ── CREDIT & LIQUIDITY ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -146,7 +148,7 @@ export function economyLeadHtml(lead, { flag = {} } = {}) {
   if (!lead?.rows?.length) return '';
   const chip = r => `<button type="button" class="mxl-eco ${r.tone}" data-mxl-go="ccy:${esc(r.ccy)}" title="${esc(`${r.economy}: ${r.n ? `${r.beat} of its ${r.n} latest prints with a forecast came in stronger than expected, ${r.miss} weaker${r.beatWords.length ? `. Stronger: ${r.beatWords.join(', ')}` : ''}${r.missWords.length ? `. Weaker: ${r.missWords.join(', ')}` : ''}` : 'no print with a forecast is held'}${r.last ? `. Newest: ${r.last.event} ${r.last.actual ?? ''}, ${r.last.verdict}, ${dm(r.last.ms)}` : ''}. Press to open ${r.ccy} on Currencies.`)}"><b>${flag[r.ccy] ?? ''} ${esc(r.ccy)}</b><span class="mxl-w">${esc(r.word)}</span><span class="mxl-n">${r.n ? `${r.beat} beat, ${r.miss} missed${r.n - r.beat - r.miss > 0 ? `, ${r.n - r.beat - r.miss} in line` : ''}` : '–'}</span>${r.last ? `<span class="mxl-l">${esc(r.last.event)} ${esc(r.last.actual ?? '')} · ${esc(dm(r.last.ms))}</span>` : ''}</button>`;
   const due = lead.due ? `Next high-impact release: ${lead.due.country} ${lead.due.event}, ${lead.due.expected ? 'about ' : ''}${dm(lead.due.ms)}` : '';
-  return `<div class="card mxl-lead" data-mxl="economy">${sayHtml('Which way is each economy heading?', lead)}
+  return `<div class="card mxl-lead" data-mxl="economy">${lead.map ? `${sayHtml('Which way is each economy heading?', { ...lead, say: econSay(lead.map) })}${econMapHtml(lead.map, { flag })}<details class="tdy-n" data-keep="ecm"><summary>The same in words, with the figures against forecasts</summary>${lead.say.map(s => `<p class="mxl-say">${esc(s)}</p>`).join('')}</details>` : sayHtml('Which way is each economy heading?', lead)}
 <div class="mxl-ecos">${lead.rows.map(chip).join('')}</div>
 <p class="muted mxl-note">Each tile counts that economy's newest figures that had a forecast (a falling jobless rate counts as a beat). It says what came out, not what a currency will do. Press a tile to open that currency on Currencies.</p>
 ${handHtml([{ go: 'ccy', label: 'Why each currency is strong or weak: Currencies', title: 'Rates, data and positioning for each currency: the Currencies tab' }, { go: 't:cal', label: due ? `${due}: Calendar` : 'What is due: Calendar', title: 'What prints today and this week, and how big it usually is: the Calendar' }, { go: 'g:rates', label: 'What central banks are priced to do: Rates', title: 'The Rates tab' }])}</div><div data-lnk="data"></div>`;

@@ -26,8 +26,9 @@ export const pc = p => { const n = Math.round(Math.abs(p) * 100); return `${n ==
 const cap = s => { const t = String(s ?? ''); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 export const NAME = { USD: 'Dollar', EUR: 'Euro', GBP: 'Pound', JPY: 'Yen', CHF: 'Swiss franc', CAD: 'Canadian dollar', AUD: 'Australian dollar', NZD: 'New Zealand dollar', NOK: 'Norwegian krone', SEK: 'Swedish krona' };
 export const BANK = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', CHF: 'the Swiss National Bank', CAD: 'the Bank of Canada', AUD: 'the Reserve Bank of Australia', NZD: 'the Reserve Bank of New Zealand' };
-const tierOf = h => h?.read?.tier ?? h?.tier ?? 9, cleanTitle = t => String(t ?? '').replace(/\s+[-–|]\s+(Reuters|Bloomberg|FXStreet|CNBC|Yahoo[^-]*)$/i, '').trim();
-const srcOf = h => cap(String((Array.isArray(h.sources) && h.sources.length ? h.sources[0] : h.source) ?? '').split('/').at(-1));
+const tierOf = h => h?.read?.tier ?? h?.tier ?? 9;
+export const cleanTitle = t => String(t ?? '').replace(/\s+[-–|]\s+(Reuters|Bloomberg|FXStreet|CNBC|Yahoo[^-]*)$/i, '').trim();
+export const srcOf = h => cap(String((Array.isArray(h.sources) && h.sources.length ? h.sources[0] : h.source) ?? '').split('/').at(-1));
 
 /** The day's headlines worth quoting: tier 1 first, then the newest, never two led by the same subject, at most `max`. A headline is quoted, never paraphrased. */
 export function pickHeadlines(items, { now = Date.now(), max = 3, hours = 24 } = {}) {
