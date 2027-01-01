@@ -5,3 +5,9 @@ const d = { board: [t('a', 'hormuz', 'US announces end of Iranian blockade by...
 test('the question carries its answer, in plain words', () => { assert.equal(askOf(d.board[0]), 'US announces end of Iranian blockade by 31 March'); assert.equal(askOf(d.board[1]), 'Fed Decision in January: a rise of 0.25 points'); assert.equal(askOf(d.board[5]), 'Fed rate cut by the June 2027 meeting'); });
 test('settled, nearly certain, past and far-off questions are left out, and the likeliest comes first', () => { assert.deepEqual(oddsRows(d, now).map(r => r.p), [0.905, 0.255, 0.215]); assert.equal(inTen(0.905), 'about 9 in 10'); assert.equal(inTen(0.06), 'about 1 in 15'); });
 test('it says prices, not forecasts, and names the week\'s biggest change', () => { const h = oddsHtml(d, now); assert.match(h, /prices, not forecasts/); assert.match(h, /Biggest change this week: Fed rate cut by the June 2027 meeting, down 6 points to 22%/); assert.match(h, /would matter for oil and gold/); assert.doesNotMatch(h, /undefined|NaN|null/); assert.equal(oddsHtml({ board: [] }, now), ''); });
+
+test('the Fed question carries the futures\u2019 figure for the same meeting, and only for that one', async () => {
+  const { noteOf } = await import('./oddsPicture.js'), fed = { prob: 0.88, date: '2027-01-27' };
+  assert.match(noteOf({ q: 'Fed Decision in January: a rise of 0.25 points' }, fed), /rate futures say 88%/); assert.equal(noteOf({ q: 'Fed Decision in March: a rise of 0.25 points' }, fed), ''); assert.equal(noteOf({ q: 'UK election called by 30 June 2027' }, fed), '');
+  assert.match(noteOf({ q: 'Fed rate cut by the June 2027 meeting' }, fed), /turning round/);
+});

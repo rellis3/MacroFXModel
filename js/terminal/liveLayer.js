@@ -314,7 +314,7 @@ export function patch(doc = document) {
   const tradeOn = () => plansOn() && !!globalThis.biasLead?.isOpen();
   doc.querySelectorAll('[data-lv-asset]').forEach(el => {
     const n = el.dataset.lvAsset, full = el.hasAttribute('data-lv-full') || !!el.closest('#modal'), card = globalThis.deskCardOf?.(n), ag = againstCall(card?.rating, mk[n]);
-    const agRow = ag.length ? `<div class="lv-row lv-sub"><span class="chip gold" title="${E(ag.join('; '))}">⚠ day against the call</span>${full ? `<span class="muted">${E(ag.join('; '))}</span>` : ''}</div>` : '';
+    const agRow = ag.length ? `<div class="lv-row lv-sub"><span class="chip gold" title="${E(ag.join('; '))}">the day went against our untested lean</span>${full ? `<span class="muted">${E(ag.join('; '))}</span>` : ''}</div>` : '';
     if (el.hasAttribute('data-lv-rest')) {
       // the Pair page (2026-12-29): price, move, range and sessions are the tiles at the top (js/terminal/pairLead.js); this block keeps what they do not carry, the latest print
       // and what the market did after it, so no figure is on the page twice

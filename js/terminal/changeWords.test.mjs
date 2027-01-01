@@ -20,3 +20,9 @@ test('dollar funding at a year end carries its caution; other days and other til
   assert.equal(chgDetail(x, { day: '2026-11-12' }), 'Before: 2 funding warnings. Now: plumbing quiet.');
   assert.doesNotMatch(chgDetail({ ...x, title: 'Credit went from ok to watch' }, { day: '2026-12-31' }), /quarter/);
 });
+
+test('three leans or more that turned the same way are one line with every score; two stay two', async () => {
+  const { mergeLeans } = await import('./changeWords.js'), L = (key, to) => ({ kind: 'card', change: 'added', dir: -1, key, title: key, detail: `score \u22120.01 \u2192 \u2212${to}` }), other = { kind: 'stress', title: 'x', detail: '' };
+  const m = mergeLeans([L('NQ', 0.37), other, L('SPX500', 0.39), L('US30', 0.43)]); assert.equal(m.length, 2); assert.match(chgTitle(m[0]), /^The desk's own lean now points down for .+, .+ and /); assert.match(chgDetail(m[0]), /0\.37.*0\.39.*0\.43/);
+  assert.equal(mergeLeans([L('NQ', 0.37), L('US30', 0.43)]).length, 2);
+});

@@ -20,6 +20,8 @@ export const pricesToday = (live, now = Date.now()) => !!live?.markets && Object
 /** Plain text or HTML with "today" said as the day the prices are from. Tags, quoted headlines and a release that really is due today are left alone. */
 export function dayWords(html, live, now = Date.now()) {
   const d = lastDay(live, now); if (!d || !html) return html;
+  // the trading day before the one the prices are from: "Wednesday's high", not "the previous day's", on a page read on Friday about Thursday
+  const pd = new Date(`${live.date}T12:00:00Z`); do { pd.setUTCDate(pd.getUTCDate() - 1); } while (pd.getUTCDay() % 6 === 0); const before = pd.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
   const say = t => t.replace(/\bToday in short\b/g, `${d} in short: the last session`).replace(/\btoday, since 00:00 London\b/g, `${d}, the last session`).replace(/\b([Tt])oday(?:['\u2019]|&#39;)s\b/g, `${d}\u2019s`)
     .replace(/\bToday\b(?! at \d| \d\d:\d\d)/g, `On ${d}`).replace(/(?<!release is |holiday |Releases |impact )\btoday\b(?! at \d| \d\d:\d\d)/g, `on ${d}`)
     .replace(new RegExp(`\\b(is|are) ((?:strong|weak|firm|soft|flat|up|down|winning|rising|falling)\\b(?:[^.,;]|\\.\\d){0,40}? on ${d}\\b)`, 'g'), (_, v, r) => `${v === 'is' ? 'was' : 'were'} ${r}`)
@@ -28,6 +30,6 @@ export function dayWords(html, live, now = Date.now()) {
   // A lesson is not about that day and stays: "when the dollar is weak", "unless the economy is strong".
   const was = { is: 'was', are: 'were' }, past = t => t.replace(/\b(is|are) (?=(?:also |still )?(?:the (?:firm|soft|strong|weak)est|strong|weak|firm|soft|flat|up|down|winning|rising|falling|pulling|moving)\b)/g, (m, v, at, all) => (/\b(?:when|unless|if|economy|while)\b[^.,;:]{0,40}$/i.test(all.slice(0, at)) ? m : `${was[v]} `))
     .replace(/\b(?:has|have) already had\b/g, 'had').replace(/\b(?:has|have) not (lifted|hurt)\b/g, (_, v) => `did not ${v === 'lifted' ? 'lift' : 'hurt'}`).replace(/\b(?:has|have) (barely|hardly|moved more) ?(moved|than)\b/g, '$1 $2').replace(/\bhas gone (?=[\d.]+ times)/g, 'went ').replace(/\b(Neither|neither) has moved\b/g, '$1 moved')
-    .replace(new RegExp(`\\bSo far on ${d}\\b`, 'g'), `On ${d}`).replace(/\byesterday(?:['\u2019]|&#39;)s (high|low|close)\b/g, 'the previous day\u2019s $1').replace(/\b(fall|rise) has been broad\b/g, '$1 was broad').replace(/\bPrice now\b/g, 'Last price').replace(/\bprice now\b/g, 'last price').replace(new RegExp(`\\bsince the last New York close \\(22:00 London\\)`, 'g'), `on ${d}, the last session`);
+    .replace(new RegExp(`\\bSo far on ${d}\\b`, 'g'), `On ${d}`).replace(/\byesterday(?:['\u2019]|&#39;)s (high|low|close)\b/g, `${before}\u2019s $1`).replace(/\b(fall|rise) has been broad\b/g, '$1 was broad').replace(/\bPrice now\b/g, 'Last price').replace(/\bprice now\b/g, 'last price').replace(new RegExp(`\\bsince the last New York close \\(22:00 London\\)`, 'g'), `on ${d}, the last session`);
   return String(html).split(/(<[^>]+>|\u201C[^\u201D]*\u201D)/).map((p, n) => (n % 2 ? p : p === 'NOW' ? d.slice(0, 3).toUpperCase() : past(say(p)))).join('');
 }

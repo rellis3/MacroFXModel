@@ -235,7 +235,7 @@ test('a quiet day says so: movers under z 1 are not ranked as news, pending yiel
   assert.ok(!/class="mw-row/.test(open), 'no mover is listed up front on a quiet day');
   assert.match(q, /Show all 3/); assert.equal((q.match(/class="mw-row mw-ord"/g) ?? []).length, 3, 'they are all still there behind "show all"');
   assert.ok(!/no UK 2y print/.test(q), 'the pending-yields line is not printed on the row');
-  assert.match(q, /some countries have not published their official yield for today yet/);
+  assert.match(q, /some countries have not published their official yield for that day yet/);
   assert.match(q, /no cause it reacted to: 1 item printed that session and the market did not move on it/);
   assert.ok(!/AUD Housing Credit/.test(q), 'the short form does not list what drew no reaction');
   // a day with real movers: they lead, the ordinary ones wait behind "show all", and the long form keeps everything under a divider

@@ -1771,7 +1771,7 @@ paths:
       x-layer: 1
       x-code: "server.js:23127"
       x-module: "js/core/cbPricing.js"
-      x-read-by: ["atlas.html", "desk-terminal.html", "fed-path.html", "fomc-sentiment.html", "js/core/registry.js", "js/core/swingBias.js", "js/deskPack.js", "js/fedPathYieldsCore.js", "js/jarvis/helixPodcast.js", "js/jarvis/helixPodcastCore.js", "js/jarvis/helixPodcastData.js", "js/jarvis/helixPodcastShows.js", "js/jarvis/helixWeekCore.js", "js/jarvis/publishedCheck.js", "js/newsletterTermV2.js", "js/terminal/cbBoardView.js", "js/terminal/cbSummaryCore.js", "js/terminal/decisionCardView.js", "js/terminal/fedPathYieldsView.js", "js/terminal/helixFactCheckCore.js", "js/terminal/jarvisViewRatePaths.js", "js/terminal/ratePathsCore.js", "js/terminal/terminalTabs.js", "js/terminal/worldBoards.js"]
+      x-read-by: ["atlas.html", "desk-terminal.html", "fed-path.html", "fomc-sentiment.html", "js/core/registry.js", "js/core/swingBias.js", "js/deskPack.js", "js/fedPathYieldsCore.js", "js/jarvis/helixPodcast.js", "js/jarvis/helixPodcastCore.js", "js/jarvis/helixPodcastData.js", "js/jarvis/helixPodcastShows.js", "js/jarvis/helixWeekCore.js", "js/jarvis/publishedCheck.js", "js/newsletterTermV2.js", "js/terminal/cbBoardView.js", "js/terminal/cbSummaryCore.js", "js/terminal/decisionCardView.js", "js/terminal/fedPathYieldsView.js", "js/terminal/helixFactCheckCore.js", "js/terminal/jarvisViewRatePaths.js", "js/terminal/oddsPicture.js", "js/terminal/ratePathsCore.js", "js/terminal/terminalTabs.js", "js/terminal/worldBoards.js"]
       responses:
         "200":
           description: "JSON. Shape: data.banks[CCY]: { bank, policy, status, source, next {date, stepBp, prob, cumBp}, m3/m6/m12 {bp, date, w1Bp}, meetings[], notes }"

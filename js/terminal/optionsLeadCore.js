@@ -43,7 +43,7 @@ export function fundsWords(c) {
   const side = +c?.share > 0 ? 'long' : +c?.share < 0 ? 'short' : c?.side ?? null; if (!c || !side) return null;
   const share = fin(+c.share) ? ` ${Math.abs(+c.share).toFixed(1)}% of open interest` : '';
   return { side, share: fin(+c.share) ? +c.share : null, crowded: c.crowd === 1 || c.crowd === -1, pct: fin(c.pct) ? c.pct : null, trend: c.trend > 0 ? 'up' : c.trend < 0 ? 'down' : null,
-    text: `net ${side}${share}${fin(c.pct) ? `, ${c.pct <= 1 ? 'about the lowest in 3 years' : c.pct >= 99 ? 'about the highest in 3 years' : `${nth(c.pct)} percentile of 3 years`}` : ''}` };
+    text: `net ${side}${share}${fin(c.pct) ? `, ${c.pct <= 1 ? 'about the lowest in 3 years' : c.pct >= 99 ? 'about the highest in 3 years' : c.pct <= 10 || c.pct >= 90 ? `${nth(c.pct)} percentile of 3 years` : (side === 'long') === (c.pct >= 50) ? c.pct > 30 && c.pct < 70 ? 'about its usual' : `more ${side} than usual` : c.pct > 30 && c.pct < 70 ? 'about its usual' : `but less ${side} than usual`}` : ''}` };
 }
 /** A retail read: r = one OANDA position-book instrument ({ latest: [ms, price, % long, ...], change24h: { delta } }). */
 export function retailWords(r) {

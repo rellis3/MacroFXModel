@@ -16,7 +16,7 @@ for (const s of [{}, { vix: flat(25) }, { vix: [...flat(17).slice(0, -1), null] 
   assert.equal(JSON.stringify(e.data.pressure), JSON.stringify(old)); assert.equal(e.data.sentence, pressureWords(old)); assert.deepEqual(checkEnvelope(e), []);
 }
 const calm = RP.coreStore({ bundle: bundle({}), evidence, audit }, NOW);
-assert.equal(calm.data.line, 'Bigger-day signals: 0 of 3 on (closes of 22 Dec)'); assert.equal(calm.stale, false); assert.match(calm.data.words, /not the same as a quiet day/);
+assert.equal(calm.data.line, 'Bigger-day signals: 0 of 3 on (closes of 22 Dec)'); assert.equal(calm.stale, false); assert.match(calm.data.words, /does not promise a quiet day/);
 // a feed one close behind is said on the row and in the line
 const behind = RP.coreStore({ bundle: bundle({ vix: [...flat(17).slice(0, -1), null] }), evidence, audit }, NOW);
 assert.match(behind.data.line, /closes of 21 Dec to 22 Dec/); assert.match(behind.data.rows[0].mixedCloses, /VIX 21 Dec, VIX3M 22 Dec/); assert.equal(behind.quality.status, 'warn');

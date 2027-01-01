@@ -41,7 +41,7 @@ export function linkSay(l, { cad = null, tariff = false, war = false, apart = []
 }
 /** The tab's answer: { lead, together, against, quiet } from evaluated links. usual = usualBreaks()'s { lo, hi } or null. */
 export function chainStory(links, win, usual = null, news = null) {
-  const J = (links ?? []).filter(l => !l.background), S = J.map(l => ({ l, s: linkSay(l, { ...news, win }) })).filter(x => x.s).sort((x, y) => rank(x.l) - rank(y.l)).map(x => x.s), ok = S.filter(s => s.ok), no = S.filter(s => !s.ok), n = S.length, w = OVER[win] ?? `over ${win} sessions`;
+  const J = (links ?? []).filter(l => !l.background && !(news?.shut && win === 'live' && /btc/.test(l.id))), S = J.map(l => ({ l, s: linkSay(l, { ...news, win }) })).filter(x => x.s).sort((x, y) => rank(x.l) - rank(y.l)).map(x => x.s), ok = S.filter(s => s.ok), no = S.filter(s => !s.ok), n = S.length, w = OVER[win] ?? `over ${win} sessions`;
   const nb = no.length, dark = !n && J.length > 0 && J.every(l => /^(notlive|unmeasured|assumed)$/.test(l.verdict)), lead = dark ? `The prices for this window have not come in yet, so no link can be judged. ${win === 'live' ? 'Press 1D for the last closes.' : 'Try another window.'}` : !n ? `Quiet: markets have not moved enough ${w} to say what is working with what.`
     : !nb ? `Markets are fitting together ${w}: all ${n} links that can be judged are working the usual way.`
       : `${nb <= n / 4 ? 'Mostly fitting together' : nb < n / 2 ? 'Mixed' : 'Not fitting together'} ${w}: ${ok.length} of the ${n} links that can be judged are working the usual way and ${nb} ${nb === 1 ? 'is' : 'are'} not.${usual ? ` That many not working is ${nb > usual.hi ? 'more than usual' : nb < usual.lo ? 'fewer than usual' : 'normal'}.` : ''}`;

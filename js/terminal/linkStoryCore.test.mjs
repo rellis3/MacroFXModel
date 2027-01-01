@@ -5,7 +5,7 @@ const now = Date.parse('2026-12-30T12:30:00Z'), g = (d20, o = {}) => ({ gap: { o
 const i = { now, today: { USD: 1.1, EUR: -0.7, GBP: -0.5, JPY: 2.3, CAD: -0.5 }, week: {}, rr: { data: { ccys: { USD: { y2: { ageBd: 1, chg: { d5: { bp: 0 }, d20: { bp: 11 } } } }, CAD: g(-24), JPY: g(-8), GBP: g(-20, { ageBd: 9 }), EUR: g(0) } } } };
 test('each currency is sorted by whether rates fit its move; an old yield is "cannot say", never a zero', () => {
   const m = ratesMeaning(i); assert.deepEqual(m.agree.map(x => x.ccy), ['USD', 'CAD']); assert.deepEqual(m.against.map(x => x.ccy), ['JPY']); assert.deepEqual(m.still.map(x => x.ccy), ['EUR']); assert.ok(m.unknown.some(x => x.ccy === 'GBP') && m.unknown.some(x => x.ccy === 'NZD'));
-  assert.equal(meaningLine(m), 'Interest rates fit the move in the dollar and Canadian dollar. That has built up over the past month, so it is background and not today\u2019s trigger. They point the other way for the yen, so something else is moving it.');
+  assert.equal(meaningLine(m), 'Over the past month interest rates have leaned the same way as the dollar and Canadian dollar moved today. That is background and not today\u2019s trigger. They point the other way for the yen, so something else is moving it.');
   assert.doesNotMatch(meaningHtml(m), /undefined|NaN/);
   // a currency that is flat today is not "moved by something else" (the yen on Rates and Economy, 31 Dec 2026)
   const f = ratesMeaning({ ...i, today: { ...i.today, JPY: 0.1 }, week: { JPY: 1.2 } }); assert.deepEqual(f.against.map(x => x.ccy), []); assert.match(meaningHtml(f), /Barely moved today: [^.]*Yen/);

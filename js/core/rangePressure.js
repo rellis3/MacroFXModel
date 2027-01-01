@@ -90,7 +90,7 @@ export function coreStore({ bundle = null, evidence = {}, audit = {} } = {}, now
   const onRows = counted.filter(r => r.on === true);
   const words = !pressure?.n ? 'Not measurable today.'
     : pressure.on ? `On: ${onRows.map(r => r.short).join('; ')}. Each has gone with bigger-than-usual ranges, never with a direction.`
-      : `No tested reason to expect more than the usual range.${pressure.calmFront ? ' Very short-term fear is low, which has gone with narrower index days.' : ''} That is not the same as a quiet day.`;
+      : `None of our extra signs of a bigger day is on.${pressure.calmFront ? ' Very short-term fear is low, which has gone with narrower index days.' : ''} That does not promise a quiet day: a very big day is often followed by another, and the day's range forecast already allows for that.`;
   const asOf = to ? `${to}T21:00:00.000Z` : null;   // the US cash close these daily series are struck at or before
   return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: !!pressure?.n, version: VERSION, builtAt: new Date(now).toISOString(), asOf: asOf && Date.parse(asOf) > now ? new Date(now).toISOString() : asOf,
     stale, staleWhy: stale ? (to ? `the oldest close behind the count is ${from}` : 'no market bundle is held') : null,

@@ -3,8 +3,17 @@
 import { NAME } from './commandCore.js';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1), side = d => (d > 0 ? 'up' : 'down');
 
+/** Three markets or more whose lean turned the same way are one line: five near-identical rows said one thing (1 Jan 2027). Each one's score stays in the line under it. */
+export function mergeLeans(items) {
+  const out = [], key = x => `${x.change}|${Math.sign(x.dir)}`, by = {};
+  for (const x of items ?? []) if (x.kind === 'card' && x.change === 'added') (by[key(x)] ??= []).push(x);
+  for (const x of items ?? []) { const g = x.kind === 'card' && x.change === 'added' ? by[key(x)] : null; if (!g || g.length < 3) out.push(x); else if (g[0] === x) out.push({ ...x, group: g }); }
+  return out;
+}
+const names = g => g.map(x => NAME[x.key] ?? x.key), and = xs => `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`, sc = x => /\u2192 ([+\u2212-]?[\d.]+)/.exec(x.detail ?? '')?.[1];
 /** The heading of one change. */
 export function chgTitle(x) {
+  if (x?.group) return `The desk's own lean now points ${side(x.dir)} for ${and(names(x.group))}`;
   const t = String(x?.title ?? ''), n = NAME[x?.key] ?? x?.key;
   if (x?.kind === 'card' && x.change === 'added') return `${n}: the desk's own lean now points ${side(x.dir)}`;
   if (x?.kind === 'card' && x.change === 'removed') return `${n}: the desk's own lean is back to none`;
@@ -19,6 +28,7 @@ export function chgTitle(x) {
 
 /** The line under it. `day`: the date the newer side was taken (YYYY-MM-DD), for the year-end note on dollar funding. */
 export function chgDetail(x, { day = null } = {}) {
+  if (x?.group) return `Untested leans, not signals. A lean starts at a score of 0.35: ${x.group.map(g => `${NAME[g.key] ?? g.key} ${sc(g) ?? ''}`.trim()).join(', ')}.`;
   const d = String(x?.detail ?? '');
   if (x?.kind === 'card') {
     const m = /score ([+−-]?[\d.]+) → ([+−-]?[\d.]+)/.exec(d);

@@ -30,7 +30,7 @@ test('every verb of a last-session sentence goes into the past, and yesterday is
   assert.equal(dayWords('The dollar and the euro are the firmest today; the yen is the softest.', shut, next), 'The dollar and the euro were the firmest on Thursday; the yen was the softest.');
   assert.equal(dayWords('The clearest pair is EUR/USD: down today, and it has already had more than a normal day\'s range.', shut, next), 'The clearest pair is EUR/USD: down on Thursday, and it had more than a normal day\'s range.');
   assert.equal(dayWords('Oil is up 4.9%, but that has not lifted it today. So far today it has barely moved.', shut, next), 'Oil is up 4.9%, but that did not lift it on Thursday. On Thursday it barely moved.'.replace('Oil is', 'Oil was'));
-  assert.equal(dayWords('yesterday\'s high, Price now', shut, next), 'the previous day\u2019s high, Last price'); assert.equal(dayWords('yesterday\'s high', shut, eve), 'yesterday\'s high');
+  assert.equal(dayWords('yesterday\'s high, Price now', shut, next), 'Wednesday\u2019s high, Last price'); assert.equal(dayWords('yesterday\'s high', shut, eve), 'yesterday\'s high');
 });
 test('a lesson stays in the present, and a sheet for the new day keeps its own today', () => {
   assert.equal(dayWords('Shares are down and gold is up. Bitcoin often does better when the dollar is weak.', shut, next), 'Shares were down and gold was up. Bitcoin often does better when the dollar is weak.');

@@ -32,7 +32,9 @@ function cellOf(f, x, markets) {
 export function pushRows(whys, today = {}, markets = null) {
   return whys.filter(x => x && fin(today[x.ccy])).sort((a, b) => today[b.ccy] - today[a.ccy]).map(x => {
     const cells = {}; for (const f of displayFacts(x)) { const k = KEY[f.k]; if (k && !cells[k]) { const c = cellOf(f, x, markets); if (c) cells[k] = c; } }
-    return { ccy: x.ccy, score: today[x.ccy], cells, line: oneLine(x) };
+    // an empty box says why where the reason is known: no figure held, or figures that point both ways
+    const gaps = {}; if (!cells.rates) gaps.rates = (x.facts ?? []).some(f => f.k === 'rates' && f.none) ? 'no current figure' : ''; if (!cells.data && x.prints?.n) gaps.data = 'mixed';
+    return { ccy: x.ccy, gaps, score: today[x.ccy], cells, line: oneLine(x) };
   });
 }
 const NM = { USD: 'Dollar', EUR: 'Euro', GBP: 'Pound', JPY: 'Yen', CHF: 'Swiss franc', CAD: 'Canada', AUD: 'Australia', NZD: 'New Zealand' }, THE = c => `the ${/^(USD|EUR|GBP|JPY)$/.test(c) ? NAME[c].toLowerCase() : NAME[c]}`, and = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
@@ -48,7 +50,7 @@ export function pushHtml(rows, { pick = null, flag = {} } = {}) {
   if (!rows?.length) return '';
   const head = `<div class="psh-r psh-h" aria-hidden="true"><span></span><span><b>The currency</b>today</span>${COLS.map(([, n, t]) => `<span><b>${n}</b>${t}</span>`).join('')}<span><b>So why did it move?</b></span></div>`;
   const line = r => `<button type="button" class="psh-r${r.ccy === pick ? ' on' : ''}" data-ccy-story-pick="${esc(r.ccy)}" aria-pressed="${r.ccy === pick}" title="Tells ${esc(r.ccy)}'s story below"><span class="psh-n">${flag[r.ccy] ? `<span aria-hidden="true">${flag[r.ccy]}</span> ` : ''}${esc(r.ccy)}<small>${esc(NM[r.ccy] ?? '')}</small></span><span class="psh-c psh-m">${bar(Math.abs(r.score) < 0.05 ? 0 : Math.sign(r.score), Math.min(1, Math.abs(r.score) / FULL.move), true)}<small title="${sg(Math.abs(r.score) < 0.05 ? 0 : r.score, 1)} typical moves">${Math.abs(r.score) < 0.45 ? 'hardly moved' : `${r.score > 0 ? 'up' : 'down'}${Math.abs(r.score) >= 1.9 ? ' a lot' : Math.abs(r.score) < 0.95 ? ' a little' : ''}`}</small></span>${COLS.map(([k, n]) => {
-    const c = r.cells[k]; return `<span class="psh-c" data-k="${n}"${c ? ` title="${esc(`${n}: ${c.fig || c.say}. ${!c.side ? 'Points neither way.' : `${c.side > 0 ? 'Usually pushes up' : 'Usually pushes down'} ${r.ccy}. ${c.solid ? 'It may be part of why it moved today.' : 'Not given as the reason it moved today.'}`}`)}"` : ''}>${c ? `${bar(c.side, c.size, c.solid)}<small>${esc(c.say)}</small>` : '<small class="psh-0" aria-label="nothing to show"></small>'}</span>`; }).join('')}<span class="psh-w">${esc(r.line)}</span></button>`;
+    const c = r.cells[k]; return `<span class="psh-c" data-k="${n}"${c ? ` title="${esc(`${n}: ${c.fig || c.say}. ${!c.side ? 'Points neither way.' : `${c.side > 0 ? 'Usually pushes up' : 'Usually pushes down'} ${r.ccy}. ${c.solid ? 'It may be part of why it moved today.' : 'Not given as the reason it moved today.'}`}`)}"` : ''}>${c ? `${bar(c.side, c.size, c.solid)}<small>${esc(c.say)}</small>` : `<small class="psh-0">${esc(r.gaps?.[k] ?? '')}</small>`}</span>`; }).join('')}<span class="psh-w">${esc(r.line)}</span></button>`;
   return `<div class="card psh"><div class="lnk-h"><span class="lbl">What is pushing each currency</span><span class="chip">description, not a forecast</span></div>
 <p class="psh-key"><span><i class="k up"></i>pushes it up</span><span><i class="k dn"></i>pushes it down</span><span>bright: a likely or possible reason today</span><span><i class="k up hol"></i><i class="k dn hol"></i>faded: background, or not why it moved today</span></p>${(t => (t ? `<p class="psh-ex">${esc(t)}</p>` : ''))(exampleSay(rows))}
 ${head}${rows.map(line).join('')}

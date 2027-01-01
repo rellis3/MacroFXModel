@@ -26004,7 +26004,7 @@ async function _cboeCsv(sym) {
 const _UST_FRED = { DGS2: [false, '2 Yr'], DGS5: [false, '5 Yr'], DGS10: [false, '10 Yr'], DGS30: [false, '30 Yr'], DFII10: [true, '10 YR'], DFII5: [true, '5 YR'] };
 async function _ustRows(real, col) {
   const { parseTreasuryCsv } = await import('./js/yield2y.js'), yr = Number(_dpLondonDate(Date.now()).slice(0, 4)), url = real ? _usUrls.treasuryRealCurve : _usUrls.treasuryParCurve, files = [];
-  for (const y of [yr - 1, yr]) { try { files.push(await _usFetch(url(y), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, maxAgeMs: 600e3 })); } catch (e) { if (y === yr) throw e; } }
+  for (const y of [yr - 1, yr]) { try { files.push(await _usFetch(url(y), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, maxAgeMs: 600e3 })); } catch (e) { if (y === yr && !files.length) throw e; } }      // on the first days of January this year's file does not exist yet: last year's holds the newest day
   return files.flatMap(t => { try { return parseTreasuryCsv(t, col); } catch { return []; } }).filter(p => Number.isFinite(p.value)).sort((x, y) => (x.date < y.date ? -1 : 1));
 }
 // THE FEAR COMPLEX ENDS ON CBOE'S NEWEST CLOSE (2026-12-29): the state document's history is the nightly archive, so each morning it stood a session behind the core risk state (VIX
@@ -47066,6 +47066,11 @@ function _fredHistFresh(raw) {
     return pts.at(-1).date >= prev.toISOString().slice(0, 10);
   } catch { return false; }
 }
+// FRED's copy is a day or two behind the Treasury's and Cboe's. Written over the cache as it came, it put every reader back a day until _vixTopUp ran at the end of the pass, about a minute, four times a
+// day (seen 1 Jan 2027, 09:27: Chain read the US 2-year of 30 Dec). The newer days already held stay, when both agree on FRED's last day.
+async function _keepNewer(pts, held) {
+  try { const old = held ? JSON.parse(held) : null; return old?.length ? (await import('./js/core/macroSeries.js')).withNewerCloses(pts, old, { tol: 0.06 }) : pts; } catch { return pts; }
+}
 async function refreshFredHistory(retry = 0) {
   if (!process.env.FRED_KEY) return;
   if (_fredHistoryRunning) return;
@@ -47078,7 +47083,7 @@ async function refreshFredHistory(retry = 0) {
     for (const [key, id] of entries) {
       const kvKey = `fredhistory_series_${key}`;
       try {
-        const existing = skipPresent ? await kv.get(kvKey) : null;
+        const held = await kv.get(kvKey).catch(() => null), existing = skipPresent ? held : null;
         // Present is not the same as current: a boot skip kept yesterday's VIX/HY until the 6h run, so every
         // deploy left /api/macro-changes a session behind. Skip a DAILY series only when it already holds the
         // previous business day; low-frequency series (monthly OECD yields) are skipped when present.
@@ -47091,10 +47096,10 @@ async function refreshFredHistory(retry = 0) {
         if (!r.ok) { fail++; console.warn(`[FRED] fredhistory ${key}: HTTP ${r.status}`); }
         else {
           const d = await r.json();
-          const pts = (d.observations || [])
+          const pts = await _keepNewer((d.observations || [])
             .filter(o => o.value && o.value !== '.')
             .map(o => ({ date: o.date, value: parseFloat(o.value) }))
-            .reverse();
+            .reverse(), held);
           if (pts.length > 0) {
             await kv.put(kvKey, JSON.stringify(pts), { expirationTtl: _FREDHISTORY_TTL_S });
             ok++;
