@@ -2760,6 +2760,151 @@
    ]
   },
   {
+   "title": "Lending to companies",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far the borrower was a government. Companies borrow too, and a company can go bust. So lenders want extra yield on top of the government's. That extra is called the credit spread.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "lending to companies",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "g",
+       "x": 60,
+       "y": 75,
+       "w": 210,
+       "h": 80,
+       "text": "government",
+       "size": 22,
+       "sub": "4.0%",
+       "tone": "blue"
+      },
+      {
+       "box": "p",
+       "x": 310,
+       "y": 75,
+       "w": 430,
+       "h": 80,
+       "text": "+ the credit spread",
+       "size": 22,
+       "sub": "extra pay for the risk",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Company debt comes in two groups. Investment grade means the stronger borrowers, with a credit rating of BBB minus or better. High yield means everyone below that line. You'll also hear it called junk.",
+     "speak": "Company debt comes in two groups. Investment grade means the stronger borrowers, with a credit rating of triple B minus or better. High yield means everyone below that line. You'll also hear it called junk.",
+     "do": [
+      {
+       "box": "i",
+       "x": 60,
+       "y": 180,
+       "w": 330,
+       "h": 80,
+       "text": "investment grade",
+       "size": 22,
+       "sub": "BBB− or better",
+       "tone": "green"
+      },
+      {
+       "box": "h",
+       "x": 410,
+       "y": 180,
+       "w": 330,
+       "h": 80,
+       "text": "high yield",
+       "size": 22,
+       "sub": "below BBB−",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Let's put example numbers on it. The government pays 4%. The stronger company pays 1 point more, so 5%. The weaker one pays 4 points more, so 8%.",
+     "speak": "Let's put example numbers on it. The government pays 4 percent. The stronger company pays 1 point more, so 5 percent. The weaker one pays 4 points more, so 8 percent.",
+     "do": [
+      {
+       "note": "i1",
+       "x": 225,
+       "y": 285,
+       "text": "4 + 1 = 5%",
+       "size": 23,
+       "tone": "green"
+      },
+      {
+       "note": "h1",
+       "x": 575,
+       "y": 285,
+       "text": "4 + 4 = 8%",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now a scare. People run to government bonds, and that yield drops to 3.5%. The stronger company's spread goes from 1 to 1.5. The weaker one's goes from 4 to 7. Who is paying more than before?",
+     "speak": "Now a scare. People run to government bonds, and that yield drops to 3.5 percent. The stronger company's spread goes from 1 to 1.5. The weaker one's goes from 4 to 7. Who is paying more than before?",
+     "ask": {
+      "q": "The government yield falls from 4% to 3.5%. Investment grade spread: 1 to 1.5. High yield spread: 4 to 7. Who now pays more than before?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 340,
+       "text": "after the scare, who pays more?",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Only the weaker one. 3.5 plus 1.5 is still 5%. But 3.5 plus 7 is 10.5%, up from 8. So in a scare, high yield is where the fear shows. The course's guide is that a high yield spread under 3.5 points is calm, and over 5 points is stress.",
+     "speak": "Only the weaker one. 3.5 plus 1.5 is still 5 percent. But 3.5 plus 7 is 10.5 percent, up from 8. So in a scare, high yield is where the fear shows. The course's guide is that a high yield spread under 3.5 points is calm, and over 5 points is stress.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "i2",
+       "x": 225,
+       "y": 325,
+       "text": "3.5 + 1.5 = 5%",
+       "size": 23,
+       "tone": "green"
+      },
+      {
+       "note": "h2",
+       "x": 575,
+       "y": 325,
+       "text": "3.5 + 7 = 10.5%",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "box": "k",
+       "x": 100,
+       "y": 360,
+       "w": 600,
+       "h": 60,
+       "text": "high yield spread: under 3.5 calm, over 5 stress",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "title": "Trading the slope, not the direction",
    "w": 800,
    "h": 450,

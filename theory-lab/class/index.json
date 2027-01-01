@@ -171,7 +171,7 @@
   {
    "slug": "cog-bonds-and-the-curve",
    "title": "Bonds and the yield curve, with the sums",
-   "minutes": 17,
+   "minutes": 18,
    "blurb": "A bond as a list of payments, why yields up means prices down, duration in years, percent and dollars, the four curve shapes and four moves, forward rates and real yields, and what testing found about the folklore.",
    "lesson": "../cog/lessons/qm-4-fixed-income.html"
   },
@@ -192,7 +192,7 @@
   {
    "slug": "cog-macro-regimes",
    "title": "Macro regimes: naming the season",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "Two questions make four boxes. Why the one called deflation usually is not, why the leans are averages and stagflation has no answer for bonds, a dial that was red every day, and what testing found.",
    "lesson": "../cog/lessons/qm-6-cross-asset.html"
   },
@@ -206,7 +206,7 @@
   {
    "slug": "cog-open-interest-reading-the-map",
    "title": "Open interest, part 1 of 2: reading the map",
-   "minutes": 17,
+   "minutes": 18,
    "blurb": "What open interest counts, how to read the exchange's grid without being fooled by the shading, how to move a futures strike onto your own chart, and walls and max pain worked by hand.",
    "lesson": "../cog/lessons/open-interest-course.html"
   },
@@ -220,7 +220,7 @@
   {
    "slug": "cog-the-fed-and-liquidity",
    "title": "The Fed and liquidity, with the sums",
-   "minutes": 16,
+   "minutes": 17,
    "blurb": "How the Fed holds its rate in a range by making offers, the futures odds worked by hand, what the dots really are, and the five moves that separate the balance sheet headline from the cash in the banks.",
    "lesson": "../cog/lessons/qm-3-central-bank-policy.html"
   },
@@ -248,7 +248,7 @@
   {
    "slug": "cog-why-macro-comes-first",
    "title": "Why macro comes first",
-   "minutes": 16,
+   "minutes": 17,
    "blurb": "Why most of a price chart is noise, how time and many bets bring an edge out of it, what a trading habit costs, and why you test an idea before you trade it. C.OG's course framework, with our own test of where it stops.",
    "lesson": "../cog/lessons/qm-1-repositioning.html"
   },

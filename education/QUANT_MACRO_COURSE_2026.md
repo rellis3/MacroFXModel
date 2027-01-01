@@ -8,7 +8,7 @@ arithmetic and the course's own caveats. Same job as `QUANT_MACRO_LESSONS_1-6.md
 **This is the referenceable artefact — search here, not for the raw pages.**
 
 **Where the raw copies are, and why they are not in the repo.** Every page is stamped
-"Licensed to Richard Ellis, member 0003" with a per-view reference, and the HTML carries invisible zero-width
+with the licence holder's details and a per-view reference, and the HTML carries invisible zero-width
 watermark runs. The repo is public. So the printed PDFs and their extracted text live under
 `education/intake/raw/cog-course-v2/`, which is **gitignored and local to the machine that fetched them**.
 They are not available to other sessions or to a fresh container. To re-obtain: open each lesson in Chrome,

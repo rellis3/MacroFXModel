@@ -146,28 +146,28 @@
    "timing": "d462559d"
   },
   "cog-bonds-and-the-curve": {
-   "bytes": 5926742,
-   "sha256": "0670bf01214a0e899bad7b1075c7d22ce86bdbc2121f598251182e9bb6962efd",
-   "md5": "eb1c7a8364e6c774403ecf7c77e4e959",
-   "timing": "6d6ece6d"
+   "bytes": 6406504,
+   "sha256": "ec2332182f85e18eea29b47b949fbd917e272901013241d5c2cae382b039eb95",
+   "md5": "de17ed21555ced83db4beae7f0aee8ff",
+   "timing": "c82dd01d"
   },
   "cog-currencies-dollar-and-carry": {
-   "bytes": 5904628,
-   "sha256": "1a1ebc632e9ca8ba8828f093d4d75442d2334dfd92b30ae4d3bb5a9aeae7e211",
-   "md5": "a4166788a8d2d537c6c86556665715e1",
-   "timing": "388db323"
+   "bytes": 5957251,
+   "sha256": "339d79ef1b01f95b074ff94e589ba965e91014deb03357a32ff934b08ed110da",
+   "md5": "40d84edbce03d5ab7831b7e6e1b533d9",
+   "timing": "d9bd4807"
   },
   "cog-five-lenses-on-options": {
-   "bytes": 5659326,
-   "sha256": "68d67761a16e5ba55d49d6eed119a374dfacd2199d8d56f0155a683a735d0d6c",
-   "md5": "31a6acb6ab0fda66b6e7c32711833503",
-   "timing": "a957c2b8"
+   "bytes": 5705384,
+   "sha256": "b9fd43133d7ffafedc86f4106b8f4aa440fdd7a346912bf4c89017d0481e0820",
+   "md5": "e3965ccd6d70da20d62b25e4e1134cd2",
+   "timing": "b0f76f9d"
   },
   "cog-macro-regimes": {
-   "bytes": 6007048,
-   "sha256": "3b72ab83358c34518468e5c21190bf5e48ab96972a77ad5739d9f565ab641f20",
-   "md5": "32d43d90204d4d94aba3c4c9f5eb0eee",
-   "timing": "2e711944"
+   "bytes": 6507658,
+   "sha256": "06d5c652ce3132a3575b4cdf2bb1a64f784782b7565b1493a4d67f15ab427dbc",
+   "md5": "4781538b6371781ae99522c5be41a8f8",
+   "timing": "97bbf244"
   },
   "cog-open-interest-dealers-and-frameworks": {
    "bytes": 5509923,
@@ -176,28 +176,28 @@
    "timing": "091cc3dc"
   },
   "cog-open-interest-reading-the-map": {
-   "bytes": 5986018,
-   "sha256": "524e47fc40577b511be2a9fb5c001f4a3b1aad7981b86688d755099a238dacba",
-   "md5": "bdfdc22624bd42cde4d864fffa44b355",
-   "timing": "79caf923"
+   "bytes": 6381506,
+   "sha256": "79e44da36e3abc5d5b0e7ea7aeada08d3a23aa6ad2165a814f316f8660679666",
+   "md5": "a5be921f1dcb4c1a3795802d586a9b12",
+   "timing": "f114ef1b"
   },
   "cog-risk-appetite-and-flows": {
-   "bytes": 6093555,
-   "sha256": "ac294ab896539a38c714b5806a76d4c79900a41c490bcb38db30cf7ba0e62ed7",
-   "md5": "b0ac98e777b19e9cb763053c596f9128",
-   "timing": "a425dcaa"
+   "bytes": 6140164,
+   "sha256": "9703fc303a6ca863d8cfb94ca53a2aa8ad6c34c41306f89bd26d712446ed9235",
+   "md5": "08526ed58cc3709b1e97a519479cfe8b",
+   "timing": "f672195d"
   },
   "cog-the-fed-and-liquidity": {
-   "bytes": 5831643,
-   "sha256": "584965ca6d450d1422004928bfe62e9c88d6cbe71405430d3a58bac6cd079bcc",
-   "md5": "2ca3624834e3c03fa6bbcbd9be271580",
-   "timing": "affccb29"
+   "bytes": 6008748,
+   "sha256": "1e614b22f7945fbae45fc1b8ff77d7276a8c54f6502f051e83169ba7bfb4713c",
+   "md5": "600b00e36393d12d6545ced735e469b9",
+   "timing": "6b5bfae2"
   },
   "cog-three-episodes-and-a-position": {
-   "bytes": 5656655,
-   "sha256": "94f2b690f9ac54af0654f8f30670805f3a1010cef0e4c9b171fd2e88f5e164c3",
-   "md5": "598479f6d69981db23a904ad30df52f1",
-   "timing": "f1419f95"
+   "bytes": 5680849,
+   "sha256": "b40400c8509126f88ced5c0596963a39c5164eb10295e1def95e47b8c14446e5",
+   "md5": "3fca8f8074cb3c3de732cd291469263e",
+   "timing": "35580615"
   },
   "cog-transatlantic-yield-spread": {
    "bytes": 5809460,
@@ -206,16 +206,16 @@
    "timing": "1dd24c54"
   },
   "cog-what-moves-markets": {
-   "bytes": 5934025,
-   "sha256": "2258a1e142d543e3beae536648c295d1031db05cef795fc4566dbc39ab9977dd",
-   "md5": "ac3b4017baaa51f93a9715c0c6358277",
-   "timing": "e84d7d44"
+   "bytes": 5956286,
+   "sha256": "81e4523490c32d7b97dd957061235b525101a1bf305646470f0b1115d3b91f36",
+   "md5": "fdd1d79add3f7f4c81cb25838ee7c22b",
+   "timing": "c4c4405b"
   },
   "cog-why-macro-comes-first": {
-   "bytes": 5766031,
-   "sha256": "adfcb5a497e611c35db0900323a9f13db86d744555eeab764a3827ac54946d74",
-   "md5": "08854e5a90bfd34992570f71d1359794",
-   "timing": "99a52f13"
+   "bytes": 5974717,
+   "sha256": "43428583e8729cea97a52b604dca717c7647afde1e99d9ff16e2e10abbde9753",
+   "md5": "1de461a624a67d7134bc1e3ff16f04fa",
+   "timing": "a5dd5323"
   },
   "coherent-risk-measures": {
    "bytes": 6636187,

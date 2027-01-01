@@ -1,9 +1,9 @@
 {
  "slug": "cog-bonds-and-the-curve",
- "hash": "6d6ece6d",
+ "hash": "c82dd01d",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 990.738,
+ "duration": 1075.251,
  "steps": [
   {
    "start": 2.6,
@@ -1476,339 +1476,484 @@
    "sents": [
     [
      796.811,
-     798.88,
+     799.2,
+     "So far the borrower was a government."
+    ],
+    [
+     799.48,
+     802.595,
+     "Companies borrow too, and a company can go bust."
+    ],
+    [
+     802.875,
+     806.245,
+     "So lenders want extra yield on top of the government's."
+    ],
+    [
+     806.525,
+     808.915,
+     "That extra is called the credit spread."
+    ]
+   ],
+   "end": 808.915
+  },
+  {
+   "start": 809.665,
+   "sents": [
+    [
+     809.665,
+     811.905,
+     "Company debt comes in two groups."
+    ],
+    [
+     812.185,
+     817.817,
+     "Investment grade means the stronger borrowers, with a credit rating of BBB minus or better."
+    ],
+    [
+     818.097,
+     820.849,
+     "High yield means everyone below that line."
+    ],
+    [
+     821.129,
+     823.177,
+     "You'll also hear it called junk."
+    ]
+   ],
+   "end": 823.177
+  },
+  {
+   "start": 823.927,
+   "sents": [
+    [
+     823.927,
+     826.039,
+     "Let's put example numbers on it."
+    ],
+    [
+     826.319,
+     828.345,
+     "The government pays 4%."
+    ],
+    [
+     828.625,
+     832.167,
+     "The stronger company pays 1 point more, so 5%."
+    ],
+    [
+     832.447,
+     835.604,
+     "The weaker one pays 4 points more, so 8%."
+    ]
+   ],
+   "end": 835.604
+  },
+  {
+   "start": 836.354,
+   "sents": [
+    [
+     836.354,
+     837.655,
+     "Now a scare."
+    ],
+    [
+     837.935,
+     842.394,
+     "People run to government bonds, and that yield drops to 3.5%."
+    ],
+    [
+     842.674,
+     846.151,
+     "The stronger company's spread goes from 1 to 1.5."
+    ],
+    [
+     846.431,
+     848.991,
+     "The weaker one's goes from 4 to 7."
+    ],
+    [
+     849.271,
+     851.255,
+     "Who is paying more than before?"
+    ]
+   ],
+   "end": 851.255,
+   "ask": {
+    "q": "The government yield falls from 4% to 3.5%. Investment grade spread: 1 to 1.5. High yield spread: 4 to 7. Who now pays more than before?",
+    "at": 851.255,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 861.005,
+   "sents": [
+    [
+     861.005,
+     862.627,
+     "Only the weaker one."
+    ],
+    [
+     862.907,
+     866.064,
+     "3.5 plus 1.5 is still 5%."
+    ],
+    [
+     866.344,
+     870.227,
+     "But 3.5 plus 7 is 10.5%, up from 8."
+    ],
+    [
+     870.507,
+     873.472,
+     "So in a scare, high yield is where the fear shows."
+    ],
+    [
+     873.752,
+     880.024,
+     "The course's guide is that a high yield spread under 3.5 points is calm, and over 5 points is stress."
+    ]
+   ],
+   "end": 880.024
+  },
+  {
+   "start": 881.324,
+   "sents": [
+    [
+     881.324,
+     883.393,
      "Now let's spend what we've learned."
     ],
     [
-     799.16,
-     805.048,
+     883.673,
+     889.561,
      "Someone thinks the gap between twos and tens will widen, and has no view on whether yields go up or down."
     ],
     [
-     805.328,
-     810.021,
+     889.841,
+     894.535,
      "So they own a million dollars of two-year notes, and bet against a million of tens."
     ]
    ],
-   "end": 810.021
+   "end": 894.535
   },
   {
-   "start": 810.771,
+   "start": 895.285,
    "sents": [
     [
-     810.771,
-     813.374,
+     895.285,
+     897.887,
      "Every yield falls by ten basis points."
     ],
     [
-     813.654,
-     816.449,
+     898.167,
+     900.962,
      "The slope hasn't moved, so they should be flat."
     ],
     [
-     816.729,
-     817.731,
+     901.242,
+     902.245,
      "Are they?"
     ],
     [
-     818.011,
-     821.958,
+     902.525,
+     906.471,
      "You have the numbers: 190 and 818."
     ],
     [
-     822.238,
-     823.923,
+     906.751,
+     908.437,
      "Pause and work it out."
     ]
    ],
-   "end": 823.923,
+   "end": 908.437,
    "ask": {
     "q": "All yields fall 10 basis points. The 2-year leg is $190 per bp, the short 10-year leg is $818. Are they flat?",
-    "at": 823.923,
+    "at": 908.437,
     "wait": 10.0
    }
   },
   {
-   "start": 834.673,
+   "start": 919.187,
    "sents": [
     [
-     834.673,
-     835.804,
+     919.187,
+     920.317,
      "They're not."
     ],
     [
-     836.084,
-     838.644,
+     920.597,
+     923.157,
      "The twos make $1,900."
     ],
     [
-     838.924,
-     842.465,
+     923.437,
+     926.979,
      "The tens cost them $8,180."
     ],
     [
-     842.745,
-     847.503,
+     927.259,
+     932.016,
      "They're down $6,280 on a view they didn't even have."
     ],
     [
-     847.783,
-     850.535,
+     932.296,
+     935.048,
      "It was a bet on direction wearing a costume."
     ]
    ],
-   "end": 850.535
+   "end": 935.048
   },
   {
-   "start": 851.285,
+   "start": 935.798,
    "sents": [
     [
-     851.285,
-     854.783,
+     935.798,
+     939.297,
      "To fix it, make each side worth the same per basis point."
     ],
     [
-     855.063,
-     859.842,
+     939.577,
+     944.355,
      "818 divided by 190 is about 4.3."
     ],
     [
-     860.122,
-     864.815,
+     944.635,
+     949.329,
      "So it takes $4.3 million of twos against $1 million of tens."
     ],
     [
-     865.095,
-     873.906,
+     949.609,
+     958.419,
      "Now the same ten basis points make $8,170 on one side and cost $8,180 on the other."
     ],
     [
-     874.186,
-     877.023,
+     958.699,
+     961.537,
      "The two cancel, and only the slope is left."
     ]
    ],
-   "end": 877.023
+   "end": 961.537
   },
   {
-   "start": 878.323,
+   "start": 962.837,
    "sents": [
     [
-     878.323,
-     882.419,
+     962.837,
+     966.933,
      "Bonds come with a lot of folklore, so here's what happened when we tested some."
     ],
     [
-     882.699,
-     886.049,
+     967.213,
+     970.562,
      "First, the famous one: an inverted curve means trouble."
     ],
     [
-     886.329,
-     890.638,
+     970.842,
+     975.151,
      "Since 1976 there have been ten separate inversions."
     ],
     [
-     890.918,
-     893.99,
+     975.431,
+     978.503,
      "Six were followed by a recession within two years."
     ],
     [
-     894.27,
-     895.379,
+     978.783,
+     979.893,
      "Four weren't."
     ]
    ],
-   "end": 895.379
+   "end": 979.893
   },
   {
-   "start": 896.129,
+   "start": 980.643,
    "sents": [
     [
-     896.129,
-     898.924,
+     980.643,
+     983.437,
      "As a warning about shares, it came back null."
     ],
     [
-     899.204,
-     902.831,
+     983.717,
+     987.344,
      "Over the following year they did no reliably worse than normal."
     ]
    ],
-   "end": 902.831
+   "end": 987.344
   },
   {
-   "start": 903.581,
+   "start": 988.094,
    "sents": [
     [
-     903.581,
-     907.357,
+     988.094,
+     991.87,
      "Second, credit spreads, the extra yield risky companies pay."
     ],
     [
-     907.637,
-     911.69,
+     992.15,
+     996.203,
      "The course, like many people, says credit moves first and shares follow."
     ],
     [
-     911.97,
-     915.085,
+     996.483,
+     999.598,
      "We looked over more than twenty years and found no lead."
     ],
     [
-     915.365,
-     917.605,
+     999.878,
+     1002.118,
      "They tend to move in the same window."
     ]
    ],
-   "end": 917.605
+   "end": 1002.118
   },
   {
-   "start": 918.355,
+   "start": 1002.868,
    "sents": [
     [
-     918.355,
-     921.832,
+     1002.868,
+     1006.345,
      "Third, the MOVE index, which is the fear gauge for bonds."
     ],
     [
-     922.112,
-     925.163,
+     1006.625,
+     1009.676,
      "It's said to spike before the VIX, the one for shares."
     ],
     [
-     925.443,
-     930.819,
+     1009.956,
+     1015.332,
      "On 5,873 days, twelve versions of the test, none passed."
     ],
     [
-     931.099,
-     932.677,
+     1015.612,
+     1017.191,
      "Neither one leads."
     ]
    ],
-   "end": 932.677
+   "end": 1017.191
   },
   {
-   "start": 933.427,
+   "start": 1017.941,
    "sents": [
     [
-     933.427,
-     938.206,
+     1017.941,
+     1022.719,
      "And one could not be settled: whether a bull steepener weakens a currency in the week after."
     ],
     [
-     938.486,
-     940.001,
+     1022.999,
+     1024.514,
      "Too small to tell."
     ],
     [
-     940.281,
-     944.718,
+     1024.794,
+     1029.231,
      "To be fair, our own audit has since reopened the first two for a better design."
     ],
     [
-     944.998,
-     947.345,
+     1029.511,
+     1031.858,
      "So hold them loosely, both ways."
     ]
    ],
-   "end": 947.345
+   "end": 1031.858
   },
   {
-   "start": 948.645,
+   "start": 1033.158,
    "sents": [
     [
-     948.645,
-     950.117,
+     1033.158,
+     1034.63,
      "Let's gather it up."
     ],
     [
-     950.397,
-     952.722,
+     1034.91,
+     1037.235,
      "A bond is a fixed list of payments."
     ],
     [
-     953.002,
-     955.882,
+     1037.515,
+     1040.395,
      "When yields go up, the same list is worth less."
     ]
    ],
-   "end": 955.882
+   "end": 1040.395
   },
   {
-   "start": 956.632,
+   "start": 1041.145,
    "sents": [
     [
-     956.632,
-     958.701,
+     1041.145,
+     1043.215,
      "Duration tells you how much."
     ],
     [
-     958.981,
-     962.309,
+     1043.495,
+     1046.823,
      "In years, in percent, and in dollars per basis point."
     ],
     [
-     962.589,
-     964.531,
+     1047.103,
+     1049.044,
      "Around eight, for a ten-year."
     ]
    ],
-   "end": 964.531
+   "end": 1049.044
   },
   {
-   "start": 965.281,
+   "start": 1049.794,
    "sents": [
     [
-     965.281,
-     967.691,
+     1049.794,
+     1052.205,
      "The curve has four shapes and four moves."
     ],
     [
-     967.971,
-     970.958,
+     1052.485,
+     1055.471,
      "Always ask which spread, and which way yields went."
     ]
    ],
-   "end": 970.958
+   "end": 1055.471
   },
   {
-   "start": 971.708,
+   "start": 1056.221,
    "sents": [
     [
-     971.708,
-     975.911,
+     1056.221,
+     1060.424,
      "And before you call something a slope trade, or a warning signal, do the sum."
     ],
     [
-     976.191,
-     978.857,
+     1060.704,
+     1063.371,
      "One basis point on each side for the first."
     ],
     [
-     979.137,
-     981.185,
+     1063.651,
+     1065.699,
      "A proper test for the second."
     ]
    ],
-   "end": 981.185
+   "end": 1065.699
   },
   {
-   "start": 981.935,
+   "start": 1066.449,
    "sents": [
     [
-     981.935,
-     986.629,
+     1066.449,
+     1071.142,
      "The full lesson has the calculators, the curve explorer and practice questions."
     ],
     [
-     986.909,
-     988.338,
+     1071.422,
+     1072.851,
      "Thanks for watching."
     ]
    ],
-   "end": 988.338
+   "end": 1072.851
   }
  ]
 }
