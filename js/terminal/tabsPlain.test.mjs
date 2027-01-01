@@ -9,7 +9,7 @@ test('News: the three stories, the biggest move first, each with how it usually 
   const x = newsSay({ news, live: { markets: M }, today: { CAD: 0.6, JPY: 0.5, USD: -0.1 }, now }); assert.deepEqual(x.rows.map(r => r.k), ['Copper', 'Oil', 'The Fed', 'Also moving']);
   const t = T(x); assert.match(t, /import tax.*weaker reason than usual/); assert.match(t, /the Canadian dollar is up, as usual, but the yen is up, so something else/); assert.match(t, /Today US shares are down, as usual, but gold is up/); assert.match(t, /Silver \(\+4\.7%\)/i); assert.doesNotMatch(t.split('Also moving')[1].split('No headline')[0], /copper|gold|AUD/i);
 });
-test('News: a shut market is not called today', () => { const t = T(newsSay({ news, live: { open: false, date: '2026-12-25', markets: M }, now })); assert.doesNotMatch(t, /today/i); assert.match(t, /on Friday/); });
+test('News: a shut market is not called today', () => { const t = T(newsSay({ news: [...news.map(x => ({ ...x, ms: x.ms - 12 * 36e5 })), h('Iran agrees ceasefire talks')], live: { open: false, date: '2026-12-30', markets: M }, now })); assert.doesNotMatch(t, /today/i); assert.match(t, /on Wednesday/); assert.match(t, /^Since the close: New while the markets have been shut, so no price has answered yet: \u201CIran agrees/); });
 test('News: no story without its price move, none from headlines that disagree, nothing from an empty wire', () => {
   assert.equal(newsSay({ news: [], live: { markets: M }, now }), null);
   const x = newsSay({ news: [h('Oil slips'), h('Fed rate cuts in view'), h('Fed officials back more rate hikes'), h('Fed rate cuts next year'), h('Hawkish Fed holds firm')], live: { markets: { BRENT: { chgPct: 0.2, nowU: 0.1 } } }, now }); assert.deepEqual(x.rows.map(r => r.k), ['The story']);

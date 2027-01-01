@@ -4,6 +4,7 @@
 import { fromCore, fresh } from './ccyStrengthRead.js';
 import { economyLead } from './macroLeadCore.js';
 import { withOfficial } from './worldStoryCore.js';
+import { sessionNow } from './shutDay.js';
 
 const PATHS = { rates: 'world-rates', priced: 'priced-vs-desk', risk: 'core/risk-state', stress: 'world-stress', yields: 'global-yields', cal: 'core/event-calendar', rr: 'core/rates-read', sz: 'core/surprise-z', cot: 'core/cot', live: 'market-live', news: 'desk-news', cs: 'core/ccy-strength', monitor: 'world-monitor', cbx: 'cb-expectations', official: 'official-news', bonds: 'bond-futures', bias: 'core/macro-bias', mb: 'macro-engines-board' };
 const FAST = new Set(['live', 'news', 'cs']), SLOW_MS = 10 * 60_000, FAST_MS = 60_000;
@@ -26,5 +27,7 @@ export function storyInputs(now = Date.now()) {
 /** The same from any set of raw answers: the server builds /api/core/ccy-why (js/core/ccyWhy.js) with it, so Helix and the letters work from what the pages work from. */
 export function inputsFrom(r, now = Date.now(), board = null) {
   const strength = board ?? (r.cs ? fromCore(r.cs) : null), H = strength?.horizons ?? {}, of = h => Object.fromEntries((h?.available ? h.scores : []).map(s => [s.ccy, s.score]));
-  return { ...r, bonds: withOfficial(r.bonds, r.rr, now), news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), dollar: of(H.TODAY).USD, day: of(H['1D']), week: of(H['1W']), h4: of(H['4H']), prints: printsOf(r.mb, now), now };
+  // while the markets are shut the last session's yields go beside the last session's moves, when they are from the same day
+  const B = r.bonds, held = B && !Object.keys(B.today ?? {}).length && B.last?.day && B.last.day === r.live?.date ? { ...B, today: B.last.today } : B;
+  return { ...r, bonds: withOfficial(held, r.rr, sessionNow(r.live, now)), news: r.news?.items ?? [], cal: r.cal?.data?.rows ?? null, today: of(H.TODAY), dollar: of(H.TODAY).USD, day: of(H['1D']), week: of(H['1W']), h4: of(H['4H']), prints: printsOf(r.mb, now), now };
 }

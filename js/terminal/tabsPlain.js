@@ -3,7 +3,7 @@
 // (plans/OWNER_DECISIONS.md, the plain-words rule). Same look as World and Assets (js/terminal/marketsPlain.js sayHtml).
 // Every figure is one the panels below print. A figure that is missing leaves its words out. A headline is quoted, never paraphrased, and nothing here says where price goes next.
 // Pure: no DOM, no fetch. Tested in tabsPlain.test.mjs.
-import { dayWords, lastDay } from './shutDay.js';
+import { dayWords, lastDay, sessionNow } from './shutDay.js';
 import { sayHtml } from './marketsPlain.js';
 import { pickHeadlines, NAME, levelOff, why, tariffOn } from './worldStoryCore.js';
 import { oneLine } from './todayPlain.js';
@@ -46,8 +46,10 @@ const MET = { SILVER: /\bsilver\b/i, PLATINUM: /\bplatinum\b/i, PALLADIUM: /\bpa
 /** i = storyData inputs (news, live, today). -> { rows } or null. */
 const dayOf = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
 export function newsSay(i) {
-  const now = i?.now ?? Date.now(), m = i?.live?.markets ?? {}, d = k => m[k]?.chgPct, H = (i?.news ?? []).filter(h => h?.title && fin(h.ms) && now - h.ms < DAY && h.ms <= now + 6e4 && tierOf(h) <= 3), hit = f => H.filter(h => f(h.title)), out = [], told = new Set();
-  if (!H.length) return null;
+  const now = sessionNow(i?.live, i?.now ?? Date.now()), m = i?.live?.markets ?? {}, d = k => m[k]?.chgPct, H = (i?.news ?? []).filter(h => h?.title && fin(h.ms) && now - h.ms < DAY && h.ms <= now + 6e4 && tierOf(h) <= 3), hit = f => H.filter(h => f(h.title)), out = [], told = new Set();
+  // news that broke after the last session closed cannot be why it moved: it gets its own line, which is what matters for the next open
+  const real = i?.now ?? Date.now(), late = now < real ? pickHeadlines(i.news?.filter(h => h.ms > now), { now: real, max: 2, hours: 72 }) : [], since = late.length ? { k: 'Since the close', text: `New while the markets have been shut, so no price has answered yet: ${list(late.map(h => `\u201C${h.title}\u201D`))}.` } : null;
+  if (!H.length) return since ? { rows: [since] } : null;
   const c = k => side(i.today?.[k], 0.45), px = (k, min) => side(d(k), min), W = k => (fin(i.today?.[k]) ? why(k, { ...i, today: i.today[k], week: i.week?.[k], now }) : null), quote = hs => { const h = [...hs].sort((a, b) => /\d%/.test(b.title) - /\d%/.test(a.title) || tierOf(a) - tierOf(b) || b.ms - a.ms)[0]; return h ? ` \u201C${h.title.replace(/\s+-\s+Reuters$/, '').replace(/^investingLive [^:]{3,40}:\s*/, '')}\u201D (${[String((Array.isArray(h.sources) ? h.sources[0] : h.source) ?? '').split('/').at(-1), `${dayOf(h.ms) === dayOf(now) ? '' : `${new Date(h.ms).toLocaleDateString('en-GB', { timeZone: 'Europe/London', weekday: 'short' })} `}${new Date(h.ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })}`].filter(Boolean).join(', ')}).` : ''; };
   const oilNews = hit(t => RX.oil(t)), o = d('BRENT') ?? d('WTI');
   if (side(o, 1) && oilNews.length) {
@@ -76,7 +78,7 @@ export function newsSay(i) {
   if (ends.length) out.push({ k: 'Currencies', text: `${ends.map(([k]) => oneLine(W(k))).filter(Boolean).join(' ')} The full reasons are on Currencies.` });   // "strong today", never "the strongest": only the strength board's own rule names a leader (31 Dec 2026)
   // the weekend and holidays: the prices are the last session's, so the words say so
   const w = s => dayWords(s, i.live, i.now ?? Date.now());
-  return { rows: out.map(({ k, text, short }) => ({ k, text: w(text), ...(short ? { short: w(short) } : {}) })) };
+  return { rows: [...(since ? [since] : []), ...out].map(({ k, text, short }) => ({ k, text: w(text), ...(short ? { short: w(short) } : {}) })) };
 }
 export const newsHtml = i => sayHtml(newsSay(i), `What the news means${lastDay(i?.live, i?.now ?? Date.now()) ? '' : ' today'}`);
 

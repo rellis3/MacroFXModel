@@ -15,3 +15,10 @@ test('the lead names where rates rise and where they fall; no figure, no card', 
   assert.equal(banksHtml([r({ rate: null, next: null, m12: null })]), ''); assert.doesNotMatch(banksHtml([r({ rate: '<img>' })]), /<img>|undefined|NaN/);
 });
 test('while the prices load the line says so, never that none are held', () => { const t = bankLine(r({ nextPriced: null, m12: null }), -5, true); assert.match(t, /Loading what markets expect/); assert.doesNotMatch(t, /No market prices|a month/); });
+test('the picture draws the sentence\'s own figures, and a bank with no prices has no expected dot', async () => {
+  const { rateOf, pathHtml } = await import('./banksPlain.js');
+  assert.equal(rateOf('4.00–4.25%'), 4.125); assert.equal(rateOf('0%'), 0); assert.equal(rateOf('−0.75%'), -0.75); assert.equal(rateOf(null), null);
+  const h = pathHtml([r(), r({ ccy: 'NZD', rate: '3%', m12: null, nextPriced: null }), r({ ccy: 'AUD', rate: '4.85%', m12: -44, nextPriced: { date: '2027-02-09', prob: -0.02 } })]);
+  assert.match(h, /about 4\.7%/); assert.match(h, /about 4\.4%/); assert.match(h, /84% chance of a rise/); assert.match(h, /9 Feb: no change expected/); assert.match(h, /27 Jan: no prices held/); assert.equal((h.match(/<i class="p (up|dn)" style/g) ?? []).length, 2); assert.doesNotMatch(h, /undefined|NaN|null/);
+  const b = banksHtml([r(), r({ ccy: 'GBP' })]); assert.match(b, /Bank by bank in words/); assert.match(b, /about two rises in all over the next year/);
+});

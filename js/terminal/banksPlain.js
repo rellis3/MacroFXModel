@@ -37,12 +37,40 @@ export function banksLead(rows) {
 }
 export const LESSON = 'A currency usually gains when its expected interest rates rise faster than other countries\u2019. What markets already expect is already in the price, so it is the surprise that moves it.';
 
+/** The rate as one number: '4.00–4.25%' is drawn at its middle. null when the text holds no number. */
+export function rateOf(text) { const n = (String(text ?? '').replace(/−/g, '-').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number).filter(Number.isFinite); return n.length ? (n.length > 1 && /–/.test(text) ? (n[0] + n[1]) / 2 : n[0]) : null; }
+const nextShort = (p, next) => { const on = p?.date ?? next?.date, d = on ? dayMon(on) : 'next meeting'; if (!fin(p?.prob)) return on ? `${d}: no prices held` : 'no prices held'; const a = Math.abs(p.prob), w = p.prob > 0 ? 'rise' : 'cut'; return a < 0.1 ? `${d}: no change expected` : `${d}: ${Math.round(a * 100)}% chance of a ${w}`; };
+const pc2 = v => `${Number(v.toFixed(2))}%`;
+/** THE PICTURE (owner, 2027-01-01: "start building pictures"): each bank's rate now (the ring) and where markets expect it in a year (the dot), on one scale. The expected rate is the rate now
+ *  plus the year's priced change (r.m12), so it is the same figure as the sentence. A bank with no prices has only its ring. */
+export function pathHtml(rows, { flag = {}, loading = false } = {}) {
+  const P = rows.map(r => ({ r, now: rateOf(r.rate) })).filter(x => x.now != null).map(x => ({ ...x, then: fin(x.r.m12) ? x.now + x.r.m12 / 100 : null })); if (P.length < 2) return '';
+  const all = P.flatMap(x => [x.now, x.then]).filter(fin), lo = Math.min(0, Math.floor(Math.min(...all))), hi = Math.ceil(Math.max(...all) + 0.1), at = v => `${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`, ticks = Array.from({ length: hi - lo + 1 }, (_, n) => lo + n);
+  const row = ({ r, now, then }) => {
+    const d = then == null ? 0 : Math.abs(r.m12) < YEAR_BP ? 0 : Math.sign(r.m12), old = oldDay(r.pricedFrom), yr = then == null ? (loading ? 'loading' : 'no market prices held') : d ? `about ${pc2(Math.round(then * 10) / 10)}` : 'little change', c = d > 0 ? 'up' : d < 0 ? 'dn' : 'fl';
+    const say = `${FULL[r.ccy] ?? r.bank}: ${r.rate} now; ${then == null ? yr : `markets expect ${d ? yr : 'little change'} in a year`}.`;
+    return `<div class="bkg-r"><button type="button" class="bkp-b" data-ccy="${esc(r.ccy)}" title="Opens ${esc(r.ccy)}'s card"><span aria-hidden="true">${flag[r.ccy] ?? ''}</span> ${esc(FULL[r.ccy] ?? r.bank)}</button>
+<span class="bkg-t" role="img" aria-label="${esc(say)}" title="${esc(say)}">${ticks.map(v => `<i class="g" style="left:${at(v)}"></i>`).join('')}${then != null && d ? `<i class="l ${c}" style="left:${at(Math.min(now, then))};width:${(Math.abs(then - now) / (hi - lo) * 100).toFixed(2)}%"></i><i class="p ${c}" style="left:${at(then)}"></i>` : ''}<i class="n" style="left:${at(now)}"></i></span>
+<span class="bkg-v"><b class="mono">${esc(r.rate)}</b><small>now</small></span><span class="bkg-v"><b class="mono">${d ? `<span class="${c}" aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ` : ''}${esc(yr)}</b>${then == null ? '' : `<small>in a year${old ? `, figures of ${esc(old)}` : ''}</small>`}</span><span class="bkg-x">${esc(loading && !r.nextPriced ? 'loading' : nextShort(r.nextPriced, r.next))}</span></div>`;
+  };
+  return `<p class="bkg-key"><span><i class="n"></i>the rate today</span><span><i class="p up"></i>where markets think it will be in a year: higher</span><span><i class="p dn"></i>lower</span></p>
+<div class="bkg-r bkg-h" aria-hidden="true"><span></span><span class="bkg-t">${ticks.map(v => `<b style="left:${at(v)}">${v}%</b>`).join('')}</span><span></span><span></span><span>Next meeting</span></div>${P.map(row).join('')}`;
+}
+
 /** lead = the world's rate cycle and what is due today (ratesRepricedCore.leadHtml), unchanged. */
 export function banksHtml(rows, { repriced = null, flag = {}, lead = '', loading = false } = {}) {
   if (!rows?.some(r => r.rate || r.next || fin(r.m12))) return '';
-  const say = banksLead(rows);
+  const say = banksLead(rows), pic = pathHtml(rows, { flag, loading });
+  const words = rows.map(r => `<div class="lnk-r">${pic ? `<span class="bkp-b">${esc(FULL[r.ccy] ?? r.bank)}</span>` : `<button type="button" class="bkp-b" data-ccy="${esc(r.ccy)}" title="Opens ${esc(r.ccy)}'s card"><span aria-hidden="true">${flag[r.ccy] ?? ''}</span> ${esc(FULL[r.ccy] ?? r.bank)}</button>`}<div>${esc(bankLine(r, repriced?.[r.ccy]?.w4 ?? null, loading))}</div></div>`).join('');
   return `<div class="card lnk bkp"><div class="lnk-h"><span class="lbl">What each central bank is expected to do</span><span class="chip">what markets price, not a forecast</span></div>${say ? `<p class="lnk-say">${esc(say)}</p>` : ''}
-<div class="lnk-r"><span class="lnk-k">How it works</span><div>${esc(LESSON)}</div></div>
-${rows.map(r => `<div class="lnk-r"><button type="button" class="bkp-b" data-ccy="${esc(r.ccy)}" title="Opens ${esc(r.ccy)}'s card"><span aria-hidden="true">${flag[r.ccy] ?? ''}</span> ${esc(FULL[r.ccy] ?? r.bank)}</button><div>${esc(bankLine(r, repriced?.[r.ccy]?.w4 ?? null, loading))}</div></div>`).join('')}${lead}</div>`;
+${pic}<div class="lnk-r"><span class="lnk-k">How it works</span><div>${esc(LESSON)}</div></div>
+${pic ? `<details class="tdy-n" data-keep="banks-words"><summary>Bank by bank in words, with what changed in a month</summary>${words}</details>` : words}${lead}</div>`;
 }
-export const CSS = `.bkp .lnk-r{grid-template-columns:230px minmax(0,1fr);font-size:14px}.bkp-b{cursor:pointer;border:0;background:none;padding:0;text-align:left;color:var(--tx);font:600 13.5px/1.55 var(--sans)}.bkp-b:hover{color:var(--pur2)}.bkp .cbs-lead{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}@media(max-width:700px){.bkp .lnk-r{grid-template-columns:minmax(0,1fr)}}`;
+export const CSS = `.bkp .lnk-r{grid-template-columns:230px minmax(0,1fr);font-size:14px}.bkp-b{border:0;background:none;padding:0;text-align:left;color:var(--tx);font:600 13.5px/1.55 var(--sans)}button.bkp-b{cursor:pointer}button.bkp-b:hover{color:var(--pur2)}.bkp .cbs-lead{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.bkg-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 10px;font-size:12px;color:var(--tx2)}.bkg-key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-sizing:border-box}
+.bkg-r{display:grid;grid-template-columns:230px minmax(220px,1fr) 110px 150px 200px;gap:4px 18px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.bkg-h{border-top:0;padding:0 0 4px;color:var(--tx2);font-size:11.5px}
+.bkg-t{position:relative;display:block;height:26px;margin:0 8px}.bkg-h .bkg-t{height:16px}.bkg-h .bkg-t b{position:absolute;transform:translateX(-50%);font:500 11px var(--mono);color:var(--tx2)}.bkg-t i{position:absolute;box-sizing:border-box}.bkg-t .g{top:-4px;bottom:-4px;width:1px;background:var(--line)}
+.bkg-t .l{top:12px;height:2px}.bkg-t .l.up{background:var(--up)}.bkg-t .l.dn{background:var(--dn)}.bkg-t .p,.bkg-t .n{top:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%}.bkp i.p.up{background:var(--up)}.bkp i.p.dn{background:var(--dn)}.bkp i.n{background:var(--bg1);border:2.5px solid var(--tx)}
+.bkg-v b{font-weight:600;font-size:13px;color:var(--tx)}.bkg-v small{display:block;font-size:11px;color:var(--tx2)}.bkg-v .up{color:var(--up)}.bkg-v .dn{color:var(--dn)}.bkg-x{color:var(--tx2)}
+@media(max-width:1100px){.bkg-r{grid-template-columns:1fr 1fr;gap:4px 12px}.bkg-r .bkp-b,.bkg-r .bkg-t,.bkg-x{grid-column:1/-1}.bkg-r.bkg-h>span:not(.bkg-t){display:none}.bkg-v small{display:inline;margin-left:6px}}
+@media(max-width:700px){.bkp .lnk-r{grid-template-columns:minmax(0,1fr)}}`;

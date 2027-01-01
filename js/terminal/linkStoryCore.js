@@ -3,7 +3,7 @@
 // and stopped there. These cards carry it one step on: for each currency, does this evidence point the way the currency has moved, the other way, or can the site not say?
 // The same facts and the same rules as Today and Pair (js/terminal/worldStoryCore.js why()), so the four pages cannot disagree. A side-by-side reading: not a cause, not a forecast.
 // Pure: no DOM, no fetch. Tested in linkStoryCore.test.mjs.
-import { pricesToday } from './shutDay.js';
+import { pricesToday, sessionNow } from './shutDay.js';
 import { why, bondsToday, esc, NAME, BANK, COUNTRIES, futuresGap, levelOff, tariffOn } from './worldStoryCore.js';
 import { countSay, whyShort, oneLine, displayFacts, howItWorks, plainFact, plainParts, plainWhy, turnOf, unsureNote, headFits, dataOf, flatToday } from './todayPlain.js';
 import { repriced } from './ratesRepricedCore.js';
@@ -72,27 +72,27 @@ const KN = { rates: 'Interest rates', bank: 'Central bank', data: 'Economic data
 const dayOf = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
 const lead9 = h => h.read?.tier ?? h.tier ?? 9;
 export function ccyStory(c, i) {
-  const w = whyOf(c, i), now = i.now ?? Date.now();
+  const w = whyOf(c, i), real = i.now ?? Date.now(), now = sessionNow(i.live, real);
   const heads = (i.news ?? []).filter(h => fin(h.ms) && h.ms <= now + 6e4 && dayOf(h.ms) === dayOf(now) && lead9(h) <= 2 && leadCcy(h.title) === c && !levelOff(h.title, c, i.live) && headFits(h.title, w.dir)).sort((a, b) => Math.sign(causeScore(b.title)) - Math.sign(causeScore(a.title)) || b.ms - a.ms).slice(0, 3).map(h => ({ title: String(h.title).replace(/\s+[-–|]\s+(Reuters|Bloomberg|FXStreet|CNBC)$/i, ''), src: String((Array.isArray(h.sources) ? h.sources[0] : h.source) ?? '').split('/').at(-1), ms: h.ms }));
   // the sentence names copper or oil: the headline behind that market is the headline behind the move (31 Dec 2026: "no headline explains it" stood under "copper is up on a US import tax")
   if (!heads.length) { const ex = w.facts.find(f => (f.k === 'metals' || f.k === 'oil') && f.side && f.side === w.dir), rx = ex && (ex.k === 'metals' ? /\bcopper\b/i : /\b(oil|crude|brent|wti)\b/i); if (rx) heads.push(...(i.news ?? []).filter(h => fin(h.ms) && h.ms <= now + 6e4 && dayOf(h.ms) === dayOf(now) && lead9(h) <= 2 && !h.priceOff && rx.test(h.title)).sort((a, b) => Math.sign(causeScore(b.title)) - Math.sign(causeScore(a.title)) || b.ms - a.ms).slice(0, 2).map(h => ({ title: String(h.title).replace(/\s+[-–|]\s+(Reuters|Bloomberg|FXStreet|CNBC)$/i, ''), src: String((Array.isArray(h.sources) ? h.sources[0] : h.source) ?? '').split('/').at(-1), ms: h.ms }))); }
-  const due = (i.cal ?? []).filter(r => r.ccy === c && fin(r.ms) && r.ms > now && r.kind !== 'holiday' && (r.tier === 1 || r.tier === 2)).sort((a, b) => a.ms - b.ms).slice(0, 3);
+  const due = (i.cal ?? []).filter(r => r.ccy === c && fin(r.ms) && r.ms > real && r.kind !== 'holiday' && (r.tier === 1 || r.tier === 2)).sort((a, b) => a.ms - b.ms).slice(0, 3);
   const me = i.today?.[c], vs = fin(me) ? EIGHT.filter(x => x !== c && fin(i.today?.[x])).map(x => ({ ccy: x, gap: me - i.today[x] })).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap)).slice(0, 3) : [];
   return { ccy: c, ...w, listed: heads, due, vs, score: me };   // heads stays why()'s own, so the sentence here quotes the headline Today quotes
 }
 const when = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '');
 /** pairName(a, b) -> the market that trades the two, or null (js/terminal/ccyLineView.js). */
-export function ccyStoryHtml(s, { today = {}, pairName = () => null, others = [] } = {}) {
+export function ccyStoryHtml(s, { today = {}, pairName = () => null, others = [], picture = '' } = {}) {
   const sd = f => (!f.side || !s.dir ? '' : f.side === s.dir ? '<span class="chip lnk-same">same way as the move</span>' : '<span class="chip lnk-other">the other way</span>');
   const row = (k, t) => (t ? `<div class="lnk-r"><span class="lnk-k">${esc(k)}</span><div>${t}</div></div>` : '');
-  return `<div class="card lnk"><div class="lnk-h"><span class="lbl">The story of one currency</span><span class="chip">description, not a forecast</span></div>
-<div class="lnk-pick" role="tablist" aria-label="Choose a currency">${EIGHT.map(c => `<button type="button" role="tab" aria-selected="${c === s.ccy}" class="lnk-p" data-ccy-story-pick="${c}"><b>${c}</b><span class="mono ${today[c] >= 0.45 ? 'up' : today[c] <= -0.45 ? 'dn' : ''}">${fin(today[c]) ? `${Math.abs(today[c]) < 0.05 ? '' : today[c] > 0 ? '+' : '\u2212'}${Math.abs(today[c]).toFixed(1)}` : '\u2013'}</span></button>`).join('')}</div>
+  return `${picture}<div class="card lnk"><div class="lnk-h"><span class="lbl">The story of one currency</span><span class="chip">description, not a forecast</span></div>
+${picture ? '' : `<div class="lnk-pick" role="tablist" aria-label="Choose a currency">${EIGHT.map(c => `<button type="button" role="tab" aria-selected="${c === s.ccy}" class="lnk-p" data-ccy-story-pick="${c}"><b>${c}</b><span class="mono ${today[c] >= 0.45 ? 'up' : today[c] <= -0.45 ? 'dn' : ''}">${fin(today[c]) ? `${Math.abs(today[c]) < 0.05 ? '' : today[c] > 0 ? '+' : '\u2212'}${Math.abs(today[c]).toFixed(1)}` : '\u2013'}</span></button>`).join('')}</div>`}
 <p class="lnk-say">${(p => `<b>${esc(p.a)}</b>${esc(p.b + turnOf(s))}`)(plainParts(s))}</p>
 ${row('How it works', esc(`${/no clear trigger|One headline (?:says|puts)/.test(plainParts(s)?.b ?? '') && s.facts.some(f => f.k === 'rates' && f.side === s.dir) ? 'Interest rates are a slow pull, not a trigger. ' : ''}${howItWorks(s)}`))}
 <details class="tdy-n" data-keep="ccy-story"><summary>The details: figures, dates and sources</summary>${s.facts.map(f => row(KN[f.k] ?? cap(f.k), `${esc(cap(f.text))}. ${sd(f)}${HOME[f.k] ? ` <button type="button" class="lnk-go" data-lnk-go="${HOME[f.k]}">evidence \u203A</button>` : ''}`)).join('')}${unsureNote(s)}</details>
 ${row('Headlines', s.listed.map(h => `\u201C${esc(h.title)}\u201D <span class="muted">${esc([h.src, when(h.ms)].filter(Boolean).join(', '))}</span>`).join('<br>') || '<span class="muted">No headline today explains it.</span>')}
 ${row('Coming up', s.due.map(d => `<span title="${esc(d.event)}">${esc(cap(plainName(d)))}</span> <span class="muted">${esc(when(d.ms))}${d.certainty === 'expected' ? ', date not confirmed' : ''}</span>`).join('<br>'))}
-${row('Its pairs', s.vs.map(v => { const p = pairName(s.ccy, v.ccy); return p ? `<button type="button" class="btn" data-lnk-pair="${p}">${p.slice(0, 3)}/${p.slice(3)} \u203A</button>` : ''; }).join(' ') + (s.vs.length ? ' <span class="muted">the three furthest from it today</span>' : ''))}</div>${others.length ? `<div class="card lnk"><div class="lnk-h"><span class="lbl">The other seven, strongest first</span></div>${others.map(o => { const p = plainParts(o); return `<button type="button" class="lnk-o" data-ccy-story-pick="${o.ccy}" title="Tells ${o.ccy}'s story above"><b>${esc(p.a)}</b>${esc(p.b + turnOf(o))}</button>`; }).join('')}</div>` : ''}`;
+${row('Its pairs', s.vs.map(v => { const p = pairName(s.ccy, v.ccy); return p ? `<button type="button" class="btn" data-lnk-pair="${p}">${p.slice(0, 3)}/${p.slice(3)} \u203A</button>` : ''; }).join(' ') + (s.vs.length ? ' <span class="muted">the three furthest from it today</span>' : ''))}</div>${others.length ? `<details class="card lnk tdy-n" data-keep="ccy-others"><summary>The other seven in full sentences, strongest first</summary>${others.map(o => { const p = plainParts(o); return `<button type="button" class="lnk-o" data-ccy-story-pick="${o.ccy}" title="Tells ${o.ccy}'s story above"><b>${esc(p.a)}</b>${esc(p.b + turnOf(o))}</button>`; }).join('')}</details>` : ''}`;
 }
 // ── what is new since yesterday (the top of Changed) ──
 const pcs = v => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}%`, join = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`), DAY = 864e5;

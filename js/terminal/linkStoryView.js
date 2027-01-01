@@ -1,6 +1,6 @@
 // js/terminal/linkStoryView.js: draws js/terminal/linkStoryCore.js on the tabs that hold the evidence: [data-lnk="rates"] (Rates), [data-lnk="data"] (Macro, Economy),
 // [data-lnk="credit"] (Macro, Credit), [data-lnk="world"] and [data-lnk="assets"] (js/terminal/marketsPlain.js), [data-lnk="news"] (js/terminal/tabsPlain.js) and [data-ccy-story] (Currencies). Figures from the loader Today and Pair share (js/terminal/storyData.js).
-import { dayWords, pricesToday } from './shutDay.js';
+import { dayWords, lastDay, pricesToday, sessionNow } from './shutDay.js';
 import { loadStory, storyInputs } from './storyData.js';
 import { bondsToday } from './worldStoryCore.js';
 import { EIGHT, sinceYesterday, sinceHtml, deepDigest, digestHtml, ratesMeaning, dataMeaning, meaningHtml, creditMeaningHtml, ccyStory, ccyStoryHtml, whyWords, CSS } from './linkStoryCore.js';
@@ -8,11 +8,12 @@ import { worldHtml, assetsHtml } from './marketsPlain.js';
 import { newsHtml, newsSay, readHtml } from './tabsPlain.js';
 import { economyLead } from './macroLeadCore.js';
 import { pairName } from './ccyLineView.js';
+import { pushRows, pushHtml, CSS as PUSH_CSS } from './pushPicture.js';
 import { CHAIN_LINKS } from '../macroChain.js';
 
 /* global E */
 if (typeof document !== 'undefined' && !globalThis.linkStory) {
-  if (!document.getElementById('lnk-css')) { const st = document.createElement('style'); st.id = 'lnk-css'; st.textContent = CSS; document.head.appendChild(st); }
+  if (!document.getElementById('lnk-css')) { const st = document.createElement('style'); st.id = 'lnk-css'; st.textContent = CSS + PUSH_CSS; document.head.appendChild(st); }
   const vis = e => !!e && e.offsetParent !== null, put = (b, t0) => { const si = storyInputs(), t = si ? dayWords(t0, si.live, si.now) : t0; if (b.lnkHtml !== t || (t && !b.firstChild)) { const op = [...b.querySelectorAll('details')].map(d => d.open); b.innerHTML = t; b.lnkHtml = t; b.querySelectorAll('details').forEach((d, n) => { if (op[n]) d.open = true; }); } b.dataset.done = '1'; }, hosts = () => [...document.querySelectorAll('[data-lnk],[data-ccy-story],[data-new-since],[data-deep-digest]')].filter(b => vis(b.parentElement));
   // one market's own reason, for its Assets card: only a story told about that market itself. '' keeps the card's own headline line
   const OWN = { COPPER: 'Copper', WTI: 'Oil', BRENT: 'Oil' }, whyHtml = (n, i) => { const c = i?.live?.markets?.[n]?.chgPct, t0 = i && OWN[n] ? newsSay(i)?.rows?.find(r => r.k === OWN[n])?.short : '', t = t0 && n === 'WTI' && Number.isFinite(c) ? t0.replace(/^Oil is (up|down) [\d.]+%/, `This oil is ${c > 0 ? 'up' : 'down'} ${Math.abs(c).toFixed(1)}%`) : t0; return t ? `<div class="nt-latest"><span class="muted">why, from today's headlines:</span><div style="font-size:13px">${t}</div></div>` : ''; };
@@ -26,7 +27,7 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
       const k = b.dataset.lnk;
       if (k === 'rates') put(b, meaningHtml(ratesMeaning(i)));
       else if (k === 'data') { const m = board(); put(b, m ? meaningHtml(dataMeaning(i, economyLead({ mb: m, now: i.now }).rows)) : ''); }
-      else if (k === 'world') put(b, worldHtml(i.monitor, i.live?.markets && pricesToday(i.live, i.now) ? i.live.markets : null, { story: newsSay(i)?.rows ?? [], news: i.news, now: i.now, bonds: i.bonds, today: i.today, why: c => whyWords(c, i), date: i.live?.date }));
+      else if (k === 'world') put(b, worldHtml(i.monitor, i.live?.markets && (pricesToday(i.live, i.now) || lastDay(i.live, i.now)) ? i.live.markets : null, { story: newsSay(i)?.rows ?? [], news: i.news, now: sessionNow(i.live, i.now), bonds: i.bonds, today: i.today, why: c => whyWords(c, i), date: i.live?.date }));
       else if (k === 'news') put(b, newsHtml(i));
       else if (k === 'yields') { const u = !pricesToday(i.live, i.now) ? null : bondsToday(i.bonds, 'USD'); put(b, u?.side ? `<p class="lnk-say" style="margin:0 0 10px"><b>US yields are ${u.side > 0 ? 'up' : 'down'} about ${(Math.abs(u.bp) / 100).toFixed(2)} points today</b>${u.official ? ' (the official two-year figure, which the figures below include).' : ' (a live estimate from bond futures). The figures below stop at the last close.'}</p>` : ''); }
       else if (k === 'why') { const t = whyHtml(b.dataset.why, i); if (t) put(b, t); else b.dataset.done = '1'; }
@@ -40,7 +41,7 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
         const op = globalThis.ccyLine?.pick?.() ?? null; if (op && op !== wasOpen) { wasOpen = op; pick = op; }
         const far = Object.entries(i.today).sort((a, z) => Math.abs(z[1]) - Math.abs(a[1]))[0]?.[0] ?? 'USD';
         const me = pick ?? far, others = EIGHT.filter(c => c !== me && Number.isFinite(i.today?.[c])).sort((a, z) => i.today[z] - i.today[a]).map(c => ccyStory(c, i));
-        put(b, ccyStoryHtml(ccyStory(me, i), { today: i.today, pairName, others }));
+        const mine = ccyStory(me, i); put(b, ccyStoryHtml(mine, { today: i.today, pairName, others, picture: pushHtml(pushRows([mine, ...others], i.today, i.live?.markets), { pick: me }) }));
       }
     } catch (e) { console.warn('link story', e); b.dataset.done = '1'; }
   }

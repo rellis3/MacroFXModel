@@ -412,7 +412,7 @@ import { findImpulseRetracements } from './js/impulseRetracementGeometry.js';
 import { runImpulseEmaRange } from './js/impulseEmaRangeV1Engine.js';
 import { runLiveValidation } from './js/liveValidationCore.js';
 import { OANDA_INSTRUMENT_MAP, clampToNow, fetchIntradayOnce, fetchIntraday, setStandIn as _oandaSetStandIn } from './js/oandaIntraday.js';
-import { KV_KEY as _BF_KV, KV_KEY_M5 as _BF_KV5, storeKeyFor as _bfKeyFor, barsFor as _bfBars, status as _bfStatus, serves as _bfServes, movesToday as _bfMoves } from './js/bondFutures.js';
+import { KV_KEY as _BF_KV, KV_KEY_M5 as _BF_KV5, storeKeyFor as _bfKeyFor, barsFor as _bfBars, status as _bfStatus, serves as _bfServes, movesToday as _bfMoves, lastMoves as _bfLast } from './js/bondFutures.js';
 import { buildSnapshot as _buildReleaseSnapshot, snapPlan as _snapPlan, parseReleaseKey as _parseReleaseKey, withLivePrints as _withLivePrints } from './js/jarvis/releaseSnapCore.js';
 import { buildGrid, bipower, jumpFraction, detectJumps, nextBarFlagLevel, scoreAgainstTimeOfDay, STEP_MIN, BARS_PER_DAY } from './js/jumpDiffusionCore.js';
 import { _londonParts } from './js/londonSession.js';
@@ -10533,7 +10533,7 @@ const _bfStandIn = async (oanda, gran, o) => (_bfServes(oanda, gran) ? _bfBars(a
 _oandaSetStandIn(_bfStandIn);
 // GET /api/bond-futures: what is held (one row per future: contract, bars, newest bar). ?full=1 adds the stored bars (the laptop job reads them to carry a root that failed).
 app.get('/api/bond-futures', async (req, res) => {
-  try { res.set('Cache-Control', 'no-store'); const store = await _bfStore(); res.json({ ok: !!store, at: store?.at ?? null, source: store?.source ?? null, today: _bfMoves(store), rows: _bfStatus(store), fiveMinute: _bfStatus(await _bfStore(_BF_KV5)).map(x => ({ root: x.root, bars: x.bars, last: x.last })), ...(req.query.full === '1' ? { store } : {}), ...(store ? {} : { error: 'no bond futures pushed yet (scripts/rates_line/refresh_bond_futures.py on the laptop)' }) }); }
+  try { res.set('Cache-Control', 'no-store'); const store = await _bfStore(); res.json({ ok: !!store, at: store?.at ?? null, source: store?.source ?? null, today: _bfMoves(store), last: Object.keys(_bfMoves(store)).length ? null : _bfLast(store), rows: _bfStatus(store), fiveMinute: _bfStatus(await _bfStore(_BF_KV5)).map(x => ({ root: x.root, bars: x.bars, last: x.last })), ...(req.query.full === '1' ? { store } : {}), ...(store ? {} : { error: 'no bond futures pushed yet (scripts/rates_line/refresh_bond_futures.py on the laptop)' }) }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
