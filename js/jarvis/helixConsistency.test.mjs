@@ -316,3 +316,15 @@ test('a range said as "a normal day" is held to the core too; a move measured in
   assert.deepEqual(k('A normal day for gold is about 9.9 percent.'), ['range']); assert.deepEqual(k("Gold's normal daily range is 9.9%."), ['range']);
   assert.deepEqual(k('A normal day for gold is about 1.65 percent.'), []); assert.deepEqual(k('Gold fell 2.3 percent, more than a normal day.'), []);
 });
+
+test('1 January 2027: a what-if VIX level is left alone, a rate gap claimed over every major is held to the policy rates, and a line pointing at a removed one goes too', () => {
+  const V = { ...F, risk: { ...F.risk, vix: { level: 17.7, date: '2026-12-31' } } }, P = { USD: 4.125, EUR: 2.75, GBP: 4, JPY: 1.5, CAD: 2.75, AUD: 4.85, NZD: 3, CHF: 0 };
+  const R = { ...V, rates: { ccys: Object.fromEntries(Object.entries(P).map(([k, policy]) => [k, { policy }])) } };
+  const what = 'The risk desk warns that a dollar move of 2% or the VIX moving to 30 is the most painful standard scenario for the book.';
+  assert.equal(correctText(what, V).text, what); assert.equal(correctText('The VIX is at 30 today.', V).text, 'The VIX is at 17.7 today.', 'a reading is still corrected');
+  const g = correctText('The dollar case rests on a feed-wide dollar bid and a rate gap of 138 to 413 basis points over the other majors, with a 94% priced chance of a March hike.', R);
+  assert.equal(g.text, 'The dollar case rests on a feed-wide dollar bid and a policy rate 13 to 413 basis points above six of the seven other majors (not the Australian dollar), with a 94% priced chance of a March hike.');
+  assert.deepEqual(kinds(contradictions(g.text, R)), []); assert.deepEqual(contradictions('The dollar has a rate gap of 138 to 413 basis points over the other majors.', { ...R, rates: { ccys: { USD: { policy: 4.125 } } } }), [], 'not judged when a rate is missing');
+  const d = correctText("The book is flat. The euro case is weakening demand, retail sales at -0.92 on the macro scorecard, with the ECB's 25 basis point hike already priced. Those are the untested reads. The rest stands.", V);
+  assert.equal(d.text, 'The book is flat. The rest stands.');
+});

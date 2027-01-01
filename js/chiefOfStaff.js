@@ -25,6 +25,13 @@ export function topCards(cards, k = 4) {
     .slice(0, k).map(([n, c]) => `${DIRW[c.rating] > 0 ? '▲' : '▼'} ${n} ${c.rating.replace('_', ' ').toLowerCase()} (${c.conviction}, ${c.size})`);
 }
 
+/** What to change, most serious first, in the message itself (owner, 1 Jan 2027: "what needs fixing in the letter as suggested in this telegram?"). */
+export function fixLines(items, k = 3) {
+  const R = { high: 0, medium: 1, low: 2 }, cut = (t, n) => { const x = String(t ?? '').replace(/\s+/g, ' ').trim(); return x.length > n ? `${x.slice(0, n).replace(/\s+\S*$/, '')}…` : x; };
+  return (items ?? []).filter(i => i?.quote).sort((a, b) => (R[a.severity] ?? 3) - (R[b.severity] ?? 3)).slice(0, k)
+    .map((i, n) => `   ${n + 1}. ${i.severity === 'low' ? '(minor) ' : ''}“${esc(cut(i.quote, 110))}”${i.fix ? ` → ${esc(cut(i.fix, 200))}` : ''}`);
+}
+
 /**
  * Morning. in: { date, run, claims, dataQuality, ops, theory, releases }. run is the day's desk run; claims the claims
  * check; ops the research-ops report; theory the latest theory-desk record; releases the economist's releases.
@@ -37,7 +44,7 @@ export function morningText({ date, run, claims, ops, theory, rules, news } = {}
   const todo = [];
   if (claims?.ok) {
     if (claims.verdict === 'hold') todo.push(`⛔ The claims check says HOLD the newsletter: ${esc(claims.review?.summary ?? 'see the Desk Office')}`);
-    else if (claims.verdict === 'fix') todo.push(`✏️ Fix ${(claims.review?.items?.length ?? claims.numbers?.unsourced?.length ?? 0)} thing(s) in the newsletter before sharing (Atlas shows them).`);
+    else if (claims.verdict === 'fix') todo.push(`✏️ Fix ${(claims.review?.items?.length ?? claims.numbers?.unsourced?.length ?? 0)} thing(s) in the newsletter before sharing${claims.review?.items?.some(i => i?.quote) ? ':' : ' (Atlas shows them).'}`, ...fixLines(claims.review?.items));
   }
   const dq = run?.dataQuality; if (dq?.decision === 'hold') todo.push(`📉 The data officer flagged the pack: ${esc((dq.reasons ?? []).slice(0, 2).join('; ') || 'see the Desk Office')}`);
   if ((run?.failed ?? []).length) todo.push(`⚠️ Analysts that failed: ${run.failed.map(esc).join(', ')}`);
