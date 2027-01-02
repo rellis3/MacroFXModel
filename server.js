@@ -9596,8 +9596,10 @@ _mbRoute('/api/session-heat', 'sessionheat', 24, async () => {
   const b = _gbHeat(bars); return { ok: b.rows.length > 0, fetchedAt: new Date().toISOString(), window: '42 days', errors, ...b };
 });
 _mbRoute('/api/copper-gold', 'coppergold', 6, async () => {
-  const [cu, au, brent, wti] = await Promise.all(['XCU_USD', 'XAU_USD', 'BCO_USD', 'WTICO_USD'].map(s => _gbD1(s, 400).catch(() => [])));
-  return { ok: true, fetchedAt: new Date().toISOString(),
+  const [cu, au, brent, wti, aud, nzd, dd] = await Promise.all([...['XCU_USD', 'XAU_USD', 'BCO_USD', 'WTICO_USD', 'AUD_USD', 'NZD_USD'].map(s => _gbD1(s, 400).catch(() => [])), _coreLocal('core/day-drivers')]);
+  // a one-day shock (the US copper tariff of 31 Dec 2026 made the whole month's figure): the same figures again without that day, through js/core/dayShock.js
+  const P = b => b.map(x => ({ date: x.date, value: x.close })), G = new Map(au.map(x => [x.date, x.close])), ratio = cu.filter(x => G.get(x.date) > 0).map(x => ({ date: x.date, value: x.close / G.get(x.date) }));
+  return { ok: true, fetchedAt: new Date().toISOString(), split: (await import('./js/globalBoards.js')).copperSplit({ copper: P(cu), ratio, AUD: P(aud), NZD: P(nzd) }, dd?.data?.shocks?.COPPER ?? []),
     copperGold: _gbRatio(cu, au, { label: 'Copper / gold (growth against fear)' }), brentWti: _gbRatio(brent, wti, { label: 'Brent less WTI (global against US oil)', diff: true }),
     note: 'Copper/gold rising = markets pricing growth over safety (it tends to move with the US 10-year yield and the commodity currencies); falling = fear. Brent over WTI widening = tighter global supply than in the US.' };
 });

@@ -31,9 +31,9 @@ export const MACRO_SUBS = [
     // (the table and Fed liquidity), financial conditions, then reference folds and one BIS fold (Bank credit by quarter arrived from Insight)
     blocks: ['panel.macro.creditspreads', 'panel.macro.plumbing', 'panel.macro.fedliq', 'panel.macro.fci', 'panel.macro.xccy', 'panel.macro.creditliq', 'panel.macro.creditcycle', 'panel.macro.bankcredit'] },
   { id: 'markets', alias: 'markets', label: 'Markets & FX',
-    // 2026-12-30 (site map 2.16): the state of the market, Registered range edges (a part of regime) with "Did the range lines hold?" under it, the size-of-day table,
-    // range used, signal or noise, the fear complex; then one group each for correlation, the regime detail, the currency cards and the commodity-currency cards
-    blocks: ['panel.macro.states', 'panel.macro.regime', 'panel.macro.rangecoverage', 'panel.macro.livelayer', 'panel.macro.signalnoise', 'panel.macro.vol', 'panel.macro.connected', 'panel.macro.carry', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.trendbasket', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.copper', 'panel.macro.analogues', 'panel.macro.gpr', 'panel.macro.uncertainty'] },
+    // 2027-01-02 (panel review): one picture on top (js/terminal/marketPicture.js), the one list of bigger-day conditions (a part of regime), the size-of-day table and its record;
+    // the rest is folded: what is behind the picture, the currency cards (the commodity ones are one card now) and the slow references
+    blocks: ['panel.macro.regime', 'panel.macro.rangecoverage', 'panel.macro.states', 'panel.macro.vol', 'panel.macro.signalnoise', 'panel.macro.livelayer', 'panel.macro.connected', 'panel.macro.carry', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.trendbasket', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.copper', 'panel.macro.analogues', 'panel.macro.uncertainty', 'panel.macro.gpr'] },
 ];
 
 /** Rates & central banks, 2026-12-30: the rate cycle's one line is the first line of the summary card (its switch still hides it); the speakers, the speech drift and
@@ -57,11 +57,11 @@ export const SUB_FEEDS = {
   rates: ['curve-board', 'term-premium', 'rates-extra', 'real-yields'],
   economy: ['core/economy-line', 'nowcast', 'leading-indicators', 'releases-board', 'state?part=countries', 'labor-market', 'core/econ-levels'],   // the last two: the plain country table (site review step 5)
   credit: ['credit-board', 'credit-cycle', 'liquidity-board', 'xccy-basis', 'funding-read?spark=0', 'credit-liquidity', 'fci-board'],
-  markets: ['regime-board', 'vol-board', 'live-layer', 'fx-fair-value', 'carry-vol', 'commodity-fx', 'copper-gold', 'markets-extra', 'tot-board'],
+  markets: ['regime-board', 'vol-board', 'live-layer', 'fx-fair-value', 'carry-vol', 'commodity-fx', 'copper-gold', 'markets-extra', 'tot-board', 'core/line-record'],
 };
 
 /** Feeds a section also reads that another section owns (each feed is listed once in SUB_FEEDS): the Fed path board reads the term premium. */
-export const SUB_FEEDS_ALSO = { policy: ['term-premium'], rates: ['rates-board'], credit: ['regime-board'], economy: ['regime-board'], markets: ['credit-board', 'nowcast'] };   // the headline-word strip reads the regime stack's credit frame and quadrant
+export const SUB_FEEDS_ALSO = { policy: ['term-premium'], rates: ['rates-board'], credit: ['regime-board'], economy: ['regime-board'], markets: ['credit-board', 'nowcast', 'funding-read?spark=0'] };   // the headline-word strip reads the regime stack's credit frame and quadrant
 export const feedsFor = sub => [...(SUB_FEEDS[sub] ?? []), ...(SUB_FEEDS_ALSO[sub] ?? [])];
 
 export const subById = id => MACRO_SUBS.find(s => s.id === id) ?? null;

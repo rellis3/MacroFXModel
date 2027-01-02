@@ -22,8 +22,11 @@
 import { DRIVERS, FACTORS, CCY_LEGS, solve, positions, commonDates, rnd } from './factorRisk.js';
 
 export const STANDARD_SCENARIOS = [
-  { key: 'fed_hike_25', label: 'Fed surprise hike, +25bp', shocks: { RATES: 25 }, note: 'an unexpected hike: the US 2-year up 25bp. A hike already priced moves nothing.' },
-  { key: 'fed_cut_25', label: 'Fed surprise cut, −25bp', shocks: { RATES: -25 } },
+  // 2027-01-02: one "Fed surprise hike" let shares rise with yields, because they had for 500 days, and called that the worst case of a book short US shares; the June 2022 hike beside it was
+  // that book's best week. A hike is shown both ways now, and each label says what shares do. `link` = the label is finished from what the model fills in for shares.
+  { key: 'fed_hike_25', label: 'US 2-year yield +0.25 points', link: true, shocks: { RATES: 25 }, note: 'a surprise hike as the last two years would have it: shares move the way they usually moved with yields. A hike already expected moves little.' },
+  { key: 'fed_hike_shares_down', label: 'US 2-year yield +0.25 points, shares down 3%', shocks: { RATES: 25, RISK: -3 }, note: 'a surprise hike that frightens shares, as in June 2022, when yields rose and shares fell together.' },
+  { key: 'fed_cut_25', label: 'US 2-year yield −0.25 points', link: true, shocks: { RATES: -25 }, note: 'a surprise cut, with shares moving the way they usually moved with yields over the last two years.' },
   { key: 'oil_up_10', label: 'Oil +10%', shocks: { OIL: 10 } },
   { key: 'vix_30', label: 'VIX to 30', shocks: { VIX: { to: 30 } } },
   { key: 'usd_up_2', label: 'Dollar +2%', shocks: { USD: 2 } },
@@ -141,7 +144,8 @@ export function standardScenarios(model, cards, { top = 6, replayTop = 4 } = {})
       if (!ro) return { key: sc.key, label: sc.label, ok: false, errors: ['not enough joint history'] };
       return { key: sc.key, ...runScenario(model, cards, ro.shocks, { label: sc.label, top }), basis: `${ro.n} worst S&P days, ${ro.from} to ${ro.to}` };
     }
-    return { key: sc.key, note: sc.note, ...runScenario(model, cards, sc.shocks, { label: sc.label, top }) };
+    const r = { key: sc.key, note: sc.note, ...runScenario(model, cards, sc.shocks, { label: sc.label, top }) }, eq = r.drivers?.RISK?.value;
+    return sc.link && Number.isFinite(eq) && Math.abs(eq) >= 0.05 ? { ...r, label: `${sc.label}, shares ${eq > 0 ? 'up' : 'down'} with it (the recent link)` } : r;
   });
   return { scenarios: rows.map(({ moves, ...r }) => r), replays: REPLAYS.map(r => replay(model, cards, r, { top: replayTop })) };
 }
