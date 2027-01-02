@@ -159,7 +159,7 @@ export function sources(d, nowMs) {
   const t = s => { const ms = typeof s === 'number' ? s : Date.parse(String(s ?? '')); return Number.isFinite(ms) ? ms : null; };
   const list = [
     ['Currency strength', 'the core board, live bars', t(d.S?.data?.windows?.h1?.to), 6], ['US curve history', 'official prints', t(d.CV?.frames?.at(-1)?.t), 100], ['Vol clock', 'live bars and forecast', t(d.VC?.builtAt ?? d.VC?.asOf), 6],
-    ['Central-bank pricing', 'the core, rate futures', t(d.FED?.data?.banks?.USD?.source?.asOf ?? d.FED?.asOf), 72], ['Stress lights', 'live feeds', t(d.WS?.builtAt ?? d.WS?.asOf ?? d.WS?.fetchedAt), 6], ['Calendar', 'vendors', t(d.CAL?.fetchedAt ?? d.CAL?.builtAt), 30],
+    ['Central-bank pricing', 'the core, rate futures', t(d.FED?.data?.banks?.USD?.source?.asOf ?? d.FED?.asOf), 100], ['Stress lights', 'live feeds', t(d.WS?.builtAt ?? d.WS?.asOf ?? d.WS?.fetchedAt), 6], ['Calendar', 'vendors', t(d.CAL?.fetchedAt ?? d.CAL?.builtAt), 30],
     ['Daily market bundle', 'completed closes', t(d.BUNDLE?.to), 100], ['Credit spreads', 'FRED daily', t(d.CRED?.rows?.[0]?.asOf), 100], ['Funding and liquidity', 'Fed and Treasury', t(d.FUND?.builtAt), 30], ['Liquidity gate', 'daily model', t(d.GATE?.asOf), 100],
     ['Option levels', 'open-interest capture', t(d.OI?.data?.markets?.NAS100_USD?.savedAt), 30], ['Vol forecast', 'calibrated model', t(d.FC?.computed_at), 100], ['Desk run', 'the analysts and managers', t(d.RUN?.finishedAt), 30], ['Yesterday\'s score', 'scored after the close', t(d.SCORE?.score?.runFinishedAt ?? d.SCORE?.score?.date), 100],
   ];

@@ -69,6 +69,12 @@ function curveWords(ccy, s, both, gap) {
   }
   return out;
 }
+/** A currency's change in percent between two dates (the last close on or before each, no more than five days old), so a move can be set beside a gap over the gap's OWN days. null when not held. */
+export function fxOver(series, from, to) {
+  if (!series?.length || !/^\d{4}-\d{2}-\d{2}$/.test(String(from)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(to)) || from >= to) return null;
+  const at = d => { const p = series.filter(x => x.date <= d).at(-1); return p && Date.parse(d) - Date.parse(p.date) <= 5 * 864e5 ? p.value : null; }, a = at(from), b = at(to);
+  return a && b ? r2((b / a - 1) * 100) : null;
+}
 export function yieldBoard(series, fx = {}) {
   const us2 = series.USD?.y2 ?? [];
   const rows = YIELD_COUNTRIES.map(c => {

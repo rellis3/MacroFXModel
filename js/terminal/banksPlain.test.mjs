@@ -22,3 +22,12 @@ test('the picture draws the sentence\'s own figures, and a bank with no prices h
   assert.match(h, /about 4\.7%/); assert.match(h, /about 4\.4%/); assert.match(h, /84% chance of a rise/); assert.match(h, /9 Feb: no change expected/); assert.match(h, /27 Jan: no prices held/); assert.equal((h.match(/<i class="p (up|dn)" style/g) ?? []).length, 2); assert.doesNotMatch(h, /undefined|NaN|null/);
   const b = banksHtml([r(), r({ ccy: 'GBP' })]); assert.match(b, /Bank by bank in words/); assert.match(b, /about two rises in all over the next year/);
 });
+// 2027-01-02, panel review: the day of the prices, the UK range, two meetings on one contract, and what the gap to the Fed usually does
+test('the picture says what the gap to the Fed usually does, and the day of the prices', async () => {
+  const { pathHtml, usually } = await import('./banksPlain.js'), from = { asOf: '2026-12-31', ageH: 6, laptop: true, carried: true, pulledAt: '2027-01-01T17:30:13Z' };
+  assert.deepEqual([usually(r({ ccy: 'AUD', rel: { bp: -113.9, on: '2026-12-31' } })).text, usually(r({ rel: { bp: 28, n: 6 } })).text, usually(r({ ccy: 'GBP', rel: { bp: -4.8, on: '2026-12-31' } })).side], ['usually weighs on the Aussie', 'usually helps the dollar', 0]);
+  assert.equal(usually(r()), null);
+  const h = pathHtml([r({ pricedFrom: from, rel: { bp: 28, n: 6 } }), r({ ccy: 'GBP', pricedFrom: { ...from, carried: false }, nextPriced: { date: '2027-02-04', prob: 1.06, range: { lo: { prob: 0.54, label: 'the Bank\u2019s own curve', asOf: '2026-12-17' }, hi: { prob: 1.06, label: 'futures', asOf: '2026-12-31' } } } })]);
+  assert.match(h, /prices of 31 Dec, carried over/); assert.match(h, /got no price for this bank/); assert.match(h, /4 Feb: a rise is 54% to fully priced \(the Bank\u2019s curve 17 Dec, futures 31 Dec\)/); assert.match(h, /usually helps the dollar/); assert.doesNotMatch(h, /106%|signal|undefined|NaN/);
+  assert.match(bankLine(r({ ccy: 'CAD', nextPriced: { date: '2027-01-27', prob: 0.42, shared: { by: '2027-03-03', n: 2, cumBp: 17.4 } } })), /0\.17 points of rises by 3 Mar, over two meetings/);
+});

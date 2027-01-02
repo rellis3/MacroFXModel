@@ -36,6 +36,8 @@ export function waitReason(ccy, date, now = Date.now()) {
     const [y, m] = d.split('-').map(Number), end = new Date(Date.UTC(y, m, 0)), due = new Date(Date.UTC(y, m + 1, 10)).toISOString().slice(0, 10);
     if (+d.slice(8) >= end.getUTCDate() - 3 && today <= due) return { word: 'monthly publisher', why: `The Swiss National Bank publishes its daily bond yields once a month, early in the next month: this file runs to ${dayMon(d)} and nothing newer is out.` };
   }
+  // Japan's ministry publishes each day's yields the next working day and is shut from 29 December to 3 January (the government's year-end closure), so 25 December can be its newest row
+  if (ccy === 'JPY') { const y = +today.slice(0, 4) - (today.slice(5) < '02-01' ? 1 : 0); if (d >= `${y}-12-24` && d <= `${y}-12-31` && (today >= `${y}-12-29`) && today <= `${y + 1}-01-06`) return { word: 'publisher closed', why: `Japan\u2019s Ministry of Finance is shut from 29 December to 3 January and prints each day\u2019s yields the next working day: its newest figures are ${dayMon(d)}.` }; }
   if (ccy === 'AUD' && n <= 6) return { word: 'weekly publisher', why: `The Reserve Bank of Australia updates its bond-yield table about once a week: the newest print in it is ${dayMon(d)}.` };
   // only the closures of the country that publishes the yield (2026-12-30: a missing yen yield was put down to Christmas Day and Boxing Day, which Japan does not keep); none are held here
   // for Japan, Canada, New Zealand, Switzerland, Norway or Sweden, so a short gap there is said without a reason

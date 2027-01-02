@@ -208,3 +208,8 @@ test('the board drawn in two parts: every card of the whole board is in one part
   assert.match(policy, /data-fold="policysteps"/);
   assert.doesNotMatch(policy, /data-fold="usslopes"/);
 });
+// 2027-01-02, panel review: the note about the other panel's window is only said when it is true
+test('the big day inside the 28-day window is never said to be outside it', async () => {
+  const { oneDayText } = await import('./ratesBoardView.js'), days = n => Array.from({ length: n }, (_, i) => new Date(Date.parse('2026-12-31T12:00:00Z') - (n - 1 - i) * 864e5).toISOString().slice(0, 10)), rb = jump => { const D = days(40), v = D.map((d, i) => [d, i >= jump ? 5.2 : 5.0]); return { tenors: [{ k: '10y', recent: v, from20d: D[0], chg20d: 20 }] }; };
+  assert.doesNotMatch(oneDayText(rb(39)), /barely moved|Since that close/); assert.match(oneDayText(rb(39)), /31 Dec/); assert.match(oneDayText(rb(3)), /barely moved/); assert.doesNotMatch(oneDayText(rb(30)), /barely moved/);
+});

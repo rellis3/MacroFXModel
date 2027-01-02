@@ -152,7 +152,7 @@ export function cbxWithCore(j, core) {
   for (const [c, b] of Object.entries(j.banks)) {
     const k = K?.[c]?.status === 'priced' ? K[c] : null, pol = finN(k?.policy) ? +k.policy : b?.policy;
     const hz = h => { const bp = finN(h?.bp) ? +h.bp : null; return { month: h?.date ? String(h.date).slice(0, 7).replace('-', '') : null, date: h?.date ?? null, local: null, rate: bp != null && finN(pol) ? +(+pol + bp / 100).toFixed(3) : null, bp, steps: bp != null ? +(bp / 25).toFixed(1) : null, weekBp: finN(h?.w1Bp) ? +h.w1Bp : null }; };
-    const nb = { ...b, m3: k ? hz(k.m3) : null, m6: k ? hz(k.m6) : null, m12: k ? hz(k.m12) : null };
+    const nb = { ...b, ...(k?.source?.asOf ? { pricedOn: String(k.source.asOf).slice(0, 10), carried: !!k.source.carried } : {}), ...(k?.dayAgo ? { dayAgo: k.dayAgo } : {}), ...(k?.alt ? { alt: k.alt } : {}), m3: k ? hz(k.m3) : null, m6: k ? hz(k.m6) : null, m12: k ? hz(k.m12) : null };
     if (b?.path) nb.path = { ...b.path, meetings: k ? (k.meetings ?? []).filter(m => finN(m?.stepBp)).map(m => ({ date: m.date, stepBp: m.stepBp, cumBp: m.cumBp ?? null, rate: m.rate ?? null, probMove: Math.round(Math.min(1, Math.abs(m.stepBp) / 25) * 100) / 100, direction: Math.abs(m.stepBp) < 2 ? 'none' : m.stepBp > 0 ? 'hike' : 'cut' })) : [],
       method: 'meeting rows from the core central-bank pricing store (/api/core/cb-pricing); the BoE from its own OIS curve' };
     banks[c] = nb;

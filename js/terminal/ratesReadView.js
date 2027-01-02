@@ -72,7 +72,9 @@ function pricedCell(r, env) {
     ? `<div class="rr-sub${isUnusual(m.z, env) ? ' rr-hotline' : ''}">moved <span class="mono">${sg(m.chgBp, 1)} bp</span> ${fin(m.z) ? zHtml(m.z, m.n, env) : '<span title="' + esc(m.why ?? '') + '">no z yet</span>'} since ${esc(dShort(p.moved.since, y))}</div>`
     : `<div class="rr-sub">moved: ${esc(shortWhy(m?.why ?? p.moved?.why))}</div>`;
   const m12 = fin(p.m12Bp) ? `<div class="rr-sub">12m <span class="mono"${exactT(p.m12Bp)}>${bpWhole(p.m12Bp)}</span>${fin(p.moved?.m12?.chgBp) ? ` (moved <span class="mono">${sg(p.moved.m12.chgBp, 1)}</span>)` : ''}</div>` : '';
-  return cell('Priced, next meeting', `<span class="mono rr-n"${exactT(p.nextBp)}>${bpWhole(p.nextBp)}</span> <span class="rr-d">for ${esc(dShort(p.nextMeeting, y))}</span>${mv}${m12}`, isUnusual(m?.z, env) ? ' rr-hot' : '');
+  // the UK's two sources as a range (2027-01-02), and the day of the prices on every row
+  const a = p.alt && fin(p.alt.nextBp) && Math.abs(p.alt.nextBp - p.nextBp) >= 2.5 ? p.alt : null, two = a ? [{ v: a.nextBp, at: a.asOf, c: a.curve }, { v: p.nextBp, at: p.asOf, c: !a.curve }].sort((q, w) => Math.abs(q.v) - Math.abs(w.v)) : null, day = /^\d{4}-\d{2}-\d{2}$/.test(String(p.asOf ?? '')) ? `<div class="rr-sub">${two ? esc(two.map(q => `${q.c ? 'the Bank\u2019s curve' : 'futures'} ${dShort(q.at, y)}`).join(', ')) : `prices of ${esc(dShort(p.asOf, y))}${p.carried ? ', carried over' : ''}`}</div>` : '';
+  return cell('Priced, next meeting', `<span class="mono rr-n"${exactT(p.nextBp)}>${two ? `${bpWhole(two[0].v)} to ${bpWhole(two[1].v)}` : bpWhole(p.nextBp)}</span> <span class="rr-d">for ${esc(dShort(p.nextMeeting, y))}</span>${day}${m && !fin(m.chgBp) && /has not updated since/.test(m.why ?? p.moved?.why ?? '') ? '' : mv}${m12}`, isUnusual(m?.z, env) ? ' rr-hot' : '');
 }
 /** The reason a move is null, cut to what fits a cell (the full text is in the dataset). */
 export function shortWhy(why) {

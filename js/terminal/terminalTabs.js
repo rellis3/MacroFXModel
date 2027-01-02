@@ -118,6 +118,8 @@ import * as RYV from './realYieldsView.js';   // the real-yield layer beside the
 import * as FYV from './fedPathYieldsView.js';
 import * as BOEV from './boePathView.js';
 import * as MacroSubs from './macroSubtabs.js';
+import { html as yieldGapHtml, CSS as YGV_CSS } from './yieldGapView.js';   // each country against the US, 10-year and 2-year side by side (panel review, 2027-01-02)
+import { daySplit as tenYearDay } from './tenYearPartsCore.js';
 import { foldLines as macroFoldLines, releasesSay, gapWithFx, gapLines } from './macroFoldLines.js';   // the one-line answer on each folded Macro board (page order, 2026-12-29)
 import { describeCurve, plainCurve } from '../curveBoardCore.js';
 import { describe as describeCredit } from '../creditLiquidityCore.js';
@@ -1835,6 +1837,7 @@ globalThis.plumbingChainHtml = pl => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
   return plumbingChainHtml(pl);
 };
+globalThis.yieldGapHtml = (rows, o) => { try { const h = yieldGapHtml(rows, o); return h ? `<style>${YGV_CSS}</style>${h}` : ''; } catch { return ''; } }; globalThis.tenYearDay = ry => { try { return tenYearDay(ry, undefined, true); } catch { return ''; } };
 globalThis.creditWords = creditWords; globalThis.creditTail = creditTail; globalThis.gapWithFx = gapWithFx; globalThis.gapLines = gapLines; globalThis.bvGlowLine = bvGlowLine;
 globalThis.headlineWordsHtml = (which, inputs) => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
