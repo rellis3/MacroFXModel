@@ -22358,13 +22358,13 @@ async function _coreEventCalendarStore() {
   if (_coreEcMemo.body && Date.now() - _coreEcMemo.at < 5 * 60_000) return _coreEcMemo.body;
   return _coreEcMemo.p ??= (async () => {
     const EC = await import('./js/core/eventCalendar.js'), now = Date.now(), soft = (what, f) => Promise.resolve().then(f).catch(e => { console.warn('[core event-calendar]', what, e.message); return null; });
-    const [res, eco, stored, auctions, FE, RI, BC, book, OC, RB, home] = await Promise.all([_fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), soft('releases', () => _wbEcoGet(EC.BACK_DAYS, EC.AHEAD_DAYS, { far: true })), soft('store', () => _readSurpriseStore()),
+    const [PD, res, eco, stored, auctions, FE, RI, BC, book, OC, RB, home] = await Promise.all([import('./js/core/publishedDates.js'), _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), soft('releases', () => _wbEcoGet(EC.BACK_DAYS, EC.AHEAD_DAYS, { far: true })), soft('store', () => _readSurpriseStore()),
       soft('auctions', () => _treasuryAuctionRows()), soft('fiscal', () => import('./js/fiscalEvents.js')),
       import('./js/releaseImpact.js'), import('./js/core/biasCall.js'), soft('release book', () => import('./js/core/releaseBook.js').then(m => m.loadBook())),
       soft('official dates', () => import('./js/core/officialCalendar.js').then(async m => ({ ...await m.officialCalendar({ kv }), past: m.SWISS_PAST }))),
       import('./js/core/releaseBook.js'), soft('home moves', () => import('./js/core/releaseBook.js').then(m => m.loadHomeMoves()))]);
     const history = [...(OC?.past ?? []), ...(stored ?? [])];
-    const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history, meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), documents: _cah.cbDocuments({ from: now - EC.BACK_DAYS * 864e5, to: now + EC.AHEAD_DAYS * 864e5 }), rules: _cah.ismDates({ from: now, to: now + EC.AHEAD_DAYS * 864e5 }), auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [], official: OC?.rows ?? [], officialSources: OC?.sources ?? [],
+    const body = EC.coreStore(res, now, { eco: eco?.rows ?? res?.events ?? [], history, meetings: _cah.cbDecisions({ from: now, to: now + 120 * 864e5 }), documents: _cah.cbDocuments({ from: now - EC.BACK_DAYS * 864e5, to: now + EC.AHEAD_DAYS * 864e5 }), rules: [..._cah.ismDates({ from: now, to: now + EC.AHEAD_DAYS * 864e5 }), ...PD.claimsDates({ from: now, to: now + EC.AHEAD_DAYS * 864e5 })], auctions: auctions ?? [], fiscal: FE?.FISCAL_EVENTS ?? [], official: OC?.rows ?? [], officialSources: OC?.sources ?? [],
       impactOf: rows => RI.impactByMarket(book, rows, BC.DESK_MARKETS, now), releaseImpactOf: rows => RI.impactByRelease(book, rows, now), homeMovesOf: rows => RB.homeMovesFor(home, book, rows) });
     _coreEcMemo = { at: Date.now(), body, p: null };
     return body;
@@ -35234,7 +35234,10 @@ async function _hlRec() {
 svcInterval('helixLiveLog', async () => { const watched = Date.now() - _hlLog.askedAt < 180_000; if (!watched && _hlLog.n++ % 2) return; if (!_fxWeekOpen(Date.now()) && !watched) return; await (await _hlRec()).tick(); }, 60_000);
 app.get('/api/core/live-desk', async (req, res) => {
   try {
-    res.set('Cache-Control', 'no-store'); const cold = Date.now() - _hlLog.askedAt > 180_000; _hlLog.askedAt = Date.now();
+    res.set('Cache-Control', 'no-store');
+    // ?day=YYYY-MM-DD: a finished day's log as it was saved (kept 120 days), so a shut day can show the last trading day. Read only; it does not wake the recorder.
+    const past = String(req.query.day ?? ''); if (/^\d{4}-\d{2}-\d{2}$/.test(past) && past !== _dpLondonDate(Date.now())) { const raw = await kv.getStrict((await import('./js/helixLiveRecorder.js')).dayKey(past)), j = raw ? JSON.parse(raw) : null; return res.json({ ok: true, past: true, date: past, savedAt: j?.savedAt ?? null, items: j?.items ?? [] }); }
+    const cold = Date.now() - _hlLog.askedAt > 180_000; _hlLog.askedAt = Date.now();
     const rec = await _hlRec(); if ((cold || !rec.view().ok) && svcEnabled('helixLiveLog')) await rec.tick();
     const v = rec.view(Number(req.query.rev) || 0, String(req.query.date ?? '') || null); res.json(v.ok ? v : { ok: false, error: svcEnabled('helixLiveLog') ? 'the day log has not run yet' : 'the day log is switched off (service helixLiveLog)' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -37004,7 +37007,12 @@ app.get('/api/earnings-ahead', async (_req, res) => {
       if (rows.length || failed === 0) { c.rows = rows; c.at = Date.now(); } else throw new Error('Nasdaq earnings calendar unavailable');
     }
     res.set('Cache-Control', 'public, max-age=1800');
-    res.json({ ok: true, at: new Date(c.at).toISOString(), rows: c.rows, note: 'Companies above $150bn plus the nine the Nasdaq leans on. Source: api.nasdaq.com earnings calendar. A schedule, not a forecast.' });
+    // the two weeks after: read behind the answer, so the panel can name the next reporters when this week has none (panel review, 1 Jan 2027). Kept apart: rows stay the next eight days
+    if (!(Date.now() - (c.laterAt ?? 0) < _CAL_TTL)) { c.laterAt = Date.now(); (async () => { const { parseEarnings } = await import('./js/marketCalendars.js'), later = [];
+      for (let k = 9; k <= 21; k++) { const d = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10); if ([0, 6].includes(new Date(d + 'T00:00:00Z').getUTCDay())) continue;
+        try { later.push(...parseEarnings(await _calNasdaqEarn(d, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' } }), d)); } catch (e) { if (!e.status) console.warn('[earnings-ahead later]', d, e.message); } await new Promise(r => setTimeout(r, 400)); }
+      if (later.length) c.later = later; })().catch(e => console.warn('[earnings-ahead later]', e.message)); }
+    res.json({ ok: true, at: new Date(c.at).toISOString(), rows: c.rows, later: c.later ?? [], note: 'Companies above $150bn plus the nine the Nasdaq leans on. Source: api.nasdaq.com earnings calendar. A schedule, not a forecast.' });
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 // What the big companies that already reported actually printed: EPS against the consensus (api.nasdaq.com, free, no key). js/earningsReported.js decides who is due and

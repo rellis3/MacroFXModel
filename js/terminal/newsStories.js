@@ -10,6 +10,9 @@
  *
  *   groupStories(items, opts)  [{ story: true, key, label, count, firstMs, lastMs, latest, items } | { story: false, latest, items: [h] }], newest first
  *
+ * With `topics` (the News tab), what is left after the names is gathered by subject (the Fed minutes, the Fed, other central banks, oil, gold, shares): on 1 Jan 2027, 45 of 76 loose headlines
+ * were about one document. A subject needs `minCount` headlines too, and each headline is still in exactly one entry.
+ *
  * Pure: no DOM, no fetch. Tested in js/terminal/newsStories.test.mjs.
  */
 
@@ -22,7 +25,7 @@ const STOP = new Set(('about above after again against ahead amid among analysis
   + 'should silver since slides slips some stock stocks still street sterling sunday take than that their there these they this thursday today trade trader traders trading treasury treasuries tuesday update under until '
   + 'wall watch wednesday week weekly what when where which while will with would wrap year years yen yield yields york your trump biden powell lagarde america american americans united states state british britain '
   + 'japan japanese canada canadian australia australian zealand swiss switzerland germany german france french italy white house world could shows amid after gets make makes may might new why how who top best '
-  + 'saturday february march april june july august stoxx nikkei ftse dax spx btc eth usd eur gbp jpy aud nzd cad chf wti brent fomc ecb boe boj rba rbnz snb boc pboc').split(/\s+/));
+  + 'bell open opening franc loonie aussie kiwi saturday february march april june july august stoxx nikkei ftse dax spx btc eth usd eur gbp jpy aud nzd cad chf wti brent fomc ecb boe boj rba rbnz snb boc pboc').split(/\s+/));
 
 const tokens = title => String(title ?? '').replace(/[’']s\b/g, '').split(/[^A-Za-zÀ-ÿ0-9]+/).filter(Boolean);
 const norm = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -34,7 +37,9 @@ const cap = w => /^[A-ZÀ-Ý]/.test(w);
  * @param minCount  the fewest headlines that make a story (default 3)
  * @param capShare  how often a word must carry a capital, when it is not the first word, to count as a name (default 0.9)
  */
-export function groupStories(items, { hours = 36, minCount = 3, capShare = 0.9 } = {}) {
+export const TOPICS = [['fed-minutes', 'The Fed\u2019s minutes', /\b(fed|fomc|federal reserve)\b.*\bminutes\b|\bminutes\b.*\b(fed|fomc)\b|\bfomc minutes\b|\bahead of minutes\b/i], ['fed', 'The Fed and US rates', /\bfed\b|\bfomc\b|federal reserve|treasury yields?|us yields?/i],
+  ['cb', 'Other central banks', /\b(ecb|boe|boj|boc|rba|rbnz|snb|pboc)\b|bank of (england|japan|canada)|central bank/i], ['oil', 'Oil', /\b(oil|crude|brent|wti|opec)\b/i], ['gold', 'Gold and metals', /\b(gold|silver|copper|platinum)\b/i], ['shares', 'Shares', /\b(stocks?|shares|equities|wall street|nasdaq|dow|s&p|ftse|dax|nikkei|stoxx)\b/i]];
+export function groupStories(items, { hours = 36, minCount = 3, capShare = 0.9, topics = false } = {}) {
   const list = [...(items ?? [])].filter(h => h && h.title).sort((a, b) => (b.ms ?? 0) - (a.ms ?? 0));
   // 1. words per headline, and how each word is written across the wire
   const seen = new Map();   // word -> { df, capN, n (not-first occurrences), forms: Map }
@@ -85,6 +90,11 @@ export function groupStories(items, { hours = 36, minCount = 3, capShare = 0.9 }
       run.push(i);
     }
     flush();
+  }
+  if (topics) for (const [id, label, re] of TOPICS) {
+    const idx = list.map((h, i) => i).filter(i => taken[i] == null && re.test(list[i].title)); if (idx.length < minCount) continue;
+    for (const i of idx) taken[i] = id; const hs = idx.map(i => list[i]);
+    out.push({ story: true, topic: true, key: `topic:${id}`, name: id, mate: null, label, count: hs.length, firstMs: hs.at(-1).ms ?? null, lastMs: hs[0].ms ?? null, latest: hs[0], items: hs });
   }
   list.forEach((h, i) => { if (taken[i] == null) out.push({ story: false, latest: h, items: [h], lastMs: h.ms ?? null }); });
   return out.sort((a, b) => (b.lastMs ?? 0) - (a.lastMs ?? 0));

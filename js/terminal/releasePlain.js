@@ -24,8 +24,9 @@ const HOME = { USD: 'US', EUR: 'EU', GBP: 'GB', JPY: 'JP', AUD: 'AU', NZD: 'NZ',
 const SHORT = [[/\badp\b/i, 'private jobs count (ADP)'], [/\bcpi\b/i, 'inflation (CPI)'], [/\bpce\b/i, 'inflation (PCE)'], [/\bppi\b/i, 'factory-gate prices (PPI)'], [/unemployment rate/i, 'unemployment rate'], [/non-?farm/i, 'jobs report'], [/unemployment claims|jobless claims/i, 'weekly jobless claims'], [/\bgdp\b/i, 'economic growth (GDP)'], [/^employment change/i, 'employment change'], [/^retail sales/i, 'retail sales']];
 /** A release in plain words for a sentence: "Swiss inflation (CPI)". r: { country | ccy, event, label }. A kind it has no plain word for keeps its own name. */
 export function plainName(r) {
-  const p = PLACE[r?.country] ?? PLACE[HOME[r?.ccy]] ?? r?.ccy ?? '', e = String(r?.label ?? r?.event ?? ''), t = SHORT.find(([rx]) => rx.test(e))?.[1];
-  return `${p} ${t ? `${/\bcore\b/i.test(e) ? 'core ' : ''}${t}` : e}`.trim();
+  // a member state's own figure is filed under the euro area: "German Prelim CPI" is German inflation, not the euro area's
+  const e = String(r?.label ?? r?.event ?? ''), p = /^(German|French|Italian|Spanish)\b/.exec(e)?.[1] ?? PLACE[r?.country] ?? PLACE[HOME[r?.ccy]] ?? r?.ccy ?? '', t = SHORT.find(([rx]) => rx.test(e))?.[1];
+  return (t || !e.startsWith(p) ? `${p} ${t ? `${/\bcore\b/i.test(e) ? 'core ' : ''}${t}` : e}` : e).trim();
 }
 const IS = [[/\bism\b.*(services|non-manufacturing)|services pmi/i, 'A survey of service firms; above 50 means growing.'], [/\bism\b|manufacturing pmi/i, 'A survey of factories; above 50 means growing.'], [/\bpmi\b/i, 'A survey of firms; above 50 means growing.'],
   [/\bcore\b.*\bcpi\b/i, 'How fast shop prices are rising, leaving out food and energy.'], [/\bcpi\b|\bhicp\b/i, 'How fast shop prices are rising.'], [/\bpce\b/i, 'How fast prices are rising, on the measure the Fed prefers.'], [/\bppi\b/i, 'How fast prices are rising for firms.'],
@@ -59,7 +60,10 @@ export function sayOnce(rows, day) {
 }
 /** The tab's answer: the next release that matters. rows: calendar rows in any order; when(ms): the time in words. */
 export function nextSay(rows, now, when) {
-  const up = (rows ?? []).filter(r => r.ms > now && r.impact === 'high' && r.status !== 'released').sort((a, b) => a.ms - b.ms), r = up[0]; if (!r) return null;
+  const up = (rows ?? []).filter(r => r.ms > now && r.impact === 'high' && r.status !== 'released').sort((a, b) => a.ms - b.ms);
+  // a date only worked out never leads over a confirmed one (panel review, 1 Jan 2027: an estimated Swiss date led the page a day early); it is named after it, as not confirmed
+  const r = up.find(x => x.certainty !== 'expected') ?? up[0]; if (!r) return null;
+  const early = up[0] !== r ? up[0] : null, maybe = early ? `Before it, probably: ${PLACE[early.country] ?? early.country} ${early.label ?? early.event}, around ${when(early.ms)} (day not confirmed).` : '';
   const also = up.filter(x => x !== r && x.ms === r.ms && x.country === r.country).length, name = `${PLACE[r.country] ?? r.country} ${r.label ?? r.event}`;
   // the first big release is often not the one that moves markets most: when a later one inside eight days usually moves its pair twice as much, it is named too (31 Dec 2026)
   const mv = x => (x?.home?.all?.n >= 10 && x.home.all.m30 ? x.home.all.m30[0] : null), big = up.filter(x => x.ms < now + 8 * 864e5 && mv(x) != null).sort((a, b) => mv(b) - mv(a) || a.ms - b.ms)[0], b2 = big && big.ms !== r.ms && mv(big) >= 1.5 * (mv(r) ?? 0) ? big : null;
@@ -71,5 +75,5 @@ export function nextSay(rows, now, when) {
   }
   const bigSay = b2 ? `The big one: ${plainName(b2)}, ${when(b2.ms)}, which usually moves ${b2.home.pair.slice(0, 3)}/${b2.home.pair.slice(3)} about ${(mv(b2) / 100).toFixed(2)}% in half an hour${b2.home.ord30 > 0 ? `, ${timesSay((+(mv(b2) / 100).toFixed(2) || mv(b2) / 100) / (+(b2.home.ord30 / 100).toFixed(2) || b2.home.ord30 / 100))} times an ordinary half hour` : ''}.` : '';
   return { big: bigSay, ...next() };
-  function next() { return { head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), days: (r.ms - now) / 864e5 }; }
+  function next() { return { head: `Next to matter: ${name}, ${r.certainty === 'expected' ? 'expected around ' : ''}${when(r.ms)}${also ? `, with ${also} more at the same time` : ''}.`, why: releaseSay(r), maybe, days: (r.ms - now) / 864e5 }; }
 }

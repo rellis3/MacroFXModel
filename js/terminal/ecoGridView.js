@@ -10,6 +10,7 @@ import { homeMoveHtml, homeOf } from './homeMoveView.js';
 import { sayOnce, nextSay, whatIs, plainName, expectSay } from './releasePlain.js';
 import { linkedMarket, followLinked } from './pairPlanCore.js';
 import { ccyLegs } from './selectionCore.js';
+import { nextBigHtml, twoWeeksHtml } from './nextBigCard.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 const LONDON = 'Europe/London';
@@ -113,9 +114,9 @@ export function fromCore(env) {
   const rows = env?.data?.rows; if (!Array.isArray(rows)) return { ok: false, error: env?.error ?? 'no calendar' };
   const hol = rows.filter(r => r.kind === 'holiday').map(r => ({ ms: r.ms, country: r.country, event: r.event }));
   const R = rows.filter(r => r.kind !== 'holiday').map(r => ({ ...r, impact: r.impact ?? 'low', ...(env.data.homeMoves ? { home: homeOf(env.data.homeMoves, r.key) } : {}) })), c = env.data.coverage ?? {}, far = Object.entries(c.countries ?? {}).filter(([, x]) => x.confirmedTo).map(([k, x]) => `${k} to ${x.confirmedTo.slice(8)}/${x.confirmedTo.slice(5, 7)}`).join(', ');
-  return { ok: R.length > 0, rows: R, holidays: hol, countries: [...new Set(R.map(r => r.country))].sort(), at: env.builtAt, asOfText: env.builtAt ? timeLondon(Date.parse(env.builtAt)) : null,
+  return { ok: R.length > 0, rows: R, holidays: hol, countries: [...new Set(R.map(r => r.country))].sort(), twoWeeks: c.twoWeeks ?? null, at: env.builtAt, asOfText: env.builtAt ? timeLondon(Date.parse(env.builtAt)) : null,
     counts: { released: R.filter(r => r.status === 'released').length, upcoming: R.filter(r => r.status === 'upcoming').length, held: R.filter(r => r.held).length, expected: R.filter(r => r.certainty === 'expected').length },
-    note: `One calendar for the whole site: releases from ${dmy(c.from)} to ${dmy(c.to)}${c.decisionsTo ? `, and rate decisions as far as the banks have published them (to ${dmy(c.decisionsTo)})` : ''}. Impact is ForexFactory's own rating, unchanged, so US jobless claims read low when it rates them low. Consensus comes with each week's own file: no free source gives it further ahead, so later rows say no forecast yet. Published top releases reach ${far || 'this week only'}; a row marked expected has its date worked out from its own past dates. A star beside a previous value: the two calendar lists disagree on it (hover for the other). Surprise = actual minus consensus; z is the core surprise z (+ = a stronger economy than expected). A row held back is shown but not scored. Description, not a forecast.` };
+    note: `One calendar for the whole site: releases from ${dmy(c.from)} to ${dmy(c.to)}${c.decisionsTo ? `, and rate decisions as far as the banks have published them (to ${dmy(c.decisionsTo)})` : ''}. Impact is ForexFactory's own rating, unchanged, so US jobless claims read low when it rates them low. China is listed for context and never rated above medium. Consensus comes with each week's own file: no free source gives it further ahead, so later rows say no forecast yet. Published top releases reach ${far || 'this week only'}; a row marked expected has its date worked out from its own past dates. A star beside a previous value: the two calendar lists disagree on it (hover for the other). Surprise = actual minus consensus; z is the core surprise z (+ = a stronger economy than expected). A row held back is shown but not scored. Description, not a forecast.` };
 }
 
 /**
@@ -141,14 +142,14 @@ export function shutHtml(data, now) {
 }
 
 /** The line the tab opens on: the next release that matters for the countries shown, and which way it usually pushes. */
-export function nextHtml(rows, f, now) {
+export function nextHtml(rows, f, now, card = false) {
   const s = nextSay(filterEco(rows, { ...f, status: 'all', impacts: null }), now, ms => `${dayKey(ms) === dayKey(now) ? 'today' : new Date(ms).toLocaleDateString('en-GB', { timeZone: LONDON, weekday: 'long', day: 'numeric', month: 'short' })} at ${timeLondon(ms)}`);
   // 31 Dec 2026: the linked pair's filter (the owner's own choice, kept) hid the site's next big release, so a sooner one for another currency is named with the way out;
   // a day that holds only minor releases says so
   const N = f.linked ? nextSay(filterEco(rows, { ...f, countries: new Set(), status: 'all', impacts: null }), now, ms => dayLondon(ms)) : null, oth = N && (!s || N.days < s.days) ? ` <span>Sooner, for another currency: ${esc(N.head.replace(/^Next to matter: /, ''))}</span>` : '';
   const td = rows.filter(r => r.status !== 'released' && r.ms > now && dayKey(r.ms) === dayKey(now) && !r.numberless && !/^(auction|fiscal|holiday)$/.test(r.kind ?? '')), min = td.length && !td.some(r => r.impact === 'high') ? ` <span>Left today, all minor: ${esc(td.slice(0, 2).map(r => `${plainName(r)} at ${timeLondon(r.ms)}`).join(', '))}${td.length > 2 ? ` and ${td.length - 2} more` : ''}.</span>` : '';
   const all = f.linked ? ' <button type="button" class="btn eco-allb" data-eco-ctry="*">Show every currency</button>' : '';
-  return s || oth || min ? `<p class="lnk-say eco-next">${esc(!s ? '' : f.linked ? s.head.replace(/^Next to matter:/, `Next to matter for ${f.linked.legs.join(' and ')}:`) : s.head)}${s?.why ? ` <span>${esc(s.why)}</span>` : ''}${s?.big ? ` <b>${esc(s.big)}</b>` : ''}${oth}${min}${all}</p><style>.eco-allb{padding:3px 10px;font-size:12px;margin-left:4px}.eco-next{margin:4px 0 10px;font-size:16px;line-height:1.5;color:var(--tx)}.eco-next span{color:var(--tx2)}.eco-say{display:block;margin-top:3px;max-width:84ch;font-size:12.5px;line-height:1.45;color:var(--tx2);white-space:normal}@media(max-width:700px){.eco-t .eco-say,.eco-t .hm,.eco-t .hm-one{max-width:none!important;width:auto!important;min-width:0!important}}</style>` : '';
+  return s || oth || min ? `<p class="lnk-say eco-next">${esc(!s ? '' : f.linked ? s.head.replace(/^Next to matter:/, `Next to matter for ${f.linked.legs.join(' and ')}:`) : s.head)}${s?.why ? ` <span>${esc(s.why)}</span>` : ''}${s?.maybe ? ` <span>${esc(s.maybe)}</span>` : ''}${s?.big && !card ? ` <b>${esc(s.big)}</b>` : ''}${oth}${min}${all}</p><style>.eco-allb{padding:3px 10px;font-size:12px;margin-left:4px}.eco-next{margin:4px 0 10px;font-size:16px;line-height:1.5;color:var(--tx)}.eco-next span{color:var(--tx2)}.eco-say{display:block;margin-top:3px;max-width:84ch;font-size:12.5px;line-height:1.45;color:var(--tx2);white-space:normal}@media(max-width:700px){.eco-t .eco-say,.eco-t .hm,.eco-t .hm-one{max-width:none!important;width:auto!important;min-width:0!important}}</style>` : '';
 }
 
 export function cardHtml(data, f, { drill = false, moves = null, now = null, past = false, later = true } = {}) {
@@ -156,7 +157,7 @@ export function cardHtml(data, f, { drill = false, moves = null, now = null, pas
   const rows = filterEco(data.rows, f), c = data.counts ?? {};
   const src = Object.entries(data.sources ?? {}).map(([k, v]) => `<span class="chip" title="${esc(v?.label ?? k)}">${esc(k)} ${esc(v?.at ? new Date(v.at).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' }) : v?.asOf ?? '–')}</span>`).join(' ');
   return `<div class="card eco-card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span> <span class="chip" title="Dates, consensus and what past releases did. It never says which way a release will go">description, not a forecast</span><span class="r muted">${c.released ?? 0} released · ${c.upcoming ?? 0} upcoming${c.expected ? ` · ${c.expected} expected dates` : ''}${c.held ? ` · ${c.held} held back` : ''} · times London${data.asOfText ? ` · read ${esc(data.asOfText)}` : ''} <button type="button" class="btn" style="padding:3px 8px;margin-left:6px" onclick="globalThis.setCalView?.('list')" title="The same events as a list by day, each date marked confirmed or expected, with debt auctions and fiscal dates">day-by-day list ›</button></span></div>
-${now != null ? nextHtml(data.rows, f, now) + weekStripHtml(filterEco(data.rows, { ...f, status: 'all', impacts: null }), now) + shutHtml(data, now) : ''}${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past, later, all: filterEco(data.rows, { ...f, impacts: null }), impacts: f.impacts })}
+${now != null ? (seen => (big => nextHtml(data.rows, f, now, !!big) + big + weekStripHtml(seen, now))(nextBigHtml(seen, now)))(filterEco(data.rows, { ...f, status: 'all', impacts: null })) + twoWeeksHtml(data.twoWeeks) + shutHtml(data, now) : ''}${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past, later, all: filterEco(data.rows, { ...f, impacts: null }), impacts: f.impacts })}
 <p class="muted fxp-foot">${esc(data.note ?? '')} <span class="eco-src">${src}</span></p></div>`;
 }
 
