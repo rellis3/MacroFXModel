@@ -52,3 +52,10 @@ test('basis: the state is set by the most negative of the four, and the tile pri
   const ok = basisBoard({ asOf: 'x', legs: { EUR: leg(-8), JPY: leg(-12) } }, rates);
   assert.equal(worldStress({ basis: ok }).tiles[0].detail, 'EUR -8bp, JPY -12bp');
 });
+test('dollar funding reads the Credit page: tight overnight cash or the standing repo in use is amber, with both figures; test-sized use is not', () => {
+  const plumb = (tap, text, thr = 'tight') => ({ flags: [], items: [], plumbing: { steps: [{ id: 'through', state: thr, asOf: '2026-12-30', text: "Overnight borrowing (SOFR) less the rate the Fed pays banks (IORB): +5bp on 30 Dec (year-end). Last 10 sessions." }, { id: 'tap', state: tap, asOf: '2026-12-31', text }] } });
+  const t = worldStress({ funding: plumb('used on calendar dates', 'Standing Repo Facility: $20bn on 31 Dec. Largest in the last 20 sessions $20bn on 31 Dec (year-end).') }).tiles[0];
+  assert.equal(t.level, 'watch'); assert.match(t.detail, /overnight cash tight \(\+5bp/); assert.match(t.detail, /\$20bn drawn from the Fed's standing repo, year-end/); assert.equal(t.asOf, '2026-12-30');
+  const calm = worldStress({ funding: plumb('unused', 'Standing Repo Facility: $0.01bn on 31 Dec.', 'flowing') }).tiles[0];
+  assert.equal(calm.level, 'ok'); assert.ok(!/standing repo|quiet/.test(calm.detail));
+});
