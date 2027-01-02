@@ -179,7 +179,7 @@ test('a stale or missing feed is said, never filled in', () => {
   assert.equal(bill.status, 'calendar-only'); assert.match(bill.notes[0], /bank-bill/);
   // a pull older than the last meeting says so
   const old = bankPricing(META.USD, { futures: { ...fut, asOf: '2026-10-20T06:30:00Z' }, policy: FIX.policy.USD, calendar: CALS.USD, now: NOW });
-  assert.ok(old.notes.some(n => /predates the Fed meeting of 2026-10-28/.test(n)));
+  assert.ok(old.notes.some(n => /predate the Fed meeting of 2026-10-28/.test(n)));
   assert.match(ageChip(old.source), /rate futures · 40\.7 days old/); assert.match(ageChip(old.source), /chip dn/);
   assert.match(ageChip({ laptop: true, ageH: 20, asOf: "x" }), /rate futures · 20h old/);
   assert.match(ageChip({ laptop: true, ageH: 60, asOf: 'x' }), /chip gold/);

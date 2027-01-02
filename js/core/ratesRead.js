@@ -282,7 +282,7 @@ export function coreStore({ yield2y = null, series = null, cbPricing = null, pol
     const policy = p && fin(num(p.rate)) ? { rate: num(p.rate), asOf: p.asOf ?? null, source: p.source ?? null, fromDecision: p.fromDecision ?? null, carried: !!p.carried, warning: polWarn(c) }
       : { rate: fin(num(b?.policy)) ? num(b.policy) : null, asOf: null, source: fin(num(b?.policy)) ? 'the cb-pricing store (no dated policy rate was read)' : null, fromDecision: null, carried: false, warning: polWarn(c) };
     const pricing = { status: b?.status ?? 'none', nextMeeting: b?.next?.date ?? null, nextBp: priced ? b.next?.stepBp ?? null : null, m12Bp: priced ? b.m12?.bp ?? null : null, m12Date: priced ? b.m12?.date ?? null : null,
-      weekBp: priced ? b.m12?.w1Bp ?? null : null, asOf: b?.source?.asOf ?? null, carried: !!b?.source?.carried, pulledAt: b?.source?.pulledAt ?? null, source: b?.source?.label ?? null, withheld: b?.withheld ?? null,
+      weekBp: priced ? b.m12?.w1Bp ?? null : null, asOf: b?.source?.asOf ?? null, carried: !!b?.source?.carried, ...(priced && b.alt?.next?.date === b.next?.date && fin(num(b.alt.next.stepBp)) ? { alt: { nextBp: r1(num(b.alt.next.stepBp)), asOf: b.alt.asOf ?? null, curve: !b.alt.laptop } } : {}), pulledAt: b?.source?.pulledAt ?? null, source: b?.source?.label ?? null, withheld: b?.withheld ?? null,
       why: priced ? null : b?.status === 'withheld' ? `withheld by the cb-pricing check: ${b.withheld}` : (b?.notes?.[0] ?? 'no priced path held for this bank'),
       moved: pricingMove(snaps, c, curSnap.banks[c] ?? null, today) };
     const prevSnap = (snaps ?? []).filter(x => x?.date < today).at(-1) ?? null;

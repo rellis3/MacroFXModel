@@ -284,7 +284,7 @@ export function bankPricing(meta, { futures = null, boe = null, boeSince = null,
   if (pd?.carried) base.notes.push(`the pull of ${dayMon(futures.asOf)} got no price for this bank: the prices of ${dayMon(pd.asOf)} are carried over`);
   else if (pd?.carriedN) base.notes.push(`${pd.carriedN} of ${raw.rungs.length} contracts carried over from an earlier pull`);
   if (pd?.oldest) base.notes.push(`the oldest contract price in it is from ${dayMon(pd.oldest)}`);
-  if (last && fin(at) && iso(at) < last) base.notes.push(`the futures pull (${iso(at)}) predates the ${meta.bank} meeting of ${last}: this is the pricing from before it`);
+  if (last && (pd?.asOf ?? (fin(at) ? iso(at) : last)) < last) base.notes.push(`the futures prices (${pd?.asOf ?? iso(at)}) predate the ${meta.bank} meeting of ${last}: this is the pricing from before it`);
   const w1 = diffBy(rows, weekAgo);
   if (last && Math.round((now - isoMs(last)) / DAY) < 7 && weekAgo.length) base.notes.push(`the week's change spans the ${meta.bank} meeting of ${last}`);
   // since the last meeting: the strip as it stood the day before it, when a copy is held

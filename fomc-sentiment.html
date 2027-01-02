@@ -389,8 +389,10 @@ function renderDotPlot(cur, prev, mkt) {
     mktSvg = `<polyline points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--bull)" stroke-width="1.6"/>` +
       pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.2" fill="var(--bg)" stroke="var(--bull)" stroke-width="1.2"><title>${esc(p.m.date)}: ${p.m.rate.toFixed(3)}% priced</title></circle>`).join('');
     const asOf = mkt.source?.asOf ? new Date(mkt.source.asOf) : null;
-    const pre = asOf && asOf.getTime() < mktDecisionMs(cur.meetingDate);
-    mktNote = ` · <span style="color:var(--bull)">━○</span> market-priced path (${esc(mkt.source?.label || 'futures')}${asOf ? `, ${asOf.toISOString().slice(0, 16).replace('T', ' ')} UTC` : ''})` +
+    // source.asOf is the day of the closes (21:00 UTC); a strip the last pull refreshed is as new as that pull
+    const mktAt = mkt.source?.pulledAt && !mkt.source.carried ? Date.parse(mkt.source.pulledAt) : asOf ? asOf.getTime() + (/T/.test(String(mkt.source.asOf)) ? 0 : 21 * 36e5) : NaN;
+    const pre = asOf && mktAt < mktDecisionMs(cur.meetingDate);
+    mktNote = ` · <span style="color:var(--bull)">━○</span> market-priced path (${esc(mkt.source?.label || 'futures')}${asOf ? `, ${/T/.test(String(mkt.source.asOf)) ? `${asOf.toISOString().slice(0, 16).replace('T', ' ')} UTC` : `closes of ${mkt.source.asOf}${mkt.source.carried ? ', carried over' : ''}`}` : ''})` +
       (pre ? ` · <b style="color:var(--amber)">market line priced BEFORE this decision: it updates with the next futures pull</b>` : '');
     // Dots vs market at each year-end the futures reach: the last priced meeting in that year, if it is in December.
     mktChips = years.map((yr, i) => {
