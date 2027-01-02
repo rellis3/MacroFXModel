@@ -59,9 +59,9 @@ const SHELF = [
   ['desk-reference/agent-desk-chain.html', 'The Agent Desk: the permission chain',
    'The process behind the ten-seat desk, end to end: where the numbers come from (layers 0-4, gathered in process), how an input earns the right to vote (the V/U/H/X/S/I grades and what each may do), how votes become a call (the swingBook RULES constants, quoted), the ten seats and their ceilings, the one gate between all of them and any risk, the day hour by hour, how a trade ends, and the only route by which a seat\'s authority can change. Carries a live strip read from /api/core/agent-desk, so the rule and what the rule is saying right now sit side by side.',
    'pur', 'process \u00b7 live strip', '2026-12-18'],
-  ['desk-reference/swing-bias-chain.html', 'Swing bias decision chain',
-   'How each asset\'s swing bias is decided: seven layers from slow (macro, value) to fast (news, risk, price), each input\'s weight and push, the gates, sizing and exits, with the evidence status of every input. FX reads the live swing-bias engine on the core (/api/core/swing-bias, shadow): the currency ranking, the shadow book and all 28 pairs. Gold, Nasdaq and DAX are still samples. Weights are frozen priors.',
-   'up', 'live FX · shadow', '2026-12-06'],
+  ['swing-explained.html', 'Swing bias, explained (one market at a time)',
+   'Pick a market: every input the swing book reads, today\'s value, how it counts, the decision branch taken, how entry, stop, hold and size are set, and the FX slow score part by part, with its live record and banked verdicts. Replaced the 12 Dec decision-chain page (owner, 2027-01-02).',
+   'up', 'live \u00b7 all markets', '2027-01-02'],
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 document.getElementById('shelf').innerHTML = SHELF.map(([f, t, w, c, s, d]) =>

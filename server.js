@@ -44000,7 +44000,7 @@ app.use(async (req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   try {
     if (req.path === '/') return res.redirect(302, (await import('./js/pageVerdicts.js')).homeOf(req.query.pair));   // the site opens on the desk terminal; the old front page is /index.html
-    const m = /^\/([\w-]+)(?:\.html)?$/.exec(req.path); if (!m) return next();
+    const m = /^\/([\w-]+(?:\/[\w-]+)?)(?:\.html)?$/.exec(req.path); if (!m) return next();   // one folder level too (desk-reference/…, 2027-01-02)
     const V = await import('./js/pageVerdicts.js');
     const to = V.GONE[`${m[1]}.html`]; if (to) return res.redirect(302, `/${to}`);   // a page taken off the site: its old address goes to what replaced it
     _pageStandings ??= V.pageStandings(await fs.promises.readFile(path.join(__dirname, 'js/commandHub.js'), 'utf8'));

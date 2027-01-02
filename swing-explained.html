@@ -50,7 +50,7 @@ td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
 .ev{font:700 11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid var(--line2);white-space:nowrap}
 .ev.V{color:var(--up);border-color:var(--up)}.ev.U{color:var(--blue);border-color:var(--blue)}.ev.H{color:var(--tx2)}
-.ev.X{color:var(--tx3);text-decoration:line-through}.ev.S,.ev.I{color:var(--gold);border-color:rgba(232,184,90,.5)}
+.ev.X{color:var(--tx3);text-decoration:line-through}.ev.N{color:var(--tx3);border-style:dashed}.ev.S,.ev.I{color:var(--gold);border-color:rgba(232,184,90,.5)}
 .role{font-size:11px;color:var(--tx3)}
 .note{font-size:12px;color:var(--tx3);margin-top:2px}
 .pbar{position:relative;height:8px;background:var(--bg3);border-radius:4px;min-width:90px}
@@ -75,6 +75,11 @@ ol.steps li.taken::marker{color:var(--gold)}
 .kv .v{color:var(--tx)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:12px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--tx3);margin-top:8px}
+details.layers{margin-top:12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2)}
+details.layers>summary{cursor:pointer;padding:10px 12px;font-weight:600;color:var(--pur2);list-style:none}
+details.layers>summary::-webkit-details-marker{display:none}
+details.layers>summary::before{content:'▸ ';color:var(--pur)}details.layers[open]>summary::before{content:'▾ '}
+details.layers .in{padding:0 12px 12px}
 footer{margin-top:22px;color:var(--tx3);font-size:12px;border-top:1px solid var(--line);padding-top:12px}
 .err{color:var(--dn)}
 @media(max-width:640px){.hide-s{display:none}select{min-width:0;width:100%}
@@ -131,17 +136,45 @@ const sgn = (x, d = 2) => (fin(x) ? (x > 0 ? '+' : '') + x.toFixed(d) : '–');
 const CLASS = { FX: 'Currencies', IDX: 'Equity indices', METAL: 'Metals', ENERGY: 'Energy' };
 const MAJORS = new Set(['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF']);
 const EV_TXT = { V: 'validated out of sample', U: 'unproven / underpowered', H: 'held, not tested', X: 'tested: no edge (shown only)',
-  S: 'shadow: held-out pass reopened (no vote)', I: 'in-sample only for this market (no vote)' };
+  S: 'shadow: held-out pass reopened (no vote)', I: 'in-sample only for this market (no vote)', N: 'not tested yet (FX slow layers)' };
 const sideWord = c => (c === 'LONG' ? '<span class="up">▲ BUY (long)</span>' : c === 'SHORT' ? '<span class="dn">▼ SELL (short)</span>' : '<span class="fl">● STAND ASIDE (flat)</span>');
 
-let SB = null, BOOK = null;
+let SB = null, BOOK = null, BIAS = null, biasErr = null, biasLoading = null;
+// the FX slow layers (owner 2027-01-02, folded in from the retired desk-reference/swing-bias-chain.html): the pair score the book reads as
+// its 'slow' input, split into the parts that make it. Loaded once, on the first FX pair.
+function loadBias() {
+  biasLoading ??= fetch('/api/core/swing-bias', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+    .then(j => { if (!j?.ok || !j.data?.pairs) throw new Error(j?.staleWhy ?? 'no data'); BIAS = j; }).catch(e => { biasErr = e.message; });
+  return biasLoading;
+}
+function layersHtml(key, R) {
+  if (biasErr) return `<div class="note err">The layer breakdown could not load (${esc(biasErr)}).</div>`;
+  if (!BIAS) return '<div class="note">loading the layers…</div>';
+  const d = BIAS.data, p = d.pairs[key]; if (!p) return '<div class="note">No layer breakdown for this pair.</div>';
+  const L = Object.fromEntries((d.layers ?? []).map(l => [l.id, l])), IN = d.inputs ?? [];
+  const cb = d.currencies?.[p.base]?.inputs ?? {}, cq = d.currencies?.[p.quote]?.inputs ?? {};
+  const keys = Object.keys(p.contribs ?? {});
+  const max = Math.max(0.1, ...keys.map(k => Math.abs(p.contribs[k] ?? 0)));
+  const rd = x => (x ? `${sgn(x.raw)} <span class="mute">z ${sgn(x.z)}</span><div class="note">${esc(String(x.asOf ?? '').slice(0, 10))}</div>` : '–');
+  const rows = keys.map(k => { const i = IN.find(x => x.key === k) ?? { label: k }, l = L[i.layer] ?? {};
+    return `<tr><td class="c-name"><b>${esc(i.label)}</b> <span class="ev ${esc(i.evidence ?? '')}">${esc(i.evidence ?? '')}</span><div class="role">${esc(l.name ?? '')} layer${fin(l.w) ? ` · weight ${l.w}` : ''}</div>${i.what ? `<div class="note">${esc(i.what)}</div>` : ''}</td>
+      <td class="n c-z">${rd(cb[k])}</td><td class="n c-z">${rd(cq[k])}</td><td style="min-width:110px">${pbar(p.contribs[k], max)}<div class="note mono">${sgn(p.contribs[k], 3)}</div></td></tr>`; }).join('');
+  const zero = IN.filter(i => !keys.includes(i.key)).map(i => esc(i.label)).join(', ');
+  const push = R.wSlow * Math.max(-1, Math.min(1, p.score));
+  return `<div class="scroll"><table class="inputs"><thead><tr><th>Part</th><th>${esc(p.base)}</th><th>${esc(p.quote)}</th><th>Adds to the pair</th></tr></thead><tbody>${rows}
+    <tr><td class="c-name"><b>Pair score</b> <span class="mute">(the parts added up; coverage ${Math.round((p.coverage ?? 0) * 100)}%)</span></td><td></td><td></td><td class="n"><b class="gold">${sgn(p.score, 3)}</b></td></tr></tbody></table></div>
+    <div class="note" style="margin-top:6px">Each part is ${esc(p.base)}'s reading against ${esc(p.quote)}'s, each scored against the eight currencies. In the swing book this whole score is <b>one small vote</b>: ${R.wSlow} × ${sgn(p.score, 3)} = ${sgn(push, 3)}.
+    The slow engine's own entry and exit bands (±${d.rules?.enter ?? '–'} / ±${d.rules?.exit ?? '–'}) and rank gate are not what the book trades on; the book's rules are in section 3.</div>
+    ${zero ? `<div class="note">Read but given no direction weight (size, timing or shown only): ${zero}.</div>` : ''}
+    <div class="note">Source: <span class="mono">/api/core/swing-bias</span> · ${esc(String(BIAS.builtAt ?? '').slice(0, 16).replace('T', ' '))} UTC</div>`;
+}
 
 // how one input counts, in the engine's own rule (swingBook.decideAsset), with today's numbers
 function countRule(i, R) {
   if (i.role === 'timing') return 'Clock B timing input: may delay an entry or cut size once a timing rule is validated; none is, so it counts 0';
   if (i.role === 'shown' || i.evidence === 'X') return i.countedIn ? `same signal as ${esc(i.countedIn)}: counted once there` : 'shown only: tested with no edge, counts 0';
   if (i.evidence === 'S' || i.evidence === 'I') return `no vote (${EV_TXT[i.evidence]})${i.shadowFiring ? '; past its tested threshold today' : ''}`;
-  if (i.key === 'slow') return `the FX slow layers' pair score × ${R.wSlow} (capped at ±${R.wSlow}) = ${sgn(i.push, 3)}`;
+  if (i.key === 'slow') return `the FX slow layers' pair score × ${R.wSlow} (capped at ±${R.wSlow}) = ${sgn(i.push, 3)} · <a href="#lay" onclick="document.getElementById('lay').open=true">the parts of that score ↓</a>`;
   if (i.evidence === 'V') {
     if (!fin(i.z)) return 'validated, but no reading today: counts 0';
     if (i.suppressed) return `past its threshold (|z| ≥ ${i.threshold}) but its data is ${i.staleDays ?? '?'} business days old (limit ${R.vMaxAgeBd}): vote not cast`;
@@ -205,8 +238,10 @@ function render(key) {
       <td class="tx2 c-rule">${countRule(i, R)}</td>
       <td style="min-width:110px">${pbar(i.push, pmax)}<div class="note mono">${sgn(i.push, 3)}</div></td></tr>`).join('')}</tbody></table></div>
     <div class="legend">${Object.entries(EV_TXT).map(([k, v]) => `<span><span class="ev ${k}">${k}</span> ${esc(v)}</span>`).join('')}</div>
+    ${a.cls === 'FX' ? `<details class="layers" id="lay"><summary>The “Macro, value, carry, policy gap, surprises” score for ${esc(a.label ?? key)}, part by part</summary><div class="in" id="layin">${layersHtml(key, R)}</div></details>` : ''}
     <div class="note" style="margin-top:6px">z = today's reading against its own past ${R.zMinObs}-${R.zMaxObs} observations. A validated (V) input votes only when its data is at most ${R.vMaxAgeBd} business day old, because it was tested on same-day data.</div>`;
 
+  if (a.cls === 'FX' && !BIAS && !biasErr) loadBias().then(() => { const el = $('layin'); if (el && $('asset').value === key) el.innerHTML = layersHtml(key, R); });
   // 3 — how
   const sum = votes.map(i => `${sgn(i.push, 3)} <span class="mute">(${esc(i.label)})</span>`).join(' ');
   const vPush = fired.reduce((s, i) => s + i.push, 0);

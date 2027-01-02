@@ -122,7 +122,7 @@ export const DATASETS = {
     shape: 'data: { layers[], rules, evidence, inputs[] {key, layer, label, source, evidence, weighted, what, unit}, ranking [CCY by score], currencies[CCY]: { score, rank, coverage, missing[], inputs[key] {raw, z, contrib, asOf} }, pairs[PAIR]: { base, quote, score, coverage, contribs[key], decision { call LONG|SHORT|NO VIEW, reasons[], gates, crowd, sizeMult, sigmaDailyPct, stopPct, notionalPctOfEquity, horizonSessions, exit } }, book[], riskState }',
     builtOn: 'in process: fundamental-core (L2 macro and external pillars), cb-pricing (L1 priced 12-month path, week repricing), taylor-board (L3 rule vs priced), fx-factors (L3 value, carry, surprise, risk beta, price trend), cot (L1 crowding), risk-state (L1 R), vol-forecast (L1 daily sigma for stops). Every input ranked across the eight currencies; layer priors S 0.30, M 0.25, P 0.20, N 0.15; positioning, risk and price shown with no direction weight',
     oldWays: [],
-    readers: ['Reference shelf: desk-reference/swing-bias-chain.html (owner only)'],
+    readers: ['swing-explained.html (the FX slow score part by part, on the swing book page for one market)'],
     findings: ['2026-12-06 SHADOW (owner: "a bias engine which is strong ... enter from London midnight, hold, exit when the bias flips"): built on the core, frozen prior weights, no forward record yet. Next: the midnight issue and its immutable ledger; macro momentum and policy-gap studies to replace the priors with measured weights.'],
   },
   'swing-book': {
