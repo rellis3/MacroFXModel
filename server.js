@@ -3408,6 +3408,8 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
 installFetchMeter();
 
 const app = express();
+// A far host (ChinaBond, 2 Jan 2027) needs more than Node 22's 250 ms per address to connect; the old limit ended the call as a bare "fetch failed".
+import('node:net').then(n => n.setDefaultAutoSelectFamilyAttemptTimeout?.(1000)).catch(() => {});
 // Egress meter FIRST (counts on-the-wire bytes), then gzip. Until 2026-09-17
 // every JSON response left uncompressed -- /api/analogml/motif-trades alone
 // was 2.3 MB a hit -- against a bill that showed 392 GB out in 2.6 days.
@@ -9273,7 +9275,7 @@ app.get('/api/em-gauges', async (_req, res) => {
 let _cemCache = { at: 0, data: null };
 async function _buildChinaEm() {
   const errors = {}, q = 'startPeriod=2015-01&dimensionAtObservation=AllDimensions&format=csvfile', o = { timeoutMs: 90_000, headers: { 'User-Agent': 'stats-reader/1.0' }, maxAgeMs: 30 * 60e3 };
-  const get = async (name, fn) => { try { return await fn(); } catch (e) { errors[name] = String(e.message).slice(0, 200); return null; } };
+  const get = async (name, fn) => { try { return await fn(); } catch (e) { errors[name] = `${e.message}${e.cause ? ` (${e.cause.code ?? e.cause.message ?? e.cause})` : ''}`.slice(0, 200); return null; } };
   const own = async path => { const r = await _dpFetchFeed({ path, timeoutMs: 60_000 }); if (!r.json?.ok) throw new Error(r.error ?? r.json?.error ?? 'no answer'); return r.json; };
   const [keiCsv, cpiCsv, corp, hy, wr, em, bisCpi, cgb] = await Promise.all([
     get('OECD key indicators', () => _osFetch(_osUrls.oecd(_CEM_OECD.kei, q), o)), get('OECD prices', () => _osFetch(_osUrls.oecd(_CEM_OECD.cpi, q), o)),
@@ -9286,7 +9288,7 @@ async function _buildChinaEm() {
 app.get('/api/china-em', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    if (!_cemCache.data || Date.now() - _cemCache.at > 6 * 3600e3 || (req.query.refresh === '1' && Date.now() - _cemCache.at > 10 * 60e3)) {
+    if (!_cemCache.data || Date.now() - _cemCache.at > (_cemCache.data.china?.cgb ? 6 : 1) * 3600e3 || (req.query.refresh === '1' && Date.now() - _cemCache.at > 10 * 60e3)) {
       const d = await _buildChinaEm(); if (d.ok || !_cemCache.data) _cemCache = { at: d.ok ? Date.now() : 0, data: d };
     }
     res.json(_cemCache.data);
