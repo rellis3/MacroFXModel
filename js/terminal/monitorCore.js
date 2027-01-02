@@ -202,6 +202,8 @@ export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, 
   });
 }
 
+/** The merged levels (cardTidy.js mergedLevels) with a finished session's own high and low as levels: while the market is shut they are what the next open meets first. */
+export const withSession = (rows, m, day) => (fin(m?.hi) && fin(m?.lo) ? [...rows, { price: m.hi, labels: [`${day}'s high`], kinds: ['ref'] }, { price: m.lo, labels: [`${day}'s low`], kinds: ['ref'] }].sort((a, b) => b.price - a.price) : rows);
 /** Sort rows by a column id; empty values always last. dir = 1 ascending, -1 descending. */
 export function sortRows(rows, col, dir = 1) {
   const key = {

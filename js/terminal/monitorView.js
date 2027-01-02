@@ -6,7 +6,7 @@
 // A PREVIEW feature (registry id tab.monitor): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
 import { monitorSayHtml } from './tabsPlain.js';
 import { dayWords, lastDay } from './shutDay.js';
-import { STARTERS, VIEW_COLUMNS, TRADE_COLUMNS, IMPACTS, buildRows, sortRows, fmtPrice, fmtPct, fmtU, rowsToTable, callText, sizeText, entryText, invalText } from './monitorCore.js';
+import { withSession, STARTERS, VIEW_COLUMNS, TRADE_COLUMNS, IMPACTS, buildRows, sortRows, fmtPrice, fmtPct, fmtU, rowsToTable, callText, sizeText, entryText, invalText } from './monitorCore.js';
 import { createMonitorState, FAV_MONITOR } from './monitorState.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { TAGS } from '../volClockCore.js';
@@ -127,7 +127,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
       if (!m) return `<tr data-inst="${esc(r.inst)}">${lead}<td colspan="7" class="l muted">not in the live read</td></tr>`;
       const card = win.deskQlike?.cardOf?.(r.inst, cards[r.inst] ?? null)?.card ?? cards[r.inst] ?? null, own = shutDayOf(), pday = wday(m.ref?.pdDate), base = mergedLevels(card, m, optionLevels(r.inst)),
         // while shut, the finished session's own high and low are the nearest levels of all, and were missing
-        lv = own && Number.isFinite(m.hi) && Number.isFinite(m.lo) ? [...base, { price: m.hi, labels: [`${own}'s high`] }, { price: m.lo, labels: [`${own}'s low`] }].sort((a, b) => b.price - a.price) : base,
+        lv = own ? withSession(base, m, own) : base,
         name = x => x && { ...x, labels: x.labels.map(l => (pday ? String(l).replace(/\byesterday(['\u2019]s)/gi, `${pday}$1`) : l)) }, nl0 = nearestLevels(lv, m.last), nl = { above: name(nl0.above), below: name(nl0.below) }, y = m.ref, at = y && y.pdh > y.pdl ? (m.last - y.pdl) / (y.pdh - y.pdl) : null, wait = !!oldForecast(card?.levels, m, now());
       return `<tr data-inst="${esc(r.inst)}">${lead}<td class="l">${sparkSvg(m.path, m.open, 90, 22)}</td><td class="l mon-lvc">${LVX.one(r.inst, nl.above, m.last, 'above', wait)}</td><td class="l mon-lvc">${LVX.one(r.inst, nl.below, m.last, 'below', wait)}</td><td class="n mono"${y?.pdDate ? ` title="${esc(y.pdDate)}: low to high"` : ''}>${y ? `${fmtPrice(y.pdl)} – ${fmtPrice(y.pdh)}${at == null ? '' : at > 1 ? ' <span class="mon-tag">above it</span>' : at < 0 ? ' <span class="mon-tag">below it</span>' : ' <span class="mon-tag">inside</span>'}` : '–'}</td>${sess(m.sess?.asia)}${sess(m.sess?.london)}${sess(m.sess?.ny)}</tr>`;
     };

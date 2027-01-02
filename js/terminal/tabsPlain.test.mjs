@@ -51,5 +51,5 @@ test('News: an attack being weighed is named when two headlines say so, never fr
 });
 test('Monitor: dollar pairs that all went one way are one story, with the yield beside them only when it points that way', () => {
   const m = c => ({ chgPct: c, nowU: c * 4, rangeUsed: 1 }), L = { EURUSD: m(-0.5), GBPUSD: m(-0.3), USDJPY: m(0.3), GOLD: m(1.6) }, ids = Object.keys(L);
-  assert.match(T(monitorSay(ids, L, 15)), /3 of the 3 dollar pairs here are the same move: the dollar up\. The US 2-year yield rose 0\.15 points that day/); assert.doesNotMatch(T(monitorSay(ids, L, -15)), /2-year/); assert.doesNotMatch(T(monitorSay(['GOLD', 'EURUSD'], L)), /same move/);
+  assert.match(T(monitorSay(ids, L, 15)), /All 3 dollar pairs here are the same move: the dollar up\. The US 2-year yield rose 0\.15 points that day/); assert.doesNotMatch(T(monitorSay(ids, L, -15)), /2-year/); assert.doesNotMatch(T(monitorSay(['GOLD', 'EURUSD'], L)), /same move/);
 });
