@@ -231,7 +231,7 @@ export function levelVsTargetScore(obsMap, meta, target = INFLATION_TARGET, band
   const series = toYoySeries(obsMap, meta);
   const latest = series.at(-1);
   if (latest?.yoy == null) return { latestYoy: null, latestDate: null, target, score: null };
-  return { latestYoy: latest.yoy, latestDate: latest.date, target, score: round2(clip((latest.yoy - target) / band)) };
+  return { latestYoy: latest.yoy, latestDate: latest.date, prev: series.at(-2)?.yoy ?? null, target, score: round2(clip((latest.yoy - target) / band)) };
 }
 
 // Trend vs. its OWN trailing history — catches "still above target but

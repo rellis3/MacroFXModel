@@ -289,6 +289,7 @@ export function wageScore(wageObsMap, opts = {}) {
   return {
     latestYoyPct: round2(latest?.yoy),
     latestDate: latest?.date ?? null,
+    prev: round2(series.at(-2)?.yoy),
     z, score: zToScore(z),
   };
 }
@@ -324,7 +325,7 @@ export function unemploymentTrendScore(unempObsMap, opts = {}) {
   if (series.length < 8) return { latestLevel: round2(latest?.value), latestDate: latest?.date ?? null, z: null, score: null };
   const smoothed = quarterly ? series.map(p => p.value) : trailing3moAvg(series);
   const z = latestZScore(smoothed, quarterly ? 8 : 24);
-  return { latestLevel: round2(latest?.value), latestDate: latest?.date ?? null, z, score: zToScore(z == null ? null : -z) };
+  return { latestLevel: round2(latest?.value), latestDate: latest?.date ?? null, prev: round2(series.at(-2)?.value), z, score: zToScore(z == null ? null : -z) };
 }
 
 // Participation trend: same "relative cycle high/low" framing — rising

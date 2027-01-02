@@ -13,6 +13,7 @@
 //   VIX                  the fear complex's own gauge, last finished close, dated
 // A description is labelled a description. How far, never which way.
 
+import { scoredPrint } from './macroEnginesCore.js';   // a release is scored once, at its first estimate
 import { econPoints, econSay, econMapHtml } from './economyMap.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,9 +28,10 @@ export const LABEL = 'A description of figures already on this page. Not a teste
 
 // ── ECONOMY ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const FAM_WORD = { labour: 'jobs', cpi: 'inflation', ppi: 'producer prices', gdp: 'growth', pmi: 'the business survey', retail: 'retail sales', trade: 'trade', confidence: 'confidence' };
-/** One economy's last prints, counted from the grid's own cells: a cell counts when it holds a print against a consensus that is not old or stopped. */
+/** One economy's last prints, counted from the grid's own cells: a cell counts when it holds a print against a consensus that is not old or stopped. Each release counts once, at its
+ *  first estimate (macroEnginesCore.js scoredPrint): a final version is forecast from the first, so it nearly always reads "in line" and hides the miss. */
 export function printsOf(cells = {}) {
-  const live = Object.entries(cells).filter(([, c]) => c && !c.stale && !c.stopped && c.basis === 'consensus' && fin(c.strength) && fin(c.ms));
+  const live = Object.entries(cells).map(([k, c]) => [k, c ? scoredPrint(c) : c]).filter(([, c]) => c && !c.stale && !c.stopped && c.basis === 'consensus' && fin(c.strength) && fin(c.ms));
   const beat = live.filter(([, c]) => c.strength > 0), miss = live.filter(([, c]) => c.strength < 0);
   const last = [...live].sort((a, b) => b[1].ms - a[1].ms)[0] ?? null;
   return { n: live.length, beat: beat.length, miss: miss.length, inline: live.length - beat.length - miss.length,
@@ -40,7 +42,7 @@ export function printsOf(cells = {}) {
 export function driftOf(cell, back = 3) {
   const p = (cell?.prints ?? []).filter(x => fin(x?.value)); if (cell?.stopped || p.length <= back) return null;
   const d = p[0].value - p[back].value;
-  return { now: p[0].value, then: p[back].value, d, word: Math.abs(d) < 0.25 ? 'flat' : d > 0 ? 'rising' : 'falling', since: dm(p[back].ms) };
+  return { now: p[0].value, then: p[back].value, last: p[1].value, d, word: Math.abs(d) < 0.25 ? 'flat' : d > 0 ? 'rising' : 'falling', since: dm(p[back].ms) };
 }
 /**
  * The Economy lead. mb = /api/macro-engines-board; rows = the eight-economies table's own rows (js/terminal/ccyMacroStrip.js countryRows); events = the core calendar's rows
@@ -87,7 +89,7 @@ export function creditLead({ hw = null, fr = null } = {}) {
   const say = [], c = hw?.credit, l = hw?.liquidity;
   // the word, then the one figure behind it (the text before the first colon of the headline word's own line); the full line is in the headline card under this one
   const fig = w => String(w ?? '').split(/: /)[0].replace(/\.$/, '');
-  if (c?.word) say.push(`Credit is ${c.word}${c.why ? `: ${fig(c.why)}` : ''}.`);
+  if (c?.word) say.push(`Credit is ${c.word}${c.path ? `: ${c.path}` : c.why ? `: ${fig(c.why)}` : ''}.`);
   if (l?.word) { const m = /^overnight cash: (.+)$/.exec(l.word); say.push(`${m ? `Overnight dollar borrowing is ${m[1]}` : `Dollar funding: ${l.word}`}${l.why ? ` (${String(l.why).replace(/\.$/, '').replace(/^Overnight/, 'overnight')})` : ''}.`); }
   if (fr?.ok) { const n = (fr.flags ?? []).length, t = (fr.items ?? []).length, names = (fr.items ?? []).filter(i => (fr.flags ?? []).includes(i.id)).map(i => i.label);
     say.push(n ? `${n} of ${t} plumbing rows ${n === 1 ? 'is' : 'are'} at a level the table flags as stressed${names.length ? ` (${list(names)})` : ''}.` : `None of the ${t} plumbing rows is at a level the table flags as stressed.`); }

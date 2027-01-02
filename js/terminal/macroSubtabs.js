@@ -24,7 +24,8 @@ export const MACRO_SUBS = [
   { id: 'economy', alias: 'economy', label: 'Economy',
     // 2026-12-30 (site map 2.14): the eight economies lead (the lead sentence, the table and World economies, which arrived from Insight, are drawn above the grid and are
     // not blocks of their own), then the surprise grid, the US card (headline word + nowcasts), the releases fold, and the reference folds
-    blocks: ['panel.macro.engines', 'panel.macro.nowcasts', 'panel.macro.releases', 'panel.macro.scorecard', 'panel.macro.cli'] },
+    // 2027-01-02 (panel review, item 4): a short line for each economy, above everything else
+    blocks: ['panel.macro.economyline', 'panel.macro.engines', 'panel.macro.nowcasts', 'panel.macro.releases', 'panel.macro.scorecard', 'panel.macro.cli'] },
   { id: 'credit', alias: 'credit', label: 'Credit & liquidity',
     // 2026-12-30 (site map 2.15): the headline word leads, then credit spreads beside the Baa line (a part of creditliq), the plumbing read with its figures in one fold
     // (the table and Fed liquidity), financial conditions, then reference folds and one BIS fold (Bank credit by quarter arrived from Insight)
@@ -54,7 +55,7 @@ const shortOf = b => b.replace(/^panel\.macro\./, '');
 export const SUB_FEEDS = {
   policy: ['speech-drift', 'policy-extra', 'rates-board', 'cb-path/boe', 'cb-pricing', 'taylor-board'],
   rates: ['curve-board', 'term-premium', 'rates-extra', 'real-yields'],
-  economy: ['nowcast', 'leading-indicators', 'releases-board', 'state?part=countries', 'labor-market', 'core/econ-levels'],   // the last two: the plain country table (site review step 5)
+  economy: ['core/economy-line', 'nowcast', 'leading-indicators', 'releases-board', 'state?part=countries', 'labor-market', 'core/econ-levels'],   // the last two: the plain country table (site review step 5)
   credit: ['credit-board', 'credit-cycle', 'liquidity-board', 'xccy-basis', 'funding-read?spark=0', 'credit-liquidity', 'fci-board'],
   markets: ['regime-board', 'vol-board', 'live-layer', 'fx-fair-value', 'carry-vol', 'commodity-fx', 'copper-gold', 'markets-extra', 'tot-board'],
 };

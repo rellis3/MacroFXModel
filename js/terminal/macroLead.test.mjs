@@ -95,7 +95,7 @@ test('theme tokens only, plain dates, and one label for every lead', () => {
 test('every Macro fold or move of step 6 is on the Access page list, and the three sections keep every block', () => {
   const macro = PANELS.filter(p => /^Macro/.test(p.tab));
   assert.ok(macro.length >= 12);
-  for (const p of macro) { assert.match(p.date, /^2026-12-3[01]$/); assert.ok(p.why.length > 40 && p.asked.length > 10, p.title); assert.match(p.hash, /^#macro\/(economy|credit|markets)/); }
+  for (const p of macro) { assert.match(p.date, /^(2026-12-3[01]|2027-01-02)$/); assert.ok(p.why.length > 40 && p.asked.length > 10, p.title); assert.match(p.hash, /^#macro\/(economy|credit|markets)/); }
   for (const s of ['panel.insight.economies', 'panel.insight.bis']) assert.equal(PANELS.find(p => p.surface === s)?.state, 'moved');
   const page = fs.readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8');
   for (const sub of MACRO_SUBS.filter(s => ['economy', 'credit', 'markets'].includes(s.id))) for (const b of sub.blocks) assert.ok(page.includes(`'${b}'`) || ['panel.macro.regime', 'panel.macro.creditliq', 'panel.macro.livelayer', 'panel.macro.vol', 'panel.macro.releases'].includes(b), `${b} is still drawn`);

@@ -121,3 +121,10 @@ console.log(`marketBoards: ${n} tests passed`);
   const lb = liquidityBoard({ WALCL: w(6758063), WTREGEN: w(900374), RRPONTSYD: w(0.845, 70), WRESBAL: w(2950400) });
   assert.equal(lb.items.find(i => i.label === 'Reverse repo').value, 0.85); assert.equal(lb.items.find(i => i.label === 'Bank reserves').value, 2950.4);
 }
+{
+  // the credit rows carry the year's peak and its date; net liquidity carries the sum it is made of, on its own day (panel review, 1 Jan 2027)
+  const { creditBoard, liquidityBoard } = await import('./marketBoards.js'), day = i => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+  const hy = Array.from({ length: 60 }, (_, i) => ({ date: day(i), value: i === 40 ? 3.91 : 3.5 })), r = creditBoard({ BAMLH0A0HYM2: hy }).rows.find(x => x.id === 'BAMLH0A0HYM2'); assert.deepEqual(r.hi1y, { bp: 391, date: day(40) });
+  const wk = v => Array.from({ length: 8 }, (_, i) => ({ date: day(i * 7), value: v })), rrp = Array.from({ length: 52 }, (_, i) => ({ date: day(i), value: i > 49 ? 22.3 : 0.6 })), n = liquidityBoard({ WALCL: wk(6750637), WTREGEN: wk(899430), RRPONTSYD: rrp, WRESBAL: wk(2962000) }).items[0];
+  assert.deepEqual(n.parts, { date: day(49), assets: 6750.6, tga: 899.4, rrp: 0.6 }); assert.ok(Math.abs(n.parts.assets - n.parts.tga - n.parts.rrp - n.value) < 0.2, 'the printed steps add up to the printed total');
+}

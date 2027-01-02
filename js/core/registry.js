@@ -338,6 +338,15 @@ export const DATASETS = {
     readers: ['Desk terminal: Pair'],
     findings: ['2026-12-30 BUILT (owner asked whether the macro analysis uses what the education teaches about jobs, credit, funding and plumbing): the pair story read rates, the last surprise, mood and commodities only. An explanation, not a vote: core macro-bias does not read it, so its frozen rule and forward record are unchanged.'],
   },
+  'economy-line': {
+    layer: 4, status: 'shadow', name: 'A short line for each economy (growth, prices, jobs, the bank and what is priced, the next release, one verdict)', since: '2027-01-02',
+    module: 'js/core/economyLine.js', routes: { core: '/api/core/economy-line' },
+    shape: 'data: { say[], rules { growth, prices, bank }, missing[], rows[10] { id, ccy, name, short, verdict, notHeld[], growth { v | index, dir, period, src, now? }, inflation { v, prev, dir, gap, aim, core, period }, jobs { v, prev, dir, period }, bank { name, rate, rateText, bp12, by, pricedAsOf, change3m, meeting, dir }, next { event, name, ms, about } } }; dir +1 up | 0 same | -1 down | null not held, against the print before on the same series',
+    builtOn: 'through this server: the Economy table (js/terminal/ccyMacroStrip.js countryRows over state countries, macro-engines-board, labor-market, core econ-levels), core cb-pricing, world-rates, china-em, leading-indicators, core event-calendar, nowcast. No new measure: the verdict is the written rule in RULES',
+    oldWays: [],
+    readers: ['Desk terminal: Macro, Economy (js/terminal/economyLineView.js); Today may place the compact form'],
+    findings: ['2027-01-02 BUILT (panel review item 4, owner: "Do 1-6 of your suggestion from the panel review now"): the site had the world and the single market and nothing between them. China and Mexico have no GDP or unemployment figure here: the OECD leading index stands for growth, and the row says what is not held.'],
+  },
   'from-here': {
     layer: 4, status: 'shadow', name: 'What usually happens from here (the banked base rates that apply to one market now)', since: '2026-12-30',
     module: 'js/core/fromHere.js', routes: { core: '/api/core/from-here' },

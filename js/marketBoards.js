@@ -115,10 +115,12 @@ export function windowOf(s, n) {
 export const CREDIT_STRESS_FLOOR_BP = 450;
 /** 1st, 2nd, 3rd, 93rd, 11th ... (a percentile on screen read "93th"). */
 export const ordinal = n => { const v = Math.round(Number(n)), t = v % 100; return `${v}${t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][v % 10] ?? 'th'}`; };
+/** The past year's highest and lowest close with their dates, in bp (252 prints). {} without two prints. */
+const extremes = s => { const w = (s ?? []).slice(-252).filter(p => Number.isFinite(p?.value)); if (w.length < 2) return {}; const at = f => { const p = w.reduce((a, b) => (f(b.value, a.value) ? b : a)); return { bp: Math.round(p.value * 100), date: p.date }; }; return { hi1y: at((b, a) => b >= a), lo1y: at((b, a) => b <= a) }; };
 export function creditBoard(series) {
   const rows = CREDIT_SERIES.map(c => { const s = series[c.id] ?? [], l = last(s);
     return { ...c, oas: l ? Math.round(l.value * 100) : null, asOf: l?.date ?? null, chg20d: l && ago(s, 20) != null ? Math.round((l.value - ago(s, 20)) * 100) : null,
-      pctile1y: pctile(s), pctile5y: pctile(s, 1260), pctile5yWindow: windowOf(s, 1260), z1y: z(s), spark: spark(s, 120) }; });
+      ...extremes(s), pctile1y: pctile(s), pctile5y: pctile(s, 1260), pctile5yWindow: windowOf(s, 1260), z1y: z(s), spark: spark(s, 120) }; });
   const hy = rows.find(r => r.id === 'BAMLH0A0HYM2');
   const fast = hy?.chg20d >= 75, highPct = hy?.pctile1y >= 90, aboveFloor = hy?.oas >= CREDIT_STRESS_FLOOR_BP;
   // a top-decile year below the floor is 'widening' (the watch level), not 'stress'; the thresholds themselves are unchanged
@@ -135,7 +137,7 @@ export function creditBoard(series) {
     : state === 'widening' ? `HY at the ${ord(hy.pctile1y)} percentile of the past year (${hy.oas}bp; 75th or above), while the 20-day change is ${hy.chg20d != null ? sg20(hy.chg20d) : 'n/a'}`
     : state === 'tight' ? `HY at the ${ord(hy.pctile1y)} percentile of the past year (${hy.oas}bp; 15th or below)` : null;
   const yrs = hy?.pctile5yWindow?.years;
-  return { rows, state, stateName, stateWhy, stressFloorBp: CREDIT_STRESS_FLOOR_BP, stateBasis: `stress = HY up 75bp or more in 20 days, or HY in the top decile of its past year AND at or above ${CREDIT_STRESS_FLOOR_BP}bp; widening = up 30bp, or above the 75th percentile of the past year`,
+  return { rows, state, stateName, stateWhy, stressFloorBp: CREDIT_STRESS_FLOOR_BP, stateBasis: `stress = HY up 75bp or more in 20 days, or HY in the top decile of its past year AND at or above ${CREDIT_STRESS_FLOOR_BP}bp; watch (amber) = up 30bp in 20 days, or above the 75th percentile of the past year, whichever way it is moving`,
     label: `ICE BofA option-adjusted spreads via FRED; bp; 1y percentile = where today sits in the last year; long percentile (pctile5y) = over the history FRED serves, which is ${yrs != null ? `${yrs} years (from ${hy.pctile5yWindow.from})` : 'shorter than 5 years'}, not 5 years` };
 }
 
@@ -155,6 +157,8 @@ export function liquidityBoard({ WALCL = [], WTREGEN = [], RRPONTSYD = [], WRESB
   const small = v => (Math.abs(v) < 10 ? Math.round(v * 100) / 100 : r1(v));
   const item = (label, s, scale = 1, weeks = true) => { const v = s.map(p => ({ date: p.date, value: p.value * scale })), l = last(v); return { label, value: l ? small(l.value) : null, asOf: l?.date ?? null, chg4w: weeks ? chg(v, 4) : chgDays(v, 28), chg13w: weeks ? chg(v, 13) : chgDays(v, 91), pctile: pctile(v, weeks ? 260 : 1260), spark: spark(v, weeks ? 52 : 120) }; };
   const items = [item('Net liquidity', net), item('Fed balance sheet', WALCL, 1 / 1000), item('Treasury cash (TGA, H.4.1 week average)', WTREGEN, 1 / 1000), item('Reverse repo', RRPONTSYD, 1, false), item('Bank reserves', WRESBAL, 1 / 1000)];
+  // the sum behind net liquidity, each part on net's own day: the table's reverse repo row is a day newer, and on 31 Dec 2026 its year-end $22bn made the printed rows add up to 5,830, not 5,851
+  const nd = items[0].asOf; if (nd) { const a = asOf(WALCL, nd), g = asOf(WTREGEN, nd), r = asOf(RRPONTSYD, nd); if ([a, g, r].every(Number.isFinite)) items[0].parts = { date: nd, assets: r1(a / 1000), tga: r1(g / 1000), rrp: small(r) }; }
   const n = items[0], state = n.chg4w == null ? null : n.chg4w <= -150 ? 'draining' : n.chg4w >= 150 ? 'adding' : 'steady';
   return { items, state, label: '$bn; net liquidity = Fed assets (Wednesday level) - TGA (H.4.1 week average, WTREGEN) - reverse repo (weekly); percentile = last 5 years' };
 }

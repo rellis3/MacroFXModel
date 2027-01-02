@@ -9,6 +9,8 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'tab.macro', tab: 'Macro \u203a Credit and liquidity', hash: '#macro/credit', title: 'What the two credit words are made of, and why the credit measures disagree', state: 'folded', date: '2027-01-02',
+    why: 'The lead above it already gives both words with the level, the peak and the last step. The parts behind them are one press away.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
   { surface: 'panel.changed.since', tab: 'Today \u203a Changed', hash: '#changed', title: 'Since you last looked', state: 'folded', date: '2027-01-01',
     why: 'It repeated the page in the site\'s own terms. The page now opens on what is new and how unusual the week is.', asked: '1 Jan 2027: "i want the bad and the shit that\'s left working on" (Changed, Options and Assets: one answer and one picture on top).' },
   { surface: 'tab.assets', tab: 'Markets \u203a Assets', hash: '#tab/assets', title: 'The market cards, the strength line and the two background tests', state: 'folded', date: '2027-01-01',

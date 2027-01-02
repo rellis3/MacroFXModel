@@ -115,6 +115,11 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
         fresh: !!rr && rr.value < 50 && !(rrAgo && rrAgo.value < 50),
         text: rr && `${bnTxt(rr.value)}${rr.value < 50 ? ': the money-fund cash buffer is used up, so further drains hit bank reserves directly' : ''}` });
 
+  // the emergency tap beside the other rows (panel review, 1 Jan 2027): step 4 of the read quotes it and the table did not hold it. It describes; it never flags (a month-end use is the calendar)
+  const sf = stat(P('srf'));
+  add({ id: 'srf', group: 'Plumbing', label: 'Standing repo facility (the Fed\u2019s emergency tap)', unit: '$bn', stat: sf, state: sf ? (sf.value >= 1 ? 'in use' : 'not used') : null,
+        text: sf && `${bnTxt(sf.value)} on ${sf.date}${sf.value >= 1 ? ': real use has come at month-end and year-end' : ''}` });
+
   // Ranked against the last 5 years (as the liquidity board does), not since 2008: reserves were tens of billions
   // before QE1, so the 10th pct since 2008 (about $1.0tn) sat below anything seen since 2019 and "low" could not fire.
   const rsAll = P('reserves'), rsCut = rsAll.length ? new Date(Date.parse(rsAll.at(-1).date + 'T00:00:00Z') - RESERVES_WINDOW_DAYS * 86400e3).toISOString().slice(0, 10) : '';

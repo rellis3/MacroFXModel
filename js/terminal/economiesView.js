@@ -28,8 +28,8 @@ export function readings(r, isoDate) {
   }
   let j = null;
   if (r.jobs && (r.jobs.unemp != null || r.jobs.wage != null)) {
-    const ahead = r.jobs.wage != null && r.inflation?.head != null && !areaOf(r.ccy, 'jobs') ? r.jobs.wage >= r.inflation.head : null;
-    j = { arrow: ahead == null ? 'flat' : ahead ? 'up' : 'down', word: ahead == null ? (areaOf(r.ccy, 'jobs') ? 'pay not set against prices' : 'pay against prices not known') : ahead ? 'pay ahead of prices' : 'pay behind prices',
+    const ahead = r.jobs.wage != null && r.inflation?.head != null && !areaOf(r.ccy, 'jobs') && r.jobs.wageTag !== 'manufacturing' ? r.jobs.wage >= r.inflation.head : null;
+    j = { arrow: ahead == null ? 'flat' : ahead ? 'up' : 'down', word: ahead == null ? (areaOf(r.ccy, 'jobs') || r.jobs.wageTag === 'manufacturing' ? 'pay not set against prices' : 'pay against prices not known') : ahead ? 'pay ahead of prices' : 'pay behind prices',
       value: `${r.jobs.unemp != null ? `${pl(r.jobs.unemp, 1, '%')} out of work` : ''}${r.jobs.unemp != null && r.jobs.wage != null ? ', ' : ''}${r.jobs.wage != null ? `${r.jobs.wageTag ? `${r.jobs.wageTag} ` : ''}wages ${sg(r.jobs.wage, 1, '%')}` : ''}`, src: [r.jobs.unempSrc, r.jobs.wageSrc && `wages: ${r.jobs.wageSrc}`].filter(Boolean).join(' · '), ages: [...(r.jobs.unemp != null ? age(r.jobs.unempDate, r.jobs.unempCadence, '', r.jobs.unempReleased) : []), ...(r.jobs.wage != null && (r.jobs.unemp == null || r.jobs.wageDate !== r.jobs.unempDate) ? age(r.jobs.wageDate, r.jobs.wageCadence, 'wages', r.jobs.wageReleased) : [])] };
   }
   const s = r.spending ? { arrow: r.spending.v >= 0 ? 'up' : 'down', word: r.spending.v >= 0 ? 'spending up' : 'spending down', value: `${sg(r.spending.v, 1, '%')} on a year ago${r.spending.differs ? ' (in dollars, prices included)' : ''}`, ages: age(r.spending.date, r.spending.cadence) } : null;

@@ -21910,6 +21910,18 @@ app.get('/api/core/pair-economy', async (req, res) => {
     res.set('Cache-Control', 'no-store'); res.json(PE.coreStore(PE.build(m, await _peIn.p, now), { now }));
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// GET /api/core/economy-line   a short line for each of ten economies (js/core/economyLine.js): the site's own figures through its own routes, kept ten minutes (two when one did not answer)
+let _econLineC = { at: 0, body: null, busy: null };
+const _EL_SRC = { st: 'state?part=countries', lab: 'labor-market', mb: 'macro-engines-board', el: 'core/econ-levels', cbp: 'core/cb-pricing', wr: 'world-rates', cn: 'china-em', cli: 'leading-indicators', cal: 'core/event-calendar', nc: 'nowcast' };
+app.get('/api/core/economy-line', async (_req, res) => {
+  try {
+    if (!_econLineC.body || Date.now() - _econLineC.at > (_econLineC.body.data?.missing?.length ? 2 : 10) * 60_000) {
+      _econLineC.busy ??= (async () => { const [EL, got] = await Promise.all([import('./js/core/economyLine.js'), Promise.all(Object.entries(_EL_SRC).map(async ([k, u]) => [k, await _coreLocal(u)]))]), now = Date.now(); _econLineC.body = EL.coreStore(EL.build(Object.fromEntries(got), now), { now }); _econLineC.at = now; })().finally(() => { _econLineC.busy = null; });
+      await _econLineC.busy;
+    }
+    res.set('Cache-Control', 'no-store'); res.json(_econLineC.body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // GET /api/core/from-here?market=EURUSD   the banked base rates that apply to this market now (js/core/fromHere.js): gathered, nothing worked out here
 app.get('/api/core/from-here', async (req, res) => {
   try {
