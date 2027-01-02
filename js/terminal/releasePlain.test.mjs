@@ -25,3 +25,7 @@ test('releases out at one minute are one event, named after the US figure market
   const s = nextSay([R('CH', 'CPI m/m', D, home('USDCHF', 7, 4)), R('US', 'Unemployment Rate', 6 * D, home('EURUSD', 18, 5)), R('US', 'Nonfarm Payrolls', 6 * D), R('CA', 'Employment Change', 6 * D, home('USDCAD', 20, 5))], now, () => 'Friday');
   assert.match(s.big, /^The big one: the US jobs report, Friday\. It usually moves EUR\/USD about 0\.18%/); assert.match(s.big, /Canadian jobs figures come out at the same minute, so USD\/CAD gets both\./); assert.match(s.head, /^Next to matter: Swiss/); assert.ok(s.days === 1);
 });
+test('the River on a finished day opens with where the day ended, and measures from the 07:00 price by name (2 Jan 2027)', () => {
+  const d = { ok: true, inst: 'EURUSD', date: '2026-12-31', lastSession: true, k: 28, done: 88, price: 1.05875, close: [1.05344, 1.05662, 1.05875, 1.06088, 1.06409], past: { C: [1.059, 1.05412] } };
+  assert.match(riverPlain(d), /^Thursday finished at 1\.05412?, inside the nine-in-ten band, near its bottom: a fairly big day\. At the 07:00 price of 1\.05875/); assert.match(riverPlain({ ...d, past: { C: [1.05] } }), /below the nine-in-ten band/);
+});

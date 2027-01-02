@@ -105,3 +105,5 @@
 .wb-fx{margin:14px 0}
 @media (max-width:640px){.wm-cols .wm-t tr>:nth-child(3),.wm-cols .wm-t tr>:nth-child(6),.wm-cols .wm-t tr>:nth-child(7){display:none}.wm-cols .wm-t td:first-child{min-width:104px}.wm-cols .wm-t td:last-child{width:84px;min-width:70px}.wm-cols .wm-t td,.wm-cols .wm-t th{padding-left:3px;padding-right:3px}}
 @media (max-width:640px){.wm-t{min-width:0!important}.wm-t th:nth-child(3),.wm-t tr>td:nth-child(3){display:none}.wm-t td,.wm-t th{padding-left:3px;padding-right:3px}.wm-t td.n,.wm-t th.n{white-space:normal}} /* phone: the move from one close to the next is the figure to read, so it is the one that fits (1 Jan 2027) */
+
+.fxp-lead{font-size:14.5px;margin:14px 0 6px}

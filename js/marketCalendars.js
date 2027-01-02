@@ -63,6 +63,8 @@ export function yearEndStockDays(y) {
   return [['24', 'Christmas Eve'], ['31', "New Year's Eve"]].map(([d, name]) => [`${y}-12-${d}`, name]).filter(([d]) => !isWeekend(d))
     .flatMap(([date, name]) => [{ date, market: 'German stock market', name, kind: 'closed' }, { date, market: 'London stock market', name, kind: 'early close (12:30 London)' }]);
 }
+/** The Tokyo Stock Exchange's own year-end closure, every year: 31 December and 1 to 3 January. An offshore Nikkei price still trades then, and is not a Tokyo move. */
+export const tokyoShut = date => /^\d{4}-(12-31|01-0[123])$/.test(String(date ?? ''));
 /**
  * The European index markets with NO session on a date: { DE30: { name, line }, UK100: ... }; {} on a normal day. Frankfurt keeps the euro area's closing days and is also
  * shut on 24 and 31 December. The US index CFDs trade part of the day on US holidays, so they are not listed.

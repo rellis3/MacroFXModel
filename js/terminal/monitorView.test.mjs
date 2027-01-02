@@ -63,7 +63,7 @@ test('the view module loads and exports the mount function the loader calls', as
 test('opening the tab draws a row per market with the joined columns (price, change, range used, IV/sigma, morning read, next release, age)', async () => {
   const { doc, f } = await mounted();
   const html = doc.getElementById('mon-t').innerHTML;
-  assert.ok(html.includes('data-inst="EURUSD"'), 'the first starter is FX majors');
+  assert.ok(html.includes('data-inst="EURUSD"'), 'the first starter has the euro');
   assert.ok(html.includes('1.10000'), 'last price from the bars'); assert.ok(html.includes('60%'), 'range used from the core (the one definition)'); assert.ok(!html.includes('55%'), 'the vol clock\'s own live figure is not shown');
   assert.match(html, /range used 60% of the forecast median day \(high-low\), forecast of 2026-12-22/);
   assert.ok(html.includes('1.30'), 'IV over sigma'); assert.ok(/Long, B\+/.test(html) && !/size 1/.test(html.split('mon-tf')[0]), 'the desk view from the book, with no size in the main table (bias first)'); assert.ok(/no card/.test(html), 'a market with no card says so'); assert.ok(html.includes('CPI'), 'next release');

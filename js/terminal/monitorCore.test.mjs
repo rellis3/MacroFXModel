@@ -112,3 +112,8 @@ test('one read per row: the price, the move, the 24-hour change and the age come
   assert.equal(r.last, 1.1); assert.ok(Math.abs(r.chgPct - 10) < 1e-9); assert.equal(r.dayPct, 0.4); assert.equal(r.age.text, 'now');
   const bare = buildRows({ items: ['EURUSD'], bars: { EURUSD: b }, now })[0]; assert.equal(bare.last, 1.05); assert.ok(Math.abs(bare.chgPct - 5) < 1e-9);
 });
+{ // while shut, the finished session's own low is the nearest level below (2 Jan 2027: 1.05366 was missing between EUR/USD and its put wall)
+  const { withSession } = await import('./monitorCore.js'), { nearestLevels } = await import('./cardTidy.js'), A = (await import('node:assert/strict')).default;
+  const n = nearestLevels(withSession([{ price: 1.063, labels: ["yesterday's high"], kinds: ['ref'] }, { price: 1.0517, labels: ['Put wall'], kinds: ['oi'] }], { hi: 1.06109, lo: 1.05366 }, 'Thursday'), 1.05402);
+  A.equal(n.below.labels[0], "Thursday's low"); A.equal(n.above.labels[0], "Thursday's high");
+}

@@ -13,7 +13,9 @@ export const MAX_LISTS = 8;
 export const MAX_ITEMS = 40;
 export const NAME_MAX = 40;
 
+// the first is what opens for a new reader: one of each kind, not seven views of the dollar (panel review, 1 Jan 2027)
 export const STARTERS = [
+  { name: 'One of each', items: ['EURUSD', 'USDJPY', 'GBPUSD', 'GOLD', 'BRENT', 'SPX500', 'DE30'] },
   { name: 'FX majors', items: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF'] },
   { name: 'Indices, gold and oil', items: ['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100', 'GOLD', 'SILVER', 'WTI', 'BTCUSD'] },
   { name: 'FX crosses, the main twelve', items: ['EURGBP', 'EURJPY', 'GBPJPY', 'AUDJPY', 'CADJPY', 'CHFJPY', 'EURCHF', 'EURAUD', 'EURCAD', 'GBPAUD', 'AUDNZD', 'AUDCAD'] },
@@ -200,6 +202,8 @@ export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, 
   });
 }
 
+/** The merged levels (cardTidy.js mergedLevels) with a finished session's own high and low as levels: while the market is shut they are what the next open meets first. */
+export const withSession = (rows, m, day) => (fin(m?.hi) && fin(m?.lo) ? [...rows, { price: m.hi, labels: [`${day}'s high`], kinds: ['ref'] }, { price: m.lo, labels: [`${day}'s low`], kinds: ['ref'] }].sort((a, b) => b.price - a.price) : rows);
 /** Sort rows by a column id; empty values always last. dir = 1 ascending, -1 descending. */
 export function sortRows(rows, col, dir = 1) {
   const key = {

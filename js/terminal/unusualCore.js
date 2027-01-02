@@ -92,12 +92,14 @@ export function analyse(key, dates, vals, { refDate = null, staleDays = 6 } = {}
     row.level = { pct: p, ext: Math.abs(2 * p - 1), side: p >= 0.5 ? 'high' : 'low' };
     row.drivers.push({ id: 'level', pct: row.level.ext, level: p });
   }
+  // "bigger than 100% of its moves" told a reader nothing (panel review, 1 Jan 2027): a one-day move names the last day that was at least as big. The longer windows overlap, so theirs would name last week
+  const sinceBig = () => { const c = Math.abs(row.moves[1].chg); for (let i = n - 2; i >= 1; i--) { const m = change(v[i - 1], v[i], meta.kind); if (m != null && Math.abs(m) >= c) return `its biggest day since ${new Date(`${d[i]}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`; } return `its biggest day in the ${row.years.toFixed(1)} years we hold`; };
   if (row.drivers.length) {
     const best = row.drivers.reduce((a, b) => (b.pct > a.pct ? b : a));
     row.score = best.pct;
     row.driver = best.id === 'level'
       ? { id: 'level', pct: best.pct, text: `sits at the ${best.level >= 0.5 ? 'top' : 'bottom'} ${Math.max(0.1, Math.round((best.level >= 0.5 ? 1 - best.level : best.level) * 1000) / 10)}% of its own ${row.years.toFixed(1)} years` }
-      : { id: best.id, pct: best.pct, text: `${WORD[best.k]} move of ${row.moves[best.k].text} (${sideWord(best.chg)}) is bigger than ${pct0(best.pct)}% of its ${WORD[best.k]} moves` };
+      : { id: best.id, pct: best.pct, text: `${WORD[best.k]} move of ${row.moves[best.k].text} (${sideWord(best.chg)})${best.k === 1 && best.pct >= 0.95 ? `: ${sinceBig()}, bigger than ${best.pct >= 0.995 ? 'all but a few' : `${pct0(best.pct)}%`} of its days` : ` is bigger than ${pct0(best.pct)}% of its ${WORD[best.k]} moves`}` };
   }
   return row;
 }

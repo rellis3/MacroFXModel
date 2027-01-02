@@ -9,6 +9,22 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'panel.world.monitor', tab: 'Markets \u203a World', hash: '#world', title: 'World monitor: every index, yield and commodity', state: 'folded', date: '2027-01-02',
+    why: 'The page now shows one economy a row, each figure with its date. The full tables, with the week and the year, are the fold under it.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
+  { surface: 'panel.insight.matrix', tab: 'Markets \u203a Insight', hash: '#insight/matrix', title: 'Cross-asset moves and correlations', state: 'folded', date: '2027-01-02',
+    why: 'World and Correlations answer the same questions first. This version, with yields, credit and the VIX in it, is one press away.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
+  { surface: 'panel.insight.flags', tab: 'Markets \u203a Insight', hash: '#insight/flags', title: 'Risk flags', state: 'folded', date: '2027-01-02',
+    why: 'The stress strip at the top of every page gives the same lights. The evidence for each one stays here.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
+  { surface: 'panel.insight.spreads', tab: 'Markets \u203a Insight', hash: '#insight/spreads', title: 'Spreads and ratios', state: 'folded', date: '2027-01-02',
+    why: 'A tool to look things up in, not a morning read. Unusual now names the ones that are far from normal.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
+  { surface: 'panel.insight.roc', tab: 'Markets \u203a Insight', hash: '#insight/roc', title: 'Momentum and rate of change', state: 'folded', date: '2027-01-02',
+    why: 'Fifty-session changes move slowly. The ladder is a reference for when one is asked about.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
+  { surface: 'panel.insight.rotation', tab: 'Markets \u203a Insight', hash: '#insight/rotation', title: 'Sector rotation', state: 'folded', date: '2027-01-02',
+    why: 'Assets now says how many US sectors rose and which led and lagged. The map behind it waits here.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
+  { surface: 'tab.corr', tab: 'Markets \u203a Correlations', hash: '#corr', title: 'Rolling, factors and regimes', state: 'folded', date: '2027-01-02',
+    why: 'Three more views of the same data. The page opens on what has changed in the usual links, at three lengths.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
+  { surface: 'tab.monitor', tab: 'Markets \u203a Monitor', hash: '#monitor', title: 'Levels and trade plan', state: 'folded', date: '2027-01-02',
+    why: 'It is drawn only when a market on the list has a card with a plan. An empty one said nothing.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
   { surface: 'tab.macro', tab: 'Macro \u203a Credit and liquidity', hash: '#macro/credit', title: 'What the two credit words are made of, and why the credit measures disagree', state: 'folded', date: '2027-01-02',
     why: 'The lead above it already gives both words with the level, the peak and the last step. The parts behind them are one press away.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
   { surface: 'panel.changed.since', tab: 'Today \u203a Changed', hash: '#changed', title: 'Since you last looked', state: 'folded', date: '2027-01-01',

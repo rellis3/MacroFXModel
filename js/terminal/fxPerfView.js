@@ -26,6 +26,13 @@ export function sortRows(rows, { key = null, dir = -1 } = {}) {
   });
 }
 
+/** The table in one sentence: who is at the edge of its own year, from the majors' rows. 5% of the year's range counts as the edge. */
+export function perfLead(data) {
+  const M = (data?.rows ?? []).filter(r => r.group === 'major' && fin(r.pos52)), W = { EUR: 'the euro', GBP: 'the pound', AUD: 'the Australian dollar', NZD: 'the New Zealand dollar', JPY: 'the yen', CAD: 'the Canadian dollar', CHF: 'the franc' }; if (M.length < 5) return '';
+  const own = r => (r.name.startsWith('USD') ? [r.name.slice(3), 1 - r.pos52] : [r.name.slice(0, 3), r.pos52]), xs = M.map(own), lo = xs.filter(x => x[1] <= 0.05).map(x => W[x[0]]), hi = xs.filter(x => x[1] >= 0.95).map(x => W[x[0]]), l = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+  const t = [lo.length ? `${l(lo)} ${lo.length > 1 ? 'are' : 'is'} at or near the lowest of the past year against the dollar` : '', hi.length ? `${l(hi)} ${hi.length > 1 ? 'are' : 'is'} at or near the highest of the past year against it` : ''].filter(Boolean).join('; '), d = data.lastClose ? ` (close of ${dayLabel(data.lastClose)})` : '';
+  return t ? `${t[0].toUpperCase()}${t.slice(1)}${d}.` : `No major currency is at the edge of its past year against the dollar${d}.`;
+}
 /** The small 1y range bar: a track with a tick where the last close sits between the year's low and high. */
 export function rangeBar(r) {
   if (!fin(r?.pos52)) return '<span class="muted">–</span>';

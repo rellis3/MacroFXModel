@@ -89,3 +89,8 @@ ok(Q.lines.every(l => !/O-H|O-L|Close[+-]|Proj [HL]|\(Lo\+HL\)/.test(l.label)), 
 }
 ok(cleanSymbol('eur/usd', w => w === 'EURUSD') === 'EURUSD' && cleanSymbol('zzz', () => false) === null, 'symbols');
 console.log(`kchartCore: ${n} checks OK`);
+{ // shut: the last session's own lines, and the day in one line (2 Jan 2027: "the forecast lines are not ready" over a finished Thursday)
+  const { shutCard, dayLineText } = await import('./kchartCore.js'), A = (await import('node:assert/strict')).default, q = { oh_p50: 0.2, oh_p75: 0.4, oh_p90: 0.5, ol_p50: 0.2, ol_p75: 0.4, ol_p90: 0.5, hl_p50: 0.48 }, ans = { ok: true, days: { '2026-12-31': q } };
+  const c = shutCard(ans, 'EURUSD', '2026-12-31', 1.05972); A.equal(c.levels.date, '2026-12-31'); A.ok(Math.abs(c.levels.down.p90 - 1.05972 * 0.995) < 1e-9); A.equal(shutCard(ans, 'EURUSD', '2026-12-30', 1.06), null); A.equal(shutCard(null, 'EURUSD', '2026-12-31', 1), null);
+  A.equal(dayLineText('EUR/USD', { chgPct: -0.538, nowU: -2.58, hi: 1.061, lo: 1.05366 }, { day: 'Thursday', card: c }), 'Thursday: EUR/USD fell 0.54%, 2.6 times its usual move. It went further down than on nine days in ten.'); A.equal(dayLineText('X', {}), '');
+}

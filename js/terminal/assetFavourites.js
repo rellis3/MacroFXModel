@@ -65,7 +65,8 @@ export function mountAssetFavourites({ win = globalThis } = {}) {
     fav, SURFACE,
     enabled: () => win.deskSurfaceOn?.(SURFACE) ?? true,
     starHtml: (inst, label) => (api.enabled() ? cardStarHtml(inst, fav.has(inst), label) : ''),
-    pillHtml: cards => (api.enabled() ? pillHtml(countShown(fav, cards), filterOn(fav, cards)) : ''),
+    // no button until something is starred: an empty filter did nothing when pressed (panel review, 1 Jan 2027)
+    pillHtml: cards => (!api.enabled() ? '' : !fav.count ? '<span class="muted" data-surface="panel.asset.favourites" style="font-size:12px">\u2606 on a card pins it here</span>' : pillHtml(countShown(fav, cards), filterOn(fav, cards))),
     toolsHtml: () => (api.enabled() ? toolsRowHtml(fav) : ''),
     filter: (entries, cards) => (api.enabled() ? applyFilter(entries, fav, cards) : entries),
     on: cards => api.enabled() && filterOn(fav, cards),

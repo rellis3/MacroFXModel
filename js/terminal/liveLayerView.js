@@ -149,12 +149,13 @@ export function priceReadHtml(pr, { closed = false } = {}) {
 }
 
 // ── small live figures inside the existing boards, updated in place ───────────────────────────────────────────────────────────────────
-const emInner = id => { const p = LL.payload?.em?.pairs?.[id]; return p && fin(p.chgLive) ? `<span class="ll-live" title="live ${fin(p.live) ? +(+p.live).toFixed(4) : p.live} against the last daily close ${fin(p.ref) ? +(+p.ref).toFixed(4) : p.ref}${LL.payload.closed ? '; market closed' : ''}"><i class="ll-pulse"></i>${sg(p.chgLive, 2)}% live</span>` : ''; };
+// shut: the live price IS the close it is set against, so the chip said "0.00% live" beside a market that had moved 1% that day (panel review, 1 Jan 2027)
+const emInner = id => { if (LL.payload?.closed) return ''; const p = LL.payload?.em?.pairs?.[id]; return p && fin(p.chgLive) ? `<span class="ll-live" title="live ${fin(p.live) ? +(+p.live).toFixed(4) : p.live} against the last daily close ${fin(p.ref) ? +(+p.ref).toFixed(4) : p.ref}${LL.payload.closed ? '; market closed' : ''}"><i class="ll-pulse"></i>${sg(p.chgLive, 2)}% live</span>` : ''; };
 export const liveEmCell = id => `<td class="n mono" data-lv="em:${esc(id)}">${emInner(id)}</td>`;
 const WM = { spx: 'SPX', nq: 'NQ', r2k: 'RUT' };
 const px1 = v => (fin(v) ? (+v).toLocaleString('en-GB', { maximumFractionDigits: 1 }) : '–');
 const wmInner = key => {
-  const ix = LL.payload?.indices; if (!ix?.ok) return '';
+  const ix = LL.payload?.indices; if (!ix?.ok || LL.payload.closed) return '';
   if (key === 'smallVsBig') { const a = ix.rows?.RUT?.chgPct, b = ix.rows?.NQ?.chgPct; return fin(a) && fin(b) ? `<span class="ll-live" title="Russell 2000 minus Nasdaq, each index's move since the start of the London day. The number above is the same gap over 20 sessions of daily closes."><i class="ll-pulse"></i>${sg(a - b, 2)}pp live, since 00:00 London</span>` : ''; }
   // the live price beside its move, against the close it is measured from, so it is not read against the tile's older close (review 2026-11-27)
   const r = ix.rows?.[WM[key]]; return r && fin(r.chgPct) ? `<span class="ll-live ${tone(r.chgPct)}" title="live ${px1(r.live)} against ${px1(r.ref)}, the price ${esc(sinceWord(r.refDate).replace(/^since /, 'at '))}: the start of the London day, as on the price tape. The World monitor's 1D is a different measure: one New York close against the one before"><i class="ll-pulse"></i>live ${fin(r.live) ? `${(+r.live).toLocaleString('en-GB', { maximumFractionDigits: 1 })}, ` : ''}${sg(r.chgPct, 2)}% ${esc(sinceWord(r.refDate).replace(/ on \d+ \w+$/, ''))}</span>` : '';

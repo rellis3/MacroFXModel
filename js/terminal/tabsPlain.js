@@ -92,7 +92,8 @@ export const readHtml = i => { const rows = (newsSay(i)?.rows ?? []).filter(r =>
   return `${rows.length ? sayHtml({ rows }, 'What the Overview leaves out') : ''}<p class="muted" style="margin:0 0 12px;font-size:13px">What moved and why is on the <a href="#overview">Overview ›</a>. Here: the evidence, and the checks traders run on a move.</p>`; };
 
 // ── INSIGHT: what is out of the ordinary, why it matters, and that the rest is normal ──
-const HOT = 0.9, YIELDS = { us2y: '2-year', us5y: '5-year', us10y: '10-year', us30y: '30-year' };
+// the same line the board under it calls hot (unusualView.js, the 95th percentile): the card counted from the 90th, so the two gave different numbers of unusual markets
+const HOT = 0.95, YIELDS = { us2y: '2-year', us5y: '5-year', us10y: '10-year', us30y: '30-year' };
 const NM = { ccc: 'the extra yield on the riskiest company debt', hy: 'the extra yield on risky company debt', ig: 'the extra yield on safer company debt', oil: 'oil', brent: 'oil', dxyIce: 'the dollar index', dxy: 'the dollar index', vix: 'the VIX fear gauge', gvz: 'the price of gold options', ovx: 'the price of oil options', rvx: 'the price of options on small US companies', move: 'the price of bond options', bei: 'the inflation rate US bond buyers expect', skew: 'the price of insurance against a crash', btc: 'bitcoin' };
 const WHY = { ccc: 1, hy: 1, ig: 1 };
 /** rank = unusualCore.js rankBundle(). -> { rows } or null. */
@@ -117,15 +118,18 @@ export const unusualSayHtml = rank => sayHtml(unusualSay(rank), 'What is unusual
 
 // ── MONITOR: the reader's own list ──
 /** rs = monitorCore.js buildRows() names in order; live = /api/market-live .markets. -> { rows } or null. */
-export function monitorSay(insts, live) {
+export function monitorSay(insts, live, us2y = null) {
   const xs = (insts ?? []).map(id => ({ id, n: instLabel(id), ...(live?.[id] ?? {}) })).filter(x => fin(x.nowU) && fin(x.chgPct)); if (xs.length < 2) return null;
   const by = [...xs].sort((a, b) => Math.abs(b.nowU) - Math.abs(a.nowU)), big = by.filter(x => Math.abs(x.nowU) >= 1), one = x => `${x.n} (${sg(x.chgPct)})`, out = [];
   out.push({ k: 'Moving most', text: big.length ? `${cap(list(big.slice(0, 3).map(one)))} ${big.length > 1 ? 'have' : 'has'} moved further from today's open than on a normal day.${big.length > 3 ? ` So have ${big.length - 3} more on this list.` : ''}` : `Nothing on this list has moved further than on a normal day. The furthest is ${one(by[0])}.` });
+  // seven dollar pairs that moved one way are one story, not seven (panel review, 1 Jan 2027)
+  const usd = xs.filter(x => /^(USD[A-Z]{3}|[A-Z]{3}USD)$/.test(x.id) && x.id !== 'BTCUSD' && Math.abs(x.chgPct) >= 0.05).map(x => (x.id.startsWith('USD') ? x.chgPct : -x.chgPct)), up = usd.filter(v => v > 0).length, n = Math.max(up, usd.length - up);
+  if (usd.length >= 3 && n / usd.length >= 0.75) out.push({ k: 'One story', text: `${n === usd.length ? `All ${n}` : `${n} of the ${usd.length}`} dollar pairs here are the same move: the dollar ${up === n ? 'up' : 'down'}.${fin(us2y) && Math.abs(us2y) >= 5 && Math.sign(us2y) === (up === n ? 1 : -1) ? ` The US 2-year yield ${us2y > 0 ? 'rose' : 'fell'} ${(Math.abs(us2y) / 100).toFixed(2)} points that day, which usually ${us2y > 0 ? 'lifts' : 'weighs on'} the dollar.` : ''}` });
   const u = xs.filter(x => fin(x.rangeUsed)).sort((a, b) => b.rangeUsed - a.rangeUsed);
   if (u.length >= 2) { const full = u.filter(x => x.rangeUsed >= 1); out.push({ k: 'Room left', text: full.length ? `${cap(list(full.slice(0, 4).map(x => x.n)))}${full.length > 4 ? ` and ${full.length - 4} more` : ''} ${full.length > 1 ? 'have' : 'has'} already had a normal day's range, high to low. ${full.length === u.length ? '' : `${u.at(-1).n} has used the least.`}`.trim() : `None has used up a normal day's range yet. ${u[0].n} has used the most (${Math.round(u[0].rangeUsed * 100)}%) and ${u.at(-1).n} the least (${Math.round(u.at(-1).rangeUsed * 100)}%).` }); }
   return { rows: out };
 }
-export const monitorSayHtml = (insts, live) => sayHtml(monitorSay(insts, live), 'Your list in short');
+export const monitorSayHtml = (insts, live, us2y = null) => sayHtml(monitorSay(insts, live, us2y), 'Your list in short');
 
 // ── ANALYTICS, THE DESK'S RECORD ──
 /** hist = /api/desk-history. The same days and sums as the chart under it (trackChart): counted days when there are any. */
