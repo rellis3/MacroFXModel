@@ -23281,6 +23281,12 @@ async function _buildDataHealth() {
   out.counts = out.rows.reduce((o, r) => ({ ...o, [r.state]: (o[r.state] ?? 0) + 1 }), {}); out.needsEyes = out.rows.filter(r => ['dead', 'stale', 'lagging'].includes(r.state)).length;
   if (out.needsEyes) out.summary = `${out.needsEyes} of ${out.rows.length} need eyes`; if (out.worst === 'fresh' || out.worst === 'unknown') out.worst = out.counts.lagging ? 'lagging' : out.worst;
   _fwTries = _fwSettled(_fwTries, out.rows);
+  // the newest date INSIDE each main series, graded on its publisher's own calendar (js/core/publisherDates.js, 2027-01-02): a copy saved today can hold a curve that stops on 25 December
+  try {
+    const PD = await import('./js/core/publisherDates.js'), [y2, iy, jgb, boe, credit, fund] = await Promise.all(['core/yield-2y', 'intl-yields', 'jgb-curve', 'cb-path/boe', 'credit-board', 'funding-read?spark=0'].map(_coreLocal)), of = id => out.rows.find(r => r.id === id)?.last ?? null;
+    const dx = _drillBundle.data?.series?.dxy, dd = _drillBundle.data?.dates ?? []; let dollar = null; for (let i = (dx?.length ?? 0) - 1; i >= 0; i--) if (dx[i] != null) { dollar = dd[i]; break; }
+    out.inside = PD.gradeAll(PD.seriesRows({ y2, iy, jgb, boe, credit, fund, mpt: of('mpt'), crack: of('crack'), dollar }), Date.now());
+  } catch (e) { console.warn('[data-health] inside dates:', e.message); out.inside = null; }
   const gbpSrc = out.rows.some(r => r.id === 'boePath' && r.state !== 'fresh') ? (await _coreCbpStore().catch(() => null))?.data?.banks?.GBP?.source : null;
   out.rows = _fwNotes(out.rows, _fwTries, gbpSrc?.laptop ? { boePath: `interest rate futures of ${String(gbpSrc.asOf ?? '').slice(0, 10)}` } : {});
   _dataHealthCache = { at: Date.now(), data: out };
