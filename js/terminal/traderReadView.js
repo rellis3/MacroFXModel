@@ -232,13 +232,15 @@ function draw() {
   const A = computeAll(), { idea, win } = A; LAST_DAY = A.ft?.day ?? null;
   if (!Object.values(A.stories.byWin).some(Boolean) && !Object.values(A.links).some(l => l?.length)) { root.innerHTML = `<div class="card"><p class="muted">The chain data did not load, so there is nothing to read.</p></div>`; return; }
   const q8 = A.checks.find(q => q.n === 8);
+  // the day's widest gap, from Chain: a story of two yields moving together must not hide the two markets that came apart
+  const apart = (t => (t ? `<p style="margin:8px 0 10px;padding-left:12px;border-left:3px solid var(--gold)">${h(t)} <a href="#today">Chain ›</a></p>` : ''))(win === 20 || win === 5 ? '' : apartSay(S.stats, globalThis.deskStoryInputs?.()?.drivers));
   const shift = A.stories.shifted ? `<span class="chip gold" title="The story on the shortest window differs from the 20-day story">today's story differs from the month's</span>` : '';
   root.innerHTML = `<div data-lnk="read"></div><div class="card glow">
 <div class="tt-head"><span class="lbl">Do two linked markets tell one story?</span><span class="r" style="margin-left:auto">${shift}</span></div>
 ${stripHtml(A.stories, win, A.links)}
-${!idea ? `<h2 class="tr-headline">No linked pair stands out ${h(winWord(win))}</h2><p class="muted">One market alone can still be moving a lot. This page looks for two linked markets that both made an unusual move, bigger than ${Math.round(TR.STORY_MIN * 100)}% of their own past moves.</p>${(t => (t ? `<p style="margin:8px 0 0;padding-left:12px;border-left:3px solid var(--gold)">${h(t)} <a href="#today">Chain ›</a></p>` : ''))(win === 20 || win === 5 ? '' : apartSay(S.stats, globalThis.deskStoryInputs?.()?.drivers))}</div>` : `<h2 class="tr-headline">${h(idea.headline)}</h2>
+${!idea ? `<h2 class="tr-headline">No linked pair stands out ${h(winWord(win))}</h2><p class="muted">One market alone can still be moving a lot. This page looks for two linked markets that both made an unusual move, bigger than ${Math.round(TR.STORY_MIN * 100)}% of their own past moves.</p>${apart}</div>` : `<h2 class="tr-headline">${h(idea.headline)}</h2>
 <div class="muted">${h(idea.pattern ? 'These two usually move together and did not this time.' : 'These two moved together the usual way.')} ${idea.end ? `Both measured to the close of ${h(dm(idea.end))}, the last day both have printed. ` : ''}${idea.pctl ? `The quieter of the two moved more than on ${idea.pctl}% of its own windows this long.` : `Strength ${idea.strength}× its usual wobble, ${h(winWord(win))}.`} Moving together is not proof that one drove the other.</div>
-<div class="tr-path">${pathSvg(idea, win)}</div>
+${apart}<div class="tr-path">${pathSvg(idea, win)}</div>
 <div class="tr-q0"><b style="color:var(--tx2)">Does it matter on your timeframe?</b> ${h(idea.q0?.body ?? '')}</div></div>
 <div class="sec tt-sec"><h2>The eight questions</h2><span class="lbl">tap a question for the full answer · ● holds · ◐ watch · ✕ broken · ○ no data</span></div>
 ${questionsHtml(A.checks)}`}
