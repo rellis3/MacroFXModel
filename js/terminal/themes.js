@@ -129,7 +129,8 @@ export const THEMES = [
     login: { btnBg: 'linear-gradient(90deg,#b4a8ff,#9e90ff)', btnFg: '#000000', brandMid: '#ffe9a8' },
     swatch: ['#000000', '#141414', '#b4a8ff', '#00ff9c', '#ff7088'] },
 
-  { id: 'colourblind', label: 'Colour-blind safe', note: 'Blue for up, orange for down: they differ in brightness as well as hue.',
+  // names: what this theme's up, down and information colours are called, for the text under the pictures (js/terminal/colourWords.js)
+  { id: 'colourblind', label: 'Colour-blind safe', note: 'Blue for up, orange for down: they differ in brightness as well as hue.', names: { green: 'blue', red: 'orange', blue: 'violet' },
     tokens: {
       ...DEFAULT,
       up: '#8ee0ff', dn: '#e8590c', uprgb: '142,224,255', dnrgb: '232,89,12',

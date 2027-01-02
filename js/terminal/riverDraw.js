@@ -17,6 +17,10 @@ export const KEY = 'threads = past days, the ones most like today drawn most oft
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const hhmm = slot => `${String(Math.floor(slot * SLOT_MIN / 60)).padStart(2, '0')}:${String(slot * SLOT_MIN % 60).padStart(2, '0')}`;
 
+/** The longest of these that fits the width, or the shortest: on a phone the chart's title ran off the side (2 Jan 2027). */
+export function fitText(ctx, options, width) { return options.find(t => (ctx.measureText?.(t)?.width ?? 0) <= width) ?? options.at(-1); }
+/** 1st, 2nd, 3rd, 11th. */
+const ordinal = v => { const n = Math.round(v), t = n % 100; return `${n}${t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`; };
 /** Price formatting by magnitude (FX 5 places, JPY 3, indices/gold 1-2). */
 export function fmtPrice(v, ref = v) {
   const a = Math.abs(ref);
@@ -72,8 +76,12 @@ export function riverPlain(d, now = Date.now(), { at = null } = {}) {
   const c = d?.ok ? d.close : null; if (!c || c.length !== 5 || !c.every(fin)) return null;
   const p = v => fmtPrice(v, d.price), hrs = Math.round((SLOTS - d.k) * SLOT_MIN / 60), half = (c[3] - c[1]) / 2 / d.price * 100;
   if (!at && !d.lastSession && (d.k >= SLOTS || sessionOver(d, now))) return `${d.inst}: today is over.`;
+  // a finished session opens on what happened: where it closed inside the bands drawn that morning (panel review, 1 Jan 2027: "within 0.20% of here", where here was the 07:00 price, not the last one)
+  const end = d.lastSession ? d.past?.C?.filter(fin).at(-1) : null;
+  if (fin(end) && d.done > d.k) { const wd = /^\d{4}-\d{2}-\d{2}$/.test(d.date ?? '') ? new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }) : 'The session', lo = end < c[2], out = end < c[0] || end > c[4], mid = end >= c[1] && end <= c[3];
+    return `${wd} finished at ${p(end)}, ${out ? `${lo ? 'below' : 'above'} the nine-in-ten band: an unusually big day` : mid ? 'inside the middle half of days like it: an ordinary day' : `inside the nine-in-ten band, near its ${lo ? 'bottom' : 'top'}: a fairly big day`}. At the 07:00 price of ${p(d.price)}, nine in ten such days finished between ${p(c[0])} and ${p(c[4])}.`; }
   const lead = d.lastSession ? 'Markets are closed; this is the last session, replayed.' : at ? `As it stood at ${at}.` : `About ${hrs} hour${hrs === 1 ? '' : 's'} of the day left.`;
-  return `${lead} Days like this one usually finish${d.lastSession || at ? 'ed' : ''} within about ${half.toFixed(2)}% of here: half of them between ${p(c[1])} and ${p(c[3])}, and nine in ten between ${p(c[0])} and ${p(c[4])}. A price outside those would make this an unusually big day.`;
+  return `${lead} Days like this one usually finish${d.lastSession || at ? 'ed' : ''} within about ${half.toFixed(2)}% of ${d.lastSession || at ? `the price then, ${p(d.price)}` : 'here'}: half of them between ${p(c[1])} and ${p(c[3])}, and nine in ten between ${p(c[0])} and ${p(c[4])}. A price outside those would make this an unusually big day.`;
 }
 
 /** The prices typed into the Levels box, in words: how many of the sessions reached each one from here. */
@@ -226,7 +234,7 @@ export function drawRiver(ctx, box, d, opts = {}) {
     if (n > k && full[n - 1] != null) { ctx.fillStyle = C.tx; ctx.beginPath(); ctx.arc(X(n), Y(full[n - 1]), compact ? 3 : 4, 0, 6.2832); ctx.fill(); }
     if (rp.d.closed && n >= full.length && full.length) {
       pct = closePercentile(d.close, full[full.length - 1]);
-      if (pct != null) { ctx.font = `600 ${fs + 2}px ui-monospace,monospace`; ctx.textAlign = 'right'; ctx.fillStyle = C.tx; ctx.fillText(`finished at the ${Math.round(pct)}th percentile of the ${hhmm(k)} river`, right, top + fs * 1.6); }
+      if (pct != null) { ctx.font = `600 ${fs + 2}px ui-monospace,monospace`; ctx.textAlign = 'right'; ctx.fillStyle = C.tx; ctx.fillText(fitText(ctx, [`finished at the ${ordinal(pct)} percentile of the ${hhmm(k)} river`, `finished at the ${ordinal(pct)} percentile`, `${ordinal(pct)} percentile`], right - left), right, top + fs * 1.6); }
     }
   }
   // NOW
@@ -242,9 +250,10 @@ export function drawRiver(ctx, box, d, opts = {}) {
   // title and key
   if (opts.title !== false) {
     ctx.globalAlpha = fade; ctx.textAlign = 'left'; ctx.fillStyle = C.tx; ctx.font = `600 ${fs + 3}px ui-monospace,monospace`;
-    ctx.fillText(`${d.inst} · ${rp ? `the ${hhmm(k)} river and the real day` : 'the rest of today'}`, left, box.y + fs * 1.1);
+    ctx.fillText(fitText(ctx, [`${d.inst} · ${rp ? `the ${hhmm(k)} river and the real day` : 'the rest of today'}`, `${d.inst} · ${rp ? `${hhmm(k)} and the real day` : 'rest of today'}`], box.x + box.w - left), left, box.y + fs * 1.1);
     ctx.font = `${fs}px ui-monospace,monospace`; ctx.fillStyle = C.tx2;
-    ctx.fillText(`${d.library?.used ?? '?'} past sessions · effective ${Math.round(d.ess ?? 0)} · ${d.tag && d.tag !== 'none' ? `${d.tag === 'us_t1' ? 'US tier-1 release day' : 'high-impact release day'} · ` : ''}${d.library?.dev ? 'DEV LIBRARY · ' : ''}live record being scored, no verdict yet`, left, box.y + fs * 2.3);
+    const sub = [`${d.library?.used ?? '?'} past sessions`, `effective ${Math.round(d.ess ?? 0)}`, ...(d.tag && d.tag !== 'none' ? [d.tag === 'us_t1' ? 'US tier-1 release day' : 'high-impact release day'] : []), ...(d.library?.dev ? ['DEV LIBRARY'] : []), 'live record being scored, no verdict yet'];
+    ctx.fillText(fitText(ctx, [sub.join(' · '), [sub[0], ...sub.slice(2, -1), 'no verdict yet'].join(' · '), 'no verdict yet'], box.x + box.w - left), left, box.y + fs * 2.3);
   }
   if (!compact) { ctx.globalAlpha = fade * 0.75; ctx.fillStyle = C.tx2; ctx.font = `${fs - 1}px ui-monospace,monospace`; ctx.textAlign = 'left'; ctx.fillText(KEY, left, box.y + box.h - fs * 0.8); }
   ctx.restore();

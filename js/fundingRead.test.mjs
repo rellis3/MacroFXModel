@@ -90,3 +90,8 @@ assert.equal(fundingCalendar('nope'), null);
   assert.equal(buildPlumbingRead({}), null);
 }
 console.log('fundingRead: all passed');
+{
+  // the emergency tap is a row of the table, and never a flag
+  const d = Array.from({ length: 30 }, (_, i) => ({ date: new Date(Date.UTC(2026, 11, 2 + i)).toISOString().slice(0, 10), value: i === 29 ? 20 : 0 })), x = buildFundingRead({ srf: d }); const s = x.items.find(i => i.id === 'srf');
+  assert.equal(s.state, 'in use'); assert.equal(x.flags.includes('srf'), false);
+}

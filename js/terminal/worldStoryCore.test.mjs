@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { world, why, pickHeadlines, worldHtml, whyHtml } from './worldStoryCore.js';
+import { world, why, pickHeadlines, worldHtml, whyHtml, tariffOn, withOfficial, bondsToday, hourHead } from './worldStoryCore.js';
 
 const now = Date.parse('2026-12-30T12:30:00Z');
 const rr = (d5, d20, age = 1) => ({ data: { ccys: { EUR: { gap: { ok: true, bp: -182, date: '2026-12-29', ageBd: age, chg: { d5: { bp: d5 }, d20: { bp: d20 } } } }, USD: { y2: { ageBd: 1, chg: { d5: { bp: 0 }, d20: { bp: 11 } } } } } } });
@@ -45,4 +45,29 @@ test('a headline whose price is nowhere near the market is not offered as the ne
   assert.equal(levelOff('New Zealand Dollar softens below 0.6500 after China PMI data', 'NZD', live), true);
   for (const [t, c] of [['Euro falls below 1.0600', 'EUR'], ['EUR/GBP slips to 0.8340', 'EUR'], ['Yen holds near 162.40', 'JPY'], ['Euro inflation slows to 1.75% in the year', 'EUR'], ['Kiwi slides', 'NZD']]) assert.equal(levelOff(t, c, live), false, t);
   assert.equal(levelOff('Kiwi below 0.6500', 'NZD', null), false);
+});
+test('a US tariff on a country belongs to that country\'s currency, and an old or unclear one is left out', () => {
+  const now = Date.parse('2026-12-31T21:00:00Z'), it = (title, h = 5) => ({ items: [{ src: 'White House', ccy: 'USD', title, ms: now - h * 36e5 }] }), up = it('Action to Bolster the Auto Sector By Increasing Tariffs on Canadian Passenger Vehicles');
+  assert.equal(tariffOn(up, 'CAD', now)?.up, true); assert.equal(tariffOn(up, 'JPY', now), null); assert.equal(tariffOn(it('Reducing Tariffs on Japanese Cars'), 'JPY', now)?.up, false); assert.equal(tariffOn(it('Increasing Tariffs on Canadian Steel', 60), 'CAD', now), null); assert.equal(tariffOn(it('Remarks on Tariffs and Canada'), 'CAD', now), null);
+});
+test('the official US yield replaces the estimate only on its own day, and a gap between two countries stays on futures', () => {
+  const now = Date.parse('2026-12-31T22:00:00Z'), b = { today: { ZT: { bp: 12.3, at: now }, FGBS: { bp: 2, at: now } } }, rr = d => ({ data: { ccys: { USD: { y2: { official: true, chg: { d1: { bp: 15, toDate: d } } } } } } });
+  const w = withOfficial(b, rr('2026-12-31'), now); assert.equal(bondsToday(w, 'USD').bp, 15); assert.equal(bondsToday(w, 'USD').official, true); assert.ok(Math.abs(bondsToday(w, 'EUR', 'USD').bp + 10.3) < 1e-9); assert.equal(bondsToday(withOfficial(b, rr('2026-12-30'), now), 'USD').bp, 12.3);
+  // no future held: the official move stands in for its own day only
+  assert.equal(bondsToday(withOfficial({ today: {} }, rr('2026-12-31'), now), 'USD').bp, 15); assert.equal(bondsToday(withOfficial(null, rr('2026-12-30'), now), 'USD'), null); assert.equal(bondsToday(withOfficial({ today: { FGBS: { bp: 2, at: now } } }, rr('2026-12-31'), now), 'EUR', 'USD'), null);
+});
+test('the headline beside the hour a currency moved is taken by time, its own first, then a world story, and a frozen one stays', () => {
+  const from = Date.parse('2026-12-31T07:00:00Z'), hour = { from, to: from + 36e5 }, h = (title, min, o = {}) => ({ id: title.slice(0, 12), title, ms: from + min * 6e4, tier: 3, source: 'Finnhub/Reuters', ...o });
+  const tankers = h('Iran says seven tankers caught fire after hitting naval mines in Hormuz - Reuters', 13), honours = h('Wallace and Gromit creator and F1 champion star in UK New Year honours - Reuters', 11, { touches: ['GBP'] });
+  // a world story with a cause in it is offered, marked as one; a story with none is not; one from another hour is not
+  const w = hourHead(hour, 'USD', [honours, tankers, h('Oil prices surge on Iran worries', 200, { tier: 1 })], { dir: 1 }); assert.equal(w.kind, 'world'); assert.equal(w.src, 'Reuters'); assert.match(w.title, /^Iran says seven tankers.*Hormuz$/);
+  assert.equal(hourHead(hour, 'USD', [honours], { dir: 1 }), null);
+  // the currency's own headline comes before a world story; one led by another currency is never this one's
+  const own = h('US Dollar jumps as Fed official warns on inflation', 40, { tier: 2 }), euro = h('Euro steadies as ECB says rates are on hold', 20, { tier: 2 });
+  assert.equal(hourHead(hour, 'USD', [tankers, own, euro], { dir: 1 }).kind, 'own'); assert.equal(hourHead(hour, 'NZD', [euro], { dir: -1 }), null);
+  // a note read the other way to the move is passed over
+  assert.equal(hourHead(hour, 'USD', [h('Fed says cuts are coming', 5, { tier: 1, read: { tier: 1, impact: { USD: -2 } } })], { dir: 1 }), null);
+  // once frozen for this currency and hour it stays, whatever better-looking headline arrives; a pin for another hour does not count
+  const held = hourHead(hour, 'USD', [{ ...tankers, pin: { USD: from } }, own], { dir: 1 }); assert.equal(held.held, true); assert.match(held.title, /^Iran/);
+  assert.equal(hourHead(hour, 'USD', [{ ...tankers, pin: { USD: from - 36e5 } }, own], { dir: 1 }).kind, 'own');
 });

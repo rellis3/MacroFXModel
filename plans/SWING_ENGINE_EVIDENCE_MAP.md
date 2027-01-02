@@ -69,3 +69,12 @@ indices nothing; CONTEXT: dollar 20d → metals (against), breakevens → oil/co
   entry earns +0.022-0.030 sigma/day held; exit choice within ±0.011. Exits only cut losses on losing entries.
 - Held-out: dollar 20d → platinum and 3-month 2y → Brent/natgas VALIDATED (thin, t ≈ 2.5); breakevens → energy
   UNDERPOWERED.
+
+## Update 2027-01-02 — trade geometry on the book's own calls (`swing-geometry-test`)
+
+- Entry zone (0.5σ limit), range target (1σ × √hold), trailing stop over 2 × hold, the entry + target + kill set, and vol or confidence
+  sizing, each applied to the swing book's replayed calls (FX headline 2023-26, after 0.03σ + financing, honest bar order, coin-flip twin):
+  **UNDERPOWERED on every fresh arm** (changes −0.036 to +0.016σ a call; MDE 0.13-0.20σ vs a 0.03σ bar). Kill rule CONTEXT. Sizing changes
+  nothing visible. Geometry does not rescue a lean that is ≈ 0 after costs.
+- Candidate for a new prereg (not a result): a 1σ × √hold range target on US index calls, 2023-26 +0.132σ [+0.107, +0.160], twin p 0.003,
+  same sign 2010-19; the book still loses on those calls with it.

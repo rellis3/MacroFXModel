@@ -14,7 +14,9 @@ export const FILE_KIND = 'desk-workspace';
 
 /** The tab section a panel lives in (its home): panel.ov.* is on Overview, panel.macro.* on Macro, and so on. null when unknown. */
 const HOME = { ov: 'overview', ccy: 'ccy', asset: 'assets', ana: 'ana', charts: 'charts', changed: 'changed', corr: 'corr', macro: 'macro', pair: 'pair', deep: 'deep', replay: 'replay' };
-export const homeSection = id => HOME[String(id).split('.')[1]] ?? null;
+/** Panels drawn on another tab than their name says. */
+const MOVED_HOME = { 'panel.ov.priceread': 'ccy' };
+export const homeSection = id => MOVED_HOME[id] ?? HOME[String(id).split('.')[1]] ?? null;
 
 /** Every panel surface a tile may show: id -> its registry row. A panel with no home section is not a tile: the Insight boards (panel.insight.*) sit behind their own pills and draw only when their pill is open, and the saved-searches bar belongs to the News tab. */
 // A control is not a panel either: the Analytics section pills (panel.ana.pills) switch sections, they show nothing on their own (review 2026-11-27).
@@ -134,8 +136,8 @@ export const snap = (px, cell) => (cell > 0 ? Math.round(px / cell) : 0);
 // ── the built-in starters ──
 const S = (name, note, list) => ({ name, note, starter: true, tiles: resolve(list.map(([id, x, y, w, h]) => ({ id, x, y, w, h }))) });
 export const STARTERS = [
-  S('Morning', 'The day\'s book, who is strong, the risk state and what is released today.', [
-    ['panel.ov.book', 0, 0, 8, 10], ['panel.ov.riskstate', 8, 0, 4, 10], ['panel.ov.ccystrength', 0, 10, 6, 10], ['panel.ov.priceread', 6, 10, 6, 10], ['panel.ov.releases', 0, 20, 12, 9]]),
+  S('Morning', 'The day\'s book, who is strong, the risk state, whether a bigger day is likely and what is released today.', [
+    ['panel.ov.book', 0, 0, 8, 10], ['panel.ov.riskstate', 8, 0, 4, 10], ['panel.ov.ccystrength', 0, 10, 6, 10], ['panel.ov.sizesignals', 6, 10, 6, 10], ['panel.ov.releases', 0, 20, 12, 9]]),
   S('Rates', 'The Fed path, the curve, global yields and the rate gaps between currencies.', [
     ['panel.macro.fedyields', 0, 0, 12, 13], ['panel.macro.curve', 0, 13, 6, 11], ['panel.macro.globalyields', 6, 13, 6, 11], ['panel.macro.ratediff', 0, 24, 6, 9], ['panel.macro.termprem', 6, 24, 6, 9]]),
   S('Event day', 'The FOMC clock, today\'s releases, the live market layer, vol against its forecast and the fear gauges.', [

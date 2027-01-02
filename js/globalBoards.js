@@ -14,6 +14,7 @@
  *
  * Pure. Tested in js/globalBoards.test.mjs against saved responses in tests/fixtures/global_boards/.
  */
+import { withAndWithout, linkWithout } from './core/dayShock.js';
 export const G8 = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
 // the market's quoting order: the earlier currency is the base
 const ORDER = ['EUR', 'GBP', 'AUD', 'NZD', 'USD', 'CAD', 'CHF', 'JPY'];
@@ -22,6 +23,15 @@ const r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
 const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, a.length - 1)); };
 
+/**
+ * Copper with and without its one-day shocks (js/core/dayShock.js). points = { copper, ratio (copper over gold), AUD, NZD }, each [{ date, value }]; shocks = /api/core/day-drivers data.shocks.COPPER.
+ * -> { shock, copper, ratio (each d20 and d60), links: { AUD, NZD } }, or null when no shock day is held. It never changes a figure: it prints a second one beside it.
+ */
+export function copperSplit(points, shocks) {
+  if (!shocks?.length || !points?.copper?.length) return null;
+  const links = Object.fromEntries(['AUD', 'NZD'].filter(c => points[c]?.length).map(c => [c, linkWithout(points.copper, points[c], shocks)]));
+  return { shock: shocks[0], copper: withAndWithout(points.copper, shocks), ratio: points.ratio?.length ? withAndWithout(points.ratio, shocks) : null, links };
+}
 /** CSV with quoted fields → rows of strings. */
 export function csvRows(text) {
   const rows = [], s = String(text ?? '').replace(/^﻿/, '');

@@ -7,6 +7,7 @@ import { nyFivePm, sessionBounds, sessionDateAt, pickSession, sessionMove, pathO
 import { shiftDate } from './fxPerfCore.js';
 import { movedWhyHtml } from './movedWhyView.js';
 import './callOfRecord.js';
+import { setLeans } from './leansOff.js'; setLeans(true); /* the leans are off the main pages since 2027-01-01 (leansOff.js); this file checks they still work when switched on, and leansOff.test.mjs checks them off */
 const { callOf } = globalThis.callOfRecord;
 
 // weekday series ending on `end`; a deterministic wiggle of +-0.3% a day, then `last` as the final close
@@ -235,13 +236,13 @@ test('a quiet day says so: movers under z 1 are not ranked as news, pending yiel
   assert.ok(!/class="mw-row/.test(open), 'no mover is listed up front on a quiet day');
   assert.match(q, /Show all 3/); assert.equal((q.match(/class="mw-row mw-ord"/g) ?? []).length, 3, 'they are all still there behind "show all"');
   assert.ok(!/no UK 2y print/.test(q), 'the pending-yields line is not printed on the row');
-  assert.match(q, /official government yields for today come out tonight/);
+  assert.match(q, /some countries have not published their official yield for that day yet/);
   assert.match(q, /no cause it reacted to: 1 item printed that session and the market did not move on it/);
   assert.ok(!/AUD Housing Credit/.test(q), 'the short form does not list what drew no reaction');
   // a day with real movers: they lead, the ordinary ones wait behind "show all", and the long form keeps everything under a divider
   const busy = { ...quiet, unusual: 2, movers: [mk('EURUSD', -2.4, { causes: [real, flat] }), mk('GOLD', 1.3), ...quiet.movers] };
   const b = movedWhyHtml(busy, { max: 5, maxCauses: 2 }), bOpen = b.slice(0, b.indexOf('class="mw-more"'));
-  assert.ok(!/Nothing unusual/.test(b)); assert.match(b, /2 had an unusual day against their own past year<\/span>/);
+  assert.ok(!/Nothing unusual/.test(b)); assert.match(b, /2 moved more than a usual day<\/span>/);
   assert.equal((bOpen.match(/class="mw-row"/g) ?? []).length, 2); assert.ok(!/mw-ord/.test(bOpen));
   assert.match(bOpen, /USD Core CPI/); assert.match(bOpen, /1 other item printed that session with no reaction/);
   const w = movedWhyHtml(busy, { max: 0 });
@@ -321,4 +322,9 @@ test('a related yield that did not move is said so, with the same issuer\'s 10-y
   const s = { date: '2026-12-29' }, m = { group: 'fx', ccys: ['EUR', 'USD'], rates: [['USD', 'y2', -1]] };
   const t = ratesLine(m, { USD2y: { bp: 0, z: 0 }, USD10y: { bp: 3, z: 0.5 } }, -1, s).text;
   assert.match(t, /^the related yields did not move: US 2y 0\.0 bp; US 10y \+3\.0 bp$/); assert.doesNotMatch(t, /moved too/);
+});
+test('US and Canadian yields that moved together take one row on World, and every other row stays (2 Jan 2027)', async () => {
+  const { yieldStory, movedWhyHtml } = await import('./movedWhyView.js'), y = (id, label, move, z) => ({ id, label, group: 'yield', unit: 'bp', move, z, unusual: true, causes: [] }), cu = { id: 'COPPER', label: 'Copper', group: 'commodity', unit: 'pct', move: 9.5, z: 5.4, unusual: true, causes: [] };
+  const M = [cu, y('USD10y', 'US 10y', 15, 3.2), y('USD2y', 'US 2y', 15, 2.9), y('CAD10y', 'Canada 10y', 11, 2.4)], h = movedWhyHtml({ ok: true, session: { mode: 'last', date: '2026-12-31' }, movers: M }, { max: 4, groupYields: true });
+  assert.equal((h.match(/class="mw-row/g) ?? []).length, 2); assert.match(h, /US and Canadian yields/); assert.match(h, /US 10-year \+0\.15, US 2-year \+0\.15, Canada 10-year \+0\.11/); assert.equal((movedWhyHtml({ ok: true, session: {}, movers: M }, { max: 4 }).match(/class="mw-row/g) ?? []).length, 4); assert.equal(yieldStory([M[1]]), null);
 });

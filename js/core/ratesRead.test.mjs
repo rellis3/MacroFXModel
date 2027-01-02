@@ -62,7 +62,7 @@ const cbOf = (over = {}) => ({ ok: true, asOf: '2026-12-22T06:30:00Z', data: { b
 {
   const row = snapRow(cbOf(), today, now);
   assert.deepEqual(Object.keys(row.banks).sort(), ['GBP', 'JPY', 'USD'], 'only priced banks');
-  assert.deepEqual(row.banks.USD, { policy: 4.125, nextDate: '2027-01-27', nextBp: 22, m12Bp: 57.1, m12Date: '2027-11-17', asOf: '2026-12-22T06:30:00Z' });
+  assert.deepEqual(row.banks.USD, { policy: 4.125, nextDate: '2027-01-27', nextBp: 22, m12Bp: 57.1, m12Date: '2027-11-17', asOf: '2026-12-22T06:30:00Z', src: 'ZQ' });
   let m = mergeSnaps([], row); assert.equal(m.changed, true); assert.equal(m.list.length, 1);
   assert.equal(mergeSnaps(m.list, snapRow(cbOf(), today, now + 60_000)).changed, false, 'same content: no write');
   const later = snapRow(cbOf({ USD: { ...cbOf().data.banks.USD, next: { date: '2027-01-27', stepBp: 23 } } }), today, now);

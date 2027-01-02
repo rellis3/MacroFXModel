@@ -172,6 +172,7 @@
   },
   {
    "title": "The owner and the dog",
+   "motion": "owner-and-dog",
    "w": 800,
    "h": 450,
    "steps": [
@@ -559,6 +560,7 @@
   },
   {
    "title": "Why noise cancels",
+   "motion": "coin-walk",
    "w": 800,
    "h": 450,
    "steps": [
@@ -741,6 +743,7 @@
   },
   {
    "title": "A straight line and a curve",
+   "motion": "edge-against-noise",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1165,13 +1168,13 @@
    "h": 450,
    "steps": [
     {
-     "say": "Let's do that sum for longer holding periods. Divide the gain by the noise, and you get one number. Higher is better.",
+     "say": "Let's do that sum for longer holding periods. Divide the gain by the noise, and you get one number. Its name is the signal-to-noise ratio. Higher is better.",
      "do": [
       {
        "note": "t",
        "x": 400,
        "y": 40,
-       "text": "edge against noise, by holding time",
+       "text": "the signal-to-noise ratio",
        "size": 28,
        "tone": "amber"
       },
@@ -1181,7 +1184,7 @@
        "y": 75,
        "w": 680,
        "h": 290,
-       "title": "expected gain ÷ typical random move",
+       "title": "signal-to-noise: expected gain ÷ typical random move",
        "xd": [
         0,
         5
@@ -1302,6 +1305,30 @@
        "text": "same skill, different holding time",
        "size": 22,
        "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's how the course reads that ratio. Below 1, noise is in charge. Around 1, you can't be sure the edge is there. Above 1, there's something you can work with.",
+     "do": [
+      {
+       "hide": "m"
+      },
+      {
+       "note": "rd",
+       "x": 400,
+       "y": 405,
+       "text": "below 1: noise  ·  about 1: unsure  ·  above 1: usable",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One catch. In a real market nobody can measure the signal-to-noise ratio directly, because nobody knows their true edge. What you can work out is how it changes with how long you hold. That's what these bars show, and it's enough to be useful.",
+     "do": [
+      {
+       "pulse": "rd"
       }
      ]
     }
@@ -1459,6 +1486,7 @@
   },
   {
    "title": "The second way out: many bets",
+   "motion": "many-bets",
    "w": 800,
    "h": 450,
    "steps": [
@@ -3043,7 +3071,7 @@
      ]
     },
     {
-     "say": "An edge grows with time. Noise grows only with the square root of time. In one day, a good edge is buried about 32 to one.",
+     "say": "An edge grows with time. Noise grows only with the square root of time. In one day, a good edge is buried about 32 to one. That's the signal-to-noise ratio, and time is what improves it.",
      "do": [
       {
        "box": "r2",

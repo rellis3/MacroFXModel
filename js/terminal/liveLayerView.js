@@ -12,6 +12,7 @@
  */
 import { ordinal } from './ordinal.js';
 import { priceRead, sinceWord } from '../liveLayerCore.js';
+import { byToday } from './ccyCardsLive.js';
 import { load as loadStrength } from './ccyStrengthRead.js';
 import { clockState } from '../marketClock.js';
 import { esc, fin } from './boardViz.js';
@@ -77,6 +78,12 @@ function yieldsCard(y) {
 ${stale}${y.line && !old.length ? `<div class="bv-say card"><p>${esc(y.line)} <span class="muted">This is the move since last night's close only: the Seven lenses further down name the curve's move over 20 sessions, which can be the other way.</span></p></div>` : ''}${how}</div>`;
 }
 
+/** Shut markets: the last session's moves, from the live layer (/api/market-live), under that day's name. On 1 Jan 2027 the card said "small caps are keeping pace" over seven zeros. */
+export function lastSessionCard(live) {
+  const K = [['NQ', 'Nasdaq 100'], ['SPX500', 'S&P 500'], ['US30', 'Dow'], ['US2000', 'Russell 2000'], ['DE30', 'DAX 40'], ['UK100', 'FTSE 100']].map(([k, n]) => [n, live?.markets?.[k]]).filter(([, m]) => fin(m?.chgPct)); if (!K.length || !live?.date) return '';
+  const d = new Date(`${live.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return `<div class="card"><div class="ch"><span class="lbl">Share indices, ${esc(d)}: the last session</span></div><div class="ll-tiles">${K.map(([n, m]) => `<div class="ll-tile"><span class="lbl">${esc(n)}</span><div class="mono ll-big ${tone(m.chgPct)}">${sg(m.chgPct, 2)}%</div></div>`).join('')}</div><p class="muted bv-note">From 00:00 London to the close. The markets are shut, so there is no newer move. The range used and live yields come back when they open.</p></div>`;
+}
 function indicesCard(ix) {
   if (!ix?.ok) return `<div class="card"><div class="ch"><span class="lbl">Equity indices, live</span></div><p class="muted">${esc(ix?.error ?? 'not available')}.</p></div>`;
   const tiles = Object.values(ix.rows).map(r => `<div class="ll-tile"><span class="lbl">${esc(r.label)}</span><div class="mono ll-big ${tone(r.chgPct)}">${sg(r.chgPct, 2)}%</div><span class="muted mono">${Number(r.live).toLocaleString('en-GB', { maximumFractionDigits: 0 })}</span></div>`).join('');
@@ -125,6 +132,8 @@ export function boardHtml(p0, extra = {}) {
   return `<div class="sfc" data-surface="panel.macro.livelayer">${head}<div data-llroot data-mktboard>${inner(p)}</div></div>`;
 }
 function inner(p) {
+  const shut = p.closed ? lastSessionCard(globalThis.liveLayer?.payload?.()) : '';
+  if (shut) return `<div class="ll-meta">${stampHtml(p)}</div><div class="grid g2" style="margin-top:12px;align-items:start"><div>${shut}</div><div>${corrCard(p.state?.corr)}</div></div>`;
   return `<div class="ll-meta">${stampHtml(p)}</div><div class="grid g2" style="margin-top:12px;align-items:start"><div>${rangeCard(p.state?.range)}<div style="margin-top:12px">${corrCard(p.state?.corr)}</div></div><div>${indicesCard(p.indices)}<div style="margin-top:12px">${yieldsCard(p.yields)}</div></div></div>`;
 }
 
@@ -139,7 +148,7 @@ export function priceReadHtml(pr, { closed = false } = {}) {
 <div class="ll-pt" aria-hidden="true"><i class="ll-pz"></i><i class="ll-pa ${a > 0 ? 'pos' : 'neg'}" style="${a > 0 ? 'left:50%' : `left:${50 - aw}%`};width:${aw}%"></i></div>
 <span class="mono ${tone(a)}">${fin(a) ? sg(a, 0) : '–'}</span>
 <div class="ll-pt" aria-hidden="true"><i class="ll-pz"></i><i class="ll-pa ${r.s4h + r.s1d > 0 ? 'pos' : 'neg'}" style="${r.s4h + r.s1d > 0 ? 'left:50%' : `left:${50 - pw}%`};width:${pw}%"></i></div>
-<span class="chip ${RT[r.read]}">${r.read}</span><span class="muted mono ll-ps">4H ${sg(r.s4h, 1)} · 1D ${sg(r.s1d, 1)}</span>
+<span class="chip ${RT[r.read]}">${r.read}</span><span class="muted mono ll-ps">${fin(r.today) ? `today ${sg(r.today, 1)} · ` : ''}4H ${sg(r.s4h, 1)} · 1D ${sg(r.s1d, 1)}</span>
 <span class="ll-tag ${r.state}">${r.state === 'disagree' ? 'disagree' : r.state === 'agree' ? 'agree' : r.state === 'no-analyst' ? '' : 'no compare'}</span></div>`;
   }).join('');
   return `${head}<div class="card" data-mktboard><div class="ch"><span class="lbl">Dawn read (left) · price read (right)</span><span class="r">${closed ? `<span class="chip gold">${esc(closedLabel())}</span>` : ''}</span></div>
@@ -149,12 +158,13 @@ export function priceReadHtml(pr, { closed = false } = {}) {
 }
 
 // ── small live figures inside the existing boards, updated in place ───────────────────────────────────────────────────────────────────
-const emInner = id => { const p = LL.payload?.em?.pairs?.[id]; return p && fin(p.chgLive) ? `<span class="ll-live" title="live ${fin(p.live) ? +(+p.live).toFixed(4) : p.live} against the last daily close ${fin(p.ref) ? +(+p.ref).toFixed(4) : p.ref}${LL.payload.closed ? '; market closed' : ''}"><i class="ll-pulse"></i>${sg(p.chgLive, 2)}% live</span>` : ''; };
+// shut: the live price IS the close it is set against, so the chip said "0.00% live" beside a market that had moved 1% that day (panel review, 1 Jan 2027)
+const emInner = id => { if (LL.payload?.closed) return ''; const p = LL.payload?.em?.pairs?.[id]; return p && fin(p.chgLive) ? `<span class="ll-live" title="live ${fin(p.live) ? +(+p.live).toFixed(4) : p.live} against the last daily close ${fin(p.ref) ? +(+p.ref).toFixed(4) : p.ref}${LL.payload.closed ? '; market closed' : ''}"><i class="ll-pulse"></i>${sg(p.chgLive, 2)}% live</span>` : ''; };
 export const liveEmCell = id => `<td class="n mono" data-lv="em:${esc(id)}">${emInner(id)}</td>`;
 const WM = { spx: 'SPX', nq: 'NQ', r2k: 'RUT' };
 const px1 = v => (fin(v) ? (+v).toLocaleString('en-GB', { maximumFractionDigits: 1 }) : '–');
 const wmInner = key => {
-  const ix = LL.payload?.indices; if (!ix?.ok) return '';
+  const ix = LL.payload?.indices; if (!ix?.ok || LL.payload.closed) return '';
   if (key === 'smallVsBig') { const a = ix.rows?.RUT?.chgPct, b = ix.rows?.NQ?.chgPct; return fin(a) && fin(b) ? `<span class="ll-live" title="Russell 2000 minus Nasdaq, each index's move since the start of the London day. The number above is the same gap over 20 sessions of daily closes."><i class="ll-pulse"></i>${sg(a - b, 2)}pp live, since 00:00 London</span>` : ''; }
   // the live price beside its move, against the close it is measured from, so it is not read against the tile's older close (review 2026-11-27)
   const r = ix.rows?.[WM[key]]; return r && fin(r.chgPct) ? `<span class="ll-live ${tone(r.chgPct)}" title="live ${px1(r.live)} against ${px1(r.ref)}, the price ${esc(sinceWord(r.refDate).replace(/^since /, 'at '))}: the start of the London day, as on the price tape. The World monitor's 1D is a different measure: one New York close against the one before"><i class="ll-pulse"></i>live ${fin(r.live) ? `${(+r.live).toLocaleString('en-GB', { maximumFractionDigits: 1 })}, ` : ''}${sg(r.chgPct, 2)}% ${esc(sinceWord(r.refDate).replace(/ on \d+ \w+$/, ''))}</span>` : '';
@@ -173,7 +183,7 @@ function paintPriceRead() {
   let root = LL.prRoot; if (!root?.isConnected) root = LL.prRoot = typeof document !== 'undefined' ? document.getElementById('prx') : null;
   if (!root?.isConnected) return;
   const analyst = LL.getAnalyst?.() ?? {};
-  root.innerHTML = priceReadHtml(LL.strength ? priceRead({ strength: LL.strength, analyst }) : null, { closed: !!LL.payload?.closed });
+  root.innerHTML = priceReadHtml(LL.strength ? byToday(priceRead({ strength: LL.strength, analyst }), LL.strength) : null, { closed: !!LL.payload?.closed });
 }
 
 async function refresh() {

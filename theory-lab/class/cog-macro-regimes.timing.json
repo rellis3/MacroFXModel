@@ -1,9 +1,9 @@
 {
  "slug": "cog-macro-regimes",
- "hash": "2e711944",
+ "hash": "97bbf244",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1026.892,
+ "duration": 1114.397,
  "steps": [
   {
    "start": 2.6,
@@ -1068,824 +1068,974 @@
    "sents": [
     [
      573.643,
-     576.224,
+     576.053,
+     "Put those two stories next to each other."
+    ],
+    [
+     576.333,
+     579.875,
+     "In 2022, shares and bonds fell together."
+    ],
+    [
+     580.155,
+     583.483,
+     "In late 2023, they rose together."
+    ],
+    [
+     583.763,
+     588.435,
+     "But most people hold bonds because they expect them to go up when shares go down."
+    ],
+    [
+     588.715,
+     590.123,
+     "So which is it?"
+    ]
+   ],
+   "end": 590.123
+  },
+  {
+   "start": 590.873,
+   "sents": [
+    [
+     590.873,
+     594.371,
+     "How closely two things move together is called correlation."
+    ],
+    [
+     594.651,
+     597.233,
+     "Above zero, they tend to go the same way."
+    ],
+    [
+     597.513,
+     600.222,
+     "Below zero, they tend to go opposite ways."
+    ],
+    [
+     600.502,
+     604.129,
+     "And for shares and bonds, the sign can change with the season."
+    ]
+   ],
+   "end": 604.129
+  },
+  {
+   "start": 604.879,
+   "sents": [
+    [
+     604.879,
+     607.012,
+     "Ask what people are worried about."
+    ],
+    [
+     607.292,
+     610.769,
+     "If the worry is growth, bad news means rates may be cut."
+    ],
+    [
+     611.049,
+     614.377,
+     "Bonds rise while shares fall, and that's below zero."
+    ],
+    [
+     614.657,
+     618.092,
+     "If the worry is inflation, bad news means higher rates."
+    ],
+    [
+     618.372,
+     620.804,
+     "That hurts both, and that's above zero."
+    ],
+    [
+     621.084,
+     626.161,
+     "In the middle of 2022, the course puts it at about plus 0.5."
+    ]
+   ],
+   "end": 626.161
+  },
+  {
+   "start": 626.911,
+   "sents": [
+    [
+     626.911,
+     628.021,
+     "Your turn."
+    ],
+    [
+     628.301,
+     631.586,
+     "You hold 60% shares and 40% bonds."
+    ],
+    [
+     631.866,
+     634.767,
+     "The big worry switches from growth to inflation."
+    ],
+    [
+     635.047,
+     636.861,
+     "What happens to your cushion?"
+    ]
+   ],
+   "end": 636.861,
+   "ask": {
+    "q": "You hold 60% shares and 40% bonds. The worry switches from growth to inflation. What happens to the cushion?",
+    "at": 636.861,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 645.611,
+   "sents": [
+    [
+     645.611,
+     647.787,
+     "It goes soft, just when you want it."
+    ],
+    [
+     648.067,
+     651.907,
+     "You still own the same two things, but they've started to act like one."
+    ],
+    [
+     652.187,
+     654.149,
+     "That's a correlation regime."
+    ],
+    [
+     654.429,
+     659.848,
+     "So when the season changes, check the correlation again, and don't assume last year's still holds."
+    ]
+   ],
+   "end": 659.848
+  },
+  {
+   "start": 661.148,
+   "sents": [
+    [
+     661.148,
+     663.729,
      "How would you name the season without arguing?"
     ],
     [
-     576.504,
-     578.381,
+     664.009,
+     665.887,
      "Write a rule before you look."
     ],
     [
-     578.661,
-     582.267,
+     666.167,
+     669.772,
      "Here is the shape of the course's rule, with example numbers."
     ]
    ],
-   "end": 582.267
+   "end": 669.772
   },
   {
-   "start": 583.017,
+   "start": 670.522,
    "sents": [
     [
-     583.017,
-     586.579,
+     670.522,
+     674.085,
      "For growth, take the average survey score over the last three months."
     ],
     [
-     586.859,
-     589.398,
+     674.365,
+     676.903,
      "Subtract the average over the last twelve."
     ],
     [
-     589.678,
-     592.238,
+     677.183,
+     679.743,
      "Say that is 52 minus 55."
     ]
    ],
-   "end": 592.238,
+   "end": 679.743,
    "ask": {
     "q": "52 minus 55. Positive or negative, and what does it say about growth?",
-    "at": 592.238,
+    "at": 679.743,
     "wait": 5.0
    }
   },
   {
-   "start": 597.988,
+   "start": 685.493,
    "sents": [
     [
-     597.988,
-     599.289,
+     685.493,
+     686.795,
      "Minus three."
     ],
     [
-     599.569,
-     603.281,
+     687.075,
+     690.787,
      "Recent months are weaker than the past year, so growth is slowing."
     ]
    ],
-   "end": 603.281
+   "end": 690.787
   },
   {
-   "start": 604.031,
+   "start": 691.537,
    "sents": [
     [
-     604.031,
-     608.49,
+     691.537,
+     695.995,
      "For inflation, take today's yearly rate and subtract the rate three months ago."
     ],
     [
-     608.77,
-     612.29,
+     696.275,
+     699.795,
      "Say 3.1% now against 3.4% then."
     ],
     [
-     612.57,
-     615.877,
+     700.075,
+     703.382,
      "That is −0.3, so inflation is falling."
     ]
    ],
-   "end": 615.877
+   "end": 703.382
   },
   {
-   "start": 616.627,
+   "start": 704.132,
    "sents": [
     [
-     616.627,
-     619.101,
+     704.132,
+     706.607,
      "Growth slowing and inflation falling."
     ],
     [
-     619.381,
-     621.515,
+     706.887,
+     709.02,
      "That is the disinflation box."
     ],
     [
-     621.795,
-     625.912,
+     709.3,
+     713.417,
      "No opinion was needed, and somebody else would get the same answer."
     ]
    ],
-   "end": 625.912
+   "end": 713.417
   },
   {
-   "start": 627.212,
+   "start": 714.717,
    "sents": [
     [
-     627.212,
-     629.879,
+     714.717,
+     717.384,
      "Rules have a weakness, and it is worth seeing."
     ],
     [
-     630.159,
-     633.615,
+     717.664,
+     721.12,
      "Suppose the inflation score wobbles just around zero."
     ],
     [
-     633.895,
-     639.633,
+     721.4,
+     727.139,
      "One month it is −0.1, the next it is +0.1, then −0.1 again."
     ],
     [
-     639.913,
-     641.876,
+     727.419,
+     729.381,
      "These are example numbers."
     ]
    ],
-   "end": 641.876
+   "end": 729.381
   },
   {
-   "start": 642.626,
+   "start": 730.131,
    "sents": [
     [
-     642.626,
-     645.506,
+     730.131,
+     733.011,
      "A strict rule changes the season every month."
     ],
     [
-     645.786,
-     648.922,
+     733.291,
+     736.427,
      "Goldilocks, Reflation, Goldilocks, Reflation."
     ],
     [
-     649.202,
-     651.975,
+     736.707,
+     739.481,
      "Has the economy really changed four times?"
     ]
    ],
-   "end": 651.975,
+   "end": 739.481,
    "ask": {
     "q": "The score hops across zero every month. Has the season really changed four times?",
-    "at": 651.975,
+    "at": 739.481,
     "wait": 6.0
    }
   },
   {
-   "start": 658.725,
+   "start": 746.231,
    "sents": [
     [
-     658.725,
-     660.069,
+     746.231,
+     747.575,
      "Of course not."
     ],
     [
-     660.349,
-     661.971,
+     747.855,
+     749.476,
      "That is just wobble."
     ],
     [
-     662.251,
-     666.965,
+     749.756,
+     754.471,
      "So put a band around zero, and only change the name when the score leaves the band."
     ]
    ],
-   "end": 666.965
+   "end": 754.471
   },
   {
-   "start": 667.715,
+   "start": 755.221,
    "sents": [
     [
-     667.715,
-     671.086,
+     755.221,
+     758.591,
      "Now say month five comes in at +0.5."
     ],
     [
-     671.366,
-     675.505,
+     758.871,
+     763.01,
      "That is outside the band, so the name changes once, and it means something."
     ]
    ],
-   "end": 675.505
+   "end": 763.01
   },
   {
-   "start": 676.255,
+   "start": 763.76,
    "sents": [
     [
-     676.255,
-     678.687,
+     763.76,
+     766.192,
      "The price is that you are a little late."
     ],
     [
-     678.967,
-     681.463,
+     766.472,
+     768.968,
      "You always pay for calm with some delay."
     ],
     [
-     681.743,
-     685.007,
+     769.248,
+     772.512,
      "Choose the width of the band before you look, never after."
     ]
    ],
-   "end": 685.007
+   "end": 772.512
   },
   {
-   "start": 686.307,
+   "start": 773.812,
    "sents": [
     [
-     686.307,
-     688.952,
+     773.812,
+     776.457,
      "Here is a trap that catches careful people."
     ],
     [
-     689.232,
-     694.288,
+     776.737,
+     781.793,
      "The course builds its boxes from economic data, such as surveys, jobs and prices."
     ],
     [
-     694.568,
-     697.725,
+     782.073,
+     785.231,
      "Those arrive monthly, late, and are often revised."
     ]
    ],
-   "end": 697.725
+   "end": 785.231
   },
   {
-   "start": 698.475,
+   "start": 785.981,
    "sents": [
     [
-     698.475,
-     702.763,
+     785.981,
+     790.269,
      "Other tools, including one on this site, guess the box from market prices."
     ],
     [
-     703.043,
-     706.307,
+     790.549,
+     793.813,
      "They use bond yields, credit spreads and volatility."
     ],
     [
-     706.587,
-     708.635,
+     794.093,
+     796.141,
      "Those arrive every second."
     ]
    ],
-   "end": 708.635
+   "end": 796.141
   },
   {
-   "start": 709.385,
+   "start": 796.891,
    "sents": [
     [
-     709.385,
-     711.497,
+     796.891,
+     799.003,
      "Both print the word Goldilocks."
     ],
     [
-     711.777,
-     715.105,
+     799.283,
+     802.611,
      "They can disagree on the same day, and neither is broken."
     ],
     [
-     715.385,
-     717.369,
+     802.891,
+     804.875,
      "One describes the economy."
     ],
     [
-     717.649,
-     720.444,
+     805.155,
+     807.949,
      "The other describes what investors think of it."
     ]
    ],
-   "end": 720.444
+   "end": 807.949
   },
   {
-   "start": 721.194,
+   "start": 808.699,
    "sents": [
     [
-     721.194,
-     724.65,
+     808.699,
+     812.155,
      "So whenever someone tells you the regime, ask one question."
     ],
     [
-     724.93,
-     726.231,
+     812.435,
+     813.737,
      "Built from what?"
     ]
    ],
-   "end": 726.231
+   "end": 813.737
   },
   {
-   "start": 727.531,
+   "start": 815.037,
    "sents": [
     [
-     727.531,
-     730.027,
+     815.037,
+     817.533,
      "That question matters for data too."
     ],
     [
-     730.307,
-     733.593,
+     817.813,
+     821.098,
      "The course has a dashboard of 36 numbers to watch."
     ],
     [
-     733.873,
-     738.374,
+     821.378,
+     825.879,
      "In the new edition it checked its own codes, and four were wrong or out of date."
     ],
     [
-     738.654,
-     740.553,
+     826.159,
+     828.058,
      "Good for them for saying so."
     ]
    ],
-   "end": 740.553
+   "end": 828.058
   },
   {
-   "start": 741.303,
+   "start": 828.808,
    "sents": [
     [
-     741.303,
-     742.988,
+     828.808,
+     830.493,
      "Two had simply stopped."
     ],
     [
-     743.268,
-     748.025,
+     830.773,
+     835.531,
      "One measured bank stress using LIBOR, a borrowing rate that no longer exists."
     ],
     [
-     748.305,
-     751.719,
+     835.811,
+     839.224,
      "The other was a gold price that the data site withdrew."
     ]
    ],
-   "end": 751.719
+   "end": 839.224
   },
   {
-   "start": 752.469,
+   "start": 839.974,
    "sents": [
     [
-     752.469,
-     757.183,
+     839.974,
+     844.689,
      "One was labelled government debt in emerging markets, but it tracks company debt."
     ]
    ],
-   "end": 757.183
+   "end": 844.689
   },
   {
-   "start": 757.933,
+   "start": 845.439,
    "sents": [
     [
-     757.933,
-     763.821,
+     845.439,
+     851.327,
      "And one was labelled DXY, the famous dollar index, but it is a different dollar index altogether."
     ],
     [
-     764.101,
-     766.768,
+     851.607,
+     854.273,
      "That one is sneaky, so let's look closer."
     ]
    ],
-   "end": 766.768
+   "end": 854.273
   },
   {
-   "start": 768.068,
+   "start": 855.573,
    "sents": [
     [
-     768.068,
-     771.481,
+     855.573,
+     858.987,
      "DXY measures the dollar against six currencies."
     ],
     [
-     771.761,
-     776.092,
+     859.267,
+     863.597,
      "The Fed's broad index uses many more, and it runs on a different scale."
     ],
     [
-     776.372,
-     781.492,
+     863.877,
+     868.997,
      "In December 2026 it stood at about 125."
     ]
    ],
-   "end": 781.492
-  },
-  {
-   "start": 782.242,
-   "sents": [
-    [
-     782.242,
-     787.597,
-     "Now suppose your rule says that DXY above 105 means a strong dollar."
-    ],
-    [
-     787.877,
-     790.543,
-     "You feed it the broad index by mistake."
-    ],
-    [
-     790.823,
-     792.103,
-     "What happens?"
-    ]
-   ],
-   "end": 792.103,
-   "ask": {
-    "q": "The rule fires above 105. The index has stayed above 110 since 2020. What happens?",
-    "at": 792.103,
-    "wait": 6.0
-   }
-  },
-  {
-   "start": 798.853,
-   "sents": [
-    [
-     798.853,
-     800.965,
-     "It fires every single day."
-    ],
-    [
-     801.245,
-     805.0,
-     "The alarm is always red, and nothing on the screen looks broken."
-    ],
-    [
-     805.28,
-     809.589,
-     "This site made exactly that mistake once, so it is an easy one to make."
-    ]
-   ],
-   "end": 809.589
-  },
-  {
-   "start": 810.339,
-   "sents": [
-    [
-     810.339,
-     812.985,
-     "A check that is always on tells you nothing."
-    ],
-    [
-     813.265,
-     817.126,
-     "When a dial never moves, suspect the wiring before you believe it."
-    ]
-   ],
-   "end": 817.126
-  },
-  {
-   "start": 818.426,
-   "sents": [
-    [
-     818.426,
-     820.687,
-     "The course also teaches an order."
-    ],
-    [
-     820.967,
-     824.146,
-     "One market moves first, then the next, like dominoes."
-    ],
-    [
-     824.426,
-     827.029,
-     "If that were true, the first one would be a gift."
-    ],
-    [
-     827.309,
-     829.207,
-     "You could watch it and wait."
-    ]
-   ],
-   "end": 829.207
-  },
-  {
-   "start": 829.957,
-   "sents": [
-    [
-     829.957,
-     832.773,
-     "One version says credit moves before shares."
-    ],
-    [
-     833.053,
-     836.915,
-     "Credit here means the extra interest that companies pay to borrow."
-    ],
-    [
-     837.195,
-     842.208,
-     "This site tested it over 22 years, looking one to twenty trading days ahead."
-    ]
-   ],
-   "end": 842.208
-  },
-  {
-   "start": 842.958,
-   "sents": [
-    [
-     842.958,
-     844.345,
-     "Verdict: null."
-    ],
-    [
-     844.625,
-     847.163,
-     "Null means we looked and did not find it."
-    ],
-    [
-     847.443,
-     849.342,
-     "They move in the same window."
-    ],
-    [
-     849.622,
-     855.766,
-     "A later review said riskier bonds need a longer history, so read it as not shown, rather than disproved."
-    ]
-   ],
-   "end": 855.766
-  },
-  {
-   "start": 856.516,
-   "sents": [
-    [
-     856.516,
-     860.697,
-     "Another version says bond volatility moves before share volatility."
-    ],
-    [
-     860.977,
-     866.204,
-     "On daily data from 2002 to 2026, that was null too."
-    ],
-    [
-     866.484,
-     868.447,
-     "Both jump on the same day."
-    ]
-   ],
-   "end": 868.447
+   "end": 868.997
   },
   {
    "start": 869.747,
    "sents": [
     [
      869.747,
-     871.795,
+     875.102,
+     "Now suppose your rule says that DXY above 105 means a strong dollar."
+    ],
+    [
+     875.382,
+     878.049,
+     "You feed it the broad index by mistake."
+    ],
+    [
+     878.329,
+     879.609,
+     "What happens?"
+    ]
+   ],
+   "end": 879.609,
+   "ask": {
+    "q": "The rule fires above 105. The index has stayed above 110 since 2020. What happens?",
+    "at": 879.609,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 886.359,
+   "sents": [
+    [
+     886.359,
+     888.471,
+     "It fires every single day."
+    ],
+    [
+     888.751,
+     892.505,
+     "The alarm is always red, and nothing on the screen looks broken."
+    ],
+    [
+     892.785,
+     897.095,
+     "This site made exactly that mistake once, so it is an easy one to make."
+    ]
+   ],
+   "end": 897.095
+  },
+  {
+   "start": 897.845,
+   "sents": [
+    [
+     897.845,
+     900.49,
+     "A check that is always on tells you nothing."
+    ],
+    [
+     900.77,
+     904.631,
+     "When a dial never moves, suspect the wiring before you believe it."
+    ]
+   ],
+   "end": 904.631
+  },
+  {
+   "start": 905.931,
+   "sents": [
+    [
+     905.931,
+     908.193,
+     "The course also teaches an order."
+    ],
+    [
+     908.473,
+     911.651,
+     "One market moves first, then the next, like dominoes."
+    ],
+    [
+     911.931,
+     914.534,
+     "If that were true, the first one would be a gift."
+    ],
+    [
+     914.814,
+     916.713,
+     "You could watch it and wait."
+    ]
+   ],
+   "end": 916.713
+  },
+  {
+   "start": 917.463,
+   "sents": [
+    [
+     917.463,
+     920.279,
+     "One version says credit moves before shares."
+    ],
+    [
+     920.559,
+     924.42,
+     "Credit here means the extra interest that companies pay to borrow."
+    ],
+    [
+     924.7,
+     929.713,
+     "This site tested it over 22 years, looking one to twenty trading days ahead."
+    ]
+   ],
+   "end": 929.713
+  },
+  {
+   "start": 930.463,
+   "sents": [
+    [
+     930.463,
+     931.85,
+     "Verdict: null."
+    ],
+    [
+     932.13,
+     934.669,
+     "Null means we looked and did not find it."
+    ],
+    [
+     934.949,
+     936.847,
+     "They move in the same window."
+    ],
+    [
+     937.127,
+     943.271,
+     "A later review said riskier bonds need a longer history, so read it as not shown, rather than disproved."
+    ]
+   ],
+   "end": 943.271
+  },
+  {
+   "start": 944.021,
+   "sents": [
+    [
+     944.021,
+     948.203,
+     "Another version says bond volatility moves before share volatility."
+    ],
+    [
+     948.483,
+     953.709,
+     "On daily data from 2002 to 2026, that was null too."
+    ],
+    [
+     953.989,
+     955.952,
+     "Both jump on the same day."
+    ]
+   ],
+   "end": 955.952
+  },
+  {
+   "start": 957.252,
+   "sents": [
+    [
+     957.252,
+     959.3,
      "The course has another idea."
     ],
     [
-     872.075,
-     877.813,
+     959.58,
+     965.319,
      "When shares, bonds, currencies and volatility all tell the same story, it calls that coherence."
     ],
     [
-     878.093,
-     881.357,
+     965.599,
+     968.863,
      "Think of four witnesses who describe the same accident."
     ]
    ],
-   "end": 881.357
+   "end": 968.863
   },
   {
-   "start": 882.107,
+   "start": 969.613,
    "sents": [
     [
-     882.107,
-     885.009,
+     969.613,
+     972.514,
      "It sounds as if you should be surer when they agree."
     ],
     [
-     885.289,
-     887.123,
+     972.794,
+     974.629,
      "But are they four witnesses?"
     ],
     [
-     887.403,
-     890.454,
+     974.909,
+     977.959,
      "What if all four read the same newspaper that morning?"
     ]
    ],
-   "end": 890.454,
+   "end": 977.959,
    "ask": {
     "q": "If all four witnesses read the same newspaper, do you have four pieces of evidence?",
-    "at": 890.454,
+    "at": 977.959,
     "wait": 7.0
    }
   },
   {
-   "start": 898.204,
+   "start": 985.709,
    "sents": [
     [
-     898.204,
-     901.852,
+     985.709,
+     989.357,
      "Then you have closer to one piece of evidence, heard four times."
     ],
     [
-     902.132,
-     905.417,
+     989.637,
+     992.923,
      "This site checked, on about 700 agreeing days."
     ],
     [
-     905.697,
-     909.473,
+     993.203,
+     996.979,
      "The next day's calls were right about as often as on any other day."
     ]
    ],
-   "end": 909.473
+   "end": 996.979
   },
   {
-   "start": 910.223,
+   "start": 997.729,
    "sents": [
     [
-     910.223,
-     914.746,
+     997.729,
+     1002.251,
      "Officially that test is underpowered, but it did rule out a large improvement."
     ],
     [
-     915.026,
-     917.415,
+     1002.531,
+     1004.921,
      "So agreement describes the day well."
     ],
     [
-     917.695,
-     920.255,
+     1005.201,
+     1007.761,
      "It is not a reason to feel twice as sure."
     ]
    ],
-   "end": 920.255
+   "end": 1007.761
   },
   {
-   "start": 921.555,
+   "start": 1009.061,
    "sents": [
     [
-     921.555,
-     923.817,
+     1009.061,
+     1011.322,
      "Last test, and the most important."
     ],
     [
-     924.097,
-     930.027,
+     1011.602,
+     1017.533,
      "If you name the box correctly today, does it tell you where the dollar, gold or shares go over the next few weeks?"
     ]
    ],
-   "end": 930.027
+   "end": 1017.533
   },
   {
-   "start": 930.777,
+   "start": 1018.283,
    "sents": [
     [
-     930.777,
-     934.617,
+     1018.283,
+     1022.123,
      "This site rebuilt the map using only the data known on each day."
     ],
     [
-     934.897,
-     936.177,
+     1022.403,
+     1023.683,
      "That matters."
     ],
     [
-     936.457,
-     942.943,
+     1023.963,
+     1030.448,
      "Economic figures get revised later, and a test that uses the revised ones is cheating without meaning to."
     ]
    ],
-   "end": 942.943
+   "end": 1030.448
   },
   {
-   "start": 943.693,
+   "start": 1031.198,
    "sents": [
     [
-     943.693,
-     945.698,
+     1031.198,
+     1033.203,
      "The verdict is underpowered."
     ],
     [
-     945.978,
-     947.941,
+     1033.483,
+     1035.446,
      "That is not the same as null."
     ],
     [
-     948.221,
-     951.975,
+     1035.726,
+     1039.481,
      "It means the test was too small to tell a modest effect from luck."
     ],
     [
-     952.255,
-     957.055,
+     1039.761,
+     1044.561,
      "For the dollar, a big effect was ruled out, and the small estimate pointed the wrong way."
     ]
    ],
-   "end": 957.055
+   "end": 1044.561
   },
   {
-   "start": 957.805,
+   "start": 1045.311,
    "sents": [
     [
-     957.805,
-     960.771,
+     1045.311,
+     1048.276,
      "So use the box as a description of where we are."
     ],
     [
-     961.051,
-     964.187,
+     1048.556,
+     1051.692,
      "It helps you explain the news, and ask better questions."
     ],
     [
-     964.467,
-     966.941,
+     1051.972,
+     1054.447,
      "It has not earned the right to be a forecast."
     ],
     [
-     967.221,
-     969.333,
+     1054.727,
+     1056.839,
      "That may feel like a let-down."
     ],
     [
-     969.613,
-     975.16,
+     1057.119,
+     1062.665,
      "I think it is a relief, because you can stop hunting for a signal in it and use it for what it does well."
     ]
    ],
-   "end": 975.16
+   "end": 1062.665
   },
   {
-   "start": 976.46,
+   "start": 1063.965,
    "sents": [
     [
-     976.46,
-     977.761,
+     1063.965,
+     1065.267,
      "Let's pack up."
     ],
     [
-     978.041,
-     980.345,
+     1065.547,
+     1067.851,
      "Two questions make four boxes."
     ],
     [
-     980.625,
-     984.935,
+     1068.131,
+     1072.44,
      "Is growth speeding up or slowing, and is inflation rising or falling."
     ],
     [
-     985.215,
-     986.964,
+     1072.72,
+     1074.469,
      "Direction, not level."
     ]
    ],
-   "end": 986.964
+   "end": 1074.469
   },
   {
-   "start": 987.714,
+   "start": 1075.219,
    "sents": [
     [
-     987.714,
-     990.21,
+     1075.219,
+     1077.715,
      "Read deflation as disinflation."
     ],
     [
-     990.49,
-     998.042,
+     1077.995,
+     1085.547,
      "Our basket went from $109.10 to $112.40 while inflation was falling."
     ]
    ],
-   "end": 998.042
+   "end": 1085.547
   },
   {
-   "start": 998.792,
+   "start": 1086.297,
    "sents": [
     [
-     998.792,
-     1004.531,
+     1086.297,
+     1092.036,
      "The lists of what does well are averages, not instructions, and stagflation has no answer for bonds."
     ]
    ],
-   "end": 1004.531
+   "end": 1092.036
   },
   {
-   "start": 1005.281,
+   "start": 1092.786,
    "sents": [
     [
-     1005.281,
-     1010.038,
+     1092.786,
+     1097.543,
      "And ask what a regime was built from, because a wrong dial can stay red for years."
     ]
    ],
-   "end": 1010.038
+   "end": 1097.543
   },
   {
-   "start": 1010.788,
+   "start": 1098.293,
    "sents": [
     [
-     1010.788,
-     1012.729,
+     1098.293,
+     1100.235,
      "Here is something to try."
     ],
     [
-     1013.009,
-     1017.681,
+     1100.515,
+     1105.187,
      "Next time you read that inflation is falling, say out loud what prices are doing."
     ],
     [
-     1017.961,
-     1021.865,
+     1105.467,
+     1109.371,
      "If you can say it without mixing them up, this class has done its job."
     ],
     [
-     1022.145,
-     1024.492,
+     1109.651,
+     1111.997,
      "Well done, and see you in the next one."
     ]
    ],
-   "end": 1024.492
+   "end": 1111.997
   }
  ]
 }

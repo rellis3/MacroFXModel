@@ -93,3 +93,5 @@
 #overview .sfc.ovs-shut > :not(.ovs-foldbar) { display: none !important; }
 #overview .sfc.ovs-peek > :not(.ovs-foldbar) { max-height: 330px; overflow: hidden; -webkit-mask-image: linear-gradient(var(--bg) 70%, transparent); mask-image: linear-gradient(var(--bg) 70%, transparent); }
 
+/* the calls are read in one place, Record (owner, 27 Dec 2026): Today explains the markets, so the day against a call and a headline's line on the book show only with the calls (1 Jan 2027) */
+#overview.ovs-on:not([data-ovs-sub="desk"]) [data-lv-against], #overview.ovs-on:not([data-ovs-sub="desk"]) .nt-book { display: none; }

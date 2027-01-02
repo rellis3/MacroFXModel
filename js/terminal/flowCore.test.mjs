@@ -69,7 +69,7 @@ test('the glance block: every part escaped, a missing feed says not available, e
 test('freshness words the run date, the data chip and the book age', () => {
   assert.equal(F.freshness({ date: '2026-11-16', finishedAt: '2026-11-16T09:30:00Z' }, 'DATA 129/134', NOW), 'desk run 2026-11-16 · feeds 129/134 · book 30m old');
   assert.equal(F.freshness(null, '', NOW), null);
-  assert.equal(F.freshness({ date: '2026-12-28' }, 'data \u00b7 2 to fix \u00b7 5 waiting on a publisher', NOW), 'desk run 2026-12-28 \u00b7 data: 2 to fix \u00b7 5 waiting on a publisher');
+  assert.equal(F.freshness({ date: '2026-12-28' }, 'data \u00b7 2 to fix \u00b7 5 late from the official source', NOW), 'desk run 2026-12-28 \u00b7 data: 2 to fix \u00b7 5 late from the official source');
 });
 
 test('Analytics split: every panel.ana.* surface is in exactly one section, none is invented, and the pills follow the visible blocks', () => {

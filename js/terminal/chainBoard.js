@@ -80,7 +80,10 @@ export function gapSeries(foreign, ust) {
  */
 export function chainVals(inputs = {}, win = 20) {
   if (win === 'live') {
-    const merged = mergeLive(inputs.live?.nodes ?? {}, chainVals(inputs, 1));
+    const merged = mergeLive(inputs.live?.nodes ?? {}, chainVals(inputs, 1), { session: inputs.live?.window?.to ? new Date(inputs.live.window.to).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null });
+    // bitcoin trades on while everything else is shut: its live figure (1 Jan) stood beside Thursday's for every other market. On a shut day it shows the last session too
+    const to = inputs.live?.frozen && inputs.live.window?.to ? new Date(inputs.live.window.to).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null, bt = to ? (inputs.ohlc?.btc ?? []).filter(p => p.date <= to) : [];
+    if (bt.length > 1 && bt.at(-1).date === to) merged.btc = { ...nodeDelta(bt, CHAIN_NODES.btc, 1), basis: 'session close' };
     const tl = inputs.fred?.tips?.at?.(-1)?.value;
     if (merged?.real && typeof merged.real.basis === 'string' && merged.real.basis.startsWith('implied') && tl != null) merged.real = { ...merged.real, last: tl + merged.real.delta / 100 };
     if (merged?.dxy && merged.dxy.basis === 'implied basket') merged.dxy = { ...merged.dxy, label: BASKET_NODE.label };
@@ -255,7 +258,7 @@ export function chainSvg(links, { win = 20, nodeSel = null, linkSel = null, show
     const dirCls = !stale && cdir ? (cdir === 'up' ? 'up' : 'dn') : '';
     // an inverted chip's arrow points the way the named thing went ("+1.6% · EM FX ↓": the index up, EM currencies down)
     const behind = newest && e?.asOf && String(e.asOf).slice(0, 10) < newest ? String(e.asOf).slice(0, 10) : null;
-    const val0 = e?.delta == null ? 'no data' : stale ? `${e.text} · last print` : moved && CHIP_INVERTED[k] ? `${e.text} · ${CHIP_INVERTED[k]} ${arrow(cdir)}` : `${e.text} ${moved ? arrow(e.dir) : '· quiet'}`;
+    const val0 = e?.delta == null ? 'no data' : stale ? `${e.text}${e.asOf ? ` · ${dm(String(e.asOf).slice(0, 10))}` : ' · old'}` : moved && CHIP_INVERTED[k] ? `${e.text} · ${CHIP_INVERTED[k]} ${arrow(cdir)}` : `${e.text} ${moved ? arrow(e.dir) : '· quiet'}`;
     // no arrow on a dated chip: the ring already shows the direction, and the date has to fit inside the chip
     const val = behind && e?.delta != null ? `${e.text} to ${dm(behind)}` : val0;
     return `<g class="cg-n ${ring}${stale || behind ? ' stale' : ''}${nodeSel === k ? ' sel' : ''}"${tint != null ? ` style="--s:${tint.toFixed(2)}"` : ''} data-node="${k}" tabindex="0" role="button" aria-label="${esc(`${e?.label ?? n.label}: ${val}`)}"><rect class="cg-chip" x="${x}" y="${y}" width="${BW}" height="${BH}" rx="23"/><circle class="cg-ring" cx="${x + 23}" cy="${y + BH / 2}" r="${R}"/><g class="cg-ic" transform="translate(${x + 23 - 8},${y + BH / 2 - 8}) scale(0.667)">${CHAIN_ICON[k] ?? CHAIN_ICON._}</g><text class="cg-nl" x="${x + 44}" y="${y + 19}">${esc(shortLabel(e?.label ? { label: e.label } : n))}</text><text class="cg-nv ${moved ? dirCls : ''}" x="${x + 44}" y="${y + 35}">${esc(val)}</text></g>`;

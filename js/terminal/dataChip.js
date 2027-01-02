@@ -36,7 +36,7 @@ export function statusText(status) {
   const c = status?.counts; if (!c) return null;
   // a check that did not answer leaves its rows out, so the counts would be too low: say so instead of printing a smaller number
   if (status.missing?.length) return 'data \u00b7 counting';
-  const bits = [c.ours ? `${c.ours} to fix` : '', c.publisher ? `${c.publisher} waiting on a publisher` : '', c.ended ? `${c.ended} ended at the source` : ''].filter(Boolean);
+  const bits = [c.ours ? `${c.ours} to fix` : '', c.publisher ? `${c.publisher} late from the official source` : '', c.ended ? `${c.ended} ended at the source` : ''].filter(Boolean);
   return `data \u00b7 ${bits.length ? bits.join(' \u00b7 ') : 'all on time'}`;
 }
 

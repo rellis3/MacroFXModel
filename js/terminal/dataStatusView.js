@@ -14,9 +14,13 @@
  *   other      the core's remaining warnings (a thin market, an odd value): a read to be careful with, not a stopped feed
  *   byhand, retired, untimed   folded: written by hand, switched off on purpose, or reporting no time
  *
+ * 2027-01-02 (panel review): the page opens on what not to trust today: each main series by the newest date INSIDE it, graded on its publisher's own calendar (/api/data-health `inside`,
+ * js/core/publisherDates.js), with the pages it affects. "On time" under it only ever meant our copy was saved, and says so now. Stores no page reads are one fold.
+ *
  * Pure HTML-string builders (no fetch, no clock) plus one mount(). Tested in js/terminal/dataStatusView.test.mjs. Context, never a signal.
  */
-import { plainAge, sessionsBehind } from '../marketCalendars.js';
+import { plainAge, sessionsBehind, boardClosed } from '../marketCalendars.js';
+import { WHO } from '../core/publisherDates.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const day = v => { if (v == null || v === '') return ''; if (Number.isFinite(v)) return new Date(v).toISOString().slice(0, 10); const s = String(v); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ''; };
 const FAMILY_WORDS = { labour: 'labour', cpi: 'inflation', ppi: 'producer prices', gdp: 'growth', pmi: 'PMI', retail: 'retail sales', trade: 'trade', confidence: 'confidence' };
@@ -24,9 +28,9 @@ const FAMILY_WORDS = { labour: 'labour', cpi: 'inflation', ppi: 'producer prices
 export const BUCKETS = [
   { id: 'ended', label: 'Ended at the source', cls: 'dn', open: true, note: 'The series stopped printing. A retry will not bring it back: it needs a replacement series.' },
   { id: 'ours', label: 'Ours to fix', cls: 'dn', open: true, note: 'Our own pull or laptop job is behind or failing. This is the list to act on.' },
-  { id: 'publisher', label: 'Waiting on the publisher', cls: 'gold', open: true, note: 'The publisher has printed nothing newer. Nothing to fix here; panels that read these carry the old date.' },
-  { id: 'overdue', label: 'Long overdue', cls: 'dn', open: true, note: 'More than 20 trading days, or two of its own periods, past its last print. No holiday explains that: the source may have changed or stopped.' },
-  { id: 'late', label: 'Late, usually a holiday', cls: 'gold', open: true, note: 'A few sessions behind its usual cadence. It normally catches up on its own.' },
+  { id: 'publisher', label: 'Waiting on the publisher', cls: 'gold', open: false, note: 'Not errors: a central bank or finance ministry has put out nothing newer, usually over a holiday. Panels that read these carry the old date and catch up by themselves.' },
+  { id: 'overdue', label: 'Long overdue', cls: 'dn', open: false, note: 'More than 20 trading days, or two of its own periods, past its last print. No holiday explains that: the source may have changed or stopped.' },
+  { id: 'late', label: 'Late, usually a holiday', cls: 'gold', open: false, note: 'A few sessions behind its usual cadence. It normally catches up on its own.' },
   { id: 'other', label: 'Other warnings from the core', cls: '', open: false, note: 'Not a stopped feed: a thin market, an odd value, or a read that inherits a warning from one above.' },
   { id: 'byhand', label: 'Written by hand', cls: '', open: false, note: 'Updated only when someone presses its button or exports a file. Old by design.' },
   { id: 'retired', label: 'Retired on purpose', cls: '', open: false, note: 'Switched off by decision. Listed so that nothing looks lost.' },
@@ -65,10 +69,25 @@ const LONG = 20;   // trading days: past this no holiday explains it
 /** 'overdue' for a late row more than LONG trading days, or two of its own months, behind; else 'late'. */
 const lateOr = (row, today) => { const n = sessionsBehind(row.last, today), mo = /(\d+(?:\.\d)?) months behind/.exec(row.why ?? '')?.[1]; return (n != null && n > LONG) || +mo >= 2 ? 'overdue' : 'late'; };
 
+const DAY = 864e5, wkend = d => new Date(`${d}T12:00:00Z`).getUTCDay() % 6 === 0;
+/** No session that day: a weekend, 25 December or 1 January. */
+export const noSession = d => wkend(d) || !!boardClosed(d);
+/** A warning that only says the market was shut: no minute bars on a day with no session, or a laptop pull that found no prices on one. Not a fault, so it is counted apart. */
+export function shutOnly(ds, issue, today) {
+  const why = String(issue?.why ?? ''), ran = /\bat (\d{4}-\d{2}-\d{2}) \d{2}:\d{2} UTC/.exec(why)?.[1] ?? null, prev = new Date(Date.parse(`${today}T12:00:00Z`) - DAY).toISOString().slice(0, 10), quiet = noSession(today) && (noSession(prev) || wkend(today));
+  if (/^no minute bars today/.test(why)) return noSession(today);
+  // the bars end at the last session's close and there has been none since: nothing has stopped
+  const end = /\bbars end (\d{4}-\d{2}-\d{2})/.exec(why)?.[1]; if (end) { let d = end, open = false; for (let i = 0; i < 7 && d < today; i++) { d = new Date(Date.parse(`${d}T12:00:00Z`) + DAY).toISOString().slice(0, 10); if (!noSession(d)) open = true; } return !open && d >= today; }
+  if (ds === 'laptop-jobs' && ran) return !!boardClosed(ran) || wkend(ran);
+  return quiet && ((ds === 'laptop-jobs' && /its own verdict: (?!NOT OK)/.test(why)) || (ds === 'cb-expectations' && /no prices/.test(why))) && (!!boardClosed(today) || !!boardClosed(prev) || !!boardClosed(new Date(Date.parse(`${today}T12:00:00Z`) - 2 * DAY).toISOString().slice(0, 10)));
+}
 /** Which bucket a core quality issue belongs to. `ds` is the dataset or engine key. Returns null for a row another check already lists. */
 export function bucketOfIssue(ds, issue) {
   const why = String(issue?.why ?? ''), id = String(issue?.id ?? '');
-  if (ds === 'laptop-jobs') return 'ours';
+  // 2026-12-31 (owner: "why is the data showing 6 errors"): a job that wrote its stores and then marked itself down has left fresh data behind, so it is worth a look and nothing is missing.
+  // A job that failed and wrote nothing is a 'fail' row of its own and still lands in ours
+  if (ds === 'laptop-jobs') return /it wrote its stores after it started|its own verdict: NOT OK - capture fell short/i.test(why) ? 'other' : 'ours';
+  if (/no week view yet/i.test(why)) return 'other';      // written once a week, on Sunday afternoon: nothing has failed
   if (/has published nothing newer/i.test(why)) return id === 'fresh' || ds !== 'rates-read' ? 'publisher' : null;   // rates-read repeats yield-2y's row
   if (/common-date/.test(id)) return null;                                                                          // the same fact as the row above it
   if (/^no .*(series|source)|no market pricing source/i.test(why)) return 'ended';
@@ -84,7 +103,7 @@ export function bucketOfIssue(ds, issue) {
  * A row is { name, last, why, source }. A feed that did not answer is named in `missing` and its rows are simply absent.
  */
 export function dataStatus({ health = null, quality = null, board = null, today = londonToday() } = {}) {
-  const b = Object.fromEntries(BUCKETS.map(x => [x.id, []])), missing = [];
+  const b = Object.fromEntries(BUCKETS.map(x => [x.id, []])), missing = []; let shut = 0;
   const add = (id, row) => { const to = id === 'late' ? lateOr(row, today) : id; if (to && b[to]) b[to].push(row); };
 
   if (board?.ok && board.cells) {
@@ -102,8 +121,9 @@ export function dataStatus({ health = null, quality = null, board = null, today 
     const RANK = ['ended', 'publisher', 'ours', 'late', 'other'];
     for (const g of ['datasets', 'engines']) for (const [k, v] of Object.entries(quality[g] ?? {})) {
       const top = {};
-      for (const i of v?.issues ?? []) { const bk = bucketOfIssue(k, i), key = i.key ?? k; if (bk && (top[key] == null || RANK.indexOf(bk) < RANK.indexOf(top[key]))) top[key] = bk; }
-      for (const i of v?.issues ?? []) {
+      const list = (v?.issues ?? []).filter(i => { const q = shutOnly(k, i, today); if (q) shut++; return !q; });
+      for (const i of list) { const bk = bucketOfIssue(k, i), key = i.key ?? k; if (bk && (top[key] == null || RANK.indexOf(bk) < RANK.indexOf(top[key]))) top[key] = bk; }
+      for (const i of list) {
       const label = i.key && i.key !== k ? `${k}: ${i.key}` : k, bk = bucketOfIssue(k, i);
       if (bk !== top[i.key ?? k]) continue;
       add(bk, { name: label, last: (/\((\d{4}-\d{2}-\d{2})\)|dated (\d{4}-\d{2}-\d{2})/.exec(i.why ?? '') ?? []).slice(1).find(Boolean) ?? '', why: i.why ?? '', source: g === 'engines' ? 'core engine check' : 'core dataset check', level: i.status });
@@ -117,7 +137,7 @@ export function dataStatus({ health = null, quality = null, board = null, today 
     for (const r of health.rows) {
       if (r.state === 'fresh' || r.state === 'ok') { fresh++; continue; }
       const id = r.kind === 'retired' ? 'retired' : r.kind === 'manual' && r.state === 'unknown' ? 'byhand' : where[r.state] ?? 'other';
-      add(id, { name: r.label ?? r.id, last: day(r.last), why: r.why ?? '', source: 'feed timing' });
+      add(id, { name: r.label ?? r.id, last: day(r.last), why: r.why ?? '', source: 'feed timing', id: r.id });
     }
   } else missing.push('the feed timing check');
 
@@ -133,7 +153,7 @@ export function dataStatus({ health = null, quality = null, board = null, today 
   for (const id of Object.keys(b)) b[id].sort((x, y) => (x.last || '9999').localeCompare(y.last || '9999') || x.name.localeCompare(y.name));
   // the page's own sum, so the tiles can be added up: every timed feed is on time, late, by hand, retired or untimed; the rest of the rows come from the other two checks
   const timed = Object.values(b).flat().filter(r => r.source === 'feed timing').length;
-  return { feedRows: timed, otherRows: Object.values(b).flat().length - timed, gradable: total - b.byhand.filter(r => r.source === 'feed timing').length - b.retired.filter(r => r.source === 'feed timing').length - b.untimed.length, buckets: b, counts: Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.length])), fresh, total, missing, checkedAt: quality?.checkedAt ?? null };
+  return { feedRows: timed, otherRows: Object.values(b).flat().length - timed, gradable: total - b.byhand.filter(r => r.source === 'feed timing').length - b.retired.filter(r => r.source === 'feed timing').length - b.untimed.length, inside: health?.inside ?? null, shut, buckets: b, counts: Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.length])), fresh, total, missing, checkedAt: quality?.checkedAt ?? null };
 }
 
 // a row's age is said in the site's one unit, trading days since the print (js/marketCalendars.js plainAge): the feeds' own phrases counted three ways
@@ -161,25 +181,42 @@ function untimedHtml(rows) {
   return [...by.entries()].sort((a, c) => a[1].length - c[1].length).map(([why, rs]) => (rs.length < 4 ? rs.map(rowHtml).join('') : `<div class="ds-row ds-many"><div class="ds-name">${rs.length} stores</div><div class="ds-why">${esc(plainWhy(why))}<div class="ds-names">${rs.map(r => `<span title="${esc(r.name)}">${esc(plainName(r.name))}</span>`).join('')}</div></div></div>`)).join('');
 }
 
+const dayName = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }), dm = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const big = s => s.charAt(0).toUpperCase() + s.slice(1), whoOf = r => r.by ?? WHO[r.cal] ?? 'the publisher';
+/** Why one series is old, in a few words. */
+export const whyOld = r => (r.state === 'shut' ? `${big(whoOf(r))} has been shut. It has missed nothing.` : r.state === 'silent' ? `${big(whoOf(r))} has put out nothing newer for ${r.behind} working days.` : `One day behind${r.behind > 1 ? ` (${r.behind})` : ''}: it usually catches up.`.replace(/^One day behind \((\d+)\)/, '$1 days behind'));
+/** THE LEAD: what a reader should not trust today, and which page it touches. inside = /api/data-health `inside`. */
+export function trustHtml(inside) {
+  if (!Array.isArray(inside) || !inside.length) return ''; const old = inside.filter(r => r.state === 'silent' || r.state === 'shut'), late = inside.filter(r => r.state === 'late'), ok = inside.filter(r => r.state === 'current'), mx = Math.max(10, ...inside.map(r => r.age ?? 0));
+  const row = r => `<div class="ds-t"><div><b>${esc(r.name)}</b><small>${esc(r.touches)}</small></div><div><span class="ds-age" role="img" aria-label="${r.age} weekdays old"><i class="${r.state === 'silent' ? 'dn' : r.state === 'shut' ? 'gold' : ''}" style="width:${Math.min(100, r.age / mx * 100).toFixed(0)}%"></i></span><small>to <b>${esc(dm(r.date))}</b>, ${r.age} weekday${r.age === 1 ? '' : 's'} ago</small></div><div>${esc(whyOld(r))}${r.due ? `<small>Next one due ${esc(dayName(r.due))}.</small>` : ''}</div></div>`;
+  return `<div class="card glow ds-trust"><div class="lbl">What not to trust today</div><p class="psh-ex">${old.length ? `${old.length} of the ${inside.length} main series ${old.length === 1 ? 'is' : 'are'} old. Do not set ${old.length === 1 ? 'it' : 'them'} beside a newer figure from another country.` : `All ${inside.length} main series are as new as their publishers allow.`}</p>${[...old, ...late].map(row).join('')}
+${ok.length ? `<p class="ds-ok"><b>Up to date:</b> ${ok.map(r => `${esc(r.name)} <span class="muted">(${esc(dm(r.date))})</span>`).join(', ')}.</p>` : ''}<p class="muted" style="font-size:11.5px;margin:6px 0 0">Each is judged by the newest date inside it, on its own publisher's working days.</p></div>`;
+}
 /** The whole tab as HTML. `s` is dataStatus()'s result. */
 export function dataStatusHtml(s) {
   const tile = (x, n) => `<a class="ds-tile ${x.cls}" href="#ds-${x.id}"><b>${n}</b><span>${esc(x.label)}</span></a>`;
   const lead = BUCKETS.filter(x => x.open);
-  const head = `<div class="card glow"><div class="lbl">Data status</div>
-<p class="ds-lede">What has stopped, what is late, and who has to act. It reads the checks the site already runs and adds none of its own.</p>
-<div class="ds-tiles">${lead.map(x => tile(x, s.counts[x.id])).join('')}<div class="ds-tile up"><b>${s.fresh}</b><span>of ${s.gradable ?? s.total} feeds that can be timed are on time</span></div></div>
-${s.total ? `<p class="muted" style="font-size:12px">How it adds up: ${s.total} feeds are registered. ${s.fresh} are on time; the other ${s.feedRows} are listed below (${s.counts.retired} retired, ${s.counts.byhand} written by hand, ${s.counts.untimed} with no time to grade, ${s.gradable - s.fresh} late or stopped). A further ${s.otherRows} rows below come from the core's own checks and the release calendar, which look at values, not at feed times.</p>` : ''}
+  // a row the lead already carries (the same series, by the date inside it) is not listed a second time below
+  const seen = new Set((s.inside ?? []).flatMap(r => r.covers ?? [])), two = (s.inside ?? []).length > 0, here = (r, id) => two && ['publisher', 'late', 'overdue', 'ours'].includes(id) && (/^yield-2y: /.test(r.name) || seen.has(r.id)), rowsOf = id => s.buckets[id].filter(r => !here(r, id)), n = id => rowsOf(id).length;
+  const head = `${trustHtml(s.inside)}<div class="card${two ? '' : ' glow'}"${two ? ' style="margin-top:12px"' : ''}><div class="lbl">${two ? 'The machinery behind it' : 'Data status'}</div>
+<p class="ds-lede">What has stopped, what is late, and who has to act.</p>
+<div class="ds-tiles">${lead.map(x => tile(x, n(x.id))).join('')}<div class="ds-tile up"><b>${s.fresh}</b><span>of ${s.gradable ?? s.total} stores were saved on time. That is when our copy was made, not how new the figures are</span></div></div>
+${s.shut ? `<p class="muted" style="font-size:12px">${s.shut} warnings left out: the markets were shut, so there was nothing to pull.</p>` : ''}
+${s.total ? `<details class="tdy-n"><summary>How it adds up</summary><p class="muted" style="font-size:12px"> ${s.total} feeds are registered. ${s.fresh} are on time; the other ${s.feedRows} are listed below (${s.counts.retired} retired, ${s.counts.byhand} written by hand, ${s.counts.untimed} with no time to grade, ${s.gradable - s.fresh} late or stopped). A further ${s.otherRows} rows below come from the core's own checks and the release calendar, which look at values, not at feed times.</p></details>` : ''}
 ${s.missing.length ? `<p class="muted">Did not answer, so not shown below: ${esc(s.missing.join(', '))}.</p>` : ''}
 ${s.checkedAt ? `<p class="muted" style="font-size:11.5px">Core checked ${esc(String(s.checkedAt).slice(0, 16).replace('T', ' '))} UTC.</p>` : ''}</div>`;
   const sec = x => {
-    const rows = s.buckets[x.id];
+    const rows = rowsOf(x.id);
     const body = rows.length ? (x.id === 'retired' ? retiredHtml(rows) : x.id === 'untimed' ? untimedHtml(rows) : rows.map(rowHtml).join('')) : '<p class="muted">Nothing here.</p>';
     return `<details class="card ds-sec" id="ds-${x.id}"${x.open && rows.length ? ' open' : ''}><summary><span class="chip ${x.cls}">${rows.length}</span> <b>${esc(x.label)}</b><span class="ds-note">${esc(x.note)}</span></summary>${body}</details>`;
   };
-  return `<style>${CSS}</style>${head}${BUCKETS.map(sec).join('')}`;
+  const QUIET = ['byhand', 'retired', 'untimed'], q = QUIET.reduce((a, id) => a + s.counts[id], 0);
+  return `<style>${CSS}</style>${head}${BUCKETS.filter(x => !QUIET.includes(x.id) && (x.open || rowsOf(x.id).length)).map(sec).join('')}<details class="card ds-sec" id="ds-quiet"><summary><span class="chip">${q}</span> <b>Stores no page depends on</b><span class="ds-note">Written by hand, switched off on purpose, or with no time to grade. Nothing here is a fault.</span></summary>${BUCKETS.filter(x => QUIET.includes(x.id)).map(sec).join('')}</details>`;
 }
 
-const CSS = `.ds-lede{margin:6px 0 12px;color:var(--tx2);max-width:70ch}
+const CSS = `.ds-t{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1.3fr);gap:6px 18px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45}.ds-t small{display:block;font-size:12px;color:var(--tx2)}.ds-age{display:block;height:8px;border-radius:4px;background:var(--bg3);overflow:hidden;margin:5px 0 4px}.ds-age i{display:block;height:100%;background:var(--tx3)}.ds-age i.dn{background:var(--dn)}.ds-age i.gold{background:var(--gold)}.ds-ok{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.55}
+@media(max-width:640px){.ds-t{grid-template-columns:1fr}}
+.ds-lede{margin:6px 0 12px;color:var(--tx2);max-width:70ch}
 .ds-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}
 .ds-tile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--bg2);text-decoration:none;color:var(--tx2)}
 .ds-tile b{font:700 26px var(--mono);color:var(--tx)}.ds-tile span{font-size:12px}
@@ -209,12 +246,16 @@ export async function readDataStatus({ getJson = u => fetch(u, { cache: 'no-stor
 const hhmm = ms => { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms)); } catch { return ''; } };
 // Where the wire's headlines are sent (moved here from the News tab on 30 Dec 2026, site map 2.18: settings, not news). The two buttons open the same windows as before.
 export const SENDING_HTML = '<div class="card ds-send" style="margin-top:12px"><div class="ch"><span class="lbl">Sending settings</span><span class="r muted">where the news wire and the bot\'s messages are sent · moved here from the News tab on 30 Dec 2026</span></div><p style="margin:6px 0 0"><button type="button" class="btn" data-ds-tgfeeds title="Turn each kind of Telegram message from the bot on or off">Telegram feeds</button> <button type="button" class="btn" data-ds-newsch title="Send the wire\'s headlines to a Telegram channel">Share channel</button></p></div>';
-const draw = (root, rec) => { root.innerHTML = dataStatusHtml(rec.status) + SENDING_HTML + `<p class="muted" style="font-size:11.5px;margin:8px 2px">Counted ${hhmm(rec.at)} London. The header's Data chip prints the counts of this same read.</p>`; };
+/** The owner's rebuild button for the correlations, moved here from the Correlations tab on 2 Jan 2027 (panel review): upkeep, not a market read. */
+export const REBUILD_HTML = '<div class="card" style="margin-top:12px"><div class="ch"><span class="lbl">Correlations: rebuild</span><span class="r muted">moved here from the Correlations tab on 2 Jan 2027</span></div><p class="muted" style="margin:6px 0">The server rebuilds these every 6 hours from OANDA four-hour prices; the tab uses the last 780 daily closes, about three years. Press this only if the time on that tab is old.</p><button type="button" class="btn" data-ds-corr>Rebuild now</button> <span class="muted" data-ds-corrsay></span></div>';
+const draw = (root, rec) => { root.innerHTML = dataStatusHtml(rec.status) + SENDING_HTML + (globalThis.deskIsViewer?.() ? '' : REBUILD_HTML) + `<p class="muted" style="font-size:11.5px;margin:8px 2px">Counted ${hhmm(rec.at)} London. The header's Data chip prints the counts of this same read.</p>`; };
 
 /** Read the three checks and draw. Re-reads when the tab is opened again after five minutes; a newer read by the header chip redraws it too. */
 export async function mount(root, { getJson, win = globalThis } = {}) {
   if (!root) return;
-  if (!root.dataset.send) { root.dataset.send = '1'; root.addEventListener?.('click', e => { if (e.target.closest?.('[data-ds-tgfeeds]')) win.deskTelegram?.open?.(); else if (e.target.closest?.('[data-ds-newsch]')) win.deskNewsChannel?.(); }); }
+  if (!root.dataset.send) { root.dataset.send = '1'; root.addEventListener?.('click', e => { if (e.target.closest?.('[data-ds-tgfeeds]')) win.deskTelegram?.open?.(); else if (e.target.closest?.('[data-ds-newsch]')) win.deskNewsChannel?.();
+    const b = e.target.closest?.('[data-ds-corr]'); if (!b) return; const out = root.querySelector('[data-ds-corrsay]'); b.disabled = true;
+    fetch('/api/corr-history/rebuild', { method: 'POST' }).then(r => r.json()).then(x => { out.textContent = x.message ?? ''; }).catch(err => { out.textContent = err.message; }).finally(() => { b.disabled = false; }); }); }
   if (!root.dataset.listen) { root.dataset.listen = '1'; win.addEventListener?.('datastatus-read', () => { if (root.isConnected !== false && win.__dataStatusRead && root.dataset.at) draw(root, win.__dataStatusRead); }); }
   if (root.dataset.at && Date.now() - Number(root.dataset.at) < 5 * 60_000) return;
   root.dataset.at = String(Date.now());

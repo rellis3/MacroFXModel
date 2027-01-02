@@ -2,6 +2,7 @@
 // shapes), what counts as unusual on it, what it does NOT tell you (with the Evidence Book verdict ids from js/deskEvidence.js where one applies) and a related Theory Lab
 // lesson (theory-lab/lessons/<file>). Pure data plus small text helpers, no fetch and no model call: the HUD's EXPLAIN button and the ? help show it, and the existing voice can read it.
 // DESCRIPTION ONLY: nothing here is a forecast or a trade. Tested in helixGuides.test.mjs (every registered view and every nav item has a guide; every evidence id and lesson exists).
+import { inTheme } from './colourWords.js';
 import { ownerLink } from './links.js';        // a viewer never sees a link to the main site (links.test.mjs guard)
 export const HELIX_GUIDES = [
   {
@@ -693,12 +694,13 @@ export const lessonHref = g => (g?.lesson ? '/theory-lab/lessons/' + g.lesson : 
 /** The guide as plain text, for the voice (or a copy): title, what it shows, how to read it, what is unusual, what it does not tell you. */
 export function guideText(g) {
   if (!g) return '';
-  return [g.title + '.', g.shows, 'How to read it. ' + (g.read || []).join(' '), g.unusual ? 'What is unusual. ' + g.unusual : '', g.notTell ? 'What it does not tell you. ' + g.notTell : '']
-    .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  return inTheme([g.title + '.', g.shows, 'How to read it. ' + (g.read || []).join(' '), g.unusual ? 'What is unusual. ' + g.unusual : '', g.notTell ? 'What it does not tell you. ' + g.notTell : '']
+    .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim());   // the colour words are the theme's own (colourWords.js)
 }
 /** The guide as HTML for a HUD card. esc escapes text; evidenceWord(id) -> a short label for an Evidence Book id (optional). */
 export function guideHtml(g, esc, evidenceWord = id => id) {
   if (!g) return '<p>No guide has been written for this picture yet.</p>';
+  const raw = esc; esc = s => raw(inTheme(s));   // the colour words are the theme's own (colourWords.js)
   const li = (g.read || []).map(x => '<li>' + esc(x) + '</li>').join('');
   const ev = (g.evidence || []).length ? '<p class="jv-sub">EVIDENCE BOOK: ' + g.evidence.map(id => ownerLink('/evidence.html#ev-' + id, esc(evidenceWord(id)), { target: '_blank' })).join(' · ') + '</p>' : '';
   const ls = g.lesson ? '<p class="jv-sub">THEORY LAB: <a href="' + esc(lessonHref(g)) + '" target="_blank" rel="noopener">' + esc(g.lesson.replace(/\.html$/, '').replace(/-/g, ' ')) + '</a></p>' : '';

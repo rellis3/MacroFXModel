@@ -615,6 +615,7 @@
   },
   {
    "title": "March 2023: the bank",
+   "motion": "svb-trapped",
    "w": 800,
    "h": 450,
    "steps": [
@@ -731,6 +732,7 @@
   },
   {
    "title": "Forty-eight hours",
+   "motion": "svb-48-hours",
    "w": 800,
    "h": 450,
    "steps": [
@@ -2409,7 +2411,7 @@
      ]
     },
     {
-     "say": "First, write the rule down before you look. Then try it on one part of history, and check it on a part you have not touched.",
+     "say": "First, write the rule down before you look. Then try it on one part of history, and check it on a part you have not touched. That second check is called an out-of-sample test.",
      "do": [
       {
        "box": "a",
@@ -2427,7 +2429,7 @@
        "y": 80,
        "w": 270,
        "h": 70,
-       "text": "2.  unseen data",
+       "text": "2.  out-of-sample",
        "tone": "green",
        "size": 22
       }

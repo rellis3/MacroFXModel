@@ -36,7 +36,7 @@ export function shapeOf(ccy, markets, dir) {
   let i = s.length - 2; while (i > 0 && (net - s[i][1]) * dir < SHARE * Math.abs(net)) i--;
   const run = (net - s[i][1]) * dir; let j = i + 1; while (j < s.length - 1 && (s[j][1] - s[i][1]) * dir < DONE * run) j++;
   const V = Object.entries(c.vs), same = V.filter(([, v]) => v * dir > 0.01).map(([k]) => k), end = s.at(-1)[0], us = c.vs.USD;
-  return { dir, net, s, since: s[i][0], till: s[j][0], end, same, n: V.length, broad: same.length >= BROAD, late: end - s[i][0] <= 1.6 * H && end - s[0][0] >= 5 * H, againstUsd: ccy !== 'USD' && fin(us) && us * dir <= -0.05 };
+  return { dir, net, s, since: s[i][0], till: s[j][0], end, same, n: V.length, broad: same.length >= BROAD, late: end - s[i][0] <= 1.6 * H && end - s[0][0] >= 5 * H, againstUsd: ccy !== 'USD' && fin(us) && us * dir <= -0.05, levelUsd: ccy !== 'USD' && fin(us) && Math.abs(us) < 0.1 && us * dir > -0.05 };
 }
 /** Did a driver move while the currency did? s = its series, side = the way it moved over the day (+1, -1). true / false / null (cannot test). */
 export function timed(shape, s, side) {
@@ -51,6 +51,9 @@ export function together(shape, s, side) {
   for (let i = 0; i < n; i++) { a += (xs[i] - mx) * (ys[i] - my); b += (xs[i] - mx) ** 2; d += (ys[i] - my) ** 2; }
   return b > 0 && d > 0 ? a / Math.sqrt(b * d) : null;
 }
+/** Why fits() is false, so a page can say it truly: 'breadth' (one partner's move), 'hours' (the two moved at different times) or 'steps' (over the same hours, but not step by step). Until
+ *  31 Dec 2026 the last two were both told as "moved at different hours", on an evening when 46% of the day's rise in US yields fell inside the dollar's own stretch. null when it fits or cannot be tested. */
+export function whyNot(shape, m, side) { return fits(shape, m, side) !== false ? null : !shape.broad ? 'breadth' : timed(shape, series(m), side) === false ? 'hours' : 'steps'; }
 /** The verdict on one reason: false when breadth, timing or step-by-step movement rules it out, true when all three hold, null when there is nothing to test it with. */
 export function fits(shape, m, side) {
   if (!shape) return null; if (!shape.broad) return false; const s = series(m), t = timed(shape, s, side); if (t !== true) return t;

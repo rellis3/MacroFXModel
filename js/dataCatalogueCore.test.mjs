@@ -2,7 +2,7 @@
 // Run:  node --test js/dataCatalogueCore.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { endpointPattern, pageTitle, scanUsage, uncataloguedHosts, statusOf, buildCatalogue, stampOf } from './dataCatalogueCore.js';
+import { endpointPattern, pageTitle, scanUsage, uncataloguedHosts, statusOf, buildCatalogue, stampOf, newestInside } from './dataCatalogueCore.js';
 
 test('an endpoint does not match a longer sibling route', () => {
   const re = endpointPattern('/api/rates');
@@ -122,4 +122,11 @@ test('a retired store is listed with its last write and never needs attention', 
   assert.match(out.feeds[0].why, /paused since 2026-09-29.*2026-09-29/);
   assert.equal(out.feeds[1].status, 'stale', 'only the retired one is exempt');
   assert.equal(out.summary.needsEyes, 1);
+});
+
+test('newestInside: the age of the data when no save time was kept; dates ahead are never taken for it', () => {
+  const now = Date.parse('2027-01-01T12:00:00Z');
+  assert.equal(newestInside({ log: [{ ms: Date.parse('2026-12-23T13:30:00Z') }, { at: '2026-12-20' }], next: '2027-02-04' }, now), '2026-12-23T13:30:00.000Z');
+  assert.equal(newestInside({ data: { XAU: { '2026-12-05': { v: 1 }, '2026-12-04': {} } } }, now), '2026-12-05T00:00:00.000Z');
+  assert.equal(newestInside({ t: 1798000000 }, now), new Date(1798000000e3).toISOString(), 'seconds too'); assert.equal(newestInside({ a: 5, b: 'x', oi: 1234567 }, now), null); assert.equal(newestInside(null, now), null);
 });

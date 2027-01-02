@@ -3,6 +3,7 @@
 // agreeing has not been shown to mean more (coherence-conviction, underpowered), so there is no combined score. Description only.
 import { get as getHorizon, day } from './signalNoiseView.js';
 import { breakLine } from '../jarvis/chainMap.js';
+import { sayShock, sayWithout } from '../core/dayShock.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), fin = Number.isFinite;
 const cap = s => { const t = String(s ?? ''); return t.charAt(0).toUpperCase() + t.slice(1); }, low = s => String(s ?? '').toLowerCase();
 const iso = v => (/^\d{4}-\d{2}-\d{2}/.test(String(v ?? '')) ? String(v).slice(0, 10) : null);
@@ -11,7 +12,8 @@ const list = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and
 export const ENGINES = ['state-risk', 'state-policy', 'state-liquidity', 'state-catalyst', 'state-vol', 'state-horizon', 'chain'];
 /** The chain is not a state engine yet (state-flow-chain is planned): the State page's own verdicts, the same rules and links as the Chain tab. */
 // read beside the engines, never a row of its own: the 20-session S&P figure printed under the risk score's equity input
-const BESIDE = ['range-pressure'];
+// day-drivers: a link whose move came mostly from one dated event is tagged with it (js/core/dayShock.js)
+const BESIDE = ['range-pressure', 'day-drivers'];
 const urlOf = id => (id === 'chain' ? '/api/state?part=chain' : `/api/core/${id}`);
 
 const partsOf = comps => (comps ?? []).map(c => ({ name: c.name, val: c.held === false ? `not held: ${c.why}` : c.reading ?? c.line ?? c.read ?? (fin(c.value) ? (c.unit === '$bn' ? `$${c.value}bn` : `${c.value}${c.unit ? ` ${c.unit}` : ''}`) : ''), state: c.state, asOf: iso(c.asOf), window: c.window }));
@@ -65,7 +67,7 @@ const policyRow = e => { const its = e.data.items ?? [], G = [['priced-to-hike',
     asOf: old.at(-1)?.d, warn: old.length && old[0].d < old.at(-1).d ? `${old.filter(x => x.d < old.at(-1).d).map(x => `${x.n} from ${day(x.d)}`).join(', ')}` : '',
     parts: its.map(i => { const c = i.components?.[0]; return { name: i.name, val: c?.held === false || !c ? `not held${c?.why ? `: ${c.why}` : ''}` : `${c.read}${c.date ? `, meets ${day(c.date)}` : ''}`, asOf: iso(c?.asOf), window: '' }; }) }; };
 const liqSay = d => { const b = (d.components ?? []).find(c => c.id === 'banking'), T = { TIGHT: 'Dollar cash in the system is tighter than usual', NEUTRAL: 'Dollar cash in the system is about normal', EASY: 'Dollar cash in the system is easier than usual' }, R = { STEADY: 'holding steady', EASING: 'easing', TIGHTENING: 'tightening' };
-  return `${T[d.state] ?? 'No reading'}${R[d.trend] ? ` and ${R[d.trend]}` : ''}.${b?.held && b.state ? ` Banks and dollars held abroad: ${low(b.state)} (its own score, not the currency basis the plumbing read colours).` : ''}`; };
+  return `${T[d.state] ?? 'No reading'}${R[d.trend] ? ` and ${R[d.trend]}` : ''}. That is how much there is; what it costs to borrow overnight is on Credit & liquidity, and the two can differ, as at a year end.${b?.held && b.state ? ` Banks and dollars held abroad: ${low(b.state)} (its own score, not the currency basis the plumbing read colours).` : ''}`; };
 const liqRow = e => ({ word: cap(low(e.data.state ?? 'not held')), say: liqSay(e.data), changed: since(e.data.changed), parts: partsOf(e.data.components).map(p => ({ ...p, window: /cut-offs/.test(p.window ?? '') ? 'each figure against its own history' : p.window })),
   note: 'Macro > Credit & liquidity draws each of these with its date: the plumbing read, Dollar plumbing and Fed liquidity. The Treasury\'s cash appears there twice on purpose: the weekly average the Fed prints on Wednesdays, and the Treasury\'s own daily close.' });
 /** Each count as a sentence with the events named; a window that runs past the end of the calendar held says it cannot see the rest. */
@@ -79,7 +81,7 @@ function catParts(d, to) {
 }
 const catRow = (e, now) => { const d = e.data, C = Object.fromEntries((d.components ?? []).map(c => [c.id, c])), to = /held to (\d{4}-\d{2}-\d{2})/.exec(C.next20?.window ?? '')?.[1], today = d.today ?? new Date(now).toISOString().slice(0, 10);
   const blind = to && to < today, W = { quiet: 'Quiet today', 'release-today': 'Big release today', 'decision-today': 'Rate decision today' };
-  return { word: blind ? 'Not listed yet' : W[d.state] ?? 'Not held', say: `${blind ? `The release calendar held ends on ${day(to)}, so an empty list says nothing yet.` : `${C.next5?.value ?? 0} big event${(C.next5?.value ?? 0) === 1 ? '' : 's'} in the next 5 sessions.`} ${C.next20?.decisions ?? 0} central-bank decision${C.next20?.decisions === 1 ? '' : 's'} known in the next 20 sessions.`,
+  return { word: blind ? 'Not listed yet' : W[d.state] ?? 'Not held', say: `${blind ? `The release calendar held ends on ${day(to)}, so an empty list says nothing yet.` : `${C.next5?.value ?? 0} big event${(C.next5?.value ?? 0) === 1 ? '' : 's'} by ${day(/to (\d{4}-\d{2}-\d{2})/.exec(C.next5?.window ?? '')?.[1]) || 'the fifth session'}.`} ${C.next20?.decisions ?? 0} central-bank decision${C.next20?.decisions === 1 ? '' : 's'} known in the next 20 sessions.`,
     parts: catParts(d, to), note: 'Scheduled events only. It says nothing about surprise headlines.' }; };
 // a market as a reader names it, not the forecaster's code
 const MKT = { NQ: 'Nasdaq 100', SPX500: 'S&P 500', US30: 'Dow', US2000: 'Russell 2000', DE30: 'DAX', UK100: 'FTSE 100', GOLD: 'Gold', SILVER: 'Silver', COPPER: 'Copper', SUGAR: 'Sugar', WHEAT: 'Wheat', CORN: 'Corn', SOYBEAN: 'Soybeans', PLATINUM: 'Platinum', PALLADIUM: 'Palladium', NATGAS: 'Natural gas', BRENT: 'Brent', WTI: 'WTI oil', BTCUSD: 'Bitcoin' };
@@ -102,15 +104,21 @@ const horRow = e => { const r = (e.data.items ?? []).filter(i => i.state).sort((
 
 const VERD = { broken: 'Broken', holding: 'Holding', quiet: 'Quiet' };
 const mv = n => `${n?.text ?? 'no data'}${n?.key === 'emdollar' ? ' (the dollar against them)' : ''}`;   // the Fed's index rises when emerging-market currencies fall
-const chainRow = e => { const L = e.data.links ?? [], of = v => L.filter(l => l.verdict === v), b = of('broken'), h = of('holding'), q = of('quiet'), off = L.length - b.length - h.length - q.length, older = l => [iso(l.a?.asOf), iso(l.b?.asOf)].filter(Boolean).sort()[0];
+/** A link whose move is mostly one named event: "nearly all of copper's move was one day", with the figure without it. moves = /api/core/day-drivers data. */
+export function shockNote(l, dd) {
+  if (l?.verdict !== 'broken') return ''; const K = { copper: 'COPPER', gold: 'GOLD', oil: 'BRENT', spx: 'SPX500', us2y: 'US2Y', us10y: 'US10Y' };
+  for (const e of [l.a, l.b]) { const k = K[e?.key], m = dd?.moves?.[k]?.d20, s = (dd?.shocks?.[k] ?? [])[0]; if (!m?.rests || !s || !m.hit?.includes(s.date)) continue; return `${sayShock(s, cap(e.label))}. ${sayWithout(m, { unit: s.unit })}, so the break is that event, not the usual link.`; }
+  return '';
+}
+const chainRow = (e, now, envs) => { const L = e.data.links ?? [], of = v => L.filter(l => l.verdict === v), b = of('broken'), h = of('holding'), q = of('quiet'), off = L.length - b.length - h.length - q.length, older = l => [iso(l.a?.asOf), iso(l.b?.asOf)].filter(Boolean).sort()[0];
   const newest = L.map(older).filter(Boolean).sort().at(-1) ?? '';
   if (!b.length && !h.length) return { off: 'no link has moved enough to judge' };
-  return { word: b.length ? `${b.length} of ${b.length + h.length} broken` : 'None broken', say: `${b.length ? `Broken: ${b.map(l => l.short).join('; ')}. ` : ''}${h.length} holding, ${q.length} too quiet to judge${off ? `, ${off} not measured` : ''}.`,
-    parts: [...b, ...h, ...L.filter(l => l.verdict !== 'broken' && l.verdict !== 'holding')].map(l => ({ name: l.short, val: l.verdict === 'broken' ? `Broken. ${breakLine(l)}` : `${VERD[l.verdict] ?? 'Not measured'}: ${mv(l.a)} and ${mv(l.b)}`, asOf: older(l), cls: l.verdict === 'broken' ? 'ste-broke' : l.verdict === 'holding' ? '' : 'ste-quiet',
+  return { word: b.length ? `${b.length} of ${b.length + h.length} broken` : 'None broken', say: `${b.length ? `Broken: ${b.map(l => `${l.short}${shockNote(l, envs?.['day-drivers']?.data) ? ' (one event, see below)' : ''}`).join('; ')}. ` : ''}${h.length} holding, ${q.length} too quiet to judge${off ? `, ${off} not measured` : ''}.`,
+    parts: [...b, ...h, ...L.filter(l => l.verdict !== 'broken' && l.verdict !== 'holding')].map(l => ({ name: l.short, val: l.verdict === 'broken' ? `Broken. ${breakLine(l)}${(t => (t ? ` ${t}` : ''))(shockNote(l, envs?.['day-drivers']?.data))}` : `${VERD[l.verdict] ?? 'Not measured'}: ${mv(l.a)} and ${mv(l.b)}`, asOf: older(l), cls: l.verdict === 'broken' ? 'ste-broke' : l.verdict === 'holding' ? '' : 'ste-quiet',
       window: older(l) && older(l) < newest ? `both ends measured to ${day(older(l))}, the last day the two share` : '' })),
     note: 'One market can show different changes here: each link is measured to the last day both its ends have, and the date beside the row is that day. The dollar is the Fed\'s broad index, 26 currencies and a day or two late, so it moves less than the euro or the pound alone. Each link is judged over about 20 sessions. Holding: both ends moved the usual way. Broken: both moved, but one went the wrong way. Quiet: at least one has not moved enough. A few breaks are ordinary. A break means something else is moving that market. It does not say which side gives way: when we tested real yields breaking from the dollar and from gold, there was no pattern. The Chain tab draws the whole picture.' }; };
 
-const DEF = [['state-risk', 'Risk appetite', riskRow], ['stock-bond'], ['state-policy', 'Central banks', policyRow], ['state-liquidity', 'Cash and funding', liqRow],
+const DEF = [['state-risk', 'Risk appetite', riskRow], ['stock-bond'], ['state-policy', 'Central banks', policyRow], ['state-liquidity', 'Dollar cash in the system', liqRow],
   ['state-catalyst', 'Scheduled events', catRow], ['state-vol', 'Volatility', volRow], ['chain', 'The chain of usual links', chainRow], ['state-horizon', 'Signal or noise', horRow]];
 /** envs: { dataset: envelope }. One row per engine, in a fixed order; an engine that did not answer keeps its row and says so. */
 export function rowsOf(envs, now = Date.now()) {
@@ -145,9 +153,15 @@ export function get() {
   return state.p;
 }
 export const inner = (surface, open) => { if (!on(surface)) return ''; if (typeof document !== 'undefined' && !state.at && !state.p) get(); return panelHtml(state.envs, { open }); };
-export function fill() { for (const h of document.querySelectorAll('[data-ste-host]')) h.innerHTML = inner(h.dataset.steHost, new Set([...h.querySelectorAll('details[open]')].map(d => d.dataset.e))); }
+/** The one-line answer on the two Macro folds these engines feed. */
+export function barLines(envs, now = Date.now()) {
+  const r = Object.fromEntries(rowsOf(envs ?? {}, now).map(x => [x.id, x])), w = (id, t) => (r[id]?.word && !r[id].off ? `${t} ${low(r[id].word)}` : '');
+  return { states: [w('state-risk', 'risk mood'), w('state-liquidity', 'dollar cash'), r.chain?.word ? `usual links: ${low(r.chain.word)}` : ''].filter(Boolean).join(' · '), signalnoise: r['state-horizon']?.word ? `${r['state-horizon'].word}. ${String(r['state-horizon'].say ?? '').split('. ')[0]}` : '' };
+}
+const bars = () => { const L = barLines(state.envs); for (const [id, t] of Object.entries(L)) { const s = t && document.querySelector(`details.mx-fold[data-fold="${id}"] > summary`); if (!s) continue; let p = s.querySelector('.mx-fold-p'); if (!p) { p = document.createElement('span'); p.className = 'mx-fold-p'; s.append(p); } if (p.textContent !== t) p.textContent = t; } };
+export function fill() { bars(); try { dispatchEvent(new CustomEvent('stateengines')); } catch { /* an old browser */ } for (const h of document.querySelectorAll('[data-ste-host]')) h.innerHTML = inner(h.dataset.steHost, new Set([...h.querySelectorAll('details[open]')].map(d => d.dataset.e))); }
 if (typeof document !== 'undefined') {
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'js/terminal/state-engines.css'; document.head.appendChild(l);
-  globalThis.stateEngines = { get, inner, fill }; fill();
+  globalThis.stateEngines = { get, inner, fill, envs: () => state.envs, lines: () => barLines(state.envs) }; fill();
   setInterval(() => { if (!document.hidden && document.querySelector('[data-ste-host]')) get(); }, REFRESH_MS);
 }

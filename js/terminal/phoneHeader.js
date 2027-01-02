@@ -37,7 +37,7 @@ export function mountPhoneHeader({ doc = document, win = window } = {}) {
   function placeNav() {
     const nav = byId('tabsMerged'); if (!nav) return;
     if (!phone) { if (nav.parentElement !== top) top.insertBefore(nav, topin.nextSibling); }
-    else if (nav.parentElement === top) { const home = byId('tabPills') ?? byId('tabs'); home?.parentNode.insertBefore(nav, home); }
+    else if (nav.parentElement === top) { const home = byId('tabPills') ?? byId('tabs'); home?.parentNode.insertBefore(nav, home); }   // back beside the pills, inside #navPin, which a phone keeps at the top of the screen (tabGroups.js)
   }
   // the Menu button carries the worst colour of the status chips folded inside it
   function flag() {

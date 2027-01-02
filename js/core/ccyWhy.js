@@ -16,13 +16,13 @@ import { inputsFrom } from '../terminal/storyData.js';
 
 export const DATASET = 'ccy-why', VERSION = 'ccy-why-1', EIGHT = Object.freeze(['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD']);
 /** What storyData.js reads that a reason can come from: its key -> the route. */
-export const SOURCES = Object.freeze({ cs: 'core/ccy-strength', rr: 'core/rates-read', sz: 'core/surprise-z', risk: 'core/risk-state', live: 'market-live', bonds: 'bond-futures', cbx: 'cb-expectations', priced: 'priced-vs-desk', mb: 'macro-engines-board', cot: 'core/cot', news: 'desk-news' });
+export const SOURCES = Object.freeze({ cs: 'core/ccy-strength', rr: 'core/rates-read', sz: 'core/surprise-z', risk: 'core/risk-state', live: 'market-live', bonds: 'bond-futures', cbx: 'cb-expectations', priced: 'priced-vs-desk', mb: 'macro-engines-board', cot: 'core/cot', news: 'desk-news', official: 'official-news' });
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 /** One currency's answer from the shared inputs, or null when its strength today is not held (never "it has barely moved" for a figure we do not have). */
 export function answer(ccy, i) {
   if (!fin(i?.today?.[ccy])) return null;
   const x = { ...why(ccy, { ...i, today: i.today[ccy], week: i.week?.[ccy] }), head: null, heads: [] }, on = s => [...new Set(displayFacts(x).filter(f => f.side === s && f.fit !== false).map(f => f.k))];
-  return { ccy, score: i.today[ccy], week: i.week?.[ccy] ?? null, dir: x.dir, move: x.move, text: plainWhy(x), helping: on(1), hurting: on(-1) };
+  return { ccy, score: i.today[ccy], week: i.week?.[ccy] ?? null, dir: x.dir, move: x.move, text: plainWhy(x), helping: on(1), hurting: on(-1), hourHead: x.hour?.headId ? { id: x.hour.headId, from: x.hour.from, kind: x.hour.headKind, held: x.hour.headHeld } : null };
 }
 export const build = i => Object.fromEntries(EIGHT.map(c => [c, answer(c, i)]).filter(([, a]) => a));
 export const QUALITY = [

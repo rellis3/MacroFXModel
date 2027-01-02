@@ -1,0 +1,47 @@
+{
+  "id": "swing-geometry-test",
+  "at": "2027-01-02T01:24:36.269Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [
+    "prereg declares a QA exemption this pass cannot read: the",
+    "prereg Data row runs to 2026-12-11, after the lockbox cut 2026-08-21; results.json carries no scored end date to check"
+  ],
+  "inputs": {
+    "prereg": "forge/SWING_GEOMETRY_TEST_PREREG.md",
+    "preregRegistered": "2027-01-01",
+    "preregFirstCommit": {
+      "sha": "cafd8dae",
+      "date": "2027-01-01T22:52:54Z",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/swing-geometry-test/results.json",
+    "resultsMd": "analysis/output/swing-geometry-test/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2027-01-02",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "UNDERPOWERED",
+    "verdictSource": "results.json verdict",
+    "seed": 20270101,
+    "B": 2000,
+    "blocks": 9,
+    "bar": 0.03,
+    "barSource": "results.json",
+    "gateN": null,
+    "registeredMde": null,
+    "registeredMdeProse": "mde = 2.8",
+    "controls": [],
+    "splits": [],
+    "latestScoredDate": null,
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

@@ -1,0 +1,546 @@
+{
+ "id": "move-split",
+ "label": "exploratory, not pre-registered: same-day description",
+ "window": [
+  "2019-01-02",
+  "2026-08-21"
+ ],
+ "markets": {
+  "EURUSD": {
+   "days": 1968,
+   "explained": 0.614,
+   "half1": 0.537,
+   "half2": 0.695,
+   "sign": 0.917,
+   "clearDays": 1138,
+   "placebo": -0.542,
+   "adds": {
+    "dollar": 0.454,
+    "yields": -0.012,
+    "shares": -0.007,
+    "oil": 0.001,
+    "copper": -0.007
+   },
+   "pass": true,
+   "named": [
+    "dollar"
+   ]
+  },
+  "GBPUSD": {
+   "days": 1968,
+   "explained": 0.521,
+   "half1": 0.43,
+   "half2": 0.627,
+   "sign": 0.862,
+   "clearDays": 1136,
+   "placebo": -0.459,
+   "adds": {
+    "dollar": 0.352,
+    "yields": -0.011,
+    "shares": -0.004,
+    "oil": -0.008,
+    "copper": -0.01
+   },
+   "pass": true,
+   "named": [
+    "dollar"
+   ]
+  },
+  "AUDUSD": {
+   "days": 1968,
+   "explained": 0.694,
+   "half1": 0.648,
+   "half2": 0.74,
+   "sign": 0.926,
+   "clearDays": 1133,
+   "placebo": -0.599,
+   "adds": {
+    "dollar": 0.344,
+    "yields": 0,
+    "shares": 0.036,
+    "oil": -0.003,
+    "copper": 0.016
+   },
+   "pass": true,
+   "named": [
+    "dollar",
+    "shares",
+    "copper"
+   ]
+  },
+  "NZDUSD": {
+   "days": 1968,
+   "explained": 0.662,
+   "half1": 0.617,
+   "half2": 0.71,
+   "sign": 0.902,
+   "clearDays": 1157,
+   "placebo": -0.546,
+   "adds": {
+    "dollar": 0.384,
+    "yields": -0.002,
+    "shares": 0.006,
+    "oil": -0.006,
+    "copper": 0
+   },
+   "pass": true,
+   "named": [
+    "dollar"
+   ]
+  },
+  "USDJPY": {
+   "days": 1968,
+   "explained": 0.403,
+   "half1": 0.385,
+   "half2": 0.423,
+   "sign": 0.83,
+   "clearDays": 1044,
+   "placebo": -0.393,
+   "adds": {
+    "dollar": 0.149,
+    "yields": 0.081,
+    "shares": 0.024,
+    "oil": 0.004,
+    "copper": -0.002
+   },
+   "pass": true,
+   "named": [
+    "dollar",
+    "yields",
+    "shares"
+   ]
+  },
+  "USDCHF": {
+   "days": 1968,
+   "explained": 0.532,
+   "half1": 0.461,
+   "half2": 0.603,
+   "sign": 0.869,
+   "clearDays": 1100,
+   "placebo": -0.452,
+   "adds": {
+    "dollar": 0.359,
+    "yields": 0.001,
+    "shares": 0.014,
+    "oil": -0.002,
+    "copper": -0.008
+   },
+   "pass": true,
+   "named": [
+    "dollar",
+    "shares"
+   ]
+  },
+  "USDCAD": {
+   "days": 1968,
+   "explained": 0.514,
+   "half1": 0.51,
+   "half2": 0.518,
+   "sign": 0.866,
+   "clearDays": 1118,
+   "placebo": -0.496,
+   "adds": {
+    "dollar": 0.217,
+    "yields": -0.003,
+    "shares": 0.038,
+    "oil": 0.031,
+    "copper": -0.004
+   },
+   "pass": true,
+   "named": [
+    "dollar",
+    "shares",
+    "oil"
+   ]
+  },
+  "GOLD": {
+   "days": 1968,
+   "explained": 0.297,
+   "half1": 0.272,
+   "half2": 0.321,
+   "sign": 0.787,
+   "clearDays": 1085,
+   "placebo": -0.381,
+   "adds": {
+    "dollar": 0.1,
+    "yields": 0.026,
+    "shares": -0.017,
+    "oil": 0.008,
+    "copper": 0.021
+   },
+   "pass": false,
+   "named": [
+    "dollar",
+    "yields",
+    "copper"
+   ]
+  },
+  "SILVER": {
+   "days": 1968,
+   "explained": 0.292,
+   "half1": 0.228,
+   "half2": 0.354,
+   "sign": 0.772,
+   "clearDays": 1078,
+   "placebo": -0.385,
+   "adds": {
+    "dollar": 0.069,
+    "yields": 0.007,
+    "shares": -0.017,
+    "oil": 0,
+    "copper": 0.06
+   },
+   "pass": false,
+   "named": [
+    "dollar",
+    "copper"
+   ]
+  },
+  "SPX500": {
+   "days": 1968,
+   "explained": 0.238,
+   "half1": 0.252,
+   "half2": 0.223,
+   "sign": 0.719,
+   "clearDays": 1041,
+   "placebo": -0.362,
+   "adds": {
+    "dollar": 0.032,
+    "yields": 0.023,
+    "oil": 0.022,
+    "copper": 0.031
+   },
+   "pass": false,
+   "named": [
+    "dollar",
+    "yields",
+    "oil",
+    "copper"
+   ]
+  },
+  "NQ": {
+   "days": 1968,
+   "explained": 0.172,
+   "half1": 0.164,
+   "half2": 0.181,
+   "sign": 0.694,
+   "clearDays": 1068,
+   "placebo": -0.327,
+   "adds": {
+    "dollar": 0.022,
+    "yields": 0.018,
+    "oil": 0.004,
+    "copper": 0.023
+   },
+   "pass": false,
+   "named": [
+    "dollar",
+    "yields",
+    "copper"
+   ]
+  },
+  "US30": {
+   "days": 1968,
+   "explained": 0.24,
+   "half1": 0.284,
+   "half2": 0.195,
+   "sign": 0.72,
+   "clearDays": 1041,
+   "placebo": -0.348,
+   "adds": {
+    "dollar": 0.025,
+    "yields": 0.023,
+    "oil": 0.036,
+    "copper": 0.036
+   },
+   "pass": false,
+   "named": [
+    "dollar",
+    "yields",
+    "oil",
+    "copper"
+   ]
+  },
+  "US2000": {
+   "days": 1968,
+   "explained": 0.237,
+   "half1": 0.252,
+   "half2": 0.222,
+   "sign": 0.717,
+   "clearDays": 1119,
+   "placebo": -0.364,
+   "adds": {
+    "dollar": 0.033,
+    "yields": 0.021,
+    "oil": 0.031,
+    "copper": 0.029
+   },
+   "pass": false,
+   "named": [
+    "dollar",
+    "yields",
+    "oil",
+    "copper"
+   ]
+  },
+  "DE30": {
+   "days": 1935,
+   "explained": 0.505,
+   "half1": 0.555,
+   "half2": 0.456,
+   "sign": 0.844,
+   "clearDays": 1046,
+   "placebo": -0.629,
+   "adds": {
+    "dollar": -0.008,
+    "yields": 0.005,
+    "shares": 0.317,
+    "oil": 0.002,
+    "copper": 0.004
+   },
+   "pass": true,
+   "named": [
+    "shares"
+   ]
+  },
+  "UK100": {
+   "days": 1921,
+   "explained": 0.376,
+   "half1": 0.482,
+   "half2": 0.277,
+   "sign": 0.787,
+   "clearDays": 1038,
+   "placebo": -0.504,
+   "adds": {
+    "dollar": -0.013,
+    "yields": 0.004,
+    "shares": 0.226,
+    "oil": 0.003,
+    "copper": 0.012
+   },
+   "pass": false,
+   "named": [
+    "shares",
+    "copper"
+   ]
+  },
+  "WTI": {
+   "days": 1968,
+   "explained": 0.098,
+   "half1": 0.095,
+   "half2": 0.101,
+   "sign": 0.652,
+   "clearDays": 1085,
+   "placebo": -0.176,
+   "adds": {
+    "dollar": -0.012,
+    "yields": 0.017,
+    "shares": 0.021,
+    "copper": 0.028
+   },
+   "pass": false,
+   "named": [
+    "yields",
+    "shares",
+    "copper"
+   ]
+  },
+  "BRENT": {
+   "days": 1968,
+   "explained": 0.101,
+   "half1": 0.094,
+   "half2": 0.109,
+   "sign": 0.664,
+   "clearDays": 1064,
+   "placebo": -0.192,
+   "adds": {
+    "dollar": -0.014,
+    "yields": 0.021,
+    "shares": 0.024,
+    "copper": 0.026
+   },
+   "pass": false,
+   "named": [
+    "yields",
+    "shares",
+    "copper"
+   ]
+  },
+  "COPPER": {
+   "days": 1968,
+   "explained": 0.267,
+   "half1": 0.272,
+   "half2": 0.263,
+   "sign": 0.767,
+   "clearDays": 1113,
+   "placebo": -0.325,
+   "adds": {
+    "dollar": 0.105,
+    "yields": 0.005,
+    "shares": 0.03,
+    "oil": 0.019
+   },
+   "pass": false,
+   "named": [
+    "dollar",
+    "shares",
+    "oil"
+   ]
+  },
+  "PLATINUM": {
+   "days": 1906,
+   "explained": 0.286,
+   "half1": 0.288,
+   "half2": 0.284,
+   "sign": 0.771,
+   "clearDays": 1110,
+   "placebo": -0.334,
+   "adds": {
+    "dollar": 0.059,
+    "yields": -0.002,
+    "shares": 0,
+    "oil": -0.003,
+    "copper": 0.062
+   },
+   "pass": false,
+   "named": [
+    "dollar",
+    "copper"
+   ]
+  }
+ },
+ "shown": {
+  "EURUSD": {
+   "use": [
+    "dollar"
+   ],
+   "days": 1981,
+   "explained": 0.631,
+   "half1": 0.562,
+   "half2": 0.704,
+   "sign": 0.919,
+   "pass": true
+  },
+  "GBPUSD": {
+   "use": [
+    "dollar"
+   ],
+   "days": 1981,
+   "explained": 0.55,
+   "half1": 0.467,
+   "half2": 0.646,
+   "sign": 0.876,
+   "pass": true
+  },
+  "AUDUSD": {
+   "use": [
+    "dollar",
+    "shares",
+    "copper"
+   ],
+   "days": 1968,
+   "explained": 0.696,
+   "half1": 0.654,
+   "half2": 0.738,
+   "sign": 0.921,
+   "pass": true
+  },
+  "NZDUSD": {
+   "use": [
+    "dollar"
+   ],
+   "days": 1981,
+   "explained": 0.638,
+   "half1": 0.59,
+   "half2": 0.69,
+   "sign": 0.904,
+   "pass": true
+  },
+  "USDJPY": {
+   "use": [
+    "dollar",
+    "yields",
+    "shares"
+   ],
+   "days": 1971,
+   "explained": 0.398,
+   "half1": 0.369,
+   "half2": 0.43,
+   "sign": 0.835,
+   "pass": true
+  },
+  "USDCHF": {
+   "use": [
+    "dollar",
+    "shares"
+   ],
+   "days": 1971,
+   "explained": 0.54,
+   "half1": 0.472,
+   "half2": 0.607,
+   "sign": 0.883,
+   "pass": true
+  },
+  "USDCAD": {
+   "use": [
+    "dollar",
+    "shares",
+    "oil"
+   ],
+   "days": 1968,
+   "explained": 0.522,
+   "half1": 0.511,
+   "half2": 0.532,
+   "sign": 0.867,
+   "pass": true
+  },
+  "DE30": {
+   "use": [
+    "shares"
+   ],
+   "days": 1935,
+   "explained": 0.505,
+   "half1": 0.565,
+   "half2": 0.447,
+   "sign": 0.861,
+   "pass": true
+  },
+  "DOLLAR": {
+   "use": [
+    "yields",
+    "shares",
+    "oil",
+    "copper"
+   ],
+   "days": 1968,
+   "explained": 0.29,
+   "half1": 0.228,
+   "half2": 0.356,
+   "sign": 0.772,
+   "pass": false
+  },
+  "DOLLARy": {
+   "use": [
+    "yields"
+   ],
+   "days": 1974,
+   "explained": 0.116,
+   "half1": 0.051,
+   "half2": 0.187,
+   "sign": 0.655,
+   "pass": false
+  },
+  "DOLLARys": {
+   "use": [
+    "yields",
+    "shares"
+   ],
+   "days": 1971,
+   "explained": 0.206,
+   "half1": 0.15,
+   "half2": 0.265,
+   "sign": 0.735,
+   "pass": false
+  }
+ }
+}

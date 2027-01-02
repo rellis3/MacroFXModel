@@ -12,7 +12,7 @@ import { tileChip } from './dataAge.js';
 import { chipFor } from './corrEvidence.js';
 import { bpWhole } from './bpRound.js';
 import { bigDayOf } from '../curveBoardCore.js';
-import { baseText } from './cbPricingCore.js';
+import { baseText, priceDayText, carriedWhy } from './cbPricingCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { pathRibbonSvg, curveSvg, flowSvg, restBp } from './fedPathYieldsViz.js';
 
@@ -48,9 +48,17 @@ function atlantaCard(a, esc) {
 <td class="n mono">${dl(r.d1)}</td><td class="n mono">${dl(r.w1)}</td><td class="n mono">${dl(r.m1)}</td><td class="n mono muted">${r.cut != null ? `${r.cut.toFixed(1)}%` : '–'}</td></tr>`).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Atlanta Fed window odds · rate above the current range</span><span class="r muted">as of ${esc(a.asOf ? dMon(a.asOf) : 'an unknown date')}${a.ageDays != null && a.ageDays > 4 ? ` <span class="chip gold">${a.ageDays} calendar days old</span>` : ''}</span></div>
 <div class="scroll"><table><thead><tr><th>Window starts</th><th class="n">Above now</th><th class="n">1 day</th><th class="n">1 week</th><th class="n">1 month</th><th class="n">Below now</th></tr></thead><tbody>${rows}</tbody></table></div>
+${(x => (x.length ? `<p style="margin:8px 0 0;font-size:13.5px">The chance rates end up <b>lower</b> than now: ${x.map(r => `${r.cut.toFixed(0)}% for the window from ${esc(r.ref)}`).join(', ')}. No other panel here gives that.</p>` : ''))([a.rows.find(r => r.cut != null), a.rows.filter(r => r.cut != null).at(-1)].filter((r, i, s) => r && s.indexOf(r) === i))}
 <p class="muted" style="font-size:12px">The probability that the 3-month <b>average</b> rate over each forward <b>window</b> ends above the current target range${a.currentRange ? ` (${esc(String(a.currentRange).replace(/^(\d+)\s*bps\s*-\s*(\d+)\s*bps$/i, (_, lo, hi) => `${(lo / 100).toFixed(2)}–${(hi / 100).toFixed(2)}%`))})` : ''}, from CME three-month SOFR options. These are windows, not FOMC meetings: the per-meeting numbers above come from fed funds futures and will differ by a few points. Changes are percentage points.</p></div>`;
 }
 
+/** The newest day in one line: the two-year's own move beside the move in the Fed rate priced for a year out, when both are from that day. Two sums side by side, never a cause. '' otherwise. */
+export function dayLine(rb, usd) {
+  const t = rb?.tenors?.find(x => x.k === '2y'), on = String(usd?.source?.asOf ?? '').slice(0, 10), a = usd?.m12?.bp, b = usd?.dayAgo?.m12, d2 = t?.chg1d;
+  if (!t || t.asOf !== on || !Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(d2)) return '';
+  const d = a - b, p = v => `${v >= 0 ? 'rose' : 'fell'} ${(Math.abs(v) / 100).toFixed(2)}`, same = Math.sign(d) === Math.sign(d2) && Math.abs(d - d2) <= 4;
+  return `On ${dMon(on)} the US two-year ${p(d2)} and the Fed rate priced for a year out ${p(d)}.${Math.abs(d2) < 2 && Math.abs(d) < 2 ? ' A quiet day.' : same ? ' The two moves were about the same size.' : ''} Higher expected Fed rates usually lift the dollar.`;
+}
 /** Why the 28-day row and the curve card's 20-session change can disagree: one large day just outside this window. '' when there is none. */
 export function windowGap(rb, windows) {
   const w = (windows ?? []).find(x => x.win === 20), ten = rb?.tenors?.find(t => t.k === '10y'), b = bigDayOf(ten?.recent, ten?.from20d);
@@ -81,7 +89,7 @@ export function boardHtml(fp, rb, tp, h = {}, now = Date.now()) {
     ? `<div class="muted" style="font-size:12px;margin-top:8px"><b>Two measures of policy priced in:</b> the 2Y less fed funds says ${p.proxy >= 0 ? '+' : '−'}${Math.abs(p.proxy).toFixed(1)} steps; the futures strip says ${p.strip >= 0 ? '+' : '−'}${Math.abs(p.strip).toFixed(1)} (${esc(p.stripLabel ?? '')}): ${p.diverges ? '<span class="chip gold">diverge</span> ' : ''}${esc(p.note)}.</div>` : '';
   const notes = res.notes.length ? `<div class="muted" style="font-size:12px;margin-top:6px">${res.notes.map(n => esc(n[0].toUpperCase() + n.slice(1))).join('. ')}.</div>` : '';
   const term = res.term?.chg20d != null ? ` The Kim-Wright 10-year term premium is ${res.term.value}% (${bp(res.term.chg20d)} in 20 days).` : '';
-  const card = `<div class="card"><div class="ch"><span class="lbl">Priced path and yields, same dates</span><span class="r muted">strip of ${esc(dMon(res.asOf))} ${tileChip('fed-path-zq', { ageH: srcAgeH ?? (res.ageDays != null ? res.ageDays * 24 : null), asOf: srcAgeH == null && res.ageDays == null ? res.asOf : null })}</span></div>
+  const card = `<div class="card"><div class="ch"><span class="lbl">Priced path and yields, same dates</span><span class="r muted">prices of ${esc(dMon(res.asOf))} ${h.core?.USD?.source?.carried ? `<span class="chip gold" title="${esc(carriedWhy(h.core.USD.source))}">carried over</span>` : tileChip('fed-path-zq', { ageH: srcAgeH ?? (res.ageDays != null ? res.ageDays * 24 : null), asOf: srcAgeH == null && res.ageDays == null ? res.asOf : null })}</span></div>
 ${avail.length ? `<div style="font-size:13.5px;line-height:1.5;margin-bottom:10px">${sentences}</div>` : ''}
 ${matrix(res, esc)}
 ${missing ? `<div class="muted" style="font-size:12px;margin-top:6px">Not shown: ${missing}.</div>` : ''}
@@ -91,5 +99,5 @@ ${h.core?.USD?.base ? `<div class="muted" style="font-size:12px;margin-top:6px">
   // the drawings: the priced path as a ribbon, the curve with a switchable ghost, the 2Y split as a flow (js/terminal/fedPathYieldsViz.js)
   const ribbon = pathRibbonSvg(res, res.zq ?? fp.zq), curve = curveSvg(rb), flow = flowSvg(res);
   const vizCards = `${ribbon || curve ? `<div class="grid g2">${ribbon ? `<div class="card"><div class="ch"><span class="lbl">The priced path · fed funds after each meeting</span><span class="r muted">solid = liquid contracts, dashed = held flat</span></div>${ribbon}</div>` : ''}${curve ? `<div class="card"><div class="ch"><span class="lbl">The curve · now against the earlier day picked on the chart</span><span class="r muted">${esc(rb.asOf ?? '')}</span></div>${curve}</div>` : ''}</div>` : ''}${flow ? `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">Where the 2Y's move came from</span><span class="r muted">the futures path against the rest</span></div>${flow}</div>` : ''}`;
-  return `<div class="sfc" data-surface="panel.macro.fedyields">${head}${vizCards}<div class="grid g2" style="margin-top:14px">${card}${atlantaCard(atlantaWindows(fp), esc)}</div></div>`;
+  return `<div class="sfc" data-surface="panel.macro.fedyields">${head}${(l => (l ? `<p style="margin:0 0 10px;font-size:14.5px;line-height:1.5">${esc(l)}</p>` : ''))(dayLine(rb, h.core?.USD))}${vizCards}<div class="grid g2" style="margin-top:14px">${card}${atlantaCard(atlantaWindows(fp), esc)}</div></div>`;
 }

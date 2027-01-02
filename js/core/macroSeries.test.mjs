@@ -55,3 +55,9 @@ console.log('core macro-series: ok');
   assert.deepEqual(again.d.hy.fred, hy); assert.equal(again.d.hy.source, 'X');          // the fetched row, never a nested copy
   assert.equal(withNewerRows(d, {}).d, d);
 }
+
+// a slower copy coming in again does not take away a newer day already held (server.js _keepNewer, 1 Jan 2027)
+{ const fred = [{ date: '2026-12-29', value: 4.85 }, { date: '2026-12-30', value: 4.83 }], held = [...fred, { date: '2026-12-31', value: 4.98 }];
+  assert.equal(MS.withNewerCloses(fred, held, { tol: 0.06 }).at(-1).date, '2026-12-31');
+  assert.equal(MS.withNewerCloses([...fred, { date: '2026-12-31', value: 4.98 }, { date: '2027-01-04', value: 5 }], held).at(-1).date, '2027-01-04', 'the new copy wins once it is ahead');
+  assert.equal(MS.withNewerCloses([fred[0], { date: '2026-12-30', value: 4.2 }], held).at(-1).date, '2026-12-30', 'they disagree on the shared day: nothing is joined'); }

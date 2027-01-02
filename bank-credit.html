@@ -69,6 +69,12 @@
 
 <div class="wrap">
   <div class="box">
+    <h2>What these dollars are, and are not</h2>
+    <div class="xscroll"><table id="twhat"></table></div>
+    <p class="note" style="margin-top:8px">This page counts <b>loans and bonds that banks hold on borrowers in another country</b>. It is not any country's national debt. The rows overlap, so do not add them: a dollar loan from a foreign bank to a US borrower is in both bank lines.</p>
+  </div>
+
+  <div class="box">
     <h2>Credit regime (context, not a forecast)</h2>
     <div class="tiles" id="tiles"></div>
     <p class="note" id="line" style="margin-top:8px"></p>
@@ -192,6 +198,12 @@ fetch('/api/bank-credit').then(r=>r.json()).then(d=>{
            [sg(h.caymanUsdG),'Cayman USD borrowing',`${tn(h.caymanUsdBn)} · basis/repo footprint`],
            [sg(h.yenOffshoreG),'Yen lent outside Japan',`${tn(h.yenOffshoreBn)} · carry funding`]];
   document.getElementById('tiles').innerHTML=T.map(([v,l,s])=>`<div class="tile"><span class="v">${v}</span><span class="l">${l}</span><span class="d">${s}</span></div>`).join('');
+  const us=(d.borrowers||[]).find(b=>b.code==='US'),ud=d.usDebt;
+  table('twhat',['What','Size','As of'],[
+    `<tr class="hl"><td>US government debt, all of it (US Treasury)</td><td>${ud?tn(ud.totalBn):'–'}</td><td>${ud?ud.asOf:'not loaded'}</td></tr>`,
+    `<tr><td>of which owed to investors, not to other parts of the government</td><td>${ud?tn(ud.publicBn):'–'}</td><td>${ud?ud.asOf:''}</td></tr>`,
+    `<tr><td>Banks' dollar lending across borders, to everyone in the world</td><td>${tn(h.usdStockBn)}</td><td>${d.latest}</td></tr>`,
+    `<tr><td>Foreign banks' lending to US borrowers of every kind, in any currency</td><td>${us?tn(us.stockBn):'–'}</td><td>${d.latest}</td></tr>`]);
   lineChart(document.getElementById('c1'),[{n:'USD',c:'--s1',data:d.history.usd},{n:'All',c:'--s2',data:d.history.total}],{bands:[h.regimeBands.low,h.regimeBands.high]});
   lineChart(document.getElementById('c2'),[{n:'Non-banks',c:'--s1',data:d.history.nbfi},{n:'Cayman USD',c:'--s2',data:d.history.caymanUsd.filter(p=>p.period>='2014-Q1')},{n:'Yen ex-Japan',c:'--s3',data:d.history.yenOffshore.filter(p=>p.period>='2014-Q1')}]);
   table('tcur',['Currency','Share','Stock $bn','Growth','Prev Q','Q flow $bn'],d.currencies.map(c=>`<tr><td>${c.name}</td><td>${fmt(c.sharePct,1)}%</td><td>${fmt(c.stockBn)}</td><td>${sg(c.g)}</td><td>${sg(c.gPrev)}</td><td>${c.flowQBn==null?'–':(c.flowQBn>0?'+':'')+fmt(c.flowQBn)}</td></tr>`));

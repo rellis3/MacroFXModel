@@ -113,7 +113,7 @@ test('pills: a tablist with the active one selected and keyboard stepping that w
 test('feeds a section still needs, and block lookup by short id', () => {
   assert.deepEqual(missingFeeds('rates', {}), [...SUB_FEEDS.rates, 'rates-board']);
   assert.deepEqual(missingFeeds('rates', { 'curve-board': { ok: false } }), ['term-premium', 'rates-extra', 'real-yields', 'rates-board'], 'since 2026-12-29 the section leads with the curve part of the rates board, a feed it shares with Rates & central banks');
-  assert.deepEqual(missingFeeds('policy', { 'speech-drift': {}, 'policy-extra': {} }), ['rates-board', 'cb-path/boe', 'cb-pricing', 'taylor-board', 'term-premium'], 'the Fed path board also reads the term premium (SUB_FEEDS_ALSO)');
+  assert.deepEqual(missingFeeds('policy', { 'speech-drift': {}, 'policy-extra': {} }), ['rates-board', 'cb-path/boe', 'cb-pricing', 'taylor-board', 'term-premium', 'real-yields'], 'the Fed path board also reads the term premium, and the bank table the protected-bond yields (SUB_FEEDS_ALSO)');
   assert.deepEqual(missingFeeds('credit', { 'funding-read': null }).includes('funding-read?spark=0'), false, 'a failed feed (null) is landed, not missing');
   assert.equal(subOfBlock('fedyields'), 'policy');
   assert.equal(subOfBlock('cbsummary'), 'policy');
@@ -183,7 +183,7 @@ test('fold lines: a feed that has not landed gives no line, a landed one gives i
   assert.deepEqual(Object.values(foldLines({}, {})).filter(Boolean), []);
   const E = { 'rates-board': { slopes: [{ k: '2s10s', bp: 61, asOf: '2026-12-28' }] }, 'term-premium': { ok: true, value: 0.72, chg20d: null, pctile5y: 91 } };
   const l = foldLines(E, {});
-  assert.match(l.usslopes, /2s10s .*61.*28 Dec/);
+  assert.match(l.usslopes, /ten years pays 0\.61 points more than two.*28 Dec/);
   assert.match(l.termprem, /0\.72% of the 10-year/);
   for (const v of Object.values(l)) assert.doesNotMatch(String(v), /NaN|undefined|null/);
 });

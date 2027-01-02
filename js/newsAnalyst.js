@@ -80,7 +80,7 @@ const idOf = h => `${h.ms}-${norm(h.title).slice(0, 40)}`;
  * `catchUp` = the first pass after a start, or one made while the saved headlines cannot be read: a story published over half an hour ago was not first seen now, so its
  * publication time stands in (`seenGuess`). Without it, day-old headlines were read again and their reaction timed from the restart.
  */
-export function mergeWire(stored, incoming, { now = Date.now(), hours = 72, max = 500, catchUp = false } = {}) {
+export function mergeWire(stored, incoming, { now = Date.now(), hours = 120, max = 1000, catchUp = false } = {}) {   // five days: a Thursday's headlines are still here on the Monday after a long weekend (owner 2027-01-01)
   const keep = (stored ?? []).filter(h => h.ms && now - h.ms < hours * 3600e3).map(h => ({ ...h, sources: h.sources?.length ? [...h.sources] : [h.source] }));
   const byId = new Map(keep.map(h => [h.id, h])), seen = keep.map(h => [words(h.title), h]), added = [];
   for (const h of incoming ?? []) {
@@ -133,6 +133,12 @@ export function pick(wire, { sinceMs = 0, tier = 2, ccy = null, limit = 40 } = {
 export function pickWide(wire, { limit = 300, ...o } = {}) {
   const all = pick(wire, { ...o, limit: Infinity }), top = all.filter(h => (h.read?.tier ?? h.tier) <= 2).slice(0, limit), ids = new Set(top.map(h => h.id));
   return [...top, ...all.filter(h => !ids.has(h.id)).slice(0, limit - top.length)].sort((a, b) => b.ms - a.ms);
+}
+/** A picked list with every headline of one London day added (`day` = YYYY-MM-DD), newest first. The pages ask for the day their prices are from, so a headline from the hour a currency moved
+ *  is there to set beside it however many have come in since (owner 2027-01-01). */
+export function withDay(picked, wire, { day, londonDate, tier = 3, ccy = null } = {}) {
+  if (!day || !londonDate) return picked; const ids = new Set(picked.map(h => h.id));
+  return [...picked, ...pick(wire, { tier, ccy, limit: Infinity }).filter(h => !ids.has(h.id) && londonDate(h.ms) === day)].sort((a, b) => b.ms - a.ms);
 }
 /** One line per headline for a prompt. */
 export const wireText = hs => hs.map(h => `- ${new Date(h.ms).toISOString().slice(0, 16).replace('T', ' ')} [${h.source}] ${h.title}${h.read?.why ? ` — ${h.read.why}` : ''}${Object.keys(h.read?.impact ?? {}).length ? ` (${Object.entries(h.read.impact).map(([k, v]) => `${k}${(v > 0 ? '+' : '−').repeat(Math.min(2, Math.abs(v)) || 1)}`).join(' ')})` : ''}`).join('\n');

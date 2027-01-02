@@ -30,11 +30,15 @@ export function mountTabGroups(doc = document) {
   const title = t => (viewOf(t) ? '' : btnOf(t)?.getAttribute('title') ?? '');
 
   const style = doc.createElement('style'); style.id = 'tabGroupsStyle';
-  style.textContent = '#tabs{display:none!important}#tabsMerged .tabquiet{margin-left:auto;opacity:.7;font-size:10px}#msubs{display:none!important}.tabpills{margin:-8px 0 14px;background:transparent;border:0;padding:0;gap:6px}.tabpills button{border:1px solid var(--line);padding:5px 11px;font-size:10.5px}.tabpills[hidden]{display:none!important}@media(max-width:700px){#tabsMerged[data-more="r"]{-webkit-mask-image:linear-gradient(90deg,black 82%,transparent);mask-image:linear-gradient(90deg,black 82%,transparent)}#tabsMerged[data-more="l"]{-webkit-mask-image:linear-gradient(270deg,black 82%,transparent);mask-image:linear-gradient(270deg,black 82%,transparent)}#tabsMerged[data-more="lr"]{-webkit-mask-image:linear-gradient(90deg,transparent,black 16%,black 84%,transparent);mask-image:linear-gradient(90deg,transparent,black 16%,black 84%,transparent)}}';
+  style.textContent = '#tabs{display:none!important}#tabsMerged .tabquiet{margin-left:auto;opacity:.7;font-size:10px}#msubs{display:none!important}.tabpills{margin:-8px 0 14px;background:transparent;border:0;padding:0;gap:6px}.tabpills button{border:1px solid var(--line);padding:5px 11px;font-size:10.5px}.tabpills[hidden]{display:none!important}@media(max-width:700px){:is(#tabsMerged,#tabPills)[data-more="r"]{-webkit-mask-image:linear-gradient(90deg,black 82%,transparent);mask-image:linear-gradient(90deg,black 82%,transparent)}:is(#tabsMerged,#tabPills)[data-more="l"]{-webkit-mask-image:linear-gradient(270deg,black 82%,transparent);mask-image:linear-gradient(270deg,black 82%,transparent)}:is(#tabsMerged,#tabPills)[data-more="lr"]{-webkit-mask-image:linear-gradient(90deg,transparent,black 16%,black 84%,transparent);mask-image:linear-gradient(90deg,transparent,black 16%,black 84%,transparent)}'
+    // PHONE (owner, 1 Jan 2027: the page buttons were missing on a phone screenshot of Assets). The phone header scrolls away, and until now the two rows went with it, so nothing said where you
+    // were or let you move once the page was scrolled. Both rows now stay at the top of the screen on a phone; the pills sit on a bar of the page colour so the page does not show through them.
+    + '#navPin{display:contents}@media(max-width:700px){#navPin{display:block;position:sticky;top:0;z-index:20;margin:0 -16px 10px;padding:6px 16px 6px;background:var(--bg);border-bottom:1px solid var(--line)}#navPin #tabsMerged{margin:0 0 6px}#navPin .tabpills{margin:0}#navPin:has(.tabpills[hidden]) #tabsMerged{margin:0}}}';
   doc.head.appendChild(style);
   const nav = doc.createElement('nav'); nav.className = 'tabs'; nav.id = 'tabsMerged'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Terminal sections');
   const pills = doc.createElement('div'); pills.className = 'tabs tabpills'; pills.id = 'tabPills'; pills.setAttribute('role', 'tablist'); pills.setAttribute('aria-label', 'Pages in this section'); pills.hidden = true;
-  orig.parentNode.insertBefore(nav, orig); orig.parentNode.insertBefore(pills, orig);
+  // one wrapper for the two rows, so a phone can pin them together (display:contents above 700px: the desktop layout is as it was, and the header still takes the nav out of it)
+  const pin = doc.createElement('div'); pin.id = 'navPin'; orig.parentNode.insertBefore(pin, orig); pin.appendChild(nav); pin.appendChild(pills);
   const link = orig.querySelector('a.tablink');
 
   // the open VIEW of a tab that has views: the Macro tab's section, the Overview's section
@@ -60,12 +64,12 @@ export function mountTabGroups(doc = document) {
     pills.hidden = ps.length < 2;
     pills.innerHTML = ps.length < 2 ? '' : ps.map(t => `<button type="button" role="tab" data-p="${esc(t)}" aria-selected="${t === cur}"${title(t) ? ` title="${esc(title(t))}"` : ''}>${esc(label(t))}</button>`).join('');
     // on a phone the row scrolls sideways: bring the open section into it, and let the edge fade say there is more
-    const on = nav.querySelector('[aria-selected="true"]');
-    if (on && nav.scrollWidth > nav.clientWidth + 4) { nav.scrollLeft = Math.max(0, on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2); }
+    for (const row of [nav, pills]) { const o = row.querySelector('[aria-selected="true"]'); if (o && row.scrollWidth > row.clientWidth + 4) row.scrollLeft = Math.max(0, o.offsetLeft - row.offsetLeft - (row.clientWidth - o.offsetWidth) / 2); }
     edge();
   }
-  const edge = () => { const more = nav.scrollWidth - nav.clientWidth; nav.dataset.more = more <= 4 ? '' : nav.scrollLeft < 4 ? 'r' : nav.scrollLeft > more - 4 ? 'l' : 'lr'; };
-  nav.addEventListener('scroll', edge, { passive: true });
+  // the fade at an edge says more buttons lie that way: on the section row and, since 1 Jan 2027, on the page row too (Pair, Chart and Monitor could sit off the left edge unseen)
+  const edge = () => { for (const row of [nav, pills]) { const more = row.scrollWidth - row.clientWidth; row.dataset.more = more <= 4 ? '' : row.scrollLeft < 4 ? 'r' : row.scrollLeft > more - 4 ? 'l' : 'lr'; } };
+  nav.addEventListener('scroll', edge, { passive: true }); pills.addEventListener('scroll', edge, { passive: true });
   nav.addEventListener('click', e => {
     const b = e.target.closest('button[data-g]'); if (!b) return;
     const g = GROUPS.find(x => x.id === b.dataset.g), off = new Set(GROUPS.flatMap(x => x.tabs).filter(offFor)), ok = pillsFor(g.id, off);

@@ -4,22 +4,22 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-31.
+Generated 2027-01-02.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **927** |
+| claims tested (validated + null + underpowered) | **930** |
 | validated | 218 |
-| null | 396 |
-| underpowered | 313 |
+| null | 397 |
+| underpowered | 315 |
 | context (base rates, descriptions: not counted as tests) | 130 |
-| pre-registrations with no banked verdict (below) | 39 |
+| pre-registrations with no banked verdict (below) | 42 |
 
-**What the count says (Lesson 02 §05).** If none of the 927 claims were real, tests at the usual 5% size would still pass
-about **46.4** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
-**roughly 46 of the 218 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 930 claims were real, tests at the usual 5% size would still pass
+about **46.5** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
+**roughly 47 of the 218 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -1084,6 +1084,9 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-31 | implied-term-dislocation | volatility | underpowered | forge/IMPLIED_TERM_DISLOCATION_PREREG.md |
 | 2026-12-31 | macro-lean-backtest-5d | price | null | forge/MACRO_LEAN_BACKTEST_PREREG.md |
 | 2026-12-31 | macro-lean-backtest-sameday | price | null | forge/MACRO_LEAN_BACKTEST_PREREG.md |
+| 2027-01-01 | four-hour-direction | macro | null | forge/FOUR_HOUR_DIRECTION_PREREG.md |
+| 2027-01-01 | four-hour-direction-lag | macro | underpowered | forge/FOUR_HOUR_DIRECTION_PREREG.md |
+| 2027-01-02 | swing-geometry-test | macro | underpowered | forge/SWING_GEOMETRY_TEST_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -1096,6 +1099,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/DIRECTION_SCORE_PILOT_PREREG.md`: direction-score-pilot — what 1-to-10 score does the tested direction evidence give each market, and does it ea
 - `forge/EMA_9_20_CROSS_3M_OOT_PREREG.md`: ema-9-20-cross-3m-oot — the same 9/20 EMA cross on ten years of index M1
 - `forge/ES_OPTION_SIZE_FORWARD_PREREG.md`: es-option-size-forward: does the price of same-day S&P options keep beating the site's range forecasts on days
+- `forge/FOOTPRINT_AT_STRIKE_PREREG.md`: footprint-at-strike: when price reaches a big same-day option strike, does futures flow against the move say i
 - `forge/HEDGING_PLAN_OI_PREREG.md`: HEDGING PLAN, OI-LEVEL VERSION: do orders on the OI map's own levels do better than orders on the forecast lin
 - `forge/LADDER_V2_FAIR_RERUN_PREREG.md`: ladder-v2-fair-rerun — does the chosen sigma still beat the live sigma when no arm defines the regime groups?
 - `forge/LEVEL_SCENARIO_SHADOW_PREREG.md`: S3 shadow: level scenarios, live reach / which-first / time (registered 2026-10-11, before any live session is
@@ -1108,6 +1112,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md`: Market stats: the prior-day break rules, forward (NQ, US2000, DE30)
 - `forge/NOISE_AREA_FORWARD_PREREG.md`: noise-area-forward — forward paper record of noise-area momentum V3 on the NAS100 CFD at the live quoted sprea
 - `forge/OI_GAMMA_PEAK_PIN_PREREG.md`: oi-gamma-peak-pin — On sessions after 2026-11-23, does the OI Profile's gamma peak, on a PIN day, hold on its 
+- `forge/OPEN_STRIKE_FORWARD_PREREG.md`: open-strike-forward: do the biggest same-day strikes, read before the open, say where the S&P goes that day?
 - `forge/PARABOLIC_FAKEOUT_PREREG.md`: parabolic-fakeout — does a breakout fail more often after a parabolic move and crack?
 - `forge/REACH_CHOSEN_SIGMA_FORWARD_PREREG.md`: reach-chosen-sigma-forward — do the chances on the chosen size stay better on days nobody had seen?
 - `forge/RELEASE_BOOK_FORWARD_PREREG.md`: release-book-forward — do the release book's stated directions hold on prints it never saw?
@@ -1125,6 +1130,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/TRADE_PLAN_SHADOW_PREREG.md`: trade-plan-shadow — does joining the tested direction score (which way) to the vol forecast (stop, target, siz
 - `forge/VF3_SHADOW_P1_PREREG.md`: VF3 shadow S1: time-aware intraday probabilities, prospective evaluation (registered 2026-10-10)
 - `forge/VIX_SIGNALS_FORWARD_PREREG.md`: vix-signals-forward: forward record of the four VIX/Nasdaq signals banked 2026-10-23
+- `forge/VOL_GAP_SESSION_SIZE_PREREG.md`: vol-gap-session-size — do C.OG's clock-time vol gaps add to the odds that the rest of the session is big, beyo
 - `forge/VWAP_RETURN_CLOCK_FORWARD_PREREG.md`: vwap-return-clock-forward: does the return-to-VWAP forecast hold on days it has not seen?
 - `forge/VWAP_RETURN_TEN_MARKETS_PREREG.md`: vwap-return-ten-markets — Does price come back to VWAP more often than chance after a deep stretch, on the ten
 - `forge/WHICH_GOLD_OIL_PREREG.md`: which-gold-oil — Which gold is trading now, and is oil a third leg?

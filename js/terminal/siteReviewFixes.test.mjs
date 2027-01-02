@@ -172,6 +172,9 @@ test('country table: one unit per column, each figure dated, a stand-in or a non
   const h = countryTableHtml({ st, lab, mb });
   assert.match(h, /not annualised/); assert.match(h, /Q3 26/); assert.doesNotMatch(h, /Germany/); assert.match(h, /title="not held">–/);
   assert.equal(countryTableHtml({}), '');
+  // an old figure says its age on the page (1 Jan 2027: Australia's and New Zealand's wages were for April to June, with a newer figure out that the source does not give us)
+  const old = countryTableHtml({ st: { rows: [{ ccy: 'AUD', economy: 'Australia' }] }, el: { ccys: { AUD: { wageGrowth: { value: 1.7, date: '2026-04-01', cadence: 'quarterly', release: { missed: 1 } } } } } });
+  assert.match(old, /manufacturing · Q2 26 · <b[^>]*>1 quarter behind<\/b>/); assert.match(old, /an old figure: a newer one has been published/); assert.doesNotMatch(h, /behind<\/b>/);
 });
 
 test('line charts carry a scale: the highest and lowest value with their unit in a left gutter, dates under the line when given', async () => {

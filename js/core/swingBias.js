@@ -2,7 +2,7 @@
 //
 // WHY THIS FILE EXISTS (owner, 2026-12-06: "a bias engine which is strong ... enter trades from London midnight, hold, then exit when the bias flips";
 // "slower moving data to faster moving data, each layer adding weight to the overall bias"). The design and the evidence behind it are on the owner's
-// Reference shelf (desk-reference/swing-bias-chain.html); the plan is the session write-up of 2026-12-06.
+// Shown part by part on swing-explained.html (the old reference-shelf page desk-reference/swing-bias-chain.html was retired 2027-01-02); the plan is the session write-up of 2026-12-06.
 //
 // HOW INSTITUTIONS DO IT, AND SO THIS ENGINE: rank the eight currencies AGAINST EACH OTHER (cross-sectional z-scores, so the dollar's own swing cancels),
 // from slow inputs (macro pillars, value, external balance) through monetary (carry, the priced 12-month path) to the policy gap (a Taylor rule against

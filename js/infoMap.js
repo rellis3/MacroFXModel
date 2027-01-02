@@ -195,6 +195,7 @@ export const EXCLUDED_PAGES = {
   'gold-zones.html': 'bot verifier',
   'gold.html': 'system: gold macro model',
   'har-shadow.html': 'shadow forward test',
+  'swing-explained.html': 'the swing book for one market at a time: every input, today\'s value, how it counts, the decision branch taken, entry / stop / hold / size, and its record and verdicts (/api/core/swing-book, /api/core/swing-book/book)',
   'swing-book.html': 'shadow forward test: the multi-asset midnight swing bias (/api/core/swing-book), its forward book and intraday reviews',
   'macro-outlook.html': 'shadow forward test: the 20/5/1-day macro outlook at London midnight (/api/core/macro-outlook over macro-regime and catalysts), graded forward',
   'day-card.html': 'shadow forward test: one card per market at London midnight (/api/core/day-card over macro-outlook): bias, weighting, day map, plan, graded forward',

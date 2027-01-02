@@ -68,6 +68,11 @@ export function classify(s, now = Date.now()) {
     return { ...base, state: 'retired', ageDays: Number.isFinite(ms) ? +((now - ms) / 86400000).toFixed(2) : null, overdue: null,
       why: `Retired: ${s?.retiredNote ?? 'stopped on purpose'}.${Number.isFinite(ms) ? ` Last written ${new Date(ms).toISOString().slice(0, 10)}.` : ''} Not failing.` };
   }
+  // nothing saved under this name, or a hand-written record with no date: say exactly that (2027-01-01: 66 rows said "no last-update time reported", which could have meant old data)
+  if (!Number.isFinite(ms) && (s?.empty || base.kind === 'manual')) {
+    return { ...base, state: base.kind === 'manual' ? 'snapshot' : 'unknown', ageDays: null, overdue: null, waiting: false, refreshEveryH: s?.refreshEveryH ?? null, bootMin: null,
+      why: `${s?.manualNote ? `${s.manualNote} ` : ''}${s?.empty ? 'Nothing is saved here, so no page can be showing an old figure from it.' : 'It holds no date.'}` };
+  }
   if (!Number.isFinite(ms)) {
     // "unknown" is usually not a fault: most of these caches live in memory and refill on
     // a 6- or 24-hour job, so every deploy empties them. Saying "no timestamp" about a
@@ -106,10 +111,11 @@ export function classify(s, now = Date.now()) {
   const state = overdue <= 2 ? 'fresh' : overdue <= 6 ? 'lagging' : overdue <= 30 ? 'stale' : 'dead';
   const unit = cad >= 25 ? 'months' : cad >= 6 ? 'weeks' : 'sessions';
   const n = cad >= 25 ? (ageDays / ((s?.market ?? true) ? 21 : 30)).toFixed(1) : cad >= 6 ? (ageDays / ((s?.market ?? true) ? 5 : 7)).toFixed(1) : Math.round(ageDays);
-  const why = state === 'fresh' ? `current — ${n} ${unit} behind on a ${cad}-day cadence`
+  const inside = s?.inside ? ' Dated by the newest entry inside it: the time it was saved was not recorded.' : '';
+  const why = (state === 'fresh' ? `current — ${n} ${unit} behind on a ${cad}-day cadence`
     : state === 'lagging' ? `${n} ${unit} behind where a ${cad}-day cadence should be. Usually a holiday or a slow publisher.`
     : state === 'stale' ? `${n} ${unit} behind. ${s?.updatedBy ? `Updated by ${s.updatedBy}: it has not pushed since the last good run (plans/LAPTOP_TASKS.md).` : 'Past what a holiday explains — check the job.'}`
-    : `${n} ${unit} behind. This looks discontinued, not late.`;
+    : `${n} ${unit} behind. This looks discontinued, not late.`) + inside;
   return { ...base, state, ageDays: ageExact, overdue, why };
 }
 

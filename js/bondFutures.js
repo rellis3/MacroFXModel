@@ -78,6 +78,10 @@ export function status(store, now = Date.now()) {
  */
 export const PER_POINT = { ZT: 2.1, ZN: 6.4, FGBS: 2.1, FGBL: 9.2, R: 10.5 }, MOVE_AGE_H = 3;
 const _ldn = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
+/** The last session's moves, for a day with none of its own: { day, today } where today is what movesToday said at that session's last bar. null when no bar is held. */
+export function lastMoves(store) {
+  const at = Math.max(0, ...Object.keys(PER_POINT).map(r => store?.roots?.[r]?.bars?.at(-1)?.[0] ?? 0)) * 1000; return at ? { day: _ldn.format(new Date(at)), today: movesToday(store, at) } : null;
+}
 export function movesToday(store, now = Date.now()) {
   const today = _ldn.format(new Date(now)), out = {};
   for (const [root, k] of Object.entries(PER_POINT)) {

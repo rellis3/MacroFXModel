@@ -75,9 +75,21 @@ test('the board on the fixture: NFP has both numbers; Canadian, Australian and S
     for (const m of e.markets) { assert.equal(m.realised, null); assert.match(m.text, /no release history held/); }
   }
   assert.match(cellText({ label: 'X', implied: null, realised: { session: { med: 0.2, p80: 0.5, n: 9 } }, ratio: null }, null), /^X no options read · past median 0\.20% · p80 0\.50% \(n 9\)$/);
-  // the yen's 1w expiry of 4 Dec spans Ueda's speech and NFP: the row says how many share it; EUR/USD's spans NFP alone among the week's rows
-  assert.equal(nfp.markets[1].implied.sharedWith, 1); assert.equal(nfp.markets[0].implied.sharedWith, 0);
+  // a speech is not a big release: the 1w expiry of 4 Dec holds NFP alone, so the Nasdaq's event premium stands
+  assert.equal(nfp.markets[1].implied.sharedWith, 0); assert.equal(nfp.markets[0].implied.sharedWith, 0); assert.ok(nfp.markets[2].implied.premium.eventDayMove > 0);
+  // Swiss CPI on the 2nd: its expiry also holds the US jobs report, and says so
+  assert.deepEqual(B.events.find(e => e.country === 'CH').markets[0].implied.others.map(o => o.country), ['US']);
   assert.equal(B.sources.options.asOf, FIX.skew.asOf);
+});
+
+test('an option that also covers other big releases gives none of them its premium (8 Jan 2027: a month of EUR/USD premium went to the jobs report, 2.3 times)', () => {
+  const now = Date.parse('2027-01-01T22:00:00Z'), hi = (country, event, at) => ({ country, event, impact: 'high', ms: Date.parse(at), status: 'upcoming' });
+  const skew = { ok: true, asOf: '2026-12-31T17:45:00Z', rows: [{ id: 'EUR', pair: 'EURUSD', tenors: { '1m': { expiry: '20270129', days: 29, atm: 7.5 }, '3m': { expiry: '20270331', days: 90, atm: 6.5 } } }] }, nfp = hi('US', 'Nonfarm Payrolls', '2027-01-08T13:30:00Z');
+  const of = ev => buildEventMoves({ events: ev, skew, now }).events.find(e => e.ms === nfp.ms).markets.find(m => m.market === 'eurusd').implied;
+  const alone = of([nfp]), crowd = of([nfp, hi('US', 'CPI m/m', '2027-01-13T13:30:00Z'), { ...hi('US', 'Federal Funds Rate', '2027-01-27T19:00:00Z'), kind: 'decision' }, hi('JP', 'BOJ Policy Rate', '2027-01-22T03:00:00Z')]);
+  assert.ok(alone.premium.eventDayMove > alone.uniformMove); assert.equal(alone.sharedWith, 0);
+  assert.equal(crowd.premium, null); assert.equal(crowd.move, crowd.uniformMove); assert.deepEqual(crowd.others.map(o => o.event), ['CPI m/m', 'Federal Funds Rate'], 'the Bank of Japan does not move EUR/USD');
+  const h = panelHtml(buildEventMoves({ events: [nfp, hi('US', 'CPI m/m', '2027-01-13T13:30:00Z')], skew, now })); assert.match(h, /No option covers this day alone: this one also spans US CPI m\/m \(13 Jan\)/);
 });
 
 test('the view: a column on upcoming high-impact grid rows, and the week\'s panel', () => {
@@ -91,6 +103,6 @@ test('the view: a column on upcoming high-impact grid rows, and the week\'s pane
   const plain = cardHtml(grid, f, {});
   assert.ok(!/Implied vs past move/.test(plain) && /colspan="10"/.test(plain), 'without the moves the grid is as before');
   const p = panelHtml(B);
-  assert.match(p, /data-surface="panel\.cal\.eventmoves"/); assert.match(p, /no release history held/); assert.match(p, /Event implied moves/);
+  assert.match(p, /data-surface="panel\.cal\.eventmoves"/); assert.match(p, /not in this study/); assert.ok(!/no release history held/.test(p), 'the calendar above may hold a half-hour figure'); assert.match(p, /Event implied moves/);
   assert.equal(panelHtml(null), ''); assert.match(panelHtml({ ok: false, error: 'x' }), /not available: x/);
 });

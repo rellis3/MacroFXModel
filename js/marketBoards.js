@@ -9,7 +9,7 @@ import { netLiquidityBn } from './netLiquidity.js';
 import { creditWords } from './creditWords.js';
 // "20d" for a yield = 20 trading sessions (prints) to the last print, the core rates read's d20 and the one definition the rates board, the curve card and
 // /api/rates use since 2026-12-29 (ratesBoardCore changeObs); a series that does not print daily falls back to 28 calendar days there.
-import { changeBpSess, changeFromSess } from './terminal/ratesBoardCore.js';
+import { changeBpSess, changeFromSess, changeObs } from './terminal/ratesBoardCore.js';
 const r1 = x => (Number.isFinite(x) ? +x.toFixed(1) : null), r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 const last = s => (s?.length ? s.at(-1) : null);
 /** The value n observations before the last (or null). */
@@ -69,6 +69,12 @@ function curveWords(ccy, s, both, gap) {
   }
   return out;
 }
+/** A currency's change in percent between two dates (the last close on or before each, no more than five days old), so a move can be set beside a gap over the gap's OWN days. null when not held. */
+export function fxOver(series, from, to) {
+  if (!series?.length || !/^\d{4}-\d{2}-\d{2}$/.test(String(from)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(to)) || from >= to) return null;
+  const at = d => { const p = series.filter(x => x.date <= d).at(-1); return p && Date.parse(d) - Date.parse(p.date) <= 5 * 864e5 ? p.value : null; }, a = at(from), b = at(to);
+  return a && b ? r2((b / a - 1) * 100) : null;
+}
 export function yieldBoard(series, fx = {}) {
   const us2 = series.USD?.y2 ?? [];
   const rows = YIELD_COUNTRIES.map(c => {
@@ -88,7 +94,9 @@ export function yieldBoard(series, fx = {}) {
       // 20d = 20 sessions to the last print, the site's one rule (2026-12-29). It was 28 calendar days from 2026-12-12 and 20 prints of an unaligned store before that.
       chg2y20d: r1(changeBpSess(s.y2, 20)), chg10y20d: r1(changeBpSess(s.y10, 20)), chg2y20dFrom: changeFromSess(s.y2, 20), chg10y20dFrom: changeFromSess(s.y10, 20),
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
-      ...(gap10?.length ? { gap10ToUs: r1(gap10.at(-1).value * 100), gap10Chg20d: r1(changeBpSess(gap10, 20)), gap10AsOf: gap10.at(-1).date, gap10Own: gap10.at(-1).own, gap10Us: gap10.at(-1).us } : {}),
+      ...(gap10?.length ? { gap10ToUs: r1(gap10.at(-1).value * 100), gap10Chg20d: r1(changeBpSess(gap10, 20)), gap10AsOf: gap10.at(-1).date, gap10Own: gap10.at(-1).own, gap10Us: gap10.at(-1).us,
+        // the two halves of the 20-day move, on the gap's own dates, so a reader can add it up
+        ...(changeObs(gap10, 20) ? { gap10Own20d: r1((gap10.at(-1).own - gap10.at(-21).own) * 100), gap10Us20d: r1((gap10.at(-1).us - gap10.at(-21).us) * 100), gap10From20d: gap10.at(-21).date } : {}) } : {}),
       ...curveWords(c.ccy, s, both, gap),
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,
       spark2y: spark(s.y2), sparkGap: gap ? spark(gap) : [] };
@@ -113,10 +121,12 @@ export function windowOf(s, n) {
 export const CREDIT_STRESS_FLOOR_BP = 450;
 /** 1st, 2nd, 3rd, 93rd, 11th ... (a percentile on screen read "93th"). */
 export const ordinal = n => { const v = Math.round(Number(n)), t = v % 100; return `${v}${t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][v % 10] ?? 'th'}`; };
+/** The past year's highest and lowest close with their dates, in bp (252 prints). {} without two prints. */
+const extremes = s => { const w = (s ?? []).slice(-252).filter(p => Number.isFinite(p?.value)); if (w.length < 2) return {}; const at = f => { const p = w.reduce((a, b) => (f(b.value, a.value) ? b : a)); return { bp: Math.round(p.value * 100), date: p.date }; }; return { hi1y: at((b, a) => b >= a), lo1y: at((b, a) => b <= a) }; };
 export function creditBoard(series) {
   const rows = CREDIT_SERIES.map(c => { const s = series[c.id] ?? [], l = last(s);
     return { ...c, oas: l ? Math.round(l.value * 100) : null, asOf: l?.date ?? null, chg20d: l && ago(s, 20) != null ? Math.round((l.value - ago(s, 20)) * 100) : null,
-      pctile1y: pctile(s), pctile5y: pctile(s, 1260), pctile5yWindow: windowOf(s, 1260), z1y: z(s), spark: spark(s, 120) }; });
+      ...extremes(s), pctile1y: pctile(s), pctile5y: pctile(s, 1260), pctile5yWindow: windowOf(s, 1260), z1y: z(s), spark: spark(s, 120) }; });
   const hy = rows.find(r => r.id === 'BAMLH0A0HYM2');
   const fast = hy?.chg20d >= 75, highPct = hy?.pctile1y >= 90, aboveFloor = hy?.oas >= CREDIT_STRESS_FLOOR_BP;
   // a top-decile year below the floor is 'widening' (the watch level), not 'stress'; the thresholds themselves are unchanged
@@ -133,7 +143,7 @@ export function creditBoard(series) {
     : state === 'widening' ? `HY at the ${ord(hy.pctile1y)} percentile of the past year (${hy.oas}bp; 75th or above), while the 20-day change is ${hy.chg20d != null ? sg20(hy.chg20d) : 'n/a'}`
     : state === 'tight' ? `HY at the ${ord(hy.pctile1y)} percentile of the past year (${hy.oas}bp; 15th or below)` : null;
   const yrs = hy?.pctile5yWindow?.years;
-  return { rows, state, stateName, stateWhy, stressFloorBp: CREDIT_STRESS_FLOOR_BP, stateBasis: `stress = HY up 75bp or more in 20 days, or HY in the top decile of its past year AND at or above ${CREDIT_STRESS_FLOOR_BP}bp; widening = up 30bp, or above the 75th percentile of the past year`,
+  return { rows, state, stateName, stateWhy, stressFloorBp: CREDIT_STRESS_FLOOR_BP, stateBasis: `stress = HY up 75bp or more in 20 days, or HY in the top decile of its past year AND at or above ${CREDIT_STRESS_FLOOR_BP}bp; watch (amber) = up 30bp in 20 days, or above the 75th percentile of the past year, whichever way it is moving`,
     label: `ICE BofA option-adjusted spreads via FRED; bp; 1y percentile = where today sits in the last year; long percentile (pctile5y) = over the history FRED serves, which is ${yrs != null ? `${yrs} years (from ${hy.pctile5yWindow.from})` : 'shorter than 5 years'}, not 5 years` };
 }
 
@@ -153,6 +163,8 @@ export function liquidityBoard({ WALCL = [], WTREGEN = [], RRPONTSYD = [], WRESB
   const small = v => (Math.abs(v) < 10 ? Math.round(v * 100) / 100 : r1(v));
   const item = (label, s, scale = 1, weeks = true) => { const v = s.map(p => ({ date: p.date, value: p.value * scale })), l = last(v); return { label, value: l ? small(l.value) : null, asOf: l?.date ?? null, chg4w: weeks ? chg(v, 4) : chgDays(v, 28), chg13w: weeks ? chg(v, 13) : chgDays(v, 91), pctile: pctile(v, weeks ? 260 : 1260), spark: spark(v, weeks ? 52 : 120) }; };
   const items = [item('Net liquidity', net), item('Fed balance sheet', WALCL, 1 / 1000), item('Treasury cash (TGA, H.4.1 week average)', WTREGEN, 1 / 1000), item('Reverse repo', RRPONTSYD, 1, false), item('Bank reserves', WRESBAL, 1 / 1000)];
+  // the sum behind net liquidity, each part on net's own day: the table's reverse repo row is a day newer, and on 31 Dec 2026 its year-end $22bn made the printed rows add up to 5,830, not 5,851
+  const nd = items[0].asOf; if (nd) { const a = asOf(WALCL, nd), g = asOf(WTREGEN, nd), r = asOf(RRPONTSYD, nd); if ([a, g, r].every(Number.isFinite)) items[0].parts = { date: nd, assets: r1(a / 1000), tga: r1(g / 1000), rrp: small(r) }; }
   const n = items[0], state = n.chg4w == null ? null : n.chg4w <= -150 ? 'draining' : n.chg4w >= 150 ? 'adding' : 'steady';
   return { items, state, label: '$bn; net liquidity = Fed assets (Wednesday level) - TGA (H.4.1 week average, WTREGEN) - reverse repo (weekly); percentile = last 5 years' };
 }
@@ -230,10 +242,16 @@ export function worldStress(i = {}) {
       const easing = h.chg20d < 0 ? `, ${Math.abs(h.chg20d)}bp tighter` : `, ${h.chg20d >= 0 ? '+' : ''}${h.chg20d}`;
       const byLevel = lvl !== 'ok' && !(h.chg20d >= (lvl === 'stress' ? 75 : 30));   // the colour came from the level against the year, not from the 20-day move
       return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc}${easing} in 20d` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })(), i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2')?.asOf); }
-  if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} funding warning${fl > 1 ? 's' : ''}: ${i.funding.flags.map(id => { const x = i.funding.items.find(y => y.id === id), fig = String(x?.text ?? '').split(' (')[0], pc = /\d+(?:st|nd|rd|th) pct(?: since \d{4})?/.exec(x?.text ?? '')?.[0];
-    return `${x?.label ?? String(id)}${/\d/.test(fig) && fig.length < 20 ? ` ${fig}${pc ? ` (${pc})` : ''}` : ''}`; }).join('; ')}` : 'plumbing quiet',
-    // the date of the oldest figure behind the colour
-    fl ? i.funding.flags.map(id => i.funding.items.find(y => y.id === id)?.stat?.date).filter(Boolean).sort()[0] : undefined); }
+  // 2027-01-02: the tile counted the table's stress flags only and said "plumbing quiet" beside $20bn drawn from the Fed's standing repo. It now reads the Credit page's own read
+  // (funding.plumbing, js/fundingRead.js buildPlumbingRead): overnight cash tight or the tap in use is amber at least, and the two figures are printed.
+  if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0, st = id => (i.funding.plumbing?.steps ?? []).find(s => s.id === id) ?? null, thr = st('through'), tap = st('tap'), fig = (s, re) => re.exec(String(s?.text ?? ''))?.[1] ?? null;
+    const gap = fig(thr, /: ([+\-\u2212]?\d+(?:\.\d+)?bp) on /), drawn = fig(tap, /^Standing Repo Facility: (\$[\d.,]+(?:bn|m|tn)?) on /), used = /^used/.test(tap?.state ?? '') && parseFloat(String(drawn ?? '').replace(/[$,]/g, '')) >= 1 && !/m$/.test(drawn), tight = thr?.state === 'tight';
+    const say = [thr?.state ? `overnight cash ${thr.stateSays ?? thr.state}${gap ? ` (${gap} over the Fed's own rate)` : ''}` : '', used ? `${drawn} drawn from the Fed's standing repo${/\((year-end|quarter-end|month-end)\)/.exec(tap.text)?.[1] ? `, ${/\((year-end|quarter-end|month-end)\)/.exec(tap.text)[1]}` : ''}` : ''].filter(Boolean).join('; ');
+    const flags = fl ? `${fl} funding warning${fl > 1 ? 's' : ''}: ${i.funding.flags.map(id => { const x = i.funding.items.find(y => y.id === id), fg = String(x?.text ?? '').split(' (')[0], pc = /\d+(?:st|nd|rd|th) pct(?: since \d{4})?/.exec(x?.text ?? '')?.[0];
+      return `${x?.label ?? String(id)}${/\d/.test(fg) && fg.length < 20 ? ` ${fg}${pc ? ` (${pc})` : ''}` : ''}`; }).join('; ')}` : '';
+    add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 || tight || used ? 'watch' : 'ok', [flags, say].filter(Boolean).join('; ') || 'no funding flag is on',
+      // the date of the oldest figure behind the colour
+      [...(i.funding.flags ?? []).map(id => i.funding.items.find(y => y.id === id)?.stat?.date), ...(say && !fl ? [thr?.asOf, used ? tap.asOf : null] : [])].filter(Boolean).sort()[0]); }
   if (i.basis?.state) { const lvl = i.basis.state === 'dollar squeeze' ? 'stress' : i.basis.state === 'dollars dear' ? 'watch' : 'ok', b = i.basis;
     const shown = [b.eur != null ? `EUR ${b.eur}bp` : '', b.jpy != null ? `JPY ${b.jpy}bp` : ''].filter(Boolean);
     // the state comes from the most negative of EUR, GBP, JPY and CHF: when that is not one of the two printed, print it and say it set the colour

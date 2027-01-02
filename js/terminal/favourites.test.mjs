@@ -121,8 +121,8 @@ test('Monitor: a browser with no monitor yet starts from the starred markets; a 
   assert.equal(s1.current.name, FAV_MONITOR); assert.deepEqual(s1.current.items, ['GOLD', 'NQ']); assert.equal(s1.current.source, 'new');
   const local = mem({ 'deskMonitor:v1': JSON.stringify({ name: 'FX majors', source: 'starter', items: ['EURUSD'], dirty: false }) });
   const s2 = await createMonitorState({ api, store: local, favourites: () => fav }).init(); assert.deepEqual(s2.current.items, ['EURUSD']);
-  const s3 = await createMonitorState({ api, store: mem() }).init(); assert.equal(s3.current.name, 'FX majors', 'no favourites option: unchanged');
-  const s4 = await createMonitorState({ api, store: mem(), favourites: () => [] }).init(); assert.equal(s4.current.name, 'FX majors', 'no stars: unchanged');
+  const s3 = await createMonitorState({ api, store: mem() }).init(); assert.equal(s3.current.name, 'One of each', 'no favourites option: unchanged');
+  const s4 = await createMonitorState({ api, store: mem(), favourites: () => [] }).init(); assert.equal(s4.current.name, 'One of each', 'no stars: unchanged');
   assert.equal(s2.load('my fav').ok, true); assert.equal(s2.current.name, FAV_MONITOR);
   assert.deepEqual(s2.favouriteItems(), ['GOLD', 'NQ']);
 });

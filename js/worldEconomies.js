@@ -55,7 +55,7 @@ export function worldEconomies({ cpi, gdp, labor, retail, conf, trade, real, cur
       jobs: l.unemploymentTrend || l.wageGrowth
         ? { unemp: num(l.unemploymentTrend?.latestLevel), unempDate: l.unemploymentTrend?.latestDate, unempCadence: l.unemploymentTrend?.cadence ?? null, wage: num(l.wageGrowth?.latestYoyPct), wageDate: l.wageGrowth?.latestDate, wageCadence: l.wageGrowth?.cadence ?? null, payroll: num(l.payrollGrowth?.latestChange) }
         : null,
-      spending: r.headline && num(r.headline.latestYoy) !== null ? { v: r.headline.latestYoy, date: r.headline.latestDate, cadence: r.headline.cadence ?? by(retail)[ccy]?.cadence ?? null, differs: r.headline.differs ?? null } : null,
+      spending: r.headline && num(r.headline.latestYoy) !== null ? { v: r.headline.latestYoy, date: r.headline.latestDate, cadence: r.headline.cadence ?? by(retail)[ccy]?.cadence ?? null, differs: r.headline.differs ?? (ccy === 'USD' ? 'dollar sales, not volume: price rises are in it' : null) } : null,
       confidence: cf && num(cf.latestValue) !== null ? { v: cf.latestValue, z: num(cf.z), date: cf.latestDate } : null,
       trade: t && num(t.latestValue) !== null ? { v: t.latestValue, surplus: !!t.surplus, date: t.latestDate } : null,
       real: ry && num(ry.latestReal) !== null ? { v: ry.latestReal, date: ry.latestDate } : null,
@@ -80,7 +80,7 @@ export function withOfficial(world, country) {
     const growth = has(c.gdp) && !(r.growth?.date && c.gdp.date && c.gdp.date < r.growth.date) ? { ...(r.growth ?? { z: null, recession: false }), v: c.gdp.v, date: c.gdp.date, src: c.gdp.src ?? 'official print' } : r.growth;
     const inflation = has(c.cpi) ? { ...(r.inflation ?? { core: null, aim: BANK_AIM[r.ccy] }), head: c.cpi.v, date: c.cpi.date, released: !!c.cpi.released, src: c.cpi.src, ...(c.cpi.quarter ? { cadence: 'quarterly' } : {}), ...(has(c.core) ? { core: c.core.v, coreSrc: c.core.src ?? null } : {}) } : r.inflation;
     const jobs = has(c.unemp) || has(c.wages) ? { ...(r.jobs ?? { unemp: null, wage: null, payroll: null }),
-      ...(has(c.unemp) ? { unemp: c.unemp.v, unempDate: c.unemp.date, unempReleased: !!c.unemp.released, unempSrc: c.unemp.src, ...(c.unemp.quarter ? { unempCadence: 'quarterly' } : {}) } : {}),
+      ...(has(c.unemp) ? { unemp: c.unemp.v, unempDate: c.unemp.date, unempReleased: !!c.unemp.released, unempSrc: c.unemp.src, unempCadence: c.unemp.quarter ? 'quarterly' : 'monthly' } : {}),
       ...(has(c.wages) ? { wage: c.wages.v, wageDate: c.wages.date, wageReleased: !!c.wages.released, wageTag: c.wages.tag ?? null, wageSrc: c.wages.src } : {}) } : r.jobs;
     return { ...r, growth, inflation, jobs };
   });
@@ -100,7 +100,7 @@ function crossLines(rows) {
   if (gr) out.push(`Latest quarterly growth is strongest in ${named(gr[0].ccy, 'growth')} (${sg(gr[0].x, gdp, '%')}) and weakest in ${named(gr.at(-1).ccy, 'growth')} (${sg(gr.at(-1).x, gdp, '%')}).`);
   const un = top(r => r.jobs?.unemp, true);
   if (un) out.push(`Unemployment is highest in ${named(un[0].ccy, 'jobs')} (${plain(un[0].x, 1, '%')}) and lowest in ${named(un.at(-1).ccy, 'jobs')} (${plain(un.at(-1).x, 1, '%')}).`);
-  const squeezed = rows.filter(r => !areaOf(r.ccy, 'jobs') && num(r.inflation?.head) !== null && num(r.jobs?.wage) !== null && r.jobs.wage < r.inflation.head).map(r => r.ccy);
+  const squeezed = rows.filter(r => !areaOf(r.ccy, 'jobs') && r.jobs?.wageTag !== 'manufacturing' && num(r.inflation?.head) !== null && num(r.jobs?.wage) !== null && r.jobs.wage < r.inflation.head).map(r => r.ccy);
   if (squeezed.length) out.push(`Wages are growing slower than prices in ${list(squeezed)}, so pay is losing ground there.`);
   const rec = rows.filter(r => r.growth?.recession).map(r => named(r.ccy, 'growth'));
   if (rec.length) out.push(`The recession flag is on for ${list(rec)}.`);

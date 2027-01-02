@@ -18,6 +18,7 @@ import { distText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
 import { ccysOf, evCcy } from '../core/marketCcys.js';   // which currencies a market answers to (moved to the core 2026-12-29)
 import { plainLines } from './fxMorningCore.js';
+import { dayWords, lastDay } from './shutDay.js';
 import './callOfRecord.js';   // the one call per market and the one evidence row (sets globalThis.callOfRecord)
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -312,26 +313,26 @@ export function patch(doc = document) {
   // bias first (owner 2026-11-29): the plan's levels and the watcher's chip show only while "Levels & trade plan" is open (js/terminal/biasLead.js)
   const tradeOn = () => plansOn() && !!globalThis.biasLead?.isOpen();
   doc.querySelectorAll('[data-lv-asset]').forEach(el => {
-    const n = el.dataset.lvAsset, full = el.hasAttribute('data-lv-full') || !!el.closest('#modal'), card = globalThis.deskCardOf?.(n), ag = againstCall(card?.rating, mk[n]);
-    const agRow = ag.length ? `<div class="lv-row lv-sub"><span class="chip gold" title="${E(ag.join('; '))}">⚠ day against the call</span>${full ? `<span class="muted">${E(ag.join('; '))}</span>` : ''}</div>` : '';
+    const n = el.dataset.lvAsset, full = el.hasAttribute('data-lv-full') || !!el.closest('#modal'), card = globalThis.deskCardOf?.(n), ag = globalThis.deskLeansOn?.() === false ? [] : againstCall(card?.rating, mk[n]);
+    const agRow = ag.length ? `<div class="lv-row lv-sub"><span class="chip gold" title="${E(ag.join('; '))}">the day went against our untested lean</span>${full ? `<span class="muted">${E(ag.join('; '))}</span>` : ''}</div>` : '';
     if (el.hasAttribute('data-lv-rest')) {
       // the Pair page (2026-12-29): price, move, range and sessions are the tiles at the top (js/terminal/pairLead.js); this block keeps what they do not carry, the latest print
       // and what the market did after it, so no figure is on the page twice
       set(el, eventHtml(n, [], LIVE?.reactions)); markSeen(n, mk[n], card);
     } else if (full) {
       // the full view's strip and then-and-now already say whether the day is against the call: the live block starts at the move
-      set(el, (el.closest('#modal') ? agRow : '') + assetHtml(mk[n], at) + eventHtml(n, globalThis.deskEvents?.(), LIVE?.reactions) + retailHtml(LIVE?.retail?.[n]));
+      set(el, (el.closest('#modal') ? agRow : '') + dayWords(assetHtml(mk[n], at), LIVE) + eventHtml(n, globalThis.deskEvents?.(), LIVE?.reactions) + retailHtml(LIVE?.retail?.[n]));
       markSeen(n, mk[n], card);
     } else {
       // the grid card stays short: what changed since you looked, the call's state, the move and the next event in one line each
-      set(el, newSinceHtml(n, mk[n], card) + agRow + assetHtml(mk[n], at, { compact: true }) + eventHtml(n, globalThis.deskEvents?.(), []));
+      set(el, newSinceHtml(n, mk[n], card) + agRow + dayWords(assetHtml(mk[n], at, { compact: true }), LIVE) + eventHtml(n, globalThis.deskEvents?.(), []));
     }
   });
   // the Pair page: the pinned strip, then and now, and the level ladder
   doc.querySelectorAll('[data-lv-pstrip]').forEach(el => {
     const n = el.dataset.lvPstrip, card = globalThis.deskCardOf?.(n), m = mk[n];
     const nx = eventHtml(n, globalThis.deskEvents?.(), []).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    set(el, CT.statusStripHtml({ card, m, against: againstCall(card?.rating, m), planChip: tradeOn() ? (globalThis.twChip?.(n) ?? '') : '', nextEvent: nx, tape: LIVE?.tape, risk: LIVE?.risk, at: globalThis.liveLayer?.at?.() ?? null }));
+    set(el, dayWords(CT.statusStripHtml({ card, m, against: againstCall(card?.rating, m), planChip: tradeOn() ? (globalThis.twChip?.(n) ?? '') : '', nextEvent: nx, tape: LIVE?.tape, risk: LIVE?.risk, at: globalThis.liveLayer?.at?.() ?? null }), LIVE));
   });
   doc.querySelectorAll('[data-lv-thennow]').forEach(el => {
     const n = el.dataset.lvThennow, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
@@ -341,7 +342,7 @@ export function patch(doc = document) {
     const n = el.dataset.lvLadder, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
     if (!card && !m) return;
     const wasOpen = [...el.querySelectorAll('details')].map(d => d.open);   // a price update redraws the ladder: a fold the reader opened stays open
-    set(el, CT.ladderBox(CT.mergedLevels(onLines(n, c), m, optionLevels(n)), m, { dist: d => distText(n, d) }));
+    set(el, dayWords(CT.ladderBox(CT.mergedLevels(onLines(n, c), m, optionLevels(n)), m, { dist: d => distText(n, d) }), LIVE));
     el.querySelectorAll('details').forEach((d, i) => { if (wasOpen[i] != null && d.open !== wasOpen[i]) d.open = wasOpen[i]; });
   });
   doc.querySelectorAll('[data-lv-ccy]').forEach(el => set(el, ccyHtml(ccy[el.dataset.lvCcy], csT?.available ? csAt : at)));
@@ -354,7 +355,7 @@ export function patch(doc = document) {
     el.hidden = false; el.style.left = `${Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100))}%`; el.title = `live ${px(v)}`;
   });
   const tc = doc.getElementById('lvtape');
-  if (tc) { const c = tapeChip(LIVE?.tape, globalThis.deskRiskFlags?.(), LIVE?.risk, globalThis.deskWorldStress?.()); tc.textContent = c.text; tc.className = `chip ${c.cls}`; tc.title = c.title; tc.dataset.riskWord = LIVE?.risk?.direction ?? ''; }
+  if (tc) { const c = tapeChip(LIVE?.tape, globalThis.deskRiskFlags?.(), LIVE?.risk, globalThis.deskWorldStress?.()); { const d = lastDay(LIVE); tc.textContent = d ? c.text.replace(/\btoday\b/i, d.slice(0, 3)) : c.text; } tc.className = `chip ${c.cls}`; tc.title = c.title; tc.dataset.riskWord = LIVE?.risk?.direction ?? ''; }
   const cards = globalThis.deskCardsAll?.() ?? {}, called = Object.entries(cards).filter(([, c]) => DIRN[c?.rating]);
   const agRows = called.map(([n, c]) => ({ n, label: `${n} ${c.rating.replace('STRONG_', 'strong ').toLowerCase()}${fin(mk[n]?.nowU) ? ` · ${sg(mk[n].nowU)}u since the open` : ''}`, why: againstCall(c.rating, mk[n]) })).filter(r => r.why.length);
   doc.querySelectorAll('[data-lv-against]').forEach(el => set(el, LIVE ? againstHtml(agRows, called.filter(([n]) => fin(mk[n]?.nowU)).length) : ''));
@@ -414,8 +415,8 @@ if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pollLive(); }); };
   // a section re-render leaves fresh, empty placeholders: fill them at once from the last reads (patch marks what it filled, so this never loops)
   let queued = false;
-  new MutationObserver(() => { if (queued || !LIVE || !document.querySelector('[data-lv-asset]:not([data-lv-done]),[data-lv-ccy]:not([data-lv-done]),[data-lv-strip]:not([data-lv-done]),[data-lv-speeds]:not([data-lv-done]),[data-lv-against]:not([data-lv-done]),[data-lv-booktape]:not([data-lv-done]),[data-lv-favs]:not([data-lv-done]),[data-lv-pstrip]:not([data-lv-done]),[data-lv-thennow]:not([data-lv-done]),[data-lv-ladder]:not([data-lv-done])')) return;
-    queued = true; requestAnimationFrame(() => { queued = false; patch(); }); }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { if (queued || !LIVE) return;   // the search runs about eight times a second at most, not once a change: a loading page makes thousands (1 Jan 2027)
+    queued = true; setTimeout(() => { queued = false; if (document.querySelector('[data-lv-asset]:not([data-lv-done]),[data-lv-ccy]:not([data-lv-done]),[data-lv-strip]:not([data-lv-done]),[data-lv-speeds]:not([data-lv-done]),[data-lv-against]:not([data-lv-done]),[data-lv-booktape]:not([data-lv-done]),[data-lv-favs]:not([data-lv-done]),[data-lv-pstrip]:not([data-lv-done]),[data-lv-thennow]:not([data-lv-done]),[data-lv-ladder]:not([data-lv-done])')) patch(); }, 120); }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', e => { const el = e.target.closest?.('[data-lv-open]'); if (el) globalThis.openAsset?.(el.dataset.lvOpen); if (e.target.closest?.('[data-lv-replay]')) openReplay(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const el = e.target.closest?.('[data-lv-open]'); if (el) globalThis.openAsset?.(el.dataset.lvOpen); });
   addEventListener('resize', () => topOffset(document));

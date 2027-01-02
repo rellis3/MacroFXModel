@@ -1,6 +1,7 @@
 // The Pair page's first screen (js/terminal/pairLead.js) and the remembered folds (js/terminal/memFold.js).
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as PL from './pairLead.js'; import { memFold, foldIsOpen, rememberFold } from './memFold.js'; import { mergedLevels } from './cardTidy.js';
+import { setLeans } from './leansOff.js'; setLeans(true); /* the leans are off the main pages since 2027-01-01 (leansOff.js); this file checks they still work when switched on, and leansOff.test.mjs checks them off */
 
 const m = { last: 1.0624, open: 1.06728, hi: 1.06911, lo: 1.06215, chgPct: -0.457, nowU: -2.35, u: 0.00208, rangeUsed: 1.55, rangeUsedOf: { forecastDate: '2026-12-29' }, where: "near the low of the day's range", touched: ['down p50'],
   sess: { asia: { loU: -0.38, hiU: 0.28 }, ny: { loU: -2.47, hiU: 0.55 } }, ref: { pdh: 1.07112, pdl: 1.0666, pdc: 1.06689, wo: 1.0695 } };

@@ -70,6 +70,7 @@ export async function readAll(kv) {
 export function levelOf(L, ccyNode, cadence) {
   const n = L.node(ccyNode); if (!n || !(L.val in n)) return null;
   return { value: fin(n[L.val]) ? n[L.val] : null, date: n.latestDate ?? null, unit: L.unit, cadence: cadence ?? n.cadence ?? L.cadence ?? ccyNode?.cadence ?? 'monthly',   // the series' own cadence first; GDP and wages: quarterly in most countries
+    ...(fin(n.prev) ? { prev: n.prev } : {}),   // the print before on the same series (from 1 Jan 2027; absent until the engine's next rebuild)
     ...(n.source ? { source: n.source } : {}), ...(n.differs ? { differs: n.differs } : {}) };
 }
 

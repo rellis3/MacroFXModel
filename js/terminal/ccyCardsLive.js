@@ -20,10 +20,13 @@ export function placeOf(payload, ccy) {
   const at = k => { const h = payload?.horizons?.[k]; if (!payload?.ok || !h?.available || h.flat) return null; const i = h.scores.findIndex(s => s.ccy === ccy); return i < 0 ? null : { score: h.scores[i].score, rank: i + 1, of: h.scores.length }; };
   return { today: at(HEADLINE), week: at('1W') };
 }
-/** Is the price running against the read? The outer three places only, and a move of at least half a typical one, so a middling currency never trips it. */
-export function against(bias, place) {
-  const p = place?.today; if (!fin(bias) || bias === 0 || !p || Math.abs(p.score) < 0.5) return false;
-  return bias > 0 ? p.rank > p.of - 3 && p.score < 0 : p.rank <= 3 && p.score > 0;
+/** Is the price running against the read? One rule for the cards and for the panel under them: today's strength at half a typical move or more, the other way. */
+export function against(bias, place) { const p = place?.today; return fin(bias) && bias !== 0 && !!p && Math.abs(p.score) >= 0.5 && Math.sign(p.score) === -Math.sign(bias); }
+/** The panel's rows put to the cards' rule, so the two cannot disagree (1 Jan 2027: "no currency where the price disagrees" stood above the Aussie's own "price against the read"). pr = liveLayerCore.js priceRead(). */
+export function byToday(pr, payload) {
+  if (!pr?.ok || !payload?.horizons?.[HEADLINE]?.available) return pr;
+  const rows = pr.rows.map(r => { const p = placeOf(payload, r.ccy), t = p.today?.score; return { ...r, today: fin(t) ? t : null, state: !fin(r.analyst) ? 'no-analyst' : against(r.analyst, p) ? 'disagree' : fin(t) && r.analyst && Math.abs(t) >= 0.5 ? 'agree' : 'open' }; }), dis = rows.filter(r => r.state === 'disagree');
+  return { ...pr, rows, disagree: dis.map(r => r.ccy), line: dis.length ? `Price went against the morning read today in ${dis.map(r => `${r.ccy} (read ${r.analyst > 0 ? 'up' : 'down'}, strength ${fmt(r.today)})`).join(', ')}.` : 'No currency went against the morning read today.', basis: 'Agree or disagree: today\u2019s strength of half a typical move or more, with or against the read, the same rule as the cards. Firm, soft and mixed describe the last 4 hours and the last day together. A description of recent price movement, not a forecast.' };
 }
 /** The chip and its one line. '' when they agree, or nothing can be compared. */
 export function againstHtml(payload, ccy, bias) {
@@ -38,7 +41,7 @@ export const orderOf = (payload, mode) => { const h = payload?.horizons?.[HEADLI
 export function thinHtml(rows, now = Date.now()) {
   const h = shutHtml({ holidays: (rows ?? []).filter(r => r.kind === 'holiday').map(r => ({ ms: r.ms, country: r.country, event: r.event })) }, now);
   // 2026-12-30 (site map step 3): the line sits at the top of the tab and opens with a gold chip, so a week with desks away is seen before the strength figures are read
-  return h ? h.replace(/<b>([^<]*?):<\/b>/, '<span class="chip gold">$1</span>').replace('</p>', ' With desks away a small move in per cent can still print as a large multiple.</p>') : '';
+  return h ? h.replace(/<b>([^<]*?):<\/b>/, '<span class="chip gold">$1</span>').replace('</p>', '</p>') : '';
 }
 /** The card's one date: what is next for the currency on the one calendar (core event-calendar rows; js/core/ccyLine.js nextRelease). '' when the calendar lists none. */
 export function nextHtml(rows, ccy, now = Date.now()) {
@@ -59,7 +62,7 @@ export function besideHtml(ccy, moveOf, factors = null) {
 
 const mode = () => { try { return localStorage.getItem(KEY) === 'desk' ? 'desk' : 'strength'; } catch { return 'strength'; } };
 export function apply(root = document, payload = lastStrength()) {
-  globalThis.ccyWhyFill?.();
+  globalThis.ccyWhyFill?.(); globalThis.linkStory?.pics?.();
   const thin = root.querySelector?.('[data-ccy-shut]');
   let rows = null; try { rows = typeof D !== 'undefined' ? D?.cal : null; } catch { /* the page has no calendar yet */ }
   if (thin) { const h = thinHtml(rows); if (thin.innerHTML !== h) thin.innerHTML = h; }

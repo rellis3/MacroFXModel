@@ -24,15 +24,16 @@ export const MACRO_SUBS = [
   { id: 'economy', alias: 'economy', label: 'Economy',
     // 2026-12-30 (site map 2.14): the eight economies lead (the lead sentence, the table and World economies, which arrived from Insight, are drawn above the grid and are
     // not blocks of their own), then the surprise grid, the US card (headline word + nowcasts), the releases fold, and the reference folds
-    blocks: ['panel.macro.engines', 'panel.macro.nowcasts', 'panel.macro.releases', 'panel.macro.scorecard', 'panel.macro.cli'] },
+    // 2027-01-02 (panel review, item 4): a short line for each economy, above everything else
+    blocks: ['panel.macro.economyline', 'panel.macro.engines', 'panel.macro.nowcasts', 'panel.macro.releases', 'panel.macro.scorecard', 'panel.macro.cli'] },
   { id: 'credit', alias: 'credit', label: 'Credit & liquidity',
     // 2026-12-30 (site map 2.15): the headline word leads, then credit spreads beside the Baa line (a part of creditliq), the plumbing read with its figures in one fold
     // (the table and Fed liquidity), financial conditions, then reference folds and one BIS fold (Bank credit by quarter arrived from Insight)
     blocks: ['panel.macro.creditspreads', 'panel.macro.plumbing', 'panel.macro.fedliq', 'panel.macro.fci', 'panel.macro.xccy', 'panel.macro.creditliq', 'panel.macro.creditcycle', 'panel.macro.bankcredit'] },
   { id: 'markets', alias: 'markets', label: 'Markets & FX',
-    // 2026-12-30 (site map 2.16): the state of the market, Registered range edges (a part of regime) with "Did the range lines hold?" under it, the size-of-day table,
-    // range used, signal or noise, the fear complex; then one group each for correlation, the regime detail, the currency cards and the commodity-currency cards
-    blocks: ['panel.macro.states', 'panel.macro.regime', 'panel.macro.rangecoverage', 'panel.macro.livelayer', 'panel.macro.signalnoise', 'panel.macro.vol', 'panel.macro.connected', 'panel.macro.carry', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.trendbasket', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.copper', 'panel.macro.analogues', 'panel.macro.gpr', 'panel.macro.uncertainty'] },
+    // 2027-01-02 (panel review): one picture on top (js/terminal/marketPicture.js), the one list of bigger-day conditions (a part of regime), the size-of-day table and its record;
+    // the rest is folded: what is behind the picture, the currency cards (the commodity ones are one card now) and the slow references
+    blocks: ['panel.macro.regime', 'panel.macro.rangecoverage', 'panel.macro.states', 'panel.macro.vol', 'panel.macro.signalnoise', 'panel.macro.livelayer', 'panel.macro.connected', 'panel.macro.fxfv', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.copper', 'panel.macro.analogues', 'panel.macro.uncertainty', 'panel.macro.gpr'] },
 ];
 
 /** Rates & central banks, 2026-12-30: the rate cycle's one line is the first line of the summary card (its switch still hides it); the speakers, the speech drift and
@@ -41,8 +42,8 @@ export const MERGED_INTO_LEAD = ['panel.macro.ratecycle'];
 export const CALENDAR_FOLD = { id: 'cbcalendar', blocks: ['panel.macro.speakers', 'panel.macro.speechdrift', 'panel.macro.fomcstrip'] };
 /** panel.macro.carryside is a column inside the carry block, not a block of its own. */
 export const MACRO_CHILD_SURFACES = ['panel.macro.carryside'];
-/** Boards that left Macro but keep their surface id and Access switch: where each one opens now (js/terminal/macroLeadView.js go). 2026-12-30. */
-export const MOVED_OUT = { 'panel.macro.walls': 'opt:levels', 'panel.macro.skewhist': 'rec:skewhist' };
+/** Boards that left Macro but keep their surface id and Access switch: where each one opens now (js/terminal/macroLeadView.js go). 2026-12-30; carry, fair value and the trend basket 2027-01-02. */
+export const MOVED_OUT = { 'panel.macro.walls': 'opt:levels', 'panel.macro.skewhist': 'rec:skewhist', 'panel.macro.trendbasket': 'rec:trendbasket', 'panel.macro.carry': 'ccy', 'panel.macro.fairvalue': 'ccy' };
 
 export const SUB_IDS = MACRO_SUBS.map(s => s.id);
 export const ALL_BLOCKS = MACRO_SUBS.flatMap(s => s.blocks);
@@ -54,13 +55,13 @@ const shortOf = b => b.replace(/^panel\.macro\./, '');
 export const SUB_FEEDS = {
   policy: ['speech-drift', 'policy-extra', 'rates-board', 'cb-path/boe', 'cb-pricing', 'taylor-board'],
   rates: ['curve-board', 'term-premium', 'rates-extra', 'real-yields'],
-  economy: ['nowcast', 'leading-indicators', 'releases-board', 'state?part=countries', 'labor-market', 'core/econ-levels'],   // the last two: the plain country table (site review step 5)
+  economy: ['core/economy-line', 'nowcast', 'leading-indicators', 'releases-board', 'state?part=countries', 'labor-market', 'core/econ-levels'],   // the last two: the plain country table (site review step 5)
   credit: ['credit-board', 'credit-cycle', 'liquidity-board', 'xccy-basis', 'funding-read?spark=0', 'credit-liquidity', 'fci-board'],
-  markets: ['regime-board', 'vol-board', 'live-layer', 'fx-fair-value', 'carry-vol', 'commodity-fx', 'copper-gold', 'markets-extra', 'tot-board'],
+  markets: ['regime-board', 'vol-board', 'live-layer', 'fx-fair-value', 'commodity-fx', 'copper-gold', 'markets-extra', 'tot-board', 'core/line-record'],
 };
 
 /** Feeds a section also reads that another section owns (each feed is listed once in SUB_FEEDS): the Fed path board reads the term premium. */
-export const SUB_FEEDS_ALSO = { policy: ['term-premium'], rates: ['rates-board'], credit: ['regime-board'], economy: ['regime-board'], markets: ['credit-board', 'nowcast'] };   // the headline-word strip reads the regime stack's credit frame and quadrant
+export const SUB_FEEDS_ALSO = { policy: ['term-premium', 'real-yields'], rates: ['rates-board'], credit: ['regime-board'], economy: ['regime-board'], markets: ['credit-board', 'nowcast', 'funding-read?spark=0'] };   // the headline-word strip reads the regime stack's credit frame and quadrant
 export const feedsFor = sub => [...(SUB_FEEDS[sub] ?? []), ...(SUB_FEEDS_ALSO[sub] ?? [])];
 
 export const subById = id => MACRO_SUBS.find(s => s.id === id) ?? null;

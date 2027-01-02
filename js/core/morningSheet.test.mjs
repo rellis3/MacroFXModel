@@ -153,7 +153,7 @@ test('small helpers', () => {
 test('after a big day the sheet says the forecast already allows for it, and stays quiet otherwise', () => {
   // EUR/USD, 30 December 2026: res1 0.744, median 0.51 on a sigma of 0.38
   const l = { sigma_used_pct: 0.38, hl: { p50: 0.51 }, features: { res1: 0.744 } };
-  assert.equal(afterBigDay(l).times, 1.6); assert.match(afterBigDay(l).words, /already allow for it/); assert.match(afterBigDay(l).words, /nothing about direction/);
+  assert.equal(afterBigDay(l).times, 1.6); assert.match(afterBigDay(l).words, /already allows for that/); assert.match(afterBigDay(l).words, /not which way/);
   assert.equal(afterBigDay({ ...l, features: { res1: 0.3 } }), null); assert.equal(afterBigDay(null), null); assert.equal(afterBigDay({ ...l, features: undefined }), null);
 });
 test('options against the forecast is the vol-clock dial\'s own comparison, for its own day only; no dial leaves the older one', () => {

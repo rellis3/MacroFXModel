@@ -92,6 +92,49 @@ export function doubtfulPrior(c, x) {
  *  The advance figure is checked by the next release's own print: 20 Nov said −1.5% for October, 18 Dec printed −1.0%. True for the advance row. */
 export const isAdvanceRow = (x, rows) => (x?.estimate == null || x.estimate === '') && (rows ?? []).some(r => r !== x && Math.abs(r.ms - x.ms) < 5 * 60e3 && r.ms !== x.ms && r.estimate != null && r.estimate !== '');
 
+/**
+ * THE PERIOD A PRINT IS FOR (panel review, 1 Jan 2027: "print the reference month instead of 'released'"). A calendar carries only the day a figure came out; each office's
+ * own timetable says which month or quarter that is. Quarterly figures: the quarter before. Monthly ones: the month before, except the slower ones named here (euro-area and
+ * Japanese unemployment, UK three-month averages, Japanese pay) and a survey's or an inflation flash's own month. -> { date: 'YYYY-MM-01', quarter, span? } or null.
+ */
+const LOCAL_H = { JPY: 9, AUD: 10, NZD: 12 };
+export function periodFor(ccy, family, event, ms) {
+  if (!Number.isFinite(ms)) return null;
+  const t = String(event ?? '').toLowerCase(), day = new Date(ms + (LOCAL_H[ccy] ?? 0) * 36e5), first = (y, m) => new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10), back = n => first(day.getUTCFullYear(), day.getUTCMonth() - n), lag = d => { const x = new Date(day.getTime() - d * 864e5); return first(x.getUTCFullYear(), x.getUTCMonth()); };
+  const monthly = date => ({ date, quarter: false }), lastQuarter = () => ({ date: first(day.getUTCFullYear(), Math.floor(day.getUTCMonth() / 3) * 3 - 3), quarter: true });
+  if (/q\/q|wage price index|labou?r cost/.test(t) || (family === 'gdp' && !/m\/m|3m\/3m/.test(t)) || (ccy === 'NZD' && (family === 'cpi' || family === 'labour'))) return lastQuarter();
+  if (family === 'gdp') return monthly(back(2));
+  if (family === 'pmi') return monthly(/s&p global|hcob|flash/.test(t) && day.getUTCDate() >= 10 ? back(0) : back(1));
+  if (family === 'cpi') return monthly(/tokyo/.test(t) || (/flash/.test(t) && day.getUTCDate() >= 25) ? back(0) : back(1));
+  if (family === 'labour') return ccy === 'GBP' && !/claimant/.test(t) ? { date: back(2), quarter: false, span: 3 } : ccy === 'EUR' ? monthly(lag(38)) : ccy === 'JPY' ? monthly(/unemployment/.test(t) ? lag(32) : back(2)) : monthly(back(1));
+  return monthly(back(1));
+}
+
+/**
+ * A RELEASE IS SCORED ONCE, AT ITS FIRST ESTIMATE (panel review, 1 Jan 2027). The cell holds the newest version of a figure, and a final version is forecast from the first one,
+ * so it nearly always reads "in line": euro inflation was "3.7% as expected" on 17 Dec when the first estimate on 1 Dec had missed (3.7% against 3.8%). Where the cell holds a later
+ * version and the first one for the same period is held beside it (`also`), this returns that one, scored by the same rule; otherwise the cell itself. Only the scoring uses it: the
+ * figure printed is still the newest.
+ */
+const FIRST_OF = [
+  { fam: 'cpi', later: /^final (core )?cpi y\/y$/i, first: /^(core )?cpi flash estimate y\/y$/i, core: /core/i, days: 35 },
+  { fam: 'gdp', later: /^(final|second estimate|prelim) gdp q\/q$/i, first: /^(advance|flash|prelim) gdp q\/q$/i, days: 85 },
+  { fam: 'pmi', later: /^final (manufacturing|services) pmi$/i, first: /^flash (manufacturing|services) pmi$/i, core: /services/i, days: 20 },
+];
+export function scoredPrint(c) {
+  const R = FIRST_OF.find(r => r.fam === c?.family && r.later.test(String(c.event ?? '').trim())); if (!R) return c;
+  const f = (c.also ?? []).filter(a => R.first.test(String(a.event ?? '').trim()) && (!R.core || R.core.test(a.event) === R.core.test(c.event)) && a.ms < c.ms && c.ms - a.ms <= R.days * DAY && a.estimate != null && a.estimate !== '').sort((a, b) => a.ms - b.ms)[0];
+  const strength = f ? strengthOf(f, f.estimate) : null; if (strength == null) return c;
+  return { ...c, event: f.event, ms: f.ms, actual: f.actual, estimate: f.estimate, z: Number.isFinite(f.z) && Math.sign(f.z) === strength ? f.z : null, strength, basis: 'consensus', firstEstimate: true };
+}
+
+/** The services survey beside the factory one (panel review, 1 Jan 2027: both were stored and only factories were shown). pmi = the grid's own PMI cell. -> a cell of the same shape, or null. */
+export function servicesCell(pmi, now = Date.now()) {
+  const x = (pmi?.also ?? []).filter(a => /^(s&p global|hcob eurozone|ism) services pmi$/i.test(String(a.event ?? '').trim()) && now - a.ms < STALE_AFTER_DAYS.monthly * DAY).sort((a, b) => b.ms - a.ms)[0]; if (!x) return null;
+  const s = strengthOf(x, x.estimate), v = s ?? strengthOf(x, x.prev);
+  return { ...x, family: 'pmi', cadence: 'monthly', unit: '', status: s != null ? 'surprise' : 'print', strength: v, basis: s != null ? 'consensus' : v != null ? 'prior' : 'none', ageDays: calendarDays(x.ms, now), stale: false, stopped: false };
+}
+
 /** { family, rank } for a release title, or null. */
 export function familyOf(event) {
   const t = String(event ?? '').trim().toLowerCase();
@@ -265,7 +308,7 @@ export function buildMacroBoard({ rows = [], scorecard = null, ahead = [], now =
           prints: pick.prints.map(x => ({ ms: x.ms, actual: x.actual, estimate: x.estimate, prev: x.prev, z: x.z, value: x.value })),
           history: pick.history,
           ...(p.official ? { official: p.official } : {}),   // the statistics office's own print: no consensus exists for it
-          also: cand.filter(s => s !== pick).sort((a, b) => b.latestMs - a.latestMs).slice(0, 4).map(s => ({ event: s.event, ms: s.latestMs, actual: s.prints[0].actual, estimate: s.prints[0].estimate, z: s.prints[0].z })),
+          also: cand.filter(s => s !== pick).sort((a, b) => b.latestMs - a.latestMs).slice(0, 4).map(s => ({ event: s.event, ms: s.latestMs, actual: s.prints[0].actual, estimate: s.prints[0].estimate, prev: s.prints[0].prev, z: s.prints[0].z })),
         };
       }
       // the engine's own reading of this family (a z-score of the latest level against its own history, scaled -1..+1)
@@ -292,5 +335,8 @@ export function buildMacroBoard({ rows = [], scorecard = null, ahead = [], now =
       stopped: FAMILIES.filter(f => cells[ccy][f.key].stopped).map(f => f.label),
     };
   }
-  return { cells, composite, coverage, ccys: CCYS, families: FAMILIES.map(f => ({ key: f.key, label: f.label, page: f.page })), storeRows: store.length, scoredReleases: scored.length };
+  // whole-economy pay the calendar holds as a figure on the year, where the labour engine's own series is factory pay only (Australia, panel review 1 Jan 2027)
+  const wages = {};
+  for (const [ccy, country, title] of [['AUD', 'AU', 'wage price index y/y']]) { const r = store.filter(x => String(x.country).toUpperCase() === country && String(x.event).trim().toLowerCase() === title && parseCalNumber(x.actual) != null).sort((a, b) => b.ms - a.ms); if (r.length) wages[ccy] = { v: parseCalNumber(r[0].actual), prev: r[1] ? parseCalNumber(r[1].actual) : null, ms: r[0].ms, event: r[0].event, source: 'ABS Wage Price Index, whole economy, y/y' }; }
+  return { cells, composite, coverage, wages, ccys: CCYS, families: FAMILIES.map(f => ({ key: f.key, label: f.label, page: f.page })), storeRows: store.length, scoredReleases: scored.length };
 }

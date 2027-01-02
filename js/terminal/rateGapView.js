@@ -2,6 +2,7 @@
 // One dated chart: the 2-year gap (or the 10-year, by a switch that is remembered) on the left scale in bp, the pair's daily close on the right scale. The gap line ENDS at the last
 // day both sides published, with the reason written on it; the price line goes on. The reading in words and the record of what was tested stand under it. It works nothing out.
 import { signed } from '../core/rateGap.js';
+import { oneJumpOf } from '../core/oneJump.js';
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -39,6 +40,16 @@ ${P.length ? `<path class="rg-price" d="${line(P, Yq)}"/><circle class="rg-dp" c
 <path class="rg-gap" d="${line(gap, Yg)}"/><circle class="rg-dg" cx="${f(x1)}" cy="${f(Yg(last[1]))}" r="4"/>${last[2] ? `<circle class="rg-est" cx="${f(x1)}" cy="${f(Yg(last[1]))}" r="7"/>` : ''}
 <g class="rg-hov" visibility="hidden"><line y1="${F.T}" y2="${h - F.B}"/><circle class="rg-dg" r="3.5"/><circle class="rg-dp" r="3.5"/></g></svg>`;
 }
+/** Both yields as two lines on one scale: which side moved the gap. legs = { EUR: [[date, %]], USD: [...] }. '' until both are held. */
+export function legsHtml(a, tenor = 2, w = 640, h = 190) {
+  const S = a?.series?.[`legs${tenor}`], K = a?.ok && S ? [a.base, a.quote] : []; if (K.length !== 2 || !K.every(c => S[c]?.length > 1)) return '';
+  const days = [...new Set(K.flatMap(c => S[c].map(p => p[0])))].sort(), ix = new Map(days.map((d, i) => [d, i])), all = K.flatMap(c => S[c].map(p => p[1])), lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo || 1) * 0.08, L = 40, R = 52, T = 10, B = 22, X = d => L + ix.get(d) / (days.length - 1) * (w - L - R), Y = v => T + (hi + pad - v) / (hi - lo + 2 * pad) * (h - T - B), f = v => v.toFixed(1);
+  const ch = c => { const s = S[c], z = s.at(-1), k = s.at(-Math.min(s.length, 21)), m = z[1] - k[1]; let big = null; for (let i = Math.max(1, s.length - 20); i < s.length; i++) { const d = (s[i][1] - s[i - 1][1]) * 100; if (!big || Math.abs(d) > Math.abs(big.bp)) big = { bp: d, date: s[i][0] }; } return { c, last: z, m, from: k[0], j: oneJumpOf({ d20: { bp: m * 100, big } }) }; }, C = K.map(ch), top = [...C].sort((x, y) => Math.abs(y.m) - Math.abs(x.m))[0], o = C.find(x => x !== top), pt = v => `${Math.abs(v).toFixed(2)} points`, W = { USD: 'US', EUR: tenor === 2 ? 'Euro-area' : 'German', GBP: 'UK', JPY: 'Japanese', CHF: 'Swiss', CAD: 'Canadian', AUD: 'Australian', NZD: 'New Zealand' }, nm = c => W[c] ?? c;
+  const say = Math.abs(top.m) < 0.05 ? 'Neither side has moved much in 20 sessions.' : `${top.j ? `${nm(top.c)} yields were ${top.j.word} for the month until a ${(Math.abs(top.j.bp) / 100).toFixed(2)}-point ${top.j.bp > 0 ? 'jump' : 'drop'} on ${dm(top.j.date)}` : `${nm(top.c)} yields moved most in 20 sessions: ${top.m > 0 ? 'up' : 'down'} ${pt(top.m)} to ${dm(top.last[0])}`}. ${nm(o.c)} ones ${Math.abs(o.m) < 0.02 ? 'hardly moved' : `${o.m > 0 ? 'rose' : 'fell'} ${pt(o.m)}`}, to ${dm(o.last[0])}.`;
+  return `<div class="ch rg-h"><span class="lbl">Both yields, ${tenor}-year</span></div><p class="rg-say">${E(say)}</p><div class="rg-key">${C.map((x, i) => `<span class="${i ? 'rg-kp' : 'rg-kg'}"><i></i>${E(x.c)} <b class="mono">${x.last[1].toFixed(2)}%</b> <small>${E(dm(x.last[0]))}</small></span>`).join('')}</div>
+<div class="rg-box"><svg class="rg-legs" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(say)}">${ticks(lo, hi, 3).map(v => `<line class="rg-grid" x1="${L}" x2="${w - R}" y1="${f(Y(v))}" y2="${f(Y(v))}"/><text class="rg-tx" x="${L - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${v.toFixed(2)}</text>`).join('')}${days.filter((d, i) => i && d.slice(0, 7) !== days[i - 1].slice(0, 7) && X(d) < w - R - 14).map(d => `<text class="rg-tx" x="${f(X(d))}" y="${h - 6}">${E(mon(d))}</text>`).join('')}
+${K.map((c, i) => `<path class="${i ? 'rg-price' : 'rg-gap'}" d="${S[c].map((p, j) => `${j ? 'L' : 'M'}${f(X(p[0]))},${f(Y(p[1]))}`).join('')}"/><text class="${i ? 'rg-tp' : 'rg-tg'}" x="${f(X(S[c].at(-1)[0]) + 6)}" y="${f(Y(S[c].at(-1)[1]) + 3.5)}">${E(c)}</text>`).join('')}</svg></div>`;
+}
 const chipHtml = ev => { const core = (ev ?? []).slice(0, 4), known = core.filter(e => e.verdict), all = known.length === 4 && known.every(e => e.verdict === 'null'); return `<span class="chip" title="${E(`Evidence Book: ${(ev ?? []).map(e => `${e.id} ${e.verdict ?? 'not found'}`).join(' · ')}`)}">${all ? 'no edge found' : 'see the Evidence Book: a verdict changed'}</span>`; };
 
 /** The block. a = the route's answer, null while loading. */
@@ -67,17 +78,18 @@ if (typeof document !== 'undefined' && !globalThis.rateGap) {
     // the Rates card's 10-year row prints this read (both sides on one day), so the card and the chart carry one figure
     const y = x?.body?.read?.y10, row = document.querySelector(`[data-rg10="${m}"]`); if (row && y?.ok) { row.textContent = `${signed(y.bp)} bp`; const lab = document.querySelector(`[data-rg10l="${m}"]`); if (lab) lab.textContent = `10-year gap, as of ${dm(y.date)}`; }
   }
+  const drawLegs = e => { const t = legsHtml(S.get(e.dataset.rglegs)?.body, tenor, width(e)); if (e.legsHtml !== t) { e.innerHTML = t; e.legsHtml = t; } };
   async function load(m) {
     const x = S.get(m); if (x && (x.busy || Date.now() - x.at < KEEP)) return;
     S.set(m, { ...(x ?? { body: null }), at: Date.now(), busy: true });
     let body = null; try { const r = await fetch(`/api/core/rate-gap?market=${m}`, { cache: 'no-store' }); body = await r.json(); } catch { body = null; }
     // a failed read keeps what is held and asks again in a minute
     S.set(m, body ? { at: Date.now(), body } : { at: Date.now() - KEEP + 60_000, body: x?.body ?? { ok: false, error: 'the rate gap did not load; it is asked for again shortly' } });
-    document.querySelectorAll(`[data-rg="${m}"]`).forEach(draw);
+    document.querySelectorAll(`[data-rg="${m}"]`).forEach(draw); document.querySelectorAll(`[data-rglegs="${m}"]`).forEach(drawLegs);
   }
-  const fill = (root = document) => { if (!on()) return; root.querySelectorAll('[data-rg]').forEach(e => { draw(e); load(e.dataset.rg); }); };
+  const fill = (root = document) => { if (!on()) return; root.querySelectorAll('[data-rg]').forEach(e => { draw(e); load(e.dataset.rg); }); root.querySelectorAll('[data-rglegs]').forEach(drawLegs); };
   globalThis.rateGap = { fill, data: m => S.get(m)?.body ?? null };
-  document.addEventListener('click', ev => { const b = ev.target.closest?.('[data-rgt]'); if (!b) return; tenor = +b.dataset.rgt; try { localStorage.setItem(LS, String(tenor)); } catch { /* this view only */ } const host = b.closest('[data-rg]'); document.querySelectorAll('[data-rg]').forEach(draw); host?.querySelector(`[data-rgt="${tenor}"]`)?.focus(); });
+  document.addEventListener('click', ev => { const b = ev.target.closest?.('[data-rgt]'); if (!b) return; tenor = +b.dataset.rgt; try { localStorage.setItem(LS, String(tenor)); } catch { /* this view only */ } const host = b.closest('[data-rg]'); document.querySelectorAll('[data-rg]').forEach(draw); document.querySelectorAll('[data-rglegs]').forEach(drawLegs); host?.querySelector(`[data-rgt="${tenor}"]`)?.focus(); });
   // hover or touch: the day's two figures, read off the drawn series
   const move = ev => {
     const svg = ev.target.closest?.('.rg-svg'), host = svg?.closest('[data-rg]'); if (!host) return;

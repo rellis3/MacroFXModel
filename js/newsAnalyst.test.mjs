@@ -1,7 +1,7 @@
 // Tests for js/newsAnalyst.js.   node js/newsAnalyst.test.mjs
 import assert from 'node:assert/strict';
 import { namedKeys } from './newsImpact.js';
-import { parseFeed, fromFinnhub, tagHeadline, mergeWire, validateRead, pick, pickWide, wireText, pricedLines } from './newsAnalyst.js';
+import { parseFeed, fromFinnhub, tagHeadline, mergeWire, validateRead, pick, pickWide, withDay, wireText, pricedLines } from './newsAnalyst.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 t('RSS and Atom, entities decoded', () => {
@@ -22,7 +22,7 @@ t('tags: touches, topic and tier', () => {
 });
 t('merge: near-duplicates across feeds dropped, old ones aged out, newest first', () => {
   const now = Date.parse('2026-11-03T22:00:00Z');
-  const { wire, added } = mergeWire([{ id: 'old', title: 'Old story', ms: now - 100 * 3600e3, touches: [], tier: 3 }],
+  const { wire, added } = mergeWire([{ id: 'old', title: 'Old story', ms: now - 130 * 3600e3, touches: [], tier: 3 }],
     [{ title: 'Dollar slips ahead of US midterm elections', ms: now - 3600e3, source: 'A' }, { title: 'Dollar slips ahead of the US midterm elections, euro gains', ms: now - 3000e3, source: 'B' }, { title: 'Gold rises', ms: now - 60e3, source: 'C' }], { now });
   assert.equal(wire.length, 2); assert.equal(wire[0].title, 'Gold rises'); assert.equal(added.length, 2);
   assert.deepEqual(wire[1].sources, ['A', 'B']); assert.equal(wire[0].firstSeen, now);
@@ -70,5 +70,10 @@ t('the reader is told which way each bank is priced, and nothing about a bank wi
   const s = pricedLines({ USD: { bank: 'Fed', m12: { bp: 57.1 } }, AUD: { bank: 'RBA', m12: { bp: -44.9 } }, CHF: { bank: 'SNB', m12: { bp: 3 } }, NZD: { bank: 'RBNZ', m12: null } });
   assert.equal(s, 'Fed (USD): rate RISES expected, about 0.57 points\nRBA (AUD): rate CUTS expected, about 0.45 points\nSNB (CHF): little change expected');
   assert.equal(pricedLines(undefined), '');
+});
+t('a whole London day can be asked for on top of the newest hours', () => {
+  const d = ms => new Date(ms).toISOString().slice(0, 10), w = [{ id: 'a', ms: Date.parse('2027-01-03T10:00:00Z'), tier: 3, touches: [] }, { id: 'b', ms: Date.parse('2026-12-31T07:13:00Z'), tier: 3, touches: [] }, { id: 'c', ms: Date.parse('2026-12-30T07:13:00Z'), tier: 3, touches: [] }];
+  const got = withDay([w[0]], w, { day: '2026-12-31', londonDate: d }); assert.deepEqual(got.map(h => h.id), ['a', 'b']); assert.deepEqual(withDay([w[0]], w, {}).map(h => h.id), ['a']);
+  assert.equal(mergeWire([{ id: 'old', title: 'Old story here', ms: Date.now() - 100 * 3600e3, source: 'A' }], []).wire.length, 1, 'four days old is still kept');
 });
 console.log(`newsAnalyst: ${n} tests passed`);

@@ -5,12 +5,14 @@ const now = Date.parse('2026-12-30T12:30:00Z'), g = (d20, o = {}) => ({ gap: { o
 const i = { now, today: { USD: 1.1, EUR: -0.7, GBP: -0.5, JPY: 2.3, CAD: -0.5 }, week: {}, rr: { data: { ccys: { USD: { y2: { ageBd: 1, chg: { d5: { bp: 0 }, d20: { bp: 11 } } } }, CAD: g(-24), JPY: g(-8), GBP: g(-20, { ageBd: 9 }), EUR: g(0) } } } };
 test('each currency is sorted by whether rates fit its move; an old yield is "cannot say", never a zero', () => {
   const m = ratesMeaning(i); assert.deepEqual(m.agree.map(x => x.ccy), ['USD', 'CAD']); assert.deepEqual(m.against.map(x => x.ccy), ['JPY']); assert.deepEqual(m.still.map(x => x.ccy), ['EUR']); assert.ok(m.unknown.some(x => x.ccy === 'GBP') && m.unknown.some(x => x.ccy === 'NZD'));
-  assert.equal(meaningLine(m), 'Interest rates fit the move in the dollar and Canadian dollar. They point the other way for the yen, so something else is moving it.');
+  assert.equal(meaningLine(m), 'Over the past month interest rates have leaned the same way as the dollar and Canadian dollar moved today. That is background and not today\u2019s trigger. They point the other way for the yen, so something else is moving it.');
   assert.doesNotMatch(meaningHtml(m), /undefined|NaN/);
+  // a currency that is flat today is not "moved by something else" (the yen on Rates and Economy, 31 Dec 2026)
+  const f = ratesMeaning({ ...i, today: { ...i.today, JPY: 0.1 }, week: { JPY: 1.2 } }); assert.deepEqual(f.against.map(x => x.ccy), []); assert.match(meaningHtml(f), /Barely moved today: [^.]*Yen/);
 });
 test('the data card reads the Economy tiles\' own counts', () => {
   const m = dataMeaning(i, [{ ccy: 'USD', n: 8, beat: 1, miss: 3, net: -2 }, { ccy: 'GBP', n: 8, beat: 1, miss: 6, net: -5 }, { ccy: 'EUR', n: 8, beat: 3, miss: 3, net: 0 }]);
-  assert.equal(meaningLine(m), 'The data fits the move in the pound. It points the other way for the dollar, so something else is moving it.'); assert.match(meaningLine({ agree: [], against: [], what: 'the data' }), /Nothing to set side by side/);
+  assert.equal(meaningLine(m), 'The data fits the move in the pound. That rests on figures that came out earlier, so it is background and not today’s trigger. It points the other way for the dollar, so something else is moving it.'); assert.match(meaningLine({ agree: [], against: [], what: 'the data' }), /Nothing to set side by side/);
 });
 test('credit quotes the tested sentence, and the currency story escapes the wire', () => {
   assert.match(creditMeaningHtml(i, [{ id: 'funding-dxy', background: 'no better than a coin.' }]), /no better than a coin/);
@@ -32,4 +34,13 @@ test('the deep dive digest separates what is unusual from what is ordinary', asy
 test('the currency story gives the same reason as Today and Pair, from the same function', async () => {
   const { plainWhy } = await import('./todayPlain.js'), { why } = await import('./worldStoryCore.js'), o = { ...i, live: { markets: { SPX500: { chgPct: -0.9 } } } }, s = ccyStory('JPY', o);
   const t = plainWhy({ ...why('JPY', { ...o, today: 2.3, now }), sp: -0.9 }); assert.match(t, /because shares are falling/); assert.ok(ccyStoryHtml(s).replace(/<[^>]+>/g, '').includes(t)); assert.doesNotMatch(ccyStoryHtml(s), /only lead/);
+});
+test('Changed: what is newly known comes first, a four-hour turn is said, US yields lead, and the reasons stay on Today', async () => {
+  const { sinceYesterday } = await import('./linkStoryCore.js');
+  const r = sinceYesterday({ ...i, day: { JPY: 2.1, AUD: -1.6 }, h4: { JPY: -1.2, EUR: 0.3, AUD: 0.99 }, monitor: { sections: [{ rows: [{ id: 'AU200', ok: true, d1: 0.56, asOf: '2026-12-30' }] }] }, official: { items: [{ who: 'The Fed', say: 'The Fed published its minutes', ms: now - 2e6 }] }, cal: [] });
+  assert.deepEqual(r.map(x => x.k), ['Currencies', 'Announced', 'Shares', 'Next 24 hours']);
+  assert.equal(r[0].items[1], 'In the last four hours the Australian dollar rose and the yen fell.');
+  assert.deepEqual(r[2].items, ['Australia +0.6% at today’s close.']);
+  const { sinceHtml } = await import('./linkStoryCore.js'), drivers = { ok: true, data: { rows: [{ id: 'yields', move: 15, unit: 'bp', text: '+0.15 points', level: '2-year 4.98%, 10-year 5.21%', z: 3.2, old: false }] } }, y = sinceYesterday({ ...i, drivers, cal: [] });
+  assert.equal(y[0].k, 'US yields'); assert.match(y[0].items[0], /^US yields rose 0\.15 points today: the 2-year to 4\.98%/); assert.match(sinceHtml(y), /Why each market moved is on the <a href="#overview">Overview/);
 });

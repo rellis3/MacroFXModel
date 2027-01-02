@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { SPLIT_MODULES } from './serverSource.js';
+const SPLIT_FILES = ['server.js', ...SPLIT_MODULES];   // server.js and the sections the split moved out of it
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +65,7 @@ t('expandFeeds: swing-map and TDE only for the instruments those routes serve, i
 });
 
 t('every fixed feed path is a route server.js actually serves (catches a typo before it becomes a permanent gap)', () => {
-  const src = ['server.js', 'js/dailyReadRoutes.js', 'js/surfaceLabRoutes.js', 'js/eventOddsRoutes.js', 'js/ladderV2ShadowRoutes.js'].map(p => fs.readFileSync(path.join(root, p), 'utf8')).join('\n');
+  const src = [...SPLIT_FILES, 'js/dailyReadRoutes.js', 'js/surfaceLabRoutes.js', 'js/eventOddsRoutes.js', 'js/ladderV2ShadowRoutes.js'].map(p => fs.readFileSync(path.join(root, p), 'utf8')).join('\n');
   const banks = /app\.get\(`\/api\/\$\{key\}\/latest`/.test(src);
   for (const f of DESK_FEEDS) {
     const p = f.path.replace(/\?.*$/, '');
@@ -259,6 +261,9 @@ console.log(`deskPack: ${n} tests passed`);
   const { cotOneScale, packEntry, DESK_FEEDS } = await import('./deskPack.js');
   const body = { ok: true, reportDate: '2026-11-24', instruments: [{ sym: 'ES', specPct: 95, specZ: 1.6, commPct: 5, commZ: -1.6, specSharePct: 94, specShareZ: 1.58, commSharePct: 6, specShare: 17.2, reportDate: '2026-11-24' }] };
   const s = cotOneScale(body);
+  { const { cotOwnTerms } = await import('./deskPack.js'), chf = cotOwnTerms({ sym: 'CHF', specNet: 15137, specShare: 15.38, specSharePct: 89, oiPct: 72, openInterest: 98421, reportDate: '2026-12-28' }), eur = { sym: 'EUR', specSharePct: 89, specNet: 5 };
+    if (chf.specSharePct !== 11 || chf.specShare !== -15.38 || chf.specNet !== -15137 || chf.oiPct !== 72 || chf.openInterest !== 98421 || chf.reportDate !== '2026-12-28') throw new Error('a franc row is turned into the franc\'s own terms');
+    if (cotOwnTerms(eur) !== eur) throw new Error('a euro row is left alone'); }
   const r = s.instruments[0];
   if ('specPct' in r || 'specZ' in r || 'commPct' in r || 'commZ' in r) throw new Error('cotOneScale drops the raw contract-count fields');
   if (r.specSharePct !== 94 || r.specShareZ !== 1.58 || r.commSharePct !== 6 || r.specShare !== 17.2) throw new Error('cotOneScale keeps the share-of-OI fields');

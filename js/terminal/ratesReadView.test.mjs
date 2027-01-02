@@ -67,3 +67,12 @@ assert.match(ccyGapHtml(env, 'EUR'), /2-year yield <span class="mono">2\.\d\d%<\
 assert.match(ccyGapHtml(env, 'CHF'), /rr-stale.*stale/); assert.match(ccyGapHtml(env, 'USD'), /2-year yield/); assert.equal(ccyGapHtml(env, 'XXX'), '');
 assert.match(inner('panel.ov.ratesnight'), /Loading the rates read/, 'no fetch in node: the host shows loading');
 console.log('ratesReadView: ok');
+
+// 2027-01-02, panel review: the UK's two sources as a range, every priced row with the day of its prices, and no "moved" line where nothing new was priced
+{
+  const row = (ccy, pricing) => ({ ccy, bank: 'x', y2: { level: 4, date: '2026-12-31' }, gap: null, policy: { rate: 4 }, pricing }), none = { why: 'the pricing source has not updated since the 2027-01-01 snapshot', next: { chgBp: null, why: 'the pricing source has not updated since the 2027-01-01 snapshot' } };
+  const ccys = Object.fromEntries(CCYS.map(c => [c, row(c, { nextBp: null })])); ccys.GBP = row('GBP', { nextBp: 26.6, nextMeeting: '2027-02-04', asOf: '2026-12-31', m12Bp: 64, alt: { nextBp: 13.5, asOf: '2026-12-17', curve: true }, moved: none }); ccys.USD = row('USD', { nextBp: 22, nextMeeting: '2027-01-27', asOf: '2026-12-31', carried: true, m12Bp: 69, moved: none });
+  const h = panelHtml({ ok: true, asOf: '2027-01-02', data: { today: '2027-01-02', ccys, moves: [] }, sources: [] });
+  assert.match(h, /\+14bp to \+27bp/); assert.match(h, /the Bank\u2019s curve 17 Dec/); assert.match(h, /futures 31 Dec/); assert.match(h, /prices of 31 Dec[^<]*, carried over/); assert.doesNotMatch(h, /source not updated/);
+  console.log('ratesReadView: the UK range and the day of the prices: ok');
+}

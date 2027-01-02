@@ -48,4 +48,14 @@ const rows = EC.buildRows({ eco: [{ country: 'EU', event: 'CPI', impact: 'medium
 assert.equal(rows.filter(r => r.country === 'EU').length, 1);
 const gb = rows.filter(r => r.country === 'GB' && r.ms < at('2027-01-25T00:00:00Z')); assert.equal(gb.length, 1);
 assert.equal(gb[0].certainty, 'confirmed'); assert.equal(gb[0].impact, 'medium'); assert.equal(gb[0].prev, '5.1%'); assert.equal(gb[0].sourceLabel, 'ONS');
+// the Swiss office's own printed date, 08:30 in Zurich, and gone once it has passed
+{ const { swissAhead } = await import('./officialCalendar.js'), a = swissAhead(Date.parse('2027-01-01T12:00:00Z')); assert.equal(a.length, 1); assert.equal(new Date(a[0].ms).toISOString(), '2027-01-05T07:30:00.000Z'); assert.equal(a[0].country, 'CH'); assert.equal(swissAhead(Date.parse('2027-01-06T00:00:00Z')).length, 0); }
 console.log('officialCalendar.test.mjs: all checks passed');
+
+// the office's day wins over a forward list that holds the release on two days, or on the wrong one (US CPI, 12 and 13 Jan 2027)
+{ const n0 = Date.parse('2027-01-02T02:00:00Z'), T = d => Date.parse(d + 'T13:30:00Z'), nas = (event, d, x = {}) => ({ country: 'US', event, impact: 'high', ms: T(d), source: 'nasdaq', ...x }), off = ['CPI m/m', 'Core CPI m/m'].map(event => ({ country: 'US', event, impact: 'high', ms: T('2027-01-13'), source: 'official' }));
+  const days = eco => EC.buildRows({ eco, official: off }, n0).filter(r => /CPI/.test(r.event)).map(r => r.event + ' ' + r.at.slice(0, 10)).sort();
+  assert.deepEqual(days(['2027-01-12', '2027-01-13'].flatMap(d => [nas('CPI m/m', d), nas('Core CPI m/m', d), nas('Core CPI y/y', d)])), ['CPI m/m 2027-01-13', 'Core CPI m/m 2027-01-13', 'Core CPI y/y 2027-01-13']);
+  const moved = EC.buildRows({ eco: [nas('CPI m/m', '2027-01-12', { estimate: '0.3%' })], official: off }, n0).filter(r => r.event === 'CPI m/m'); assert.equal(moved.length, 1); assert.equal(moved[0].at, '2027-01-13T13:30:00.000Z'); assert.equal(moved[0].estimate, '0.3%');
+  assert.deepEqual(days([nas('CPI m/m', '2027-01-05')]).filter(x => /^CPI/.test(x)), ['CPI m/m 2027-01-05', 'CPI m/m 2027-01-13']);   // eight days off is not the same release
+}

@@ -13,6 +13,7 @@ import { envelope } from './registry.js';
 import * as Q from './quality.js';
 import { nameWords, NO_NUMBER, plausibleActual } from '../surpriseReader.js';
 import { nextExpected } from '../releaseCadence.js';
+import { capImpact } from './publishedDates.js';
 
 export const DATASET = 'event-calendar', VERSION = 'core-ec-2';
 export const IMPACTS = new Set(['high', 'medium', 'low', 'holiday', 'non-economic', '']);
@@ -121,7 +122,7 @@ export const COUNTRIES = ['US', 'EU', 'GB', 'JP', 'CA', 'AU', 'NZ', 'CH'];
 export const CCY = { US: 'USD', EU: 'EUR', GB: 'GBP', JP: 'JPY', CA: 'CAD', AU: 'AUD', NZ: 'NZD', CH: 'CHF', CN: 'CNY' };
 export const BACK_DAYS = 7, AHEAD_DAYS = 35;
 export const SOURCE_LABEL = { forexfactory: 'ForexFactory week file', nasdaq: 'Nasdaq forward list, rated as ForexFactory rates the same release', store: 'the desk\'s store of printed releases',
-  'cb-calendar': 'the central bank\'s own meeting schedule', official: 'the statistics office\'s own release schedule', cadence: 'worked out from the release\'s own past dates', treasury: 'US TreasuryDirect', fiscal: 'the government\'s fiscal calendar', 'ism-rule': 'the institute\'s own rule (first and third business day of the month)' };
+  'cb-calendar': 'the central bank\'s own meeting schedule', official: 'the statistics office\'s own release schedule', cadence: 'worked out from the release\'s own past dates', treasury: 'US TreasuryDirect', fiscal: 'the government\'s fiscal calendar', 'ism-rule': 'the institute\'s own rule (first and third business day of the month)', 'claims-rule': 'the Department of Labor\'s weekly rule (Thursday 08:30 New York)' };
 const KIND_CB = /^(federal funds rate|main refinancing rate|official bank rate|boj policy rate|overnight rate|cash rate|official cash rate|snb policy rate)$/i;
 const lc = s => String(s ?? '').trim().toLowerCase();
 const WHEN = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -196,9 +197,9 @@ export function officialRows(official = [], have = [], history = [], now = Date.
   const last = new Map(); for (const h of history ?? []) { const k = String(h.country).toUpperCase() + '|' + lc(h.event); if (fin(Number(h.ms)) && !(Number(last.get(k)?.ms) >= Number(h.ms))) last.set(k, h); }
   const used = new Set();
   return [...official].sort((a, b) => a.ms - b.ms).flatMap(o => {
-    const fam = familyOf(o); if (have.some(r => r.country === o.country && r.kind === 'release' && Math.abs(r.ms - o.ms) < 48 * 36e5 && familyOf(r) === fam)) return [];
+    const fam = familyOf(o); if (have.some(r => r.country === o.country && r.kind === 'release' && Math.abs(r.ms - o.ms) < 48 * 36e5 && (familyOf(r) === fam || sameAs(r) === sameAs(o)))) return [];
     const k = o.country + '|' + lc(o.event), h = last.get(k), first = !used.has(k) && !have.some(r => r.country === o.country && lc(r.event) === lc(o.event) && r.ms < o.ms && !text(r.actual)); used.add(k);
-    return [{ ...o, impact: lc(h?.impact) || o.impact, estimate: null, actual: null, prev: first && !NO_NUMBER.test(o.event) ? previousOf(o.event, o.country, history, now) : null }];
+    return [{ ...o, impact: capImpact(lc(h?.impact) || o.impact, o.maxImpact), estimate: null, actual: null, prev: first && !NO_NUMBER.test(o.event) ? previousOf(o.event, o.country, history, now) : null }];
   });
 }
 
@@ -213,6 +214,16 @@ export function officialUpgrades(official = [], have = [], history = []) {
     if (r && /flash|prelim|advance/i.test(o.event)) out.push([r, o.event, impact]);
   }
   return out;
+}
+
+/** Nasdaq's forward list had US CPI on both 12 and 13 Jan 2027; the government's schedule says the 13th. A forward row not yet printed, up to three days from the office's own
+ *  date for the same release and with no office date of its own, takes the office's date. -> [[row, the office's ms]] */
+export function officialMoves(official = [], have = [], now = Date.now()) {
+  return have.flatMap(r => {
+    if (r.source !== 'nasdaq' || r.kind !== 'release' || r.actual || !(r.ms > now)) return [];
+    const fam = familyOf(r), own = official.filter(o => o.country === r.country && familyOf(o) === fam).map(o => ({ ms: o.ms, gap: Math.abs(o.ms - r.ms) })).sort((x, y) => x.gap - y.gap)[0];
+    return own && own.gap > 12 * 36e5 && own.gap <= 72 * 36e5 ? [[r, own.ms]] : [];
+  });
 }
 
 const KEEP = new Set(['estimate', 'actual', 'prev', 'impact', 'ccy']);
@@ -230,6 +241,7 @@ export function calRow(r, now) {
   o.time = o.at.replace('T', ' ').slice(0, 19);   // the shape the /api/events readers know
   o.tier = tierOf(o); if (isHeadline(o)) o.headline = true;
   if (o.certainty === 'expected' && o.source === 'ism-rule') o.note = 'Expected about this day (give or take a day), by the institute\'s own rule. Its dated list is not public.';
+  else if (o.certainty === 'expected' && r.why) o.note = r.why + ' Give or take ' + o.marginDays + ' day' + (o.marginDays === 1 ? '' : 's') + '.';
   else if (o.certainty === 'expected') o.note = 'Expected about this day (give or take ' + o.marginDays + ' day' + (o.marginDays === 1 ? '' : 's') + '): no published list carries it yet, so the date comes from its last ' + r.pastDates + ' releases.';
   else if (o.timeTentative) o.note = o.kind === 'decision' ? 'The day is confirmed; the bank gives no fixed time.' : (o.note ? o.note + '. ' : '') + 'The day is confirmed; the time is not on the list yet.';
   for (const k of Object.keys(o)) if ((o[k] === null || o[k] === false) && !KEEP.has(k)) delete o[k];   // 250 rows: an empty field is left out
@@ -248,9 +260,11 @@ export function buildRows({ eco = [], week = [], meetings = [], history = [], au
   const near = (c, name, ms) => [...out.values()].some(r => r.country === c && lc(r.event) === lc(name) && Math.abs(r.ms - ms) < 18 * 36e5) || [...out.values()].some(r => r.country === c && r.kind === 'release' && /interest rate|rate decision/i.test(r.event) && Math.abs(r.ms - ms) < 18 * 36e5);
   for (const m of meetings) if (!near(m.cc, m.name, m.ms)) put({ country: m.cc, event: m.name, impact: 'high', kind: 'decision', ms: m.ms, source: 'cb-calendar', timeTentative: !!m.tentative });   // meetings run past the five weeks: all the desk holds
   for (const d of documents) if (Number(d.ms) <= to && ![...out.values()].some(r => r.country === d.country && Math.abs(r.ms - d.ms) < 18 * 36e5 && (wordKey(r.event) === wordKey(d.event) || (/fomc/i.test(d.event) && /fomc.*minutes/i.test(r.event))))) put(d);
+  for (const [r, ms] of officialMoves(official, [...out.values()], now)) { out.delete(r.key); put({ ...r, key: null, ms, time: null, note: null }); }   // put() drops it when the right day already holds the release
   for (const [r, event, impact] of officialUpgrades(official, [...out.values()], history)) { out.delete(r.key); put({ ...r, key: null, event, impact, ratedAs: null, note: null }); }
   for (const r of officialRows(official, [...out.values()], history, now)) put(r);
-  for (const r of rules) if (Number(r.ms) > now && Number(r.ms) <= to && ![...out.values()].some(x => x.country === r.country && wordKey(x.event) === wordKey(r.event) && Math.abs(x.ms - r.ms) < 14 * 864e5)) put({ ...r, prev: previousOf(r.event, r.country, history, now) });
+  const ruled = new Set();   // a weekly release has several dates ahead: only the first carries the last print as its previous
+  for (const r of rules) if (Number(r.ms) > now && Number(r.ms) <= to && ![...out.values()].some(x => x.country === r.country && wordKey(x.event) === wordKey(r.event) && Math.abs(x.ms - r.ms) < (r.gapDays ?? 14) * 864e5)) { put({ ...r, prev: ruled.has(r.event) || [...out.values()].some(x => x.country === r.country && wordKey(x.event) === wordKey(r.event) && x.ms > now && x.ms < r.ms) ? null : previousOf(r.event, r.country, history, now) }); ruled.add(r.event); }
   // an estimate gives way to any published date for the same release (its family), whatever that list calls it
   const pub = [...out.values()].filter(r => r.kind === 'release' && r.ms > now).map(r => ({ c: r.country, ms: r.ms, f: familyOf(r) }));
   for (const r of expectedRows(history, [...out.values()], { now })) { const f = familyOf(r), gap = (r.cadence === 'monthly' ? 14 : 40) * 864e5; if (!pub.some(x => x.c === r.country && x.f === f && Math.abs(x.ms - r.ms) < gap)) put(r); }
@@ -300,6 +314,11 @@ export function settleRows(rows, now, history = []) {
   return out;
 }
 
+/** What each economy has due in the next 14 days, China included: a place with nothing held says so on the page, so an empty day is not read as a quiet one. */
+export function twoWeeksOf(rows, now, days = 14) {
+  return [...COUNTRIES, 'CN'].map(c => { const r = (rows ?? []).filter(x => x.country === c && x.ms > now && x.ms <= now + days * 864e5 && /^(release|decision|document)$/.test(x.kind)).sort(byImportance), lead = x => (/non-?farm|payroll/i.test(x.event) && !/adp/i.test(x.event) ? 0 : 1), top = [...r].sort((a, b) => tierOf(a) - tierOf(b) || lead(a) - lead(b) || rankOf(a) - rankOf(b) || a.ms - b.ms)[0], one = x => (x ? { key: x.key, event: x.label ?? x.event, ms: x.ms, impact: x.impact ?? null, expected: x.certainty === 'expected' } : null);
+    return { country: c, n: new Set(r.map(x => x.ms)).size, top: one(top), next: one(r[0]) }; });
+}
 /** How far the list reaches and how much of it is filled, per country: the coverage line under the calendar and the check in the tests. */
 export function coverageOf(rows, now) {
   const by = {};
@@ -309,7 +328,7 @@ export function coverageOf(rows, now) {
       expected: t1.filter(x => x.certainty === 'expected').length, nextDecision: t1.find(x => x.kind === 'decision')?.at.slice(0, 10) ?? null };
   }
   const last = rows.filter(x => x.kind === 'decision').at(-1);   // rate decisions run past the five weeks: as far as the banks have published
-  return { from: new Date(now - BACK_DAYS * 864e5).toISOString().slice(0, 10), to: new Date(now + AHEAD_DAYS * 864e5).toISOString().slice(0, 10), decisionsTo: last && last.ms > now + AHEAD_DAYS * 864e5 ? last.at.slice(0, 10) : null, rows: rows.length, withActual: rows.filter(x => x.actual != null).length, countries: by };
+  return { twoWeeks: twoWeeksOf(rows, now), from: new Date(now - BACK_DAYS * 864e5).toISOString().slice(0, 10), to: new Date(now + AHEAD_DAYS * 864e5).toISOString().slice(0, 10), decisionsTo: last && last.ms > now + AHEAD_DAYS * 864e5 ? last.at.slice(0, 10) : null, rows: rows.length, withActual: rows.filter(x => x.actual != null).length, countries: by };
 }
 /** The next tier-1 row (ties settled by byImportance), or null. */
 export const nextOf = (rows, now, { tier = 1 } = {}) => (rows ?? []).filter(r => r.ms > now && r.tier <= tier && r.kind !== 'holiday').sort(byImportance)[0] ?? null;

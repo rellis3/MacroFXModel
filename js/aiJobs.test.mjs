@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SERVICES } from './serviceFlags.js';
 
-const src = readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+import { serverSource } from './serverSource.js';
+const src = serverSource().replace(/\r\n/g, '\n');   // server.js and the sections the split moved out of it
 const block = src.match(/var _AI_JOBS = \{([\s\S]*?)\n\};/);
 
 test('the AI jobs list exists and every id is a scheduled, registered service', () => {

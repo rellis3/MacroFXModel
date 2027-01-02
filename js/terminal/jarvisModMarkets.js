@@ -5,6 +5,7 @@ import { llToVec } from './jarvisCore.js';
 import { MARKET_GEO, marketSizes, rankMarkets, moveText } from './jarvisMarkets.js';
 import { marketName } from './jarvisNames.js';
 import { asOfInfo, drawAsOf } from './helixAsOf.js';
+import { inTheme } from './colourWords.js';
 
 const FEED = '/api/vol-forecast/live', LS = 'jarvis.markets.layer', REFRESH_MS = 120_000;
 const S = { sizes: null, at: 0, loading: false, failed: false, sel: null, on: true, asOf: null, stale: false };
@@ -44,7 +45,7 @@ function render(pane, api) {
   try {
     const esc = api.esc;
     pane.innerHTML = '<h3>MARKETS</h3><div class="jv-row"><button type="button" data-mk="layer" aria-pressed="' + S.on + '">LAYER ' + (S.on ? 'ON' : 'OFF') + '</button><span class="jv-sub" data-mk="st"></span></div><div data-mk="list"></div>'
-      + '<p class="jv-sub">Size = today\'s move from the open against the market\'s usual open-to-close move. Green up, red down, grey quiet. A description of today, not a forecast.</p>';
+      + '<p class="jv-sub">Size = today\'s move from the open against the market\'s usual open-to-close move. ' + inTheme('Green up, red down, grey quiet.') + ' A description of today, not a forecast.</p>';
     const list = pane.querySelector('[data-mk="list"]'), st = pane.querySelector('[data-mk="st"]');
     const draw = () => {
       if (!S.sizes) { list.innerHTML = S.failed ? '<p>The market moves are not available right now (the live session feed did not answer).</p>' : '<p>Reading the markets...</p>'; return; }

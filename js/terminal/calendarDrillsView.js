@@ -6,7 +6,7 @@
 // of the Calendar section that this file shows and hides with the tab.
 //
 // A PREVIEW feature (registry id panel.cal.drills): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
-import { earningsByDay, recentScorecards, scorecardLines, nowcastGap, similarReleases, rowSignature, sameRow } from './calendarDrillsCore.js';
+import { earningsByDay, recentScorecards, scorecardLines, nowcastGap, similarReleases, rowSignature } from './calendarDrillsCore.js';
 import { chipFor } from './corrEvidence.js';
 
 export const REFRESH_MS = 10 * 60_000;
@@ -18,9 +18,10 @@ const squash = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const ownText = cell => { const first = cell?.childNodes?.[0]; if (first) return squash(first.textContent); return squash(cell?.text) || squash(cell?.kids?.[0]?.textContent); };
 const cellsOf = tr => [...(tr?.children ?? tr?.kids ?? [])].filter(c => c.tag ? /^t[dh]$/.test(c.tag) : /^T[DH]$/.test(c.tagName ?? ''));
 
-export function earningsCardHtml(rows, now, { read = true } = {}) {
-  const days = earningsByDay(rows, { now });
-  if (!days.length) return `<div class="ch"><span class="lbl">Earnings ahead</span><span class="r muted">${read ? 'none of the big companies reports in the next seven days (the schedule was read and is empty)' : 'the earnings schedule could not be read, so this is not "none"'}</span></div>`;
+/** One earnings line (panel review, 1 Jan 2027: "reported" and "ahead" were two empty panels). later = the two weeks after the next eight days; reported = results of the last 40 hours. */
+export function earningsCardHtml(rows, now, { read = true, later = [], reported = null } = {}) {
+  const days = earningsByDay(rows, { now }), next = days.length ? [] : earningsByDay(later, { now, days: 21, perDay: 4 }).slice(0, 3), rep = reported == null ? '' : reported.length ? '' : ' · no big company has reported in the last 40 hours';
+  if (!days.length) return `<div class="ch"><span class="lbl">Earnings</span><span class="r muted">${read ? `no big company reports in the next seven days${rep}` : 'the earnings schedule could not be read, so this is not "none"'}</span></div>${next.length ? `<div class="cd-l">First after that: ${next.map(d => `<b>${esc(d.label)}</b> ${d.items.map(i => esc(i.name || i.symbol)).join(', ')}${d.total > d.items.length ? ` and ${d.total - d.items.length} more` : ''}`).join(' \u00b7 ')}</div>` : ''}`;
   return `<div class="ch"><span class="lbl">Earnings ahead</span><span class="r muted">the big companies this week; a schedule, not a forecast</span></div>${days.map(d => `<div class="cd-day"><b class="mono">${esc(d.label)}</b><span class="cd-chips">${d.items.map(i => `<span class="chip${i.tracked ? ' gold' : ''}" title="${esc(`${i.name}${i.capB ? ` · about $${i.capB}bn` : ''}${i.when ? ` · ${i.when}` : ''}`)}">${esc(i.symbol)}<small class="muted"> ${i.when === 'before the open' ? 'am' : i.when === 'after the close' ? 'pm' : ''}</small></span>`).join('')}${d.total > d.items.length ? `<span class="muted"> +${d.total - d.items.length} more</span>` : ''}</span></div>`).join('')}`;
 }
 const whenOf = ms => (Number.isFinite(+ms) ? new Date(+ms).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
@@ -78,17 +79,18 @@ export function mountCalendarDrills({ doc = document, win = window, getEvents = 
   // the scorecards score the same releases as "Live surprises" above, against a normal half-hour: one line here, open on a click, and it stays open across a refresh (2026-12-29)
   const drawTop = () => {
     const was = !!host.querySelector?.('details.cd-fold')?.open, last = recentScorecards(data.cards?.scorecards, 6)[0], head = last ? scorecardLines(last, { owner, rowOf: globalThis.deskCalRow, policyOf: globalThis.deskPolicyRate, measuredOf: globalThis.deskReactionAt }).head : null;
-    host.innerHTML = `<details class="pfold cd-fold" data-k="recent"${was ? ' open' : ''}><summary><h2>Recent releases, sized</h2><span class="lbl">same releases, another view: each market against a normal half-hour${head ? ` · newest ${esc(whenOf(last.ms))}: ${esc(head)}` : ''}</span></summary><div class="card cd-card" data-surface="panel.cal.drills">${scorecardsCardHtml(data.cards?.scorecards, { owner })}</div></details><div class="card cd-card" data-surface="panel.cal.drills">${earningsCardHtml(data.earn?.rows, now(), { read: !!data.earn })}</div>`;
+    host.innerHTML = `<details class="pfold cd-fold" data-k="recent"${was ? ' open' : ''}><summary><h2>Recent releases, sized</h2><span class="lbl">same releases, another view: each market against a normal half-hour${head ? ` · newest ${esc(whenOf(last.ms))}: ${esc(head)}` : ''}</span></summary><div class="card cd-card" data-surface="panel.cal.drills">${scorecardsCardHtml(data.cards?.scorecards, { owner })}</div></details><div class="card cd-card" data-surface="panel.cal.drills">${earningsCardHtml(data.earn?.rows, now(), { read: !!data.earn, later: data.earn?.later ?? [], reported: data.rep?.items ?? null })}</div>`;
   };
   // put a drill button in the event cell of each row and tie the row to its event by time, country and name
   function decorate() {
     scheduled = false;
-    const events = getEvents().filter(e => !/holiday/i.test(e.impact ?? '')), used = new Map();
+    const events = getEvents().filter(e => !/holiday/i.test(e.impact ?? '')), used = new Map(), bySig = new Map();
+    for (const e of events) { const s = rowSignature(e), k = `${s.time}|${s.country}|${s.event}`; if (!bySig.has(k)) bySig.set(k, []); bySig.get(k).push(e); }   // each event's text worked out once, not once a row
     for (const tr of root.querySelectorAll('tbody tr')) {
       if (tr.querySelector('.cd-btn')) continue;
       const cells = cellsOf(tr); if (cells.length < 3) continue;
       const sig = { time: ownText(cells[0]), country: ownText(cells[1]), event: ownText(cells[2]) };
-      const matches = events.filter(e => sameRow(sig, rowSignature(e))), k = `${sig.time}|${sig.country}|${sig.event}`, nth = used.get(k) ?? 0; used.set(k, nth + 1);
+      const k = `${sig.time}|${sig.country}|${sig.event}`, matches = bySig.get(k) ?? [], nth = used.get(k) ?? 0; used.set(k, nth + 1);
       const ev = matches[Math.min(nth, matches.length - 1)]; if (!ev) continue;
       const idx = events.indexOf(ev);
       const b = doc.createElement('button'); b.type = 'button'; b.className = 'cd-btn'; b.setAttribute('data-cd', String(idx)); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', `What is known about ${sig.event}`); b.title = 'What this release has done before, and the nowcast gap where there is one'; b.textContent = '▸';
@@ -96,7 +98,7 @@ export function mountCalendarDrills({ doc = document, win = window, getEvents = 
       const hm = cells[2].querySelector?.('.hm, .hm-one'); if (hm) cells[2].insertBefore(b, hm); else cells[2].appendChild(b);
     }
   }
-  const schedule = () => { if (!scheduled) { scheduled = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(decorate); } };
+  const schedule = () => { if (open && !scheduled) { scheduled = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(decorate); } };
   const obs = win.MutationObserver ? new win.MutationObserver(schedule) : null; obs?.observe?.(root, { childList: true, subtree: true });
   root.addEventListener('click', e => {
     const b = e.target.closest?.('.cd-btn'); if (!b) return;
@@ -111,8 +113,8 @@ export function mountCalendarDrills({ doc = document, win = window, getEvents = 
     else hist.innerHTML = historyHtml(null);
   });
   async function load() {
-    const [earn, cards, nowcast] = await Promise.all([getJson(win, '/api/earnings-ahead'), getJson(win, '/api/release-calls?days=30'), getJson(win, '/api/nowcast')]);
-    data = { earn: earn?.ok ? earn : data.earn, cards: cards?.ok ? cards : data.cards, nowcast: nowcast?.ok ? nowcast : data.nowcast };
+    const [earn, rep, cards, nowcast] = await Promise.all([getJson(win, '/api/earnings-ahead'), getJson(win, '/api/earnings-reported'), getJson(win, '/api/release-calls?days=30'), getJson(win, '/api/nowcast')]);
+    data = { earn: earn?.ok ? earn : data.earn, rep: rep?.ok ? rep : data.rep, cards: cards?.ok ? cards : data.cards, nowcast: nowcast?.ok ? nowcast : data.nowcast };
     if (open) drawTop();
   }
   function enter() { if (open) return; open = true; host.hidden = false; drawTop(); load(); decorate(); timer = win.setInterval(() => { if (!doc.hidden) load(); }, REFRESH_MS); }

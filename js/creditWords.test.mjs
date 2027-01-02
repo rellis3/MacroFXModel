@@ -18,3 +18,11 @@ test('creditTail: the riskiest companies beside high yield as a whole', () => {
   assert.match(creditTail(cb(40, 88)), /strain is in the weakest/);
   assert.equal(creditTail({ rows: [] }), '');
 });
+test('the path: a spread well off its two-week high is not called widening because of one day', async () => {
+  const { creditPath } = await import('./creditWords.js'), up = Array.from({ length: 11 }, (_, i) => 3.51 + i * 0.04), dn = [3.89, 3.71, 3.65, 3.57, 3.58, 3.55, 3.53, 3.52, 3.51, 3.56], spark = [...up, ...dn];
+  assert.deepEqual(creditPath({ spark }), { now: 356, hi: 391, hiAgo: 10, lo: 351, loAgo: 1, d10: -35, d1: 5 });
+  const w = creditWords(cb({ oas: 356, chg20d: 5, pctile1y: 92, asOf: '2026-12-30', spark })); assert.equal(w.word, 'wide, off its high'); assert.equal(w.tone, 'gold');
+  assert.equal(w.path, 'US high yield pays 356bp over Treasuries, high for the year, down from 391bp ten sessions earlier; up 5bp on the last day (close of 30 Dec)'); assert.match(w.line, /off its high \(\u221235bp in 10 sessions, \+5bp in 20\)/);
+  assert.match(creditWords(cb({ oas: 356, chg20d: 5, asOf: '2026-12-30', spark, hi1y: { bp: 391, date: '2026-12-15' } })).path, /down from 391bp on 15 Dec/);
+  const rise = Array.from({ length: 21 }, (_, i) => 3 + i * 0.02); assert.equal(creditWords(cb({ chg20d: 40, spark: rise })).dir, 'widening', 'a steady rise is still widening'); assert.equal(creditPath({ spark: [1, 2] }), null);
+});

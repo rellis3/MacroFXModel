@@ -16,3 +16,15 @@
 | `capstone.js` | `capstone-vol.html` / `capstone-macro.html` only | never in lessons |
 | `sync.js` | Cross-device progress sync, loaded by progress.js/deck.js | never include directly |
 | `prereq.js` | "Before this lesson" box under `.tl-meta` (prerequisites from `lesson-index.js` `p`/`h`, your standing on each, a one-question Quick check); exposes `window.TLPrereq` (state, needs, unmet, dependents) | loaded by `vark.js` on full lessons; tree.html and practice.html load it directly |
+
+## Moving class scenes (`motion.js`, added 2027-01-01)
+
+- A class scene with `"motion": "<name>"` shows a moving picture from `assets/motion.js` instead of its whiteboard. First one: `owner-and-dog` in `cog-why-macro-comes-first`, which the owner liked.
+- It is a pure function of the narration clock (`draw(t)`), so pause, seek and speed stay in step. No timers, no libraries.
+- Adding one needs **no re-recording**: the audio hash covers only the spoken text. Keep the scene's whiteboard `do` ops: they are the fallback for the browser voice.
+- `cues` are the sentence starts (seconds from the scene start) in `<slug>.timing.json`. If the number of sentences changes, the player falls back to the whiteboard, so update `cues` after re-wording.
+- Use it only where the movement is the idea (zooming, drifting, a curve changing shape). Bump `motion.js?v=` or `motion-scenes.js?v=` in `class.html` when either changes.
+- The other 51 scenes (money between banks, the yield curve, bonds, the carry trade, the dollar smile, dealer hedging, macro regimes, why noise cancels, order books, the futures roll, drawdowns) are in `assets/motion-scenes.js`. Each is `TLMotion.add(name, { build(stage) })`, drawn with the shared kit in `motion.js` (`text`, `box`, `line`, `pipe`, `token`, `col`, `man`, `plot`, `group`, each with `on`/`off` times); its sentence starts go in the `TLMotion.cues` table at the foot of the file.
+- For a slider, give `zoomTitle`, `zoomEnds` and `zoomAt`, and read `k.m` (0 to 1, or null while the recording leads).
+- On an ASK step nothing may show the answer before the voice gives it. Look at the frame at the pause.
+- Both files are public: no owner names, private course wording or results in them. Label invented shapes as sketches.

@@ -1,9 +1,9 @@
 {
  "slug": "cog-why-macro-comes-first",
- "hash": "99a52f13",
+ "hash": "a5dd5323",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 972.373,
+ "duration": 1006.747,
  "steps": [
   {
    "start": 2.6,
@@ -587,1313 +587,1375 @@
     ],
     [
      292.667,
-     294.161,
+     295.419,
+     "Its name is the signal-to-noise ratio."
+    ],
+    [
+     295.699,
+     297.193,
      "Higher is better."
     ]
    ],
-   "end": 294.161
+   "end": 297.193
   },
   {
-   "start": 294.911,
+   "start": 297.943,
    "sents": [
     [
-     294.911,
-     297.364,
+     297.943,
+     300.396,
      "One day gives 0.03."
     ],
     [
-     297.644,
-     299.948,
+     300.676,
+     302.98,
      "One month gives 0.14."
     ],
     [
-     300.228,
-     302.084,
+     303.26,
+     305.116,
      "Better, but still tiny."
     ]
    ],
-   "end": 302.084
+   "end": 305.116
   },
   {
-   "start": 302.834,
+   "start": 305.866,
    "sents": [
     [
-     302.834,
-     304.967,
+     305.866,
+     307.999,
      "One year gives 0.5."
     ],
     [
-     305.247,
-     308.106,
+     308.279,
+     311.138,
      "The swing is still twice the size of the gain."
     ],
     [
-     308.386,
-     310.583,
+     311.418,
+     313.615,
      "Four years gives exactly 1."
     ]
    ],
-   "end": 310.583
+   "end": 313.615
   },
   {
-   "start": 311.333,
+   "start": 314.365,
    "sents": [
     [
-     311.333,
-     314.256,
+     314.365,
+     317.288,
      "Nothing about the skill changed between those bars."
     ],
     [
-     314.536,
-     316.456,
+     317.568,
+     319.488,
      "Same edge, same market."
     ],
     [
-     316.736,
-     320.107,
+     319.768,
+     323.139,
      "The only thing that changed is how long you let it work."
     ]
    ],
-   "end": 320.107
+   "end": 323.139
   },
   {
-   "start": 321.407,
+   "start": 323.889,
    "sents": [
     [
-     321.407,
-     323.945,
+     323.889,
+     326.385,
+     "Here's how the course reads that ratio."
+    ],
+    [
+     326.665,
+     328.969,
+     "Below 1, noise is in charge."
+    ],
+    [
+     329.249,
+     331.787,
+     "Around 1, you can't be sure the edge is there."
+    ],
+    [
+     332.067,
+     334.563,
+     "Above 1, there's something you can work with."
+    ]
+   ],
+   "end": 334.563
+  },
+  {
+   "start": 335.313,
+   "sents": [
+    [
+     335.313,
+     336.444,
+     "One catch."
+    ],
+    [
+     336.724,
+     343.231,
+     "In a real market nobody can measure the signal-to-noise ratio directly, because nobody knows their true edge."
+    ],
+    [
+     343.511,
+     347.073,
+     "What you can work out is how it changes with how long you hold."
+    ],
+    [
+     347.353,
+     350.425,
+     "That's what these bars show, and it's enough to be useful."
+    ]
+   ],
+   "end": 350.425
+  },
+  {
+   "start": 351.725,
+   "sents": [
+    [
+     351.725,
+     354.264,
      "Here's what that means for your own results."
     ],
     [
-     324.225,
-     326.636,
+     354.544,
+     356.955,
      "Suppose you really do have this edge."
     ],
     [
-     326.916,
-     329.497,
+     357.235,
+     359.816,
      "What's the chance that tomorrow is an up day?"
     ]
    ],
-   "end": 329.497,
+   "end": 359.816,
    "ask": {
     "q": "With a real 8% a year edge, what is the chance tomorrow is an up day?",
-    "at": 329.497,
+    "at": 359.816,
     "wait": 8.0
    }
   },
   {
-   "start": 338.247,
+   "start": 368.566,
    "sents": [
     [
-     338.247,
-     340.082,
+     368.566,
+     370.401,
      "About 51%."
     ],
     [
-     340.362,
-     342.197,
+     370.681,
+     372.515,
      "It's almost a coin flip."
     ],
     [
-     342.477,
-     346.594,
+     372.795,
+     376.913,
      "Those are our own numbers, and they assume tidy, bell-shaped returns."
     ]
    ],
-   "end": 346.594
+   "end": 376.913
   },
   {
-   "start": 347.344,
+   "start": 377.663,
    "sents": [
     [
-     347.344,
-     349.947,
+     377.663,
+     380.265,
      "After a year, about 69%."
     ],
     [
-     350.227,
-     352.936,
+     380.545,
+     383.255,
      "After four years, about 84%."
     ],
     [
-     353.216,
-     357.205,
+     383.535,
+     387.524,
      "So even with a real edge, nearly one year in three loses money."
     ]
    ],
-   "end": 357.205
+   "end": 387.524
   },
   {
-   "start": 357.955,
+   "start": 388.274,
    "sents": [
     [
-     357.955,
-     359.513,
+     388.274,
+     389.831,
      "Now turn it round."
     ],
     [
-     359.793,
-     366.043,
+     390.111,
+     396.362,
      "If a good trader wins 51 days in a hundred and a lucky one wins 50, can you tell them apart in a week?"
     ],
     [
-     366.323,
-     367.411,
+     396.642,
+     397.73,
      "You can't."
     ],
     [
-     367.691,
-     371.275,
+     398.01,
+     401.594,
      "A good week proves nothing, and a bad week proves nothing either."
     ]
    ],
-   "end": 371.275
+   "end": 401.594
   },
   {
-   "start": 372.575,
+   "start": 402.894,
    "sents": [
     [
-     372.575,
-     374.837,
+     402.894,
+     405.155,
      "There is another way to beat the noise."
     ],
     [
-     375.117,
-     380.578,
+     405.435,
+     410.897,
      "Instead of waiting longer, make many separate bets, so the luck in one cancels the luck in another."
     ]
    ],
-   "end": 380.578
+   "end": 410.897
   },
   {
-   "start": 381.328,
+   "start": 411.647,
    "sents": [
     [
-     381.328,
-     383.12,
+     411.647,
+     413.439,
      "A casino does this."
     ],
     [
-     383.4,
-     387.155,
+     413.719,
+     417.473,
      "It has a small edge on every spin and thousands of spins a night."
     ],
     [
-     387.435,
-     393.131,
+     417.753,
+     423.449,
      "Fifty separate bets improve your ratio by the square root of fifty, which is about 7 times."
     ]
    ],
-   "end": 393.131
+   "end": 423.449
   },
   {
-   "start": 393.881,
+   "start": 424.199,
    "sents": [
     [
-     393.881,
-     395.95,
+     424.199,
+     426.269,
      "But they must be truly separate."
     ],
     [
-     396.23,
-     399.665,
+     426.549,
+     429.983,
      "If you buy ten technology shares, you haven't made ten bets."
     ],
     [
-     399.945,
-     403.102,
+     430.263,
+     433.421,
      "You've made something close to one bet, ten times over."
     ]
    ],
-   "end": 403.102
+   "end": 433.421
   },
   {
-   "start": 403.852,
+   "start": 434.171,
    "sents": [
     [
-     403.852,
-     406.476,
+     434.171,
+     436.795,
      "And it doesn't take much overlap to spoil it."
     ],
     [
-     406.756,
-     413.263,
+     437.075,
+     443.581,
      "Give those fifty bets a small average correlation of 0.1, which means they lean the same way just a little."
     ],
     [
-     413.543,
-     417.361,
+     443.861,
+     447.68,
      "The improvement drops from 7 times to about 2.9."
     ]
    ],
-   "end": 417.361
+   "end": 447.68
   },
   {
-   "start": 418.111,
+   "start": 448.43,
    "sents": [
     [
-     418.111,
-     420.927,
+     448.43,
+     451.246,
      "And every one of those bets has to be paid for."
     ],
     [
-     421.207,
-     423.021,
+     451.526,
+     453.339,
      "Which brings us to costs."
     ]
    ],
-   "end": 423.021
+   "end": 453.339
   },
   {
-   "start": 424.321,
+   "start": 454.639,
    "sents": [
     [
-     424.321,
-     426.71,
+     454.639,
+     457.029,
      "Think of a motorway with a toll booth."
     ],
     [
-     426.99,
-     430.723,
+     457.309,
+     461.042,
      "You pay to get on, and it doesn't matter whether your trip was worth it."
     ],
     [
-     431.003,
-     432.667,
+     461.322,
+     462.986,
      "Trading is the same."
     ]
    ],
-   "end": 432.667
+   "end": 462.986
   },
   {
-   "start": 433.417,
+   "start": 463.736,
    "sents": [
     [
-     433.417,
-     437.94,
+     463.736,
+     468.259,
      "The spread is the gap between the price you can buy at and the price you can sell at."
     ],
     [
-     438.22,
-     440.289,
+     468.539,
+     470.608,
      "You lose it the moment you're in."
     ]
    ],
-   "end": 440.289
+   "end": 470.608
   },
   {
-   "start": 441.039,
+   "start": 471.358,
    "sents": [
     [
-     441.039,
-     444.73,
+     471.358,
+     475.049,
      "Slippage is the price moving while your order is being filled."
     ],
     [
-     445.01,
-     450.215,
+     475.329,
+     480.534,
      "Market impact is your own order pushing the price away from you, which matters if you're big."
     ]
    ],
-   "end": 450.215
+   "end": 480.534
   },
   {
-   "start": 450.965,
+   "start": 481.284,
    "sents": [
     [
-     450.965,
-     456.555,
+     481.284,
+     486.873,
      "And opportunity cost is your money sitting in a trade that does nothing, when it could be somewhere better."
     ]
    ],
-   "end": 456.555
+   "end": 486.873
   },
   {
-   "start": 457.305,
+   "start": 487.623,
    "sents": [
     [
-     457.305,
-     460.611,
+     487.623,
+     490.93,
      "Going in and coming out again is called a round trip."
     ],
     [
-     460.891,
-     462.47,
+     491.21,
+     492.789,
      "The tolls look small."
     ],
     [
-     462.75,
-     467.507,
+     493.069,
+     497.826,
      "A round trip in a big market might cost 0.02% of the trade."
     ],
     [
-     467.787,
-     470.454,
+     498.106,
+     500.773,
      "The question is how often you drive through."
     ]
    ],
-   "end": 470.454
+   "end": 500.773
   },
   {
-   "start": 471.754,
+   "start": 502.073,
    "sents": [
     [
-     471.754,
-     477.642,
+     502.073,
+     507.961,
      "So let's use that figure, 0.02% a round trip, and put the whole account in each time."
     ],
     [
-     477.922,
-     479.863,
+     508.241,
+     510.182,
      "That's the course's example."
     ]
    ],
-   "end": 479.863
+   "end": 510.182
   },
   {
-   "start": 480.613,
+   "start": 510.932,
    "sents": [
     [
-     480.613,
-     482.981,
+     510.932,
+     513.3,
      "Once a month is 12 round trips."
     ],
     [
-     483.261,
-     485.8,
+     513.58,
+     516.119,
      "That's 0.24% a year."
     ],
     [
-     486.08,
-     487.701,
+     516.399,
+     518.02,
      "You'd hardly notice."
     ],
     [
-     487.981,
-     490.179,
+     518.3,
+     520.497,
      "Once a week, about 1%."
     ]
    ],
-   "end": 490.179
+   "end": 520.497
   },
   {
-   "start": 490.929,
+   "start": 521.247,
    "sents": [
     [
-     490.929,
-     492.507,
+     521.247,
+     522.826,
      "Now you try one."
     ],
     [
-     492.787,
-     496.243,
+     523.106,
+     526.562,
      "Five round trips a day, 250 days a year."
     ],
     [
-     496.523,
-     498.465,
+     526.842,
+     528.783,
      "What does that cost in a year?"
     ]
    ],
-   "end": 498.465,
+   "end": 528.783,
    "ask": {
     "q": "Five round trips a day at 0.02% each, 250 days. What is the yearly cost?",
-    "at": 498.465,
+    "at": 528.783,
     "wait": 10.0
    }
   },
   {
-   "start": 509.215,
+   "start": 539.533,
    "sents": [
     [
-     509.215,
-     513.844,
+     539.533,
+     544.163,
      "Five times 250 is 1,250 trips."
     ],
     [
-     514.124,
-     518.135,
+     544.443,
+     548.453,
      "Times 0.02% is 25% a year."
     ],
     [
-     518.415,
-     520.655,
+     548.733,
+     550.973,
      "And once a day is 5%."
     ]
    ],
-   "end": 520.655
+   "end": 550.973
   },
   {
-   "start": 521.405,
+   "start": 551.723,
    "sents": [
     [
-     521.405,
-     523.325,
+     551.723,
+     553.643,
      "The toll never changed."
     ],
     [
-     523.605,
-     525.29,
+     553.923,
+     555.609,
      "Only the habit did."
     ],
     [
-     525.57,
-     527.895,
+     555.889,
+     558.214,
      "Put it beside our 8% edge."
     ],
     [
-     528.175,
-     533.914,
+     558.494,
+     564.233,
      "At this cost, 400 round trips a year eats the whole 8%, and that's fewer than two a day."
     ]
    ],
-   "end": 533.914
+   "end": 564.233
   },
   {
-   "start": 535.214,
+   "start": 565.533,
    "sents": [
     [
-     535.214,
-     537.027,
+     565.533,
+     567.346,
      "Put the two halves together."
     ],
     [
-     537.307,
-     539.569,
+     567.626,
+     569.887,
      "Along the bottom, how long you hold."
     ],
     [
-     539.849,
-     541.705,
+     570.167,
+     572.023,
      "On the left, day trades."
     ],
     [
-     541.985,
-     544.161,
+     572.303,
+     574.479,
      "On the right, trades held for months."
     ]
    ],
-   "end": 544.161
+   "end": 574.479
   },
   {
-   "start": 544.911,
+   "start": 575.229,
    "sents": [
     [
-     544.911,
-     547.961,
+     575.229,
+     578.28,
      "On the left, noise is huge compared with your edge."
     ],
     [
-     548.241,
-     549.777,
+     578.56,
+     580.096,
      "That's penalty one."
     ]
    ],
-   "end": 549.777
+   "end": 580.096
   },
   {
-   "start": 550.527,
+   "start": 580.846,
    "sents": [
     [
-     550.527,
-     553.386,
+     580.846,
+     583.705,
      "On the left, you also pay the toll most often."
     ],
     [
-     553.666,
-     555.351,
+     583.985,
+     585.67,
      "That's penalty two."
     ],
     [
-     555.631,
-     558.703,
+     585.95,
+     589.022,
      "Both land on the same person at the same time."
     ]
    ],
-   "end": 558.703
+   "end": 589.022
   },
   {
-   "start": 559.453,
+   "start": 589.772,
    "sents": [
     [
-     559.453,
-     562.333,
+     589.772,
+     592.652,
      "Move to the right, and both get easier together."
     ],
     [
-     562.613,
-     565.536,
+     592.932,
+     595.855,
      "Less noise for the same edge, and fewer tolls."
     ]
    ],
-   "end": 565.536
+   "end": 595.855
   },
   {
-   "start": 566.286,
+   "start": 596.605,
    "sents": [
     [
-     566.286,
-     568.846,
+     596.605,
+     599.165,
      "That doesn't mean nobody can trade fast."
     ],
     [
-     569.126,
-     573.393,
+     599.445,
+     603.711,
      "Some firms do it very well, with tiny costs and thousands of separate bets."
     ],
     [
-     573.673,
-     579.347,
+     603.991,
+     609.666,
      "It means a person paying normal costs, with a few trades, is playing the hardest version of the game."
     ]
    ],
-   "end": 579.347
+   "end": 609.666
   },
   {
-   "start": 580.647,
+   "start": 610.966,
    "sents": [
     [
-     580.647,
-     583.207,
+     610.966,
+     613.526,
      "Here's a sum you can do for any idea."
     ],
     [
-     583.487,
-     586.41,
+     613.806,
+     616.729,
      "The idea makes 4 units a day, on average."
     ],
     [
-     586.69,
-     588.845,
+     617.009,
+     619.163,
      "A round trip costs 5 units."
     ],
     [
-     589.125,
-     592.645,
+     619.443,
+     622.963,
      "A unit here is a basis point, one hundredth of a percent."
     ]
    ],
-   "end": 592.645
+   "end": 622.963
   },
   {
-   "start": 593.395,
+   "start": 623.713,
    "sents": [
     [
-     593.395,
-     596.787,
+     623.713,
+     627.105,
      "Break-even is the cost divided by the daily gain."
     ],
     [
-     597.067,
-     600.352,
+     627.385,
+     630.671,
      "5 divided by 4 is one and a quarter days."
     ],
     [
-     600.632,
-     603.981,
+     630.951,
+     634.3,
      "Close it any sooner and, on average, you've worked for nothing."
     ]
    ],
-   "end": 603.981
+   "end": 634.3
   },
   {
-   "start": 604.731,
+   "start": 635.05,
    "sents": [
     [
-     604.731,
-     606.929,
+     635.05,
+     637.247,
      "Hold for five days instead."
     ],
     [
-     607.209,
-     610.046,
+     637.527,
+     640.365,
      "The gain is 4 times 5, which is 20."
     ],
     [
-     610.326,
-     613.121,
+     640.645,
+     643.439,
      "Take off the cost of 5, and you keep 15."
     ]
    ],
-   "end": 613.121
+   "end": 643.439
   },
   {
-   "start": 613.871,
+   "start": 644.189,
    "sents": [
     [
-     613.871,
-     616.004,
+     644.189,
+     646.323,
      "Now be honest about the noise."
     ],
     [
-     616.284,
-     622.279,
+     646.603,
+     652.597,
      "If the market wobbles 60 units a day, then over five days it wobbles about 134."
     ],
     [
-     622.559,
-     627.039,
+     652.877,
+     657.357,
      "So you expect to make 15, inside a swing of 134."
     ]
    ],
-   "end": 627.039
+   "end": 657.357
   },
   {
-   "start": 627.789,
+   "start": 658.107,
    "sents": [
     [
-     627.789,
-     630.157,
+     658.107,
+     660.475,
      "So break-even isn't a target."
     ],
     [
-     630.437,
-     631.738,
+     660.755,
+     662.057,
      "It's the floor."
     ],
     [
-     632.018,
-     635.41,
+     662.337,
+     665.729,
      "Below it, the idea can't pay, whatever the chart looks like."
     ]
    ],
-   "end": 635.41
+   "end": 665.729
   },
   {
-   "start": 636.71,
+   "start": 667.029,
    "sents": [
     [
-     636.71,
-     638.886,
+     667.029,
+     669.205,
      "Here's a real owner and dog."
     ],
     [
-     639.166,
-     644.841,
+     669.485,
+     675.159,
      "On the first of November 2021, one euro bought about 1.16 dollars."
     ],
     [
-     645.121,
-     650.326,
+     675.439,
+     680.645,
      "By the 27th of September 2022, it bought 0.96."
     ],
     [
-     650.606,
-     653.145,
+     680.925,
+     683.463,
      "That's a fall of about 17%."
     ]
    ],
-   "end": 653.145
+   "end": 683.463
   },
   {
-   "start": 653.895,
+   "start": 684.213,
    "sents": [
     [
-     653.895,
-     655.9,
+     684.213,
+     686.219,
      "The owner was easy to name."
     ],
     [
-     656.18,
-     662.217,
+     686.499,
+     692.536,
      "American interest rates were rising much faster than European ones, and Europe had an energy crisis."
     ],
     [
-     662.497,
-     664.78,
+     692.816,
+     695.099,
      "Both changed slowly, over months."
     ]
    ],
-   "end": 664.78
+   "end": 695.099
   },
   {
-   "start": 665.53,
+   "start": 695.849,
    "sents": [
     [
-     665.53,
-     669.519,
+     695.849,
+     699.838,
      "But along the way, the euro went up in 18 of those 47 weeks."
     ],
     [
-     669.799,
-     673.895,
+     700.118,
+     704.214,
      "Anybody watching five minute candles had plenty of reasons to buy."
     ],
     [
-     674.175,
-     676.458,
+     704.494,
+     706.777,
      "The dog was very busy that year."
     ]
    ],
-   "end": 676.458
+   "end": 706.777
   },
   {
-   "start": 677.208,
+   "start": 707.527,
    "sents": [
     [
-     677.208,
-     680.301,
+     707.527,
+     710.62,
      "It's a tidy example, and we're choosing it afterwards."
     ],
     [
-     680.581,
-     683.141,
+     710.9,
+     713.46,
      "Nobody could see the finish in November."
     ],
     [
-     683.421,
-     685.256,
+     713.74,
+     715.575,
      "The point is only this."
     ],
     [
-     685.536,
-     689.568,
+     715.855,
+     719.887,
      "The big move had a slow cause, and the slow cause wasn't in the candles."
     ]
    ],
-   "end": 689.568
+   "end": 719.887
   },
   {
-   "start": 690.868,
+   "start": 721.187,
    "sents": [
     [
-     690.868,
-     692.703,
+     721.187,
+     723.021,
      "Most ideas are wrong."
     ],
     [
-     692.983,
-     694.881,
+     723.301,
+     725.2,
      "That's normal, for everyone."
     ],
     [
-     695.161,
-     697.551,
+     725.48,
+     727.869,
      "So what matters is where you find out."
     ]
    ],
-   "end": 697.551
+   "end": 727.869
   },
   {
-   "start": 698.301,
+   "start": 728.619,
    "sents": [
     [
-     698.301,
-     701.117,
+     728.619,
+     731.435,
      "Trader one tests on past data first."
     ],
     [
-     701.397,
-     707.199,
+     731.715,
+     737.518,
      "In the course's example, a bad idea is caught in about two weeks, and it has cost nothing but time."
     ]
    ],
-   "end": 707.199
+   "end": 737.518
   },
   {
-   "start": 707.949,
+   "start": 738.268,
    "sents": [
     [
-     707.949,
-     710.531,
+     738.268,
+     740.849,
      "Trader two goes straight to a live account."
     ],
     [
-     710.811,
-     717.445,
+     741.129,
+     747.764,
      "The same bad idea takes about six months to give itself away, and the account is down 22% by then."
     ]
    ],
-   "end": 717.445
+   "end": 747.764
   },
   {
-   "start": 718.195,
+   "start": 748.514,
    "sents": [
     [
-     718.195,
-     720.179,
+     748.514,
+     750.498,
      "Count what happens over a year."
     ],
     [
-     720.459,
-     724.406,
+     750.778,
+     754.725,
      "At two weeks each, one person can check about 26 ideas."
     ],
     [
-     724.686,
-     726.286,
+     755.005,
+     756.605,
      "The other checks two."
     ],
     [
-     726.566,
-     730.001,
+     756.885,
+     760.319,
      "That's thirteen times as many chances to find a good one."
     ]
    ],
-   "end": 730.001
+   "end": 760.319
   },
   {
-   "start": 730.751,
+   "start": 761.069,
    "sents": [
     [
-     730.751,
-     733.801,
+     761.069,
+     764.12,
      "The course's example starts with 52 ideas."
     ],
     [
-     734.081,
-     737.708,
+     764.4,
+     768.027,
      "After three rounds of testing, four go live, and they start small."
     ],
     [
-     737.988,
-     741.209,
+     768.307,
+     771.528,
      "Forty-eight were thrown away, and none of them lost any money."
     ]
    ],
-   "end": 741.209
+   "end": 771.528
   },
   {
-   "start": 742.509,
+   "start": 772.828,
    "sents": [
     [
-     742.509,
-     745.112,
+     772.828,
+     775.431,
      "What does it look like when you find the fault live?"
     ],
     [
-     745.392,
-     748.059,
+     775.711,
+     778.377,
      "The first of August 2012."
     ],
     [
-     748.339,
-     752.179,
+     778.657,
+     782.497,
      "Knight Capital was one of the biggest share trading firms in America."
     ]
    ],
-   "end": 752.179
+   "end": 782.497
   },
   {
-   "start": 752.929,
+   "start": 783.247,
    "sents": [
     [
-     752.929,
-     755.979,
+     783.247,
+     786.298,
      "That morning it put new software on its eight servers."
     ],
     [
-     756.259,
-     758.158,
+     786.578,
+     788.477,
      "Seven got the new code."
     ],
     [
-     758.438,
-     762.555,
+     788.757,
+     792.874,
      "One was missed, and it still had an old routine that nobody used any more."
     ]
    ],
-   "end": 762.555
+   "end": 792.874
   },
   {
-   "start": 763.305,
+   "start": 793.624,
    "sents": [
     [
-     763.305,
-     766.292,
+     793.624,
+     796.611,
      "The market opened, and the old routine woke up."
     ],
     [
-     766.572,
-     771.287,
+     796.891,
+     801.605,
      "It fired off orders nobody wanted, in about 150 different shares."
     ]
    ],
-   "end": 771.287
+   "end": 801.605
   },
   {
-   "start": 772.037,
+   "start": 802.355,
    "sents": [
     [
-     772.037,
-     774.383,
+     802.355,
+     804.702,
      "It ran for about 45 minutes."
     ],
     [
-     774.663,
-     777.351,
+     804.982,
+     807.67,
      "It cost more than $400 million."
     ],
     [
-     777.631,
-     780.874,
+     807.95,
+     811.193,
      "Within days, the firm needed rescue money to survive."
     ]
    ],
-   "end": 780.874
+   "end": 811.193
   },
   {
-   "start": 781.624,
+   "start": 811.943,
    "sents": [
     [
-     781.624,
-     785.101,
+     811.943,
+     815.42,
      "Now, that was a software fault, not a bad trading idea."
     ],
     [
-     785.381,
-     787.643,
+     815.7,
+     817.961,
      "But the shape of the bill is the same."
     ],
     [
-     787.923,
-     792.872,
+     818.241,
+     823.191,
      "The first real test was the live market, and the live market charges for lessons."
     ]
    ],
-   "end": 792.872
+   "end": 823.191
   },
   {
-   "start": 794.172,
+   "start": 824.491,
    "sents": [
     [
-     794.172,
-     796.412,
+     824.491,
+     826.731,
      "There's a second gift from testing."
     ],
     [
-     796.692,
-     800.084,
+     827.011,
+     830.403,
      "Imagine two traders who are both down 15%."
     ],
     [
-     800.364,
-     802.305,
+     830.683,
+     832.624,
      "Same number on the screen."
     ]
    ],
-   "end": 802.305
+   "end": 832.624
   },
   {
-   "start": 803.055,
+   "start": 833.374,
    "sents": [
     [
-     803.055,
-     805.509,
+     833.374,
+     835.827,
      "The first one looks up the past record."
     ],
     [
-     805.789,
-     808.775,
+     836.107,
+     839.094,
      "The worst fall in the test was 22%."
     ],
     [
-     809.055,
-     812.277,
+     839.374,
+     842.595,
      "There were eight falls like today's, and all eight recovered."
     ],
     [
-     812.557,
-     816.119,
+     842.875,
+     846.438,
      "So 15% is unpleasant, but it's inside the map."
     ]
    ],
-   "end": 816.119
+   "end": 846.438
   },
   {
-   "start": 816.869,
+   "start": 847.188,
    "sents": [
     [
-     816.869,
-     819.515,
+     847.188,
+     849.833,
      "The second one has nothing to compare it with."
     ],
     [
-     819.795,
-     821.203,
+     850.113,
+     851.521,
      "Is this normal?"
     ],
     [
-     821.483,
-     822.805,
+     851.801,
+     853.124,
      "Is it broken?"
     ],
     [
-     823.085,
-     825.965,
+     853.404,
+     856.284,
      "What would you do in that chair, and what would you wish you knew?"
     ]
    ],
-   "end": 825.965,
+   "end": 856.284,
    "ask": {
     "q": "You are down 15% with no tested history. What do you wish you knew?",
-    "at": 825.965,
+    "at": 856.284,
     "wait": 8.0
    }
   },
   {
-   "start": 834.715,
+   "start": 865.034,
    "sents": [
     [
-     834.715,
-     837.574,
+     865.034,
+     867.893,
      "You'd wish you knew what a bad patch usually looks like."
     ],
     [
-     837.854,
-     842.91,
+     868.173,
+     873.229,
      "Without that, people quit near the bottom, or hang on to something that really is broken."
     ],
     [
-     843.19,
-     845.281,
+     873.509,
+     875.599,
      "They can't tell which one they're in."
     ]
    ],
-   "end": 845.281
+   "end": 875.599
   },
   {
-   "start": 846.031,
+   "start": 876.349,
    "sents": [
     [
-     846.031,
-     847.289,
+     876.349,
+     877.608,
      "One warning."
     ],
     [
-     847.569,
-     850.065,
+     877.888,
+     880.384,
      "The past worst isn't a guarantee."
     ],
     [
-     850.345,
-     852.969,
+     880.664,
+     883.288,
      "Eight out of eight doesn't promise the ninth."
     ]
    ],
-   "end": 852.969
+   "end": 883.288
   },
   {
-   "start": 854.269,
+   "start": 884.588,
    "sents": [
     [
-     854.269,
-     855.848,
+     884.588,
+     886.167,
      "Now the honest part."
     ],
     [
-     856.128,
-     860.885,
+     886.447,
+     891.204,
      "It's easy to hear all this and decide, so I'll just hold for longer and it will work out."
     ],
     [
-     861.165,
-     862.445,
+     891.484,
+     892.764,
      "That's the trap."
     ]
    ],
-   "end": 862.445
+   "end": 892.764
   },
   {
-   "start": 863.195,
+   "start": 893.514,
    "sents": [
     [
-     863.195,
-     866.395,
+     893.514,
+     896.714,
      "Our table started by assuming an edge of 8%."
     ],
     [
-     866.675,
-     871.027,
+     896.994,
+     901.346,
      "If your real edge is zero, then zero times four years is still zero."
     ],
     [
-     871.307,
-     873.099,
+     901.626,
+     903.418,
      "Time helps you see an edge."
     ],
     [
-     873.379,
-     874.809,
+     903.698,
+     905.127,
      "It never makes one."
     ]
    ],
-   "end": 874.809
+   "end": 905.127
   },
   {
-   "start": 875.559,
+   "start": 905.877,
    "sents": [
     [
-     875.559,
-     880.209,
+     905.877,
+     910.528,
      "And knowing that macro drives prices is not the same as knowing what comes next."
     ],
     [
-     880.489,
-     882.687,
+     910.808,
+     913.005,
      "We tested one version of that."
     ]
    ],
-   "end": 882.687
+   "end": 913.005
   },
   {
-   "start": 883.437,
+   "start": 913.755,
    "sents": [
     [
-     883.437,
-     890.519,
+     913.755,
+     920.838,
      "We asked whether a big move in interest rates, the dollar or risk appetite tells you where a market goes over the next two to twelve months."
     ],
     [
-     890.799,
-     893.914,
+     921.118,
+     924.233,
      "We found nothing, at all four time spans we checked."
     ]
    ],
-   "end": 893.914
+   "end": 924.233
   },
   {
-   "start": 894.664,
+   "start": 924.983,
    "sents": [
     [
-     894.664,
-     897.864,
+     924.983,
+     928.183,
      "That test rules out a large effect across the board."
     ],
     [
-     898.144,
-     901.536,
+     928.463,
+     931.855,
      "It couldn't rule out a small one, or one in a single market."
     ],
     [
-     901.816,
-     904.568,
+     932.135,
+     934.887,
      "So macro explains a lot, after the fact."
     ],
     [
-     904.848,
-     909.243,
+     935.167,
+     939.561,
      "Using it to predict still has to be earned, one tested idea at a time."
     ]
    ],
-   "end": 909.243
+   "end": 939.561
   },
   {
-   "start": 910.543,
+   "start": 940.861,
    "sents": [
     [
-     910.543,
-     912.1,
+     940.861,
+     942.419,
      "Let's pull it together."
     ],
     [
-     912.38,
-     915.281,
+     942.699,
+     945.6,
      "Prices have a slow owner and a busy dog."
     ],
     [
-     915.561,
-     919.572,
+     945.88,
+     949.891,
      "The owner is mostly macro: growth, inflation and interest rates."
     ]
    ],
-   "end": 919.572
+   "end": 949.891
   },
   {
-   "start": 920.322,
+   "start": 950.641,
    "sents": [
     [
-     920.322,
-     922.285,
+     950.641,
+     952.603,
      "An edge grows with time."
     ],
     [
-     922.565,
-     925.423,
+     952.883,
+     955.742,
      "Noise grows only with the square root of time."
     ],
     [
-     925.703,
-     929.202,
+     956.022,
+     959.521,
      "In one day, a good edge is buried about 32 to one."
+    ],
+    [
+     959.801,
+     963.577,
+     "That's the signal-to-noise ratio, and time is what improves it."
     ]
    ],
-   "end": 929.202
+   "end": 963.577
   },
   {
-   "start": 929.952,
+   "start": 964.327,
    "sents": [
     [
-     929.952,
-     932.192,
+     964.327,
+     966.567,
      "Costs don't care whether you were right."
     ],
     [
-     932.472,
-     935.928,
+     966.847,
+     970.303,
      "Five round trips a day can cost 25% a year."
     ]
    ],
-   "end": 935.928
+   "end": 970.303
   },
   {
-   "start": 936.678,
+   "start": 971.053,
    "sents": [
     [
-     936.678,
-     940.945,
+     971.053,
+     975.319,
      "And find your mistakes on past data, where they're free, not in a live account."
     ]
    ],
-   "end": 940.945
+   "end": 975.319
   },
   {
-   "start": 941.695,
+   "start": 976.069,
    "sents": [
     [
-     941.695,
-     942.975,
+     976.069,
+     977.349,
      "Last question."
     ],
     [
-     943.255,
-     947.095,
+     977.629,
+     981.469,
      "Someone shows you a brilliant month and asks if they've found an edge."
     ],
     [
-     947.375,
-     949.636,
+     981.749,
+     984.011,
      "What two things do you ask them first?"
     ]
    ],
-   "end": 949.636,
+   "end": 984.011,
    "ask": {
     "q": "Someone shows you one brilliant month. What two things do you ask first?",
-    "at": 949.636,
+    "at": 984.011,
     "wait": 9.0
    }
   },
   {
-   "start": 959.386,
+   "start": 993.761,
    "sents": [
     [
-     959.386,
-     963.119,
+     993.761,
+     997.494,
      "Ask how many separate bets it was, and what it made after costs."
     ],
     [
-     963.399,
-     965.405,
+     997.774,
+     999.779,
      "One month is mostly dog."
     ],
     [
-     965.685,
-     969.973,
+     1000.059,
+     1004.347,
      "In the next class we follow the owner, and see who moves first when the news breaks."
     ]
    ],
-   "end": 969.973
+   "end": 1004.347
   }
  ]
 }

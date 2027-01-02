@@ -9,7 +9,7 @@ test('News: the three stories, the biggest move first, each with how it usually 
   const x = newsSay({ news, live: { markets: M }, today: { CAD: 0.6, JPY: 0.5, USD: -0.1 }, now }); assert.deepEqual(x.rows.map(r => r.k), ['Copper', 'Oil', 'The Fed', 'Also moving']);
   const t = T(x); assert.match(t, /import tax.*weaker reason than usual/); assert.match(t, /the Canadian dollar is up, as usual, but the yen is up, so something else/); assert.match(t, /Today US shares are down, as usual, but gold is up/); assert.match(t, /Silver \(\+4\.7%\)/i); assert.doesNotMatch(t.split('Also moving')[1].split('No headline')[0], /copper|gold|AUD/i);
 });
-test('News: a shut market is not called today', () => { const t = T(newsSay({ news, live: { open: false, markets: M }, now })); assert.doesNotMatch(t, /today/i); assert.match(t, /in the last session/); });
+test('News: a shut market is not called today', () => { const t = T(newsSay({ news: [...news.map(x => ({ ...x, ms: x.ms - 12 * 36e5 })), h('Iran agrees ceasefire talks')], live: { open: false, date: '2026-12-30', markets: M }, now })); assert.doesNotMatch(t, /today/i); assert.match(t, /on Wednesday/); assert.match(t, /^Since the close: New while the markets have been shut, so no price has answered yet: \u201CIran agrees/); });
 test('News: no story without its price move, none from headlines that disagree, nothing from an empty wire', () => {
   assert.equal(newsSay({ news: [], live: { markets: M }, now }), null);
   const x = newsSay({ news: [h('Oil slips'), h('Fed rate cuts in view'), h('Fed officials back more rate hikes'), h('Fed rate cuts next year'), h('Hawkish Fed holds firm')], live: { markets: { BRENT: { chgPct: 0.2, nowU: 0.1 } } }, now }); assert.deepEqual(x.rows.map(r => r.k), ['The story']);
@@ -22,7 +22,7 @@ test('check says so when nothing moved, or when all of it runs the other way', (
 const row = (key, score, side, last = 5, o = {}) => ({ key, label: key, score, years: 6, last, level: side ? { pct: side === 'high' ? 0.98 : 0.02, side } : null, driver: { id: side ? 'level' : 'm5' }, moves: { 5: { chg: -0.08, text: '-8.49%' } }, ...o });
 const quiet = Array.from({ length: 12 }, (_, i) => row(`q${i}`, 0.3, null));
 test('Insight: high yields are one story with the dollar beside them; the rest is counted', () => {
-  const t = T(unusualSay({ rows: [row('us10y', 0.96, 'high', 5.06), row('us30y', 0.98, 'high'), row('ccc', 0.92, 'high', 13, { years: 3 }), row('oil', 0.91), row('dxyIce', 0.84, 'high'), ...quiet] }));
+  const t = T(unusualSay({ rows: [row('us10y', 0.96, 'high', 5.06), row('us30y', 0.98, 'high'), row('ccc', 0.96, 'high', 13, { years: 3 }), row('oil', 0.955), row('dxyIce', 0.84, 'high'), ...quiet] }));
   assert.match(t, /highest in 6 years: the 10-year pays 5\.06%/); assert.match(t, /dollar is high as well/); assert.match(t, /riskiest company debt is close to its highest in 3 years; oil has had an unusually big fall over 5 trading days \(\u22128\.49%\)/); assert.match(t, /13 of the 17/);
   assert.match(T(unusualSay({ rows: quiet })), /Nothing on this board/); assert.equal(unusualSay({ rows: [] }), null);
 });
@@ -48,4 +48,8 @@ test('News: an attack being weighed is named when two headlines say so, never fr
   const a = h('Oil prices climb as Trump weighs new strikes on Iran'), b = h('Oil Prices Jump 6% After Trump Weighs Restarting Iran Attacks'), o = { live: { markets: M }, today: {}, now };
   const t = T(newsSay({ ...o, news: [a, b] })); assert.match(t, /Trump is weighing new strikes on Iran/);
   assert.doesNotMatch(T(newsSay({ ...o, news: [a] })), /is weighing/);
+});
+test('Monitor: dollar pairs that all went one way are one story, with the yield beside them only when it points that way', () => {
+  const m = c => ({ chgPct: c, nowU: c * 4, rangeUsed: 1 }), L = { EURUSD: m(-0.5), GBPUSD: m(-0.3), USDJPY: m(0.3), GOLD: m(1.6) }, ids = Object.keys(L);
+  assert.match(T(monitorSay(ids, L, 15)), /All 3 dollar pairs here are the same move: the dollar up\. The US 2-year yield rose 0\.15 points that day/); assert.doesNotMatch(T(monitorSay(ids, L, -15)), /2-year/); assert.doesNotMatch(T(monitorSay(['GOLD', 'EURUSD'], L)), /same move/);
 });

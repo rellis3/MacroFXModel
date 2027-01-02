@@ -147,4 +147,9 @@ ok('finnhub: parses "YYYY-MM-DD HH:MM:SS" as UTC', fh[0].ms === Date.parse('2026
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll econCalendar tests passed');
+
+// 2 Jan 2027: a file pulled on Friday night holds last week, so Monday is "not known", never "clear"
+{ const { holdsDay } = await import('./econCalendar.js'), wk = ['2026-12-28T15:00:00Z', '2027-01-01T15:00:00Z'].map(t => ({ ms: Date.parse(t) })), nx = [{ ms: Date.parse('2027-01-04T15:00:00Z') }];
+  const as = (await import('node:assert/strict')).default;
+  as.equal(holdsDay(wk, '2027-01-04'), false); as.equal(holdsDay(wk, '2026-12-30'), true); as.equal(holdsDay(nx, '2027-01-04'), true); as.equal(holdsDay(nx, '2027-01-08'), true); as.equal(holdsDay([], '2027-01-04'), false); as.equal(holdsDay(null, 'x'), false); }
 process.exit(failures ? 1 : 0);

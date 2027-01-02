@@ -17,7 +17,7 @@ import { FeatureStore, validateEntry, validateRows, UnregisteredFeature, Feature
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // The repo's Windows venv when present; otherwise $PYTHON or python3 (Linux/cloud sessions).
 const WIN_PY = path.join(ROOT, '.venv', 'Scripts', 'python.exe');
-const PY = process.env.PYTHON || (existsSync(WIN_PY) ? WIN_PY : 'python3');
+const PY = process.env.PYTHON || (existsSync(WIN_PY) ? WIN_PY : process.platform === 'win32' ? 'python' : 'python3');
 const DIR = mkdtempSync(path.join(tmpdir(), 'featstore-'));
 
 // A monthly macro series with revisions. The reference month is `date`; the value is

@@ -10,7 +10,7 @@
 //               Described as where price has been drawn to, never as which way it goes. The Chart tab draws only its QLIKE lines.
 import { levelsOf, namedAt } from '../optionLevels.js';
 import { plainLines } from './fxMorningCore.js';   // tags read "usual high", never "high p50"
-import { recordFor, readDay, lineDay, oldLinesNote, VARIANT_WORD } from './forecastRecord.js';   // the forecast of record: the desk card's lines, the same function the Pair ladder prints
+import { recordFor, readDay, lineDay, oldLinesNote, withQlike, VARIANT_WORD } from './forecastRecord.js';   // the forecast of record: the desk card's lines, the same function the Pair ladder prints
 import { INSTRUMENTS as REPLAY_INSTRUMENTS, sessionOpen, sessionWindow, londonDate, levelsAt, londonHM } from '../replayCore.js';
 
 export const NEAR = 0.03;   // option walls are drawn only within 3% of price
@@ -139,6 +139,18 @@ export function levelsFromDay(day, now, qb = null, { market = null } = {}) {
   if (!calc && !day.forecast) return { ok: true, lines, dawn, price, calc, note: 'The forecast lines are not ready for this session.' };
   const notes = [used ? 'The day has already covered its usual range, so the projected high and low are no longer drawn.' : '', calc === 'qlike' ? 'Forecast lines: each line from the forecast method that has scored best for that line.' : calc === 'forecast' ? 'Forecast lines: the plain forecast (median, p75); the best-per-line set is not ready for this session.' : '', lines.some(l => l.stale) ? 'Option walls are from an older capture (marked).' : ''];
   return { ok: true, lines, dawn, price, calc, rangeUsed: used, note: notes.filter(Boolean).join(' ') };
+}
+
+/** The last session's own lines while the markets are shut. ans = /api/vol-forecast/ladder-v2/levels (calc=qlike) for that one day; open = its 00:00 London price. -> the card forecastLines reads, or null.
+ *  Until 2 Jan 2027 a shut Friday said "the forecast lines are not ready" over a finished Thursday whose lines were on file: the page's one board had already moved on to Monday. */
+export function shutCard(ans, sym, day, open) {
+  const q = ans?.ok ? ans.days?.[day] : null; if (!q) return null; const r = withQlike(null, { session: day, levels: { [String(sym).toUpperCase()]: q } }, sym, open, day); return r.qlike ? r.card : null;
+}
+/** The finished or current day in one line: how far it went, in normal days, and which forecast line it passed. m = one market of /api/market-live, card = the lines on the chart. */
+export function dayLineText(name, m, { day = null, card = null } = {}) {
+  if (!fin(m?.chgPct) || !fin(m?.nowU)) return ''; const u = Math.abs(m.nowU), v = Math.abs(m.chgPct), head = `${day ? `${day}: ` : 'Today so far: '}${name} ${v < 0.05 ? 'hardly moved' : `${m.chgPct > 0 ? 'rose' : 'fell'} ${v.toFixed(v < 1 ? 2 : 1)}%`}, ${u < 0.5 ? 'a quiet day for it' : u < 1 ? 'an ordinary day for it' : `${u.toFixed(1)} times its usual move`}.`;
+  const L = card?.levels, p = L ? [['p90', 'nine days in ten'], ['p75', 'three days in four'], ['p50', 'half of days']] : [], up = m.chgPct > 0, hit = p.find(([q]) => (up ? fin(L.up?.[q]) && m.hi >= L.up[q] : fin(L.down?.[q]) && m.lo <= L.down[q]));
+  return `${head}${hit ? ` It went further ${up ? 'up' : 'down'} than on ${hit[1]}.` : p.length ? ' It stayed inside its first forecast line.' : ''}`;
 }
 
 export const TOKENS = ['up', 'dn', 'tx', 'tx2', 'tx3', 'line', 'bg1', 'pur2', 'gold'];

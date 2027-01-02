@@ -87,7 +87,9 @@ export function changeStats(series, k, { maxSpanD = MAX_SPAN_D.d1, window = Z_WI
   if (span > maxSpanD) return { bp: null, fromDate: s[i - k].date, toDate: s[i].date, z: null, n: 0, why: `gap in the series (${s[i - k].date} to ${s[i].date})` };
   const x = s[i].v - s[i - k].v, past = [];
   for (let j = i - 1; j - k >= 0 && past.length < window; j--) past.push(s[j].v - s[j - k].v);
-  const out = { bp: r1(x), fromDate: s[i - k].date, toDate: s[i].date, z: null, n: past.length, zWhy: null };
+  // the largest single step inside the window, so a reader can tell a month's drift from one day's jump (js/core/oneJump.js, panel review 1 Jan 2027)
+  let big = null; if (k > 1) for (let j = i - k + 1; j <= i; j++) { const d = s[j].v - s[j - 1].v; if (!big || Math.abs(d) > Math.abs(big.bp)) big = { bp: r1(d), date: s[j].date }; }
+  const out = { bp: r1(x), fromDate: s[i - k].date, toDate: s[i].date, z: null, n: past.length, zWhy: null, ...(big ? { big } : {}) };
   if (past.length < minN) return { ...out, zWhy: `only ${past.length} past ${k}-observation changes held, ${minN} needed` };
   const mean = past.reduce((t, v) => t + v, 0) / past.length, sd = Math.sqrt(past.reduce((t, v) => t + (v - mean) ** 2, 0) / (past.length - 1));
   if (!(sd > 0)) return { ...out, zWhy: 'its past changes are all the same size: no spread to measure against' };
@@ -138,7 +140,7 @@ export function snapRow(cbPricing, date, now = Date.now()) {
   const banks = {};
   for (const [c, b] of Object.entries(cbPricing?.data?.banks ?? {})) {
     if (b?.status !== 'priced' || !b.next) continue;
-    banks[c] = { policy: fin(num(b.policy)) ? num(b.policy) : null, nextDate: b.next.date ?? null, nextBp: r1(num(b.next.stepBp)), m12Bp: r1(num(b.m12?.bp)), m12Date: b.m12?.date ?? null, asOf: b.source?.asOf ?? null, ...(fin(num(b.base?.spreadBp)) ? { onBp: num(b.base.spreadBp) } : {}) };
+    banks[c] = { policy: fin(num(b.policy)) ? num(b.policy) : null, nextDate: b.next.date ?? null, nextBp: r1(num(b.next.stepBp)), m12Bp: r1(num(b.m12?.bp)), m12Date: b.m12?.date ?? null, asOf: b.source?.asOf ?? null, src: b.source?.label ?? null, ...(cbPricing?.version ? { calc: cbPricing.version } : {}), ...(fin(num(b.base?.spreadBp)) ? { onBp: num(b.base.spreadBp) } : {}) };
   }
   return { date, savedAt: new Date(now).toISOString(), pricingAsOf: cbPricing?.asOf ?? null, banks };
 }
@@ -164,6 +166,8 @@ export function pricedBefore(snaps, ccy, meetingDate) {
 const OLD_BASE_BP = { USD: 0, EUR: -6.3, GBP: 0, JPY: -2, CHF: 0, CAD: 0, AUD: 0 };
 const BASE_TOL_BP = 0.5;
 const baseMoved = (ccy, a, b) => Math.abs((fin(a?.onBp) ? a.onBp : OLD_BASE_BP[ccy] ?? 0) - (fin(b?.onBp) ? b.onBp : OLD_BASE_BP[ccy] ?? 0)) > BASE_TOL_BP;
+/** A row written by an older reading of the contracts (js/core/cbPricing.js VERSION): the two figures are not one quantity, so their difference is not a repricing. */
+const calcMoved = (a, b) => (a?.calc ?? null) !== (b?.calc ?? null);
 /** The stored day-on-day changes of one bank's priced figure (field 'nextBp' with the same next meeting on both days, or 'm12Bp'), newest last, days before `before`. */
 export function snapChanges(snaps, ccy, field, before) {
   const rows = (snaps ?? []).filter(s => s?.banks?.[ccy] && s.date < before), out = [];
@@ -172,6 +176,7 @@ export function snapChanges(snaps, ccy, field, before) {
     if (!fin(a[field]) || !fin(b[field])) continue;
     if (field === 'nextBp' && a.nextDate !== b.nextDate) continue;                       // the meeting rolled: not the same quantity
     if (fin(a.policy) && fin(b.policy) && Math.abs(a.policy - b.policy) > 1e-9) continue; // a decision between them: the base moved, not the pricing
+    if (calcMoved(a, b) && field === 'm12Bp') continue;                                   // read from the contracts by a different rule
     if (baseMoved(ccy, a, b)) continue;                                                   // the overnight rate it is measured from moved, not the pricing
     if ((dayMs(rows[i].date) - dayMs(rows[i - 1].date)) / 864e5 > SNAP_MAX_AGE_D) continue;
     out.push(b[field] - a[field]);
@@ -193,6 +198,9 @@ export function pricingMove(snaps, ccy, cur, today) {
   const age = (dayMs(today) - dayMs(prev.date)) / 864e5;
   if (age > SNAP_MAX_AGE_D) return { ...none(`the previous stored snapshot (${prev.date}) is ${age} days old, limit ${SNAP_MAX_AGE_D}`), since: prev.date };
   const p = prev.banks[ccy];
+  if (calcMoved(cur, p)) return { ...none(`the ${prev.date} snapshot was read from the contracts by an older rule, so the two are not compared`), since: prev.date };
+  // two different sources a day apart are not a move (1 Jan 2027: the Bank of England's paused curve, a plain date, gave way to the futures, a dated time)
+  const dayOnly = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x ?? '')); if (cur.asOf && p.asOf && (cur.src && p.src ? cur.src !== p.src : dayOnly(cur.asOf) !== dayOnly(p.asOf))) return { ...none(`the price now comes from a different source than in the ${prev.date} snapshot, so the two are not compared`), since: prev.date };
   if (cur.asOf && p.asOf && cur.asOf === p.asOf) return { ...none(`the pricing source has not updated since the ${prev.date} snapshot (still as of ${String(cur.asOf).slice(0, 16)})`), since: prev.date };
   const policyMoved = fin(cur.policy) && fin(p.policy) && Math.abs(cur.policy - p.policy) > 1e-9 ? `the policy rate changed between the two snapshots (${p.policy} to ${cur.policy}), so the priced change is against a new base` : baseMoved(ccy, cur, p) ? `the ${prev.date} snapshot was measured from a different overnight rate, so a change against it would not be a repricing` : null;
   const one = (field, sameQty, whyNot) => {
@@ -276,7 +284,7 @@ export function coreStore({ yield2y = null, series = null, cbPricing = null, pol
     const policy = p && fin(num(p.rate)) ? { rate: num(p.rate), asOf: p.asOf ?? null, source: p.source ?? null, fromDecision: p.fromDecision ?? null, carried: !!p.carried, warning: polWarn(c) }
       : { rate: fin(num(b?.policy)) ? num(b.policy) : null, asOf: null, source: fin(num(b?.policy)) ? 'the cb-pricing store (no dated policy rate was read)' : null, fromDecision: null, carried: false, warning: polWarn(c) };
     const pricing = { status: b?.status ?? 'none', nextMeeting: b?.next?.date ?? null, nextBp: priced ? b.next?.stepBp ?? null : null, m12Bp: priced ? b.m12?.bp ?? null : null, m12Date: priced ? b.m12?.date ?? null : null,
-      weekBp: priced ? b.m12?.w1Bp ?? null : null, asOf: b?.source?.asOf ?? null, source: b?.source?.label ?? null, withheld: b?.withheld ?? null,
+      weekBp: priced ? b.m12?.w1Bp ?? null : null, asOf: b?.source?.asOf ?? null, carried: !!b?.source?.carried, ...(priced && b.alt?.next?.date === b.next?.date && fin(num(b.alt.next.stepBp)) ? { alt: { nextBp: r1(num(b.alt.next.stepBp)), asOf: b.alt.asOf ?? null, curve: !b.alt.laptop } } : {}), pulledAt: b?.source?.pulledAt ?? null, source: b?.source?.label ?? null, withheld: b?.withheld ?? null,
       why: priced ? null : b?.status === 'withheld' ? `withheld by the cb-pricing check: ${b.withheld}` : (b?.notes?.[0] ?? 'no priced path held for this bank'),
       moved: pricingMove(snaps, c, curSnap.banks[c] ?? null, today) };
     const prevSnap = (snaps ?? []).filter(x => x?.date < today).at(-1) ?? null;

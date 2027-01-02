@@ -122,7 +122,7 @@ export function unusualOf(rank, expected = null) {
 export function freshness(run, dqText = '', now = Date.now()) {
   const parts = [];
   if (run?.date) parts.push(`desk run ${run.date}`);
-  // the chip's words are the Data status page's counts once they are in ("data · 2 to fix · 5 waiting on a publisher"): passed on as they are; the older "DATA 129/134" reads "feeds 129/134"
+  // the chip's words are the Data status page's counts once they are in ("data · 2 to fix · 5 late from the official source"): passed on as they are; the older "DATA 129/134" reads "feeds 129/134"
   const t = String(dqText ?? '').trim(); if (t) parts.push(/^data\s*\u00b7/i.test(t) ? t.replace(/^data\s*\u00b7\s*/i, 'data: ') : t.replace(/^data\s*/i, 'feeds '));
   if (run?.finishedAt) { const m = Math.round((now - Date.parse(run.finishedAt)) / 60000); if (fin(m) && m >= 0) parts.push(m < 90 ? `book ${m}m old` : `book ${Math.round(m / 60)}h old`); }
   return parts.join(' · ') || null;
@@ -303,10 +303,10 @@ export function slimHtml(m, { market = '', summary = '', note = '', stanceFn = n
     return `<span class="fl-lead">${E2(lead)}</span>${rest ? `<details class="fl-rest"><summary>the rest of this point</summary><span>${E2(rest)}</span></details>` : ''}${lf.after}`;
   };
   const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${point(p.claim)}<i class="fl-by"> · ${esc(p.by)}${typeof globalThis.deskSharedClaim === 'function' && globalThis.deskSharedClaim(p.claim) ? ' · <span title="The analyst wrote this point once, about the world; the same words stand on every market it touches.">shared across markets</span>' : ''}</i></span></li>`;
-  return `<div class="fl-slim-body" data-surface="panel.pair.driveshort"><p class="fl-sl">${note ? `${esc(note)} ` : ''}<span class="hd-chip ${esc(st.cls)}" title="The analysts' marks added up. It is not the site's call.">analysts' marks: ${esc(st.word.toLowerCase())}</span> ${esc(summary || `${m.points} points from ${m.analysts} analysts on ${market}.`)}</p>${call ? `<p class="fl-note">${esc(call)}</p>` : ''}`
+  return `<div class="fl-slim-body" data-surface="panel.pair.driveshort"><p class="fl-sl">${note ? `${esc(note)} ` : ''}${esc(summary || `${m.points} points from ${m.analysts} analysts on ${market}.`)}</p>${call ? `<p class="fl-note">${esc(call)}</p>` : ''}`
     + `<div class="fl-cols"><div><span class="fl-colh up">Strongest tailwinds</span><ul>${m.tailwinds.map(p => li(p, 'up', 'Tailwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div>`
     + `<div><span class="fl-colh dn">Strongest headwinds</span><ul>${m.headwinds.map(p => li(p, 'dn', 'Headwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div></div>`
-    + `${older ? `<p class="fl-note">${esc(older)}</p>` : ''}<p class="fl-note">It is not a tested signal: these are marks the desk's AI analysts gave, and they do not set the call.</p></div>`;
+    + `${older ? `<p class="fl-note">${esc(older)}</p>` : ''}<p class="fl-note">Commentary from the desk's AI analysts: not a tested signal and not a call. In November and December they were right about which way a market would go about half the time, the same as a coin toss.</p></div>`;
 }
 
 // ── dense mode ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

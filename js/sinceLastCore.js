@@ -7,14 +7,18 @@
  * It DESCRIBES what changed. It never says what the change means for direction (the Evidence Book has no validated direction rule for any of these), and every point is point in time:
  * each side is the saved record as it was published then, nothing is rebuilt. No model call.
  */
+import { ordinal } from './terminal/ordinal.js';
 import { zonedEpoch } from './yieldLegs.js';
 import { listReleases, unitFor, familyLabel, marketLabel, niceDay, hhmm, fin } from './eventReplayCore.js';
 
 /** The snapshot sections this comparison needs (the `fields` of /api/desk-snapshots). */
 export const FIELDS = ['stress', 'risk', 'strength', 'fed', 'regime', 'cb', 'curve', 'vol', 'termprem', 'market'];
 
+// the gauges' codes in words (site review 1 Jan 2027: "MOVE went from 71 to 84")
+const GAUGE = { VIX: 'Fear in US shares (VIX)', VVIX: 'Nerves about the fear gauge itself (VVIX)', MOVE: 'Fear in US bonds (MOVE)', OVX: 'Fear in oil (OVX)', GVZ: 'Fear in gold (GVZ)' };
+const SLOPE = { '2s10s': 'two- and ten-year US yields', '5s30s': 'five- and thirty-year US yields', '3m10y': 'three-month and ten-year US yields' };
 const LEVEL = { ok: 0, calm: 0, watch: 1, stress: 2 };   // the overall light says 'calm' where a tile says 'ok' (js/marketBoards.js worldStress)
-const TILE = { risk: 'Risk flags', credit: 'Credit', funding: 'Dollar funding', em: 'EM carry', liquidity: 'Fed liquidity', tp: 'Term premium', cycle: 'Global rate cycle' };
+const TILE = { risk: 'Risk flags', credit: 'Credit', funding: 'Dollar funding', em: 'EM carry', liquidity: 'Fed liquidity', tp: 'Term premium', cycle: 'Global rate cycle', basis: 'Borrowing dollars abroad' };
 const FLAG = { vix_level: 'VIX level', vix_term: 'VIX term structure', hy_speed: 'the speed of the high-yield spread', jpy_bid: 'the yen bid', evz_stress: 'euro vol stress', stock_bond_corr: 'the correlation of stocks with bond prices' };
 const BANK = { fomc: 'the Fed', ecb: 'the ECB', boe: 'the Bank of England', boj: 'the Bank of Japan', boc: 'the Bank of Canada', rba: 'the RBA', rbnz: 'the RBNZ', snb: 'the SNB' };
 const SPAN = { '1H': '1-hour', '4H': '4-hour', '1D': '1-day', '1W': '1-week' };
@@ -66,7 +70,7 @@ export function compare(a, b, ctx = {}) {
     if (la != null && lb != null && la !== lb) push('stress', 'overall', 7 + (lb > la ? 1 : 0), `World stress went from ${overallWord(A.stress.overall)} to ${overallWord(B.stress.overall)}`, `score ${A.stress.score ?? '?'} to ${B.stress.score ?? '?'}`);
     for (const k of new Set([...Object.keys(A.stress.tiles ?? {}), ...Object.keys(B.stress.tiles ?? {})])) {
       const x = LEVEL[A.stress.tiles?.[k]], y = LEVEL[B.stress.tiles?.[k]]; if (x == null || y == null || x === y) continue;
-      push('stress', `tile-${k}`, 4 + (y > x ? 1.5 : 0), `${TILE[k] ?? k} went from ${word(x)} to ${word(y)}`);
+      push('stress', `tile-${k}`, 4 + (y > x ? 1.5 : 0), `${TILE[k] ?? k} went from ${word(x)} to ${word(y)}`, y > x ? 'more strain than before' : 'less strain than before');
     }
   }
   // the risk flags and VIX
@@ -81,7 +85,8 @@ export function compare(a, b, ctx = {}) {
   }
   // currency strength
   if (A.strength?.h && B.strength?.h) {
-    for (const w of ['4H', '1D']) {
+    // on a shut day "the last four hours" are the hours before the close, not hours anybody traded: only the day is compared (1 Jan 2027)
+    for (const w of ctx.shut ? ['1D'] : ['4H', '1D']) {
       const x = A.strength.h[w], y = B.strength.h[w]; if (!x?.s || !y?.s) continue;
       // a new leader or laggard is said only when its gap to the next currency clears the noise floor (2026-12-22): inside it the order flips on noise. A
       // stored snapshot holds no 5-minute bars to measure the floor, so it is the core's stated constant (js/core/ccyStrength.js NOISE_FALLBACK, 0.25).
@@ -113,19 +118,19 @@ export function compare(a, b, ctx = {}) {
   }
   // the curve
   if (A.curve?.slopes && B.curve?.slopes) for (const k of Object.keys(B.curve.slopes)) {
-    const x = A.curve.slopes[k]?.[0], y = B.curve.slopes[k]?.[0]; if (fin(x) && fin(y) && Math.abs(y - x) >= 4) push('curve', `curve-${k}`, 3 + Math.abs(y - x) / 4, `The ${k} slope ${y > x ? 'steepened' : 'flattened'} by ${Math.abs(y - x).toFixed(0)} bp`, `${x} bp to ${y} bp`);
+    const x = A.curve.slopes[k]?.[0], y = B.curve.slopes[k]?.[0]; if (fin(x) && fin(y) && Math.abs(y - x) >= 4) push('curve', `curve-${k}`, 3 + Math.abs(y - x) / 4, `The gap between ${SLOPE[k] ?? `${k}`} ${y > x ? 'widened' : 'narrowed'} by ${(Math.abs(y - x) / 100).toFixed(2)} points`, `${(x / 100).toFixed(2)} to ${(y / 100).toFixed(2)} points`);
   }
   // the vol gauges (only where the gauge's own data date moved, so a stale one is not a change)
   if (A.vol?.gauges && B.vol?.gauges) for (const k of Object.keys(B.vol.gauges)) {
     if (k === 'VIX' && out.some(x => x.key === 'vix')) continue;   // the risk read above already said the VIX moved
     const x = A.vol.gauges[k], y = B.vol.gauges[k]; if (!x || !y || x[3] === y[3]) continue;
-    const dp = (y[1] ?? NaN) - (x[1] ?? NaN); if (fin(dp) && Math.abs(dp) >= 10) push('vol', `vol-${k}`, 3 + Math.abs(dp) / 10, `${k} went from ${x[0]} to ${y[0]}`, `${x[1]}th to ${y[1]}th percentile of its own five years`);
+    const dp = (y[1] ?? NaN) - (x[1] ?? NaN); if (fin(dp) && Math.abs(dp) >= 10) push('vol', `vol-${k}`, 3 + Math.abs(dp) / 10, `${GAUGE[k] ?? k} ${y[0] > x[0] ? 'rose' : 'fell'} from ${x[0]} to ${y[0]}`, `${ordinal(x[1])} to ${ordinal(y[1])} out of 100 against its own five years, where 100 is the highest`);
   }
   if (A.termprem && B.termprem && fin(A.termprem.value) && fin(B.termprem.value) && Math.abs(B.termprem.value - A.termprem.value) >= 0.04) push('termprem', 'tp', 2.5, `The term premium moved from ${A.termprem.value}% to ${B.termprem.value}%`);
   if (A.market && B.market && A.market.name && B.market.name && A.market.name !== B.market.name) push('market', 'mkt', 4, `The wider-market state went from ${A.market.name} to ${B.market.name}`);
   // feeds that went missing or came back
   const ga = new Set((a?.gaps ?? []).map(gapId).filter(Boolean)), gb = new Set((b?.gaps ?? []).map(gapId).filter(Boolean)), gn = g => GAP_NAME[g] ?? g;
-  for (const g of gb) if (!ga.has(g)) push('feed', `gap-${g}`, 3, `The latest saved snapshot has no ${gn(g)} reading`, 'so it could not be compared; the board itself may still be working');
+  for (const g of gb) if (!ga.has(g)) push('feed', `gap-${g}`, 0.5, `The latest saved snapshot has no ${gn(g)} reading`, 'so it could not be compared; the board itself may still be working');
   for (const g of ga) if (!gb.has(g)) push('feed', `back-${g}`, 1, `The saved snapshots hold a ${gn(g)} reading again`);
   // releases that printed in between, with the move in the 30 minutes after
   for (const r of ctx.printed ?? []) {

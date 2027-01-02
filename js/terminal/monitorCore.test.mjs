@@ -77,9 +77,12 @@ test('buildRows joins the sources, shows nothing invented for a market a source 
   assert.equal(rows[1].used, null); assert.equal(rows[1].ratio, null); assert.match(rows[1].why.used, /does not cover/);
   // no core rows: no figure (the vol clock's live number is not a fallback)
   assert.equal(buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc, now, closed: false })[0].used, null);
-  // shut market: the last finished session from the vol clock (the same definition on that day's forecast), and the core's Friday row is not shown as "today"
+  // shut market: the core's own row for the last session, marked as the last one, so Monitor and Pair say one figure (1 Jan 2027: 175% here, 147% there); the vol clock only where the core holds none
   const shut = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc: { tiles: [{ sym: 'EURUSD', ratio: 1.2, clock: { mode: 'last', used: 1.12, date: '2026-12-18' } }] }, ru, now, closed: true })[0];
-  assert.equal(shut.used, 1.12); assert.equal(shut.usedMode, 'last'); assert.equal(shut.usedOf.forecastDate, '2026-12-18');
+  assert.equal(shut.used, 0.79); assert.equal(shut.usedMode, 'last'); assert.equal(shut.usedOf.forecastDate, '2026-12-22');
+  const alone = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc: { tiles: [{ sym: 'EURUSD', ratio: 1.2, clock: { mode: 'last', used: 1.12, date: '2026-12-18' } }] }, now, closed: true })[0]; assert.equal(alone.used, 1.12); assert.equal(alone.usedOf.forecastDate, '2026-12-18');
+  // the core's route did not answer: the live layer's copy of the same figure, never the older definition
+  const down = buildRows({ items: ['EURUSD'], bars: { EURUSD: bars(now) }, vc: { tiles: [{ sym: 'EURUSD', ratio: 1.2, clock: { mode: 'last', used: 1.75, date: '2026-12-18' } }] }, live: { EURUSD: { last: 1.05, rangeUsed: 1.47, rangeUsedOf: { forecastDate: '2026-12-31', basis: 'qlike' } } }, now, closed: true })[0]; assert.equal(down.used, 1.47); assert.equal(down.usedOf.forecastDate, '2026-12-31');
   assert.ok(rows[0].chgPct > 0.9 && rows[0].chgPct < 0.92);
   assert.equal(buildRows({ items: ['NQ'], now: 1 })[0].last, null, 'no bars = no price');
 });
@@ -109,3 +112,8 @@ test('one read per row: the price, the move, the 24-hour change and the age come
   assert.equal(r.last, 1.1); assert.ok(Math.abs(r.chgPct - 10) < 1e-9); assert.equal(r.dayPct, 0.4); assert.equal(r.age.text, 'now');
   const bare = buildRows({ items: ['EURUSD'], bars: { EURUSD: b }, now })[0]; assert.equal(bare.last, 1.05); assert.ok(Math.abs(bare.chgPct - 5) < 1e-9);
 });
+{ // while shut, the finished session's own low is the nearest level below (2 Jan 2027: 1.05366 was missing between EUR/USD and its put wall)
+  const { withSession } = await import('./monitorCore.js'), { nearestLevels } = await import('./cardTidy.js'), A = (await import('node:assert/strict')).default;
+  const n = nearestLevels(withSession([{ price: 1.063, labels: ["yesterday's high"], kinds: ['ref'] }, { price: 1.0517, labels: ['Put wall'], kinds: ['oi'] }], { hi: 1.06109, lo: 1.05366 }, 'Thursday'), 1.05402);
+  A.equal(n.below.labels[0], "Thursday's low"); A.equal(n.above.labels[0], "Thursday's high");
+}

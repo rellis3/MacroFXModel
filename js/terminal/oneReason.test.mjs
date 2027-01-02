@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { why } from './worldStoryCore.js';
-import { plainWhy } from './todayPlain.js';
+import { plainWhy, oneLine } from './todayPlain.js';
 import { ccyStory, ccyStoryHtml, ratesMeaning, dataMeaning, EIGHT } from './linkStoryCore.js';
 import { pairStory, storyHtml } from './pairStoryCore.js';
 import { wordOf } from './fxMorningCore.js';
@@ -19,7 +19,7 @@ import { whyFacts, factsPrompt, factLines } from '../jarvis/helixConsistency.js'
 const now = Date.parse('2026-12-31T11:00:00Z');
 const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const PAIRS = [['EUR', 'USD'], ['GBP', 'USD'], ['USD', 'JPY'], ['USD', 'CHF'], ['USD', 'CAD'], ['AUD', 'USD'], ['NZD', 'USD'], ['EUR', 'GBP']];
-const text = h => h.replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+const text = h => h.replace(/ ?<span class="sure[^>]*>[^<]*<\/span>/g, '').replace(/<span class="fxm-bg">/g, ' ').replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 
 /** One made-up day: every currency's move, its yields over a week and a month, today's bond futures, its data count, shares, oil, copper and the mood. */
 export function day(seed) {
@@ -49,10 +49,10 @@ test('a thing the clock or the other currencies rule out is never the reason, fo
     if (c !== 'USD') assert.doesNotMatch(b, /US yields/, `day ${k} ${c}: ${t}`); } }
   assert.ok(seen.out > 500 && seen.kept > 200, JSON.stringify(seen));
 });
-test("News gives the strongest and weakest currency the core's own sentence", () => {
+test("News gives every strong or weak currency the core's own reason, cut from its sentence", () => {
   let n = 0;
   for (let k = 1; k <= DAYS; k += 5) { const i = day(k); i.news = [{ title: 'Oil prices rise on supply fears', ms: now - 36e5, read: { tier: 1 } }]; const t = newsSay(i)?.rows.find(r => r.k === 'Currencies')?.text; if (!t) continue; n++;
-    const S = Object.entries(i.today).sort((a, b) => b[1] - a[1]); for (const [c, v] of [S[0], S.at(-1)]) if (Math.abs(v) >= 0.95 && (v > 0) === (c === S[0][0])) { const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }); assert.ok(t.includes(plainParts(w).b + turnOf(w)), `day ${k} ${c}: ${t}`); } }
+    const S = Object.entries(i.today).sort((a, b) => b[1] - a[1]); for (const [c, v] of S) if (Math.abs(v) >= 0.95) { const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }); assert.ok(t.includes(oneLine(w)), `day ${k} ${c}: ${t}`); } }
   assert.ok(n > 100);
 });
 test('the core, and so Helix, the podcast and the letters, gives the sentence the pages print', () => {
@@ -87,7 +87,7 @@ test('Currencies and Pair print Today\'s own sentence for a currency, word for w
   for (let k = 1; k <= DAYS; k += 10) {
     const i = day(k), T = Object.fromEntries(EIGHT.map(c => [c, plainWhy(why(c, { ...i, today: i.today[c], week: i.week[c], now }))]));
     for (const c of EIGHT) assert.ok(text(ccyStoryHtml(ccyStory(c, i))).includes(T[c]), `day ${k}: Currencies tells ${c} another way than Today: ${T[c]}`);
-    for (const [b, q] of PAIRS) { const t = text(storyHtml(pairStory({ ...i, inst: b + q, name: `${b}/${q}`, legs: [b, q] }))); for (const c of [b, q]) assert.ok(t.includes(T[c]), `day ${k}: the ${b}/${q} page tells ${c} another way than Today: ${T[c]}`); }
+    for (const [b, q] of PAIRS) { const t = text(storyHtml(pairStory({ ...i, inst: b + q, name: `${b}/${q}`, legs: [b, q] })).replace(/<\/?details[^>]*>/g, ''));   /* the full sentences sit behind the rope's "in full sentences" press since 2027-01-01 */ for (const c of [b, q]) assert.ok(t.includes(T[c]), `day ${k}: the ${b}/${q} page tells ${c} another way than Today: ${T[c]}`); }
   }
 });
 test('Rates never says yields fit a move Today blames on something else, or the reverse', () => {
@@ -123,14 +123,14 @@ test('the badge, the sentence and the printed figure use one rule: the same numb
 test("Chain never credits a link that the currency's own sentence rules out", () => {
   const L = [['us2y-dxy', 'us2y', 'dxy', 'USD', 'bonds'], ['copper-audusd', 'copper', 'audusd', 'AUD', 'metals'], ['oil-usdcad', 'oil', 'usdcad', 'CAD', 'oil']]; let n = 0;
   for (let k = 1; k <= DAYS; k += 3) { const i = day(k), out = ruledOutLinks(i); for (const [id, a, b, c, f] of L) { const w = why(c, { ...i, today: i.today[c], week: i.week[c], now }), x = displayFacts(w).find(q => q.k === f), off = !!(x?.side && x.side === w.dir && x.fit === false); assert.equal(out.includes(id), off);
-    const s = linkSay({ id, verdict: 'holding', a: { key: a, dir: 'up' }, b: { key: b, dir: 'up' } }, { apart: out }); assert.equal(/not given as the reason/.test(s.how), off); if (off) n++; } }
+    const s = linkSay({ id, verdict: 'holding', a: { key: a, dir: 'up' }, b: { key: b, dir: 'up' } }, { apart: out }); assert.equal(/not given as the (?:proven )?reason/.test(s.how), off); if (off) n++; } }
   assert.ok(n > 50);
 });
 test('the News oil story does not credit oil with a currency move the core rules out', () => {
   let n = 0;
   for (let k = 1; k <= DAYS; k++) { const i = day(k); i.news = [{ title: 'Oil prices rise on supply fears', ms: now - 36e5, read: { tier: 1 } }]; const r = newsSay(i)?.rows.find(x => x.k === 'Oil'); if (!r) continue;
     const up = /^Oil is up/.test(r.text), w = why('CAD', { ...i, today: i.today.CAD, week: i.week?.CAD, now }), off = w && Math.abs(i.today.CAD) >= 0.45 && (i.today.CAD > 0) === up && w.fitOf?.oil === false;
-    assert.equal(/Canadian dollar[^.]*did not move when oil did/.test(r.text), !!off, r.text); if (off) n++; }
+    assert.equal(/Canadian dollar[^.]*not closely with oil/.test(r.text), !!off, r.text); if (off) n++; }
   assert.ok(n > 0, 'no made-up day exercised it');
 });
 test('Currencies quotes the same headline as Today when there are many to choose from', () => {

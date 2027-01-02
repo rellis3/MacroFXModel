@@ -47,11 +47,13 @@ export function taylorRate({ rStar, infl, target, gap = null, unemp = null, uSta
  * cpi: { ccy: { value, date, measure } }   unemp: { ccy: { value, date } }   policy: { ccy: { rate, asOf, source } }
  * market: { ccy: { rate, month, source, asOf } } (the futures-implied rate about 12 months ahead) or null = pending.
  */
-export function taylorBoard({ cpi = {}, unemp = {}, policy = {}, market = null, marketAsOf = null, banks = TAYLOR_BANKS } = {}) {
+export function taylorBoard({ cpi = {}, unemp = {}, policy = {}, market = null, marketAsOf = null, banks = TAYLOR_BANKS, core = {} } = {}) {
   const rows = Object.entries(banks).map(([ccy, b]) => {
     const pi = cpi[ccy], u = unemp[ccy], p = policy[ccy], m = market?.[ccy] ?? null;
     const t = taylorRate({ rStar: b.rStar, infl: pi?.value, target: b.target, unemp: u?.value, uStar: b.uStar });
     const pr = fin(p?.rate) ? p.rate : null, mr = fin(m?.rate) ? m.rate : null;
+    // the same rule on core inflation (2027-01-02): the headline rate carries the energy shock, which put seven of eight banks above 0.50 and told none apart
+    const kc = core?.[ccy], tc = taylorRate({ rStar: b.rStar, infl: kc?.value, target: b.target, unemp: u?.value, uStar: b.uStar });
     const missing = [!fin(pi?.value) ? 'inflation' : null, !fin(u?.value) ? 'unemployment' : null, pr == null ? 'policy rate' : null].filter(Boolean);
     return { ccy, bank: b.bank, ok: fin(t.rate),
       rule: r2(t.rate), policy: pr, market: mr,
@@ -66,6 +68,7 @@ export function taylorBoard({ cpi = {}, unemp = {}, policy = {}, market = null, 
         policy: pr != null ? { rate: pr, asOf: p.asOf ?? null, source: p.source ?? null } : null,
         market: mr != null ? { rate: mr, month: m.month ?? null, source: m.source ?? null, asOf: m.asOf ?? marketAsOf ?? null } : null,
       },
+      ...(fin(tc.rate) ? { core: { rule: r2(tc.rate), infl: kc.value, date: kc.date ?? null, measure: kc.source ?? null, ruleLessPolicyBp: pr != null ? Math.round((tc.rate - pr) * 100) : null } } : {}),
       notes: b.notes, missing, marketWhy: mr != null ? null : (market ? 'no futures strip held for this bank' : 'pending: no futures pull held') };
   });
   const covered = rows.filter(r => r.ok).length;
@@ -89,7 +92,7 @@ export function inputsFromStores({ cpiStore = null, labourStore = null, policy =
     const u = labourStore?.byCcy?.[ccy]?.dims?.unemploymentTrend;
     if (fin(u?.latestLevel)) unemp[ccy] = { value: u.latestLevel, date: u.latestDate ?? null, measure: u.source ?? (ccy === 'EUR' ? 'Germany, harmonised (OECD via FRED)' : ccy === 'USD' ? 'BLS U-3 (FRED UNRATE)' : 'harmonised unemployment rate (OECD via FRED)') };
     const m = cbx?.banks?.[ccy]?.m12;
-    if (market && fin(m?.rate)) market[ccy] = { rate: m.rate, ...(fin(m.bp) ? { bp: m.bp } : {}), month: m.month ?? null, source: cbx.banks[ccy].source ?? null, asOf: cbx.asOf ?? null };
+    if (market && fin(m?.rate)) market[ccy] = { rate: m.rate, ...(fin(m.bp) ? { bp: m.bp } : {}), month: m.month ?? null, source: cbx.banks[ccy].source ?? null, asOf: cbx.banks[ccy].asOf ?? cbx.asOf ?? null };
   }
   return { cpi, unemp, policy: policy ?? {}, market, marketAsOf: cbx?.asOf ?? null };
 }

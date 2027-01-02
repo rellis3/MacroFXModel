@@ -103,12 +103,12 @@ export function ratesPillar(cbPricing, fci, flags) {
   const y2 = part('y2'), y10 = part('y10'), move = flags?.move;
   if (!usd?.m12 && !y2) return { score: null, trend: 0, inputs: [], line: 'rates not held', missing: true };
   // the score reads the pricing base its record began on (scoredBp); the line prints the site's figure
-  const m12 = usd?.m12?.bp, m12S = usd?.m12?.scoredBp ?? m12, w1 = usd?.m12?.w1Bp;
+  const m12 = usd?.m12?.bp, m12S = usd?.m12?.scoredBp ?? m12, w1 = usd?.m12?.w1Bp, w1S = usd?.m12?.scoredW1Bp ?? w1;
   let s = 0;
   if (fin(m12S)) s += m12S >= R.hikeBp ? -1 : m12S <= R.cutBp ? 1 : 0;
   if (fin(y2?.z)) s += y2.z >= R.yieldZ ? -0.5 : y2.z <= -R.yieldZ ? 0.5 : 0;
   if (fin(move?.pct1y) && move.pct1y >= R.movePct) s -= 0.5;
-  const t = fin(w1) ? (w1 >= R.repriceBp ? -1 : w1 <= -R.repriceBp ? 1 : 0) : 0;
+  const t = fin(w1S) ? (w1S >= R.repriceBp ? -1 : w1S <= -R.repriceBp ? 1 : 0) : 0;
   const cyc = Object.values(banks).filter(b => fin(b?.m12?.bp)), hiking = cyc.filter(b => b.m12.bp >= R.hikeBp).length, cutting = cyc.filter(b => b.m12.bp <= R.cutBp).length;
   const inputs = [];
   if (usd) inputs.push(inp('Fed: priced over 12 months', m12, 'bp', usd.source?.asOf, { policy: usd.policy, next: usd.next ?? null, w1Bp: w1 }));
@@ -135,7 +135,7 @@ export function plumbingPillar(liquidity, funding) {
   for (const id of ['sofrIorb', 'sofrVol']) { const x = f(id); if (x) inputs.push(inp(x.label, x.stat?.value, x.unit, x.stat?.date, { pctile: x.stat?.pctile, state: x.state })); }
   const flagWords = flags.map(id => f(id)?.label ?? id);
   return { score: r2(clip(s)), trend: t, inputs, asOf: net?.asOf ?? null, flags, transmission: transmissionNote({ net, walcl, tga, rrp, res }),
-    line: `${flags.length ? `${flags.length} plumbing flag${flags.length > 1 ? 's' : ''} on (${flagWords.join(', ')})` : 'plumbing quiet'}; net liquidity ${fin(net?.chg4w) ? `${net.chg4w >= 0 ? '+' : ''}${Math.round(net.chg4w)}bn in 4 weeks` : 'not held'}${rrp && fin(rrp.value) ? `; RRP $${rrp.value}bn (${fin(rrp.pctile) ? `${ord(rrp.pctile)} pct: ${rrp.pctile <= 10 ? 'buffer gone' : 'buffer left'}` : 'its place in history not held'})` : ''}${res && fin(res.value) ? `; reserves $${(res.value / 1000).toFixed(2)}tn` : ''}` };
+    line: `${flags.length ? `${flags.length} plumbing flag${flags.length > 1 ? 's' : ''} on (${flagWords.join(', ')})` : 'no funding flag on'}; net liquidity ${fin(net?.chg4w) ? `${net.chg4w >= 0 ? '+' : ''}${Math.round(net.chg4w)}bn in 4 weeks` : 'not held'}${rrp && fin(rrp.value) ? `; RRP $${rrp.value}bn (${fin(rrp.pctile) ? `${ord(rrp.pctile)} pct: ${rrp.pctile <= 10 ? 'buffer gone' : 'buffer left'}` : 'its place in history not held'})` : ''}${res && fin(res.value) ? `; reserves $${(res.value / 1000).toFixed(2)}tn` : ''}` };
 }
 
 /** The legs of the identity, with the sign each carries in it. A RISE in the balance sheet ADDS liquidity; a rise in the TGA or

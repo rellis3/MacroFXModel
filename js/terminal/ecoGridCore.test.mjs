@@ -99,3 +99,8 @@ test('the grid opens at today: earlier days fold behind a button, today always h
   assert.ok(!gridHtml([tod, next], { now }).includes('data-eco-past') && gridHtml([tod], { now }).includes('· today'));
   assert.ok(cardHtml({ ok: true, rows: [old, { ...next, status: 'upcoming' }] }, { ...defaultFilters(), status: 'released' }, { now }).includes('OLD'));
 });
+
+test('a release measured at twice an ordinary day is shown with the high-impact ones, whatever its rating', async () => {
+  const { filterEco } = await import('./ecoGridCore.js'), r = (m, n = 40) => ({ country: 'US', impact: 'medium', home: { ord30: 5, all: { n, m30: [m] } } }), f = { impacts: new Set(['high']) };
+  assert.equal(filterEco([r(11), r(8), r(11, 4), { country: 'US', impact: 'high' }], f).length, 2); assert.equal(filterEco([r(11)], { impacts: new Set(['low']) }).length, 0);
+});

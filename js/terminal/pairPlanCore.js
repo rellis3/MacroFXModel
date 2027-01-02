@@ -11,6 +11,7 @@
 // Pure: no fetch, no DOM (followLinked takes the window it is given). Tested in js/terminal/pairPlanCore.test.mjs.
 import { distText, px, whenText, inText, leanText } from './pairLead.js';
 import { plainLines } from './fxMorningCore.js';
+import { leansOn } from './leansOff.js';
 import { nearestLevels } from './cardTidy.js';
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -38,7 +39,7 @@ export function planLine(o) {
   const call = c?.call ?? (/LONG|BULL/i.test(c?.rating ?? '') ? 'LONG' : /SHORT|BEAR/i.test(c?.rating ?? '') ? 'SHORT' : c ? 'FLAT' : null);
   // 2026-12-30: with no call, the line opens on the macro bias (js/core/macroBias.js) instead of saying there is none
   const lean = call === 'LONG' || call === 'SHORT' ? null : leanText(o.bias);
-  if (lean) parts.push({ key: 'call', tone: lean.tone, text: lean.text });
+  if (!leansOn()) { /* the call and the lean are in Record (owner, 2027-01-01) */ } else if (lean) parts.push({ key: 'call', tone: lean.tone, text: lean.text });
   else parts.push({ key: 'call', tone: call === 'LONG' ? 'up' : call === 'SHORT' ? 'dn' : '', text: call ? `${CALL[call] ?? 'No call today'}${(call === 'LONG' || call === 'SHORT') && c?.tag !== 'V' ? ' (untested inputs)' : ''}` : 'No card for this market today' });
   const r = roomLeft(m, o.medianPct);
   parts.push({ key: 'room', tone: r && r.share >= 1 ? 'gold' : '', text: !r ? 'Room left: needs a live price and today\'s lines' : r.share >= 1 ? `The median day is used up: ${Math.round(r.share * 100)}% of it (${distText(inst, r.used)}) has traded` : `${Math.round(r.share * 100)}% of a normal day's range has traded. Half of all days go further than a normal day, so this is not a limit` });

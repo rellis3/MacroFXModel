@@ -4,6 +4,7 @@
  * 30 minutes after them. It describes changes; it never says what they mean for direction. Mounted by terminalFeel.js only when the registry says the session may see
  * `panel.changed.since` (the owner always; a desk login only when switched on). SINCE [1h|4h|24h|last] on the command line opens it.
  */
+import { memFold, rememberFold } from './memFold.js';
 import { FIELDS, pickPoint, ranges, compare, rank, printedBetween, spanText, quietText } from '../sinceLastCore.js';
 
 const KEY = 'deskLastLook:v1';
@@ -25,11 +26,11 @@ export async function pointAt(ts, { latest = false, fetchJson = J } = {}) {
 }
 
 /** Everything the card needs for one range: the two points, the ranked items and the honest sentences. `rows` are Release Reaction rows (or []). */
-export async function build(range, now, { fetchJson = J, rows = [] } = {}) {
+export async function build(range, now, { fetchJson = J, rows = [], shut = false } = {}) {
   const [A, B] = await Promise.all([pointAt(range.from, { fetchJson }), pointAt(now, { latest: true, fetchJson })]);
   if (!A || !B) return { ok: false, why: 'No saved snapshots were found for that span. The record only begins on 14 Nov 2026.' };
   if (A.point.ts >= B.point.ts) return { ok: false, why: 'The saved record has no earlier point than the latest, so there is nothing to compare yet.' };
-  const printed = printedBetween(rows, A.point.ts, B.point.ts), all = compare(A.point, B.point, { printed, rows }), items = rank(all);
+  const printed = printedBetween(rows, A.point.ts, B.point.ts), all = compare(A.point, B.point, { printed, rows, shut }), /* a board the saver could not read is not a change in the markets: it sits under "smaller changes" */ items = rank(all.filter(x => !/^The latest saved snapshot has no /.test(x.title ?? '')));
   let span = null;
   try { const j = await fetchJson(q(A.point.ts, B.point.ts, Math.max(5, Math.round((B.point.ts - A.point.ts) / 60e3 / 40)), ['stress'])); span = (j.points ?? []).length; } catch { /* the count is optional */ }
   return { ok: true, a: A.point, b: B.point, early: A.early, items, cut: all.length - items.length, rest: [...all].filter(x => !items.includes(x)).sort((x, y) => y.weight - x.weight), span: spanText(A.point, B.point, A.early, span ?? 2), quiet: items.length ? '' : quietText(A.point, B.point) };
@@ -41,8 +42,9 @@ export function cardHtml(state) {
   const body = state.loading ? '<p class="muted">Comparing the saved snapshots…</p>' : state.error ? `<p class="muted">${esc(state.error)}</p>`
     : !state.res ? '' : !state.res.ok ? `<p class="muted">${esc(state.res.why)}</p>`
       : `${state.res.items.length ? `<ul class="sl-list">${state.res.items.map(list).join('')}</ul>${state.res.cut ? (state.res.rest?.length ? `<details class="sl-rest"><summary class="sl-span" style="cursor:pointer">${state.res.cut} smaller change${state.res.cut === 1 ? '' : 's'}: show${state.res.cut === 1 ? ' it' : ' them'}</summary><ul class="sl-list">${state.res.rest.map(list).join('')}</ul></details>` : `<p class="sl-span">${state.res.cut} smaller change${state.res.cut === 1 ? '' : 's'} not listed.</p>`) : ''}` : `<p class="muted">${esc(state.res.quiet)}</p>`}<p class="sl-span">${esc(state.res.span)}</p>`;
-  return `<div class="card glow sl-card" data-sl-card data-noexport data-surface="panel.changed.since"><div class="tt-head"><span class="lbl">Since you last looked</span><h2 style="flex-basis:100%">What has changed on this site since then: currencies, the lean, stress and releases. For today's biggest market moves, see the top of this page</h2></div>
-<div class="sl-pills" role="group" aria-label="Compare with">${pills}</div>${body}<p class="tt-note">Description of changes between saved snapshots of the terminal, not a signal: none of these changes has a validated meaning for direction. Releases show the size of the move in the 30 minutes after them, against the typical size for that kind.</p></div>`;
+  const its = state.res?.ok ? state.res.items : null, lab = (state.ranges ?? []).find(r => r.id === state.range)?.label ?? '', pre = state.loading ? 'comparing' : its ? `${its.length || 'no'} change${its.length === 1 ? '' : 's'}, ${lab.toLowerCase()}${its[0] ? `. First: ${its[0].title}` : ''}` : 'the last hour, four hours or day';
+  return `<div class="sl-card" data-sl-card data-noexport data-surface="panel.changed.since" style="margin-top:14px">${memFold({ id: 'changed.since', title: 'Since you last looked', preview: esc(pre), body: `<div class="card glow"><div class="tt-head"><span class="lbl">Since you last looked</span><h2 style="flex-basis:100%">Currencies, stress and releases</h2></div>
+<div class="sl-pills" role="group" aria-label="Compare with">${pills}</div>${body}<p class="tt-note">Description of changes between saved snapshots of the terminal, not a signal: none of these changes has a validated meaning for direction. Releases show the size of the move in the 30 minutes after them, against the typical size for that kind.</p></div>` })}</div>`;
 }
 
 // In a past view (the time machine) "now" is the moment on screen: the card compared the live record while 28 Dec was being viewed (2026-12-29).
@@ -52,7 +54,9 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
   if (doc.body.dataset) doc.body.dataset.slMounted = '1';
   // the morning range starts at the book's own publication time (the page sets deskBookAt once the desk run has loaded)
   const bookAt = () => { const v = Date.parse(win.deskBookAt?.() ?? ''); return Number.isFinite(v) ? v : null; };
-  const lastLook = readLastLook(store), st = { ranges: ranges(now(), lastLook, bookAt()), range: null, res: null, loading: false, error: null }; st.range = st.ranges[0].id;
+  const lastLook = readLastLook(store), st = { ranges: ranges(now(), lastLook, bookAt()), range: null, res: null, loading: false, error: null }; // a shut market has nothing in its last hour: open on the day
+  const first = () => (win.deskStoryInputs?.()?.live?.open === false && st.ranges.some(r => r.id === '24h') ? '24h' : st.ranges[0].id);
+  st.range = first();
   const stamp = () => writeLastLook(now(), store);
   win.addEventListener?.('pagehide', stamp); doc.addEventListener?.('visibilitychange', () => { if (doc.visibilityState === 'hidden') stamp(); });
   let rows = null;
@@ -63,25 +67,27 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
     st.range = id; st.loading = !quiet; st.error = null; if (!quiet) paint();
     try {
       if (!rows) rows = (await fetchJson('/api/release-layer1').catch(() => ({ rows: [] }))).rows ?? [];
-      st.res = await build(st.ranges.find(r => r.id === id) ?? st.ranges[0], now(), { fetchJson, rows });
+      st.res = await build(st.ranges.find(r => r.id === id) ?? st.ranges[0], now(), { fetchJson, rows, shut: win.deskStoryInputs?.()?.live?.open === false });
     } catch (e) { st.error = `The comparison could not be made: ${e.message}`; }
     st.loading = false; paint();
   }
   function decorate() {
     const root = doc.getElementById('changed'); if (!root || root.hidden || root.querySelector('[data-sl-card]')) return;
     if (!st.res) { const r = ranges(now(), lastLook, bookAt()); if (r.some(x => x.id === st.range)) st.ranges = r; }
-    root.insertAdjacentHTML('afterbegin', cardHtml({ ...st, loading: !st.res && !st.error }));
-    if (!st.res && !st.error && !st.loading) run(st.range);
+    // under the plain list of what is new in the markets: snapshots of the site come second (31 Dec 2026)
+    const top = root.querySelector('[data-week-line]') ?? root.querySelector('[data-new-since]'), html = cardHtml({ ...st, loading: !st.res && !st.error });
+    if (top) top.insertAdjacentHTML('afterend', html); else root.insertAdjacentHTML('afterbegin', html);
+    if (!st.res && !st.error && !st.loading) { st.range = first(); run(st.range); }
   }
   let sched = false; const schedule = () => { if (!sched) { sched = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(() => { sched = false; decorate(); }); } };
   const root0 = doc.getElementById('changed'), obs = win.MutationObserver ? new win.MutationObserver(schedule) : null; obs?.observe?.(root0 ?? doc.body, { childList: true, attributes: !!root0, attributeFilter: ['hidden'] });
   const onClick = e => { const b = e.target.closest?.('[data-sl-r]'); if (b) run(b.dataset.slR); };
-  win.addEventListener?.('deskasof', () => { st.res = null; st.error = null; st.ranges = ranges(now(), lastLook, bookAt()); st.range = st.ranges[0].id; doc.querySelector('[data-sl-card]')?.remove(); schedule(); });
+  win.addEventListener?.('deskasof', () => { st.res = null; st.error = null; st.ranges = ranges(now(), lastLook, bookAt()); st.range = first(); doc.querySelector('[data-sl-card]')?.remove(); schedule(); });
   doc.addEventListener('click', onClick);
   decorate();
   // read again every five minutes while the tab is on screen: the card kept the comparison made when the page was opened (2026-12-30)
   const again = win.setInterval?.(() => { const root = doc.getElementById('changed'); if (root && !root.hidden && doc.visibilityState !== 'hidden' && st.res && !st.loading && !root.querySelector('.sl-rest[open]')) run(st.range, true); }, 5 * 60e3);
   again?.unref?.();
-  win.deskSince = { open: (range = null) => { const id = range && st.ranges.some(r => r.id === range) ? range : st.range; doc.querySelector('button[data-t="changed"]')?.click?.(); win.setTimeout?.(() => run(id), 500); return true; }, ranges: () => st.ranges.map(r => r.id) };
+  win.deskSince = { open: (range = null) => { const id = range && st.ranges.some(r => r.id === range) ? range : st.range; doc.querySelector('button[data-t="changed"]')?.click?.(); try { rememberFold('changed.since', true, store); } catch { /* a private window */ } win.setTimeout?.(() => run(id), 500); return true; }, ranges: () => st.ranges.map(r => r.id) };
   return { decorate, run, destroy() { win.clearInterval?.(again); obs?.disconnect?.(); doc.removeEventListener('click', onClick); doc.querySelectorAll('[data-sl-card]').forEach(c => c.remove()); delete win.deskSince; delete doc.body.dataset?.slMounted; } };
 }

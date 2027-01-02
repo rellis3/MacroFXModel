@@ -15,6 +15,8 @@ function until(ms, now) {
   return m < 90 ? `in ${m} min` : m < 48 * 60 ? `in ${Math.round(m / 60)} h` : `in ${Math.round(m / 1440)} days`;
 }
 
+/** The core's pricing phrase in plain words (the phrase itself is read by js/core/statePolicy.js, so it is only reworded here): "live: 40% of a 25bp hike priced" -> "about a 40% chance of a quarter-point rise". */
+export const pricedPlain = t => { const m = /(\d+)% of (?:a )?25bp(?: (hike|cut))?/.exec(String(t ?? '')), w = m && (m[2] ?? /to (hike|cut)/.exec(t)?.[1]); if (!w) return t; const v = w === 'hike' ? 'rise' : 'cut'; return +m[1] < 10 ? 'no change expected' : +m[1] >= 90 && +m[1] <= 125 ? `a quarter-point ${v} fully priced` : +m[1] > 125 ? `more than one quarter-point ${v} expected` : `about ${/^(8|11|18)/.test(m[1]) && m[1] !== '100' && m[1] !== '1' ? 'an' : 'a'} ${m[1]}% chance of a quarter-point ${v}`; };
 export const CSS = `.dc-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
 .dc{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:var(--bg1);display:flex;flex-direction:column;gap:7px;min-width:0}
 .dc.done{border-style:dashed}
@@ -30,7 +32,7 @@ export const CSS = `.dc-wrap{display:grid;grid-template-columns:repeat(auto-fill
 .dc-next .ch a{color:var(--pur2)}`;
 
 function sizeHtml(size, note) {
-  if (!size?.length) return `<span class="muted">${E(note ?? 'no options read and no release history held')}</span>`;
+  if (!size?.length) return `<span class="muted">${E(note ?? 'no options price and no full-day history held for it')}</span>`;
   return `<span class="dc-mk">${size.map(s => `<span title="${E([s.tenor ? `${s.tenor} ATM options` : '', s.quiet != null ? `a quiet day ±${pc(s.quiet)}` : '', s.past ? `past decisions: median session ${pc(s.past.med)}, 80th pct ${pc(s.past.p80)}, n ${s.past.n}` : 'no past decisions held'].filter(Boolean).join('; '))}">${E(s.label)} <b class="mono">${s.implied != null ? `±${pc(s.implied)}` : '–'}</b>${s.vsQuiet != null ? ` <span class="muted">${s.vsQuiet.toFixed(1)}× a quiet day</span>` : ''}${s.past ? ` <span class="muted">· past ${pc(s.past.med)} (n ${s.past.n})</span>` : ''}</span>`).join('')}</span>`;
 }
 const leanHtml = l => (l.short ? `<div class="dc-lean" title="${E(l.text)}"><span class="tag muted">TESTED LEAN</span>${E(l.short)} <span class="muted mono" style="font-size:10px">${E(l.id)}</span></div>`
@@ -66,11 +68,15 @@ export function nextDecisions(rows, now, n = 3) {
 export function bankPriced(cbp, n) {
   const day = new Date(n.ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), m = cbp?.data?.banks?.[n.ccy]?.meetings?.find(x => Math.abs(Date.parse(x.date) - Date.parse(day)) <= 864e5); return meetingRead(m, n.ccy)?.priced ?? null;
 }
+/** 26.6bp -> "0.27 points up priced". */
+export const pointsSay = bp => (Math.abs(bp) < 1 ? 'nothing priced' : `${(Math.abs(bp) / 100).toFixed(2)} points ${bp > 0 ? 'up' : 'down'} priced`);
+/** The bank's rate now and the size priced for that meeting, from the same store. */
+export function bankSize(cbp, n) { const b = cbp?.data?.banks?.[n.ccy], day = new Date(n.ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), m = b?.meetings?.find(x => Math.abs(Date.parse(x.date) - Date.parse(day)) <= 864e5); return { rate: fin(b?.policy) ? b.policy : null, bp: fin(m?.stepBp) ? m.stepBp : null }; }
 const RATES_LINK = '<a href="#macro/policy" data-dc-rates title="Rates, Rates and central banks: every bank meeting by meeting">priced paths on Rates \u203a</a>';
 export function nextChipsHtml(next, now) {
   const dn = ms => Date.parse(new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' })), days = ms => Math.max(0, Math.round((dn(ms) - dn(now)) / 864e5));   // calendar days, as the Rates page counts them
   return `<div class="card dc-next" data-surface="panel.cal.decisions"><div class="ch"><span class="lbl">Central-bank decisions</span><span class="muted">none in the next 10 days · the next meeting of each bank that has published one</span><span class="r">${RATES_LINK}</span></div>
-<div class="dc-nx">${next.map(n => `<a class="dc-nxc" href="#macro/policy" data-dc-rates title="Open Rates on the central banks. Priced from rate futures and swaps: a price, not a forecast"><b>${E(n.bank)}</b> <span class="mono">${E(dayOf(n.ms))}</span> <span class="muted">in ${days(n.ms)} day${days(n.ms) === 1 ? '' : 's'}</span>${n.priced ? `<span class="dc-nxp">${E(n.priced)}</span>` : ''}</a>`).join('')}</div>${next.some(n => !n.priced) ? '<p class="muted" style="font-size:12px;margin:8px 0 0">A chip with no pricing line: the calendar holds no priced figure for that meeting yet. Every bank\'s priced path, meeting by meeting, is on Rates.</p>' : ''}</div>`;
+<div class="dc-nx">${next.map(n => `<a class="dc-nxc" href="#macro/policy" data-dc-rates title="Open Rates on the central banks. Priced from rate futures and swaps: a price, not a forecast"><b>${E(n.bank)}</b> <span class="mono">${E(dayOf(n.ms))}</span> <span class="muted">in ${days(n.ms)} day${days(n.ms) === 1 ? '' : 's'}</span>${n.priced ? `<span class="dc-nxp">${E(pricedPlain(n.priced))}</span>` : ''}${fin(n.rate) ? `<span class="dc-nxp">rate now <b class="mono">${n.rate.toFixed(2)}%</b>${fin(n.bp) ? ` · ${E(pointsSay(n.bp))}` : ''}</span>` : ''}</a>`).join('')}</div>${next.some(n => !n.priced) ? '<p class="muted" style="font-size:12px;margin:8px 0 0">A chip with no pricing line: the calendar holds no priced figure for that meeting yet. Every bank\'s priced path, meeting by meeting, is on Rates.</p>' : ''}</div>`;
 }
 /** The panel: one line saying so, with the next dates (`next`), when there is nothing in the next ten days; without `next`, '' when there is nothing in the next ten days and nothing decided in the last 36 hours. */
 export function panelHtml(cards, now = Date.now(), { next = null, failed = false } = {}) {

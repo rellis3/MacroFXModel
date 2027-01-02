@@ -179,16 +179,15 @@ test('a stale or missing feed is said, never filled in', () => {
   assert.equal(bill.status, 'calendar-only'); assert.match(bill.notes[0], /bank-bill/);
   // a pull older than the last meeting says so
   const old = bankPricing(META.USD, { futures: { ...fut, asOf: '2026-10-20T06:30:00Z' }, policy: FIX.policy.USD, calendar: CALS.USD, now: NOW });
-  assert.ok(old.notes.some(n => /predates the Fed meeting of 2026-10-28/.test(n)));
+  assert.ok(old.notes.some(n => /predate the Fed meeting of 2026-10-28/.test(n)));
   assert.match(ageChip(old.source), /rate futures · 40\.7 days old/); assert.match(ageChip(old.source), /chip dn/);
   assert.match(ageChip({ laptop: true, ageH: 20, asOf: "x" }), /rate futures · 20h old/);
   assert.match(ageChip({ laptop: true, ageH: 60, asOf: 'x' }), /chip gold/);
 });
 
-test('the panel: the strip for all eight, one folded table per bank, the age chip and the desk bias as context', () => {
+test('the panel: the strip for all eight, one folded table per bank, the age chip', () => {
   const P = buildPricing({ futures: stripFromExpectations(FIX.cbx), boe: FIX.boe, policy: FIX.policy, calendars: CALS, now: NOW });
-  const call = c => ({ USD: { dir: 1, bias: 1 }, EUR: { dir: -1, bias: -2 }, JPY: { dir: 0, bias: 0 } }[c] ?? null);
-  const h = panelHtml(P, { call, now: NOW });
+  const h = panelHtml(P, { now: NOW });
   assert.equal((h.match(/class="cbp-cell"/g) ?? []).length, 8);
   assert.equal((h.match(/<details class="cbp-bank"/g) ?? []).length, 8);
   assert.ok(!/<details class="cbp-bank"[^>]* open/.test(h), 'every bank table starts folded');
@@ -198,7 +197,8 @@ test('the panel: the strip for all eight, one folded table per bank, the age chi
   assert.match(h, /rate futures · 1\.7 days old/); 
   // 2026-12-29: a dated official curve gives its date and its age in trading days, the site's one unit
   assert.match(h, /official · curve of \d+ \w{3} · \d+ trading days? old/);
-  assert.match(h, /desk: long \+1/); assert.match(h, /desk: short −2/); assert.match(h, /desk: flat/); assert.match(h, /desk: no call/);
+  // 2027-01-02 (panel review): no long or short label beside a description of pricing; 3 and 6 months stand under the year
+  assert.doesNotMatch(h, /desk: (long|short|flat|no call)/); assert.match(h, /3m [+−]?\d+bp · 6m [+−]?\d+bp/); assert.match(deskChip({ dir: 1, bias: 1 }), /desk: long \+1/); assert.match(deskChip({ dir: -1, bias: -2 }), /desk: short −2/); assert.match(deskChip({ dir: 0, bias: 0 }), /desk: flat/);
   assert.match(stripHtml(P), /no pricing/, 'the RBNZ cell says so');
   assert.equal(panelHtml(null), ''); assert.match(panelHtml({ ok: false, error: 'x' }), /not available: x/);
   assert.match(deskChip(null), /no call/);
@@ -217,4 +217,12 @@ test('single voice: the summary row\'s 12-month path is the panel\'s number (BoE
   const nzd = r.find(x => x.ccy === 'NZD');
   assert.equal(nzd.m12, null); assert.equal(nzd.m12Source, null);
   assert.match(summaryHtml(r), /title="meeting by meeting, by the 2027-11-04 meeting \(Bank of England OIS curve/);
+});
+
+test('a Bank of England curve more than four trading days old gives way to a newer futures price, and never to nothing (1 Jan 2027)', () => {
+  const fut = stripFromExpectations(FIX.cbx);
+  const src = (boe, futures) => bankPricing(META.GBP, { boe, futures, policy: FIX.policy.GBP, calendar: CALS.GBP, now: NOW }).source?.label;
+  assert.ok(fut.banks.GBP.rungs.length, 'the pull holds the SONIA strip'); const old = { ...FIX.boe, asOf: '2026-10-01' };
+  assert.match(src(FIX.boe, fut), /OIS curve/); assert.match(src(old, fut), /SONIA/); assert.doesNotMatch(src(old, fut), /OIS curve/);
+  assert.match(src(old, null), /OIS curve/); assert.match(src(old, { ...fut, asOf: '2026-09-20T06:30:00Z' }), /OIS curve/);
 });

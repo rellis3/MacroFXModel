@@ -100,9 +100,11 @@ export function buildEcoGrid(inputs = {}, { now, back = 4, ahead = 8, asOf = {} 
 }
 
 // ── the view's pure half: filters ──
+/** Measured, over ten past releases or more, to move its currency at least twice as far as the same half hour on an ordinary day (ADP: rated medium, 2.1 times). */
+export const bigHome = r => { const h = r?.home, m = h?.all?.m30?.[0]; return h?.all?.n >= 10 && m > 0 && h.ord30 > 0 && m >= 2 * h.ord30; };
 /** Rows passing the filters { countries: Set|null, impacts: Set|null, status: 'all'|'released'|'upcoming' }. 'released' includes past rows still awaiting their actual. */
 export function filterEco(rows = [], { countries = null, impacts = null, status = 'all' } = {}) {
-  return (rows ?? []).filter(r => (!countries?.size || countries.has(r.country)) && (!impacts?.size || impacts.has(r.impact ?? 'low'))
+  return (rows ?? []).filter(r => (!countries?.size || countries.has(r.country)) && (!impacts?.size || impacts.has(r.impact ?? 'low') || (impacts.has('high') && bigHome(r)))
     && (status === 'all' || (status === 'upcoming' ? r.status === 'upcoming' : r.status !== 'upcoming')));
 }
 /** Parsed number of a calendar value, for sorting and tests. */

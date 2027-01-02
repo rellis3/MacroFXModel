@@ -12,3 +12,13 @@ test('currencies that move as one are named as one bet; a broken usual link is n
   assert.doesNotMatch(w + togetherHtml(t), /undefined|NaN|\bbuy\b|\bsell\b/i);
 });
 test('nothing is said from a missing, or an old, panel', () => { assert.equal(together(null), null); assert.equal(together(resp, now + 9 * 864e5), null); assert.equal(togetherLine(null), ''); assert.equal(togetherHtml(null), ''); });
+test('a link that shows over 60 days but not over the last 20 is named as gone, comes first, and no longer counts as held', async () => {
+  const { changedLine, linksPicture } = await import('./togetherCore.js'), l = (t2, w, now, state = 'holding') => ({ t: t2, how: 'a reason', s: 1, r: w[60], w, now, state, strength: 'clearly' });
+  const t = { asOf: '2026-12-31', group: [], alone: null, links: [l('oil and the Canadian dollar', { 20: 0.5, 60: 0.5, 250: 0.5 }, 'same'), l('US yields and USD/JPY', { 20: 0.09, 60: 0.6, 250: 0.36 }, 'gone')] };
+  assert.equal(changedLine(t), 'What has changed: the link between US yields and USD/JPY has gone in the last 20 days. The other one is as usual.'); const h = linksPicture(t); assert.ok(h.indexOf('US yields') < h.indexOf('Oil and')); assert.match(h, /\+0\.09 \u00b7 \+0\.60 \u00b7 \+0\.36/); assert.doesNotMatch(h, /undefined|NaN/);
+  assert.match(togetherLine(t), /in the last 20 days one has not: US yields and USD\/JPY/); assert.equal(togetherLine(t, { noLinks: true }), '');
+});
+test('a shock day inside the last 20 is marked on its links, with the figure without it', () => {
+  const day = days.at(-3), c = { ...C, XCUUSD: C.XCUUSD.map((v, i) => (i >= n - 3 ? v * 1.095 : v)) }, t = together({ ...resp, panel: { ...resp.panel, closes: c } }, now, { COPPER: [{ market: 'COPPER', date: day, move: 9.5, z: 6, unit: 'pct', cause: { title: 'x', short: 'a US import tax on copper' } }] }), k = t.links.find(l => l.a === 'COPPER');
+  assert.equal(k.shock.date, day); assert.ok(Number.isFinite(k.shock.without[20]) && k.shock.without[20] !== k.w[20]); assert.equal(t.links.find(l => l.a === 'GOLD').shock, null);
+});

@@ -97,7 +97,7 @@ test('a wall outside the implied move is called out of reach in the tile\'s own 
   const spx = { spot: 7431.1, expiry: 'EWZ6', dte: 3, callWall: 7446.3, putWall: 6446.3, expectedMove: { move: 81.8, pct: 1.1, upper: 7496.5, lower: 7333, dte: 3.6 } };
   const [far, walls] = readCards(spx, { id: 'SPX500' });
   assert.equal(walls.q, 'Are the walls in reach');
-  assert.equal(walls.words, 'Put wall -13.25%, further than the move options price; call wall +0.20%, inside the move options price. From the main expiry, 3 days away.');
+  assert.equal(walls.words, 'Put wall -13.25%, further than the move options price; call wall +0.20%, inside the move options price. From the main expiry, 3 days away. Measured from the price when the book was read this morning; the words at the top use the price now.');
   assert.match(readCards({ ...spx, putWall: 7400 }, { id: 'SPX500' })[1].words, /^Put wall -0\.42%, call wall \+0\.20%: both inside the ±1\.10% move options price\./);
   assert.match(readCards({ ...spx, callWall: 8000 }, { id: 'SPX500' })[1].words, /both further than the ±1\.10% move options price\./);
   // one day count on the tab: the implied move is to the main expiry, whose days are the core's (it read "over 3.6d" beside "3d")
@@ -110,4 +110,12 @@ test('no gamma read says why and for which book; one expiry is singular; no inte
   assert.match(c[2].words, /^No gamma read: only 40 contracts are open.*too few for a reading\. CME book: 24 Dec settlement, captured 28 Dec 06:45; price read 28 Dec 23:23 London\.$/);
   assert.match(c[4].words, /40 calls over 1 expiry\./);
   assert.doesNotMatch(readHtml(c), /OI Lab/);
+});
+
+test('each card opens on its answer in words; the figures are one press below', () => {
+  const c = readCards(BOOK, { id: 'NQ' }), html = readHtml(c);
+  assert.equal(c[0].answer, 'About 1.7% either way'); assert.match(c[2].plain, /would turn short below 27600\.0/); assert.equal(c[4].answer, 'More calls than puts'); assert.match(c[4].plain, /^1\.2 calls for every put\./);
+  assert.equal(c[1].answer, 'Both are in reach'); assert.equal(c[5].answer, 'Protection against a rise');
+  assert.ok(html.indexOf('The figures behind the six answers') > html.indexOf('Protection against a rise')); assert.match(html, /\+1\.40/);
+  for (const x of c) assert.doesNotMatch(`${x.answer} ${x.plain}`, /undefined|NaN|\bbuy\b|\bsell\b/);
 });

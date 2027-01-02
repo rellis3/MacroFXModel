@@ -18,4 +18,6 @@ if not defined R2_ACCESS_KEY set R2RUN=call railway run
 %R2RUN% "%PY%" capture.py %* >> "%LOGFILE%" 2>&1
 set RC=%ERRORLEVEL%
 echo [%date% %time%] exit %RC% >> "%LOGFILE%"
+REM A second look for yesterday's open interest when the exchange was late this morning (oi_recon\late_book.py). Its own hidden process, so it never holds up or fails this capture.
+if exist "..\..\oi_recon\run_late.bat" start "" wscript.exe //B //Nologo "%~dp0..\run_hidden.vbs" "%~dp0..\..\oi_recon\run_late.bat"
 endlocal & exit /b %RC%

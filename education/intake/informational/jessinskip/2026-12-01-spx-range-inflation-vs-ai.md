@@ -35,7 +35,7 @@ instead of a cut, and the Nasdaq fell 4%.
 ## Calls to score
 | Made | Call | Check by | Result |
 |---|---|---|---|
-| ~2026-11-11 | S&P 500 holds 7,300–7,620 until AI earnings continue and Hormuz is resolved (inflation expectations and yields down) | 2027-01-31: first daily close outside the range, and which side | open |
+| ~2026-11-11 | S&P 500 holds 7,300–7,620 until AI earnings continue and Hormuz is resolved (inflation expectations and yields down) | 2027-01-31: first daily close outside the range, and which side | **FAILED, downside** (scored 2027-01-01): first close outside was 7,176 on 2026-11-19, then 6,910 on 11-20. It had held for the five sessions after 11 Nov |
 
 ## What we could learn
 Nothing for method. The useful part is the **conditional sign**: the same data surprise moves equities opposite ways

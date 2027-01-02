@@ -18,6 +18,7 @@
  * the index range lines). Direction is not claimed anywhere: it is how much a market is expected to move, not which way. The Daily Read's own
  * forward record is small and is shown with its interval, never as a rule.
  */
+import { realisedVol } from './terminal/goldCore.js';
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const r1 = v => (fin(v) ? Math.round(+v * 10) / 10 : null);
 const r2 = v => (fin(v) ? Math.round(+v * 100) / 100 : null);
@@ -53,11 +54,13 @@ export function lastScored(days) {
 }
 
 /** The clock for one market: live range used so far, or the last completed session's, or nothing. */
-export function clockFor(sym, { live, scored }) {
+export function clockFor(sym, { live, scored, ru = null }) {
   const lr = live?.state?.range?.rows?.find(r => r.name === sym);
   const open = live && live.closed === false;
   if (open && lr && fin(lr.used)) return { mode: 'live', used: r2(lr.used), hours: lr.hours ?? null, pace: lr.pace ?? null, state: lr.state ?? null };
   if (open && lr) return { mode: 'live', used: null, hours: lr.hours ?? null, pace: null, state: lr.state ?? 'early' };
+  // shut: the core's own figure for the last session (one definition, the QLIKE lines). The scored day divides by the older fitted line: 175% on the dials where every other page said 147% (1 Jan 2027)
+  const core = ru?.markets?.[sym]; if (fin(core?.used)) return { mode: 'last', used: r2(core.used), date: core.forecastDate ?? scored?.date ?? null, hit: scored?.score.rows.find(r => r.sym === sym)?.hit ?? null };
   if (scored) {
     const sc = scored.score.rows.find(r => r.sym === sym), st = scored.setup.rows.find(r => r.sym === sym), p50 = st?.lines?.hl_p50;
     if (sc && fin(sc.hl) && fin(p50) && p50 > 0) return { mode: 'last', used: r2(sc.hl / p50), date: scored.date, hit: sc.hit ?? null };
@@ -84,7 +87,13 @@ export function siteLines(sym, date, vf) {
   const d = vf?.data, i = d?.sessionDate && d.sessionDate === date ? d.instruments?.[sym] ?? d.instruments?.[VF_NAME[sym]] : null, f = i?.range_line?.id === 'chosen' ? i.range_line.flat : null;
   return f && fin(f.hl_p50) && f.hl_p50 > 0 ? { p50: r2(f.hl_p50), p75: r2(f.hl_p75), p90: r2(f.hl_p90), k75: r2(f.hl_p75 / f.hl_p50), k90: r2(f.hl_p90 / f.hl_p50), line: i.range_line.words } : null;
 }
-export function buildVolClock({ dailyRead = null, intel = null, live = null, vf = null, now = Date.now() } = {}) {
+/** What each market has really moved at, a year's rate over its last 20 finished sessions: the Gold board's own sum (goldCore.js realisedVol), on the correlation panel's daily closes.
+ *  Until 2 Jan 2027 the table's "IV over realised" divided by the forecaster's yearly vol, so gold read 6% below "realised" here and 1.18 times above it on Insight. */
+const PANEL = { GOLD: 'XAUUSD', SILVER: 'XAGUSD', PLATINUM: 'XPTUSD', COPPER: 'XCUUSD', WTI: 'WTICO_USD', BRENT: 'BCO_USD', NQ: 'NAS100_USD', SPX500: 'SPX500_USD', SPX: 'SPX500_USD', US30: 'US30_USD', DOW: 'US30_USD', US2000: 'US2000_USD' };
+export function realisedOf(panel, sym) {
+  const c = panel?.closes?.[PANEL[sym] ?? sym]; if (!Array.isArray(c)) return null; const n = panel.partDay && panel.dates?.at(-1) === panel.partDay ? c.slice(0, -1) : c, v = realisedVol(n, 20); return v > 0 ? { v: r1(v), to: panel.to ?? panel.dates?.at(-1) ?? null } : null;
+}
+export function buildVolClock({ dailyRead = null, intel = null, live = null, vf = null, ru = null, panel = null, now = Date.now() } = {}) {
   const sp = latestSetup(dailyRead?.days), scored = lastScored(dailyRead?.days);
   const inst = intel?.instruments ?? {};
   if (!sp && !Object.keys(inst).length) return { ok: false, error: 'neither the Daily Read nor the vol intelligence has been built yet' };
@@ -94,13 +103,13 @@ export function buildVolClock({ dailyRead = null, intel = null, live = null, vf 
       sym: r.sym, cls: inst[r.sym]?.assetClass ?? null, iv: r2(r.iv), sigma: r2(r.sigma), ratio: r3(r.ratio), tag: r.tag ?? null, edges: Array.isArray(r.edges) ? r.edges.map(r3) : null,
       ivrv: r2(r.ivrv), ivSource: r.ivSource ?? null, provisional: r.provisional ?? null, event: r.event ?? null, eventMult: r2(r.eventMult),
       lines: siteLines(r.sym, sp?.date, vf) ?? (fin(p50) && p50 > 0 ? { p50: r2(p50), p75: r2(L.hl_p75), p90: r2(L.hl_p90), k75: r2(L.hl_p75 / p50), k90: r2(L.hl_p90 / p50) } : null),
-      clock: clockFor(r.sym, { live, scored }),
+      clock: clockFor(r.sym, { live, scored, ru }),
     };
   });
   const rank = Object.entries(inst).map(([name, v]) => {
-    const t = tiles.find(x => x.sym === name);
+    const t = tiles.find(x => x.sym === name), rv = realisedOf(panel, name);
     return { name, cls: v.assetClass ?? null, volPct: fin(v.vol_pct) ? v.vol_pct : null, volAnnual: r1(v.vol_annual), vov: v.vol_vov_label ?? null,
-      ivShape: v.iv_term_structure?.shape ?? null, ivFront: r1(v.iv_term_structure?.front?.iv), vrpPct: r1(v.vrp?.premium_pct), ratio: t?.ratio ?? null, tag: t?.tag ?? null, edges: t?.edges ?? null };
+      ivShape: v.iv_term_structure?.shape ?? null, ivFront: r1(v.iv_term_structure?.front?.iv), vrpPct: r1(v.vrp?.premium_pct), rv20: rv?.v ?? null, rvTo: rv?.to ?? null, ivRv: t && rv ? r2(t.iv / rv.v) : null, ratio: t?.ratio ?? null, tag: t?.tag ?? null, edges: t?.edges ?? null };
   });
   return {
     ok: true, builtAt: new Date(now).toISOString(),

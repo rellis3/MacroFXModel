@@ -5,7 +5,8 @@
 //
 // A PREVIEW feature (registry id tab.monitor): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
 import { monitorSayHtml } from './tabsPlain.js';
-import { STARTERS, VIEW_COLUMNS as COLUMNS, TRADE_COLUMNS, IMPACTS, buildRows, sortRows, fmtPrice, fmtPct, fmtU, rowsToTable, callText, sizeText, entryText, invalText } from './monitorCore.js';
+import { dayWords, lastDay } from './shutDay.js';
+import { withSession, STARTERS, VIEW_COLUMNS, TRADE_COLUMNS, IMPACTS, buildRows, sortRows, fmtPrice, fmtPct, fmtU, rowsToTable, callText, sizeText, entryText, invalText } from './monitorCore.js';
 import { createMonitorState, FAV_MONITOR } from './monitorState.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { TAGS } from '../volClockCore.js';
@@ -15,11 +16,15 @@ import { oldForecast } from './forecastRecord.js';
 import { distText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
 import { sparkSvg } from './liveLayer.js';
+import { leansOn } from './leansOff.js';
 import { memFold } from './memFold.js';
 import { clockState } from '../marketClock.js';
 import { tagWords } from '../core/rangeLine.js';   // which daily range line a figure is on ('' while the switch is off)
+const cols = () => VIEW_COLUMNS.filter(c => c.id !== 'call' || leansOn());   // the call is in Record (owner, 2027-01-01)
 
 export const REFRESH_MS = 60_000;
+/** The US 2-year yield's own move on the day the prices are from, or null: the usual cause behind a list of dollar pairs that all moved one way. */
+const usYield = win => { const i = win.deskStoryInputs?.(), r = (i?.monitor?.sections ?? []).flatMap(s => s.rows ?? []).find(x => x.id === 'USD2y'); return r?.ok && !r.stale && r.asOf === i?.live?.date && Number.isFinite(r.d1) ? r.d1 : null; };
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // green or red only for a move the row prints: "0.00%" has no colour
 const toneOf = v => (v >= 0.005 ? 'up' : v <= -0.005 ? 'dn' : '');
@@ -99,31 +104,37 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
   };
   function drawTable() {
     const rs = rows();
-    const th = COLUMNS.map(c => `<th scope="col" class="${c.align}" aria-sort="${sortCol === c.id ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="mon-sort" data-sort="${c.id}" title="${esc(c.help)}">${esc(c.label)}${sortCol === c.id ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
+    const th = cols().map(c => `<th scope="col" class="${c.align}" aria-sort="${sortCol === c.id ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="mon-sort" data-sort="${c.id}" title="${esc(c.help)}">${esc(c.label)}${sortCol === c.id ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
     const ctl = r => `<td class="mon-ctl"><button type="button" class="mon-x" data-up="${esc(r.inst)}" aria-label="Move ${esc(r.inst)} up" title="Move up">↑</button><button type="button" class="mon-x" data-dn="${esc(r.inst)}" aria-label="Move ${esc(r.inst)} down" title="Move down">↓</button><button type="button" class="mon-x" data-rm="${esc(r.inst)}" aria-label="Remove ${esc(r.inst)}" title="Remove">✕</button></td>`;
-    table.innerHTML = `<thead><tr>${th}<th class="mon-ctl" scope="col"><span class="sr">Move or remove</span></th></tr></thead><tbody>${rs.length ? rs.map(r => `<tr tabindex="0" data-inst="${esc(r.inst)}" aria-selected="${r.inst === selInst}">${COLUMNS.map(c => cell(r, c.id)).join('')}${ctl(r)}</tr>`).join('') : `<tr><td colspan="${COLUMNS.length + 1}" class="muted">Nothing here yet: add a market above.</td></tr>`}</tbody>`;
-    const sayEl = $('#mon-say'), sayT = monitorSayHtml(rs.map(r => r.inst), win.liveLayer?.payload?.()?.markets ?? data.live); if (sayEl && sayEl.innerHTML !== sayT) sayEl.innerHTML = sayT;
+    table.innerHTML = `<thead><tr>${th}<th class="mon-ctl" scope="col"><span class="sr">Move or remove</span></th></tr></thead><tbody>${rs.length ? rs.map(r => `<tr tabindex="0" data-inst="${esc(r.inst)}" aria-selected="${r.inst === selInst}">${cols().map(c => cell(r, c.id)).join('')}${ctl(r)}</tr>`).join('') : `<tr><td colspan="${cols().length + 1}" class="muted">Nothing here yet: add a market above.</td></tr>`}</tbody>`;
+    const sayEl = $('#mon-say'), sayT = dayWords(monitorSayHtml(rs.map(r => r.inst), win.liveLayer?.payload?.()?.markets ?? data.live, usYield(win)), win.liveLayer?.payload?.() ?? null); if (sayEl && sayEl.innerHTML !== sayT) sayEl.innerHTML = sayT;
     drawLevels(rs);
     drawTrade(rs);
     stampEl.textContent = data.at ? `${clockState(now()).open ? 'updated' : 'market shut · as at'} ${hm(data.at)} London` : 'loading…';
   }
   // where price stands today: the nearest level each side (the same merged list, and the same words, as the market's Pair page), yesterday's range and the
   // three sessions, all from the live read the page already holds (2026-12-29)
+  // the days by name: on a Friday holiday "yesterday's range" was Wednesday's (panel review, 1 Jan 2027)
+  const wday = d => (/^\d{4}-\d{2}-\d{2}$/.test(d ?? '') ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }) : '');
   const LVX = { px: v => fmtPrice(v), one: (inst, r, last, side, wait) => (r ? `<b class="mono">${fmtPrice(r.price)}</b> <span${r.labels.length > 1 ? ` title="Also at this price: ${esc(r.labels.slice(1).join(', '))}"` : ''}>${esc(plainLines(r.labels[0]))}${r.labels.length > 1 ? ` and ${r.labels.length - 1} more` : ''}</span> <span class="muted mono">${esc(distText(inst, r.price - last))}${r.traded ? ' · traded' : ''}</span>` : `<span class="muted">no level held ${side} the price${wait ? ': today\'s forecast lines come with the morning run' : ''}</span>`) };
   function drawLevels(rs) {
     const box = sec.querySelector('#mon-lv'); if (!box) return;
     const live = win.liveLayer?.payload?.()?.markets ?? data.live ?? {}, cards = win.deskCardsAll?.() ?? {}, u = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
     const sess = s => (s && Number.isFinite(s.hiU) && Number.isFinite(s.loU) ? `<td class="n mono" title="high and low of the session, in u from today's open">${u(s.loU)} to ${u(s.hiU)}</td>` : '<td class="n muted">–</td>');
+    const payload = win.liveLayer?.payload?.() ?? null, shutDayOf = () => lastDay(payload, now()), today0 = shutDayOf() ?? 'Today', pd = wday(rs.map(r => live[r.inst]?.ref?.pdDate).filter(Boolean).sort().at(-1)) || 'Yesterday';
     const row = r => {
       const m = live[r.inst], lead = `<th scope="row" class="l"><b class="mono">${esc(r.inst)}</b></th>`;
       if (!m) return `<tr data-inst="${esc(r.inst)}">${lead}<td colspan="7" class="l muted">not in the live read</td></tr>`;
-      const card = win.deskQlike?.cardOf?.(r.inst, cards[r.inst] ?? null)?.card ?? cards[r.inst] ?? null, nl = nearestLevels(mergedLevels(card, m, optionLevels(r.inst)), m.last), y = m.ref, at = y && y.pdh > y.pdl ? (m.last - y.pdl) / (y.pdh - y.pdl) : null, wait = !!oldForecast(card?.levels, m, now());
+      const card = win.deskQlike?.cardOf?.(r.inst, cards[r.inst] ?? null)?.card ?? cards[r.inst] ?? null, own = shutDayOf(), pday = wday(m.ref?.pdDate), base = mergedLevels(card, m, optionLevels(r.inst)),
+        // while shut, the finished session's own high and low are the nearest levels of all, and were missing
+        lv = own ? withSession(base, m, own) : base,
+        name = x => x && { ...x, labels: x.labels.map(l => (pday ? String(l).replace(/\byesterday(['\u2019]s)/gi, `${pday}$1`) : l)) }, nl0 = nearestLevels(lv, m.last), nl = { above: name(nl0.above), below: name(nl0.below) }, y = m.ref, at = y && y.pdh > y.pdl ? (m.last - y.pdl) / (y.pdh - y.pdl) : null, wait = !!oldForecast(card?.levels, m, now());
       return `<tr data-inst="${esc(r.inst)}">${lead}<td class="l">${sparkSvg(m.path, m.open, 90, 22)}</td><td class="l mon-lvc">${LVX.one(r.inst, nl.above, m.last, 'above', wait)}</td><td class="l mon-lvc">${LVX.one(r.inst, nl.below, m.last, 'below', wait)}</td><td class="n mono"${y?.pdDate ? ` title="${esc(y.pdDate)}: low to high"` : ''}>${y ? `${fmtPrice(y.pdl)} – ${fmtPrice(y.pdh)}${at == null ? '' : at > 1 ? ' <span class="mon-tag">above it</span>' : at < 0 ? ' <span class="mon-tag">below it</span>' : ' <span class="mon-tag">inside</span>'}` : '–'}</td>${sess(m.sess?.asia)}${sess(m.sess?.london)}${sess(m.sess?.ny)}</tr>`;
     };
     const th = (l, t = '', c = 'l') => `<th class="${c}" scope="col"${t ? ` title="${esc(t)}"` : ''}>${l}</th>`;
-    const html = rs.length ? memFold({ id: 'monitor.levels', title: 'Levels and sessions today', open: true,
-      preview: 'the nearest level each side, yesterday\'s range and the three sessions',
-      body: `<div class="mon-wrap"><table class="mon-t mon-lv" aria-label="Levels and sessions today"><thead><tr>${th('Market')}${th('Today')}${th('Nearest above', 'Forecast lines, today\'s and yesterday\'s high and low, the week open and the headline option levels, the same list as the market\'s Pair page. Reference prices, not entries.')}${th('Nearest below')}${th('Yesterday\'s range', 'The low and high of the last finished day, and whether price is inside it now.', 'n')}${th('Asia, u', 'Low to high of the session in u from the 00:00 London open.', 'n')}${th('London, u', '', 'n')}${th('New York, u', '', 'n')}</tr></thead><tbody>${rs.map(row).join('')}</tbody></table></div>${(d => (d ? `<p class="tt-note" data-mon-wait>${esc(d)}</p>` : ''))(rs.some(r => oldForecast(cards[r.inst]?.levels, live[r.inst], now())) ? 'The forecast lines on the page are still the last run\'s, so none is counted here as a nearest level. Today\'s come with the morning desk run, about 06:55 London on a weekday.' : '')}` }) : '';
+    const html = rs.length ? memFold({ id: 'monitor.levels', title: `Levels and sessions, ${today0 === 'Today' ? 'today' : today0}`, open: true,
+      preview: `the nearest level each side, ${pd}'s range and the three sessions`,
+      body: `<div class="mon-wrap"><table class="mon-t mon-lv" aria-label="Levels and sessions today"><thead><tr>${th('Market')}${th(today0)}${th('Nearest above', 'Forecast lines, today\'s and yesterday\'s high and low, the week open and the headline option levels, the same list as the market\'s Pair page. Reference prices, not entries.')}${th('Nearest below')}${th(`${pd}'s range`, 'The low and high of the finished day before the one on the page, and whether price is inside it now.', 'n')}${th('Asia, u', 'Low to high of the session in u from the 00:00 London open.', 'n')}${th('London, u', '', 'n')}${th('New York, u', '', 'n')}</tr></thead><tbody>${rs.map(row).join('')}</tbody></table></div>${(d => (d ? `<p class="tt-note" data-mon-wait>${esc(d)}</p>` : ''))(rs.some(r => oldForecast(cards[r.inst]?.levels, live[r.inst], now())) ? 'The forecast lines on the page are still the last run\'s, so none is counted here as a nearest level. Today\'s come with the morning desk run, about 06:55 London on a weekday.' : '')}` }) : '';
     if (box.innerHTML !== html) box.innerHTML = html;
   }
   // bias first (owner 2026-11-29): the size and the distances to the plan's entry and invalidation are the trade layer, in the one
@@ -132,7 +143,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
     const box = sec.querySelector('#mon-tf'); if (!box) return;
     const withPlan = rs.filter(r => r.call?.size != null || r.dist);
     const body = withPlan.length ? `<div class="mon-wrap"><table class="mon-t"><thead><tr><th class="l" scope="col">Market</th><th class="n" scope="col" title="The card's size (the risk desk's daily decision)">Size</th>${TRADE_COLUMNS.map(c => `<th scope="col" class="${c.align}" title="${esc(c.help)}">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${withPlan.map(r => `<tr><th scope="row" class="l"><b class="mono">${esc(r.inst)}</b></th><td class="n mono">${esc(r.call ? sizeText(r.call) : '') || '–'}</td>${TRADE_COLUMNS.map(c => cell(r, c.id)).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">No market here has a sized card with a plan today.</p>';
-    const html = win.biasLead?.foldHtml(body, { hint: 'size, distance to the entry zone and to the invalidation' }) ?? '';
+    const html = !withPlan.length ? '' : win.biasLead?.foldHtml(body, { hint: 'size, distance to the entry zone and to the invalidation' }) ?? '';
     if (box.innerHTML !== html) box.innerHTML = html;
   }
   const render = () => { drawBar(); drawTable(); };

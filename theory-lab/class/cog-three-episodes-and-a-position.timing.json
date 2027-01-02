@@ -1,9 +1,9 @@
 {
  "slug": "cog-three-episodes-and-a-position",
- "hash": "f1419f95",
+ "hash": "35580615",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 958.933,
+ "duration": 962.328,
  "steps": [
   {
    "start": 2.6,
@@ -1648,157 +1648,162 @@
      876.479,
      880.789,
      "Then try it on one part of history, and check it on a part you have not touched."
+    ],
+    [
+     881.069,
+     884.183,
+     "That second check is called an out-of-sample test."
     ]
    ],
-   "end": 880.789
+   "end": 884.183
   },
   {
-   "start": 881.539,
+   "start": 884.933,
    "sents": [
     [
-     881.539,
-     883.352,
+     884.933,
+     886.747,
      "Next, take off the costs."
     ],
     [
-     883.632,
-     885.936,
+     887.027,
+     889.331,
      "Then count how many versions you tried."
     ],
     [
-     886.216,
-     891.592,
+     889.611,
+     894.987,
      "If you try twenty rules on pure luck, about one will look good at the usual one in twenty standard."
     ]
    ],
-   "end": 891.592
+   "end": 894.987
   },
   {
-   "start": 892.342,
+   "start": 895.737,
    "sents": [
     [
-     892.342,
-     895.009,
+     895.737,
+     898.403,
      "Last, ask what the boring choice would have made."
     ],
     [
-     895.289,
-     898.745,
+     898.683,
+     902.139,
      "If doing nothing did as well, you have built a hobby, not an edge."
     ]
    ],
-   "end": 898.745
+   "end": 902.139
   },
   {
-   "start": 899.495,
+   "start": 902.889,
    "sents": [
     [
-     899.495,
-     901.671,
+     902.889,
+     905.065,
      "Most ideas fail this list."
     ],
     [
-     901.951,
-     906.537,
+     905.345,
+     909.932,
      "That is the list doing its job, and it is far cheaper to fail here than with money."
     ]
    ],
-   "end": 906.537
+   "end": 909.932
   },
   {
-   "start": 907.837,
+   "start": 911.232,
    "sents": [
     [
-     907.837,
-     909.139,
+     911.232,
+     912.533,
      "Let's pack up."
     ],
     [
-     909.419,
-     918.741,
+     912.813,
+     922.136,
      "In 2022 the Fed raised rates by 425 basis points, and shares and bonds fell together, because the worry was inflation."
     ]
    ],
-   "end": 918.741
+   "end": 922.136
   },
   {
-   "start": 919.491,
+   "start": 922.886,
    "sents": [
     [
-     919.491,
-     925.678,
+     922.886,
+     929.073,
      "In March 2023 a bank died in days, and the rescue worked by valuing bonds at par."
     ],
     [
-     925.958,
-     927.665,
+     929.353,
+     931.059,
      "A bridge, not a gift."
     ]
    ],
-   "end": 927.665
+   "end": 931.059
   },
   {
-   "start": 928.415,
+   "start": 931.809,
    "sents": [
     [
-     928.415,
-     931.017,
+     931.809,
+     934.412,
      "One episode is a story, not a rule."
     ],
     [
-     931.297,
-     935.415,
+     934.692,
+     938.809,
      "The two famous leads from that week did not show up over twenty years."
     ]
    ],
-   "end": 935.415
+   "end": 938.809
   },
   {
-   "start": 936.165,
+   "start": 939.559,
    "sents": [
     [
-     936.165,
-     940.346,
+     939.559,
+     943.741,
      "And a win rate tells you which family you are in, not whether you are making money."
     ],
     [
-     940.626,
-     943.591,
+     944.021,
+     946.986,
      "Anna was right nine times in ten, and she lost."
     ]
    ],
-   "end": 943.591
+   "end": 946.986
   },
   {
-   "start": 944.341,
+   "start": 947.736,
    "sents": [
     [
-     944.341,
-     945.813,
+     947.736,
+     949.208,
      "Try this today."
     ],
     [
-     946.093,
-     949.485,
+     949.488,
+     952.88,
      "Take any strategy you have heard about and ask one question."
     ],
     [
-     949.765,
-     951.899,
+     953.16,
+     955.293,
      "Which kind of day would hurt it most?"
     ],
     [
-     952.179,
-     954.888,
+     955.573,
+     958.283,
      "If nobody can tell you, that is your answer."
     ],
     [
-     955.168,
-     956.533,
+     958.563,
+     959.928,
      "Thanks for coming."
     ]
    ],
-   "end": 956.533
+   "end": 959.928
   }
  ]
 }

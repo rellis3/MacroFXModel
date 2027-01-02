@@ -23,6 +23,27 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'swing-geometry-test', domain: 'macro', verdict: 'underpowered', date: '2027-01-02', doc: 'forge/SWING_GEOMETRY_TEST_PREREG.md', also: ['analysis/output/swing-geometry-test/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'GOLD', 'SI', 'PL', 'CL', 'BZ', 'NG', 'HG', 'NQ', 'ES', 'YM'],
+    claim: "Taking the swing book's own daily calls as given, trade geometry (a 0.5 sigma entry zone, a 1 sigma x root-hold range target, a 2.5 sigma trailing stop over twice the hold, the entry + target + kill set, vol or confidence sizing) lifts the net result per call over the plain trade, beyond the same geometry on a coin-flip side.",
+    result: "FX 2023-26 (n 864, 0.03 sigma + 1.09 pp financing, honest bar order): plain trade -0.059 sigma/call; change from geometry E -0.025 [-0.162,+0.093], T -0.023 [-0.129,+0.056], M -0.036 [-0.159,+0.121], G +0.016 [-0.141,+0.145]; every gate fails (d CI, Holm, net CI, coin-flip twin p 0.47-0.97, 0.06 sigma); MDE of the change 0.13-0.20 sigma vs bar 0.03, so UNDERPOWERED, not NULL. The optimistic bar order flatters G by 0.10 sigma. Kill rule K +0.038 [-0.024,+0.104] (CONTEXT, already seen in the replay). Vol sizing S1-S0 Sharpe +0.09 [-0.56,+0.75]. 2010-19 shown: M +0.070 [-0.004,+0.150], not carried into 2023-26. Shown only: index range target 2023-26 +0.132 [+0.107,+0.160], twin p 0.003, book still net -0.034 (candidate for its own prereg).",
+    use: "Do not put entry zones, range targets, trailing stops or vol/confidence sizing on a page as tested help for the swing lean: they were tested on 2010-19 and 2023-26 after costs and could not be shown to help. The per-asset swing pages carry no trade geometry; the lean stays in Record.",
+  },
+  {
+    id: 'four-hour-direction', domain: 'macro', verdict: 'null', date: '2027-01-01', doc: 'forge/FOUR_HOUR_DIRECTION_PREREG.md', also: ['analysis/output/four-hour-direction/RESULTS.md'],
+    claim: 'At 08:00 and 12:00 London, the site\'s inputs taken together (price, range used, currency strength, rates, mood, commodities, releases, positioning, credit, plumbing, the economies, links between markets) say which way a market goes over the next four hours, and pay the spread',
+    result: 'NULL in all four model cells, walk-forward 2019 to August 2026, 51,220 calls on 13 markets. Linear: right 50.6%, +0.005 of a usual four-hour move [-0.013, +0.022]; its strongest fifth after the spread -0.060 [-0.095, -0.026]. Boosted trees: right 50.0%, -0.005 [-0.023, +0.012]; after the spread -0.052 [-0.089, -0.014]. Bar +0.04. Halves, random-side placebo and the simple rules were failed too. A planted signal was found (+0.05) and shifted inputs found nothing. No input family had an interval above zero (closest: commodities +0.018 [-0.000, +0.036]). An audit found faults in the inputs; corrected and re-run, no verdict changed. All-currency surprises are missing after about April 2025.',
+    use: 'A four-hour card may show how far, what is driving it, what is due and what would change the story. It must not show a side from these inputs: say "no tested edge on direction". News, intraday order flow and options beyond the euro and gold were not tested.',
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD', 'GOLD', 'SPX500', 'NQ', 'DE30', 'UK100', 'WTI'],
+  },
+  {
+    id: 'four-hour-direction-lag', domain: 'macro', verdict: 'underpowered', date: '2027-01-01', doc: 'forge/FOUR_HOUR_DIRECTION_PREREG.md', also: ['analysis/output/four-hour-direction/RESULTS.md'],
+    claim: 'When a dollar pair has gone the other way from the other six since midnight, it follows them over the next four hours',
+    result: 'UNDERPOWERED before costs: +0.026 of a usual four-hour move [-0.010, +0.065], right 50.6%, 5,427 calls, MDE 0.055 against a bar of 0.04; positive in all eight years. After the spread it loses: -0.042 [-0.078, -0.003], NULL.',
+    use: 'Not a trade: the spread is larger than the effect. May be mentioned as background on a dollar pair that is out of line, never as a side.',
+    instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD'],
+  },
+  {
     id: 'dax-evening-flow-net', domain: 'misc', verdict: 'underpowered', date: '2026-12-31', doc: 'forge/DAX_EVENING_FLOW_PREREG.md', also: ['analysis/output/dax-evening-flow/RESULTS.md'],
     claim: 'The open-source ForexLAB "DAX Evening Flow" EA (preset C01: enter at the open of the 18:00 to 21:00 server-clock hours when price is not stretched, tick activity is quiet and close-location flow is positive; 1.5 ATR profit exit, 4 ATR stop, flat at 22:55) makes money on DE30 after real bid/ask spread.',
     result: 'UNDERPOWERED (fixed before the run: MDE 4.4 bp vs a 3 bp bar). 711 trades 2017-03 to 2026-08-21, OANDA DE30 M1 bid/ask: net +1.45 bp a trade [-0.83, +3.66], Holm p 0.41; beats 74.9% of 2,000 random evenings matched by year and hour (bar 95%: fails). Before 2020 (never fitted by the authors) +0.87 bp on 199; 2020 on +1.68 on 512. Win rate 53%, profit factor 1.13 against the EA\'s reported 1.61. Trades sum to +10.3% unlevered over 9.8 years vs DE30 buy and hold +144% (no financing charged). Round-trip spread about 1.4 bp, so doubled costs leave about +0.1 bp. 2021 and 2022 lost (-5.8, -7.8 bp); the last three years carry the total. Short-side mirror -4.86 bp on 365. Bug audit rebuilt all 711 trades from raw data: match.',
@@ -1473,7 +1494,7 @@ export const DESK_EVIDENCE = [
     instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCAD', 'USDCHF'],
     claim: 'When the dollar and the 2-year since 07:00 imply one direction for a market and the market has gone the other way, the market moves toward its drivers over the next 3 hours',
     result: 'VALIDATED for the dollar pairs: +0.076 of a 3-hour sigma [+0.005, +0.143] call-weighted (prereg statistic +0.084 [+0.024, +0.141], BH pass), halves +0.084 / +0.070, 8 of 12, 3,824 calls. By market EURUSD +0.15, AUDUSD +0.23, NZDUSD +0.24, USDCAD +0.23, USDCHF +0.08, GBPUSD +0.06, USDJPY +0.02. Gold -0.055 and the indices about 0, so not those. Strong gaps (|z| >= 1, n 640) +0.35 [+0.10, +0.58], descriptive.',
-    use: 'Research-only. Through the day may flag a dollar pair that has gone against the rest of the dollar and the 2-year since 07:00, as likely to catch up over the next 3 hours (about 0.08 sigma, more on big gaps), with a forward record. Never for gold or indices: a dollar move gold has not followed is not a reason to expect gold to follow within hours.',
+    use: 'Research-only. Through the day may flag a dollar pair that has gone against the rest of the dollar and the 2-year since 07:00, as likely to catch up over the next 3 hours (about 0.08 sigma, more on big gaps), with a forward record. It does not pay the spread in the four-hour version (`four-hour-direction-lag`, 2027-01-01). Never for gold or indices: a dollar move gold has not followed is not a reason to expect gold to follow within hours.',
   },
 
   {
@@ -7440,6 +7461,9 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'swing-geometry-test': { n: '2023-26: FX 864 calls in 20-session entry-date blocks (paired: each arm vs the plain trade on the same call)', note: 'MDE of the change 0.13-0.20 sigma vs bar 0.03: ~4-7x too coarse' },
+  'four-hour-direction': { n: '3,963 four-hour windows on about 1,990 days, 20-day blocks', note: 'MDE 0.025 vs bar 0.04: powered; net cells MDE about 0.05, whole interval below zero' },
+  'four-hour-direction-lag': { n: '5,427 calls, 20-day blocks', note: 'MDE 0.055 vs bar 0.04: cannot rule the bar out before costs' },
   'dax-evening-flow-net': { n: '711 trades on 671 evenings, 20-day blocks', note: 'MDE 4.4 bp vs bar 3 bp: underpowered by design; interval top +3.66 rules out an edge of 4.4 bp or more' },
   'dax-evening-flow-filter': { n: '711 trades vs 7,755 rejected slots, 20-day blocks', note: 'MDE 5.2 bp vs bar 3 bp: underpowered by design' },
   'implied-term-dislocation': { n: '1,484 test days (day bootstrap)', note: 'Planted-signal power 3/8/20/38% at +0.3/+0.6/+1.0/+2.0% (3 columns); 80% not reached at +2.0%: MDE above 2.0% vs an effect of interest of 0.3-1.0%' },

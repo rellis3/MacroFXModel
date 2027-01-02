@@ -34,8 +34,11 @@ export const LS_KEY = 'deskOptSection:v1';
  */
 export const SECTIONS = [
   { key: 'read', label: 'The read', words: ['read', 'brief', 'summary'],
-    note: 'The live gamma chart, the six questions in order, and the day ahead.',
-    cards: ['panel.opt.gammalive', 'panel.opt.zones', 'panel.opt.read', 'panel.opt.vix', 'panel.opt.ahead'] },
+    note: 'The answer for this market is above. Six more questions, the live gamma chart and the simulated day ahead are one press away.',
+    cards: ['panel.opt.read', 'panel.opt.vix', 'panel.opt.gammalive', 'panel.opt.zones', 'panel.opt.ahead'] },
+  { key: 'flow', label: 'Order flow', words: ['flow', 'tape', 'orders', 'buyers', 'sellers'],
+    note: 'The S&P 500, and the Nasdaq 100 from 4 January, the two markets recorded every minute: where the day\'s options trading is building, calls against puts, and buyers against sellers.',
+    cards: ['panel.opt.tape'] },
   { key: 'levels', label: 'Levels', words: ['levels', 'walls', 'zones', 'lines'],
     note: 'Where the book sits: the support and resistance zones first, then the option lines behind them. The zones nearest price are under the live chart in The read. Our tests found these lines no better than placebo lines beside them, and the panels say so.',
     cards: ['panel.opt.srzones', 'panel.opt.lines', 'panel.opt.orders'] },

@@ -101,8 +101,8 @@ export function mountDeskBoards(app, d) {
   const vcStatus = app.locals.volClockStatus = { lastOkAt: null, lastError: null };
   route('/api/vol-clock', 'volclock', 0.03, async () => {
     try {
-      const [dailyRead, intel, live, vf] = await Promise.all(['/api/daily-read', '/api/vol-forecast/intelligence', '/api/live-layer', '/api/core/vol-forecast'].map(p => d.selfJson(p).catch(() => null)));
-      const out = buildVolClock({ dailyRead, intel, live, vf });
+      const [dailyRead, intel, live, vf, ru, corr] = await Promise.all(['/api/daily-read', '/api/vol-forecast/intelligence', '/api/live-layer', '/api/core/vol-forecast', '/api/core/range-used', '/api/corr-terminal'].map(p => d.selfJson(p).catch(() => null)));
+      const out = buildVolClock({ dailyRead, intel, live, vf, ru: ru?.data ?? null, panel: corr?.ok ? corr.panel : null });
       if (!out.ok) throw new Error(out.error);
       vcStatus.lastOkAt = Date.now(); vcStatus.lastError = null;
       return out;

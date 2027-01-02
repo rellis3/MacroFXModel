@@ -53,7 +53,7 @@
 //        rendopar stopped at 2025-07-31. No free daily official 2y found.
 //   NZD  RBNZ blocks automated access (403); no other official daily 2y.
 //
-// BUILD SLOTS (London): 05:30 and 18:30 on weekdays, and 23:40 Sunday to Friday (BUILD_SLOTS, latestDueSlot). The late slot is what
+// BUILD SLOTS (London): 05:30, 18:30 and 21:40 (the US close, once the Treasury has posted it; 31 Dec 2026) on weekdays, and 23:40 Sunday to Friday (BUILD_SLOTS, latestDueSlot). The late slot is what
 // puts the previous session's US close, and in winter Tokyo's, in the store before the swing book's 00:05 issue.
 // Pure parsers are exported for tests (js/yield2y.test.mjs).
 
@@ -338,9 +338,9 @@ export const proxyBars = points => sortDedupe((points ?? []).map(p => ({ date: S
  * posted about 20:50 UTC, and in winter Tokyo's 08:30 posting of the day before) on weekdays; on Sunday the late slot only, so Monday's 00:05
  * issue has what was posted over the weekend. Saturday has none.
  */
-export const BUILD_SLOTS = [[5, 30], [18, 30], [23, 40]];
+export const BUILD_SLOTS = [[5, 30], [18, 30], [21, 40], [23, 40]];
 const dowOf = date => new Date(`${date}T12:00:00Z`).getUTCDay();
-export const slotsOn = date => { const d = dowOf(date); return d === 6 ? [] : d === 0 ? [BUILD_SLOTS[2]] : BUILD_SLOTS; };
+export const slotsOn = date => { const d = dowOf(date); return d === 6 ? [] : d === 0 ? [BUILD_SLOTS.at(-1)] : BUILD_SLOTS; };
 /**
  * The newest build slot at or before `now` (ms), looking at today's and yesterday's London dates, or null. `londonDate(ms)` -> 'YYYY-MM-DD'
  * and `londonMs(date, h, m)` -> ms are the server's London-clock helpers. A store built before this time owes a build (server.js _y2Tick):
@@ -350,6 +350,15 @@ export function latestDueSlot(now, londonDate, londonMs) {
   const today = londonDate(now), yday = new Date(Date.parse(`${today}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
   const due = [yday, today].flatMap(d => slotsOn(d).map(([h, m]) => londonMs(d, h, m))).filter(t => Number.isFinite(t) && t <= now);
   return due.length ? Math.max(...due) : null;
+}
+
+/**
+ * A store whose US yield came from the fallback (the Treasury's own file failed) owes another build an hour later, whatever the slot: on 1 Jan 2027 a fixed source still left every US yield
+ * a day old until 18:30, because the whole curve waits for this store's newest day (server.js _ustBefore).
+ */
+export function owesRetry(store, now, { gapMs = 55 * 60_000 } = {}) {
+  const at = Date.parse(store?.generatedAt ?? ''), us = store?.byCcy?.USD;
+  return Number.isFinite(at) && now - at >= gapMs && !!us && (us.ok === false || us.via === 'fred');
 }
 
 const getUs = (fetchImpl, url, { accept, ms = 45_000 } = {}) => usFetch(url, { as: 'text', timeoutMs: ms, headers: { 'User-Agent': BROWSER_UA, ...(accept ? { Accept: accept } : {}) },
@@ -417,7 +426,10 @@ export async function buildYield2yPayload(prev, opts = {}) {
         got = u.points;
         extra = { zipLastModified: u.zipLastModified, notModified: u.notModified, archiveTriedOn: u.archive?.triedOn ?? old?.archiveTriedOn ?? null, archive: u.archive ?? old?.archive ?? null };
       } else got = await fetchYield2y(c, { ...opts, now });
-      const pts = got.filter(p => p.date <= ymd(now)).slice(-KEEP_POINTS);
+      // NEVER BACKWARDS (owner, 2027-01-01: "when markets are closed does it not hold the snapshot of data from market close?"): a backup source that runs a day behind must not
+      // replace a newer official figure already held. Newer held days are put back on the end; kept = how many.
+      const fresh = got.filter(p => p.date <= ymd(now)), newest = fresh.at(-1)?.date ?? '', held = newest ? (old?.points ?? []).filter(p => p.date > newest && p.date <= ymd(now)) : [], pts = [...fresh, ...held].slice(-KEEP_POINTS);
+      if (held.length) extra = { ...extra, kept: held.length, ...(extra.source ? { source: `${extra.source}; the newer official figure already held is kept` } : {}) };
       if (!pts.length) throw new Error('no observations in the window');
       byCcy[c] = { ok: true, ...meta, ...extra, points: pts, last: pts.at(-1), lastOkAt: meta.fetchedAt, error: null };
     } catch (e) {

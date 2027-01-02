@@ -14,6 +14,8 @@
 // A DESCRIPTION OF TODAY SO FAR, NEVER A FORECAST. Whether a strong currency goes on being strong is not tested here, and the block says so. No entry, stop or target.
 // Pure: no DOM, no fetch. Tested in fxMorningCore.test.mjs.
 
+import { leansOn } from './leansOff.js';
+import { lastDay } from './shutDay.js';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -27,7 +29,7 @@ export function wordOf(score) {
 const tone = w => (w === 'strong' || w === 'firm' ? 'up' : w === 'weak' || w === 'soft' ? 'dn' : 'flat');
 const sgn = v => (!fin(v) || Math.abs(v) < FIRM ? 0 : v > 0 ? 1 : -1);
 const sg = (v, d = 1) => (!fin(v) ? '\u2013' : `${Number(Math.abs(v).toFixed(d)) === 0 ? '' : v > 0 ? '+' : '\u2212'}${Math.abs(v).toFixed(d)}`);
-const OTHERS = ['GOLD', 'NQ', 'SPX500'], OTHER_NAME = { GOLD: 'Gold', NQ: 'Nasdaq', SPX500: 'S&P 500' };
+const OTHERS = ['GOLD', 'NQ', 'SPX500', 'BRENT', 'COPPER'], OTHER_NAME = { GOLD: 'Gold', NQ: 'Nasdaq', SPX500: 'S&P 500', BRENT: 'Brent oil', COPPER: 'Copper' }, BIG_ONLY = { BRENT: 200, COPPER: 200 };   // oil and copper only on a day they used twice a normal day
 
 /** The market that trades two currencies, whichever way round the site lists it: { name, base, quote } or null. names = the markets the site holds. */
 export function pairOf(a, b, names) {
@@ -50,6 +52,8 @@ export function agreeOf(today, week, desk) {
 /** A forecast line in plain words: half of days reach the usual high, one in four the big-day high, one in ten the far one. */
 export const plainLine = t => String(t ?? '').replace(/^(?:QLIKE|chosen forecast|forecast) (high|low) (p50|p75|p90)$/, (_, side, q) => `${{ p50: 'usual', p75: 'big-day', p90: 'far' }[q]} ${side}`).replace(/^chosen forecast /, 'forecast ');
 /** The same words anywhere inside a longer line: "QLIKE high p50 \u00b7 put wall" -> "usual high \u00b7 put wall"; "down p50" -> "usual low". For display only: ids and tests keep the p names. */
+/** An option level in plain words: "Put wall \u00b7 main expiry EUUF7, 7d" -> "big bets on a fall \u00b7 main expiry in 7 days". One copy for Today, Pair and the morning sheet; the option book's own names stay on the Options tab. */
+export const sayLevel = t => String(t ?? '').replace(/\bGamma flip\b/gi, 'options turning point').replace(/\bMax pain\b/gi, 'where most options expire worthless').replace(/\bPut wall\b/gi, 'big bets on a fall').replace(/\bCall wall\b/gi, 'big bets on a rise').replace(/ \u00b7 whole book(?= \u00b7|$)/g, '').replace(/(main expiry) [A-Z0-9]{3,7}, (\d+)d\b/g, (_, a, d) => `${a} in ${d} day${d === '1' ? '' : 's'}`);
 export const plainLines = t => String(t ?? '').replace(/(?<!close )\b(?:QLIKE |chosen forecast |standard forecast |forecast )?(high|low|up|down) (p50|p75|p90)\b/g, (_, s, q) => `${{ p50: 'usual', p75: 'big-day', p90: 'far' }[q]} ${{ up: 'high', down: 'low' }[s] ?? s}`).replace(/\bits p90 line\b/g, 'its far line').replace(/\bhas used its p90\b/g, 'has reached its far line');
 /** What the morning sheet holds for one market, cut to what the table prints: the nearest level each side that has not traded, the median day in pips, today's releases. */
 export function sheetOf(s) {
@@ -96,7 +100,7 @@ export function build({ strength, desk, used, calls, sheets, cot } = {}, { top =
   for (const p of pairs) { if (p.gap < STRONG || listed.length >= top) continue; if ((seen[p.base] ?? 0) >= per || (seen[p.quote] ?? 0) >= per) continue; seen[p.base] = (seen[p.base] ?? 0) + 1; seen[p.quote] = (seen[p.quote] ?? 0) + 1; listed.push(p); }
   // the dollar pair of the strongest and of the weakest currency is always on the list, whatever its gap (2026-12-30: USD/JPY was missing on the yen's biggest day)
   for (const c of [ccys[0], ccys.at(-1)]) { if (c.ccy === 'USD' || sgn(c.score) === 0) continue; const m = pairs.find(p => (p.base === c.ccy && p.quote === 'USD') || (p.base === 'USD' && p.quote === c.ccy)); if (m && !listed.some(x => x.name === m.name)) listed.push({ ...m, major: true }); }
-  const others = OTHERS.filter(n => names.has(n)).map(n => ({ name: n, label: OTHER_NAME[n] ?? n, other: true, ...common(n) })).map(o => ({ ...o, so: soToday(o) }));
+  const others = OTHERS.filter(n => names.has(n)).map(n => ({ name: n, label: OTHER_NAME[n] ?? n, other: true, ...common(n) })).filter(o => !BIG_ONLY[o.name] || o.usedPct >= BIG_ONLY[o.name]).map(o => ({ ...o, so: soToday(o) }));
   const L = h.lead ?? {}, sTop = ccys[0], sBot = ccys.at(-1);
   const lead = h.flat ? 'No currency has moved yet.' : L.leader === sTop.ccy && L.laggard === sBot.ccy ? `${sTop.ccy} is the strongest and ${sBot.ccy} the weakest.`
     : L.leader === sTop.ccy ? `${sTop.ccy} is the strongest; no currency is clearly the weakest.` : L.laggard === sBot.ccy ? `${sBot.ccy} is the weakest; no currency is clearly the strongest.` : 'No currency is clearly leading or trailing: the gaps are inside the noise.';
@@ -111,7 +115,7 @@ const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/Lo
 export function soToday(p) {
   const bits = [];
   if (!p.other) bits.push(p.weekSame === true ? `${p.dir} today and over the week` : p.weekSame === false ? `${p.dir} today, against the week's direction` : `${p.dir} today`);
-  if (p.usedPct != null) bits.push(p.usedPct >= 100 ? 'already had more than a normal day\'s range' : p.usedPct >= 80 ? 'most of a normal day\'s range is used' : p.usedPct <= 40 ? 'a small range so far' : `about ${p.usedPct <= 57 ? 'half' : p.usedPct <= 70 ? 'two thirds' : 'three quarters'} of a normal day so far`);
+  if (p.usedPct != null && (p.other || p.usedPct < 100)) bits.push(p.usedPct >= 100 ? 'already had more than a normal day\'s range' : p.usedPct >= 80 ? 'most of a normal day\'s range is used' : p.usedPct <= 40 ? 'a small range so far' : `about ${p.usedPct <= 57 ? 'half' : p.usedPct <= 70 ? 'two thirds' : 'three quarters'} of a normal day so far`);
   if (p.crowd) bits.push(`speculators are crowded ${p.crowd.side}${p.crowd.sym && !p.other ? ` ${p.crowd.sym}` : ''}`);
   const e = (p.sheet?.events ?? [])[0]; if (e) bits.push(`${e.ccy} ${e.name} at ${hm(e.ms)}`);
   const s = bits.join('; '); return s ? s[0].toUpperCase() + s.slice(1) + '.' : '';
@@ -121,15 +125,15 @@ const CALL_WORD = { LONG: 'long', SHORT: 'short', FLAT: 'no call' };
 const px = (v, ref = v) => (!fin(v) ? '\u2013' : (+v).toFixed(Math.abs(ref) >= 1000 ? 1 : Math.abs(ref) >= 50 ? 2 : 4));
 const usedCell = p => (p.usedPct == null ? '<span class="muted">\u2013</span>'
   : `<span class="fxm-bar" title="${esc(`${p.usedPct}% of the median day used${p.basis === 'qlike' ? ' (QLIKE lines)' : ''}${p.wasUsedPct != null && p.basis === 'qlike' ? `; on the fitted forecast this read ${p.wasUsedPct}% until 30 Dec 2026` : ''}`)}"><i class="${p.usedPct >= 100 ? 'over' : ''}" style="width:${Math.min(100, p.usedPct)}%"></i></span> <b class="mono">${p.usedPct}%</b>${fin(p.leftPips) && p.leftPips >= 1 ? `<br><span class="muted mono">${Math.round(p.leftPips)} ${esc(p.unit)} short of a normal day</span>` : p.usedPct >= 100 ? '' : ''}`);
-const lvl = (l, arrow, unit) => (l ? `<span class="fxm-lv" title="${esc(`${l.label}${l.more ? ` and ${l.more} more at this price` : ''}: not traded yet today${l.p != null ? `; ${Math.round(l.p * 100)}% chance of trading by 22:00 London` : ''}`)}">${arrow} <b class="mono">${px(l.price)}</b> <span class="muted">${esc(l.label)}${fin(l.pips) ? ` \u00b7 ${Math.round(l.pips)} ${esc(unit)}` : ''}${l.p != null ? ` \u00b7 ${Math.round(l.p * 100)}%` : ''}</span></span>` : `<span class="muted">${arrow} price has passed them all</span>`);
+const lvl = (l, arrow, unit) => (l ? `<span class="fxm-lv" title="${esc(`${l.label}${l.more ? ` and ${l.more} more at this price` : ''}${l.p != null ? `; ${Math.round(l.p * 100)}% chance of trading by 22:00 London` : ''}`)}">${arrow} <b class="mono">${px(l.price)}</b> <span class="muted">${esc(sayLevel(l.label))}${fin(l.pips) ? ` \u00b7 ${Math.round(l.pips)} ${esc(unit)}` : ''}${l.p != null ? ` \u00b7 ${l.p < 0.01 ? 'under 1' : Math.round(l.p * 100)}%` : ''}</span></span>` : `<span class="muted">${arrow} beyond every level tracked here</span>`);
 const levelsCell = p => (p.sheet ? `${lvl(p.sheet.above, '\u25B4', p.unit)}<br>${lvl(p.sheet.below, '\u25BE', p.unit)}` : '<span class="muted">\u2013</span>');
 const crowdCell = p => (p.crowd ? `<span class="chip gold" title="CFTC positions: speculators sit in the top or bottom tenth of their own history${p.crowd.pct != null ? ` (percentile ${p.crowd.pct})` : ''}">crowded ${esc(p.crowd.side)}${p.crowd.sym && !p.other ? ` ${esc(p.crowd.sym)}` : ''}</span>` : '<span class="muted">\u2013</span>');
 const callCell = p => (p.call ? `<span class="chip ${p.call === 'LONG' ? 'up' : p.call === 'SHORT' ? 'dn' : ''}">${esc(CALL_WORD[p.call] ?? p.call)}</span>${p.grade && p.call !== 'FLAT' ? ` <span class="muted">${esc(p.grade)}</span>` : ''}` : '<span class="muted">\u2013</span>');
 const row = p => `<tr data-fxm-open="${esc(p.name)}" tabindex="0" title="Open ${esc(p.other ? p.label : `${p.base}/${p.quote}`)} on the Pair page">
 <td data-l="Market"><b>${p.other ? esc(p.label) : `${esc(p.base)}/${esc(p.quote)}`}</b>${p.sheet?.price != null ? `<br><span class="mono muted">${px(p.sheet.price)}</span>` : ''}</td>
 <td data-l="So today">${p.other ? '' : `<span class="fxm-says">${esc(p.says)}</span>${p.major ? ' <span class="chip" title="Listed because it is the dollar pair of the strongest or weakest currency, whatever its gap">major</span>' : ''}<br>`}<span class="fxm-so">${esc(p.so)}</span></td>
-<td data-l="Gap" class="mono" title="The gap between the two currencies' scores, in typical moves">${p.other ? '' : `${p.gap.toFixed(1)}\u00d7`}</td>
-<td data-l="Normal day used">${usedCell(p)}</td><td data-l="Next level not reached">${levelsCell(p)}</td><td data-l="Crowd"${p.crowd ? '' : ' class="fxm-nil"'}>${crowdCell(p)}</td><td data-l="Call">${callCell(p)}</td></tr>`;
+<td data-l="Strength gap" class="mono" title="The gap between the two currencies' scores, in typical moves">${p.other ? '' : `${p.gap.toFixed(1)}\u00d7`}</td>
+<td data-l="Normal day used">${usedCell(p)}</td><td data-l="Nearest levels">${levelsCell(p)}</td><td data-l="Crowd"${p.crowd ? '' : ' class="fxm-nil"'}>${crowdCell(p)}</td><td data-l="Call">${callCell(p)}</td></tr>`;
 
 /** The block's markup. Colours are theme tokens only; a row opens the market's Pair page (data-fxm-open); a currency lists all of its pairs (data-fxm-ccy);
  *  the small "why" on each currency opens the Currencies tab on it (data-fxm-why; site map 2.1 hand-off, 2026-12-30). The two are sibling buttons, never nested. */
@@ -138,19 +142,19 @@ export function html(v, pick = null, { world = '', after = '', whys = null, whyH
   const one = pick && v.ccys.some(c => c.ccy === pick) ? pick : null, shown = one ? v.all.filter(p => p.base === one || p.quote === one) : v.pairs;
   const chips = v.ccys.map(c => `<div class="fxm-cw ${c.tone}"><button type="button" data-fxm-ccy="${esc(c.ccy)}" aria-pressed="${one === c.ccy}" class="fxm-ccy ${c.tone}" title="${esc(`${c.ccy}: ${sg(c.score)} typical moves ${v.words}; ${sg(c.day)} over the last 24 hours; ${sg(c.week)} over the last week.${v.hasDesk ? ` The desk's view: ${c.deskWord ?? 'not held'}.` : ''} 1.0 is one typical move of a currency over that time. Press to list this currency's pairs.`)}">
 <b>${esc(c.ccy)}</b><span class="mono fxm-s">${sg(c.score)}</span><em>${esc(c.word)}</em>
-<span class="fxm-w mono">1d ${sg(c.day)} \u00b7 1w ${sg(c.week)}</span>${v.hasDesk ? `<span class="fxm-d">desk: ${esc(c.deskWord ?? '\u2013')}</span>` : ''}<span class="fxm-a ${c.agree.key}">${esc(c.agree.word)}</span>${whyHtml(whys?.[c.ccy])}</button><button type="button" class="fxm-why" data-fxm-why="${esc(c.ccy)}" title="${esc(`Why ${c.ccy} is ${c.word}: its rates, data and positioning on the Currencies tab`)}" aria-label="${esc(`Why ${c.ccy} is ${c.word}: open Currencies on ${c.ccy}`)}">${whys ? 'full page' : 'why'} \u203a</button>${whys ? moreHtml(whys[c.ccy]) : ''}</div>`).join('');
+<span class="fxm-w mono">${fin(c.day) && fin(c.score) && Math.abs(c.day - c.score) <= 0.15 ? '' : `1d ${sg(c.day)} \u00b7 `}1w ${sg(c.week)}</span>${v.hasDesk ? `<span class="fxm-d">desk: ${esc(c.deskWord ?? '\u2013')}</span>` : ''}<span class="fxm-a ${c.agree.key}">${esc(c.agree.word)}</span>${whyHtml(whys?.[c.ccy])}</button><button type="button" class="fxm-why" data-fxm-why="${esc(c.ccy)}" title="${esc(`Why ${c.ccy} is ${c.word}: its rates, data and positioning on the Currencies tab`)}" aria-label="${esc(`Why ${c.ccy} is ${c.word}: open Currencies on ${c.ccy}`)}">${whys ? 'full page' : 'why'} \u203a</button>${whys ? moreHtml(whys[c.ccy]) : ''}</div>`).join('');
   const all3 = v.ccys.filter(c => c.agree.key === 'all').map(c => c.ccy), alone = v.ccys.filter(c => (v.hasDesk ? c.agree.key === 'today' : c.agree.word === 'today only: against the week') || c.agree.key === 'against').map(c => c.ccy);
   const read = [all3.length ? `Today, the week and the desk agree on ${all3.join(', ')}.` : '', alone.length ? `${alone.join(', ')} ${alone.length === 1 ? 'is' : 'are'} going the other way today from the week${v.hasDesk ? ' or the desk' : ''}.` : ''].filter(Boolean).join(' ');
   // the trade systems come later (owner, 2026-12-30): the call column is drawn only on a day when the bias system carries a call on a listed market
-  const calls = [...shown, ...v.others].some(p => p.call === 'LONG' || p.call === 'SHORT'), rowOf = p => (calls ? row(p) : row(p).replace(/<td data-l="Call">[\s\S]*?<\/td><\/tr>$/, '</tr>'));
-  const evLine = v.events.length ? `<p class="fxm-ev"><span class="lbl">Today</span> ${v.events.map(e => `<b>${esc(hm(e.ms))}</b> ${esc(e.ccy)} ${esc(e.name)}`).join(' \u00b7 ')} <span class="muted">(London time, high impact)</span></p>` : '<p class="fxm-ev"><span class="lbl">Today</span> <span class="muted">no high-impact release left for these markets</span></p>';
-  const head = '<thead><tr><th>Market</th><th>So today</th><th>Gap</th><th>Normal day used</th><th>Next level not reached \u00b7 chance by 22:00</th><th>Crowd</th>' + (calls ? '<th>Call</th>' : '') + '</tr></thead>';
+  const calls = leansOn() && [...shown, ...v.others].some(p => p.call === 'LONG' || p.call === 'SHORT'), rowOf = p => (calls ? row(p) : row(p).replace(/<td data-l="Call">[\s\S]*?<\/td><\/tr>$/, '</tr>'));
+  const evLine = v.events.length ? `<p class="fxm-ev"><span class="lbl">Today</span> ${v.events.map(e => `<b>${esc(hm(e.ms))}</b> ${esc(e.ccy)} ${esc(e.name)}`).join(' \u00b7 ')} <span class="muted">(London time, high impact)</span></p>` : lastDay(globalThis.liveLayer?.payload?.()) ? '' : '<p class="fxm-ev"><span class="lbl">Today</span> <span class="muted">no high-impact release left for these markets</span></p>';
+  const anyP = [...shown, ...v.others].some(p => p.sheet?.above?.p != null || p.sheet?.below?.p != null), head = `<thead><tr><th>Market</th><th>So today</th><th>Strength gap</th><th>Normal day used</th><th>Nearest levels${anyP ? ', chance by 22:00' : ''}</th><th>Crowd</th>` + (calls ? '<th>Call</th>' : '') + '</tr></thead>';
   const none = '<tr class="fxm-sep"><td colspan="7">No pair has two currencies more than one typical move apart, so no pair stands out yet.</td></tr>';
   return `${world}<div class="card fxm"><div class="fxm-h"><span class="lbl">Why each currency is strong or weak, and what it means for the pairs</span><span class="chip">description, not a forecast</span><span class="r muted">${esc(v.words)}</span></div>
 ${whys ? (read ? `<p class="fxm-lead">${esc(read)}</p>` : '<div style="height:12px"></div>') : `<p class="fxm-lead"><b>${esc(v.lead)}</b> ${esc(read)}</p>`}
 <div class="fxm-ccys${whys ? ' fxm-said' : ''}">${chips}</div>
 ${evLine}
-<table class="fxm-t">${head}<tbody>${shown.map(rowOf).join('') || none}${one ? '' : v.others.length ? `<tr class="fxm-sep"><td colspan="7">Other markets</td></tr>${v.others.map(rowOf).join('')}` : ''}</tbody></table>
+<table class="fxm-t">${head}<tbody>${shown.map(rowOf).join('') || none}${one ? '' : v.others.length ? `<tr class="fxm-sep"><td colspan="7">Other markets</td></tr>${v.others.map(rowOf).join('')}` : ''}</tbody></table><p data-linerec=""></p>
 <details class="tdy-n" data-keep="table"><summary>How to read this table</summary><p class="muted fxm-foot">${whys ? 'The reasons above set the facts the site holds beside each move. That is not proof that one caused the other. ' : ''}${one ? `Every pair of ${esc(one)}, widest gap first. Press ${esc(one)} again for the widest gaps across all currencies.` : `The ${v.pairs.length} pairs are the widest gaps of ${v.n}, at most three for one currency, plus the dollar pair of the strongest and weakest. Press a currency for all of its pairs, its "why" for the Currencies tab on that currency, and a row for that market's page.`} This describes today so far: whether a strong currency keeps going is not tested here, and our level tests found fading or following these levels made no money after costs. Usual high or low: a line half of days are expected to reach; big-day: one in four; far: one in ten (their record is on Macro, Markets).${v.cotDate ? ` Crowd: CFTC report of ${esc(v.cotDate)}.` : ''}${calls ? ' The call is the bias system\'s, separate from strength.' : ''}</p></details></div>${after}`;
 }
 

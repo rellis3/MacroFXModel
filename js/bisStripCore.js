@@ -31,8 +31,8 @@ export function model(j) {
   const lo = Math.min(...idx), hi = Math.max(...idx), n = hi - lo + 1;
   const rows = SERIES.map(s => {
     const byQ = new Map((j.history[s.key] ?? []).map(p => [qIndex(p.period), p.g])), cells = Array.from({ length: n }, (_, i) => { const g = byQ.get(lo + i); return { q: lo + i, period: qLabel(lo + i), g: fin(g) ? g : null, band: band(g, bands), strength: strength(g, bands) }; });
-    const read = cells.filter(c => c.g !== null), fast = read.filter(c => c.band === 'fast').length, slow = read.filter(c => c.band === 'slow').length, last = read.at(-1) ?? null;
-    return { key: s.key, label: s.label, cells, n: read.length, first: read[0]?.period ?? null, last, fast, slow, text: `${s.label}: ${last ? `${last.g.toFixed(1)}% a year on ${last.period} (${last.band})` : 'no reading'}; fast in ${fast} of ${read.length} quarters, slow in ${slow}.` };
+    const read = cells.filter(c => c.g !== null), below = read.length > 20 ? Math.round(read.filter(c => c.g < read.at(-1).g).length / read.length * 100) : null, fast = read.filter(c => c.band === 'fast').length, slow = read.filter(c => c.band === 'slow').length, last = read.at(-1) ?? null;
+    return { pct: below, key: s.key, label: s.label, cells, n: read.length, first: read[0]?.period ?? null, last, fast, slow, text: `${s.label}: ${last ? `${last.g.toFixed(1)}% a year on ${last.period} (${last.band})` : 'no reading'}; fast in ${fast} of ${read.length} quarters, slow in ${slow}.${below != null ? ` Against its own history: faster than ${below}% of its quarters since ${read[0].period.slice(0, 4)}.` : ''}` };
   });
   const countries = (j.borrowers ?? []).map(b => ({ code: b.code, name: b.name, stockBn: b.stockBn, pts: [['A year ago', b.gYearAgo], ['Last quarter', b.gPrev], [j.latest ?? 'Latest', b.g]].map(([label, g]) => ({ label, g: fin(g) ? g : null, band: band(g, bands), strength: strength(g, bands) })) }));
   return { ok: true, rows, countries, bands, lo, hi, n, latest: j.latest ?? qLabel(hi), firstSeen: j.firstSeen ?? null, line: j.line ?? null, evidence: j.evidence ?? {},

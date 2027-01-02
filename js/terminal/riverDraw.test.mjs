@@ -62,3 +62,6 @@ assert.ok(sg.bar > 0 && sg.noise[0] < 0 && sg.noise[1] > 0, '+1% disc above the 
 assert.equal(sg.orbs.length, 2); assert.ok(sg.orbs.find(o => o.k === 'GOLD').h > sg.ceil && sg.orbs.find(o => o.k === 'EURUSD').h < sg.ceil, 'AUC 0.62 over the red ring, 0.55 under');
 assert.equal(sg.crown.length, 10); assert.equal(scoreGeometry({}).cols.length, 0);
 console.log('river renderer: ok');
+// 2 Jan 2027: on a phone the title ran off the side
+{ const { fitText } = await import('./riverDraw.js'), c = { measureText: t => ({ width: t.length * 10 }) };
+  assert.equal(fitText(c, ['a long title', 'short'], 200), 'a long title'); assert.equal(fitText(c, ['a long title', 'short'], 60), 'short'); assert.equal(fitText(c, ['a long title', 'short'], 10), 'short'); }

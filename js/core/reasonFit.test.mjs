@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EIGHT, shapeOf, fits, timed, together, series, ccyPath } from './reasonFit.js';
+import { EIGHT, shapeOf, fits, timed, together, series, ccyPath, whyNot } from './reasonFit.js';
 
 const T0 = Date.parse('2026-12-31T00:00:00Z'), N = 65, T = Array.from({ length: N }, (_, i) => T0 + i * 9e5);
 const wob = (i, k) => 0.004 * Math.sin(i * 2.3 + k * 1.7);
@@ -33,4 +33,9 @@ test('nothing to test with is null, never a verdict: no path, too short a day, a
 });
 test('every currency is judged by the same rule', () => {
   for (const c of EIGHT) for (const d of [1, -1]) { const f = jump(20, 50, 0.6 * d), s = shapeOf(c, market({ [c]: f }), d); assert.ok(s.broad, c); assert.equal(fits(s, mk(i => 5 * f(i)), d), true, c); assert.equal(fits(s, mk(jump(1, 6, 5 * d, 4)), d), false, c); }
+});
+test('why a reason is ruled out is told apart: one partner, different hours, or the same hours without moving together', () => {
+  const zig = i => jump(20, 60, 1)(i) + 0.08 * (i % 2), zag = i => jump(20, 60, 1)(i) - 0.08 * (i % 2), s = shapeOf('CAD', market({ CAD: zig }), 1);
+  assert.equal(whyNot(s, mk(zag), 1), 'steps'); assert.equal(whyNot(s, mk(i => 5 * zig(i)), 1), null); assert.equal(whyNot(null, mk(zag), 1), null);
+  assert.equal(whyNot(shapeOf('AUD', market({ AUD: jump(50, 64, 0.5) }), 1), mk(jump(10, 14, 9, 3)), 1), 'hours'); assert.equal(whyNot(shapeOf('EUR', market({ JPY: jump(10, 50, -2) }), 1), mk(i => jump(10, 50, 2)(i)), 1), 'breadth');
 });

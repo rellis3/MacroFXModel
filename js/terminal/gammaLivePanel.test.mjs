@@ -35,7 +35,7 @@ test('a shut market is not called live', () => {
   assert.match(priceWord(rows, (t + 1000) * 1000), /is live/); assert.match(priceWord(rows, (t + 40000) * 1000), /looks shut.*24 Dec,? 18:15 London/); assert.equal(priceWord([], 0), '');
 });
 test('what the browser remembers is cleaned; prices read at the market\'s precision; the panel carries its honesty line slot', () => {
-  assert.deepEqual(readPrefs(null), { tf: 'M15', bands: true, lines: true, vol: true, bars: true }); assert.equal(readPrefs('{"tf":"X","vol":false}').vol, false); assert.equal(readPrefs('{"tf":"H1"}').tf, 'H1');
+  assert.deepEqual(readPrefs(null), { tf: 'M15', bands: true, lines: true, vol: true, bars: true, flow: false, flowMode: 'net' }); assert.equal(readPrefs('{"tf":"X","vol":false}').vol, false); assert.equal(readPrefs('{"tf":"H1"}').tf, 'H1');
   assert.deepEqual([dpFor('EUR/USD', 1.07), dpFor('USD/JPY', 155), dpFor('NAS100_USD', 26000), dpFor('XCU/USD', 5), dpFor('WTICO_USD', 60)], [5, 3, 1, 3, 2]);
   for (const id of ['gl-host', 'gl-curve', 'gl-tf', 'gl-sw', 'gl-note']) assert.ok(gammaLiveHtml().includes(`id="${id}"`));
 });
@@ -44,7 +44,7 @@ test('what the browser remembers is cleaned; prices read at the market\'s precis
 test('the line over the chart names the live price and the price the gamma state was read at, with its time', () => {
   const g = { state: 'long', price: 7427.9, priceAt: Date.UTC(2026, 11, 28, 14, 5) };
   assert.equal(statLine(7425.8, 1, g, true), 'live price 7425.8 · dealers estimated long gamma, read at 7427.9 (14:05 London)');
-  assert.match(statLine(7425.8, 1, g, false), /^last price 7425\.8/);
+  assert.equal(statLine(7425.8, 1, g, false), "dealers estimated long gamma, read at 7427.9 (14:05 London)");   // shut: one last price, at the top of the tab
   assert.equal(statLine(50524.4, 1, { state: null, why: 'only 40 contracts are open' }), 'live price 50524.4 · no gamma read: only 40 contracts are open');
   assert.equal(statLine(null, 1, null), '');
 });

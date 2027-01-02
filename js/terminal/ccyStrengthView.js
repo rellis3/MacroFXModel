@@ -14,6 +14,7 @@
  */
 import { WINDOWS, KEYS, HEADLINE, UNIT, fmt, endsOf, describe, footer, firstAvailable, noticeOn, load as loadStrength, last as lastStrength } from './ccyStrengthRead.js';
 import { esc, fin } from './boardViz.js';
+import { lastDay } from './shutDay.js';
 
 const ROW = 40;
 const tone = v => (!fin(v) || Number(Math.abs(v).toFixed(1)) === 0 ? '' : v > 0 ? 'up' : 'dn');
@@ -45,7 +46,7 @@ const windowLabel = (h, hz) => (hz === HEADLINE ? `${h?.day ? `${h.day} · 00:00
 
 /** The whole board as a string. payload = ccyStrengthRead.fromCore(...), hz = the pill (default: today), prev = the previous payload (the ghost). Pure. */
 export function boardHtml(payload, hz = HEADLINE, prev = null, now = Date.now()) {
-  const head = `<div class="sec"><h2>Currency strength <span class="cs-tag">price-based, live</span></h2><span class="lbl">how far each currency has moved against the other seven, in ${esc(UNIT.name)}: 1.0 is an ordinary move for the window</span></div>`;
+  const head = `<div class="sec"><h2>Currency strength <span class="cs-tag">price-based, ${lastDay(globalThis.liveLayer?.payload?.()) ? 'last session' : 'live'}</span></h2><span class="lbl">how far each currency has moved against the other seven, in ${esc(UNIT.name)}: 1.0 is an ordinary move for the window</span></div>`;
   if (!payload) return `${head}<div class="card"><p class="muted">Loading the price bars…</p></div>`;
   if (!payload.ok) return `${head}<div class="card"><p class="muted">${esc(payload.error ?? 'currency strength is not available')}. No other strength read is shown in its place.</p></div>`;
   const h = payload.horizons?.[hz], g = geometry(h, prev?.horizons?.[hz]);

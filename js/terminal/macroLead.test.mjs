@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { printsOf, driftOf, economyLead, economyLeadHtml, creditLead, creditLeadHtml, marketsLead, marketsLeadHtml, sizeRows, sizeTableHtml, handHtml, dm, LABEL } from './macroLeadCore.js';
+import { printsOf, driftOf, economyLead, economyLeadHtml, creditLead, creditLeadHtml, marketsHandHtml, sizeRows, sizeTableHtml, handHtml, dm, LABEL } from './macroLeadCore.js';
 import { PANELS } from './foldedPanels.js';
 import { MACRO_SUBS } from './macroSubtabs.js';
 import { foldLines } from './macroFoldLines.js';
@@ -32,7 +32,7 @@ test('driftOf compares the newest print with the one three releases back, and sa
 test('the Economy lead: a sentence on all the economies, the tiles, the next release, and the hand-offs', () => {
   const rows = [{ ccy: 'USD', cpi: { v: 3.7 } }, { ccy: 'EUR', cpi: { v: 2.1 } }, { ccy: 'GBP', cpi: { v: 3.0 } }];
   const L = economyLead({ mb, rows, now: T, events: [{ ms: T - 1000, country: 'US', event: 'old', impact: 'High' }, { ms: T + 3600e3, country: 'US', event: 'FOMC Meeting Minutes', impact: 'High' }, { ms: T + 60e3, country: 'EU', event: 'small', impact: 'Low' }] });
-  assert.match(L.say.at(-1), /more beats than misses in the euro area; mixed in the other 2\./);
+  assert.match(L.say.at(-1), /more beats than misses in the euro area; close to even in the other 2\./);
   assert.match(L.say[0], /highest in the United States \(3\.7%\) and lowest in the euro area \(2\.1%\)/);
   // growth leads when the page holds the US estimate and the last official figure
   const g = economyLead({ mb: { cells: { USD: { gdp: { event: 'Final GDP q/q', actual: '4.3%' } } } }, rows: [{ ccy: 'USD', gdp: { v: 1.1 } }, { ccy: 'JPY', gdp: { v: -0.2 } }, { ccy: 'GBP', gdp: { v: 0.6 } }], now: T, nowcast: { gdpnow: { value: 0.8 } } }).say;
@@ -52,23 +52,16 @@ test('the Credit lead reads the headline words and the plumbing table\'s own fla
   const fr = { ok: true, flags: ['a'], items: [{ id: 'a', label: 'SOFR − IORB' }, { id: 'b', label: 'Reserves' }] };
   const L = creditLead({ hw, fr });
   assert.equal(L.say[0], 'Credit is wide, narrowing: US high yield pays 352bp over Treasuries (close of 28 Dec).');
-  assert.match(L.say[1], /^Overnight dollar cash is tight \(/);
+  assert.match(L.say[1], /^Overnight dollar borrowing is tight \(/);
   assert.equal(L.say[2], '1 of 2 plumbing rows is at a level the table flags as stressed (SOFR − IORB).'); assert.equal(L.stressed, true);
   assert.match(creditLead({ fr: { ok: true, flags: [], items: [{}, {}] } }).say[0], /None of the 2 plumbing rows/);
   assert.match(creditLeadHtml(L), /data-mxl-go="ccyblock:panel\.ccy\.dollar"/);
   assert.equal(creditLeadHtml(creditLead({})), '');
 });
 
-test('the Markets lead: alarms, one dated VIX, the headline words by name, and whether a tested condition is on', () => {
-  const rb = { risk: { active: 0, available: 5 }, corr: { state: 'NORMAL' }, edges: [{ id: 'forecast-miss-month-end-fx', active: true, grade: 'ROBUST', label: 'x' }, { id: 'nq-down-week', active: true, grade: 'FRAGILE', label: 'y' }, { id: 'vix-inversion', active: false, grade: 'PLAUSIBLE' }] };
-  const L = marketsLead({ rb, vb: { gauges: [{ id: 'VIX', last: 15.55, asOf: '2026-12-29' }] }, hw: { growth: { word: 'below trend' }, credit: { word: 'wide, narrowing' } }, range: [{ used: 1.3 }, { used: 0.4 }] });
-  assert.match(L.say[0], /No daily stress alarm is on \(0 of 5\); the VIX closed at 15\.6 on 29 Dec; markets are moving together about as much as usual\./);
-  assert.match(L.say[1], /US growth below trend, credit wide, narrowing/); assert.doesNotMatch(L.say.join(' '), /Stagflation|tightening/);
-  assert.match(L.say[2], /One tested condition is on: it is a month-end session/); assert.deepEqual(L.on, ['forecast-miss-month-end-fx']);   // a fragile finding is not counted
-  assert.match(L.say[3], /1 of 2 markets has already used a full median day/);
-  assert.match(marketsLead({ rb: { edges: [{ id: 'a', active: false }] } }).say[0], /None of the tested conditions/);
-  assert.match(marketsLeadHtml(L, { linked: 'EURUSD' }), /data-mxl-go="pair:EURUSD"[^>]*>EUR\/USD: Pair/);
-  assert.match(marketsLeadHtml(L), /data-mxl-go="g:today"/);
+test('the Markets hand-off: Today, the linked market or Pair, and the Calendar', () => {
+  assert.match(marketsHandHtml({ linked: 'EURUSD' }), /data-mxl-go="pair:EURUSD"[^>]*>EUR\/USD: Pair/);
+  assert.match(marketsHandHtml(), /data-mxl-go="g:today"/); assert.match(marketsHandHtml(), /data-mxl-go="t:cal"/);
 });
 
 test('the size of a day is the QLIKE median, used is the core\'s figure, and a market the lines do not cover is named, not filled', () => {
@@ -83,6 +76,8 @@ test('the size of a day is the QLIKE median, used is the core\'s figure, and a m
   const h = sizeTableHtml(r, { session: board.session });
   assert.match(h, /the QLIKE lines for 30 Dec/); assert.match(h, /S&amp;P 500<\/b><\/td><td class="muted" colspan="4">the QLIKE lines do not cover this market today/);
   assert.match(h, /data-mxl-go="pair:EURUSD"/); assert.match(h, /How far, never which way/);
+  // shut markets: the range used is headed with the day it is from, and nothing is "left" of a day that has not started
+  const shut = sizeTableHtml(r, { session: '2027-01-04', day: 'Thursday' }); assert.match(shut, /Used on Thursday/); assert.doesNotMatch(shut, /Left in the median day|none left|Used so far/);
 });
 
 test('theme tokens only, plain dates, and one label for every lead', () => {
@@ -95,12 +90,13 @@ test('theme tokens only, plain dates, and one label for every lead', () => {
 test('every Macro fold or move of step 6 is on the Access page list, and the three sections keep every block', () => {
   const macro = PANELS.filter(p => /^Macro/.test(p.tab));
   assert.ok(macro.length >= 12);
-  for (const p of macro) { assert.equal(p.date, '2026-12-30'); assert.ok(p.why.length > 40 && p.asked.length > 10, p.title); assert.match(p.hash, /^#macro\/(economy|credit|markets)/); }
+  for (const p of macro) { assert.match(p.date, /^(2026-12-3[01]|2027-01-02)$/); assert.ok(p.why.length > 40 && p.asked.length > 10, p.title); assert.match(p.hash, /^#macro\/(economy|credit|markets)/); }
   for (const s of ['panel.insight.economies', 'panel.insight.bis']) assert.equal(PANELS.find(p => p.surface === s)?.state, 'moved');
   const page = fs.readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8');
   for (const sub of MACRO_SUBS.filter(s => ['economy', 'credit', 'markets'].includes(s.id))) for (const b of sub.blocks) assert.ok(page.includes(`'${b}'`) || ['panel.macro.regime', 'panel.macro.creditliq', 'panel.macro.livelayer', 'panel.macro.vol', 'panel.macro.releases'].includes(b), `${b} is still drawn`);
   // the order the map names: range edges, then "Did the range lines hold?", before the live layer
   const m = page.slice(page.indexOf("if (sub === 'markets')"));
+  assert.ok(m.indexOf('data-mkt-state') < m.indexOf("part: 'edges'"), 'one picture first');
   assert.ok(m.indexOf("part: 'edges'") < m.indexOf("fd('rangecoverage'") && m.indexOf("fd('rangecoverage'") < m.indexOf("more('live-layer')"));
   const c = page.slice(page.indexOf("if (sub === 'credit')"), page.indexOf("if (sub === 'markets')"));
   assert.ok(c.indexOf("headlineWordsHtml") < c.indexOf("'panel.macro.creditspreads'") && c.indexOf("'panel.macro.creditspreads'") < c.indexOf("plumbingChainHtml") && c.indexOf("plumbingChainHtml") < c.indexOf("'panel.macro.fci'"));

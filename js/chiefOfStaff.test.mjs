@@ -1,6 +1,6 @@
 // Tests for js/chiefOfStaff.js.   node js/chiefOfStaff.test.mjs
 import assert from 'node:assert/strict';
-import { topCards, morningText, eveningText } from './chiefOfStaff.js';
+import { topCards, morningText, eveningText, fixLines } from './chiefOfStaff.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const cards = { USDJPY: { rating: 'SHORT', conviction: 'high', size: 1.02 }, AUDJPY: { rating: 'STRONG_SHORT', conviction: 'high', size: 0.51 }, EURAUD: { rating: 'LONG', conviction: 'low', size: 0.6 }, UK100: { rating: 'FLAT', conviction: 'low', size: 0 } };
@@ -9,6 +9,11 @@ const run = { head: { book: { headline: 'Yen strength <today>', global: { tone: 
 t('top cards by size, conviction and strength; flat cards out', () => {
   const tc = topCards(cards, 3);
   assert.equal(tc.length, 3); assert.match(tc[0], /USDJPY/); assert.match(tc[1], /AUDJPY strong short/); assert.ok(!tc.some(x => /UK100/.test(x)));
+});
+t('the newsletter fixes are written out, most serious first, a minor one marked, escaped', () => {
+  const L = fixLines([{ quote: 'small <b>', severity: 'low', fix: 'x' }, { quote: 'VIX moving to 17.7', severity: 'high', fix: 'VIX moving to 30' }, {}]);
+  assert.equal(L.length, 2); assert.match(L[0], /1\. “VIX moving to 17\.7” → VIX moving to 30/); assert.match(L[1], /\(minor\) “small &lt;b&gt;”/); assert.deepEqual(fixLines(null), []);
+  assert.match(morningText({ date: 'd', run, claims: { ok: true, verdict: 'fix', review: { items: [{ quote: 'q', severity: 'high', fix: 'f' }] } } }), /Fix 1 thing\(s\) in the newsletter before sharing:\n   1\. “q” → f/);
 });
 t('morning: the call, cards, what to fix, releases, research; escaped', () => {
   const m = morningText({ date: '2026-11-03', run, claims: { ok: true, verdict: 'fix', review: { items: [{}, {}] } }, ops: { readyToBank: [1, 2], exploratory: [] } });

@@ -117,3 +117,10 @@ test('the ranking puts markets with an IV over sigma first, highest first, then 
   const names = [...rankHtml(vc).matchAll(/<tr data-ratio[^>]*><td><b class="mono">([A-Z]+)</g)].map(m => m[1]);
   assert.deepEqual(names, ['USDJPY', 'GOLD', 'EURUSD', 'AUDNZD']);
 });
+test('the table divides by what the market really moved, and every event line carries its day (2 Jan 2027)', async () => {
+  const { realisedOf } = await import('./volClockCore.js'), { tileHtml, rankHtml, dueOn } = await import('./terminal/volClockView.js'), closes = { XAUUSD: Array.from({ length: 40 }, (_, i) => 3000 * (1 + (i % 2) * 0.01)) };
+  const g = realisedOf({ closes, to: '2026-12-31' }, 'GOLD'); assert.ok(g.v > 14 && g.v < 18, String(g.v)); assert.equal(g.to, '2026-12-31'); assert.equal(realisedOf({ closes }, 'EURUSD'), null);
+  const cal = [{ country: 'US', event: 'ISM Manufacturing PMI', impact: 'high', ms: Date.parse('2027-01-04T15:00:00Z') }]; assert.deepEqual(dueOn('USDCHF', '2027-01-04', cal), ['US ISM Manufacturing PMI 15:00']);
+  const h = tileHtml({ sym: 'USDCHF', iv: 8, sigma: 0.35, ratio: 1.46, tag: 'continue', event: 'none', eventMult: 0.94, clock: {} }, { date: '2027-01-04', cal }); assert.match(h, /Mon,? 4 Jan: the forecast counts no release/); assert.match(h, /but the calendar lists US ISM/); assert.doesNotMatch(h, /today/);
+  assert.doesNotMatch(rankHtml({ rank: [], counts: { tagged: 0, total: 0 }, noIv: 0 }), /realised vol|IV over realised/i);
+});

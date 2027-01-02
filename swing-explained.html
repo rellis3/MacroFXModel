@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swing bias, explained · one market at a time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Swing bias, explained (owner 2027-01-02: "let me select an asset and then see the data you use and how you determine buy sell entry").
+   Reads the one bias system (js/core/swingBook.js via /api/core/swing-book and /api/core/swing-book/book) and explains, for one market,
+   every input, its value today, how it counts, the branch of the decision taken, and how entry, stop, hold and size are set. No new
+   numbers: everything shown is served by the engine, except the stop price, computed here from the served stop %. Desk Terminal palette. */
+:root{--bg:#070a17;--bg1:#0c1124;--bg2:#111833;--bg3:#18203f;--line:#1f2950;--line2:#2c3866;--tx:#eef0fb;--tx2:#a9b0d0;--tx3:#8088ae;
+--pur:#8b7cf6;--pur2:#b4a9ff;--gold:#e8b85a;--gold2:#f3e3bf;--up:#2fd39a;--dn:#ff5d78;--flat:#8a93b8;--blue:#7aa2ff;
+--purbg:rgba(139,124,246,.12);--goldbg:rgba(232,184,90,.10);--upbg:rgba(47,211,154,.12);--dnbg:rgba(255,93,120,.12);
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--sans:Inter,ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;--r:12px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 var(--sans);
+  background-image:radial-gradient(1200px 500px at 10% -10%,rgba(139,124,246,.10),transparent),radial-gradient(900px 400px at 100% 0,rgba(232,184,90,.05),transparent)}
+main{max-width:1100px;margin:0 auto;padding:18px max(3vw,12px) 60px}
+a{color:var(--pur2)}
+.mono{font-family:var(--mono)}
+.mute{color:var(--tx3)}.tx2{color:var(--tx2)}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}
+h1{font-size:clamp(20px,3.4vw,26px);margin:0;letter-spacing:-.01em;font-weight:700}
+.kick{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--pur2);font-weight:600}
+.asof{font-family:var(--mono);font-size:12px;color:var(--tx3);text-align:right}
+.picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
+select{font:600 14px var(--sans);background:var(--bg2);color:var(--tx);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;min-width:16em}
+select:focus,button:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chip{font:600 12px var(--sans);padding:4px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--bg1);color:var(--tx2);cursor:pointer}
+.chip.on{background:var(--purbg);border-color:var(--pur);color:var(--tx)}
+.chip .s-up{color:var(--up)}.chip .s-dn{color:var(--dn)}
+.card{background:linear-gradient(180deg,var(--bg1),rgba(12,17,36,.85));border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:12px 0}
+.card h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);margin:0 0 10px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.card h2 .n{font-family:var(--mono);color:var(--pur2)}
+.snap{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .k{font-size:11px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase}
+.stat .v{font:600 18px var(--mono);margin-top:2px}
+.up{color:var(--up)}.dn{color:var(--dn)}.fl{color:var(--flat)}.gold{color:var(--gold)}
+.why{margin:10px 0 0;color:var(--tx2)}
+.warn{border-left:3px solid var(--gold);background:var(--goldbg);padding:8px 12px;border-radius:8px;margin-top:10px;color:var(--gold2);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--tx3);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ev{font:700 11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid var(--line2);white-space:nowrap}
+.ev.V{color:var(--up);border-color:var(--up)}.ev.U{color:var(--blue);border-color:var(--blue)}.ev.H{color:var(--tx2)}
+.ev.X{color:var(--tx3);text-decoration:line-through}.ev.N{color:var(--tx3);border-style:dashed}.ev.S,.ev.I{color:var(--gold);border-color:rgba(232,184,90,.5)}
+.role{font-size:11px;color:var(--tx3)}
+.note{font-size:12px;color:var(--tx3);margin-top:2px}
+.pbar{position:relative;height:8px;background:var(--bg3);border-radius:4px;min-width:90px}
+.pbar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.pbar .mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line2)}
+.gauge{position:relative;height:34px;margin:14px 4px 22px}
+.gauge .track{position:absolute;left:0;right:0;top:14px;height:6px;background:var(--bg3);border-radius:3px}
+.gauge .tick{position:absolute;top:8px;height:18px;width:1px;background:var(--line2)}
+.gauge .tick b{position:absolute;top:20px;transform:translateX(-50%);font:500 10px var(--mono);color:var(--tx3);white-space:nowrap}
+.gauge .tick.t2{background:var(--pur)}
+.gauge .dot{position:absolute;top:8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 2px var(--gold);background:var(--gold)}
+.gauge .lab{position:absolute;top:-6px;transform:translateX(-50%);font:600 11px var(--mono);color:var(--gold);white-space:nowrap}
+ol.steps{margin:0;padding-left:1.3em}
+ol.steps li{margin:6px 0;color:var(--tx2)}
+ol.steps li.taken{color:var(--tx)}
+ol.steps li.taken::marker{color:var(--gold)}
+.branch{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;color:var(--tx3);font-size:13px}
+.branch.taken{border-color:var(--gold);background:var(--goldbg);color:var(--tx)}
+.branch b{color:inherit}
+.kv{display:grid;grid-template-columns:minmax(9em,auto) 1fr;gap:6px 14px;font-size:13px}
+.kv .k{color:var(--tx3)}
+.kv .v{color:var(--tx)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--tx3);margin-top:8px}
+details.layers{margin-top:12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2)}
+details.layers>summary{cursor:pointer;padding:10px 12px;font-weight:600;color:var(--pur2);list-style:none}
+details.layers>summary::-webkit-details-marker{display:none}
+details.layers>summary::before{content:'▸ ';color:var(--pur)}details.layers[open]>summary::before{content:'▾ '}
+details.layers .in{padding:0 12px 12px}
+footer{margin-top:22px;color:var(--tx3);font-size:12px;border-top:1px solid var(--line);padding-top:12px}
+.err{color:var(--dn)}
+@media(max-width:640px){.hide-s{display:none}select{min-width:0;width:100%}
+  .gauge .tick b .w{display:none}.gauge .tick:not(.t2):not(.z) b{display:none}
+  .kv{grid-template-columns:1fr}.kv .k{margin-top:6px}
+  table.inputs thead{display:none}
+  table.inputs tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  table.inputs td{border:0;padding:2px 0}
+  table.inputs td.c-name{grid-column:1/-1}
+  table.inputs td.c-rule{grid-column:1/-1;font-size:12px}
+  table.inputs td.c-z{text-align:left}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <div class="kick">Swing bias · explained</div>
+      <h1>How the swing book reads one market</h1>
+      <div class="mute" style="font-size:13px">Pick a market: the data it reads, today's value of each, how they add up to buy, sell or stand aside, and how entry, stop, hold and size are set.</div>
+    </div>
+    <div class="asof" id="asof">loading…</div>
+  </header>
+
+  <div class="picker">
+    <label for="asset" class="mute">Market</label>
+    <select id="asset" aria-label="Market"></select>
+    <a href="swing-book.html" class="mute" style="font-size:12px">All markets in the Swing Book →</a>
+  </div>
+  <div class="chips" id="live" aria-label="Markets with a call today"></div>
+
+  <section class="card" id="c-answer"><h2><span class="n">1</span> Today's answer</h2><div id="answer" class="mute">loading…</div></section>
+  <section class="card" id="c-data"><h2><span class="n">2</span> The data it reads</h2><div id="data"></div></section>
+  <section class="card" id="c-how"><h2><span class="n">3</span> How the inputs become a call</h2><div id="how"></div></section>
+  <section class="card" id="c-trade"><h2><span class="n">4</span> Entry, stop, hold and size</h2><div id="trade"></div></section>
+  <section class="card" id="c-trust"><h2><span class="n">5</span> How far to trust it</h2><div id="trust"></div></section>
+
+  <footer id="built">
+    <b>How this page is built.</b> Every number comes from the engine (<span class="mono">js/core/swingBook.js</span>, served at
+    <span class="mono">/api/core/swing-book</span> and <span class="mono">/api/core/swing-book/book</span>), the one bias system the desk keeps
+    (owner, 2026-12-22); the Asset Bias page labels this same score. The stop price is the only figure worked out here, from the served stop %.
+    Verdicts come from the Evidence Book (<span class="mono">js/deskEvidence.js</span>). A lean is a description to weigh, not advice.
+  </footer>
+</main>
+
+<script type="module">
+import { DESK_EVIDENCE } from './js/deskEvidence.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fin = x => typeof x === 'number' && Number.isFinite(x);
+const f = (x, d = 2) => (fin(x) ? x.toFixed(d) : '–');
+const sgn = (x, d = 2) => (fin(x) ? (x > 0 ? '+' : '') + x.toFixed(d) : '–');
+const CLASS = { FX: 'Currencies', IDX: 'Equity indices', METAL: 'Metals', ENERGY: 'Energy' };
+const MAJORS = new Set(['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF']);
+const EV_TXT = { V: 'validated out of sample', U: 'unproven / underpowered', H: 'held, not tested', X: 'tested: no edge (shown only)',
+  S: 'shadow: held-out pass reopened (no vote)', I: 'in-sample only for this market (no vote)', N: 'not tested yet (FX slow layers)' };
+const sideWord = c => (c === 'LONG' ? '<span class="up">▲ BUY (long)</span>' : c === 'SHORT' ? '<span class="dn">▼ SELL (short)</span>' : '<span class="fl">● STAND ASIDE (flat)</span>');
+
+let SB = null, BOOK = null, BIAS = null, biasErr = null, biasLoading = null;
+// the FX slow layers (owner 2027-01-02, folded in from the retired desk-reference/swing-bias-chain.html): the pair score the book reads as
+// its 'slow' input, split into the parts that make it. Loaded once, on the first FX pair.
+function loadBias() {
+  biasLoading ??= fetch('/api/core/swing-bias', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+    .then(j => { if (!j?.ok || !j.data?.pairs) throw new Error(j?.staleWhy ?? 'no data'); BIAS = j; }).catch(e => { biasErr = e.message; });
+  return biasLoading;
+}
+function layersHtml(key, R) {
+  if (biasErr) return `<div class="note err">The layer breakdown could not load (${esc(biasErr)}).</div>`;
+  if (!BIAS) return '<div class="note">loading the layers…</div>';
+  const d = BIAS.data, p = d.pairs[key]; if (!p) return '<div class="note">No layer breakdown for this pair.</div>';
+  const L = Object.fromEntries((d.layers ?? []).map(l => [l.id, l])), IN = d.inputs ?? [];
+  const cb = d.currencies?.[p.base]?.inputs ?? {}, cq = d.currencies?.[p.quote]?.inputs ?? {};
+  const keys = Object.keys(p.contribs ?? {});
+  const max = Math.max(0.1, ...keys.map(k => Math.abs(p.contribs[k] ?? 0)));
+  const rd = x => (x ? `${sgn(x.raw)} <span class="mute">z ${sgn(x.z)}</span><div class="note">${esc(String(x.asOf ?? '').slice(0, 10))}</div>` : '–');
+  const rows = keys.map(k => { const i = IN.find(x => x.key === k) ?? { label: k }, l = L[i.layer] ?? {};
+    return `<tr><td class="c-name"><b>${esc(i.label)}</b> <span class="ev ${esc(i.evidence ?? '')}">${esc(i.evidence ?? '')}</span><div class="role">${esc(l.name ?? '')} layer${fin(l.w) ? ` · weight ${l.w}` : ''}</div>${i.what ? `<div class="note">${esc(i.what)}</div>` : ''}</td>
+      <td class="n c-z">${rd(cb[k])}</td><td class="n c-z">${rd(cq[k])}</td><td style="min-width:110px">${pbar(p.contribs[k], max)}<div class="note mono">${sgn(p.contribs[k], 3)}</div></td></tr>`; }).join('');
+  const zero = IN.filter(i => !keys.includes(i.key)).map(i => esc(i.label)).join(', ');
+  const push = R.wSlow * Math.max(-1, Math.min(1, p.score));
+  return `<div class="scroll"><table class="inputs"><thead><tr><th>Part</th><th>${esc(p.base)}</th><th>${esc(p.quote)}</th><th>Adds to the pair</th></tr></thead><tbody>${rows}
+    <tr><td class="c-name"><b>Pair score</b> <span class="mute">(the parts added up; coverage ${Math.round((p.coverage ?? 0) * 100)}%)</span></td><td></td><td></td><td class="n"><b class="gold">${sgn(p.score, 3)}</b></td></tr></tbody></table></div>
+    <div class="note" style="margin-top:6px">Each part is ${esc(p.base)}'s reading against ${esc(p.quote)}'s, each scored against the eight currencies. In the swing book this whole score is <b>one small vote</b>: ${R.wSlow} × ${sgn(p.score, 3)} = ${sgn(push, 3)}.
+    The slow engine's own entry and exit bands (±${d.rules?.enter ?? '–'} / ±${d.rules?.exit ?? '–'}) and rank gate are not what the book trades on; the book's rules are in section 3.</div>
+    ${zero ? `<div class="note">Read but given no direction weight (size, timing or shown only): ${zero}.</div>` : ''}
+    <div class="note">Source: <span class="mono">/api/core/swing-bias</span> · ${esc(String(BIAS.builtAt ?? '').slice(0, 16).replace('T', ' '))} UTC</div>`;
+}
+
+// how one input counts, in the engine's own rule (swingBook.decideAsset), with today's numbers
+function countRule(i, R) {
+  if (i.role === 'timing') return 'Clock B timing input: may delay an entry or cut size once a timing rule is validated; none is, so it counts 0';
+  if (i.role === 'shown' || i.evidence === 'X') return i.countedIn ? `same signal as ${esc(i.countedIn)}: counted once there` : 'shown only: tested with no edge, counts 0';
+  if (i.evidence === 'S' || i.evidence === 'I') return `no vote (${EV_TXT[i.evidence]})${i.shadowFiring ? '; past its tested threshold today' : ''}`;
+  if (i.key === 'slow') return `the FX slow layers' pair score × ${R.wSlow} (capped at ±${R.wSlow}) = ${sgn(i.push, 3)} · <a href="#lay" onclick="document.getElementById('lay').open=true">the parts of that score ↓</a>`;
+  if (i.evidence === 'V') {
+    if (!fin(i.z)) return 'validated, but no reading today: counts 0';
+    if (i.suppressed) return `past its threshold (|z| ≥ ${i.threshold}) but its data is ${i.staleDays ?? '?'} business days old (limit ${R.vMaxAgeBd}): vote not cast`;
+    return i.firing ? `FIRED: |z| ${f(Math.abs(i.z))} ≥ ${i.threshold}, so a full vote of ${sgn(i.push, 0)}` : `validated: votes a full ±1 only when |z| ≥ ${i.threshold}; today |z| ${f(Math.abs(i.z))}, so 0`;
+  }
+  const w = i.evidence === 'U' ? R.wU : i.evidence === 'H' ? R.wH : 0;
+  if (!w) return 'counts 0';
+  return `small vote: ${w} × (z ÷ 2, capped at ±1) = ${sgn(i.push, 3)}`;
+}
+
+function pbar(push, max = 1) {
+  if (!fin(push) || push === 0) return '<div class="pbar"><span class="mid"></span></div>';
+  const w = Math.min(50, Math.abs(push) / max * 50);
+  const left = push > 0 ? 50 : 50 - w;
+  return `<div class="pbar" title="${sgn(push, 3)}"><span class="mid"></span><i style="left:${left}%;width:${w}%;background:${push > 0 ? 'var(--up)' : 'var(--dn)'}"></i></div>`;
+}
+
+function gauge(S, R) {
+  const lo = -1.2, hi = 1.2, pos = x => ((Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo)) * 100;
+  const ticks = [[-R.callV, `−${R.callV}<span class="w"> call</span>`, 't2'], [-R.callLow, `−${R.callLow}<span class="w"> low</span>`, ''], [0, '0', 'z'], [R.callLow, `+${R.callLow}<span class="w"> low</span>`, ''], [R.callV, `+${R.callV}<span class="w"> call</span>`, 't2']];
+  return `<div class="gauge" aria-label="score ${sgn(S)}"><div class="track"></div>${ticks.map(([x, l, c]) => `<span class="tick ${c}" style="left:${pos(x)}%"><b>${l}</b></span>`).join('')}
+    ${fin(S) ? `<span class="dot" style="left:${pos(S)}%"></span><span class="lab" style="left:${pos(S)}%">S ${sgn(S)}</span>` : ''}</div>`;
+}
+
+function render(key) {
+  const d = SB.data, a = d.assets[key], R = d.rules;
+  if (!a) { $('answer').innerHTML = '<span class="err">No data for this market.</span>'; return; }
+  history.replaceState(null, '', '#' + key);
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.k === key));
+  const inputs = a.inputs ?? [];
+  const votes = inputs.filter(i => fin(i.push) && i.push !== 0);
+  const fired = inputs.filter(i => i.firing);
+  const S = a.score;
+  const pmax = Math.max(0.25, ...inputs.map(i => (fin(i.push) ? Math.abs(i.push) : 0)));
+
+  // 1 — answer
+  $('answer').innerHTML = `
+    <div class="snap">
+      <div class="stat"><div class="k">Call at midnight London</div><div class="v">${sideWord(a.call)}</div></div>
+      <div class="stat"><div class="k">Conviction</div><div class="v gold">${esc(a.confidence ?? '—')}</div></div>
+      <div class="stat"><div class="k">Score S</div><div class="v">${sgn(S)}</div></div>
+      <div class="stat"><div class="k">Hold</div><div class="v">${a.hold ? a.hold + ' sessions' : '—'}</div></div>
+      <div class="stat"><div class="k">Last close</div><div class="v">${esc(a.lastClose)}</div><div class="note">${esc(a.lastDate)}</div></div>
+    </div>
+    ${gauge(S, R)}
+    <p class="why"><b>Why:</b> ${esc(a.why)}</p>
+    ${a.forAgainst ? `<p class="why">${esc(a.forAgainst)}</p>` : ''}
+    ${a.watchOnly ? '<div class="warn">Watch only: index calls are recorded but take no risk (swing-book-index-inputs 2005-09: UNDERPOWERED, wrong-sign lean).</div>' : ''}
+    ${(a.eventRisk ?? []).length ? `<div class="warn">Event risk in the next ${R.eventHours} h: ${a.eventRisk.map(e => esc(e.title ?? e.name ?? e)).join(', ')}</div>` : ''}
+    <div class="note">Previous night: ${esc(a.prevCall ?? '—')} (S ${sgn(a.prevScore)}) · lifecycle: ${esc(a.lifecycle ?? '—')}</div>`;
+
+  // 2 — data
+  $('data').innerHTML = `<div class="scroll"><table class="inputs">
+    <thead><tr><th>Input</th><th>Grade</th><th class="hide-s">Clock</th><th>Today (z)</th><th class="hide-s">As of</th><th>How it counts today</th><th>Push <span class="mute" style="text-transform:none">(bar to ±${f(pmax, 2)})</span></th></tr></thead>
+    <tbody>${inputs.map(i => `<tr>
+      <td class="c-name"><b>${esc(i.label)}</b><div class="role">${esc(i.role)}${i.side === 'against' ? ' · read against the market' : ''}</div>${i.note ? `<div class="note">${esc(i.note)}</div>` : ''}</td>
+      <td><span class="ev ${esc(i.evidence)}" title="${esc(EV_TXT[i.evidence] ?? '')}">${esc(i.evidence)}</span></td>
+      <td class="hide-s tx2">${esc(i.clock)}</td>
+      <td class="n c-z">${i.key === 'slow' ? `score ${sgn(i.slowScore, 3)}` : sgn(i.z)}${fin(i.threshold) ? `<div class="note">threshold ${i.threshold}</div>` : ''}</td>
+      <td class="hide-s n">${esc(String(i.asOf ?? '').slice(0, 10))}${i.staleDays != null ? `<div class="note">${i.staleDays} bd old</div>` : ''}</td>
+      <td class="tx2 c-rule">${countRule(i, R)}</td>
+      <td style="min-width:110px">${pbar(i.push, pmax)}<div class="note mono">${sgn(i.push, 3)}</div></td></tr>`).join('')}</tbody></table></div>
+    <div class="legend">${Object.entries(EV_TXT).map(([k, v]) => `<span><span class="ev ${k}">${k}</span> ${esc(v)}</span>`).join('')}</div>
+    ${a.cls === 'FX' ? `<details class="layers" id="lay"><summary>The “Macro, value, carry, policy gap, surprises” score for ${esc(a.label ?? key)}, part by part</summary><div class="in" id="layin">${layersHtml(key, R)}</div></details>` : ''}
+    <div class="note" style="margin-top:6px">z = today's reading against its own past ${R.zMinObs}-${R.zMaxObs} observations. A validated (V) input votes only when its data is at most ${R.vMaxAgeBd} business day old, because it was tested on same-day data.</div>`;
+
+  if (a.cls === 'FX' && !BIAS && !biasErr) loadBias().then(() => { const el = $('layin'); if (el && $('asset').value === key) el.innerHTML = layersHtml(key, R); });
+  // 3 — how
+  const sum = votes.map(i => `${sgn(i.push, 3)} <span class="mute">(${esc(i.label)})</span>`).join(' ');
+  const vPush = fired.reduce((s, i) => s + i.push, 0);
+  const br = a.call !== 'FLAT' && a.confidence !== 'LOW' ? 'v' : a.confidence === 'LOW' ? 'low' : fired.length ? 'conflict' : 'flat';
+  $('how').innerHTML = `
+    <ol class="steps">
+      <li class="taken">Each input gives a push (section 2). Validated inputs give a full ±1 when past their tested threshold; unproven ones ${R.wU}, held ones ${R.wH}, the FX slow layers up to ${R.wSlow}; tested-no-edge, timing and shadow inputs give 0.</li>
+      <li class="taken">The pushes add up to the score: S = ${sum || '0'} = <b class="gold mono">${sgn(S, 3)}</b>.</li>
+      <li class="taken">The branch below is taken (gold).</li>
+    </ol>
+    <div class="branch ${br === 'v' ? 'taken' : ''}"><b>A validated input fires, S agrees with it, |S| ≥ ${R.callV}</b> → a call. HIGH if the small votes against it total under ${R.agree}, otherwise MEDIUM. Hold = the tested hold of that input.</div>
+    <div class="branch ${br === 'conflict' ? 'taken' : ''}"><b>A validated input fires but the rest outvote it</b> → no trade (conflict).</div>
+    <div class="branch ${br === 'low' ? 'taken' : ''}"><b>No validated input fires, |S| ≥ ${R.callLow}</b> → a LOW call at half size, hold ${R.holdLow} sessions.</div>
+    <div class="branch ${br === 'flat' ? 'taken' : ''}"><b>Otherwise</b> → stand aside (flat).</div>
+    <div class="note" style="margin-top:8px">Today: ${fired.length ? `${fired.length} validated input${fired.length > 1 ? 's' : ''} fired (vote ${sgn(vPush, 0)})` : 'no validated input fired'}; |S| ${f(Math.abs(S), 3)}.</div>`;
+
+  // 4 — trade
+  const side = a.call === 'LONG' ? 1 : a.call === 'SHORT' ? -1 : 0;
+  const stopPx = fin(a.lastClose) && fin(a.stopPct) && side ? a.lastClose * (1 - side * a.stopPct / 100) : null;
+  const dp = String(a.lastClose).split('.')[1]?.length ?? 2;
+  const sz = a.roles?.size;
+  $('trade').innerHTML = `<div class="grid2">
+    <div class="kv">
+      <span class="k">Entry</span><span class="v">at the 00:00 London open, at the last close before it (${esc(a.lastClose)} on ${esc(a.lastDate)}). No entry zone: waiting for a pullback was tested and did not help (swing-geometry-test).</span>
+      <span class="k">Stop</span><span class="v">${esc(a.stop?.note ?? '')}: <b class="mono">${f(a.stopPct, 3)}%</b> from entry (daily σ ${f(a.sigmaDailyPct, 3)}%)${stopPx ? ` → <b class="mono">${stopPx.toFixed(dp)}</b> <span class="mute">(worked out here)</span>` : ''}.</span>
+      <span class="k">Exit</span><span class="v">at the end of the hold${a.hold ? ` (${a.hold} sessions)` : ''} or at the stop, whichever comes first. No profit target: range targets and trailing stops were tested and did not help. ${a.thesis?.kind === 'validated' ? 'The reason for the trade is re-read every midnight; a thesis exit is recorded beside the hold (shadow), not taken.' : ''}</span>
+    </div>
+    <div class="kv">
+      <span class="k">Size</span><span class="v">${sz ? esc(sz.rule) : `risk ${R.riskPct}% of equity × size (HIGH ${R.size.HIGH}, MEDIUM ${R.size.MEDIUM}, LOW ${R.size.LOW}); calls that move together share ${R.groupRiskPct}%; whole book capped at ${R.bookRiskPct}%`}</span>
+      <span class="k">Today</span><span class="v">${a.call === 'FLAT' ? 'no trade' : a.watchOnly ? 'recorded, no risk (watch only)' : `size ${a.size} → risk ${f(a.riskPct, 2)}% of equity${a.group ? ` (group ${esc(a.group)})` : ''}${fin(a.notionalPctOfEquity) ? `, notional ${f(a.notionalPctOfEquity, 1)}% of equity` : ''}`}</span>
+      <span class="k">Timing</span><span class="v">${esc(a.roles?.timing?.rule ?? '')}</span>
+    </div></div>
+    ${a.thesis ? `<div class="note" style="margin-top:10px"><b>Thesis:</b> ${esc(a.thesis.rule ?? '')}. Inputs behind it: ${(a.thesis.inputs ?? []).map(i => `${esc(i.label)} (z ${sgn(i.zEntry ?? i.z)})`).join(', ')}</div>` : ''}`;
+
+  // 5 — trust
+  const mine = (BOOK?.trades ?? []).filter(t => t.asset === key).sort((x, y) => (x.entryDate < y.entryDate ? 1 : -1));
+  const closed = mine.filter(t => t.status === 'closed' && fin(t.pnlSigma));
+  const m = closed.length ? closed.reduce((s, t) => s + t.pnlSigma, 0) / closed.length : null;
+  const hit = closed.length ? closed.filter(t => t.pnlSigma > 0).length / closed.length : null;
+  const st = BOOK?.stats ?? {};
+  const ev = ['swing-book-net-bench', 'swing-geometry-test'].map(id => DESK_EVIDENCE.find(e => e.id === id)).filter(Boolean);
+  $('trust').innerHTML = `
+    <div class="warn">Built and working, with no proven edge after costs: over 2023-26 the book's net result per trade was indistinguishable from simply holding the market, and no entry, target, stop or sizing rule could be shown to improve it.</div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <div class="kv">
+          <span class="k">This market, live record</span><span class="v">${closed.length ? `${closed.length} closed trade${closed.length > 1 ? 's' : ''}, mean ${sgn(m)} σ, ${Math.round(hit * 100)}% winners` : 'no closed trades yet'}${mine.some(t => t.status === 'open') ? ' · one open' : ''}</span>
+          <span class="k">Whole book, live</span><span class="v">${st.all ? `${st.all.n} closed, mean ${sgn(st.all.meanSigma)} σ, ${Math.round(st.all.hit * 100)}% winners (before costs; since 2026-12-07; ${Object.keys(st.byVersion ?? {}).length} engine versions)` : '—'}</span>
+        </div>
+        ${mine.length ? `<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Entry</th><th>Side</th><th>Conv.</th><th>Exit</th><th>Why out</th><th>σ</th></tr></thead><tbody>
+          ${mine.slice(0, 10).map(t => `<tr><td class="n">${esc(t.entryDate)}</td><td>${t.side === 'LONG' ? '<span class="up">▲</span>' : '<span class="dn">▼</span>'}</td><td class="gold">${esc(t.confidence ?? '')}</td><td class="n">${esc(t.exitDate ?? 'open')}</td><td class="tx2">${esc(t.exitWhy ?? '')}</td><td class="n ${fin(t.pnlSigma) ? (t.pnlSigma > 0 ? 'up' : 'dn') : ''}">${sgn(t.pnlSigma)}</td></tr>`).join('')}
+        </tbody></table></div>` : ''}
+        <div class="note" style="margin-top:6px">σ = the move in units of the market's daily volatility at entry, so markets can be compared. A few weeks of trades say very little either way.</div>
+      </div>
+      <div>${ev.map(e => `<div class="stat" style="margin-bottom:8px"><div class="k">${esc(e.id)} · <span class="gold">${esc(String(e.verdict).toUpperCase())}</span> · ${esc(e.date)}</div>
+          <div class="note" style="color:var(--tx2)">${esc(e.result)}</div><div class="note"><b>Use:</b> ${esc(e.use)}</div></div>`).join('')}</div>
+    </div>`;
+}
+
+async function boot() {
+  try {
+    const [r1, r2] = await Promise.all([fetch('/api/core/swing-book', { credentials: 'same-origin' }), fetch('/api/core/swing-book/book', { credentials: 'same-origin' })]);
+    SB = await r1.json(); BOOK = r2.ok ? await r2.json() : null;
+    if (!SB?.ok || !SB.data?.assets) throw new Error(SB?.error ?? 'no swing-book data');
+  } catch (e) { $('answer').innerHTML = `<span class="err">Could not load the swing book: ${esc(e.message)}</span>`; $('asof').textContent = ''; return; }
+  const d = SB.data;
+  $('asof').innerHTML = `night of <b>${esc(d.today)}</b><br>engine ${esc(d.version ?? SB.version)} · built ${esc(String(SB.builtAt ?? '').slice(0, 16).replace('T', ' '))} UTC${SB.stale ? `<br><span class="err">stale: ${esc(SB.staleWhy ?? '')}</span>` : ''}`;
+  const all = Object.values(d.assets);
+  const groups = [['Major FX pairs', all.filter(a => a.cls === 'FX' && MAJORS.has(a.asset))], ['FX crosses', all.filter(a => a.cls === 'FX' && !MAJORS.has(a.asset))],
+    ...['METAL', 'IDX', 'ENERGY'].map(c => [CLASS[c], all.filter(a => a.cls === c)])];
+  $('asset').innerHTML = groups.filter(([, xs]) => xs.length).map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(a => `<option value="${esc(a.asset)}">${esc(a.label ?? a.asset)}${a.call !== 'FLAT' ? (a.call === 'LONG' ? '  ▲' : '  ▼') : ''}</option>`).join('')}</optgroup>`).join('');
+  const live = all.filter(a => a.call !== 'FLAT');
+  $('live').innerHTML = live.length ? `<span class="mute" style="font-size:12px;align-self:center">Calls tonight:</span>` + live.map(a => `<button class="chip" data-k="${esc(a.asset)}">${esc(a.label ?? a.asset)} <span class="${a.call === 'LONG' ? 's-up' : 's-dn'}">${a.call === 'LONG' ? '▲' : '▼'}</span> <span class="gold">${esc(a.confidence ?? '')}</span></button>`).join('') : '<span class="mute" style="font-size:12px">No calls tonight: every market is flat.</span>';
+  $('live').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { $('asset').value = b.dataset.k; render(b.dataset.k); } });
+  $('asset').addEventListener('change', e => render(e.target.value));
+  const start = decodeURIComponent(location.hash.slice(1)) || (d.assets.EURUSD ? 'EURUSD' : all[0].asset);
+  $('asset').value = d.assets[start] ? start : all[0].asset;
+  render($('asset').value);
+}
+boot();
+</script>
+</body>
+</html>

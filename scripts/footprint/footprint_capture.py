@@ -43,13 +43,18 @@ def _push_auth(headers: dict) -> dict:
 
 BASE_URL = os.environ.get("MACROFX_BASE", "https://macrofxmodel-production.up.railway.app")
 LIVE_DIR = Path(os.environ.get("FOOTPRINT_LIVE_DIR") or (Path(os.environ.get("LOCALAPPDATA", Path.home())) / "MacroFXModel" / "nt8_live"))
-# The futures that match the owner's markets: indices, gold, crude and the FX majors. SI, ZN and ZB can be added with --roots.
-DEFAULT_ROOTS = ["NQ", "ES", "YM", "RTY", "FDAX", "GC", "CL", "6E", "6B", "6J", "6A", "6C", "6S", "6N"]
+# The futures that match the owner's markets: indices, gold, crude and the FX majors; silver, copper, natural gas and the US 10-year note
+# added 2027-01-01 (owner: "capture more assets"). ZB and ZF can be added with --roots.
+DEFAULT_ROOTS = ["NQ", "ES", "YM", "RTY", "FDAX", "GC", "CL", "6E", "6B", "6J", "6A", "6C", "6S", "6N", "SI", "HG", "NG", "ZN"]
 TICK = {"NQ": 0.25, "MNQ": 0.25, "ES": 0.25, "MES": 0.25, "YM": 1.0, "MYM": 1.0, "RTY": 0.1, "M2K": 0.1, "GC": 0.1, "MGC": 0.1,
         "CL": 0.01, "MCL": 0.01, "ZN": 0.015625, "ZB": 0.03125, "ZF": 0.0078125,
-        "6E": 0.00005, "6J": 0.0000005, "6B": 0.0001, "6A": 0.00005, "6C": 0.00005, "6S": 0.00005, "6N": 0.00005, "FDAX": 0.5, "SI": 0.005}
-QUARTERLY = {"NQ", "MNQ", "ES", "MES", "YM", "MYM", "RTY", "M2K", "ZN", "ZB", "ZF", "6E", "6J", "6B", "6A", "6C", "6S", "6N"}
+        "6E": 0.00005, "6J": 0.0000005, "6B": 0.0001, "6A": 0.00005, "6C": 0.00005, "6S": 0.00005, "6N": 0.00005, "FDAX": 0.5, "SI": 0.005, "HG": 0.0005, "NG": 0.001}
+QUARTERLY = {"NQ", "MNQ", "ES", "MES", "YM", "MYM", "RTY", "M2K", "6E", "6J", "6B", "6A", "6C", "6S", "6N"}
 GOLD_MONTHS = (2, 4, 6, 8, 12)    # October trades but is not the volume leader
+# Physically delivered: the volume leaves before first notice, at the end of the month before delivery. The metals and Treasury dates are the exchange calendar, not
+# measured volume as gold's are; a day or two out around a roll is possible.
+DELIVERY = {"GC": GOLD_MONTHS, "MGC": GOLD_MONTHS, "SI": (3, 5, 7, 9, 12), "HG": (3, 5, 7, 9, 12), "ZN": (3, 6, 9, 12), "ZB": (3, 6, 9, 12), "ZF": (3, 6, 9, 12)}
+SITE_CHECK = 300   # seconds between checks that the site still holds today (a server restart loses it, and a shut market sends nothing new)
 LIVE_MAX = 900_000                # bytes; a bigger live push goes as 5-minute bars (the browser downloads this every refresh)
 FINAL_MAX = 8_000_000
 STALL_MIN = 15   # minutes with no new trade on any market (CME open) before the log shouts
@@ -80,11 +85,11 @@ def front_contract(root, d):
         if d >= third_friday(d.year, q) - timedelta(days=5):
             q += 3
         return _label(root, d.year, q)
-    if root in ("GC", "MGC"):
+    if root in DELIVERY:
         for k in range(14):
             mm = (d.month + k - 1) % 12 + 1
             yy = d.year + (d.month + k - 1) // 12
-            if mm not in GOLD_MONTHS:
+            if mm not in DELIVERY[root]:
                 continue
             # Leave a contract on the 26th of the month before delivery, so August goes straight to December in late July (CME practice:
             # the measured files cannot show that roll because NT8 serves December only from mid-September).
@@ -93,6 +98,8 @@ def front_contract(root, d):
                 return _label(root, yy, mm)
     if root in ("CL", "MCL"):
         return _label(root, d.year, d.month + (2 if d.day >= 18 else 1))
+    if root == "NG":                           # stops trading three business days before the delivery month
+        return _label(root, d.year, d.month + (2 if d.day >= 23 else 1))
     raise ValueError(f"no roll rule for {root}; add it to front_contract")
 
 
@@ -226,6 +233,12 @@ def push(doc, final=False, base=None):
         raise RuntimeError(f"HTTP {e.code}: {e.read()[:200].decode('utf-8', 'ignore')}")
 
 
+def site_live(base=None):
+    """{market: day} the site holds as the day in progress."""
+    with urllib.request.urlopen(f"{base or BASE_URL}/api/footprint/days", timeout=30) as r:
+        return {x["sym"]: x["day"] for x in json.loads(r.read())["live"]}
+
+
 def bridge(req, port=5557, timeout=15000):
     """One request to NT8's bridge. None if nothing answers (NT8 closed)."""
     import zmq
@@ -268,7 +281,7 @@ def gzip_file(f):
 class Capture:
     def __init__(self, a):
         self.a, self.tapes, self.halted, self.bridge_up = a, {}, False, None
-        self.pushed, self.gzipping = {}, None
+        self.pushed, self.gzipping, self.site_at = {}, None, time.time()
         self.state_file = LIVE_DIR / "capture_state.json"
         try:
             self.done = set(json.loads(self.state_file.read_text())["done"])
@@ -335,8 +348,25 @@ class Capture:
         t = [x for x in self.tapes.values() if root_of(x.inst) == root and x.days.get(day)]
         return max(t, key=lambda x: x.volume(day)) if t else None
 
+    def resend_lost(self, day):
+        """Forget what was pushed for any market whose day the site no longer holds, so push_live sends it again. On 2026-12-31 a restart after
+        the close wiped the day and nothing re-sent it, because no market had a new trade."""
+        if not self.pushed or time.time() - self.site_at < SITE_CHECK:
+            return
+        self.site_at = time.time()
+        try:
+            held = site_live()
+        except Exception:  # noqa: BLE001 - the site is restarting; asked again in five minutes
+            return
+        lost = [r for r in self.pushed if held.get(r, "") < day and self.best(r, day)]
+        for r in lost:
+            self.pushed.pop(r)
+        if lost:
+            self.log(f"the site lost today for {', '.join(lost)}: sending it again")
+
     def push_live(self, today):
         day = today.isoformat()
+        self.resend_lost(day)
         for root in self.a.roots:
             t = self.best(root, day)
             if not t or self.pushed.get(root) == t.last_trade.get(day):

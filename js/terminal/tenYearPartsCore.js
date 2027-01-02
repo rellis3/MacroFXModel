@@ -10,7 +10,22 @@ const fin = v => typeof v === 'number' && Number.isFinite(v);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = d => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(d ?? '')); return m ? `${+m[2]} ${MON[+m[1] - 1]}` : ''; };
-const bp = v => (!fin(v) ? '' : `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(Math.round(v))}bp`);
+// in points, like every sentence of the page (site review 31 Dec 2026: bp is a word a reader has to translate)
+const bp = v => (!fin(v) ? '' : Math.abs(Math.round(v)) === 0 ? 'no change' : `${v > 0 ? '+' : '\u2212'}${(Math.abs(Math.round(v)) / 100).toFixed(2)} points`);
+/** The newest day's move split in two: "On 31 Dec it rose 0.15: 0.11 of it was the yield after inflation and 0.04 expected inflation." '' when the day was quiet or the two parts are not from one day. */
+export function daySplit(ry, who = 'the ten-year', part = false) {
+  const row = id => (ry?.rows ?? []).find(r => r?.id === id && !r.missing), a = row('US_REAL_10Y'), b = row('US_BEI_10Y'); if (!a || !b || a.date !== b.date || !fin(a.chg1dBp) || !fin(b.chg1dBp)) return '';
+  const t = a.chg1dBp + b.chg1dBp; if (Math.abs(t) < 3) return '';
+  const p = v => `${v < 0 && t > 0 || v > 0 && t < 0 ? '\u2212' : ''}${(Math.abs(v) / 100).toFixed(2)}`;
+  if (part) return `Of ${who}\u2019s ${(Math.abs(t) / 100).toFixed(2)} on ${day(a.date)}, ${p(a.chg1dBp)} was the yield after inflation and ${p(b.chg1dBp)} expected inflation.`;
+  return `On ${day(a.date)} ${who} ${t > 0 ? 'rose' : 'fell'} ${(Math.abs(t) / 100).toFixed(2)}: ${p(a.chg1dBp)} was the yield after inflation, ${p(b.chg1dBp)} expected inflation.`;
+}
+/** The card's answer in one or two sentences. */
+export function plain(P) {
+  const i = P?.inflation; if (!i || !fin(i.nominal)) return '';
+  const a = Math.abs(i.realBp ?? 0), b = Math.abs(i.breakevenBp ?? 0), big = fin(i.realBp) && fin(i.breakevenBp) ? (Math.max(a, b) < 5 ? ' Neither part has moved much in a month.' : a >= 2 * b ? ` Over the past month the move was nearly all in the first part, ${i.realBp > 0 ? 'up' : 'down'} ${(a / 100).toFixed(2)}.` : b >= 2 * a ? ` Over the past month the move was nearly all in the second part, ${i.breakevenBp > 0 ? 'up' : 'down'} ${(b / 100).toFixed(2)}.` : ' Both parts moved over the past month.') : '';
+  return `The US pays ${i.nominal.toFixed(2)}% for ten years: ${i.real.toFixed(2)} is what lenders earn after inflation, and ${i.breakeven.toFixed(2)} is the inflation they expect.${P.day ? ` ${P.day}` : ''}${big}`;
+}
 const ord = n => { const v = Math.round(n), s = ['th', 'st', 'nd', 'rd'], t = v % 100; return `${v}${s[(t - 20) % 10] ?? s[t] ?? s[0]}`; };
 
 /**
@@ -24,7 +39,7 @@ export function parts(ry, tp) {
     nominalBp: fin(sp.nominalBp) ? sp.nominalBp : null, realBp: fin(sp.realBp) ? sp.realBp : null, breakevenBp: fin(sp.breakevenBp) ? sp.breakevenBp : null, lead: sp.lead ?? null,
     realPct1y: fin(row('US_REAL_10Y')?.pct1y) ? row('US_REAL_10Y').pct1y : null, breakevenPct1y: fin(row('US_BEI_10Y')?.pct1y) ? row('US_BEI_10Y').pct1y : null } : null;
   const expectation = tp?.ok && fin(tp.value) && fin(tp.expectations) ? { nominal: fin(tp.y10) ? tp.y10 : null, expected: tp.expectations, premium: tp.value, asOf: tp.asOf ?? null, chg20: fin(tp.chg20d) ? tp.chg20d : null, chg60: fin(tp.chg60d) ? tp.chg60d : null, pct5y: fin(tp.pctile5y) ? tp.pctile5y : null } : null;
-  return { inflation, expectation };
+  return { inflation, expectation, day: daySplit(ry, 'it') };
 }
 
 /** One sentence per split, in plain words. */
@@ -48,8 +63,8 @@ export function html(P) {
   return `<div class="card typ-card"><style>${CSS}</style><div class="ch"><span class="lbl">What the US 10-year is made of</span><span class="r muted">two ways to split the same yield \u00b7 the three boards below hold the detail \u00b7 a description</span></div>
 ${i ? bar('After inflation', i.asOf, [{ name: 'real yield', v: i.real, cls: 'typ-a', chg: fin(i.realBp) ? `${bp(i.realBp)} in ${i.prints ?? 20} sessions` : '', tip: 'the 10-year inflation-protected Treasury yield' }, { name: 'expected inflation', v: i.breakeven, cls: 'typ-b', chg: fin(i.breakevenBp) ? bp(i.breakevenBp) : '', tip: 'the 10-year breakeven' }], i.nominal) : ''}
 ${e ? bar('By expectation', e.asOf, [{ name: 'expected short rates', v: e.expected, cls: 'typ-c', tip: 'the average short rate expected over ten years (model estimate)' }, { name: 'term premium', v: e.premium, cls: 'typ-d', chg: fin(e.chg20) ? `${bp(e.chg20)} in 20 sessions` : '', tip: 'the extra yield for holding a 10-year bond rather than rolling short ones (model estimate)' }], e.nominal) : ''}
-${say.map(s => `<p class="typ-say">${esc(s)}</p>`).join('')}
-<p class="muted typ-note">The two bars can carry different dates: each is the last day its source published, shown on the bar. The term premium is a model estimate (Kim and Wright, Federal Reserve), not a traded price.</p></div>`;
+<p class="typ-say" style="font-size:14.5px">${esc(plain(P))}</p><details class="muted" style="font-size:12.5px"><summary>The same two splits in full</summary>${say.map(s => `<p class="typ-say">${esc(s)}</p>`).join('')}
+<p class="muted typ-note">The two bars can carry different dates: each is the last day its source published, shown on the bar. The term premium is a model estimate (Kim and Wright, Federal Reserve), not a traded price.</p></details></div>`;
 }
 
 /** Scoped to the card (.typ-); theme tokens only. */

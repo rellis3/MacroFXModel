@@ -137,7 +137,7 @@ export const STORES = {
   spread_profile_v1: R('Spread profile', 3, { market: false }),
   vol_hit_rates: R('Vol-forecast hit rates', 1),
   event_vol_impact: R('Event vol impact', 35, { market: false }),
-  session_stats: R('Session stats', 2),
+  session_stats: R('Session averages over five years (worked out again every 30 days)', 22),
   morning_brief_v1: R('Morning brief', 3, { market: false }),
   morning_brief_intel_v1: R('Market intelligence brief', 3, { market: false }),
   fred_data_v3: R('FRED dashboard snapshot', 1),
@@ -259,6 +259,11 @@ const RETIRED = {
   motif_bot_plan: PAUSED, motif_bot_state: PAUSED, motif_bot_decision_log: PAUSED, motif_bot_spread_stats: PAUSED,
   // 2026-12-28 (the Data status page listed both as "ours to fix"): neither has a writer any more
   bias_engine_v2_index: 'Bias Engine V2 switched off (owner, 2026-12-04: three biases is too many); its compute was deleted 2026-12-05 and the stored days stay readable',
+  oi_shadow_v1: 'the Cboe comparison was switched off 2026-12-10 (owner yes): Cboe refuses the server',
+  // 2027-01-01, from the sweep of the rows that had no date
+  cboe_snap_v1: 'a daily comparison against Cboe, which has refused the server since November 2026 (last row 19 Nov); the option pages read the CME book',
+  oi_history_raw: 'the old single file of raw option ladders, replaced by one file a day',
+  ...Object.fromEntries(['spx', 'ndx', 'rut', 'spy', 'qqq', 'iwm'].map(k => [`index_book_ibkr_${k}_v1`, 'paused by the owner on 24 Dec 2026: the pull jammed the broker connection for every other job. It comes back when the rebuilt pull has passed a live run (scripts/rates_line/run_cb_expectations.bat; take this line out then)'])),
   nq_qmr_audit: 'the NQ-QMR gate has not been checked since 2026-08-03: ' + OFF,
 };
 for (const [k, why] of Object.entries(RETIRED)) if (STORES[k]) STORES[k] = { ...STORES[k], retired: why };
@@ -266,7 +271,12 @@ for (const [k, why] of Object.entries(RETIRED)) if (STORES[k]) STORES[k] = { ...
 const ON_REQUEST = {
   cog_signal_log: 'C.OG calls are logged by hand on the COG page; it grows when an entry is added.',
   fwd_fade_log: 'Written when the Forward-Track refresh button is pressed; each press rescans every session since the last one, so nothing is lost between presses.',
+  release_layer2_v1: 'Only the old release-why page reads it, and its laptop job is not scheduled.',
   fwd_fade_meta: 'Written with the fade forward log, on its refresh button.',
+  // 2027-01-01, the rows with no date (owner: "lets fix the not knowing the past date"): who reads each was looked up in the code
+  ...Object.fromEntries(['hmm5m_trained_params', 'gold_ml_params', 'gold_optimiser_last', 'gold_perf_snapshot', 'gold_v2_trades', 'nq_qmr_status', 'spx_qmr_status', 'dow_qmr_status', 'dax_qmr_status', 'nq_qmr_validation', 'regime_bot_v7_audit_log', 'volatility_bot_audit_log', 'yield_spread_audit', 'cot_data', 'core_compare_log_v1', 'ledger_v2', 'journal_store'].map(k => [k, 'An older tool\u2019s record. No Desk Terminal page reads it.'])),
+  ...Object.fromEntries(['research_pod_papers', 'research_pod_queue', 'research_cases', 'research_intake_queue_v1', 'research_pod_quicktests', 'research_images', 'research_pod_library', 'research_pod_cards', 'research_pod_threads', 'research_pod_feedback', 'swing_marks_v1', 'system_reviews', 'system_index', 'bot_system_map', 'fundabias_log_index', 'desk_shared_reads_v1', 'hedge_audit_log'].map(k => [k, 'Written when someone uses it, not on a schedule.'])),
+  research_pod_sessions: 'Written when someone runs the research pod; it has no schedule.',
   terminal_stress_snaps_v1: 'Written the first time the Desk Terminal reads its What Changed tab each London day; a day nobody opens it has no snapshot.',
 };
 for (const [k, why] of Object.entries(ON_REQUEST)) if (STORES[k]) STORES[k] = { ...STORES[k], onRequest: why };

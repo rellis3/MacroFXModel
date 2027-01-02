@@ -273,7 +273,7 @@ export function evaluateTriggers(inp = {}) {
     if (!l?.id) continue;
     const broken = l.verdict === 'broken';
     push({ id: `chain-${l.id}`, kind: 'described', label: `Chain link broken: ${l.short ?? l.id}`, firing: broken, value: { a: l.a?.text, b: l.b?.text },
-      detail: broken ? `${l.textbook}: ${l.a?.label} ${l.a?.text} → ${l.b?.label} ${l.b?.text}, textbook said ${l.expected === 'up' ? '↑' : '↓'}. ${l.punch ?? ''}` : `${l.textbook}: ${l.verdict} again (${l.a?.label} ${l.a?.text} → ${l.b?.label} ${l.b?.text}).` });
+      detail: broken ? `${l.textbook}. Over 20 sessions: ${l.a?.label} ${l.a?.text} → ${l.b?.label} ${l.b?.text}, textbook said ${l.expected === 'up' ? '↑' : '↓'}. ${l.punch ?? ''}` : `${l.textbook}: ${l.verdict} again (${l.a?.label} ${l.a?.text} → ${l.b?.label} ${l.b?.text}).` });
   }
   // ── described: oil moved, breakevens did not (tested: no lag to wait for) ──
   {

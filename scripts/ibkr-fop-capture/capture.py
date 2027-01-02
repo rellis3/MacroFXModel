@@ -61,7 +61,6 @@ LOOKUP_LIMIT = 45     # seconds for one Gateway request; normal is under 5. With
 ROUND_LIMIT = 13 * 60 # seconds for the whole round, so it is always gone before the next one starts. Snapshots already saved are uploaded by the next round
 PREFIX = 'fop_intraday/'
 LOCAL = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'MacroFX' / 'fop_intraday'
-MINUTE_LOCK = LOCAL.parent / 'fop_minute.lock'    # minute.py's heartbeat: while it is fresh the two captures share the account's ~100 lines
 R2_ENDPOINT = os.environ.get('R2_ENDPOINT') or 'https://3e867110ae519cd24afc877c72e5026e.r2.cloudflarestorage.com'
 
 
@@ -155,12 +154,23 @@ def contracts_for(ib, root, sym, cls, exch, months):
 
 
 def batch_size():
-    """BATCH, or the smaller share while the one-minute S&P capture (minute.py) is running."""
-    from minute_core import SHARED_BATCH, LOCK_FRESH
-    try:
-        return SHARED_BATCH if time.time() - MINUTE_LOCK.stat().st_mtime < LOCK_FRESH else BATCH
-    except OSError:
-        return BATCH
+    """BATCH, or the smaller share while one-minute recorders (minute.py) are running."""
+    import minute_core as M
+    on = minute_running()
+    return M.shared_batch(on) if on else BATCH
+
+
+def minute_running():
+    """The markets whose one-minute recorder has a fresh heartbeat."""
+    import minute_core as M
+    out = []
+    for root, m in M.MARKETS.items():
+        try:
+            if time.time() - (LOCAL.parent / m['lock']).stat().st_mtime < M.LOCK_FRESH:
+                out.append(root)
+        except OSError:
+            pass
+    return out
 
 
 def quote_all(ib, root, picks):
@@ -197,7 +207,7 @@ def r2_client():
     from botocore.config import Config
     return boto3.client('s3', endpoint_url=R2_ENDPOINT, aws_access_key_id=os.environ['R2_ACCESS_KEY'],
                         aws_secret_access_key=os.environ['R2_SECRET_KEY'], region_name='auto',
-                        config=Config(retries={'max_attempts': 5}))
+                        config=Config(retries={'max_attempts': 5}, connect_timeout=10, read_timeout=30))   # a dead connection is given up on: one held the recorder for 37 minutes on 2026-12-31
 
 
 def upload_pending():
@@ -252,8 +262,14 @@ def main():
     ib.RequestTimeout = LOOKUP_LIMIT
     ib.reqMarketDataType(3)
     failed = []
+    import minute_core as M
+    due = M.roots_due(now, minute_running(), [m[0] for m in MARKETS])
+    if len(due) < len(MARKETS):
+        log('both one-minute recorders are running: this round takes', ', '.join(due))
     try:
         for root, sym, cls, exch, months in MARKETS:
+            if root not in due:
+                continue
             t0 = time.time()
             try:
                 picks, und = contracts_for(ib, root, sym, cls, exch, months)

@@ -141,3 +141,10 @@ test('a retired source (a bot switched off, a closed index) is listed, never ala
   assert.equal(h.needsEyes, 0); assert.equal(h.worst, 'fresh'); assert.equal(h.counts.retired, 1);
   assert.equal(classify({ id: 'x', kind: 'retired' }, now).state, 'retired');   // no last write at all: still retired, not unknown
 });
+
+test('a row with no date says which kind: nothing saved, no date on purpose, or dated by what is inside it', () => {
+  const now = Date.parse('2027-01-01T12:00:00Z');
+  const e = classify({ id: 'x', last: null, empty: true }, now); assert.equal(e.state, 'unknown'); assert.match(e.why, /Nothing is saved here/);
+  const m = classify({ id: 'y', last: null, kind: 'manual', manualNote: 'An older tool\u2019s record.' }, now); assert.equal(m.state, 'snapshot'); assert.match(m.why, /older tool.*holds no date/);
+  const i = classify({ id: 'z', last: '2026-12-01', inside: true }, now); assert.equal(i.state, 'stale'); assert.match(i.why, /newest entry inside it/);
+});

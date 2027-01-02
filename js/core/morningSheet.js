@@ -200,7 +200,7 @@ export const BIG_DAY = 1.5;
 export function afterBigDay(l) {
   const r = l?.features?.res1, norm = l?.hl?.p50 / l?.sigma_used_pct; if (!fin(r) || !fin(norm) || !(norm > 0)) return null;
   const times = Math.round(Math.exp(r) / norm * 10) / 10; if (times < BIG_DAY) return null;
-  return { times, words: `The last full day ran ${times} times its normal size. Big days are usually followed by bigger ones, and today's lines already allow for it: over 7,467 tested cases about 2% was left over, not clear of zero. It says nothing about direction.` };
+  return { times, words: `The last full day was ${times.toFixed(1)} times the size its own forecast gave it. Days like that are often followed by another bigger-than-usual one, and the forecast already allows for that. It says how far, not which way.` };
 }
 export const APART = 0.2;
 /**
@@ -229,7 +229,7 @@ export function sheetOf(market, inp, now, { board = false } = {}) {
     options: (Array.isArray(book?.levels) ? levelsOf(book, { now }) : []).filter(l => l.headline).map(({ kind, book: b, code, dte, price }) => ({ kind, book: b, code, dte, price, headline: true })) };
   const live = compose(market, src, now, { near: board }), ev = eventsOf(market, inp.cal?.data?.rows, inp.cal?.data?.impact?.[market] ?? null, now, inp.cal?.data?.homeMoves ?? null), rr = inp.ru?.data?.markets?.[market], ref = inp.refs?.data?.date === date ? inp.refs.data.instruments?.[market] : null;
   const flags = [];
-  if (ev.holidays.length) flags.push(`Bank holiday today: ${ev.holidays.join(' and ')}. Trading can be thin.`);
+  if (ev.holidays.length) flags.push(`Bank holiday today: ${ev.holidays.join(' and ')}.${inp.live?.open === false ? '' : ' Trading can be thin.'}`);
   if (market === 'GOLD' && live.rows.some(r => fin(r.p))) flags.push('Gold\'s chances have run about 3 points high in testing.');
   const gap = sizeGap(size, fc);
   const big = afterBigDay(inp.chosen?.date === date && size.family === 'chosen' ? inp.chosen.instruments?.[market] : null); if (big) flags.push(big.words);

@@ -119,11 +119,15 @@ export function dailyReadSlice(j, n = 10) {
 }
 /** /api/cot-extremes on ONE scale (owner 2026-12-03): drop the retired raw contract-count percentiles and z (specPct, specZ, commPct, commZ) so the
  *  analyst reads only the share-of-open-interest percentile, the number the core COT store (js/core/cot.js) serves. Every other field is kept. */
+/** A yen, Canadian dollar or franc row comes in USD-pair terms (long = long USD/CHF). It is turned round here, so a row named CHF says what funds hold in francs: until 2 Jan 2027 only a note said so,
+ *  and the franc card read "a crowded long (89th percentile)" of a market that was net short at the 11th. */
+const USD_FIRST = new Set(['JPY', 'CAD', 'CHF']);
+export const cotOwnTerms = r => (!r || !USD_FIRST.has(r.sym) ? r : Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v !== 'number' || /^(oiPct|openInterest|histLen)$/.test(k) ? v : /Pct$/.test(k) ? 100 - v : v === 0 ? 0 : -v])));
 export const COT_RAW_RETIRED = ['specPct', 'specZ', 'commPct', 'commZ'];
 export function cotOneScale(j) {
   if (!j || typeof j !== 'object' || !Array.isArray(j.instruments)) return j;
-  const instruments = j.instruments.map(r => (r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).filter(([k]) => !COT_RAW_RETIRED.includes(k))) : r));
-  return { ...j, instruments, scale: 'percentiles are net as a SHARE of open interest ranked against the prior up to 155 weekly reports (specSharePct, commSharePct); the raw contract-count ranking is retired. JPY, CAD and CHF rows are in USD-pair terms (long = long USDJPY).' };
+  const instruments = j.instruments.map(r => (r && typeof r === 'object' ? Object.fromEntries(Object.entries(cotOwnTerms(r)).filter(([k]) => !COT_RAW_RETIRED.includes(k))) : r));
+  return { ...j, instruments, scale: 'percentiles are net as a SHARE of open interest ranked against the prior up to 155 weekly reports (specSharePct, commSharePct); the raw contract-count ranking is retired. Every currency row is in the terms of that currency itself: a long CHF row is long the franc, so short USD/CHF.' };
 }
 /** /api/oanda-book/history with its latest row NAMED. The row is a bare array [t, spot, longPct, staleShare, longsUW, shortsUW, nearShare] (js/positionBookHistory.js COLS), and the
  *  desk text read the sixth as the share long: "99.4% long USD/JPY" where 65.6% of the book was long and 99.4% of the shorts were under water (2026-12-29). */
@@ -148,7 +152,7 @@ export function cbxWithCore(j, core) {
   for (const [c, b] of Object.entries(j.banks)) {
     const k = K?.[c]?.status === 'priced' ? K[c] : null, pol = finN(k?.policy) ? +k.policy : b?.policy;
     const hz = h => { const bp = finN(h?.bp) ? +h.bp : null; return { month: h?.date ? String(h.date).slice(0, 7).replace('-', '') : null, date: h?.date ?? null, local: null, rate: bp != null && finN(pol) ? +(+pol + bp / 100).toFixed(3) : null, bp, steps: bp != null ? +(bp / 25).toFixed(1) : null, weekBp: finN(h?.w1Bp) ? +h.w1Bp : null }; };
-    const nb = { ...b, m3: k ? hz(k.m3) : null, m6: k ? hz(k.m6) : null, m12: k ? hz(k.m12) : null };
+    const nb = { ...b, ...(k?.source?.asOf ? { pricedOn: String(k.source.asOf).slice(0, 10), carried: !!k.source.carried } : {}), ...(k?.dayAgo ? { dayAgo: k.dayAgo } : {}), ...(k?.alt ? { alt: k.alt } : {}), m3: k ? hz(k.m3) : null, m6: k ? hz(k.m6) : null, m12: k ? hz(k.m12) : null };
     if (b?.path) nb.path = { ...b.path, meetings: k ? (k.meetings ?? []).filter(m => finN(m?.stepBp)).map(m => ({ date: m.date, stepBp: m.stepBp, cumBp: m.cumBp ?? null, rate: m.rate ?? null, probMove: Math.round(Math.min(1, Math.abs(m.stepBp) / 25) * 100) / 100, direction: Math.abs(m.stepBp) < 2 ? 'none' : m.stepBp > 0 ? 'hike' : 'cut' })) : [],
       method: 'meeting rows from the core central-bank pricing store (/api/core/cb-pricing); the BoE from its own OIS curve' };
     banks[c] = nb;

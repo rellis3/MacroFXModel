@@ -4,7 +4,8 @@
 //
 // Colours are theme tokens read at draw time and repainted on 'themechange'. The linked selection (js/terminal/selectionCore.js) drives the market and the candle
 // size when linking is on. A PREVIEW feature (registry id tab.kchart): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
-import { TOKENS, toLwc, lwcOptions, precisionFor, forecastLines, outOfView, tagRoom, cleanSymbol, loadLinesOn, saveLinesOn, loadVariantOn, saveVariantOn } from './kchartCore.js';
+import { TOKENS, toLwc, lwcOptions, precisionFor, forecastLines, outOfView, tagRoom, cleanSymbol, loadLinesOn, saveLinesOn, loadVariantOn, saveVariantOn, shutCard, dayLineText } from './kchartCore.js';
+import { lastDay } from './shutDay.js';
 import { mountTfBar } from './timeframePills.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { practiceButton, practiceHtml, attachPractice } from './practiceView.js';
@@ -41,7 +42,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
 <button type="button" class="btn" id="kc-lv" aria-pressed="${lvOn}" title="Today's forecast lines: the QLIKE lines, how far the day's high and low usually reach from the 00:00 London open (p50, p75, p90), each tagged with its date. The same prices as the Morning sheet and the chart on the Pair page. On a market the QLIKE lines do not cover these are the desk card's lines, and the note under the chart says so.">Forecast lines ${st(lvOn)}</button><button type="button" class="btn" id="kc-vr" aria-pressed="${vrOn}" title="The QLIKE lines' other lines: where the day closes, up and down (p50, p75), and the projected high and low. On a market the QLIKE lines do not cover, this draws the best-per-line set as a variant, each tag starting with 'variant'.">Best per line · variant ${st(vrOn)}</button><button type="button" class="btn" id="kc-fit">Latest</button>
 <span class="kc-sep"></span>
 ${practiceButton()}
-</div><div class="kc-layers" role="group" aria-label="Events on the chart"><span class="kc-l">On the chart</span>${LAYERS.map(l => `<button type="button" class="btn" data-kcl="${l.id}" aria-pressed="${!!layers[l.id]}" title="${esc(l.title)}">${esc(l.label)} ${st(!!layers[l.id])}</button>`).join('')}<span class="kc-layernote muted" id="kc-layernote"></span></div><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>${practiceHtml()}
+</div><div class="kc-layers" role="group" aria-label="Events on the chart"><span class="kc-l">On the chart</span>${LAYERS.map(l => `<button type="button" class="btn" data-kcl="${l.id}" aria-pressed="${!!layers[l.id]}" title="${esc(l.title)}">${esc(l.label)} ${st(!!layers[l.id])}</button>`).join('')}<span class="kc-layernote muted" id="kc-layernote"></span></div><p id="kc-say" class="kc-say" hidden></p><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>${practiceHtml()}
 <p class="kc-foot muted">Candles are the terminal's own OANDA mid-price bars, in London time. The forecast lines say how big the day is likely to be, not which way it goes. The market is the linked market (the chip under the tab bar names it): one pressed on Today, Currencies or Pair opens here; pick another in the Market box and the link moves with it. The switches under the market mark where things happened (releases, session opens, a line reached, today's range, option walls); none is a level to trade from. Chart by TradingView Lightweight Charts.</p>`;
   const $ = s => sec.querySelector(s);
   const symEl = $('#kc-sym'), infoEl = $('#kc-info'), box = $('#kc-chart');
@@ -108,9 +109,18 @@ ${practiceButton()}
   const recordArgs = () => {
     const base = { card: win.deskCardOf?.(inst) ?? null, runDate: win.deskRunDate?.() ?? null, move: win.__deskAsof?.active ? null : win.liveLayer?.move?.(inst) ?? null };
     if (win.__deskAsof?.active) return base;
+    if (past?.card && past.sym === inst && shutNow()?.date === past.date) return { ...base, card: past.card, runDate: past.date };
     const q = win.deskQlike?.cardOf?.(inst, base.card) ?? null;
     return q?.qlike ? { ...base, card: q.card, runDate: q.card.levels.date } : { ...base, why: q?.covered === false ? q.why : '' };
   };
+  // shut: the last session's own lines, asked for once a day and market. The reason is the one the asset card prints (js/terminal/linkStoryView.js)
+  const shutNow = () => { if (win.__deskAsof?.active) return null; const p = win.liveLayer?.payload?.() ?? null, name = lastDay(p); return name ? { name, date: p.date, m: p.markets?.[inst] ?? null } : null; };
+  let past = null;
+  const sayDay = () => { const e = $('#kc-say'); if (!e) return; const s = shutNow(), m = win.__deskAsof?.active ? null : win.liveLayer?.payload?.()?.markets?.[inst], t = m ? dayLineText(instLabel(inst), m, { day: s?.name ?? null, card: s ? past?.sym === inst ? past.card : null : recordArgs().card }) : '', w = t ? win.linkStory?.dayWhy?.(inst) ?? '' : ''; e.textContent = [t, w].filter(Boolean).join(' '); e.hidden = !t; };
+  async function loadPast(sym) {
+    const s = shutNow(); if (!s?.m || (past?.sym === sym && past.date === s.date)) return; const a = await Promise.resolve().then(() => getJson(`/api/vol-forecast/ladder-v2/levels?pair=${encodeURIComponent(sym)}&from=${s.date}&to=${s.date}&calc=qlike&track=cfd`)).catch(() => null), c = shutCard(a, sym, s.date, s.m.open);
+    past = { sym, date: s.date, card: c };
+  }
   function drawLines() {
     clearLines(); if (!drawn?.input || !series) return;
     const { sym, b5, qb } = drawn.input; if (sym !== inst) return;
@@ -130,12 +140,14 @@ ${practiceButton()}
     const my = ++lvSeq;
     clearInterval(lvTimer); lvTimer = null;
     clearLines(); drawn = null; lvNote = ''; viewNote = ''; drawInfo();
+    sayDay();
     if ((!lvOn && !vrOn) || !series || !inst) return;
     const sym = inst;
     const [b5, qb] = await Promise.all([`/api/desk-bars?inst=${sym}&tf=5m&days=2`, QLIKE_URL].map(u => Promise.resolve().then(() => getJson(u)).catch(() => null)));
     if (my !== lvSeq || !series || sym !== inst) return;
+    await loadPast(sym); if (my !== lvSeq || !series || sym !== inst) return;
     drawn = { input: { sym, b5, qb }, lines: [], px: 0 };
-    drawLines();
+    drawLines(); sayDay();
     lvTimer = win.setInterval(() => { if (open && doc.visibilityState !== 'hidden') loadLines(); }, 5 * 60_000);
   }
 

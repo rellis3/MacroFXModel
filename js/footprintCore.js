@@ -138,4 +138,26 @@ export function tpo(bars, { start = 0, period = 30, step = 0.25, ib = 60, share 
            open, close, singles: out.filter(r => r.letters.length === 1).length, maxN: Math.max(...out.map(r => r.letters.length)) };
 }
 
+/**
+ * One day as the live gamma chart needs it (js/futuresFlow.js): a few kB instead of the whole day's cells.
+ * -> { sym, instrument, day, built, last_trade, rule, tick, step, base, rows: [[price, sell, buy]] (price = the bottom of a row `step` tall), bars: [[minuteUTC, sell, buy, close]],
+ *      slot, cells: [[minuteUTC of a `slot`-minute block, index into rows, sell, buy]] }: the same trades by time as well as price, so two visits to one price stay apart
+ */
+export function flowSummary(doc, { maxRows = 160, base = 5, slot = 15 } = {}) {
+  const tick = doc.tick || 0.25, at = new Map(), bars = new Map();
+  for (const [m, , , l, c, cells] of doc.bars || []) {
+    const k = Math.floor(m / base) * base, lk = Math.round(l / tick);
+    const b = bars.get(k) || bars.set(k, [k, 0, 0, c]).get(k); b[3] = c;
+    for (const [off, s, q] of cells) { b[1] += s; b[2] += q; const x = at.get(lk + off) || at.set(lk + off, [0, 0]).get(lk + off); x[0] += s; x[1] += q; }
+  }
+  let lo = Infinity, hi = -Infinity; for (const k of at.keys()) { if (k < lo) lo = k; if (k > hi) hi = k; }
+  const n = at.size ? Math.max(1, Math.ceil((hi - lo + 1) / maxRows)) : 1, rows = new Map();
+  for (const [k, [s, q]] of at) { const r = Math.floor(k / n) * n, x = rows.get(r) || rows.set(r, [0, 0]).get(r); x[0] += s; x[1] += q; }
+  const order = [...rows.keys()].sort((a, b) => a - b), ix = new Map(order.map((k, i) => [k, i])), cells = new Map();
+  for (const [m, , , l, , cs] of doc.bars || []) { const t = Math.floor(m / slot) * slot, lk = Math.round(l / tick);
+    for (const [off, s, q] of cs) { const i = ix.get(Math.floor((lk + off) / n) * n), k = t * 1e4 + i, x = cells.get(k) || cells.set(k, [t, i, 0, 0]).get(k); x[2] += s; x[3] += q; } }
+  return { slot, cells: [...cells.values()], sym: doc.sym, instrument: doc.instrument ?? null, day: doc.day, built: doc.built ?? null, last_trade: doc.last_trade ?? null, rule: doc.rule, tick, step: r9(n * tick), base: Math.max(base, doc.base || 1),
+    rows: [...rows].sort((a, b) => a[0] - b[0]).map(([k, [s, q]]) => [r9(k * tick), s, q]), bars: [...bars.values()].sort((a, b) => a[0] - b[0]) };
+}
+
 export function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }

@@ -73,7 +73,9 @@ export function answer(market, inp, now, today = isoD(now)) {
   const from = [s2[0]?.date, s10[0]?.date].filter(Boolean).sort()[0] ?? null, it = (inp.horizon?.data?.items ?? []).find(x => x.id === market), yc = (it?.components ?? []).find(c => c.id === 'yield');
   const row = p => (p.estimated ? [p.date, Math.round(p.bp * 10) / 10, 1] : [p.date, Math.round(p.bp * 10) / 10]);
   return { ...base, ok: s2.length > 1 || s10.length > 1, asOf: closes.at(-1) ? `${closes.at(-1).date}T00:00:00.000Z` : null, today, base: a, quote: b,
-    series: { y2: s2.map(row), y10: s10.map(row), price: from ? closes.filter(p => p.date >= from).map(p => [p.date, p.value]) : [] },
+    series: { y2: s2.map(row), y10: s10.map(row), price: from ? closes.filter(p => p.date >= from).map(p => [p.date, p.value]) : [],
+      // each side's own yield, to its own newest day, so a reader sees which side moved the gap (panel review, 1 Jan 2027)
+      legs2: Object.fromEntries(legs.map((c, i) => [c, cut(l2[i]).map(p => [p.date, Math.round(p.value * 1000) / 1000])])), legs10: Object.fromEntries(legs.map((c, i) => [c, cut(l10[i]).map(p => [p.date, Math.round(p.value * 1000) / 1000])])) },
     read, wait: { y2: waitOf(legs, l2, now), y10: waitOf(legs, l10, now) },
     link: yc?.held && fin(yc.value) ? { pct: Math.round(yc.value), words: yc.link, window: yc.window, sessions: it.n ?? 63, asOf: it.asOf } : null,
     notes: legs.includes('EUR') ? ['The euro 2-year is the ECB\'s curve of AAA euro-area bonds; the 10-year is the German Bund.'] : [],

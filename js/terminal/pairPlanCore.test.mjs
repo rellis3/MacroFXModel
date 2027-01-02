@@ -8,6 +8,7 @@ import { leadHtml } from './pairLead.js';
 import { plainLines } from './fxMorningCore.js';
 import { GROUPS } from './tabGroupsCore.js';
 import { PANELS } from './foldedPanels.js';
+import { setLeans } from './leansOff.js'; setLeans(true); /* the leans are off the main pages since 2027-01-01 (leansOff.js); this file checks they still work when switched on, and leansOff.test.mjs checks them off */
 
 const now = Date.parse('2026-12-30T10:30:00Z');
 const m = { last: 1.0610, open: 1.06276, hi: 1.06332, lo: 1.06058 };

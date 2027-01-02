@@ -48,7 +48,7 @@ export const QUALITY = [
   { id: 'fresh', what: 'the newest official print is no more than 2 business days old (weekends skipped, no holiday calendar)', fail: 'older: withheld, with the source that has not published named' },
   { id: 'jump-1d', what: 'the 1-day change against the series\' own daily changes (robust z)', warn: '6x its typical move or more (never a fail: big days are real)' },
   { id: 'fetch', what: 'the last fetch from the issuer worked', warn: 'it failed: the last good points are held' },
-  { id: 'store', what: 'the store itself was rebuilt on schedule (05:30, 18:30 and 23:40 London)', warn: 'a rebuild missed', fail: 'no rebuild in over 30 cadences' },
+  { id: 'store', what: 'the store itself was rebuilt on schedule (05:30, 18:30, 21:40 and 23:40 London)', warn: 'a rebuild missed', fail: 'no rebuild in over 30 cadences' },
 ];
 export const Y2_CADENCE_D = { AUD: 5 };   // RBA F2 is published about weekly
 
@@ -57,7 +57,7 @@ export const FRESH_MAX_BD = 2;     // a newest official print older than this ma
 export const STORE_KV = 'yield2y_daily_v1';
 /** Layer 0 -> core: the one read of the 2-year store, exactly as server.js _y2Read did it (JSON, no unwrap; any KV or JSON error is null). */
 export async function readStore(kv) { try { const raw = await kv.get(STORE_KV); return raw ? JSON.parse(raw) : null; } catch { return null; } }
-export const STALE_STORE_H = 30;   // the store is rebuilt at 05:30, 18:30 and 23:40 London: older than this it missed a day of rebuilds (Monday morning is excused below)
+export const STALE_STORE_H = 30;   // the store is rebuilt at 05:30, 18:30, 21:40 and 23:40 London: older than this it missed a day of rebuilds (Monday morning is excused below)
 export const STALE_OBS_D = 6;      // a daily series whose newest print is more than 6 calendar days old has missed a week (a weekend plus a holiday fits inside)
 export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
 /** The tenor each currency's series really is (js/yield2y.js SOURCES). BoE IUDSNPY = nominal 5-year par yield (js/macroCapture.js UK_GILT_CODES says so too). */
@@ -131,7 +131,7 @@ export function coreStore(store, now = Date.now()) {
   if (old.length) why.push(`prints older than ${STALE_OBS_D} days: ${old.join(', ')}`);
   if (withheld.length) why.push(`withheld: ${withheld.map(r => `${r.ccy} ${r.date} (${r.ageD}d)`).join(', ')}`);
   const sources = [
-    { id: STORE_KV, label: 'y2 store (js/yield2y.js), built 05:30, 18:30 and 23:40 London', asOf: fin(genMs) ? new Date(genMs).toISOString() : null, ageH: storeAgeH == null ? null : r1(storeAgeH) },
+    { id: STORE_KV, label: 'y2 store (js/yield2y.js), built 05:30, 18:30, 21:40 and 23:40 London', asOf: fin(genMs) ? new Date(genMs).toISOString() : null, ageH: storeAgeH == null ? null : r1(storeAgeH) },
     ...held.map(r => ({ id: `${STORE_KV}:${r.ccy}`, label: r.source.label, asOf: `${r.date}T00:00:00.000Z`, ageH: r.ageD == null ? null : r.ageD * 24 })),
     ...est.map(r => ({ id: `${STORE_KV}:${r.ccy}:proxy`, label: `${r.estimate.source} (change-based estimate of ${r.ccy} only, never a level)`, asOf: `${r.estimate.proxyDate}T00:00:00.000Z`, ageH: ageDays(r.estimate.proxyDate, now) * 24 })),
   ];

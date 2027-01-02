@@ -211,6 +211,7 @@ export function gapStrip(rows) {
   return (rows ?? []).filter(r => r.ccy !== 'USD' && fin(r.y10)).map(r => ({
     short: r.short, ccy: r.ccy, gapBp: Math.round(fin(r.gap10ToUs) ? r.gap10ToUs : (r.y10 - us.y10) * 100), asOf: r.gap10AsOf ?? null,
     chg20d: fin(r.gap10ToUs) ? (fin(r.gap10Chg20d) ? Math.round(r.gap10Chg20d) : null) : fin(r.chg10y20d) && fin(us.chg10y20d) ? Math.round(r.chg10y20d - us.chg10y20d) : null,
+    own20d: fin(r.gap10Own20d) ? Math.round(r.gap10Own20d) : null, us20d: fin(r.gap10Us20d) ? Math.round(r.gap10Us20d) : null, from20d: r.gap10From20d ?? null, usRow20d: fin(us.chg10y20d) ? Math.round(us.chg10y20d) : null,
     note: r.note ?? null,
   }));
 }

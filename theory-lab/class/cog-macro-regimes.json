@@ -102,6 +102,7 @@
   },
   {
    "title": "Two questions, four boxes",
+   "motion": "four-boxes",
    "w": 800,
    "h": 450,
    "steps": [
@@ -238,6 +239,7 @@
   },
   {
    "title": "Direction, not level",
+   "motion": "direction-not-level",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1051,6 +1053,7 @@
   },
   {
    "title": "Seasons change",
+   "motion": "seasons-change",
    "w": 800,
    "h": 450,
    "steps": [
@@ -1677,6 +1680,136 @@
        "text": "a tidy example, chosen afterwards",
        "size": 21,
        "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The cushion depends on the season",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put those two stories next to each other. In 2022, shares and bonds fell together. In late 2023, they rose together. But most people hold bonds because they expect them to go up when shares go down. So which is it?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "do shares and bonds move together?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 210,
+       "h": 75,
+       "text": "2022",
+       "size": 22,
+       "sub": "both fell",
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 295,
+       "y": 80,
+       "w": 210,
+       "h": 75,
+       "text": "late 2023",
+       "size": 22,
+       "sub": "both rose",
+       "tone": "green"
+      },
+      {
+       "box": "c",
+       "x": 530,
+       "y": 80,
+       "w": 210,
+       "h": 75,
+       "text": "the usual hope",
+       "size": 20,
+       "sub": "one up, one down",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "How closely two things move together is called correlation. Above zero, they tend to go the same way. Below zero, they tend to go opposite ways. And for shares and bonds, the sign can change with the season.",
+     "do": [
+      {
+       "box": "co",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 65,
+       "text": "correlation: above 0 together, below 0 opposite",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Ask what people are worried about. If the worry is growth, bad news means rates may be cut. Bonds rise while shares fall, and that's below zero. If the worry is inflation, bad news means higher rates. That hurts both, and that's above zero. In the middle of 2022, the course puts it at about plus 0.5.",
+     "speak": "Ask what people are worried about. If the worry is growth, bad news means rates may be cut. Bonds rise while shares fall, and that's below zero. If the worry is inflation, bad news means higher rates. That hurts both, and that's above zero. In the middle of 2022, the course puts it at about plus nought point five.",
+     "do": [
+      {
+       "box": "g",
+       "x": 60,
+       "y": 270,
+       "w": 330,
+       "h": 75,
+       "text": "worry: growth",
+       "size": 22,
+       "sub": "opposite ways, below 0",
+       "tone": "blue"
+      },
+      {
+       "box": "i",
+       "x": 410,
+       "y": 270,
+       "w": 330,
+       "h": 75,
+       "text": "worry: inflation",
+       "size": 22,
+       "sub": "same way, above 0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. You hold 60% shares and 40% bonds. The big worry switches from growth to inflation. What happens to your cushion?",
+     "speak": "Your turn. You hold 60 percent shares and 40 percent bonds. The big worry switches from growth to inflation. What happens to your cushion?",
+     "ask": {
+      "q": "You hold 60% shares and 40% bonds. The worry switches from growth to inflation. What happens to the cushion?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 395,
+       "text": "growth worry → inflation worry: your cushion?",
+       "size": 23,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It goes soft, just when you want it. You still own the same two things, but they've started to act like one. That's a correlation regime. So when the season changes, check the correlation again, and don't assume last year's still holds.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 395,
+       "text": "new season? check the correlation again",
+       "size": 24,
+       "tone": "green"
       }
      ]
     }

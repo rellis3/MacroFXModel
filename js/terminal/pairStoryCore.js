@@ -3,9 +3,14 @@
 // (js/terminal/worldStoryCore.js why(), the same sentences as Today). For gold, an index or a commodity: what it has moved with lately and whether that holds today.
 // BY RULE, NO MODEL, NO CALL. Every figure is one another panel prints. "Pulling" means the fact usually goes with that side; it is not proof of a cause and says nothing about what
 // comes next, and the card says so. Pure: no DOM, no fetch. Tested in pairStoryCore.test.mjs.
+import { tugHtml, CSS as TUG_CSS } from './tugPicture.js';
 import { why, whyHtml, futuresGap, bondsToday, esc, pc, NAME, BANK } from './worldStoryCore.js';
 import { howItWorks, marketHow, pairFit, plainWhyHtml } from './todayPlain.js';
 import { distText, px } from './pairLead.js';
+import { oneJumpOf, jumpSay, jumpDay } from '../core/oneJump.js';
+import { sinceSay } from '../core/gapSince.js';
+import { placeSay } from '../core/pricePlace.js';
+import { headFits } from './todayPlain.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const dm = d => { const t = Date.parse(`${String(d ?? '').slice(0, 10)}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
@@ -46,7 +51,7 @@ export function pairStory(o) {
   const dr = drivers(lead, { name, chg, usd, spx: inst === 'SPX500' ? null : spx });
   if (!legs) {
     const y = (o.yields?.rows ?? []).find(r => r.ccy === 'USD'), bg = [fin(usd) && Math.abs(usd) >= 0.45 ? `the dollar is ${usd > 0 ? 'stronger' : 'weaker'} today` : '', fin(y?.chg10y20d) && Math.abs(y.chg10y20d) >= 3 ? `the US 10-year yield is ${y.chg10y20d > 0 ? 'up' : 'down'} ${pts(y.chg10y20d)} in about a month` : '', inst !== 'SPX500' && fin(spx) && Math.abs(spx) >= 0.15 ? `the S&P 500 is ${spx > 0 ? 'up' : 'down'} ${pct(spx)} today` : ''].filter(Boolean);
-    return { fx: false, inst, link: lead?.link && !lead.stale ? lead.link : '', name, lead: moved || `${name} has no live price right now.`, side: '', drivers: dr, back: bg.length ? `Around it: ${list(bg)}.` : '', head: headFor(inst, o.news, now), up: [], down: [], both: [] };
+    return { fx: false, far: o.far ?? '', place: o.place ? placeSay(o.place, { far: d => distText(inst, d), px }) : '', sized: sizedSay(o, inst), inst, link: lead?.link && !lead.stale ? lead.link : '', name, lead: moved || `${name} has no live price right now.`, side: '', drivers: dr, back: bg.length ? `Around it: ${list(bg)}.` : '', head: headFor(inst, o.news, now), up: [], down: [], both: [] };
   }
   const [b, q] = legs, W = c => why(c, { ...o, today: o.today?.[c], week: o.week?.[c], now }), wb = W(b), wq = W(q), sb = o.today?.[b], sq = o.today?.[q];
   let side = '';
@@ -60,7 +65,9 @@ export function pairStory(o) {
   if (still && fin(chg) && !/^The /.test(side)) side = '';
   const up = [], down = [], both = [], votes = [], put = (s, t, k = 'rates', more = null) => { votes.push({ k, side: Math.sign(s) || 0, text: t, ...more }); (s > 0 ? up : s < 0 ? down : both).push(t); };
   // rates: the pair's OWN 2-year gap, never the two legs' gaps to the dollar added up
-  const g = o.rr?.data?.pairs?.[inst];
+  const g = o.rr?.data?.pairs?.[inst], gj = g?.ok ? oneJumpOf(g.chg) : null, gz = g?.chg?.d20?.z;
+  // for the page only, never for the votes the frozen macro bias counts: a month's move no bigger than this pair usually makes is not called a pull, and a month that is one day's jump is that day's
+  const rate = { small: fin(gz) && Math.abs(gz) < 1, jump: gj, since: g?.ok && !g.stale ? sinceSay(o.rr, inst) : '', bp: g?.chg?.d20?.bp ?? null };
   // a gap up to a week old still says which way the month went, with its date; an older one says nothing about today
   const gAge = g?.date ? (now - Date.parse(`${g.date}T12:00:00Z`)) / 864e5 : null, to7 = g?.stale ? ` (to ${dm(g.date)})` : '';
   if (g?.ok && fin(g.bp) && gAge <= 7.5) { const a = g.chg?.d20?.bp, c = g.chg?.d5?.bp, sa = fin(a) && Math.abs(a) >= 5 ? Math.sign(a) : 0, sc = fin(c) && Math.abs(c) >= 3 ? Math.sign(c) : 0, to = s => low(s > 0 ? b : q);
@@ -78,11 +85,23 @@ export function pairStory(o) {
   // the read across: do the facts point the way the pair has moved?
   const same = still ? null : chg > 0 ? up : down, opp = same === up ? down : up, hd = same && [Math.abs(sb ?? 0) >= Math.abs(sq ?? 0) ? wb.head : wq.head, wb.head, wq.head].find(Boolean);
   const verdict = !same ? '' : same.length && !opp.length ? 'The facts point the way it has moved.' : same.length ? 'The facts are split.' : opp.length ? `The facts point the other way, so they do not explain this move.${hd ? ` The headline is the lead: \u201C${hd.title}\u201D.` : ''}` : `No fact here points either way.${hd ? ` The headline is the lead: \u201C${hd.title}\u201D.` : ''}`;
-  return { fx: true, dir: still ? 0 : Math.sign(chg), verdict, name, base: b, quote: q, lead: moved, side, drivers: dr, up, down, both, votes, official: offs.length ? `${cap(list(offs))}.` : '', banks: banks.length ? `Markets expect ${banks.join(', and ')}.` : '', legs: [{ ccy: b, ...wb, score: sb, sp: spx }, { ccy: q, ...wq, score: sq, sp: spx }] };
+  return { fx: true, far: o.far ?? '', rate, now, place: o.place ? placeSay(o.place, { far: d => distText(inst, d), px }) : '', sized: sizedSay(o, inst) + ownRest(o, inst, legs), u: m?.nowU ?? null, dir: still ? 0 : Math.sign(chg), verdict, name, base: b, quote: q, lead: moved, side, drivers: dr, up, down, both, votes, official: offs.length ? `${cap(list(offs))}.` : '', banks: banks.length ? `Markets expect ${banks.join(', and ')}.` : '', legs: [{ ccy: b, ...wb, score: sb, sp: spx }, { ccy: q, ...wq, score: sq, sp: spx }] };
 }
 
+/** How much of the move each usual cause accounts for, in the core's own words (js/core/moveSplit.js). '' when it is not split, or when the split is of another day's prices. */
+export const sizedSay = (o, inst) => (o.split?.ok && o.split.data?.date && o.split.data.date === o.live?.date ? o.split.data.rows?.[inst]?.text ?? '' : '');
+/** What the unexplained rest usually is: the other currency's own day, when its strength against the rest points the same way as the rest. */
+export function ownRest(o, inst, legs) {
+  const r = o.split?.ok && o.split.data?.date === o.live?.date ? o.split.data.rows?.[inst] : null, c = legs?.find(x => x !== 'USD'); if (!r?.text || !legs.includes('USD') || !c || !fin(r.rest) || Math.abs(r.rest) < 0.1) return '';
+  const own = o.today?.[c], s = Math.sign(r.rest) * (legs[0] === c ? 1 : -1); return fin(own) && Math.abs(own) >= 0.95 && Math.sign(own) === s ? ` That fits the ${low(c)}\u2019s own ${s > 0 ? 'rise' : 'fall'} against the other currencies (${own > 0 ? '+' : '\u2212'}${Math.abs(own).toFixed(1)}).` : '';
+}
 /** A side that is already crowded is a main fact about a pair, so it stands with the forces: what is left to buy or sell is small and a surprise can move it fast. */
-export const crowdSay = s => s.legs.map(l => { const t = l.facts?.find(f => f.k === 'positioning')?.text ?? '', d = /heavily short/.test(t) ? -1 : /heavily long/.test(t) ? 1 : 0; return d && l.ccy !== 'USD' ? ` Big funds are already heavily bet ${d < 0 ? 'against' : 'on'} the ${low(l.ccy)}, so ${d < 0 ? 'good' : 'bad'} news about it could move this pair fast.` : ''; }).join('');
+export const crowdSay = s => s.legs.map(l => { const t = l.facts?.find(f => f.k === 'positioning')?.text ?? '', d = /heavily short/.test(t) ? -1 : /heavily long/.test(t) ? 1 : 0; return d && l.ccy !== 'USD' ? ` Leveraged funds are already heavily ${d < 0 ? 'short' : 'long'} the ${low(l.ccy)}, so ${d < 0 ? 'good' : 'bad'} news about it could move this pair fast.` : ''; }).join('');
+/** The yield gap in one line: big or ordinary, one day or a drift, and what the newer side has done since the gap stops. '' when no current gap is held. */
+export function rateSay(s) {
+  const r = s.rate; if (!r || !fin(r.bp) || (!r.since && !r.small && !r.jump)) return ''; const to = low(r.bp > 0 ? s.base : s.quote);
+  const a = r.jump ? `The 2-year yield gap was ${jumpSay(r.jump, s.now)}, towards the ${to}.` : r.small ? `The 2-year yield gap moved ${pts(r.bp)} towards the ${to} in a month, an ordinary amount for this pair.` : ''; return [a, r.since].filter(Boolean).join(' ');
+}
 const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
 export function storyHtml(s, bias = '', change = '') {
   if (!s) return '';
@@ -91,11 +110,11 @@ export function storyHtml(s, bias = '', change = '') {
   const d = s.drivers ? row('Moves with', `${esc(s.drivers.text)}${s.drivers.now ? ` <b>${esc(s.drivers.now)}</b>` : ''}`) : '';
   const legs = s.fx ? `<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><button type="button" class="pst-c" data-pst-ccy="${esc(l.ccy)}" title="Opens the Currencies tab on ${esc(l.ccy)}">${esc(NAME[l.ccy] ?? l.ccy)} <span class="mono ${l.score >= 0.45 ? 'up' : l.score <= -0.45 ? 'dn' : ''}">${sg(l.score)}</span> \u203A</button>${plainWhyHtml(l)}</div>`).join('')}</div>` : '';
   // plain words first, the figures behind them in one fold (owner, 2026-12-30: "yes, do the Pair page the same way")
-  const full = s.fx ? `${pull}${d}<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><b>${esc(NAME[l.ccy] ?? l.ccy)}</b><br>${howItWorks(l) ? `<b>How it works.</b> ${esc(howItWorks(l))}<br>` : ''}${whyHtml({ ...l, fit: '' })}</div>`).join('')}</div>` : pull + d;
-  const fit = s.fx ? row('How it fits', esc(pairFit(s) + crowdSay(s))) + legs : row('How it fits', esc([s.link ? `Lately ${s.name} ${s.link.replace('corporate credit spreads widen', 'it gets dearer for companies to borrow')}.` : '', s.drivers?.now ?? ''].filter(Boolean).join(' '))) + row('How it works', esc(marketHow(s.inst))) + row('The news', s.head ? `\u201C${esc(s.head.title)}\u201D` : '');
-  return `<div class="pst"><p class="pst-lead"><b>${esc(s.lead)}</b> ${esc(s.side)}</p>${fit}${row('Over the past weeks', bias)}${row('What would change it', change)}<details class="tdy-n" data-keep="pair-story"><summary>The details: figures, dates and sources</summary>${full}<p class="muted pst-foot">Facts the site holds, set beside the move. "Pulling" and "favours" mean the fact usually goes with that side. It is not proof of a cause, and not a view on what comes next.</p></details></div>`;
+  const full = s.fx ? `${pull}${d}<div class="pst-legs">${s.legs.map(l => `<div class="pst-leg"><b>${esc(NAME[l.ccy] ?? l.ccy)}</b><br>${howItWorks(l) ? `<b>How it works.</b> ${esc(howItWorks(l))}<br>` : ''}${whyHtml({ ...l, fit: '', head: (l.heads ?? []).find(h => headFits(h.title, l.dir)) ?? null })}</div>`).join('')}</div>` : pull + d;
+  const crowd = s.fx ? crowdSay(s).trim() : '', fit = s.fx ? tugHtml(s) + row('The rate gap', esc(rateSay(s))) + row('Watch out', esc(crowd)) + `<details class="tdy-n" data-keep="pair-words"><summary>How it fits together, in full sentences</summary>${row('How it fits', esc(pairFit(s)))}${legs}</details>` : row('How it fits', esc([s.link ? `Lately ${s.name} ${s.link.replace('corporate credit spreads widen', 'it gets dearer for companies to borrow')}.` : '', s.drivers?.now ?? ''].filter(Boolean).join(' '))) + row('How it works', esc(marketHow(s.inst))) + row('The news', s.head ? `\u201C${esc(s.head.title)}\u201D` : '');
+  return `<div class="pst"><p class="pst-lead"><b>${esc(s.lead)}</b> ${esc(s.side)}</p>${row('Where it is', esc(s.place ?? ''))}${row('How far', esc(s.far ?? ''))}${row('How much', esc(s.sized))}${fit}${row('Over the past weeks', bias)}${row('What would change it', change)}<details class="tdy-n" data-keep="pair-story"><summary>The details: figures, dates and sources</summary>${full}<p class="muted pst-foot">Facts the site holds, set beside the move. "Pulling" and "favours" mean the fact usually goes with that side. It is not proof of a cause, and not a view on what comes next.</p></details></div>`;
 }
-export const CSS = `
+export const CSS = `${TUG_CSS}
 .pst { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line2); border-radius: 12px; background: var(--bg2); }
 .pst-lead { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: var(--tx2); } .pst-lead b { font-size: 17px; color: var(--tx); } .pst-lead .pst-v { font-size: 15px; color: var(--gold); }
 .pst-r { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--tx); }

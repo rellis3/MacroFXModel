@@ -49,3 +49,25 @@ The same clip: US indices track HY OAS closely on the same day (20-day corr -0.8
 Status: PARTLY ON FILE: `stock-bond-flip` CONTEXT (negative episodes last a median of 5 sessions);
 `credit-leads-equities` NULL (widening does not lead equities at 1-20 sessions). Tags: mechanism, regime, credit.
 Source: [note](../intake/informational/marilee-cordova/2026-12-13-rates-up-stocks-up-growth-not-inflation.md)
+
+### Four markets, four questions: mood, demands, uncertainty, expectations (2027-01-01, Jessinskip, informational)
+Stocks show investor mood, Treasury yields show what investors demand to be paid, options show how much movement is being
+paid for, and prediction markets show the odds on named events. Stocks tell you money is moving, not why, so look for the
+reason in another market. If yields are rising, ask whether it is growth or inflation before naming a cause.
+Desk corrections: the cleanest split is breakeven (inflation) against real yield, with event odds as a cross-check. She
+says the Fed raises the front end when growth slows; it is the other way round. Hikes come from inflation or overheating, and
+the curve then flattens because slower growth is expected *later*. A steeper curve is not automatically a growth signal.
+Status: PARTLY ON FILE: `stock-bond-flip` CONTEXT; `curve-inversion` NULL (steepenings did no better); prediction markets
+as an explainer of yields, and cyclical/defensive ratios as a lead, UNTESTED. Tags: mechanism, reasoning, cross-asset.
+Source: [note](../intake/informational/jessinskip/2027-01-01-four-markets-one-puzzle.md)
+
+### 2026 as one chain, and who holds the debt (2027-01-01, Jessinskip, informational)
+Iran war → oil to about $113 → CPI 2.4% to 4.2% → a Fed that hiked twice (to 4–4.25%) → 2-year up more than the 10-year (2s10s
+71 → 23 bp, a bear flattener) → dearer borrowing as big tech funds AI data centres with debt. Underneath, central banks (who hold
+whatever the price) own less: their Treasuries held at the New York Fed fell about $220bn from late February to 30 December. Buyers who
+care about price can also sell, which she says makes bonds jumpier. Reasoning: she fixes levels in advance and judges by the close.
+Desk correction: the 10-year's 0.88 pp rise over the year was all real yield (1.93 → 2.90%); the 10-year breakeven didn't rise
+(2.25 → about 2.2%). Inflation worked through the Fed's response, not long-run inflation expectations.
+Status: PARTLY ON FILE: `yield-ladder-*` UNDERPOWERED; `nbfi-rates-vol` UNDERPOWERED (a different holder group); custody holdings
+against bond volatility UNTESTED. Tags: mechanism, reasoning, rates, fiscal.
+Source: [note](../intake/informational/jessinskip/2027-01-01-2026-year-in-review.md)

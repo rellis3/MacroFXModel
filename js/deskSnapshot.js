@@ -183,6 +183,7 @@ export function chooseStep(rangeMs, requestedMin, max = 800) {
 export const FULL_FEEDS = [
   'desk-score/record', 'desk-update', 'desk-quality', 'macro-scorecard', 'rate-diff', 'real-yield', 'cot-state', 'oanda-book/history', 'gpr', 'events', 'trade-watch', 'desk-weekly',
   'policy-rates', 'cb-expectations', 'desk-dayfc', 'pair-select',
+  'country-money',   // who owes the world (about 5 KB), from 2027-01-01: quarterly, and the IMF revises back quarters
   'china-em', 'core/econ-levels',   // the China/EM board (about 6 KB) and the core's economic levels (about 18 KB), from 2026-12-28: OECD and office series revise under them
   'risk-flags', 'em-gauges', 'world-rates', 'fed-path', 'funding-read?spark=0', 'nowcast', 'labor-market', 'bank-credit', 'wider-market', 'chain-extra', 'hedging-summary', 'cot-extremes', 'global-yields',
   'credit-board', 'credit-cycle', 'liquidity-board', 'term-premium', 'xccy-basis', 'world-stress',
@@ -193,6 +194,8 @@ export const FULL_FEEDS = [
 ];
 /** Long histories or whole books that are already stored somewhere durable, or can be rebuilt from stored prices. Each is left out of FULL, with the reason. */
 export const FULL_EXCLUDED = [
+  { path: 'core/line-record', why: 'a count of stored daily ranges against the stored range lines, worked out again from both each day' },
+  { path: 'core/economy-line', why: 'one line for each economy, built from core/econ-levels (captured) and the release calendar' },
   { path: 'tot-board', why: 'about 25 KB of terms-of-trade index and currency series, rebuilt from the OANDA daily closes and the FRED/IMF monthly commodity prices it reads' },
   { path: 'earnings-reported', why: 'a 10-minute in-memory cache of reported big-company EPS/revenue (Finnhub, rebuilt on request); every reported item already enters the news wire' },
   { path: 'rates', why: 'about 230 KB of FRED history, rebuilt from FRED and already archived in R2 (archive/series/fred)' },

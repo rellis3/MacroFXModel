@@ -103,7 +103,7 @@ export function readCards(e0, { id = null, skew = null, now = Date.now() } = {})
     cw == null && pw == null ? over ?? 'No walls in today\'s book.'
       : `P${(move != null && pw != null && cw != null && inBand(pw) === inBand(cw)
         ? `ut wall ${pc(distPc(pw))}, call wall ${pc(distPc(cw))}: both ${inBand(pw) ? `inside the ${band}move options price` : `further than the ${band}move options price`}`
-        : `${wallWord(pw, 'ut wall')}; ${wallWord(cw, 'call wall')}`)}.${move == null ? ' No option move to compare with.' : ''}${fin(e?.dte) ? ` From the main expiry, ${e.dte === 0 ? 'today' : `${e.dte} day${e.dte === 1 ? '' : 's'} away`}.` : ''}${itmTxt}`,
+        : `${wallWord(pw, 'ut wall')}; ${wallWord(cw, 'call wall')}`)}.${move == null ? ' No option move to compare with.' : ''}${fin(e?.dte) ? ` From the main expiry, ${e.dte === 0 ? 'today' : `${e.dte} day${e.dte === 1 ? '' : 's'} away`}.` : ''}${cw != null || pw != null ? ' Measured from the price when the book was read this morning; the words at the top use the price now.' : ''}${itmTxt}`,
     'null', 'Our own captures, 3.5 years of Databento gold and 6 years of euro all found these lines no more respected than shifted placebo lines beside them. Where the book sits, not where price will turn.', 'panel.opt.lines');
 
   // ③ long or short gamma: the core's one state, a position. The tested range sentence is quoted on the S&P 500 only.
@@ -142,6 +142,18 @@ export function readCards(e0, { id = null, skew = null, now = Date.now() } = {})
       : `${rrSide(rr)}: ${Math.abs(rr) < 0.005 ? 'protection costs the same both ways' : rr < 0 ? 'traders pay more to protect against a fall' : 'traders pay more to protect against a rise'}. Call price less put price, in vol points, ${s25 != null ? `${tn}${ownTxt ? `; for ${ownTxt}: ${own > 0 ? '+' : ''}${own.toFixed(2)}` : ''}` : ownTxt}. In currencies it gave no useful guide to the next day's direction when we tested it; for the rest there is too little data to tell.`,
     'underpowered', 'positioning-flow-rr: a next-day direction gain from the FX risk reversal is ruled out. "RR stays vol / skew information, not a direction lean."', 'panel.opt.skew');
 
+  // THE ANSWER FIRST (site review 31 Dec 2026): each card opens on its answer in plain words and one line of meaning; its figures (value, words above) are one press below the six.
+  const days = fin(e?.dte) ? (e.dte === 0 ? 'by the end of today' : `over the next ${e.dte} day${e.dte === 1 ? '' : 's'}`) : 'by the main expiry';
+  const say = (c, answer, plain) => Object.assign(c, c.value == null ? {} : { answer, plain });
+  say(c1, fin(em?.pct) ? `About ${em.pct.toFixed(1)}% either way` : c1.value, `What options are charging for ${days}: between ${f(em?.lower)} and ${f(em?.upper)}. It does not say which way.`);
+  const pin = inBand(pw), cin = inBand(cw), both = pw != null && cw != null;
+  say(c2, move == null ? 'The biggest bets, each side' : both ? (pin && cin ? 'Both are in reach' : pin ? 'Only the one below is' : cin ? 'Only the one above is' : 'No, both are far off') : (pin || cin) ? 'The one we hold is' : 'No, it is far off',
+    `${[pw == null ? '' : `Biggest put bets at ${f(pw)}${move == null ? '' : pin ? ', in reach' : ', too far'}`, cw == null ? '' : `biggest call bets at ${f(cw)}${move == null ? '' : cin ? ', in reach' : ', too far'}`].filter(Boolean).join('; ').replace(/^b/, 'B')}. In our tests price was no more likely to turn there than anywhere else.`);
+  if (both && pin !== cin && pw > cw) c2.answer = pin ? 'Only the one above is' : 'Only the one below is';
+  say(c3, `${g?.state === 'long' ? 'Long' : 'Short'} gamma, we estimate`, `${g?.switchPrice != null && fin(g.switchPrice) ? `It would turn ${g.state === 'long' ? 'short below' : 'long above'} ${f(g.switchPrice)}. ` : ''}This adds up every option on the book. It gives no direction.`);
+  say(c4, shape === 'inverted' ? 'Nervous about the near term' : shape === 'upward' ? 'Calm: the usual shape' : shape === 'flat' ? 'No lean either way' : `Options charge for ${c4.value} a year`, shape === 'inverted' ? 'Near dates cost more than later ones, so traders expect movement soon.' : shape === 'upward' ? 'Later dates cost more than near ones, as they usually do.' : shape === 'flat' ? 'Near and later dates cost about the same.' : 'Read it against this market\'s own recent range.');
+  if (pcr != null) say(c5, pcr > 1.1 ? 'More puts than calls' : pcr < 0.9 ? 'More calls than puts' : 'About the same of each', `${pcr >= 1 ? `${pcr.toFixed(1)} puts for every call` : `${(1 / pcr).toFixed(1)} calls for every put`}. It does not show who bought and who sold.`);
+  if (rr != null) say(c6, Math.abs(rr) < 0.005 ? 'Neither side' : rr < 0 ? 'Protection against a fall' : 'Protection against a rise', `${Math.abs(rr) < 0.005 ? 'Protection costs the same both ways.' : `Traders pay more for it than for the other side.`} ${/^[A-Z]{6}$/.test(String(id ?? '')) ? 'In our tests it was no guide to the next day.' : 'We have too little data to say whether it means anything for the next day.'}`);
   return [c1, c2, c3, c4, c5, c6];
 }
 
@@ -154,11 +166,11 @@ export function readHtml(cards, { asOf = null } = {}) {
     return `<button type="button" class="or-c" data-goto="${esc(c.goto ?? '')}" title="${esc(c.why ?? '')}">`
       + `<span class="or-n">${c.n}</span>`
       + `<span class="or-q">${esc(c.q)}</span>`
-      + `<span class="or-a${c.value == null ? ' or-none' : ''}">${c.value == null ? 'no read' : esc(c.value)}</span>`
-      + `<span class="or-w">${esc(c.words)}</span>`
+      + `<span class="or-a${c.value == null ? ' or-none' : c.answer ? ' or-say' : ''}">${c.value == null ? 'no read' : esc(c.answer ?? c.value)}</span>`
+      + `<span class="or-w">${esc(c.plain ?? c.words)}</span>`
       + `<span class="or-f"><span class="or-t or-${t.tone}">${esc(t.label)}</span></span>`
       + '</button>';
   };
   return `<div class="oprd-grid">${cards.map(one).join('')}</div>`
-    + `<p class="or-foot muted">The main expiry is days away on some markets and weeks on others, so cards 1, 2 and 4 cannot be compared from one market to the next. The tag on each card says what our own tests found.${asOf ? ` Book saved ${esc(ldnStamp(asOf))}.` : ''}</p>`;
+    + `<details class="or-figs" data-keep="opt-read-figs"><summary class="muted">The figures behind the six answers</summary>${cards.filter(c => c.value != null && c.answer).map(c => `<p class="muted"><b>${c.n}. ${esc(c.q)}: ${esc(c.value)}</b> ${esc(c.words)}</p>`).join('')}<p class="or-foot muted">The main expiry is days away on some markets and weeks on others, so cards 1, 2 and 4 cannot be compared from one market to the next. The tag on each card says what our own tests found.${asOf ? ` Book saved ${esc(ldnStamp(asOf))}.` : ''}</p></details>`;
 }

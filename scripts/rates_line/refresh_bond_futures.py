@@ -151,12 +151,18 @@ def main():
         if errors:
             try:
                 with urllib.request.urlopen(f"{a.base}/api/bond-futures?full=1", timeout=60) as r:
-                    held = json.loads(r.read().decode('utf-8')).get('store', {}).get('roots', {})
+                    held = (json.loads(r.read().decode('utf-8')).get('store') or {}).get('roots') or {}
+                # Just after a restart the server can answer before it has read its own store. Pushing then wiped the last session's US bars (1 Jan 2027, with IBKR refusing US futures),
+                # and every page lost the day's yield move. Nothing held is not proof that nothing is stored: leave the store as it is and try again at the next run.
+                if not held:
+                    print('the server showed no held bars, so nothing was pushed: a push now would drop ' + ', '.join(errors))
+                    return 3
                 for root in errors:
                     if root in held:
                         payload['roots'][root] = {**held[root], 'carried': True}
             except Exception as e:
-                print(f'could not read the held bars to carry over ({e}); pushing what answered')
+                print(f'could not read the held bars to carry over ({e}), so nothing was pushed: a push now would drop ' + ', '.join(errors))
+                return 3
         body = json.dumps({'key': KV_KEY, 'data': payload}).encode('utf-8')
         req = urllib.request.Request(f'{a.base}/api/kv/set', data=body, headers=_push_auth({'Content-Type': 'application/json'}), method='POST')
         with urllib.request.urlopen(req, timeout=120) as r:

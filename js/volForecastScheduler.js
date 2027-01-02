@@ -22,7 +22,7 @@
 import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0)
 import * as kv from '../kv.js';
 import { computeForecast, computeForecastFromRV, detectNewsMultiplier, detectEventTagFor } from './volForecast.js';
-import { fetchWeekEvents as _fetchWeekEvents } from './econCalendar.js';
+import { fetchWeekEvents as _fetchWeekEvents, holdsDay as _holdsDay } from './econCalendar.js';
 import { harShadowFields, harLogShadowFields, harIvShadowFields } from './forecastExport.js';
 import { IV_INDEX_BY_INSTRUMENT } from './volForecastBench.js';
 import { fetchFredSeries, forwardFillToDates } from './fredFetch.js';
@@ -405,6 +405,9 @@ async function fetchNewsEvents(targetDate) {
     console.error(`[NEWS-EVENTS] ${d}: calendar feed unavailable — ${res.error}`);
     return null;
   }
+  // The feed is ONE week, Sunday to Saturday. Monday's forecast is made on Friday night, when it still holds the week that is ending: no row for Monday then means
+  // "not out yet", not "a clear day". Every Monday from at least 2 Nov 2026 was priced as a quiet day this way (lines 2 to 8% narrow). plans/DATA_SPEC.md fault 39.
+  if (!_holdsDay(res.events, d)) { console.log(`[NEWS-EVENTS] ${d}: the calendar held ends before this session, so its releases are not known yet`); return null; }
   const events  = res.events.filter(e => (e.time || '').startsWith(d));
   const usEvents = events.filter(e => e.country === 'US');
   console.log(`[NEWS-EVENTS] ${d} (${res.source}): ${events.length} total, ${usEvents.length} US — ${
@@ -644,6 +647,7 @@ export async function runVolForecast(targetDate) {
       dow_label:   DOW_NAMES[utcDow],
       news_flag:   newsLabel,
       news_mult:   newsMult,
+      calendar_known: Array.isArray(events),   // false = made before the session's week was on the calendar: priced x1.0, and made again once it is (_calendarTick)
       data_source: dataSource,
       ...(Object.keys(harivDiag).length ? { hariv_diag: harivDiag } : {}),
       ...(errors.length ? { errors } : {}),
@@ -1025,8 +1029,27 @@ async function _finalAuditTick() {
   await _auditSession(d);
 }
 
+// Monday's forecast, made on Friday night before the new week's calendar exists, is made once more over the weekend when the calendar is out: before the session
+// and never after it has opened, so the day's lines do not move while it trades.
+let _lastCalendarMs = 0;
+export function calendarRerunDue(latest, now, events) {
+  const d = latest?.session_date, n = new Date(now), day = n.getUTCDay(); if (!d || !latest.instruments || latest.meta?.calendar_known === true) return false;
+  if (!(day === 6 || (day === 0 && n.getUTCHours() < 21)) || d <= n.toISOString().slice(0, 10)) return false;
+  return latest.meta?.calendar_known === undefined || _holdsDay(events, d);   // undefined: made by the older code, which called an unread day clear
+}
+async function _calendarTick(now = Date.now()) {
+  const day = new Date(now).getUTCDay(); if ((day !== 0 && day !== 6) || _repairInFlight || now - _lastCalendarMs < 30 * 60_000 || forecastState.latest?.meta?.calendar_known === true) return;
+  _lastCalendarMs = now;
+  const res = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }).catch(() => null);
+  if (!calendarRerunDue(forecastState.latest, now, res?.ok ? res.events : [])) return;
+  _repairInFlight = true;
+  console.log(`[VOL-FORECAST] ${forecastState.latest.session_date}: making the forecast again with what the calendar now says ...`);
+  await runVolForecast(new Date(forecastState.latest.session_date + 'T12:00:00Z')).catch(e => console.error('[VOL-FORECAST] Calendar run failed:', e.message)).finally(() => { _repairInFlight = false; });
+}
+
 async function _schedulerTick() {
   _repairTick();
+  await _calendarTick().catch(e => console.error('[VOL-FORECAST] Calendar check failed:', e.message));
   await _finalAuditTick().catch(e => console.error('[VOL-FORECAST] Final audit failed:', e.message));
   const now = new Date();
   const day = now.getUTCDay();

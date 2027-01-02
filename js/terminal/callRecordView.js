@@ -18,7 +18,7 @@ export function countLine(r) {
 export function lineText(r) {
   if (!r?.ok) return ''; const d = r.horizons.day, f = r.horizons.five, say = h => (h.mornings ? `${h.name.toLowerCase()} ${sg(h.mean)} of a usual day's move a call on ${n1(h.mornings, 'morning')}` : '');
   const got = [say(d), say(f)].filter(Boolean).join('; ');
-  return `${CHIP[wordOf(r)]}. ${got ? `After costs so far: ${got}. ` : 'No call has been scored after costs yet. '}${r.mornings.recorded ? `${r.mornings.noCall} of ${n1(r.mornings.recorded, 'morning')} had no call.` : ''}`.trim();
+  return `${CHIP[wordOf(r)]}. ${got ? `After costs so far: ${got}. ` : 'No call has been scored after costs yet. '}${r.mornings.recorded ? `The record is taken at 08:00 each weekday. No call stood at that time on ${r.mornings.noCall} of ${n1(r.mornings.recorded, 'morning')}; one that appears later in the day joins it only if it still stands the next morning.` : ''}`.trim();
 }
 
 function tile(h, R) {
@@ -37,14 +37,14 @@ function strip(r) {
 }
 export function historyText(h) {
   if (!h) return ''; const w = Math.round(h.winShare * 100);
-  return `The engine's own trades from ${short(h.from)} to ${day(h.to)}: ${h.closed} closed, ${w}% won, average ${sg(h.mean)} of a usual day's move <b>before</b> costs; ${h.open} still open.${h.watch?.n ? ` Watch-only index trades, kept apart: ${h.watch.n} closed, ${sg(h.watch.meanSigma)}.` : ''}`;
+  return `The engine's own trades from ${short(h.from)} to ${day(h.to)}: ${h.closed} closed, ${w}% won, average ${sg(h.mean)} of a usual day's move <b>before</b> costs; ${h.open} still open.${h.watch?.n >= 30 ? ` Watch-only index trades, kept apart: ${h.watch.n} closed${Number.isFinite(h.watch.hit) ? `, ${Math.round(h.watch.hit * 100)}% won` : ''}, ${sg(h.watch.meanSigma)}.` : h.watch?.n ? ` Watch-only index trades, kept apart: ${h.watch.n} closed, too few to show a result.` : ''}`;
 }
 /** r: the answer; undefined = still loading; null = it did not answer. */
 export function recordHtml(r) {
-  const head = chip => `<div class="ch cr-h"><h3>Are these calls any good?</h3>${chip ? `<span class="chip gold">${E(chip)}</span>` : ''}<span class="r muted">the call every page shows, frozen at 08:00 London, scored after costs</span></div>`;
+  const head = chip => `<div class="ch cr-h"><h3>Are these calls any good?</h3>${chip ? `<span class="chip gold">${E(chip)}</span>` : ''}<span class="r muted">the site\u2019s own call on each market, frozen at 08:00 London, scored after costs</span></div>`;
   if (r === undefined) return `${head('')}<p class="muted">Loading the record…</p>`;
   if (!r?.ok) return `${head('')}<p class="muted">The record did not answer. It is asked again every minute while this page is open.</p>`;
-  const R = r.rules, L = r.latest, last = L ? (L.calls.length ? `On ${day(L.date)} the pages showed ${n1(L.calls.length, 'call')}: ${L.calls.slice(0, 8).map(c => `${c.market} ${c.call.toLowerCase()}`).join(', ')}${L.calls.length > 8 ? ` and ${L.calls.length - 8} more` : ''}.` : `On ${day(L.date)} the pages showed no call in any of ${L.markets} markets.`) : '';
+  const R = r.rules, L = r.latest, last = L ? (L.calls.length ? `At 08:00 on ${day(L.date)} the site had ${n1(L.calls.length, 'call')}: ${L.calls.slice(0, 8).map(c => `${c.market} ${c.call.toLowerCase()}`).join(', ')}${L.calls.length > 8 ? ` and ${L.calls.length - 8} more` : ''}.` : `At 08:00 on ${day(L.date)} the site had no call in any of ${L.markets} markets. A call that appears later in the day is not counted here.`) : '';
   const how = `<p>Each weekday at 08:00 London the call on every market is written down with the price you could have dealt at. A long pays the ask and sells at the bid, a short the reverse, and overnight financing is charged at the broker's own rate. It is marked at 21:00 the same day and at 08:00 five weekdays later. Every long and short counts the same, watch-only ones too.</p>
 <p><b>Fixed before the first score:</b> under ${R.few} scored mornings it is too few to judge. At ${R.few} it can only say "losing". At ${R.full}, or on ${day(R.end)}, it says <b>good</b> if the average is above zero and above being long the same markets, both beyond chance; <b>bad</b> if the best plausible average is still under +${R.useful.toFixed(2)}; otherwise <b>cannot tell</b>.</p>
 <p>It is mainly a check for harm. At ${R.full} mornings it can find an edge of about 0.1 of a usual day's move on the same day, but over five sessions only one of about 0.4 to 0.6, far more than our tests ever found.</p>`;

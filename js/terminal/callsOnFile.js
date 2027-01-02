@@ -32,7 +32,7 @@ export function mount({ doc = document, win = window, fetchJson, now = () => Dat
     try { const j = await fetchJson('/api/core/oracle-ledger'); if (j?.ok) { S.today = j.asOf; S.by = openByMarket(j.calls, j.asOf); S.due = j.overdue?.length ?? 0; } } catch { /* the slots stay as they were */ } finally { S.busy = false; } patch();
   };
   let queued = false;
-  if (win.MutationObserver) new win.MutationObserver(() => { if (queued || !doc.querySelector(SLOT)) return; queued = true; (win.requestAnimationFrame ?? win.setTimeout)(() => { queued = false; patch(); poll(); }); }).observe(doc.body, { childList: true, subtree: true });
+  if (win.MutationObserver) new win.MutationObserver(() => { if (queued) return; queued = true; win.setTimeout(() => { queued = false; if (!doc.querySelector(SLOT)) return; patch(); poll(); }, 120); }).observe(doc.body, { childList: true, subtree: true });
   win.setInterval(() => { if (!doc.hidden) poll(); }, 5 * 60e3); patch(); poll(); return { patch, poll, state: S };
 }
 if (typeof document !== 'undefined' && typeof window !== 'undefined' && document.body) window.callsOnFile = mount({ fetchJson: u => fetch(u, { cache: 'no-store', credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).catch(() => null) });

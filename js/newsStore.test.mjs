@@ -59,4 +59,14 @@ await t('server.js uses the store and has no other writer of these keys', () => 
   const src = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
   assert.match(src, /_createNewsStore\(\{ kv, wireKey: _NW_KEY/); assert.match(src, /catchUp: !_nwState\.at \|\| !_nwStore\.restored\(\)/); assert.doesNotMatch(src, /kv\.put\(_NW_(KEY|REC_KEY|DAY_KEY)/);
 });
+await t('a background headline frozen beside a currency\'s hour is kept through a restart, and an older day is never replaced by a shorter list', async () => {
+  const w = world(), s = w.start(), bg = { id: 'bg', title: 'Tankers on fire in the strait', ms: NOW - 2 * H, source: 'A', sources: ['A'], tier: 3, touches: [], pin: { USD: NOW - 2 * H } }, plain = { ...bg, id: 'plain', title: 'Another background story', pin: undefined };
+  await s.load(); await s.saveDays([bg, plain], { force: true });
+  const kept = JSON.parse(w.perm.get(`day_${day(NOW)}`)).items; assert.deepEqual(kept.map(h => h.id), ['bg']);
+  const back = (await w.start().load()).wire.find(h => h.id === 'bg'); assert.deepEqual(back.pin, { USD: NOW - 2 * H });
+  // three days on, the day holds two headlines; a wire that now carries one of them must not overwrite it
+  const old = day(NOW - 60 * H), two = [1, 2].map(k => ({ id: `o${k}`, title: `Old main story ${k}`, ms: NOW - 60 * H - k * 6e4, source: 'A', sources: ['A'], tier: 1, touches: [] }));
+  w.perm.set(`day_${old}`, JSON.stringify({ date: old, items: two })); const s2 = w.start(); await s2.load(); await s2.saveDays([two[0]], { force: true });
+  assert.equal(JSON.parse(w.perm.get(`day_${old}`)).items.length, 2);
+});
 console.log(`newsStore: ${n} tests passed`);

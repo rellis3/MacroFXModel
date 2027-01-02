@@ -213,7 +213,7 @@ export function bookNoteHtml(h) {
   const sup = grp('supports'), ag = grp('against');
   if (!sup && !ag) return '';
   const note = h.read?.book && noteAgrees(h.read.book, h.pairs) ? ` <span class="muted">· ${esc(h.read.book)}</span>` : '';
-  return `<div style="color:var(--gold);font-size:12.5px" title="Worked out from the arrows and today's cards; the analyst's own note is shown only when it agrees">The book: ${sup ? `supports ${sup}` : ''}${sup && ag ? '; ' : ''}${ag ? `against ${ag}` : ''}${note}</div>`;
+  return `<div class="nt-book" style="color:var(--gold);font-size:12.5px" title="Worked out from the arrows and today's cards; the analyst's own note is shown only when it agrees">The book: ${sup ? `supports ${sup}` : ''}${sup && ag ? '; ' : ''}${ag ? `against ${ag}` : ''}${note}</div>`;
 }
 
 /** The latest headlines that bear on a market (tier 1-2 by default), newest first, with what each implies for it. */
@@ -315,7 +315,7 @@ export const inPreset = (h, key) => !PRESETS[key] || PRESETS[key].rx.test(String
 export const STORY_CAP = 10, QUIET_MS = 12 * 36e5;
 export function storyListHtml(items, { now, limit = 120, printed = null, open = null, board = false, singlesOpen = false } = {}) {
   if (!items?.length) return listHtml(items, { now, limit, printed });
-  const entries = groupStories(items), parts = [], old = [], lone = [], loneHs = []; let shown = 0, left = 0;
+  const entries = groupStories(items, { topics: board }), parts = [], old = [], lone = [], loneHs = []; let shown = 0, left = 0;
   for (const e of entries) {
     if (shown >= limit) { left += e.items.length; continue; }
     shown += e.items.length;
@@ -323,7 +323,7 @@ export function storyListHtml(items, { now, limit = 120, printed = null, open = 
     if (!e.story) { const r = rowHtml(e.latest, { now, printed }); if (!board) parts.push(r); else { lone.push(r); loneHs.push(e.latest); } continue; }
     const rest = e.items.slice(1);
     // a story with nothing new for twelve hours leaves the top of the board: it opens from the line under the cards
-    (board && now - +e.lastMs > QUIET_MS ? old : parts).push(`<div class="nt-story" data-story="${esc(e.name)}"><div class="nt-story-h"><span class="chip gold">story</span> <b>${esc(e.label)}</b> <span class="muted">${e.count} headlines · first print ${esc(whenTxt(e.firstMs, now))} · latest ${esc(whenTxt(e.lastMs, now))}</span></div>${rowHtml(e.latest, { now, printed })}<details class="nt-story-more"${open?.has?.(e.name) ? ' open' : ''}><summary>the other ${rest.length} headline${rest.length === 1 ? '' : 's'} on this story</summary>${rest.slice(0, STORY_CAP).map(h => rowHtml(h, { now, printed })).join('')}${rest.length > STORY_CAP ? `<details class="nt-story-rest"><summary>show the ${rest.length - STORY_CAP} older headlines on this story</summary>${rest.slice(STORY_CAP).map(h => rowHtml(h, { now, printed })).join('')}</details>` : ''}</details></div>`);
+    (board && now - +e.lastMs > QUIET_MS ? old : parts).push(`<div class="nt-story" data-story="${esc(e.name)}"><div class="nt-story-h"><span class="chip gold">${e.topic ? 'subject' : 'story'}</span> <b>${esc(e.label)}</b> <span class="muted">${e.count} headlines · first print ${esc(whenTxt(e.firstMs, now))} · latest ${esc(whenTxt(e.lastMs, now))}</span></div>${rowHtml(e.latest, { now, printed })}<details class="nt-story-more"${open?.has?.(e.name) ? ' open' : ''}><summary>the other ${rest.length} headline${rest.length === 1 ? '' : 's'} on this story</summary>${rest.slice(0, STORY_CAP).map(h => rowHtml(h, { now, printed })).join('')}${rest.length > STORY_CAP ? `<details class="nt-story-rest"><summary>show the ${rest.length - STORY_CAP} older headlines on this story</summary>${rest.slice(STORY_CAP).map(h => rowHtml(h, { now, printed })).join('')}</details>` : ''}</details></div>`);
   }
   const more = left ? `<p class="muted">${left} older headlines not shown; narrow the filters.</p>` : '';
   if (!board) return parts.join('') + more;
@@ -331,13 +331,21 @@ export function storyListHtml(items, { now, limit = 120, printed = null, open = 
   return `${parts.length ? `<div class="nt-board">${parts.join('')}</div>` : ''}${quiet}${folded.length ? `<details class="nt-singles" data-fold="nt-singles"${singlesOpen ? ' open' : ''}><summary><b>${folded.length} headline${folded.length === 1 ? '' : 's'} on ${folded.length === 1 ? 'its' : 'their'} own</b> <span class="muted">newest ${esc(whenTxt(nw.ms, now))}: ${esc(nw.title)}</span></summary>${folded.join('')}</details>` : ''}${more}`;
 }
 export { groupStories, storyCountText };
+const RANK_OF = [['COPPER', 'Copper'], ['BRENT', 'Oil (Brent)'], ['GOLD', 'Gold'], ['SPX500', 'US shares'], ['UK100', 'UK shares'], ['NATGAS', 'Natural gas'], ['BTCUSD', 'Bitcoin'], ['EURUSD', 'Euro/dollar'], ['GBPUSD', 'Pound/dollar'], ['USDJPY', 'Dollar/yen'], ['USDCHF', 'Dollar/franc'], ['AUDUSD', 'Aussie/dollar'], ['NZDUSD', 'Kiwi/dollar'], ['USDCAD', 'Dollar/loonie']];
+/** The day's moves ranked, each against that market's own normal day (the live layer's nowU), so copper and the euro can stand in one list. day: the word for the day the prices are from. */
+export function rankHtml(live, day = 'today', n = 5) {
+  const xs = RANK_OF.map(([k, name]) => ({ name, u: live?.markets?.[k]?.nowU, pct: live?.markets?.[k]?.chgPct })).filter(x => Number.isFinite(x.u) && Number.isFinite(x.pct)).sort((a, b) => Math.abs(b.u) - Math.abs(a.u)).slice(0, n); if (xs.length < 3) return '';
+  const max = Math.max(...xs.map(x => Math.abs(x.u)), 1);
+  return `<div class="nt-rank"><span class="lbl">What moved most ${esc(day)}, against the size forecast for that market that day</span>${xs.map(x => `<div class="nt-rk"><span>${esc(x.name)}</span><b class="mono ${x.pct > 0 ? 'up' : 'dn'}">${x.pct > 0 ? '+' : '\u2212'}${Math.abs(x.pct).toFixed(x.pct > -1 && x.pct < 1 ? 2 : 1)}%</b><i><u class="${x.pct > 0 ? 'up' : 'dn'}" style="width:${Math.max(2, Math.abs(x.u) / max * 100).toFixed(0)}%"></u></i><small class="muted">${Math.abs(x.u) < 0.1 ? 'hardly moved' : `${Math.abs(x.u) >= 3 ? Math.round(Math.abs(x.u)) : Math.abs(x.u).toFixed(1)} times`}</small></div>`).join('')}<style>.nt-rank{margin:4px 0 14px;max-width:640px}.nt-rk{display:grid;grid-template-columns:110px 62px minmax(0,1fr) 84px;gap:8px;align-items:center;font-size:12.5px;margin-top:5px}.nt-rk b{text-align:right}.nt-rk i{display:block;height:8px;border-radius:4px;background:var(--line)}.nt-rk u{display:block;height:100%;border-radius:4px;background:var(--up)}.nt-rk u.dn{background:var(--dn)}</style></div>`;
+}
 export const TOP_CAP = 8;
-export function topStripHtml(items, now) {
-  const xs = topStories(items, now);
-  if (!xs.length) return '<div class="nt-top muted">No tier-1 headlines in the last 24 hours.</div>';
+/** day = { from, name }: while the markets are shut, the last trading day, so its big headlines do not drop off the top before trading starts again (panel review, 1 Jan 2027). */
+export function topStripHtml(items, now, day = null) {
+  const hours = day?.from ? Math.max(24, (now - day.from) / 36e5) : 24, xs = topStories(items, now, { hours }), span = hours > 24 ? `since ${day.name}` : 'last 24 h';
+  if (!xs.length) return `<div class="nt-top muted">No tier-1 headlines ${hours > 24 ? `since ${esc(day.name)}` : 'in the last 24 hours'}.</div>`;
   // the lead of the News tab (site map 2.18, 30 Dec 2026): open, first, one line a headline; it was a fold at the foot
   const row = h => `<div class="nt-topi"><span class="mono muted">${esc(whenTxt(h.ms, now))}</span> ${link(h, 'nt-toph')} <span class="nt-topc">${impactChips(h)}</span></div>`;
-  return `<div class="nt-top nt-lead"><div class="nt-lead-h"><span class="lbl">Top stories · tier 1, last 24 h</span> <span class="muted">${xs.length} headline${xs.length === 1 ? '' : 's'} rated market-moving, newest first · newest ${esc(whenTxt(xs[0].ms, now))}</span></div>${xs.slice(0, TOP_CAP).map(row).join('')}${xs.length > TOP_CAP ? `<details class="nt-top-rest" data-fold="nt-top-rest"><summary>show the ${xs.length - TOP_CAP} earlier top headlines</summary>${xs.slice(TOP_CAP).map(row).join('')}</details>` : ''}</div>`;
+  return `<div class="nt-top nt-lead"><div class="nt-lead-h"><span class="lbl">Top stories · tier 1, ${esc(span)}</span> <span class="muted">${xs.length} headline${xs.length === 1 ? '' : 's'} rated market-moving, newest first · newest ${esc(whenTxt(xs[0].ms, now))}</span></div>${xs.slice(0, TOP_CAP).map(row).join('')}${xs.length > TOP_CAP ? `<details class="nt-top-rest" data-fold="nt-top-rest"><summary>show the ${xs.length - TOP_CAP} earlier top headlines</summary>${xs.slice(TOP_CAP).map(row).join('')}</details>` : ''}</div>`;
 }
 /** The filter bar. state = { tier, keys, market, onlyBook, q } */
 export function filtersHtml(st = {}) {

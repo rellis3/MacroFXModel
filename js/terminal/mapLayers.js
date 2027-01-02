@@ -44,6 +44,7 @@ export const GROUPS = [
   { id: 'markets', label: 'Markets' },
   { id: 'economy', label: 'Economy' },
   { id: 'credit', label: 'Credit & value' },
+  { id: 'money', label: 'Who owes whom' },
 ];
 
 /**
@@ -62,11 +63,13 @@ export const LAYERS = [
   { id: 'macro',  label: 'Macro composite', group: 'economy', attr: 'data-surface="widget.ovl.macro"' },
   { id: 'credit', label: 'Bank credit',   group: 'credit',  attr: 'data-surface="widget.ovl.credit"' },
   { id: 'value',  label: 'Fair value',    group: 'credit',  attr: 'data-surface="widget.ovl.value"' },
+  { id: 'owes',   label: 'Owed or owing', group: 'money',   attr: 'data-surface="widget.ovl.owes"' },
+  { id: 'inflow', label: 'Foreign money in', group: 'money', attr: 'data-surface="widget.ovl.inflow"' },
 ];
 export const LAYER_IDS = LAYERS.map(l => l.id);
 /** The layers this module colours itself (the page keeps its own code for bias, rates, credit and value). */
 // 'today' joined the list on 2026-12-29: its fill and hover were written here but the page never asked for them, so the Today (live) map stayed uncoloured under a legend describing green and red.
-export const OWN_LAYERS = ['today', 'level', 'priced', 'tone', 'y10', 'gap', 'macro'];
+export const OWN_LAYERS = ['today', 'level', 'priced', 'tone', 'y10', 'gap', 'macro', 'owes', 'inflow'];
 export const isOwn = id => OWN_LAYERS.includes(id);
 export const surfaceOf = id => { const m = /data-surface="([^"]+)"/.exec(LAYERS.find(l => l.id === id)?.attr ?? ''); return m ? m[1] : null; };
 
@@ -92,6 +95,11 @@ const pricedOf = (ccy, ctx) => { const h = ctx.cbx?.[ccy]?.m6; return h && fin(h
 const liveOf = (ccy, ctx) => (ctx.live ?? []).find(r => r.ccy === ccy) ?? null;
 const toneOf = (ccy, ctx) => { const b = cbBank(ccy, ctx); return b?.status === 'read' && fin(b.read?.score) ? +b.read.score : null; };
 
+// the 13 economies of /api/country-money: the euro area is one row, painted on each of its members; foreign money in = shares and bonds together
+const moneyRow = (id, ctx) => { const c = ctx.zone?.[id]; return (ctx.cm?.rows ?? []).find(r => r.n === id || (c && r.ccy === c)) ?? null; };
+const moneyPct = (layer, r) => { if (!r) return null; if (layer === 'owes') return r.net?.pct ?? null; return fin(r.shares?.pct) && fin(r.bonds?.pct) ? +(r.shares.pct + r.bonds.pct).toFixed(1) : null; };
+const bn = v => { const a = Math.abs(v); return a >= 1000 ? `$${(a / 1000).toFixed(1)} trillion` : `$${Math.round(a)}bn`; };
+
 // ── colours ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 // the layer colours are the page's rgb tokens, so a theme recolours the map (rgba(var(--goldrgb),.4))
 const GOLD = 'var(--goldrgb)', BLUE = 'var(--bluergb)', PUR = 'var(--purrgb)', UP = 'var(--uprgb)', DN = 'var(--dnrgb)', FLAT = 'var(--flatrgb)';
@@ -112,6 +120,7 @@ export function layerStyle(layer, id, ctx) {
   if (layer === 'y10') { const r = ccy ? gyRow(ccy, ctx) : null; if (!r || !fin(r.y10)) return null; const m = maxOf((ctx.gy?.rows ?? []).map(x => x.y10), 4); return `fill:${ramp(GOLD, +r.y10 / m)}`; }
   if (layer === 'gap') { const r = ccy ? gyRow(ccy, ctx) : null; if (!r || !fin(r.gapToUs)) return null; if (ccy === 'USD') return `fill:${rgba(FLAT, 0.38)}`; const m = maxOf((ctx.gy?.rows ?? []).map(x => fin(x.gapToUs) ? Math.abs(x.gapToUs) : null), 100); return `fill:${ramp(r.gapToUs >= 0 ? GOLD : BLUE, Math.abs(r.gapToUs) / m)}`; }
   if (layer === 'macro') { const c = ccy ? compositeOf(ccy, ctx) : null; if (c == null) return null; const m = maxOf(Object.keys(ctx.me?.composite ?? {}).map(k => { const v = compositeOf(k, ctx); return v == null ? null : Math.abs(v); }), 0.3); return `fill:${Math.abs(c) < 0.02 ? rgba(FLAT, 0.38) : ramp(c > 0 ? UP : DN, Math.abs(c) / m)}`; }
+  if (layer === 'owes' || layer === 'inflow') { const v = moneyPct(layer, moneyRow(id, ctx)); if (v == null) return null; const top = layer === 'owes' ? 80 : 10, low = layer === 'owes' ? 2 : 0.3; return `fill:${Math.abs(v) < low ? rgba(FLAT, 0.38) : ramp(v > 0 ? GOLD : BLUE, Math.abs(v) / top)}`; }
   return null;
 }
 
@@ -126,6 +135,7 @@ export function layerTip(layer, id, nm, ctx) {
   if (layer === 'y10') { const r = ccy ? gyRow(ccy, ctx) : null; return r && fin(r.y10) ? `<b>${esc(nm)}</b><br>10-year yield <b>${(+r.y10).toFixed(2)}%</b>${fin(r.y2) ? ` · 2-year ${(+r.y2).toFixed(2)}%${r.note ? '*' : ''}` : ''}<br><span class="muted">${fin(r.chg10y20d) ? `20d ${sg(r.chg10y20d, 0)}bp` : ''}${r.note ? ` · ${esc(r.note)}` : ''}</span>` : noFeed(esc, nm, 'the terminal tracks government yields for the eight desk currencies and a few more'); }
   if (layer === 'gap') { const r = ccy ? gyRow(ccy, ctx) : null; return r && fin(r.gapToUs) ? `<b>${esc(nm)}</b><br>2-year gap to the US <b>${sg(r.gapToUs, 1)}bp</b>${r.gapAsOf ? ` on ${dm(r.gapAsOf)}` : ''}${fin(r.gapChg20d) ? `<br><span class="muted">20d ${sg(r.gapChg20d, 0)}bp</span>` : ''}` : noFeed(esc, nm, 'no 2-year gap series'); }
   if (layer === 'macro') { const c = ccy ? compositeOf(ccy, ctx) : null; if (!ccy) return noFeed(esc, nm, 'the macro engines cover the eight desk currencies'); const cv = ctx.me?.composite?.[ccy]; return c == null ? noFeed(esc, nm, 'no composite') : `<b>${esc(nm)} · ${ccy}</b><br>macro composite <b>${sg(c)}</b><br><span class="muted">${cv?.factorsScored != null ? `${cv.factorsScored} of ${cv.factorsTotal} factors scored · ` : ''}latest releases against their own history</span>`; }
+  if (layer === 'owes' || layer === 'inflow') { const r = moneyRow(id, ctx), v = moneyPct(layer, r); if (v == null) return noFeed(esc, nm, 'this covers the eight desk currencies, China, India, South Korea, Mexico and Brazil'); const who = r.id === 'EA' ? `${nm} · the euro area as a whole` : nm; return layer === 'owes' ? `<b>${esc(who)}</b><br>${v > 0 ? 'the world owes it' : 'it owes the world'} <b>${bn(r.net.usdBn)}</b><br><span class="muted">${Math.abs(v).toFixed(0)}% of a year's output · ${esc(r.net.q)}</span>` : `<b>${esc(who)}</b><br>foreigners ${r.shares.usdBn >= 0 ? 'bought' : 'sold'} <b>${bn(r.shares.usdBn)}</b> of its shares<br>and ${r.bonds.usdBn >= 0 ? 'bought' : 'sold'} <b>${bn(r.bonds.usdBn)}</b> of its bonds<br><span class="muted">the year to ${esc(r.shares.q)} · together ${sg(v, 1)}% of a year's output</span>`; }
   return null;
 }
 
@@ -140,6 +150,8 @@ export function legendHtml(layer) {
   if (layer === 'y10') return `${sw(GOLD, 0.25, 'lower')}${sw(GOLD, 0.8, 'higher 10-year yield')}<span>%, daily from each issuer · the desk currencies</span>`;
   if (layer === 'gap') return `${sw(GOLD, 0.8, 'pays more than the US at 2 years')}${sw(BLUE, 0.8, 'pays less')}<span>bp · the euro row uses the euro-area AAA curve</span>`;
   if (layer === 'macro') return `${sw(UP, 0.7, 'stronger than expected')}${sw(DN, 0.7, 'weaker')}<span>composite of the macro engines, the eight desk currencies · describes the economy, not the currency's direction</span>`;
+  if (layer === 'owes') return `${sw(GOLD, 0.8, 'the world owes it')}${sw(BLUE, 0.8, 'it owes the world')}<span>stronger colour = more, next to the size of its economy · a country that owes needs foreign money to keep coming</span>`;
+  if (layer === 'inflow') return `${sw(GOLD, 0.8, 'foreigners bought its shares and bonds')}${sw(BLUE, 0.8, 'foreigners sold them')}<span>the last year, next to the size of its economy</span>`;
   return '';
 }
 
@@ -161,6 +173,7 @@ export function metaHtml(layer, ctx) {
   if (layer === 'macro') return ctx.me?.ok ? `${chip(`${ctx.me.scoredReleases ?? 0} scored releases`)}<span class="chip pur" title="the Macro engines board's stamp: surprise size, not direction">size, not direction</span>` : chip('no macro board', 'dn');
   if (layer === 'credit') return ctx.bc?.ok ? chip(`BIS, to ${ctx.bc.latest}`) : chip('no bank-credit feed', 'dn');
   if (layer === 'value') return ctx.fv?.ok ? `${chip(`BIS, to ${ctx.fv.asOf}`)}<span class="chip" title="a slow anchor, not timing">a slow anchor</span>` : chip('no fair-value feed', 'dn');
+  if (layer === 'owes' || layer === 'inflow') return ctx.cm?.ok ? `${chip(`IMF, quarterly, to ${ctx.cm.asOf}`)}<span class="chip" title="explains pulls over years, never a day's move; not tested as a signal">slow background</span>` : chip('no country-money feed', 'dn');
   return '';
 }
 
@@ -219,6 +232,11 @@ export function layerRanking(layer, ctx) {
     for (const b of [...list].sort((a, b) => b.g - a.g).slice(0, 10)) rows.push({ id: ctx.iso2n?.[b.code] ?? null, name: b.name ?? b.code, sub: '', value: `${sg(b.g, 1)}%`, note: `$${Math.round(b.stockBn ?? 0).toLocaleString('en-GB')}bn`, cls: b.g > 0 ? 'up' : 'dn' });
     const h = ctx.bc?.headline;
     return { title: 'Cross-border bank credit', sub: '4-quarter growth, dollar borrowers, fastest first', rows, foot: h ? `All cross-border ${sg(h.totalG, 1)}% · in dollars ${sg(h.usdG, 1)}% · to non-banks ${sg(h.nbfiG, 1)}% · offshore yen ${sg(h.yenOffshoreG, 1)}%. The regime reads ${h.regime ?? '–'}.` : '' };
+  }
+  if (layer === 'owes' || layer === 'inflow') {
+    const list = (ctx.cm?.rows ?? []).map(r => ({ r, v: moneyPct(layer, r) })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+    for (const { r, v } of list) rows.push({ id: r.n, name: r.name, sub: r.ccy, value: `${sg(v, layer === 'owes' ? 0 : 1)}%`, note: layer === 'owes' ? `${v > 0 ? 'is owed' : 'owes'} ${bn(r.net.usdBn)}` : `shares ${r.shares.usdBn < 0 ? '−' : ''}${bn(r.shares.usdBn)} · bonds ${r.bonds.usdBn < 0 ? '−' : ''}${bn(r.bonds.usdBn)}`, cls: v > 0 ? 'gold' : 'blue' });
+    return { title: layer === 'owes' ? 'Who is owed, and who owes' : 'Where foreign money went over the last year', sub: "as a share of a year's output", rows, foot: layer === 'owes' ? 'Gold = the world owes it. Blue = it owes the world, so its currency leans on foreigners continuing to lend. It explains pulls over years, not a day.' : 'Foreign buying of shares and bonds over the last four quarters. Factories and bank loans are not in it.' };
   }
   if (layer === 'value') {
     const list = (ctx.fv?.rows ?? []).filter(r => fin(r.devPct)).sort((a, b) => b.devPct - a.devPct);

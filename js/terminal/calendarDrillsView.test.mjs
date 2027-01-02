@@ -35,7 +35,7 @@ test('opening the Calendar tab shows the earnings and scorecard cards; leaving h
   await open(c);
   const h = c.doc.getElementById('cal-drills');
   assert.equal(h.hidden, false); assert.ok(h.innerHTML.includes('NVDA')); assert.match(h.innerHTML, /Core CPI MoM: 0\.4%, higher than the 0\.3% expected/); assert.match(h.innerHTML, /EUR\/USD moved 18 pips down/);
-  assert.deepEqual([...new Set(c.fetched)].sort(), ['/api/earnings-ahead', '/api/nowcast', '/api/release-calls?days=30']);
+  assert.deepEqual([...new Set(c.fetched)].sort(), ['/api/earnings-ahead', '/api/earnings-reported', '/api/nowcast', '/api/release-calls?days=30']);
   c.doc.querySelector('#tabs [data-t="overview"]').click(); assert.equal(h.hidden, true);
 });
 test('the owner\'s private call is shown to the owner and never to a desk login', async () => {

@@ -18,7 +18,7 @@ const trendCell = f => (!f?.trend ? '<span class="muted">\u2013</span>' : `<span
 const retailCell = r => (!r ? '<span class="muted">not in the retail book</span>'
   : `<span class="pj-split" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, r.long)).toFixed(0)}%"></i></span><span class="pj-t"><b>${Math.round(r.long)}% long</b>${fin(r.d24) ? ` <span class="muted">${sg(r.d24)} pts in 24h</span>` : ''}</span>`);
 const skewCell = (s, lean) => (!s ? '<span class="muted">no skew pull</span>'
-  : `<span class="pj-t" title="${E(`25-delta risk reversal, ${s.tenor}: call vol minus put vol for the market as traded. Below zero, puts are the dearer side.${lean ? ` The pull's own words: ${lean}.` : ''} Skew information only: tested as a direction lean and ruled out.`)}"><b>${s.side ? `${s.side} dearer` : 'neither side dearer'}</b> <span class="mono">${sg(s.rr, 2)}</span> <span class="muted">${E(s.tenor)}</span></span>`);
+  : `<span class="pj-t" title="${E(`25-delta risk reversal, ${s.tenor}: call vol minus put vol for the market as traded. Below zero, puts are the dearer side.${lean ? ` The pull's own words: ${lean}.` : ''} Skew information only: tested as a direction lean and ruled out.`)}"><b>${s.side ? `paying more to guard against a ${s.side === 'puts' ? 'fall' : 'rise'}` : 'neither side dearer'}</b> <span class="mono">${sg(s.rr, 2)}</span> <span class="muted">${E(s.tenor)}</span></span>`);
 
 /** o: { cot, book, skew, now }. '' while nothing is held. */
 export function posLineHtml(o = {}) {

@@ -386,10 +386,22 @@ function otherDate(s, coreDate) {
   const ds = [...s.matchAll(DATED)].map(m => (m[3] ? `${m[3]}-${m[4]}` : `${String(MON3.indexOf(m[2].slice(0, 3).toLowerCase()) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`));
   return ds.length > 0 && !ds.includes(`${want[1]}-${want[2]}`);
 }
+/** A dollar policy-rate gap claimed over ALL the other majors ("a rate gap of 138 to 413 basis points over the other majors"), held against the core's policy rates.
+ * 1 Jan 2027: the Aussie rate was above the Fed's and sterling's 13 bp under it, so neither "over the other majors" nor the range was right. */
+const GAP_ALL = /\b(?:a |the )?(?:policy[- ]|interest[- ])?rate (?:gap|advantage|edge|premium) of (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?) (?:basis points|bp) over (?:all |every )?(?:of )?(?:the )?other majors\b/i;
+const MAJORS7 = ['EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
+function gapAllIssues(s, C) {
+  const m = GAP_ALL.exec(s); if (!m || !/\b(?:dollar|USD|Fed|US)\b/.test(s) || !fin(C.USD?.policy) || !MAJORS7.every(c => fin(C[c]?.policy))) return [];
+  const g = MAJORS7.map(c => [c, Math.round((C.USD.policy - C[c].policy) * 1000) / 10]), over = g.filter(x => x[1] > 0), rest = g.filter(x => x[1] <= 0).map(x => CCY_THE[x[0]] ?? x[0]); if (over.length < 2) return [];
+  const lo = Math.min(...over.map(x => x[1])), hi = Math.max(...over.map(x => x[1]));
+  if (!rest.length && Math.abs(lo - m[1]) <= 1 && Math.abs(hi - m[2]) <= 1) return [];
+  const N = ['', '', 'two', 'three', 'four', 'five', 'six', 'seven'][over.length], to = `a policy rate ${Math.round(lo)} to ${Math.round(hi)} basis points above ${rest.length ? `${N} of the seven other majors (not ${rest.join(' or ')})` : 'all seven other majors'}`;
+  return [{ kind: 'policy-rate', market: 'USD', found: m[0], core: to, fix: 'number', raw: m[0], to, at: m.index }];
+}
 const ODDS = /\b(?:chance|probabilit\w+|odds|priced|pricing|likelihood|percentile)\b/i;
 function ratesIssues(s, facts) {
   const C = facts.rates?.ccys; if (!C) return [];
-  const out = [], seen = new Set();
+  const out = gapAllIssues(s, C), seen = new Set();
   const push = (kind, ccy, raw, core, at, date) => { const key = `${kind}|${ccy}|${raw}`; if (seen.has(key)) return; seen.add(key); out.push({ kind, market: ccy, found: raw, core: `${core}${kind === 'gap-2y' || kind === 'curve' ? ' bp' : '%'}${date ? ` (${date})` : ''}`, fix: 'number', raw, to: fmt(core, kind === 'gap-2y' || kind === 'curve' ? Math.min(1, dpOf(String(core))) : Math.max(dpOf(raw), Math.min(3, dpOf(String(core))))), at }); };
   // a policy rate: "<bank> ... rate is|at|to 4.125%", "<bank> hiked|cut|held ... to|at 1.5%"
   const POL = new RegExp(`\\b(?:(?:policy|bank|cash|deposit|funds|target) rate|fed funds|target range|rates?|hik\\w+|rais\\w+|cut\\w*|lower\\w+|held|kept|left)\\b(?:[^.%]|\\.(?=\\d)){0,45}?\\b(?:is|are|at|to|of)\\s+(?:about |around |roughly )?${PCT}`, 'gi');
@@ -467,6 +479,8 @@ function vixIssues(s, facts) {
   const V = facts.risk?.vix; if (!V || otherDate(s, V.date) || PAST_CUE.test(s) || /\b(?:yesterday|average|percentile|futures)\b/i.test(s)) return [];
   const m = /\bVIX\b(?! ?\d|-)(?:[^.;:]|\.(?=\d)){0,60}?\b(?:is|at|to|of|near|around)\s+(?:about |around |near )?(\d{1,2}(?:\.\d+)?)(?![\d%]|\s*(?:percent|points?|sessions?|days?|months?|December|January))/i.exec(s); if (!m) return [];
   if (/\b(?:above|below|over|under|by|if|would|reach(?:es)?)\b/i.test(m[0]) || agrees(m[1], V.level)) return [];
+  // a what-if is not a reading (1 Jan 2027: "a dollar move of 2% or the VIX moving to 30 is the most painful standard scenario" was overwritten with the day's 17.7)
+  if (/\b(?:scenarios?|stress[- ]tests?|what[- ]if|shocks?)\b/i.test(s) || /\bVIX\b (?:moving|rising|jumping|spiking|going|climbing|falling|dropping) (?:back )?to\b/i.test(m[0]) || /\b(?:if|should|were) (?:the )?$/i.test(s.slice(0, m.index))) return [];
   return [{ kind: 'vix', found: `VIX ${m[1]}`, core: vixFactLine(facts), fix: 'number', at: m.index + m[0].lastIndexOf(m[1]), raw: m[1], to: String(V.level) }];
 }
 // THE GAMMA FLIP is the core's one switch price (2026-12-24: 27,821 in the text, 27,381 in the levels table). The words round the figure ("just above") go with it, so the sentence does.
@@ -595,8 +609,11 @@ const PHRASE_RX = /\b(?:(?:a|an|the)\s+)?(?:(?:low|medium|high|thin|mild|modest)
  * st is shared across the parts of one document. Returns { text, corrected: [{ kind, from, to }], removed: [{ kind, sentence }] }. An untouched text is returned as it was given.
  */
 export function correctText(text, facts, st = {}, { short = false } = {}) {
-  const corrected = [], removed = [], out = []; let touched = false;
+  const corrected = [], removed = [], out = []; let touched = false, cut = null;
   for (const s0 of sentencesOf(text)) {
+    // "Those are the desk's untested reads ..." points at the sentence just removed: without it the line points at nothing (1 Jan 2027), so it goes too
+    if (cut && /^(?:Those|These) (?:are|were)\b/.test(s0)) { removed.push({ kind: cut, sentence: s0 }); continue; }
+    cut = null;
     let s = s0, drop = null; const mark = corrected.length;
     for (let pass = 0; pass < 4 && !drop; pass++) {
       const xs = sentenceIssues(s, facts, st); if (!xs.length) break;
@@ -610,7 +627,7 @@ export function correctText(text, facts, st = {}, { short = false } = {}) {
       else drop = x;
     }
     if (!drop && sentenceIssues(s, facts, st).length) drop = sentenceIssues(s, facts, st)[0];
-    if (drop) { corrected.length = mark; removed.push({ kind: drop.kind, sentence: s0 }); touched = true; continue; }      // a sentence that is removed was not corrected
+    if (drop) { corrected.length = mark; removed.push({ kind: drop.kind, sentence: s0 }); touched = true; cut = drop.kind; continue; }      // a sentence that is removed was not corrected
     if (s !== s0) touched = true;
     if (facts.risk?.line && quotesLine(s, facts.risk.line)) st.riskSaid = true;
     out.push(s);

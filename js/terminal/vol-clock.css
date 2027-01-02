@@ -46,3 +46,6 @@
 .vc-rec .vc-design { stroke: var(--tx3); stroke-width: 1; stroke-dasharray: 3 3; }
 .vc-rec .vc-ex { fill: none; stroke: var(--tx2); stroke-width: 1.2; }
 .vc-stamp { margin-top: 14px; }
+
+.vc-lead { font-size: 15px; margin: 0 0 8px; }
+.vc-due { color: var(--gold); }

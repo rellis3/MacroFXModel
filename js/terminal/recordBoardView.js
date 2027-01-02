@@ -2,9 +2,11 @@
 // folds the call panels that are empty when no market carries a call to one line (Record > Calls, Analytics and Book & history), and draws the "Studies and reference"
 // fold at the foot of Record > Calls, where Evidence week now lives (site map change 3; its surface id panel.insight.evidence and its Access switch are kept).
 // Reads only what the site already serves, each asked for at most once in 15 minutes and only while Record > Calls is on screen. Nothing is posted. Nothing is worked out here.
-import { build, html, CSS, EMPTY_CALLS, EMPTY_LS, emptyShut, emptyBarHtml, studiesHtml } from './recordBoardCore.js';
+import { leansOn } from './leansOff.js'; import { biasHtml } from './macroBiasCard.js'; import { dueHtml } from './morningLetter.js';
+import { build, html, callsTableHtml, CSS, EMPTY_CALLS, EMPTY_LS, emptyShut, emptyBarHtml, studiesHtml } from './recordBoardCore.js';
 import { sidedCalls } from '../publishedBook.js';
-import { memFold } from './memFold.js';
+import { memFold } from './memFold.js'; import { sayShock } from '../core/dayShock.js';
+import { dayWords, lastDay } from './shutDay.js';
 
 if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
   const PAGE_CSS = `${CSS}
@@ -12,6 +14,8 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
 #overview.ovs-on[data-ovs-sub="desk"] > .sfc[data-surface="panel.ov.records"] { display: contents; }
 #overview.ovs-on[data-ovs-sub="desk"] > .sfc[data-surface="panel.ov.records"] > * { order: 4; }
 #overview.ovs-on[data-ovs-sub="desk"] > .rb-emptybar { display: flex; order: 6; }
+/* the day-against-the-call chips repeat a column of the calls table, so they fold with the tape they belong to */
+#overview.ovs-on[data-ovs-sub="desk"] .sfc.ovs-shut[data-surface="panel.ov.booktape"] + [data-lv-against] { display: none !important; }
 /* on Record the answer comes first: the Overview's own map strip and the data-age line sit at the foot of the page here (order only, nothing is hidden) */
 #overview#overview.ovs-on[data-ovs-sub="desk"] .ovs-herobar, #overview#overview.ovs-on[data-ovs-sub="desk"] .sfc[data-surface="panel.ov.hero"] > *, #overview#overview.ovs-on[data-ovs-sub="desk"] > [data-lv-speeds] { order: 13; }
 #overview.ovs-on[data-ovs-sub="desk"] > .rb-studies { display: block; order: 12; }
@@ -42,22 +46,35 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
 
   function make() {
     const d = page(), r = S.raw ?? {};
-    S.view = S.raw ? build({ ...r, calls: on('panel.ov.callrecord') ? r.calls : null, pressure: on('panel.ov.sizesignals') ? r.pressure : null, extra: on('panel.macro.rangecoverage') ? r.extra : null,
-      vol: on('panel.ana.volfc') ? r.vol : null, volName: nice(r.vol?.inst), news: on('tab.news') ? r.news : null, analysts: on('panel.ana.analysts') ? r.analysts : null,
+    S.view = S.raw ? build({ ...r, calls: on('panel.ov.callrecord') ? r.calls : null, pressure: on('panel.ov.sizesignals') ? r.pressure : null, lines: on('panel.macro.rangecoverage') ? r.lines : null,
+      volName: nice(S.market), market: S.market, news: on('tab.news') ? r.news : null, analysts: on('panel.ana.analysts') ? r.analysts : null,
       book: on('panel.insight.evidence') ? r.book : null, desk: on('panel.ov.record') ? d?.rec?.record ?? null : null, wk: d?.wk ?? null, dfc: d?.dfc ?? null, liveCalls: liveCalls() }) : undefined;
   }
   function paint() {
     const h = host(); if (!h) return;
-    make(); const t = html(S.view, { market: nice(S.market) });
+    make(); const t = html(S.view, { market: nice(S.market) }) + callsNow() + leansNow();
     if (h.innerHTML !== t) h.innerHTML = t;
+  }
+  const NAME = { NQ: 'Nasdaq 100', SPX500: 'S&P 500', US30: 'Dow 30', US2000: 'Russell 2000', DE30: 'DAX', UK100: 'FTSE 100', GOLD: 'Gold', SILVER: 'Silver', COPPER: 'Copper', PLATINUM: 'Platinum', PALLADIUM: 'Palladium', BRENT: 'Brent oil', WTI: 'US oil', NATGAS: 'Natural gas', SUGAR: 'Sugar', WHEAT: 'Wheat', CORN: 'Corn', SOYBEAN: 'Soybeans', BTCUSD: 'Bitcoin' };
+  /** The calls in one table (the cards, the tape, the warnings and the book panels under it are folded). The Access switch is the call cards' own. */
+  function callsNow() {
+    const c = page()?.cards, L = globalThis.liveLayer?.payload?.(); if (!on('panel.ov.playbooks') || !c || !liveCalls()) return '';
+    return callsTableHtml({ cards: c, live: L?.markets ?? {}, when: lastDay(L) ?? 'So far today', nice: n => NAME[n] ?? nice(n) });
+  }
+  /** This morning's leans and what would turn them, whole (owner, 2027-01-01: off the main pages, kept here beside their own score). */
+  function leansNow() {
+    const env = S.raw?.leans, i = globalThis.deskStoryInputs?.(); if (!env?.ok || leansOn()) return '';
+    // copper up because of a US import tax is not a fact about Australia's exports: the lean is a frozen rule and keeps its vote, so the page says what the vote rests on
+    const sh = (globalThis.stateEngines?.envs?.()?.['day-drivers']?.data?.shocks?.COPPER ?? [])[0], tax = sh?.cause?.short ? `<p class="muted" style="margin:0 0 10px">${sayShock(sh, 'Copper')}. The lean counts that as good news for the Australian dollar; a tax on US imports is not.</p>` : '';
+    return memFold({ id: 'rec.leans', attrs: 'style="margin-bottom:14px"', title: 'The leans: which way the macro facts point', preview: 'over 8 years of past mornings, following them lost money after costs', body: dayWords(`${tax}${biasHtml(env, i?.live?.markets)}${dueHtml(i?.cal ?? [], env)}`, i?.live ?? globalThis.liveLayer?.payload?.()) });
   }
   async function load() {
     if (S.busy) return; S.busy = true;
     try {
       const m = linked() ?? 'EURUSD';
-      const [bias, calls, pressure, extra, vol, news, touch, release, analysts, book] = await Promise.all([j('/api/core/macro-bias/record'), j('/api/core/bias-call/record'), j('/api/core/range-pressure'), j('/api/markets-extra'),
-        j(`/api/desk-volcheck?inst=${encodeURIComponent(m)}&days=90`), j('/api/desk-news/record'), j('/api/core/line-touch'), j('/api/release-reactions?n=1'), j('/api/analyst-scorecard'), j('/api/evidence-week?days=30')]);
-      S.raw = { bias, calls, pressure, extra, vol, news, touch, release, analysts, book }; S.market = m;
+      const [bias, calls, pressure, news, touch, release, analysts, book, leans, lr] = await Promise.all([j('/api/core/macro-bias/record'), j('/api/core/bias-call/record'), j('/api/core/range-pressure'),
+        j('/api/desk-news/record'), j('/api/core/line-touch'), j('/api/release-reactions?n=1'), j('/api/analyst-scorecard'), j('/api/evidence-week?days=30'), j('/api/core/macro-bias'), j('/api/core/line-record')]);
+      S.raw = { bias, calls, pressure, news, touch, release, analysts, book, leans, lines: lr?.data ?? null }; S.market = m;
     } finally { S.busy = false; S.at = Date.now(); }
     paint();
   }
@@ -69,14 +86,14 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
 
   // ── the empty call panels as one line ──
   function emptyBars() {
-    const n = liveCalls(), st = stored();
+    const n = liveCalls(), st = stored(), pairs = n ? sidedCalls(page().cards).filter(([m]) => /^[A-Z]{6}$/.test(m) && !/^(SILVER|COPPER|NATGAS|BTCUSD|ETHUSD)$/.test(m)).length : 0;
     for (const [where, ids] of Object.entries(EMPTY_CALLS)) {
       const sec = $(where); if (!sec) continue;
       const first = ids.map(id => sec.querySelector(`.sfc[data-surface="${id}"]`)).find(Boolean), bar = sec.querySelector(`.rb-emptybar[data-rb-empty="${where}"]`);
       // Analytics shows the bar only on its "calls' risk" section (its pills hide the blocks of the other sections)
-      const shown = !!first && n === 0 && (where !== 'ana' || !first.hidden);
+      const none = n === 0 || (where === 'charts' && n > 0 && !pairs), shown = !!first && none && (where !== 'ana' || !first.hidden);
       if (!shown) { bar?.remove(); if (sec.dataset.rbEmpty) delete sec.dataset.rbEmpty; continue; }
-      const shut = emptyShut(where, n, st), want = emptyBarHtml(where, shut);
+      const shut = emptyShut(where, 0, st), want = emptyBarHtml(where, shut, { calls: n });
       if (!bar || bar.outerHTML !== want) { const w = document.createElement('div'); w.innerHTML = want; const el = w.firstChild; bar?.remove(); if (where === 'overview') sec.appendChild(el); else first.parentNode.insertBefore(el, first); }
       const v = shut ? 'shut' : 'open'; if (sec.dataset.rbEmpty !== v) sec.dataset.rbEmpty = v;
     }
@@ -87,7 +104,7 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
     const sec = $('overview'); if (!sec || !sec.querySelector('[data-recb]')) return;
     if (sec.querySelector(':scope > .rb-studies')) return;
     const el = document.createElement('div'); el.className = 'rb-studies';
-    el.innerHTML = memFold({ id: 'rec.studies', title: 'Studies and reference', preview: 'records and studies that are not a morning read: Evidence week, seasonality, the ranking record, replay', body: studiesHtml(on) });
+    el.innerHTML = memFold({ id: 'rec.studies', title: 'Studies and reference', preview: 'records and studies that are not a morning read: Evidence week, the morning thesis, paper trades, closed tests, seasonality, replay', body: studiesHtml(on) });
     sec.appendChild(el);
   }
   async function openEvidence(body) {
@@ -103,7 +120,16 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
     const mx = await j('/api/markets-extra').catch(() => null), t = mx ? globalThis.paperBoardById?.('panel.macro.skewhist', { 'markets-extra': mx }) : null;
     body.innerHTML = t || '<p class="muted">The SKEW history did not load. Close this and open it again to retry.</p>'; if (!t) delete body.dataset.rbMounted;
   }
-  const STUDY = { evidence: openEvidence, skewhist: openSkew };
+  // moved here on 2 Jan 2027 (panel review): records and closed tests, each drawn by the code that drew it on its old tab, when it is first opened
+  const once = (surface, fn) => async body => {
+    if (!body || body.dataset.rbMounted || globalThis.deskSurfaceOn?.(surface) === false) return; body.dataset.rbMounted = '1';
+    try { await fn(body); } catch { body.innerHTML = '<p class="muted">This did not load. Close it and open it again to retry.</p>'; delete body.dataset.rbMounted; }
+  };
+  const need = x => { if (!x) throw new Error('not loaded'); return x; };
+  const openThesis = once('panel.changed.thesis', b => { b.innerHTML = '<div class="sfc" data-surface="panel.changed.thesis"><div class="card"><p class="muted">Opening\u2026</p></div></div>'; return need(globalThis.deskStudyDraw).thesis(b.querySelector('.card')); }), openPaper = once('panel.changed.paper', b => { b.innerHTML = '<div class="sfc" data-surface="panel.changed.paper"><div class="card"><p class="muted">Opening\u2026</p></div></div>'; return need(globalThis.deskStudyDraw).paper(b.querySelector('.card')); });
+  const openNulls = once('tab.assets', async b => { const [ac, ll] = await Promise.all([j('/api/autocorrelation'), j('/api/lead-lag')]); b.innerHTML = need(`${ac ? globalThis.acBoardHtml?.(ac) ?? '' : ''}${ll ? globalThis.llGridHtml?.(ll) ?? '' : ''}`); });
+  const openTrend = once('panel.macro.trendbasket', async b => { if (globalThis.deskSurfaceOn?.('panel.macro.trendbasket') === false) return; const mx = need(await j('/api/markets-extra')); b.innerHTML = need(globalThis.paperBoardById?.('panel.macro.trendbasket', { 'markets-extra': mx })); });
+  const STUDY = { evidence: openEvidence, skewhist: openSkew, thesis: openThesis, paper: openPaper, nulls: openNulls, trendbasket: openTrend };
   /** Open Record > Calls on the records table; with an id, on that row (the hand-off other tabs use: deskRecordBoard.open('size')). 'evidence' opens Evidence week. */
   function open(id = null) {
     document.querySelector('#tabsMerged button[data-g="record"]')?.click();
@@ -137,6 +163,7 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
   }
   document.addEventListener('click', e => {
     const g = e.target.closest?.('[data-rb-go]'); if (g) { e.preventDefault(); go(g.dataset.rbGo); return; }
+    const cd = e.target.closest?.('[data-rb-card]'); if (cd) { globalThis.openAsset?.(cd.dataset.rbCard); return; }
     const jp = e.target.closest?.('[data-rb-jump]'); if (jp) { const row = document.getElementById(`rb-${jp.dataset.rbJump}`); row?.scrollIntoView({ block: 'center', behavior: 'smooth' }); row?.classList.add('rb-flash'); setTimeout(() => row?.classList.remove('rb-flash'), 2400); return; }
     const eb = e.target.closest?.('[data-rb-empty]'); if (eb && eb.classList.contains('rb-emptybar')) { const st = stored(), w = eb.dataset.rbEmpty; if (st[w] === 'open') delete st[w]; else st[w] = 'open'; try { store()?.setItem(EMPTY_LS, JSON.stringify(st)); } catch { /* private window */ } emptyBars(); try { dispatchEvent(new Event('resize')); } catch { /* no window */ } return; }
     const sm = e.target.closest?.('summary'), d = sm?.parentElement;

@@ -94,7 +94,7 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
               + (sw.value >= 5 ? ': foreign central banks are borrowing dollars from the Fed (2008, 2011, 2020 shape)' : ': no offshore dollar shortage showing') });
 
   const spread = diffSeries(P('sofr'), P('iorb'), 100);
-  const sp = stat(spread, { changeDays: 7 });
+  const sp = stat(spread, { changeDays: 7 }); if (sp) sp.value = Math.round(sp.value * 10) / 10;   // 4.999999999999982 read "normal" beside the same +5bp called tight one step down (1 Jan 2027)
   add({ id: 'sofrIorb', group: 'Plumbing', label: 'SOFR − IORB', unit: 'bp', stat: sp,
         state: !sp ? null : sp.value >= 5 ? 'tight' : sp.value <= -5 ? 'flush' : 'normal',
         text: sp && `${sg(sp.value)}bp (${ord(sp.pctile)} pct since ${sp.since.slice(0, 4)})${sp.value >= 5 ? ': repo trading above the Fed floor, mostly calendar: month-end / mid-month (not shown to be a stress signal: our test was too small to tell, funding-stress)' : ''}` });
@@ -114,6 +114,11 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
         state: !rr ? null : rr.value < 50 ? 'buffer gone' : 'buffer',
         fresh: !!rr && rr.value < 50 && !(rrAgo && rrAgo.value < 50),
         text: rr && `${bnTxt(rr.value)}${rr.value < 50 ? ': the money-fund cash buffer is used up, so further drains hit bank reserves directly' : ''}` });
+
+  // the emergency tap beside the other rows (panel review, 1 Jan 2027): step 4 of the read quotes it and the table did not hold it. It describes; it never flags (a month-end use is the calendar)
+  const sf = stat(P('srf'));
+  add({ id: 'srf', group: 'Plumbing', label: 'Standing repo facility (the Fed\u2019s emergency tap)', unit: '$bn', stat: sf, state: sf ? (sf.value >= 1 ? 'in use' : 'not used') : null,
+        text: sf && `${bnTxt(sf.value)} on ${sf.date}${sf.value >= 1 ? ': real use has come at month-end and year-end' : ''}` });
 
   // Ranked against the last 5 years (as the liquidity board does), not since 2008: reserves were tens of billions
   // before QE1, so the 10th pct since 2008 (about $1.0tn) sat below anything seen since 2019 and "low" could not fire.

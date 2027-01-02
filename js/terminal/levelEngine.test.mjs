@@ -233,7 +233,7 @@ test('edge cases: a level at the price, two levels with one at the price, a week
 test('an empty ladder says why: the rest-of-session model stops at 22:00 London, and the other horizons still answer', () => {
   const late = { ...base, nowMs: DAY + 23 * 3600e3, bars: bars5(23 * 12), horizon: 'ROS' }, rows = ladderLevels(late);
   assert.ok(rows.length && rows.every(r => r.up.p == null && r.down.p == null), 'the fixture must be a shut hour');
-  assert.match(ladderWhy(late, rows), /No chance for the rest of session.*No from-now chance today.*EOD and EOW/);
+  assert.match(ladderWhy(late, rows), /No chance for the rest of session.*No from-now chance today.*Press Whole day or This week/);
   assert.equal(ladderWhy({ ...base, horizon: 'ROS' }), '', 'a ladder with chances carries no reason line');
   assert.equal(ladderWhy({ ...base, fc: { ladder: {} } }), '');
 });
