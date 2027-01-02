@@ -18,11 +18,12 @@ console.log('follow-through');
   // review 2026-11-27: on Thanksgiving the Nasdaq printed and FRED's yields did not; they cannot confirm or deny that session
   const D = (d, asOf) => ({ delta: d, last: 1, asOf });
   const hol = followThrough({ nq: D(-big, '2026-11-26'), usdjpy: D(0.02, '2026-11-26'), eurusd: D(0.01, '2026-11-26'), us2y: D(0.3, '2026-11-24'), us10y: D(0.5, '2026-11-24') }, 1);
-  ok('only markets that printed on the lead stock move\'s day are compared', hol.of === 2 && /did not print on 2026-11-26/.test(hol.line), hol.line);
+  ok('only markets that printed on the lead stock move\'s day are compared', hol.of === 1 && /did not print on 2026-11-26/.test(hol.line), hol.line);
   const f = followThrough(V({ nq: -big, dxy: 0.5, usdjpy: -0.9, us2y: -6, us10y: -8 }), 1);
-  ok('two or more FX/rates markets past their band is "followed"', f.verdict === 'followed' && f.moved >= 2);
+  ok('the dollar and yields both past their band is "followed"', f.verdict === 'followed' && f.moved === 2 && /US yields fell/.test(f.line), f.line);
+  const one = followThrough(V({ nq: -big, dxy: 0.5, usdjpy: 0.9, eurusd: -0.9, us2y: 0.3, us10y: 0.5 }), 1); ok('the dollar against three currencies is one move, not three', one.verdict === 'partial' && one.moved === 1 && one.of === 2 && /the dollar rose, but US yields hardly moved/.test(one.line), one.line);
   ok('a small stock move is "quiet", nothing to test', followThrough(V({ nq: 0.1, dxy: 2 }), 1).verdict === 'quiet');
-  ok('it is about size: the sign of the FX move does not matter', followThrough(V({ nq: big, dxy: -0.5, usdjpy: 0.9 }), 1).verdict === 'followed'); }
+  ok('it is about size: the sign of the FX move does not matter', followThrough(V({ nq: big, dxy: -0.5, us2y: 6 }), 1).verdict === 'followed'); }
 
 console.log('how unusual a move is');
 { const pts = Array.from({ length: 300 }, (_, i) => ({ date: `d${i}`, value: 100 + (i % 2 ? 1 : 0) * (1 + (i % 10) / 10) })), n = CHAIN_NODES.vix.unit === 'pct' ? CHAIN_NODES.nq : CHAIN_NODES.vix;

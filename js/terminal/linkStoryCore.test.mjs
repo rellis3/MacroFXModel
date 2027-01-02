@@ -35,11 +35,12 @@ test('the currency story gives the same reason as Today and Pair, from the same 
   const { plainWhy } = await import('./todayPlain.js'), { why } = await import('./worldStoryCore.js'), o = { ...i, live: { markets: { SPX500: { chgPct: -0.9 } } } }, s = ccyStory('JPY', o);
   const t = plainWhy({ ...why('JPY', { ...o, today: 2.3, now }), sp: -0.9 }); assert.match(t, /because shares are falling/); assert.ok(ccyStoryHtml(s).replace(/<[^>]+>/g, '').includes(t)); assert.doesNotMatch(ccyStoryHtml(s), /only lead/);
 });
-test('Changed: what is newly known comes first, a four-hour turn is said, and the reasons are one line each at the end', async () => {
+test('Changed: what is newly known comes first, a four-hour turn is said, US yields lead, and the reasons stay on Today', async () => {
   const { sinceYesterday } = await import('./linkStoryCore.js');
   const r = sinceYesterday({ ...i, day: { JPY: 2.1, AUD: -1.6 }, h4: { JPY: -1.2, EUR: 0.3, AUD: 0.99 }, monitor: { sections: [{ rows: [{ id: 'AU200', ok: true, d1: 0.56, asOf: '2026-12-30' }] }] }, official: { items: [{ who: 'The Fed', say: 'The Fed published its minutes', ms: now - 2e6 }] }, cal: [] });
-  assert.deepEqual(r.map(x => x.k), ['Currencies', 'Announced', 'Shares', 'Why', 'Next 24 hours']);
+  assert.deepEqual(r.map(x => x.k), ['Currencies', 'Announced', 'Shares', 'Next 24 hours']);
   assert.equal(r[0].items[1], 'In the last four hours the Australian dollar rose and the yen fell.');
   assert.deepEqual(r[2].items, ['Australia +0.6% at today’s close.']);
-  const y = r[3].items; assert.equal(y.at(-1), 'The full reasons are on Currencies.'); assert.ok(y.length === 3 && y.every(x => x.length < 140 && !/undefined|NaN|\.\./.test(x)), JSON.stringify(y));
+  const { sinceHtml } = await import('./linkStoryCore.js'), drivers = { ok: true, data: { rows: [{ id: 'yields', move: 15, unit: 'bp', text: '+0.15 points', level: '2-year 4.98%, 10-year 5.21%', z: 3.2, old: false }] } }, y = sinceYesterday({ ...i, drivers, cal: [] });
+  assert.equal(y[0].k, 'US yields'); assert.match(y[0].items[0], /^US yields rose 0\.15 points today: the 2-year to 4\.98%/); assert.match(sinceHtml(y), /Why each market moved is on the <a href="#overview">Overview/);
 });

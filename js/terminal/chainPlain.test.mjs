@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { CHAIN_LINKS, CHAIN_NODES } from '../macroChain.js';
-import { PLAIN, HOW, linkSay, chainStory, storyHtml } from './chainPlain.js';
+import { PLAIN, HOW, linkSay, chainStory, storyHtml, apartSay, shockNote } from './chainPlain.js';
 const l = (id, a, da, b, db, verdict) => ({ id, a: { key: a, dir: da }, b: { key: b, dir: db }, verdict });
 test('every market and every judged link on the chain has plain words', () => {
   for (const k of Object.keys(CHAIN_NODES)) assert.ok(PLAIN[k], k); for (const x of CHAIN_LINKS) if (!x.background) assert.ok(HOW[x.id], x.id);
@@ -22,4 +22,10 @@ test('prices that have not come in are said as that, never as a quiet market (1 
   const l = verdict => ({ id: 'x', verdict, a: { key: 'oil' }, b: { key: 'bei' } });
   assert.match(chainStory([l('notlive'), l('unmeasured')], 'live').lead, /have not come in yet/);
   assert.match(chainStory([l('quiet'), l('notlive')], 'live').lead, /^Quiet/);
+});
+test('the widest gap is lifted out with its event, and a month made by one day says so', () => {
+  const stats = { divergences: [{ id: 'copper-audusd', z: -3.72, win: 1, line: 'Copper up 9.5% in 1 day (30 Dec → 31 Dec), but AUD/USD barely moved (0.0%) where the usual link implies +1.4%: 3.7σ away from the usual link.', toDate: '2026-12-31' }] };
+  const drv = { ok: true, data: { shocks: { COPPER: [{ date: '2026-12-31', cause: { short: 'a US import tax on copper' } }] }, moves: { COPPER: { d20: { all: 7.1, without: -2.2, hit: ['2026-12-31'], rests: true } } } } };
+  assert.match(apartSay(stats, drv), /^Furthest apart: copper up 9\.5% on 31 Dec, but AUD\/USD barely moved .* 3\.7 times the usual one\. The move was a US import tax/); assert.doesNotMatch(apartSay(stats, null), /tax/); assert.equal(apartSay({ divergences: [] }), '');
+  assert.match(shockNote(drv, 20), /\+7\.1% with 31 Dec, −2\.2% without it \(a US import tax on copper\)/); assert.equal(shockNote(drv, 5), null); assert.equal(shockNote(null, 20), null);
 });
