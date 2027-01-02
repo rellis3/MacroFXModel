@@ -102,8 +102,7 @@ windows × 2 costs × 2 bar orders = 192 (one family).
 
 ## 7b. QA exemptions
 
-**QA exemption:** MISSING_CONTROL - the control is the random-side twin defined in §3 and gated in §4 (3); the long hold is already
-scored for these calls in `swing-book-net-bench`.
+**QA exemption:** MISSING_CONTROL - the control is the random-side twin defined in §3 and gated in §4 (3); the long hold is already scored for these calls in `swing-book-net-bench`.
 
 ## 8. What each verdict changes (required)
 
@@ -116,4 +115,20 @@ scored for these calls in `swing-book-net-bench`.
 
 ## Amendments
 
-(none)
+### A1 — 2027-01-02 — POST-HOC (results seen): scorer fault fix, found by the R0 check
+The scorer's own check that R0 reproduces the book's P&L call by call failed on 232 of 4,118 calls (2010-19) and 68 of 1,335
+(2023-26). Cause: the scorer counted a hold in bars; `swingBook.updateBook` counts it in nights (the replay's EUR_USD calendar), so a
+US holiday inside a metals, energy or index hold was one bar too long. Every mismatch was outside FX. Fix: the hold ends at the last
+bar dated before night `entry + hold` (and `entry + 2·hold` for M), as in the book. Arms, gates and costs unchanged; all cells re-run.
+This can only correct, never promote: the first run's FX cells were unaffected and were UNDERPOWERED on every fresh arm.
+
+### A2 — 2027-01-02 — POST-HOC (results seen): bug-audit fixes
+The independent bug audit (code and data only) found: (1) in the honest order a target could be taken on the same bar that filled the
+E limit, though the touch may have come before the fill; this flattered G (FX 2023-26 d +0.033 as coded vs +0.008 fixed). Fixed: in the
+honest order a target counts only from the bar after the fill (the optimistic order keeps it). (2) §3 did not say whether a kill that
+comes before the E fill cancels the order; it now does (a thesis already gone is not entered), and the other reading is shown as `Gk`.
+(3) A cell that passes d and Holm but fails the twin or the absolute gate is labelled CONTEXT (described, never promoted), not
+UNDERPOWERED; no cell was in that case. Also noted by the audit, unchanged: E/G financing starts at the call's entry date, not the
+fill (about 0.006σ a day, against E and G); 24 of 1,359 calls (2023-26) and 39 of 4,157 (2010-19) are dropped because the futures series
+has no bar on the entry night (no FX call dropped). Both fixes can only lower or describe; no gate is loosened.
+
