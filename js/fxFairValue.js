@@ -83,6 +83,10 @@ export function buildRows({ fx, y2Base, y2Quote, y10Base = null, y10Quote = null
   return rows;
 }
 
+/** The last day EVERY yield leg has printed. Past it the carried legs are of different days: on 31 Dec 2026 US yields of the 31st were set against German ones of the 30th and the euro's fair value
+ *  "fell" 291 pips in a day (panel review, 1 Jan 2027). */
+export const lastSameDay = legs => legs.filter(s => s?.length).map(s => s.at(-1).date).sort()[0] ?? null;
+
 /** Solve A·z = b for a small symmetric positive-definite A (Gauss–Jordan with partial pivoting); also returns A⁻¹. */
 function invert(A) {
   const n = A.length, M = A.map((row, i) => [...row, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
@@ -258,9 +262,12 @@ export function fairValueBoard({ fx = {}, yields = {}, vix = [], evidence = null
     const head = { pair: p.id, base: p.base, quote: p.quote, scored: SCORED_PAIRS.includes(p.id), shortLeg: [p.base, p.quote].includes('GBP') ? 'GBP short leg = 5-year gilt' : null };
     if (missing.length) return { ...head, ok: false, error: `missing ${missing.join(', ')}` };
     const ten = yb.y10?.length && yq.y10?.length;
-    return { ...head, ...fairValueNow(buildRows({ fx: px, y2Base: yb.y2, y2Quote: yq.y2, y10Base: ten ? yb.y10 : null, y10Quote: ten ? yq.y10 : null, vix }), { window, pip: p.pip }) };
+    const all = buildRows({ fx: px, y2Base: yb.y2, y2Quote: yq.y2, y10Base: ten ? yb.y10 : null, y10Quote: ten ? yq.y10 : null, vix }), opt = { window, pip: p.pip }, now = fairValueNow(all, opt);
+    // the page shows the newest day both countries have printed; the daily forward record (logRow) keeps the model it was started with, unchanged
+    const same = lastSameDay([yb.y2, yq.y2, ...(ten ? [yb.y10, yq.y10] : [])]), cut = same && now.ok && now.date > same ? fairValueNow(all.filter(r => r.date <= same), opt) : null;
+    return { ...head, ...now, ...(cut?.ok ? { sameDay: cut } : {}) };
   });
-  return { ...verdictLabel(evidence), evidenceId: EVIDENCE_ID, window, model: 'ln(price) = a + b1·(2y base − 2y quote) + b2·(10y base − 10y quote) + b3·ln(VIX), OLS on the 250 days before today; gap = today against that fit (out of sample)', rows };
+  return { ...verdictLabel(evidence), sameDay: true, evidenceId: EVIDENCE_ID, window, model: 'ln(price) = a + b1·(2y base − 2y quote) + b2·(10y base − 10y quote) + b3·ln(VIX), OLS on the 250 days before today; gap = today against that fit (out of sample)', rows };
 }
 
 /** One compact row per pair for the daily forward record. */

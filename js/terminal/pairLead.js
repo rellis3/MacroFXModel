@@ -9,6 +9,7 @@ import { USED_TITLE } from '../core/rangeUsed.js';
 import { nearestLevels } from './cardTidy.js';
 import { leansOn } from './leansOff.js';
 import { ordinal } from './ordinal.js';
+import { pctToCcyTerms } from '../cotState.js';
 import { plainLines, sayLevel } from './fxMorningCore.js';
 
 /** The macro bias in a few words, or null when the market has none. */
@@ -107,7 +108,9 @@ export function hoursHtml(row, { now, window: win = '' } = {}) {
 /** Positioning and the day's size conditions as chips. cot: the market's row of /api/cot-state; retail: the live layer's OANDA row; gr: the market's Global Read card. */
 export function chipsHtml({ cot, retail, gr, risk } = {}) {
   const out = [];
-  if (cot && fin(cot.pct)) out.push(`<span class="chip" title="${E(`${cot.line ?? ''} Speculators' net share against the last three years of reports: 0 = the most short, 100 = the most long. Tested null for direction here.`)}">Big funds: ${cot.pct <= 5 ? 'close to the most short in 3 years' : cot.pct >= 95 ? 'close to the most long in 3 years' : `${ordinal(cot.pct)} percentile of 3 years${cot.side ? `, ${E(cot.side)}` : ''}`}${cot.reportDate ? ` · ${E(DAY.format(new Date(`${cot.reportDate}T12:00:00Z`)).replace(/^\w+,? /, ''))}` : ''}</span>`);
+  // whose long it is: the report is about the currency against the dollar, so a dollar-first pair's figures are turned to the currency's own side (js/cotState.js)
+  const cp = cot && fin(cot.pct) ? pctToCcyTerms(cot.sym ?? '', cot.pct) : null, turned = cp != null && pctToCcyTerms(cot.sym ?? '', 0) === 100, cs = fin(cot?.share) ? (turned ? -cot.share : cot.share) : null, who = { EUR: 'the euro', GBP: 'the pound', JPY: 'the yen', CHF: 'the franc', CAD: 'the Canadian dollar', AUD: 'the Aussie', NZD: 'the kiwi', GOLD: 'gold', SILVER: 'silver', NQ: 'the Nasdaq', SPX: 'the S&P 500', SPX500: 'the S&P 500', ES: 'the S&P 500' }[cot?.sym] ?? 'this market';
+  if (fin(cp)) out.push(`<span class="chip" title="${E(`${cot.line ?? ''} Leveraged funds' net position in ${E(who)}, against the last three years of reports: 0 = the most short, 100 = the most long. Tested null for direction here.`)}">Funds${fin(cs) ? ` net ${cs < 0 ? 'short' : 'long'}` : ''} ${who}: ${cp <= 0 ? 'the most short in 3 years' : cp >= 100 ? 'the most long in 3 years' : cp <= 5 ? 'close to the most short in 3 years' : cp >= 95 ? 'close to the most long in 3 years' : `${ordinal(Math.round(cp))} percentile of 3 years (100 = most long)`}${cot.reportDate ? ` · ${E(DAY.format(new Date(`${cot.reportDate}T12:00:00Z`)).replace(/^\w+,? /, ''))}` : ''}</span>`);
   if (retail && fin(retail.longPct)) out.push(`<span class="chip" title="OANDA clients' share of positions long. Context, not a signal.">Retail ${Math.round(retail.longPct)}% long${fin(retail.d) ? `, ${sg(retail.d, 1)}pp since 07:00` : ''} · ${E(HM.format(new Date(retail.at)))}</span>`);
   // with no condition on the day there is nothing to say (31 Dec 2026: the chip said there was none)
   if (fin(gr?.range?.mult) && gr.range.mult !== 1) out.push(`<span class="chip gold" title="The Global Read's conditions on the size of the day (its own list of events, and the vol state). A release on the calendar that is not on that list does not count here; the forecast lines and the Morning sheet size a high-impact release day themselves. How big, never which way.">Day-size conditions ×${gr.range.mult}: ${E((gr.range.drivers ?? []).map(d => d.why).join(', '))}</span>`);
@@ -116,10 +119,12 @@ export function chipsHtml({ cot, retail, gr, risk } = {}) {
 }
 
 /** The rows of the "Releases ahead" fold, by day. */
-export function eventsRows(events, now) {
+export function eventsRows(events, now, { moves = [], inst = '', last = null } = {}) {
+  // one row per release: when, what is expected, and how far this market usually goes in the half hour after it, from the same book as "What usually happens from here"
+  const mv = e => { const m = moves.find(x => x.ms === e.ms && x.ccy === e.cc); return !m || !fin(m.usual30Pct) ? '' : ` <span class="muted">· usually moves it ${fin(last) ? `about ${distText(inst, last * m.usual30Pct / 100)}` : `${m.usual30Pct}%`} in half an hour</span>`; }, told = new Set(), once = e => { const k = `${e.cc}|${e.ms}`; if (told.has(k)) return ''; told.add(k); return mv(e); };
   if (!events?.length) return '';
   let day = '';
-  return `<div class="pl-ev">${events.map(e => { const d = DAY.format(new Date(e.ms)).replace(',', ''), head = d !== day ? `<div class="lbl">${E(d)}</div>` : ''; day = d; return `${head}<div class="tt-row"><span class="mono" style="min-width:44px">${HM.format(new Date(e.ms))}</span><b style="min-width:34px">${E(e.cc)}</b><span class="chip ${/high/i.test(e.impact) ? 'gold' : ''}">${/high/i.test(e.impact) ? 'high' : 'medium'}</span><span style="flex:1;min-width:140px">${E(evName(e))}${est(e)}${e.prev != null ? ` <span class="muted">· last ${E(e.prev)}</span>` : ''}${e.certainty === 'expected' ? ' <span class="muted">· date expected</span>' : ''}</span><span class="muted mono">${inText(e.ms, now)}</span></div>`; }).join('')}</div>`;
+  return `<div class="pl-ev">${events.map(e => { const d = DAY.format(new Date(e.ms)).replace(',', ''), head = d !== day ? `<div class="lbl">${E(d)}</div>` : ''; day = d; return `${head}<div class="tt-row"><span class="mono" style="min-width:44px">${HM.format(new Date(e.ms))}</span><b style="min-width:34px">${E(e.cc)}</b><span class="chip ${/high/i.test(e.impact) ? 'gold' : ''}">${/high/i.test(e.impact) ? 'high' : 'medium'}</span><span style="flex:1;min-width:140px">${E(evName(e))}${est(e)}${e.prev != null ? ` <span class="muted">· last ${E(e.prev)}</span>` : ''}${e.certainty === 'expected' ? ' <span class="muted">· date expected</span>' : ''}${once(e)}</span><span class="muted mono">${inText(e.ms, now)}</span></div>`; }).join('')}</div>`;
 }
 export const eventsPreview = (events, now) => (events?.length ? `${events.filter(e => /high/i.test(e.impact)).length} high and ${events.filter(e => !/high/i.test(e.impact)).length} medium impact in the next 7 days · first ${E(events[0].cc)} ${E(evName(events[0]))}, ${whenText(events[0].ms)}` : 'nothing of medium or high impact in the next 7 days');
 

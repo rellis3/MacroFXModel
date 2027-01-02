@@ -26,7 +26,7 @@ export const dayOf = sec => new Date((sec + 43200) * 1000).toISOString().slice(0
 export const VIX_CUTS = [[0, 16, 'calm'], [16, 22, 'ordinary'], [22, Infinity, 'nervous']];
 export const PREV_CUTS = [[0, 0.75, 'small'], [0.75, 1.35, 'ordinary'], [1.35, Infinity, 'big']];
 const cut = (cuts, v) => (fin(v) ? cuts.find(c => v >= c[0] && v < c[1])?.[2] ?? null : null);
-export const BIG = /rate decision|interest rate|bank rate|cash rate|policy rate|refinancing|fomc|federal funds|non-?farm (employment|payroll)|unemployment rate|employment change|\bcpi\b|consumer price|\bgdp\b/i;
+export const BIG = /rate decision|interest rate|bank rate|cash rate|policy rate|refinancing|fomc|federal funds|non-?farm (employment|payroll)|unemployment rate|employment change|\bism\b[^|]*\bpmi\b|\bcpi\b|consumer price|\bgdp\b/i;
 const CC = { US: 'USD', EU: 'EUR', EMU: 'EUR', EA: 'EUR', GB: 'GBP', UK: 'GBP', JP: 'JPY', AU: 'AUD', NZ: 'NZD', CA: 'CAD', CH: 'CHF' };
 export const ccyOf = r => { const c = String(r?.ccy ?? r?.currency ?? r?.country ?? '').toUpperCase(); return CC[c] ?? (c.length === 3 ? c : null); };
 const isHigh = r => /high/i.test(String(r?.impact ?? '')) || r?.tier === 1 || r?.impact === 3;

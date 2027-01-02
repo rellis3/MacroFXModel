@@ -10,6 +10,8 @@ import { howItFits } from './todayPlain.js';
 import { economyLead } from './macroLeadCore.js';
 import { pairName } from './ccyLineView.js';
 import { pushRows, pushHtml, CSS as PUSH_CSS } from './pushPicture.js';
+import { ccyPicHtml, CSS as CPC_CSS } from './ccyPicture.js';
+import { shownAll } from '../core/surpriseShown.js';
 import { dayLineHtml, crosshair, CSS as DAY_CSS } from './dayLine.js';
 import { CSS as ECM_CSS } from './economyMap.js';
 import { ccysOf } from '../core/marketCcys.js';
@@ -17,7 +19,7 @@ import { CHAIN_LINKS } from '../macroChain.js';
 
 /* global E */
 if (typeof document !== 'undefined' && !globalThis.linkStory) {
-  if (!document.getElementById('lnk-css')) { const st = document.createElement('style'); st.id = 'lnk-css'; st.textContent = CSS + PUSH_CSS + DAY_CSS + ECM_CSS; document.head.appendChild(st); }
+  if (!document.getElementById('lnk-css')) { const st = document.createElement('style'); st.id = 'lnk-css'; st.textContent = CSS + PUSH_CSS + CPC_CSS + DAY_CSS + ECM_CSS; document.head.appendChild(st); }
   const vis = e => !!e && e.offsetParent !== null, put = (b, t0) => { const si = storyInputs(), t = si ? dayWords(t0, si.live, si.now) : t0; if (b.lnkHtml !== t || (t && !b.firstChild)) { const op = [...b.querySelectorAll('details')].map(d => d.open); b.innerHTML = t; b.lnkHtml = t; b.querySelectorAll('details').forEach((d, n) => { if (op[n]) d.open = true; }); } b.dataset.done = '1'; }, hosts = () => [...document.querySelectorAll('[data-lnk],[data-ccy-story],[data-new-since],[data-deep-digest]')].filter(b => vis(b.parentElement));
   // one market's own reason, for its Assets card: only a story told about that market itself. '' keeps the card's own headline line
   const IDX = /^(SPX500|NQ|US30|US2000)$/, METAL = /^(SILVER|PLATINUM|PALLADIUM)$/, sameStory = (n, i) => { const M = i?.live?.markets, c = M?.[n]?.chgPct, sp = M?.SPX500?.chgPct, now = i?.now ?? Date.now(), R = newsSay(i)?.rows ?? [];
@@ -29,6 +31,10 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
   const legHtml = (n, i) => { const [a, b] = ccysOf(n), t = i?.today, va = t?.[a], vb = t?.[b], u = i?.live?.markets?.[n]?.nowU; if (!(Math.abs(u) >= 1) || !Number.isFinite(va) || !Number.isFinite(vb) || Math.sign(va - vb) !== Math.sign(u)) return '';
     const S = Object.entries(t).sort((x, y) => y[1] - x[1]), nm = c => `the ${/^(USD|EUR|GBP|JPY)$/.test(c) ? NAME[c].toLowerCase() : NAME[c]}`, k = Math.abs(va) >= Math.abs(vb) ? a : b, o = k === a ? b : a, end = S[0][0] === k ? 'the firmest' : S.at(-1)[0] === k ? 'the softest' : t[k] > 0 ? 'firm' : 'soft', w = nm(k), both = Math.abs(t[o]) >= 0.6 * Math.abs(t[k]);
     return `<div class="nt-latest"><div style="font-size:13px">Mostly ${w}: it was ${end} against the other majors today${both ? `, and ${nm(o)} was ${t[o] > 0 ? 'firm' : 'soft'}` : ''}.</div></div>`; };
+  // a currency's line and picture, wherever a page leaves a slot for it: the desk run's eight cards and the pop-up
+  const rowsOf = (i, xs = EIGHT.filter(c => Number.isFinite(i.today?.[c])).map(c => ccyStory(c, i))) => pushRows(xs, i.today, i.live?.markets, shownAll(i.sz?.data?.releases, i.now ?? Date.now()));
+  const picOf = (c, i, rows) => ccyPicHtml(rows.find(r => r.ccy === c), { split: i.split, date: i.live?.date });
+  const fillPics = (root = document, rows = null) => { const E8 = [...root.querySelectorAll('[data-ccy-pic]')], i = E8.length ? storyInputs() : null; if (!i) return; const R = rows ?? rowsOf(i); for (const e of E8) { const h = dayWords(picOf(e.dataset.ccyPic, i, R), i.live, i.now); if (e.picHtml !== h) { e.innerHTML = h; e.picHtml = h; } } };
   let pick = null, mb = null, asked = false, wasOpen = null;
   // the Deep dive's two slow reads (long-run value, option skew), asked for once an hour when its digest is on screen
   const X = { at: 0, fv: null, skew: null }, extra = () => { if (Date.now() - X.at < 36e5) return; X.at = Date.now(); for (const [k, u] of [['fv', 'fair-value'], ['skew', 'options-skew']]) fetch(`/api/${u}`, { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(j => { if (j?.ok) { X[k] = j; paint(); } }).catch(() => {}); };
@@ -57,7 +63,10 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
         const op = globalThis.ccyLine?.pick?.() ?? null; if (op && op !== wasOpen) { wasOpen = op; pick = op; }
         const far = Object.entries(i.today).sort((a, z) => Math.abs(z[1]) - Math.abs(a[1]))[0]?.[0] ?? 'USD';
         const me = pick ?? far, others = EIGHT.filter(c => c !== me && Number.isFinite(i.today?.[c])).sort((a, z) => i.today[z] - i.today[a]).map(c => ccyStory(c, i));
-        const mine = ccyStory(me, i); put(b, ccyStoryHtml(mine, { today: i.today, pairName, others, picture: pushHtml(pushRows([mine, ...others], i.today, i.live?.markets), { pick: me }) }));
+        const mine = ccyStory(me, i), rows = rowsOf(i, [mine, ...others]);
+        put(b, ccyStoryHtml(mine, { today: i.today, pairName, others, picture: pushHtml(rows, { pick: me }), own: picOf(me, i, rows) }));
+        // the desk run's eight cards open on the same line and picture (panel review, 1 Jan 2027); their text is folded under it
+        fillPics(document, rows);
       }
     } catch (e) { console.warn('link story', e); b.dataset.done = '1'; }
   }
@@ -72,5 +81,5 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
   });
   addEventListener('marketlive', draw); addEventListener('ccystrength', () => { if (!document.hidden && hosts().length) paint(); });
   let tm = null; new MutationObserver(() => { if (tm) return; tm = setTimeout(() => { tm = null; if (hosts().some(b => !b.dataset.done) || (globalThis.ccyLine?.pick?.() ?? null) !== wasOpen) draw(); }, 180); }).observe(document.body, { childList: true, subtree: true });
-  globalThis.linkStory = { draw, dayWhy: n => { const i = storyInputs(); if (!i) return ''; const h = whyHtml(n, i) || (ccysOf(n).length === 2 ? legHtml(n, i) : ''), d = document.createElement('div'); d.innerHTML = dayWords(h, i.live, i.now).replace(/<span class="muted">[^<]*<\/span>/g, ''); return d.textContent.trim(); }, whyHtml: n => whyHtml(n, OWN[n] ? storyInputs() : null), assetsHtml: () => { const i = storyInputs(); return assetsHtml(i?.live?.markets, i ? newsSay(i)?.rows : null, { monitor: i?.monitor, em: i?.em, day: i?.live?.date ?? null }); } }; draw();
+  globalThis.linkStory = { draw, pics: fillPics, dayWhy: n => { const i = storyInputs(); if (!i) return ''; const h = whyHtml(n, i) || (ccysOf(n).length === 2 ? legHtml(n, i) : ''), d = document.createElement('div'); d.innerHTML = dayWords(h, i.live, i.now).replace(/<span class="muted">[^<]*<\/span>/g, ''); return d.textContent.trim(); }, whyHtml: n => whyHtml(n, OWN[n] ? storyInputs() : null), assetsHtml: () => { const i = storyInputs(); return assetsHtml(i?.live?.markets, i ? newsSay(i)?.rows : null, { monitor: i?.monitor, em: i?.em, day: i?.live?.date ?? null }); } }; draw();
 }

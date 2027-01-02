@@ -1,7 +1,7 @@
 // js/terminal/dollarView.js: the dollar panel on Currencies (2026-12-29, js/core/dollarRead.js): DXY and the Fed's broad index named apart, the dollar against each G10 currency,
 // what it has been moving with, positioning, the year's trend and the next US release. The same figures stay where they already stood (World monitor, Correlations, Positioning,
 // Macro, Calendar); this puts them side by side and links to each. Prices redraw with the live layer; the slower routes are read once when the tab is open and kept.
-import { dxyLive, dollarAgainst, movedWith, nextUs, dollarWords } from '../core/dollarRead.js';
+import { dxyLive, dxyParts, dxyPartsSay, dollarAgainst, movedWith, nextUs, dollarWords } from '../core/dollarRead.js';
 import { evCcy } from '../core/marketCcys.js';
 import { eventsAhead, whenText, inText } from './pairLead.js';
 import { foldLines } from './macroFoldLines.js';
@@ -38,10 +38,10 @@ export function dollarHtml({ ml, wm, moved, cot, events, trend, now } = {}) {
   const mw = moved === undefined ? '<p class="muted">Loading the correlations…</p>' : !moved?.ok ? `<p class="muted">${E(moved?.why ?? 'The correlation panel did not answer.')}</p>`
     : `<p>${E(moved.words)}</p><div class="dp-cor">${moved.rows.map(x => `<div class="${x.real ? '' : 'dim'}"><span>${E(x.name)}</span><i class="dp-track"><u style="left:${(50 - moved.line * 50).toFixed(1)}%;width:${(moved.line * 100).toFixed(1)}%"></u><b class="v" style="${x.r >= 0 ? 'left:50%' : `left:${(50 - Math.abs(x.r) * 50).toFixed(1)}%`};width:${(Math.abs(x.r) * 50).toFixed(1)}%"></b></i><b class="mono">${sg(x.r)}</b></div>`).join('')}</div><small class="muted">Correlation of daily moves to ${dm(moved.asOf)}; the shaded band is what chance gives. It describes the past ${moved.w} days and does not say which way the dollar goes next.</small>`;
   const u = cot?.data?.markets?.USD, pos = cot === undefined ? 'Loading positioning…' : !fin(u?.pct) ? 'The positioning report did not answer.'
-    : `<b>${u.net > 0 ? 'Net long' : 'Net short'} ${Math.abs(u.net).toLocaleString('en-GB')} contracts</b>, the ${ordinal(u.pct)} percentile of its last ${u.histLen ?? 156} reports${fin(u.week?.contracts) ? `, ${u.week.contracts >= 0 ? 'up' : 'down'} ${Math.abs(u.week.contracts).toLocaleString('en-GB')} on the report before` : ''}.<small class="muted"> Leveraged funds in dollar index futures, report of ${dm(u.reportDate)}.</small>`;
+    : `<b>Leveraged funds are ${u.net > 0 ? 'net long' : 'net short'} the dollar: ${Math.abs(u.net).toLocaleString('en-GB')} contracts</b>, the ${ordinal(u.pct)} percentile of its last ${u.histLen ?? 156} reports${fin(u.week?.contracts) ? `, ${u.week.contracts >= 0 ? 'up' : 'down'} ${Math.abs(u.week.contracts).toLocaleString('en-GB')} on the report before` : ''}.<small class="muted"> In dollar index futures, report of ${dm(u.reportDate)}.</small>`;
   const nx = nextUs(eventsAhead(events, ['USD'], { now, ccyOf: evCcy })), ev = e => `<b>${E(e.label ?? e.event)}</b> ${E(whenText(e.ms))} <span class="muted">(${e.certainty === 'expected' ? 'expected date, ' : ''}${E(inText(e.ms, now))}, ${/high/i.test(e.impact) ? 'high' : 'medium'} impact${e.estimate != null && e.estimate !== '' ? `, expected ${E(e.estimate)}` : ''})</span>`;
   const rel = !events ? 'The calendar did not answer.' : nx.first ? `${ev(nx.first)}${nx.high ? `<br>Next high-impact: ${ev(nx.high)}` : ''}` : 'No medium or high-impact US release in the next 7 days.';
-  return `<div class="dp-h"><h3>The dollar</h3><span class="lbl">two indices, nine currencies, one place</span></div><p class="dp-say">${E(dollarWords({ dxy, against: ag }))}</p>
+  return `<div class="dp-h"><h3>The dollar</h3><span class="lbl">two indices, nine currencies, one place</span></div><p class="dp-say">${E(dollarWords({ dxy, against: ag }))} ${E(dxyPartsSay(dxyParts(M)))}</p>
 <div class="dp-g"><div class="dp-ixs">${dx}${br}</div>
 <div class="dp-ag"><span class="lbl">Against each currency since 00:00 London</span><small class="muted">Bar to the right: the dollar is up. The figure is the pair's own change, so EUR/USD falling is a bar to the right.</small>${bars}${ag.missing.length ? `<small class="muted">No live price: ${ag.missing.join(', ')}.</small>` : ''}</div>
 <div class="dp-mv"><span class="lbl">What it has moved with</span>${mw}</div></div>

@@ -33,6 +33,11 @@ export function pairWords(inst, market, call) {
   if (call?.call) out.push(`the bias system's call on it: ${call.unavailable ? 'unavailable' : call.call === 'NO VIEW' ? 'no view' : call.call.toLowerCase()}${call.grade && call.dir ? ` (${call.grade})` : ''}`);
   return out.length ? ` ${out.join('; ')}.` : '';
 }
+/** The three widest gaps on the grid, each with the pair's own move and how much of its usual day it has used: the answer, before the table of 56. */
+export function widestHtml(m, { moveOf = liveOf } = {}) {
+  if (!m) return ''; const xs = []; m.ccys.forEach((a, i) => m.ccys.forEach((b, j) => { const p = j > i ? pairOf(a, b) : null; if (p) xs.push({ a, b, p, v: m.cells[i][j] }); })); const top = xs.sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, 3); if (!top.length) return '';
+  return `<div class="fxw">${top.map(x => { const [hi, lo] = x.v >= 0 ? [x.a, x.b] : [x.b, x.a], q = moveOf(x.p.inst); return `<button type="button" class="fxw-c" data-go="${esc(x.p.inst)}" title="Opens ${esc(x.p.inst)} on the Pair page"><b>${esc(hi)} ahead of ${esc(lo)}</b><span class="mono">by ${Math.abs(x.v).toFixed(1)} typical moves</span><small>${esc(x.p.inst.slice(0, 3))}/${esc(x.p.inst.slice(3))}${Number.isFinite(q?.chgPct) ? ` ${q.chgPct > 0 ? '+' : q.chgPct < 0 ? '−' : ''}${Math.abs(q.chgPct).toFixed(2)}%` : ''}${Number.isFinite(q?.rangeUsed) ? ` · ${Math.round(q.rangeUsed * 100)}% of a usual day's range` : ''}</small></button>`; }).join('')}</div>`;
+}
 const liveOf = inst => { try { return globalThis.liveLayer?.move?.(inst) ?? null; } catch { return null; } };
 const callFor = inst => { try { return globalThis.deskCallOf?.(inst) ?? null; } catch { return null; } };
 
@@ -61,7 +66,7 @@ export function fxHtml(payload, hz) { return `<h3 class="in-h">The eight currenc
 export function mountFx(host, ctx, { matrixOnly = false } = {}) {
   const win = ctx.win ?? window, state = { hz: HEADLINE }; let payload = null, alive = true, timer = null;
   const fit = () => { if (payload?.ok && !payload.horizons?.[state.hz]?.available) state.hz = KEYS.find(k => payload.horizons?.[k]?.available) ?? state.hz; };
-  const draw = () => { if (payload) host.innerHTML = matrixOnly ? `<h3 class="in-h">Who has out-run whom · the same numbers, pair by pair</h3>${payload.ok ? matrixHtml(pairMatrix(payload, state.hz), state.hz, { pills: false }) : `<div class="in-empty">${esc(payload.error ?? 'currency strength is not available')}.</div>`}` : fxHtml(payload, state.hz); };
+  const draw = () => { if (payload) host.innerHTML = matrixOnly ? `<h3 class="in-h">The three widest gaps · ${esc(payload.closed && state.hz === HEADLINE ? 'the last session' : words(state.hz))}</h3>${payload.ok ? `${widestHtml(pairMatrix(payload, state.hz))}<details class="tdy-n" data-keep="fxm-grid"${host.querySelector?.('[data-keep="fxm-grid"]')?.open ? ' open' : ''}><summary>Who has out-run whom: every pair, in a grid</summary>${matrixHtml(pairMatrix(payload, state.hz), state.hz, { pills: false })}</details>` : `<div class="in-empty">${esc(payload.error ?? 'currency strength is not available')}.</div>`}` : fxHtml(payload, state.hz); };
   const onClick = e => {
     const t = e.target.closest?.('[data-hz],[data-go]'); if (!t || !host.contains(t)) return;
     if (t.dataset.hz) { state.hz = t.dataset.hz; draw(); return; }

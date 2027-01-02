@@ -20,6 +20,18 @@ export function dxyLive(markets) {
   return { ok: true, last, open, chgPct: (last / open - 1) * 100, at: Math.min(...DXY_PAIRS.map(p => markets[p].at).filter(fin)) };
 }
 
+/** How much of DXY's move each of its six pairs made: the index is a weighted product, so each part is its weight times the pair's own log move. Percent of the index; largest first. */
+export function dxyParts(markets) {
+  const d = dxyLive(markets); if (!d.ok) return null;
+  return { chgPct: d.chgPct, parts: DXY_PAIRS.map(p => ({ pair: p, ccy: p.replace('USD', ''), weight: Math.abs(DXY_WEIGHTS[p.toLowerCase()]), v: 100 * DXY_WEIGHTS[p.toLowerCase()] * Math.log(markets[p].last / markets[p].open) })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)) };
+}
+/** "Of DXY's 0.46% rise, 0.31 came from the euro, which is 58% of the index." '' on a day under 0.1%. */
+export function dxyPartsSay(x) {
+  if (!x || Math.abs(x.chgPct) < 0.1) return ''; const s = Math.sign(x.chgPct), t = x.parts[0]; if (Math.sign(t.v) !== s) return '';
+  const N = { EUR: 'the euro', JPY: 'the yen', GBP: 'the pound', CAD: 'the Canadian dollar', SEK: 'the Swedish krona', CHF: 'the Swiss franc' };
+  return `Of DXY\u2019s ${Math.abs(x.chgPct).toFixed(2)}% ${s > 0 ? 'rise' : 'fall'}, ${Math.abs(t.v).toFixed(2)} came from ${N[t.ccy] ?? t.ccy}, which is ${Math.round(t.weight * 100)}% of the index${Math.abs(t.v) >= 0.5 * Math.abs(x.chgPct) ? `` : ''}.`;
+}
+
 /** { rows: [{ ccy, pair, chgPct (the pair's own), usd (+ = the dollar's way), at }], up, down, flat }: strongest for the dollar first. */
 export function dollarAgainst(markets) {
   const rows = AGAINST.map(([ccy, pair, dir]) => { const m = markets?.[pair], c = m?.chgPct; return fin(c) ? { ccy, pair, chgPct: c, usd: dir * c, at: m.at ?? null } : null; }).filter(Boolean).sort((a, b) => b.usd - a.usd);

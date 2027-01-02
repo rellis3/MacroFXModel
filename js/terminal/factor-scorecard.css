@@ -12,9 +12,11 @@
 .fxf-t tbody th.fxf-ccy{font:600 12px var(--mono);color:var(--tx);border-bottom:1px solid var(--line)}
 .fxf-c.up{background:rgba(var(--uprgb),var(--a))}
 .fxf-c.dn{background:rgba(var(--dnrgb),var(--a))}
+.fxf-c small{display:block;font-size:10px;color:var(--tx2);white-space:nowrap}
+.fxf-t th small{white-space:normal;max-width:112px;margin:0 auto;line-height:1.25}
 .fxf-na{color:var(--tx3)}
 .fxf-cz{font-weight:700;border-left:1px solid var(--line2)}
-.fxf-cz small{font-weight:400;font-size:10px;color:var(--tx3)}
+.fxf-cz small{display:inline;font-weight:400;font-size:10px;color:var(--tx3)}
 .fxf-comp,.fxf-bias{border-left:1px solid var(--line2)}
 .fxf-b{white-space:nowrap;text-align:left !important;font-family:inherit !important;border-left:1px solid var(--line2)}
 .fxf-bw{display:inline-block;min-width:64px;color:var(--tx2);font-size:11.5px;margin-right:4px}

@@ -21927,10 +21927,10 @@ async function _coreDaysLikeStore(market) {
   const date = _dpLondonDate(Date.now()), hit = _dlkC.get(market); if (hit && hit.date === date && Date.now() - hit.at < hit.keep) return hit.body;
   if (_dlkBusy.has(market)) return _dlkBusy.get(market);
   const job = (async () => {
-    const [DL, { ccysOf }] = await Promise.all([import('./js/core/daysLike.js'), import('./js/core/marketCcys.js')]);
+    const [DL, { ccysOf }, NS] = await Promise.all([import('./js/core/daysLike.js'), import('./js/core/marketCcys.js'), import('./js/core/nextSession.js')]), day = /^(BTC|ETH)/.test(market) ? date : NS.sessionOnOrAfter(date);   // on a closed day: the next session, never a day without one
     if (!_drillBundle.data) await _refreshDrillBundle().catch(() => {});
     const [bars, store, cal, rb] = await Promise.all([_deskBarsData(market, '1d', 2000), _lsrStore(), _coreLocal('core/event-calendar'), _coreLocal('regime-board')]), b = _drillBundle.data, vix = Object.fromEntries((b?.dates ?? []).map((d, i) => [d, b.series?.vix?.[i]]));
-    const d = DL.build({ market, name: /^[A-Z]{6}$/.test(market) && ccysOf(market).length === 2 ? `${market.slice(0, 3)}/${market.slice(3)}` : market, bars: bars.bars, vix, store, ccys: ccysOf(market), todayEvents: cal?.data?.rows ?? [], edges: rb?.edges ?? [], today: date }), body = DL.coreStore(d);
+    const d = DL.build({ market, name: /^[A-Z]{6}$/.test(market) && ccysOf(market).length === 2 ? `${market.slice(0, 3)}/${market.slice(3)}` : market, bars: bars.bars, vix, store, ccys: ccysOf(market), todayEvents: cal?.data?.rows ?? [], edges: rb?.edges ?? [], today: day }), body = DL.coreStore(d);
     _dlkC.set(market, { at: Date.now(), date, body, keep: b && store.length && cal?.data && rb?.edges ? 6 * 3600_000 : 5 * 60_000 }); return body;
   })().finally(() => _dlkBusy.delete(market));
   _dlkBusy.set(market, job); return job;

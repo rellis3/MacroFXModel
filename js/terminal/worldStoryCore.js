@@ -10,9 +10,11 @@ import { ccyPath, shapeOf, fits, whyNot, at as atTime } from '../core/reasonFit.
 import { hourReason } from '../core/hourReason.js';
 import { leadCcy } from './movedWhyCore.js';
 import { lastSurprise, nextRelease, CCYS8 } from '../core/ccyLine.js';
+import { laterVersion } from '../core/surpriseShown.js';
 import { repriced } from './ratesRepricedCore.js';
 import { causeScore } from '../officialNews.js';
 import { sessionNow } from './shutDay.js';
+import { oneJumpOf, jumpSay, jumpDay } from '../core/oneJump.js';
 import { STRONG, FIRM } from './fxMorningCore.js';   // one rule for strong, firm, flat, soft and weak
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -151,7 +153,9 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   else {
     const s5 = fin(C5) && Math.abs(C5) >= GAP_BP ? Math.sign(C5) : 0, s20 = fin(C20) && Math.abs(C20) >= MONTH_BP ? Math.sign(C20) : 0, who = usd ? 'US 2-year yields' : 'its 2-year yield', vs = usd ? '' : ' on the US one', up = usd ? ['risen', 'fallen', 'rose', 'fell', 'have', 'have'] : ['gained', 'lost', 'gained', 'lost', 'has', 'has'];
     const mo = s20 ? `${who} ${up[4]} ${s20 > 0 ? up[0] : up[1]} ${pts(C20)}${vs} in about a month` : '', wkT = s5 ? `${who} ${s5 > 0 ? up[2] : up[3]} ${pts(C5)}${vs} in five sessions` : '';
-    facts.push({ k: 'rates', to: (usd ? y?.date ?? y?.level?.date : g?.date) ?? null, side: s5 && s20 && s5 !== s20 ? 0 : s20 || s5, mixed: !!(s5 && s20 && s5 !== s20), month: s20, d5: C5, bp: s20 ? C20 : C5, span: s20 ? 'month' : 'week', text: s5 && s20 ? (s5 === s20 ? mo : `${mo}, though it ${s5 > 0 ? up[2] : up[3]} ${pts(C5)} back in the last five sessions`) : mo || wkT || (usd ? 'US 2-year yields have barely moved in a month' : 'its yields have moved in step with US ones') });
+    // one day's jump is one reason: the month is said as what it was before that day, and the page does not count it again beside the day's own move. The side stays, for the frozen macro bias
+    const j = s20 ? oneJumpOf(usd ? y.chg : g.chg) : null, one = j ? `${usd ? 'US 2-year yields were' : 'its 2-year yield was'} ${j.word}${usd ? '' : ' against the US one'} ${jumpSay(j, now).slice(j.word.length + 1)}` : '';
+    facts.push({ ...(j ? { oneDay: { ...j, day: jumpDay(j.date, now) } } : {}), k: 'rates', to: (usd ? y?.date ?? y?.level?.date : g?.date) ?? null, side: s5 && s20 && s5 !== s20 ? 0 : s20 || s5, mixed: !!(s5 && s20 && s5 !== s20), month: s20, d5: C5, bp: s20 ? C20 : C5, span: s20 ? 'month' : 'week', text: one ? one : s5 && s20 ? (s5 === s20 ? mo : `${mo}, though it ${s5 > 0 ? up[2] : up[3]} ${pts(C5)} back in the last five sessions`) : mo || wkT || (usd ? 'US 2-year yields have barely moved in a month' : 'its yields have moved in step with US ones') });
   }
   // today's own move in yields, where a bond future is held (US, Germany, UK)
   const bt = bondsToday(bonds, ccy, usd ? null : 'USD'); if (bt) facts.push({ k: 'bonds', side: bt.side, bp: bt.bp, text: bt.text });
@@ -166,7 +170,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   if (P?.next?.date && fin(P.next.prob)) { const p = Math.round(Math.abs(P.next.prob) * 100); facts.push({ k: 'bank', side: 0, prob: P.next.prob, date: P.next.date, text: p < 15 ? `no change is expected from ${BANK[ccy]} on ${dm(P.next.date)}` : `markets see ${pc(P.next.prob)} that ${BANK[ccy]} ${P.next.prob > 0 ? 'raises' : 'cuts'} on ${dm(P.next.date)}` }); }
   // data: the newest print with a forecast, when it is under a week old
   const L = sz ? lastSurprise(sz.data?.releases, ccy) : null;
-  if (L && now - L.ms < 7 * DAY && L.ms <= now) { const s = L.beat === 'inline' || !fin(L.z) || Math.abs(L.z) < 0.5 ? 0 : Math.sign(L.z); facts.push({ k: 'data', side: s, today: dayL(L.ms) === dayL(at), text: s ? `the last data ${s > 0 ? 'beat' : 'missed'} forecasts (${String(L.event).toLowerCase().replace(/\b(gdp|cpi|ppi|pmi|pce|ism)\b/g, x => x.toUpperCase())}, ${dayL(L.ms)})` : 'the last data came in about as forecast' }); }
+  if (L && now - L.ms < 7 * DAY && L.ms <= now) { const s = L.beat === 'inline' || !fin(L.z) || Math.abs(L.z) < 0.5 ? 0 : Math.sign(L.z); facts.push({ ...(laterVersion({ ...L, ccy }, sz.data.releases) ? { later: true } : {}), k: 'data', side: s, today: dayL(L.ms) === dayL(at), text: s ? `the last data ${s > 0 ? 'beat' : 'missed'} forecasts (${String(L.event).toLowerCase().replace(/\b(gdp|cpi|ppi|pmi|pce|ism)\b/g, x => x.toUpperCase())}, ${dayL(L.ms)})` : 'the last data came in about as forecast' }); }
   const C = cot?.data?.markets?.[ccy]; if (fin(C?.pct) && (C.pct <= 10 || C.pct >= 90)) facts.push({ k: 'positioning', side: 0, text: `speculators are ${fin(C.netPctOI) && Math.abs(C.netPctOI) < 5 ? `only slightly net ${C.netPctOI < 0 ? 'short' : 'long'}, but the ${C.pct <= 10 ? 'lowest' : 'highest'} in three years` : `already ${C.pct <= 10 ? 'heavily short' : 'heavily long'}`} (${dm(C.reportDate)})` });
   // the authority's own word, when it is under a week old: the intervention figure, else the newest policy item
   const mine = (official?.items ?? []).filter(x => x.ccy === ccy && now - x.ms < 7 * DAY && (x.kind === 'intervention' || x.kind === 'policy')), ofi = mine.find(x => x.kind === 'intervention') ?? mine[0] ?? null;
@@ -174,7 +178,7 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   const hs = (news ?? []).filter(x => x?.title && fin(x.ms) && dayL(x.ms) === dayL(at) && x.ms <= at + 6e4 && tierOf(x) <= 2 && leadCcy(x.title) === ccy && !levelOff(x.title, ccy, live)).sort((a, b) => tierOf(a) - tierOf(b) || causeScore(b.title) - causeScore(a.title) || b.ms - a.ms);
   // every headline of the day about it, best first: the sentence quotes the first one that gives a cause and fits the move, not only the first one (31 Dec 2026: the dollar's was passed over)
   const heads = hs.map(h => ({ title: cleanTitle(h.title), src: srcOf(h), ms: h.ms })), head = heads[0] ?? null;
-  const same = facts.filter(f => dir && f.side === dir).map(f => f.k), opp = facts.filter(f => dir && f.side === -dir).map(f => f.k), mixed = facts.some(f => f.mixed), KN = { data: 'the data', mood: 'the mood', bonds: "today's bond market" };
+  const twice = f => f.oneDay && facts.some(b => b.k === 'bonds' && b.side === f.side), same = facts.filter(f => dir && f.side === dir && !twice(f)).map(f => f.k), opp = facts.filter(f => dir && f.side === -dir && !twice(f)).map(f => f.k), mixed = facts.some(f => f.mixed), KN = { data: 'the data', mood: 'the mood', bonds: "today's bond market" };
   const nm = ks => list(ks.map(k => KN[k] ?? k)), pt = ks => (ks.length > 1 || ks[0] === 'rates' || ks[0] === 'metals' ? 'point' : 'points');
   const both = mixed && dir ? 'Rates point both ways. ' : '';
   const fit = !dir ? '' : both + (same.length && !opp.length ? `${cap(nm(same))} ${pt(same)} the same way as the move.` : same.length ? `${cap(nm(same))} ${pt(same)} the same way as the move; ${nm(opp)} ${pt(opp)} the other.` : opp.length ? `${cap(nm(opp))} ${pt(opp)} the other way: ${head ? 'the headline is the only lead' : 'the site holds no reason for this move'}.` : head ? (both ? 'The headline is the other lead.' : 'No figure here explains it; the headline is the only lead.') : both ? 'Nothing else here explains the move.' : 'Nothing on the site explains this move.');

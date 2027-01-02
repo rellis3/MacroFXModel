@@ -350,7 +350,7 @@ export function ladderWhy(args, rows = ladderLevels(args)) {
   const hz = HORIZONS.includes(args.horizon) ? args.horizon : 'ROS';
   const note = (c.notes ?? []).find(n => (hz === 'ROS' ? /^No from-now chance/.test(n) : hz === 'EOW' ? /market is shut/.test(n) : /market is shut|has not started/.test(n))) ?? '';
   const name = hz === 'ROS' ? 'rest of session (ROS: from now to 22:00 London)' : hz === 'EOD' ? 'whole session (EOD)' : 'rest of the week (EOW)';
-  return `No chance for the ${name} right now${note ? `. ${note}` : '.'}${hz === 'ROS' ? ' EOD and EOW above still give one.' : ''}`;
+  return `No chance for the ${name} right now${note ? `. ${note}` : '.'}${hz === 'ROS' ? ' Press Whole day or This week above: those still give one.' : ''}`;
 }
 
 /** Parse the command-line words after REACH: '<market> <price> [<price2>] [ROS|EOD|EOW]'. resolve(word) -> instrument key or null. */

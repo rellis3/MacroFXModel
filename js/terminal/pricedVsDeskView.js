@@ -43,7 +43,7 @@ function rowHtml(r, flag, ref, mx = 0) {
     ? `<span class="mono ${tone(m.m12?.bp)}" title="bp priced by the ${E(m.bank)} meeting of ${E(m.m12?.date ?? '')}, against today's policy rate">${bp(m.m12?.bp)}/12m</span>${fin(r.relBasketBp) ? ` <span class="muted mono" title="12-month pricing less the average of the other priced banks">${bp(r.relBasketBp)} vs others</span>` : ''}${fin(r.relUsdBp) ? ` <span class="muted mono" title="12-month pricing less the Fed's: what the dollar pair trades">${bp(r.relUsdBp)} vs Fed</span>` : ''}${fin(m.source?.ageH) && m.source.ageH > 72 ? ` <span class="chip gold" title="the pricing on this row was last updated then">${sourceAge(m.source)}</span>` : ''}`
     : '<span class="muted">no pricing</span>';
   const dk = d && fin(d.bias) ? `<span class="mono ${tone(d.bias)}">desk ${sgn(d.bias)}${Math.abs(d.bias)}</span>` : '<span class="muted">desk: no bias</span>';
-  const wk = fin(w.pricingW1Bp) ? `<span class="mono muted" title="${E(w.text)}">1w ${bp(w.pricingW1Bp)}</span>` : '';
+  const wk = fin(m.m12?.w1Bp) ? `<span class="mono muted" title="how far the 12-month pricing itself has moved${m.m12.w1AsOf ? ` since ${E(dm(m.m12.w1AsOf))}` : ' in a week'}">${bp(m.m12.w1Bp)} ${m.m12.w1AsOf ? `since ${E(dm(m.m12.w1AsOf))}` : 'in a week'}</span>` : '';
   const fl = w.flag ? `<span class="chip${w.flag === 'unmoved' ? ' gold' : ''}" title="${E(w.text)}">${E(FLAG_TXT[w.flag])}</span>` : '';
   const views = r.views?.length ? r.views.map(v => `<blockquote style="margin:4px 0;padding:2px 8px;border-left:2px solid var(--line,rgba(127,127,127,.35))">${live(v.text, r.ccy, '“', '”', ` <span class="muted" style="font-size:11px" title="${E(v.source)}">(${E(plainSource(v.source))}${ref ? `, written ${E(dm(ref))}` : ''})</span>`)}</blockquote>`).join('')
     : `<p class="muted" style="margin:4px 0">No stated desk view on the ${E(r.bank)} path in the saved run.</p>`;
@@ -56,14 +56,21 @@ function rowHtml(r, flag, ref, mx = 0) {
 <div style="font-size:12px;padding:4px 0 2px">${nx}${why}<div><b>Stated central-bank view:</b>${views}</div><p class="muted" style="margin:4px 0">${E(w.text ?? '')}</p></div></details>`;
 }
 
+/** The answer first: every priced bank on one scale, the one furthest above the Fed at the top, with its own week beside it. */
+export function gapTableHtml(p, { flag = {} } = {}) {
+  const R = p.rows.filter(r => r.market?.status === 'priced' && fin(r.market.m12?.bp)).sort((a, b) => (b.ccy === 'USD' ? 0 : b.relUsdBp ?? -999) - (a.ccy === 'USD' ? 0 : a.relUsdBp ?? -999)); if (!R.length) return '';
+  const mx = Math.max(25, ...R.map(r => Math.abs(r.relUsdBp ?? 0))), none = p.rows.filter(r => r.market?.status !== 'priced').map(r => r.bank), same = v => (Math.round(Math.abs(v)) === 0 ? 'same as the Fed' : `${bp(v)}`);
+  return `<div class="pvd-t"><div class="pvd-tr pvd-th"><span>Bank</span><span>A year ahead, less the Fed</span><span>Priced itself</span><span>Its change</span><span>Desk (untested)</span></div>${R.map(r => { const v = r.ccy === 'USD' ? null : r.relUsdBp, w = r.market.m12; return `<div class="pvd-tr"><span><span aria-hidden="true">${flag[r.ccy] ?? ''}</span> <b>${E(r.ccy)}</b> <small>${E(r.bank)}</small></span><span class="pvd-g">${v == null ? '<span class="muted">the base</span>' : `${barHtml(v, mx)}<b class="mono">${same(v)}</b>`}</span><span class="mono">${bp(w.bp)}</span><span class="mono">${fin(w.w1Bp) ? `${bp(w.w1Bp)} <small>${w.w1AsOf ? `since ${E(dm(w.w1AsOf))}` : 'in a week'}</small>` : '<small>no earlier reading</small>'}</span><span>${r.desk && fin(r.desk.bias) ? E(r.desk.bias > 0 ? 'bullish' : r.desk.bias < 0 ? 'bearish' : 'neutral') : '–'}</span></div>`; }).join('')}</div>
+<p class="muted" style="font-size:12px;margin:6px 0 8px">${p.pricingAsOf ? `Rate futures read ${E(dm(p.pricingAsOf))}. ` : ''}Expected rates above the Fed's usually help a currency against the dollar.${none.length ? ` No futures are held for the ${E(none.join(', '))}.` : ''}</p>`;
+}
 /** The panel. '' with no payload. */
 export function panelHtml(p, { flag = {} } = {}) {
   if (!usable(p)) return '';
   const n = p.rows.filter(r => r.week?.flag === 'unmoved').length;
   const sub = [`desk run ${E(p.deskDate ?? '–')}`, p.prevDate ? `bias compared with ${E(p.prevDate)}` : 'no earlier run held', p.pricingOk ? 'pricing from interest-rate futures' : 'no futures pricing held'].join(' · ');
   return `<div class="card pvd-card" data-surface="panel.ccy.pricedvsdesk" style="margin-bottom:14px"><div class="ch"><span class="lbl" title="The desk side here is the desk run's currency read (-2..+2): desk commentary, untested, and not the call on any pair. A pair's call is its card, from the kept bias system.">What's priced vs what the desk thinks · the desk side is commentary, untested</span><span class="r muted">${sub} · <a href="#macro/policy" title="The market half of each row is the pricing the Rates boards draw meeting by meeting">full pricing boards on Rates →</a></span></div>
-${n ? `<p style="margin:4px 0 2px;font-size:12px"><span class="chip gold">${n} repriced, desk unmoved</span> <span class="muted">the 12-month pricing moved 10bp or more in a week and the desk's bias did not</span></p>` : p.pricingOk ? '<p class="muted" style="margin:4px 0 2px;font-size:12px">No bank\'s 12-month pricing moved 10bp or more this week with the desk\'s bias unchanged. When one does, its row carries a gold flag. Each quote below is the desk\'s, written on the run date, about the meetings it names; the Market line is the next meeting, live.</p>' : ''}
-${(() => { const mx = Math.max(0, ...p.rows.map(r => (r.market?.status === 'priced' && fin(r.market.m12?.bp) ? Math.abs(r.market.m12.bp) : 0))); return p.rows.map(r => rowHtml(r, flag, p.deskDate, mx)).join(''); })()}
+${n ? `<p style="margin:4px 0 2px;font-size:12px"><span class="chip gold">${n} repriced, desk unmoved</span> <span class="muted">the 12-month pricing moved 10bp or more in a week and the desk's bias did not</span></p>` : ''}
+${gapTableHtml(p, { flag })}<details class="tdy-n" data-keep="pvd-banks"><summary>Bank by bank: the next meeting, and the desk run's own words</summary>${(() => { const mx = Math.max(0, ...p.rows.map(r => (r.market?.status === 'priced' && fin(r.market.m12?.bp) ? Math.abs(r.market.m12.bp) : 0))); return p.rows.map(r => rowHtml(r, flag, p.deskDate, mx)).join(''); })()}</details>
 <p class="muted" style="font-size:11px;margin:6px 0 0">${E(tidyText(p.method))}</p></div>`;
 }
 
