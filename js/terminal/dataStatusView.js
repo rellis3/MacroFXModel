@@ -76,6 +76,8 @@ export const noSession = d => wkend(d) || !!boardClosed(d);
 export function shutOnly(ds, issue, today) {
   const why = String(issue?.why ?? ''), ran = /\bat (\d{4}-\d{2}-\d{2}) \d{2}:\d{2} UTC/.exec(why)?.[1] ?? null, prev = new Date(Date.parse(`${today}T12:00:00Z`) - DAY).toISOString().slice(0, 10), quiet = noSession(today) && (noSession(prev) || wkend(today));
   if (/^no minute bars today/.test(why)) return noSession(today);
+  // the bars end at the last session's close and there has been none since: nothing has stopped
+  const end = /\bbars end (\d{4}-\d{2}-\d{2})/.exec(why)?.[1]; if (end) { let d = end, open = false; for (let i = 0; i < 7 && d < today; i++) { d = new Date(Date.parse(`${d}T12:00:00Z`) + DAY).toISOString().slice(0, 10); if (!noSession(d)) open = true; } return !open && d >= today; }
   if (ds === 'laptop-jobs' && ran) return !!boardClosed(ran) || wkend(ran);
   return quiet && ((ds === 'laptop-jobs' && /its own verdict: (?!NOT OK)/.test(why)) || (ds === 'cb-expectations' && /no prices/.test(why))) && (!!boardClosed(today) || !!boardClosed(prev) || !!boardClosed(new Date(Date.parse(`${today}T12:00:00Z`) - 2 * DAY).toISOString().slice(0, 10)));
 }

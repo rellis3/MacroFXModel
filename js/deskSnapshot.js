@@ -194,6 +194,8 @@ export const FULL_FEEDS = [
 ];
 /** Long histories or whole books that are already stored somewhere durable, or can be rebuilt from stored prices. Each is left out of FULL, with the reason. */
 export const FULL_EXCLUDED = [
+  { path: 'core/line-record', why: 'a count of stored daily ranges against the stored range lines, worked out again from both each day' },
+  { path: 'core/economy-line', why: 'one line for each economy, built from core/econ-levels (captured) and the release calendar' },
   { path: 'tot-board', why: 'about 25 KB of terms-of-trade index and currency series, rebuilt from the OANDA daily closes and the FRED/IMF monthly commodity prices it reads' },
   { path: 'earnings-reported', why: 'a 10-minute in-memory cache of reported big-company EPS/revenue (Finnhub, rebuilt on request); every reported item already enters the news wire' },
   { path: 'rates', why: 'about 230 KB of FRED history, rebuilt from FRED and already archived in R2 (archive/series/fred)' },

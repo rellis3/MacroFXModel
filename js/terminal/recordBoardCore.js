@@ -208,7 +208,8 @@ export function callsTableHtml({ cards = {}, live = {}, when = 'today', nice = n
   return `<div class="card rb-calls"><div class="ch"><h3>The calls now, and what each rests on</h3></div><p class="rb-say">${E(lead)}</p><div class="scroll"><table><thead><tr><th>Market</th><th>Call</th><th>Rests most on</th><th>Score</th><th>${E(when)}</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div><p class="muted rb-foot">One session going with a call proves nothing. Press a row for the full card.</p></div>`;
 }
 
-export const CSS = `.rb-calls{margin:0 0 14px}.rb-calls h3{margin:0;font-size:17px}.rb-calls td small{display:block;font-size:11.5px;color:var(--tx3)}.rb-calls tr[data-rb-card]{cursor:pointer}.rb-calls tbody tr:hover td{background:rgba(var(--goldrgb),.07)}
+export const CSS = `@media (max-width:640px){.rb-calls thead{display:none}.rb-calls table,.rb-calls tbody{display:block}.rb-calls tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line)}.rb-calls td{border:0;padding:0;white-space:normal}.rb-calls td:nth-child(3){grid-column:1/-1}}
+.rb-calls{margin:0 0 14px}.rb-calls h3{margin:0;font-size:17px}.rb-calls td small{display:block;font-size:11.5px;color:var(--tx3)}.rb-calls tr[data-rb-card]{cursor:pointer}.rb-calls tbody tr:hover td{background:rgba(var(--goldrgb),.07)}
 .rb{margin:0 0 14px}.rb .rb-h h3{margin:0;font-size:17px}
 .rb-lead{margin:10px 0 12px;padding:11px 13px;border:1px solid rgba(var(--goldrgb),.45);border-radius:12px;background:rgba(var(--goldrgb),.06)}
 .rb-say{margin:0;font-size:14.5px;line-height:1.45;color:var(--tx);max-width:110ch}.rb-say b{font-weight:600}

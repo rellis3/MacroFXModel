@@ -100,6 +100,7 @@ test('the page opens on what not to trust: the date inside each series, its publ
 test('a shut market is not a fault: no bars on a holiday, and a laptop pull that ran on one', () => {
   const q = (ds, why, d) => shutOnly(ds, { why }, d);
   assert.equal(q('session-refs', 'no minute bars today', '2027-01-01'), true); assert.equal(q('session-refs', 'no minute bars today', '2027-01-04'), false);
+  assert.equal(q('rates-regime', 'the US 2y CFD / NAS100 bars end 2026-12-31 21:45 UTC (25.9h ago)', '2027-01-02'), true); assert.equal(q('rates-regime', 'bars end 2026-12-31 21:45 UTC', '2027-01-05'), false);
   assert.equal(q('laptop-jobs', 'exit 1 at 2027-01-01 21:10 UTC', '2027-01-04'), true); assert.equal(q('laptop-jobs', 'exit 4 at 2026-12-31 22:40 UTC', '2027-01-01'), false, 'a job that failed on a trading day stays ours');
   assert.equal(q('cb-expectations', '1 input failed: USD: ZQ CBOT: no prices', '2027-01-02'), true); assert.equal(q('cb-expectations', '1 input failed: USD: ZQ CBOT: no prices', '2027-01-05'), false);
 });
