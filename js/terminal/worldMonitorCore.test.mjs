@@ -109,7 +109,7 @@ test('Sydney keeps Boxing Day on Monday 28 Dec: the ASX is not late on Tuesday; 
   assert.match(asOfHtml({ asOf: '2026-12-23', behind: 2, stale: false }, '2026-12-29'), /trading days old/); assert.doesNotMatch(asOfHtml({ asOf: '2026-12-23', behind: 2, stale: false }, '2026-12-29'), /gold/);
 });
 
-test('the CSI 300 is its own row with its own source, and is absent when the feed is', () => {
-  const w = china => buildWorldMonitor({ bars: { SPX500: series() }, china, now: NOW }), row = x => x.sections.flatMap(s => s.rows).find(q => q.id === 'CSI300');
+test('the Shanghai Composite is its own row with its own source, and is absent when the feed is', () => {
+  const w = china => buildWorldMonitor({ bars: { SPX500: series() }, china, now: NOW }), row = x => x.sections.flatMap(s => s.rows).find(q => q.id === 'SSEC');
   assert.equal(row(w(series())).asOf, '2026-11-27'); assert.equal(row(w(series())).source, 'china'); assert.ok(w(series()).sources.some(s => s.id === 'china')); assert.equal(row(w(null)), undefined);
 });

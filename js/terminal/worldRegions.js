@@ -13,7 +13,7 @@ export const REGIONS = [
   { n: 'Euro zone', eq: ['EU50', 'Euro Stoxx 50'], y: 'EUR10y', yn: 'Germany', fx: ['EURUSD', 1, 'euro'], fut: 'FGBL' },
   { n: 'UK', eq: ['UK100', 'FTSE 100'], y: 'GBP10y', fx: ['GBPUSD', 1, 'pound'], fut: 'R' },
   { n: 'Japan', eq: ['JP225', 'Nikkei, offshore price'], y: 'JPY10y', fx: ['USDJPY', -1, 'yen'] },
-  { n: 'China', eq: ['CSI300', 'CSI 300, Shanghai close'], eq2: ['HK33', 'Hong Kong, offshore price'], fx: ['USDCNH', -1, 'yuan'] },
+  { n: 'China', eq: ['SSEC', 'Shanghai Composite'], eq2: ['HK33', 'Hong Kong, offshore price'], fx: ['USDCNH', -1, 'yuan'] },
   { n: 'Australia', eq: ['AU200', 'ASX 200, offshore price'], y: 'AUD10y', fx: ['AUDUSD', 1, 'Australian dollar'] },
   { n: 'Switzerland', fx: ['USDCHF', -1, 'franc'] },
   { n: 'New Zealand', fx: ['NZDUSD', 1, 'New Zealand dollar'] },

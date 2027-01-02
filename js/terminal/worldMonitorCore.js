@@ -21,7 +21,7 @@ export const EQUITY = [
   ['JP225', 'Nikkei 225 CFD', 'Asia'], ['HK33', 'Hang Seng CFD', 'Asia'], ['AU200', 'ASX 200 CFD', 'Asia'],
 ];
 /** Mainland China: the one share index here that is a real local close (Shanghai, 15:00 there), from Yahoo; OANDA has no mainland index. Its holidays are not held, so it is called late only after a week and always prints its day. */
-export const CHINA = ['CSI300', 'CSI 300, Shanghai close', 'Asia'];
+export const CHINA = ['SSEC', 'Shanghai Composite', 'Asia'];
 export const COMMODITIES = [['GOLD', 'Gold', 'USD/oz'], ['SILVER', 'Silver', 'USD/oz'], ['WTI', 'WTI crude', 'USD/bbl'], ['BRENT', 'Brent crude', 'USD/bbl'], ['COPPER', 'Copper', 'USD/lb'], ['NATGAS', 'US natural gas', 'USD/MMBtu']];
 export const FX = [['EURUSD', 'EUR/USD'], ['GBPUSD', 'GBP/USD'], ['USDJPY', 'USD/JPY'], ['AUDUSD', 'AUD/USD'], ['NZDUSD', 'NZD/USD'], ['USDCAD', 'USD/CAD'], ['USDCHF', 'USD/CHF']];
 /** The OANDA instrument of every bar series the monitor reads (the server fetches these; most are already in js/volForecastScheduler.js). */
@@ -135,7 +135,7 @@ export function buildWorldMonitor({ bars = {}, china = null, yields = {}, broad 
     return { id, label, asOf: newest, oldest: d[0] ?? null, stale: newest ? weekdaysBehind(newest, today) > (STALE_AFTER[id] ?? 0) : false, older: late.length, olderRows: late.map(r => r.label).slice(0, 12), fetchedAt: fetched ?? null, n: rows.length }; };
   const sources = [
     src('oanda', 'OANDA daily closes (17:00 New York)', all.filter(r => r.source === 'oanda' || r.source === 'dxy'), fetchedAt.oanda),
-    ...(all.some(r => r.source === 'china') ? [src('china', 'CSI 300, the close in Shanghai (Yahoo)', all.filter(r => r.source === 'china'), fetchedAt.china)] : []),
+    ...(all.some(r => r.source === 'china') ? [src('china', 'Shanghai Composite, the close there (Yahoo)', all.filter(r => r.source === 'china'), fetchedAt.china)] : []),
     src('yields', 'Government yields (US Treasury and FRED, ECB, Bundesbank, Bank of England and the other issuers\' own files)', all.filter(r => r.source === 'yields'), fetchedAt.yields),
     src('broad', 'Fed broad dollar (FRED, weekly)', all.filter(r => r.source === 'broad'), fetchedAt.broad),
   ].filter(s => s.n);

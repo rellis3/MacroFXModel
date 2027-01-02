@@ -38050,7 +38050,7 @@ app.get('/api/world-monitor', async (_req, res) => {
         process.env.OANDA_KEY ? _wbBarsFor(Object.keys(_WB_OANDA), _WB_OANDA) : { bars: {}, errors: { OANDA: 'OANDA_KEY not configured' } },
         _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw).catch(e => { errors.yields = e.message; return null; }),
         _mbCached('wm_broad', 6, async () => ({ rows: await _mbFred('DTWEXBGS', 2), at: Date.now() })).catch(e => { errors.broad = e.message; return null; }),
-        _mbCached('wm_china', 2, async () => ({ rows: await _wbChina(), at: Date.now() })).catch(e => { errors.CSI300 = e.message; return null; }),
+        _mbCached('wm_china', 2, async () => ({ rows: await _wbChina(), at: Date.now() })).catch(e => { errors.SSEC = e.message; return null; }),
       ]);
       Object.assign(errors, be, Object.fromEntries(Object.entries(yields?.errors ?? {}).map(([k, v]) => [`yield ${k}`, v])));
       fetchedAt.oanda = new Date().toISOString(); if (yields?.at) fetchedAt.yields = new Date(yields.at).toISOString(); if (broad?.at) fetchedAt.broad = new Date(broad.at).toISOString(); if (china?.at) fetchedAt.china = new Date(china.at).toISOString();
@@ -38060,10 +38060,11 @@ app.get('/api/world-monitor', async (_req, res) => {
     }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
-// The CSI 300's finished closes: today's only once Shanghai has shut (15:00 there; 16:00 to be safe).
+// The Shanghai Composite's finished closes (Yahoo holds a single day of the CSI 300, so not that one): today's only once Shanghai has shut (15:00 there; 16:00 to be safe).
 async function _wbChina() {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value])), day = `${p.year}-${p.month}-${p.day}`;
-  return (await _yahooDaily('000300.SS', '2y')).filter(o => o.date < day || (o.date === day && +p.hour >= 16)).map(o => ({ date: o.date, close: o.value }));
+  const rows = (await _yahooDaily('000001.SS', '2y')).filter(o => o.date < day || (o.date === day && +p.hour >= 16)).map(o => ({ date: o.date, close: o.value }));
+  if (rows.length < 30) throw new Error(`Yahoo gave ${rows.length} days of it`); return rows;
 }
 // GET /api/fx-factors: the G10 FX factor scorecard (carry, rates momentum, value, price momentum, positioning, data surprises, risk beta,
 // terms of trade for AUD/NZD/CAD from the /api/tot-board build;
