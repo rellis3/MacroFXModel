@@ -575,7 +575,8 @@ export const DERIVED = {
      "js/terminal/calendarDrillsView.js",
      "js/terminal/economyMap.js",
      "js/terminal/liveFigures.js",
-     "js/terminal/macroSubtabs.js"
+     "js/terminal/macroSubtabs.js",
+     "js/terminal/marketPicture.js"
     ],
     "today": [
      "today.html"
@@ -759,8 +760,8 @@ export const DERIVED = {
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/liveFigures.js",
      "js/terminal/macroFoldLines.js",
-     "js/terminal/macroLeadCore.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/marketPicture.js",
      "js/terminal/moreBoards.js",
      "js/terminal/oiReplayView.js",
      "js/terminal/plumbingView.js",
@@ -836,8 +837,8 @@ export const DERIVED = {
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/liveFigures.js",
      "js/terminal/macroFoldLines.js",
-     "js/terminal/macroLeadCore.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/marketPicture.js",
      "js/terminal/moreBoards.js",
      "js/terminal/plumbingView.js",
      "js/terminal/regimeBoardView.js",
@@ -858,7 +859,7 @@ export const DERIVED = {
     {
      "file": "fomc-sentiment.html",
      "exists": true,
-     "lastModified": "2026-12-23",
+     "lastModified": "2027-01-02",
      "hub": [
       "macro"
      ]
@@ -1356,6 +1357,7 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/banksPlain.js",
      "js/terminal/boePathView.js",
      "js/terminal/bpRound.js",
      "js/terminal/cardTidy.js",
@@ -1508,12 +1510,12 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "js/terminal/cbPricingCore.js",
      "js/terminal/liveLayerView.js",
      "js/terminal/macroFoldLines.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -1655,6 +1657,7 @@ export const DERIVED = {
      "js/terminal/morningWalkCore.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/movedWhyView.js",
+     "js/terminal/pairEconomyView.js",
      "js/terminal/pairStoryCore.js",
      "js/terminal/pushPicture.js",
      "js/terminal/ratesBoardCore.js",
@@ -1734,7 +1737,8 @@ export const DERIVED = {
      "js/terminal/ratesRepricedCore.js",
      "js/terminal/storyData.js",
      "js/terminal/terminalTabs.js",
-     "js/terminal/worldMonitorCore.js"
+     "js/terminal/worldMonitorCore.js",
+     "js/terminal/yieldGapView.js"
     ],
     "today": [],
     "atlas": [],
@@ -2124,7 +2128,6 @@ export const DERIVED = {
      "js/terminal/ccyCardCore.js",
      "js/terminal/hedgeView.js",
      "js/terminal/jarvisViewMoneyGlobe.js",
-     "js/terminal/macroSubtabs.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -2197,6 +2200,7 @@ export const DERIVED = {
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/macroFoldLines.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/marketPicture.js",
      "js/terminal/plumbingView.js",
      "js/terminal/regimeBoardView.js"
     ],
@@ -2339,7 +2343,7 @@ export const DERIVED = {
     {
      "file": "bank-credit.html",
      "exists": true,
-     "lastModified": "2026-10-21",
+     "lastModified": "2027-01-02",
      "hub": [
       "macro"
      ]
@@ -2375,6 +2379,7 @@ export const DERIVED = {
      "js/terminal/macroLeadCore.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/mapLayers.js",
+     "js/terminal/marketPicture.js",
      "js/terminal/moneyGlobeCore.js",
      "js/terminal/plumbingView.js"
     ],
@@ -2515,8 +2520,11 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/chainBoard.js",
+     "js/terminal/marketTiles.js",
+     "js/terminal/storyData.js",
      "js/terminal/terminalTabs.js",
-     "js/terminal/traderReadView.js"
+     "js/terminal/traderReadView.js",
+     "js/terminal/worldRegions.js"
     ],
     "today": [
      "today.html"
@@ -2908,7 +2916,6 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/macroFoldLines.js",
-     "js/terminal/macroLeadCore.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
      "js/terminal/volBoardView.js"
@@ -2995,8 +3002,8 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/liveFigures.js",
      "js/terminal/macroFoldLines.js",
-     "js/terminal/macroLeadCore.js",
      "js/terminal/macroSubtabs.js",
+     "js/terminal/marketPicture.js",
      "js/terminal/moreBoards.js",
      "js/terminal/plumbingView.js",
      "js/terminal/regimeBoardView.js"
@@ -3169,6 +3176,9 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "desk-terminal.html",
+     "js/terminal/cbPricingCore.js",
+     "js/terminal/commodityCard.js",
      "js/terminal/dollarView.js",
      "js/terminal/liveLayerView.js",
      "js/terminal/macroFoldLines.js",
@@ -3176,7 +3186,6 @@ export const DERIVED = {
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardCore.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -4007,7 +4016,6 @@ export const DERIVED = {
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -4061,6 +4069,7 @@ export const DERIVED = {
     "terminal": [
      "js/terminal/corrMath.js",
      "js/terminal/corrView.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/fxMorningView.js",
      "js/terminal/hedgeView.js",
      "js/terminal/jarvisViewNet.js",
@@ -4316,7 +4325,6 @@ export const DERIVED = {
      "js/terminal/linkStoryCore.js",
      "js/terminal/linkStoryView.js",
      "js/terminal/macroFoldLines.js",
-     "js/terminal/macroLeadCore.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
      "js/terminal/optionsGroups.js",
@@ -4860,6 +4868,7 @@ export const DERIVED = {
      "js/terminal/fxPerfCore.js",
      "js/terminal/fxPerfView.js",
      "js/terminal/linkStoryCore.js",
+     "js/terminal/marketTiles.js",
      "js/terminal/marketsPlain.js",
      "js/terminal/movedWhyCore.js",
      "js/terminal/movedWhyView.js",
@@ -4870,6 +4879,7 @@ export const DERIVED = {
      "js/terminal/worldBoards.js",
      "js/terminal/worldMonitorCore.js",
      "js/terminal/worldMonitorView.js",
+     "js/terminal/worldRegions.js",
      "js/terminal/worldStoryCore.js"
     ],
     "today": [],
@@ -4910,12 +4920,12 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "js/terminal/cbPricingCore.js",
      "js/terminal/liveLayerView.js",
      "js/terminal/macroFoldLines.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -4961,11 +4971,12 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/cbPricingCore.js",
      "js/terminal/liveLayerView.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
+     "js/terminal/ratesRepricedCore.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -5006,6 +5017,9 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "desk-terminal.html",
+     "js/terminal/cbPricingCore.js",
+     "js/terminal/commodityCard.js",
      "js/terminal/dollarView.js",
      "js/terminal/liveLayerView.js",
      "js/terminal/macroFoldLines.js",
@@ -5013,7 +5027,6 @@ export const DERIVED = {
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardCore.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -5049,6 +5062,9 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "desk-terminal.html",
+     "js/terminal/cbPricingCore.js",
+     "js/terminal/commodityCard.js",
      "js/terminal/dollarView.js",
      "js/terminal/liveLayerView.js",
      "js/terminal/macroFoldLines.js",
@@ -5056,7 +5072,6 @@ export const DERIVED = {
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardCore.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -5109,6 +5124,9 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "desk-terminal.html",
+     "js/terminal/cbPricingCore.js",
+     "js/terminal/commodityCard.js",
      "js/terminal/dollarView.js",
      "js/terminal/liveLayerView.js",
      "js/terminal/macroFoldLines.js",
@@ -5116,7 +5134,6 @@ export const DERIVED = {
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardCore.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -5158,6 +5175,9 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "desk-terminal.html",
+     "js/terminal/cbPricingCore.js",
+     "js/terminal/commodityCard.js",
      "js/terminal/dollarView.js",
      "js/terminal/liveLayerView.js",
      "js/terminal/macroFoldLines.js",
@@ -5165,7 +5185,6 @@ export const DERIVED = {
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardCore.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -5215,6 +5234,7 @@ export const DERIVED = {
      "js/terminal/cbPricingCore.js",
      "js/terminal/cbSummaryCore.js",
      "js/terminal/dataAge.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/jarvisViewRatePaths.js",
      "js/terminal/liveLayerView.js",
@@ -5224,7 +5244,6 @@ export const DERIVED = {
      "js/terminal/ratePathsCore.js",
      "js/terminal/ratesRepricedCore.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/storyData.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/worldStoryCore.js"
@@ -5289,6 +5308,7 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "js/terminal/cbPricingCore.js",
      "js/terminal/jarvisViewYields.js",
      "js/terminal/jarvisYieldsCore.js",
      "js/terminal/liveLayerView.js",
@@ -5296,7 +5316,6 @@ export const DERIVED = {
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [
@@ -5339,6 +5358,9 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "desk-terminal.html",
+     "js/terminal/cbPricingCore.js",
+     "js/terminal/commodityCard.js",
      "js/terminal/dollarView.js",
      "js/terminal/jarvisViewYields.js",
      "js/terminal/jarvisYieldsCore.js",
@@ -5348,7 +5370,6 @@ export const DERIVED = {
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardCore.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [
@@ -5406,6 +5427,9 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "desk-terminal.html",
+     "js/terminal/cbPricingCore.js",
+     "js/terminal/commodityCard.js",
      "js/terminal/dataAge.js",
      "js/terminal/dollarView.js",
      "js/terminal/gammaHoloCore.js",
@@ -5428,7 +5452,6 @@ export const DERIVED = {
      "js/terminal/paperBoardsView.js",
      "js/terminal/recordBoardCore.js",
      "js/terminal/recordBoardView.js",
-     "js/terminal/regimeBoardView.js",
      "js/terminal/tabRegistry.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/terrainPanel.js"
@@ -5475,7 +5498,9 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/ccyCardsLive.js",
      "js/terminal/liveLayerView.js",
+     "js/terminal/macroFoldLines.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
      "js/terminal/overnightView.js",
@@ -6027,6 +6052,7 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/commodityCard.js",
      "js/terminal/macroFoldLines.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/pairLead.js",
@@ -6054,5 +6080,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 293,
  "packFeeds": 122,
- "generatedAt": "2027-01-01"
+ "generatedAt": "2027-01-02"
 };
