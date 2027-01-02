@@ -23,6 +23,13 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'swing-geometry-test', domain: 'macro', verdict: 'underpowered', date: '2027-01-02', doc: 'forge/SWING_GEOMETRY_TEST_PREREG.md', also: ['analysis/output/swing-geometry-test/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'GOLD', 'SI', 'PL', 'CL', 'BZ', 'NG', 'HG', 'NQ', 'ES', 'YM'],
+    claim: "Taking the swing book's own daily calls as given, trade geometry (a 0.5 sigma entry zone, a 1 sigma x root-hold range target, a 2.5 sigma trailing stop over twice the hold, the entry + target + kill set, vol or confidence sizing) lifts the net result per call over the plain trade, beyond the same geometry on a coin-flip side.",
+    result: "FX 2023-26 (n 864, 0.03 sigma + 1.09 pp financing, honest bar order): plain trade -0.059 sigma/call; change from geometry E -0.025 [-0.162,+0.093], T -0.023 [-0.129,+0.056], M -0.036 [-0.159,+0.121], G +0.016 [-0.141,+0.145]; every gate fails (d CI, Holm, net CI, coin-flip twin p 0.47-0.97, 0.06 sigma); MDE of the change 0.13-0.20 sigma vs bar 0.03, so UNDERPOWERED, not NULL. The optimistic bar order flatters G by 0.10 sigma. Kill rule K +0.038 [-0.024,+0.104] (CONTEXT, already seen in the replay). Vol sizing S1-S0 Sharpe +0.09 [-0.56,+0.75]. 2010-19 shown: M +0.070 [-0.004,+0.150], not carried into 2023-26. Shown only: index range target 2023-26 +0.132 [+0.107,+0.160], twin p 0.003, book still net -0.034 (candidate for its own prereg).",
+    use: "Do not put entry zones, range targets, trailing stops or vol/confidence sizing on a page as tested help for the swing lean: they were tested on 2010-19 and 2023-26 after costs and could not be shown to help. The per-asset swing pages carry no trade geometry; the lean stays in Record.",
+  },
+  {
     id: 'four-hour-direction', domain: 'macro', verdict: 'null', date: '2027-01-01', doc: 'forge/FOUR_HOUR_DIRECTION_PREREG.md', also: ['analysis/output/four-hour-direction/RESULTS.md'],
     claim: 'At 08:00 and 12:00 London, the site\'s inputs taken together (price, range used, currency strength, rates, mood, commodities, releases, positioning, credit, plumbing, the economies, links between markets) say which way a market goes over the next four hours, and pay the spread',
     result: 'NULL in all four model cells, walk-forward 2019 to August 2026, 51,220 calls on 13 markets. Linear: right 50.6%, +0.005 of a usual four-hour move [-0.013, +0.022]; its strongest fifth after the spread -0.060 [-0.095, -0.026]. Boosted trees: right 50.0%, -0.005 [-0.023, +0.012]; after the spread -0.052 [-0.089, -0.014]. Bar +0.04. Halves, random-side placebo and the simple rules were failed too. A planted signal was found (+0.05) and shifted inputs found nothing. No input family had an interval above zero (closest: commodities +0.018 [-0.000, +0.036]). An audit found faults in the inputs; corrected and re-run, no verdict changed. All-currency surprises are missing after about April 2025.',
@@ -7440,6 +7447,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'swing-geometry-test': { n: '2023-26: FX 864 calls in 20-session entry-date blocks (paired: each arm vs the plain trade on the same call)', note: 'MDE of the change 0.13-0.20 sigma vs bar 0.03: ~4-7x too coarse' },
   'four-hour-direction': { n: '3,963 four-hour windows on about 1,990 days, 20-day blocks', note: 'MDE 0.025 vs bar 0.04: powered; net cells MDE about 0.05, whole interval below zero' },
   'four-hour-direction-lag': { n: '5,427 calls, 20-day blocks', note: 'MDE 0.055 vs bar 0.04: cannot rule the bar out before costs' },
   'implied-term-dislocation': { n: '1,484 test days (day bootstrap)', note: 'Planted-signal power 3/8/20/38% at +0.3/+0.6/+1.0/+2.0% (3 columns); 80% not reached at +2.0%: MDE above 2.0% vs an effect of interest of 0.3-1.0%' },

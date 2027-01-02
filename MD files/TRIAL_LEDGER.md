@@ -4,20 +4,20 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2027-01-01.
+Generated 2027-01-02.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **927** |
+| claims tested (validated + null + underpowered) | **928** |
 | validated | 218 |
 | null | 397 |
-| underpowered | 312 |
+| underpowered | 313 |
 | context (base rates, descriptions: not counted as tests) | 130 |
-| pre-registrations with no banked verdict (below) | 42 |
+| pre-registrations with no banked verdict (below) | 43 |
 
-**What the count says (Lesson 02 §05).** If none of the 927 claims were real, tests at the usual 5% size would still pass
+**What the count says (Lesson 02 §05).** If none of the 928 claims were real, tests at the usual 5% size would still pass
 about **46.4** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
 **roughly 46 of the 218 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
@@ -1084,6 +1084,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-31 | macro-lean-backtest-sameday | price | null | forge/MACRO_LEAN_BACKTEST_PREREG.md |
 | 2027-01-01 | four-hour-direction | macro | null | forge/FOUR_HOUR_DIRECTION_PREREG.md |
 | 2027-01-01 | four-hour-direction-lag | macro | underpowered | forge/FOUR_HOUR_DIRECTION_PREREG.md |
+| 2027-01-02 | swing-geometry-test | macro | underpowered | forge/SWING_GEOMETRY_TEST_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -1128,6 +1129,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/TRADE_PLAN_SHADOW_PREREG.md`: trade-plan-shadow — does joining the tested direction score (which way) to the vol forecast (stop, target, siz
 - `forge/VF3_SHADOW_P1_PREREG.md`: VF3 shadow S1: time-aware intraday probabilities, prospective evaluation (registered 2026-10-10)
 - `forge/VIX_SIGNALS_FORWARD_PREREG.md`: vix-signals-forward: forward record of the four VIX/Nasdaq signals banked 2026-10-23
+- `forge/VOL_GAP_SESSION_SIZE_PREREG.md`: vol-gap-session-size — do C.OG's clock-time vol gaps add to the odds that the rest of the session is big, beyo
 - `forge/VWAP_RETURN_CLOCK_FORWARD_PREREG.md`: vwap-return-clock-forward: does the return-to-VWAP forecast hold on days it has not seen?
 - `forge/VWAP_RETURN_TEN_MARKETS_PREREG.md`: vwap-return-ten-markets — Does price come back to VWAP more often than chance after a deep stretch, on the ten
 - `forge/WHICH_GOLD_OIL_PREREG.md`: which-gold-oil — Which gold is trading now, and is oil a third leg?
