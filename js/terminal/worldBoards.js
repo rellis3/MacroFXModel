@@ -12,6 +12,7 @@
 import { worldMonitorHtml, fillToday } from './worldMonitorView.js';
 import { mountFxPerf, perfLead } from './fxPerfView.js';
 import { regionsHtml } from './worldRegions.js';
+import { chinaEmHtml, chinaEmLine } from './chinaEmView.js';
 import './loadFail.js';
 import { mountEcoGrid, fromCore } from './ecoGridView.js';
 import { movedWhyHtml, wireMovedWhy } from './movedWhyView.js';
@@ -40,13 +41,22 @@ export function mountWorld() {
   sec.dataset.wbMounted = '1';
   sec.innerHTML = `<div data-lnk="world"></div><div class="sfc" data-surface="panel.world.movedwhy"><div class="sec"><h2>What was unusual, and why</h2><span class="lbl">the biggest moves for each market's own normal, with what came out beside them · same time, not proof</span></div><div id="mw-host"><div class="card muted">Loading what moved…</div></div></div>
 <div class="sec"><h2>Around the world</h2></div><div id="wr-host" data-surface="panel.world.monitor"></div><details class="tdy-n" data-fold="world-monitor"><summary>World monitor: every index, yield, dollar index and commodity, with its week, its year and its date</summary><div id="wm-host" style="margin-top:10px"><div class="card muted">Loading the world monitor…</div></div></details>
+<div class="sfc" data-surface="panel.ov.em"><details class="tdy-n" data-fold="world-em" id="world-em"><summary>China and emerging markets<span data-em-line></span></summary><div data-em-host style="margin-top:10px"><div class="card muted">Loading China and emerging markets…</div></div></details></div>
 <div data-odds-picture data-surface="panel.world.odds" style="margin-top:14px"></div>
 <p id="fxp-lead" class="fxp-lead" data-surface="panel.world.fxperf" hidden></p><details class="tdy-n wb-fx" data-fold="world-fx"><summary>Currency tables: how every pair has done, and each currency against the others (finished daily closes)</summary><div id="fxp-host" class="fxp-grid" style="margin-top:10px"><div class="card muted">Loading the FX table…</div></div></details>`;
   const wm = sec.querySelector('#wm-host'), fx = mountFxPerf(sec.querySelector('#fxp-host')), mw = sec.querySelector('#mw-host');
-  let timer = null, loaded = false, mon = null;
+  let timer = null, loaded = false, mon = null, cn = null;
   // the economy rows also take the yuan and the bond futures from the story loader, which can answer after the monitor does
-  const regions = () => { const h = sec.querySelector('#wr-host'); if (!h || !mon) return; const i = globalThis.deskStoryInputs?.(), t = regionsHtml({ monitor: mon, em: i?.em, bonds: i?.bonds, date: i?.live?.date }); if (h.wrHtml !== t) { h.wrHtml = t; h.innerHTML = t; } };
+  const regions = () => { const h = sec.querySelector('#wr-host'); if (!h || !mon) return; const i = globalThis.deskStoryInputs?.(), t = regionsHtml({ monitor: mon, em: i?.em, bonds: i?.bonds, date: i?.live?.date, cgb: cn?.ok ? cn.china?.cgb : null }); if (h.wrHtml !== t) { h.wrHtml = t; h.innerHTML = t; } };
+  // China and emerging markets (from Today, 2 Jan 2027): the gauges and the economies behind them, drawn by the code that drew them on Today; China's yield also fills its row above
+  async function emerging() {
+    const [d, em] = await Promise.all([getJson('/api/china-em'), getJson('/api/em-gauges')]); cn = d; regions();
+    const host = sec.querySelector('[data-em-host]'), line = sec.querySelector('[data-em-line]'); if (!host || !on('panel.ov.em')) return;
+    const t = `${em?.ok ? globalThis.emCardHtml?.(em) ?? '' : ''}${chinaEmHtml(d)}`; host.innerHTML = t || '<div class="card muted">China and emerging markets did not load. They are asked for again in five minutes.</div>';
+    const l = chinaEmLine(d, em); line.textContent = l ? `: ${l}` : '';
+  }
   async function load() {
+    emerging().catch(e => console.warn('emerging markets', e));
     const [w, f, m] = await Promise.all([on('panel.world.monitor') ? getJson('/api/world-monitor') : null, on('panel.world.fxperf') || on('panel.world.fxmatrix') ? getJson('/api/fx-performance') : null,
       on('panel.world.movedwhy') ? movedGet() : null]);
     if (w) { mon = w; regions(); setTimeout(regions, 4000); }

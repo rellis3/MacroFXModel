@@ -46,8 +46,8 @@ test('card header status chips wrap on a phone and the header row may shrink', (
   assert.match(rule(html, '.card'), /min-width:\s*0/);
 });
 
-test('the Overview Emerging-markets table sits in a scroll box', () => {
-  const i = html.indexOf('data-surface="panel.ov.em"'); assert.ok(i > 0, 'the EM card is on the Overview');
+test('the Emerging-markets table (on World) sits in a scroll box', () => {
+  const i = html.indexOf('function emCardHtml(em)'); assert.ok(i > 0, 'the EM card is built for World');
   const card = html.slice(i, html.indexOf('USD/EM up (red)', i));
   assert.match(card, /<div class="scroll"><table>/);
   assert.match(card, /<\/table><\/div><p class="muted"[^>]*>$/);

@@ -150,6 +150,7 @@ import { farSay, boardNow } from './howFar.js';
 import './chinaEmView.js';   // the China and emerging markets card under the Overview's EM gauges (sets globalThis.chinaEmHtml)
 import { creditWords, creditTail } from '../creditWords.js';
 import { glowLine as bvGlowLine } from './boardViz.js';
+import './homeMoves.js'; import './growthInflation.js';   // what each release did to its own currency (Calendar); US growth and inflation on one card (Macro, Economy)
 import { plumbingChainHtml, PLUMBING_CSS, headlineWordsHtml } from './plumbingView.js';   // Macro > Credit: the five-step plumbing read (2026-12-18)   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 import { chgTitle, chgDetail, mergeLeans } from './changeWords.js'; import { leansOn, withoutLeans } from './leansOff.js';
 
@@ -213,7 +214,7 @@ ${memFold({ id: 'chain.globalread', title: 'Global Read', preview: 'every engine
 ${memFold({ id: 'chain.dayread', title: 'Day Read', preview: 'expected day size per market · it failed its forward tests, so the size of day is the one on Today', body: `<div class="card" id="tt-day">${loading('the Day Read')}</div>` })}
 ${memFold({ id: 'chain.precedent', title: 'Precedent', preview: 'what followed days like today, 20 sessions on', body: `<div class="card" id="tt-prec">${loading('the precedent study')}</div>` })}
 ${memFold({ id: 'chain.timeline', title: 'Timeline', preview: '20 sessions back, 20 ahead', body: `<div id="tt-tl">${loading('the timeline')}</div>` })}
-${memFold({ id: 'chain.week', title: 'The week ahead', preview: 'what is due, with estimates, is on the Overview · here: how the last prints of each release landed', attrs: 'style="margin-top:14px"', body: `<div class="card" id="tt-week">${loading('the calendar')}</div>` })}
+<p class="tt-note" style="margin:14px 2px 0">The week ahead, with how the last prints landed, is on Today: <button type="button" class="btn" data-week-go>What is due \u203a</button></p>
 ${ownerOnly(`<p class="tt-note">The 20-day Market Outlook and the per-currency drill are on ${ownerLink('today.html', 'the older Today page')}; the per-pair drill is on the Pair tab here.</p>`)}`;
     if (!root.dataset.wired) {   // the tab can be rebuilt (the time machine moving): its listeners are attached once
       root.dataset.wired = '1';
@@ -227,7 +228,6 @@ ${ownerOnly(`<p class="tt-note">The 20-day Market Outlook and the per-currency d
     J('/api/chain-stats').then(cs => { T.chain.stats = cs; drawChain(); });   // context, not a signal: per-link correlation, lead/lag, divergence
     J('/api/desk-watch').then(w => { drawWatch(w); drawTimeline(); drawChain(); });
     J('/api/macro-regime-fx').then(drawPrec);
-    Promise.all([J('/api/econ-surprise'), ready()]).then(([es]) => drawWeek(es));
     ready().then(drawTimeline);
   }
   if (T.chain.win === 'live') startLive();
@@ -559,24 +559,6 @@ function drawTimeline() {
 <div class="col ahead"><h4>Days 8 to 28</h4>${evLines(evIn(7, 28))}<div class="muted" style="margin-top:6px">Tested here: quiet stretches stay quiet and wild ones stay wild, more often than not.</div></div></div>
 <p class="tt-note">The left is measured (moves, watch fires); the right is the calendar, London time. Moves on the left run between the dates printed over each column, so they can differ from the map's 5D and 20D chips, which count each series' own last prints. Nothing here predicts direction.</p>`;
 }
-function drawWeek(es) {
-  const box = el('tt-week'); if (!box) return;
-  const now = Date.now(), hist = es?.series ?? {}, C = new Set(['US', 'EU', 'DE', 'GB', 'JP', 'CH', 'AU', 'CA', 'NZ', 'CN']);
-  // one copy per release; a forward row counts only with ForexFactory's own rating (chainBoard.weekAheadRows)
-  const wk = CB.weekAheadRows(D.nx ?? D.ev ?? [], [], { now, days: 9, countries: C });
-  // 2026-12-30: rows dated today were dropped here and the card said "No high-impact release left this week" with the Fed minutes due at 19:00 the same evening.
-  // weekAheadRows keeps only what is still to come, so every row it returns belongs on the card; today's sit first under "Today".
-  const rows = wk.rows, ldn = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), today = ldn(now);
-  const droppedNote = '';
-  if (!rows.length) { box.innerHTML = `<div class="muted">No high-impact release on the calendar in the next nine days.${h(droppedNote)}</div>`; drawTimeline(); return; }
-  const byDay = {}; for (const e of rows) (byDay[ldn(e.ms) === today ? `Today, ${dayName(e.ms)}` : dayName(e.ms)] ??= []).push(e);
-  const past = e => { const p = hist[`${String(e.country).toUpperCase()}|${String(e.event0 ?? e.event).trim().toLowerCase()}`] ?? []; if (!p.length) return e.estimate ? '<span class="muted" style="font-size:11px" title="This card reads the store of past prints against consensus, and it holds none for this release.">' + (e.prev ? `last ${h(e.prev)}; its earlier beats and misses are on the Calendar tab` : 'its past beats and misses are on the Calendar tab') + '</span>' : '<span class="muted" style="font-size:11px" title="This card reads the store of past prints against consensus, and a release with no number (minutes, a speech) has none. What the market did after its past issues is on the Calendar tab.">no number to beat or miss; past moves are on the Calendar tab</span>';
-    return `<span class="mono" title="${h(p.map(x => `${String(x.time ?? '').slice(0, 10)}: ${x.actual} vs ${x.estimate ?? '—'}`).join(' · '))}">${p.slice(0, 6).map(x => (x.beat === 'above' ? '<b class="up">▲</b>' : x.beat === 'below' ? '<b class="dn">▼</b>' : '<span class="muted">=</span>')).join(' ')}</span>`; };
-  box.innerHTML = Object.entries(byDay).map(([d, es2]) => `<div class="lbl" style="margin:10px 0 2px">${h(d)}</div>${es2.map(e => `<div class="tt-row"><span class="mono" style="min-width:44px">${h(hm(e.ms))}</span><b style="min-width:26px">${h(e.country)}</b><span style="flex:1;min-width:140px">${h(e.event)}${e.estimate ? ` <span class="muted">est ${h(e.estimate)}</span>` : ''}</span>${past(e)}</div>`).join('')}`).join('')
-    + `<p class="tt-note">▲ above forecast · ▼ below · = in line, newest first. A run of beats or misses is the context that makes the next one readable; it is not a forecast of it.${h(droppedNote)}</p>`;
-  drawTimeline();
-}
-
 // ═════════════════════════════════════════════ PAIR TAB ═════════════════════════════════════════════
 const CHAIN_NODE_OF = { EURUSD: 'eurusd', GBPUSD: 'gbpusd', USDJPY: 'usdjpy', AUDUSD: 'audusd', USDCAD: 'usdcad', GOLD: 'gold', NQ: 'nq', SPX500: 'spx', BTCUSD: 'btc', COPPER: 'copper', WTI: 'oil' };
 function pairList() {
@@ -751,6 +733,7 @@ const callChipHtml = c => (c.call ? globalThis.callOfRecord?.callChip?.(c) ?? ''
 // visible one stayed on "Loading rates…" for ever (found by the second walk, 2026-12-28, after the Pair page gained its own rates and options cards). The tab being
 // drawn takes the ids: any left in the other tab are released first.
 const releaseCardIds = other => el(other)?.querySelectorAll('[id^="tt-p-"]').forEach(x => x.removeAttribute('id'));
+const insightCss = () => { if (!document.getElementById('inCss')) { const l = document.createElement('link'); l.id = 'inCss'; l.rel = 'stylesheet'; l.href = 'js/terminal/insight.css'; document.head.appendChild(l); } };
 async function renderPair() {
   const root = el('pair'); if (!root) return;
   await ready();
@@ -763,7 +746,7 @@ async function renderPair() {
   // the picker's shortcuts: the kept bias system's strongest calls (validated rules first, then by its score); there is no size to order by
   const top = (globalThis.callOfRecord?.rankCards(D.cards ?? {}) ?? []).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0).slice(0, 8);
   T.pairChart?.destroy?.(); T.pairChart = null;
-  try { T.pairEngine?.destroy?.(); } catch { /* it had already gone */ } T.pairEngine = null; if (T.pairPrinted?.n !== n) T.pairPrinted = null;
+  try { T.pairEngine?.destroy?.(); } catch { /* it had already gone */ } T.pairEngine = null; for (const k of ['pairRiver', 'pairGold']) { try { T[k]?.destroy?.(); } catch { /* gone already */ } T[k] = null; } if (T.pairPrinted?.n !== n) T.pairPrinted = null;
   root.innerHTML = `<div class="pl-pick">${pickHtml(list, n, top)}${favEnabled() && FAV.count ? FAVV.toolsHtml(FAV) : ''}</div>
 <div data-lv-pstrip="${h(n)}"></div>
 <div class="card glow"><div class="pl-head"><h2>${h(nice(n))}</h2><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span><span data-pp-linked></span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}</div><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
@@ -771,12 +754,12 @@ async function renderPair() {
 ${legs?.length === 2 && legs.every(c => /^(USD|EUR|GBP|JPY|CAD|AUD|NZD|CHF)$/.test(c)) ? `<div class="sfc" data-surface="panel.pair.economy"><div data-pair-economy="${h(n)}"><p class="muted" style="margin:12px 0 0">The two economies side by side: still loading…</p></div></div>` : ''}
 <div data-pl-lead="${h(n)}"></div>
 <div class="pp-stage"><div class="pp-col"><div class="sfc" data-surface="panel.pair.sheet"><div class="ms" data-ms-sheet="${h(n)}"><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div>
+${globalThis.deskSurfaceOn?.('tab.river') === false ? '' : `<div class="sfc" data-surface="tab.river"><div class="rvp" style="margin:16px 0 14px"><span class="lbl">The day's path, against days like it</span><div data-pp-river></div><p class="tt-note" style="margin:6px 0 0"><a href="#river" data-pp-go="river">Your own levels, an example day and how well this has done: the River ›</a></p></div></div>`}
 ${memFold({ id: 'pair.odds', title: 'What usually happens from here, and days like today', preview: 'past odds: how far, never which way', attrs: 'style="margin-top:12px"', body: `<div class="sfc" data-surface="panel.pair.fromhere"><div data-from-here="${h(n)}"><p class="muted" style="margin:12px 0 0">Gathering what usually happens from here…</p></div></div>
 <div class="sfc" data-surface="panel.pair.dayslike"><div data-days-like="${h(n)}"><p class="muted" style="margin:12px 0 0">Counting the days that began like today…</p></div></div>` })}</div>
 <div class="pp-col"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p><p data-linerec="${h(n)}"></p>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
 <div class="pl-row" data-pl-row></div>
-${globalThis.deskSurfaceOn?.('tab.river') === false ? '' : `<p class="tt-note" style="margin:8px 0 0"><a href="#river" data-pp-go="river">How far days like this one went from 07:00: the River ›</a></p>`}
 ${memFold({ id: 'pair.events', title: 'Due and just printed', body: `${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}<div data-pl-events></div><div class="sfc" data-surface="panel.pair.surprises"><div id="tt-p-sp" style="margin-top:10px" hidden></div></div><p class="tt-note" style="margin:8px 0 0"><a href="#cal" data-pp-go="cal">The whole calendar ›</a></p>`, attrs: 'style="margin-top:12px"' })}
 ${memFold({ id: 'pair.sotoday', title: 'Today in one line', preview: leansOn() ? 'the lean, the range used, the next levels and the next release, as chips' : 'the range used, the next levels and the next release, as chips', cls: 'mf-small', body: '<div data-pp-plan></div>' })}
 ${memFold({ id: 'pair.engine', title: 'Level engine', preview: `the chance of any price on ${h(nice(n))} today or this week, and which of two prices comes first · how far, never which way`, cls: 'mf-small', body: '<div class="sfc" data-surface="panel.insight.reach"><div class="in-panel" data-pp-engine><p class="muted" style="margin:0">Opening the Level engine…</p></div></div>' })}
@@ -784,6 +767,7 @@ ${memFold({ id: 'pair.headline', title: 'Latest headline', preview: 'what the ne
 ${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'which forecast lines these are, and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and today's forecast lines, each tagged with its date. They are the QLIKE lines: the open, and how far the day's high and low usually reach from it (p50, p75, p90), each line from the method that scored best for that line. They are hung on the 00:00 London open and held all day, and they are the same prices as the Morning sheet beside the chart and the Chart tab. A market the QLIKE lines do not cover keeps the desk card's own lines, and the note under the chart says so${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}
 ${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div></div>
 ${PP.handoffHtml(PP.handoffs({ inst: n, name: nice(n), legs: legs ?? [] }))}</div>
+${n === 'GOLD' ? '<div class="sfc" data-surface="panel.insight.gold"><div class="card" style="margin-top:14px" id="pp-gold"><div class="ch"><span class="lbl">Gold against the dollar and real yields</span><span class="r muted">daily closes</span></div><div class="in-panel" data-pp-gold></div></div></div>' : ''}
 ${deep ? `<div class="tt-own" style="margin-top:14px">${PAIR_LEAD.map(k => memFold({ id: `pair.sum.${k}`, title: k === 'rates' ? 'Rates and the rate gap' : 'Options, positioning and lines', preview: k === 'rates' ? 'what is priced on each side and the 2-year gap against price; the same card is in the Deep dive' : 'where the option book sits; a lens on positioning, never a signal; the same card is in the Deep dive and on Options', body: deepCardsHtml([k]) + (k === 'opt' ? '<div data-volsay></div>' : '') })).join('')}</div>` : ''}${c ? pairDrivesFold(n) : ''}
 ${memFold({ id: 'pair.deepread', title: 'Deep read · Desk version', preview: 'a written read of this market on request; each press is a paid call of about a cent', body: AAV.boxHtml(n) })}
 ${deep ? memFold({ id: 'pair.more', title: `More on ${h(nice(n))}`, preview: 'the Deep dive sections, Chart, River and Options on this market', body: deepLinksHtml(n) + (favEnabled() && !FAV.count ? `<div class="card" style="margin-top:10px">${FAVV.toolsHtml(FAV)}</div>` : '') }) : `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_ORDER)}</div>`}`;
@@ -799,11 +783,15 @@ ${deep ? memFold({ id: 'pair.more', title: `More on ${h(nice(n))}`, preview: 'th
   // the hand-offs (why, evidence, due, were the lines right) and the linked-market chip (approved change 5: the header says which market is linked)
   root.querySelectorAll('[data-pp-go]').forEach(b => (b.onclick = e => { e.preventDefault(); pairGo(n, b.dataset.ppGo); }));
   root.querySelector('.pl-head').addEventListener('click', e => { if (!e.target.closest?.('[data-pp-link]')) return; const s = globalThis.deskSelection; if (!s) return; const on = !s.linked(); s.setLinked(on, 'ui'); if (on) s.set({ inst: n }, 'ui'); paintPairLinked(root, n); });
+  // the day's path (js/terminal/riverPair.js) under the range figures, and gold's own board (from Insight), both since 2 Jan 2027
+  const riverHost = root.querySelector('[data-pp-river]'); if (riverHost) import('./riverPair.js').then(m => { if (mine() && riverHost.isConnected) T.pairRiver = m.mountPairRiver(riverHost, { inst: n, getJson }); }).catch(e => { riverHost.innerHTML = `<p class="muted">The day's path did not load (${h(e?.message ?? e)}).</p>`; });
+  const goldHost = root.querySelector('[data-pp-gold]'); if (goldHost) { insightCss(); Promise.all([import('./goldView.js'), import('./insightData.js')]).then(([g, d]) => { if (!mine() || !goldHost.isConnected) return; T.pairGold = g.mountGold(goldHost, { fetchJson: getJson, getBundle: () => d.getBundle({ fetchJson: getJson }) });
+    if (window.deskGoldWant) { window.deskGoldWant = null; setTimeout(() => el('pp-gold')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 900); } }).catch(e => { goldHost.innerHTML = `<p class="muted">The gold board did not load (${h(e?.message ?? e)}).</p>`; }); }
   // the Level engine (moved here from Insight, 2026-12-30): mounted on this market the first time its fold is open
   const engineFold = root.querySelector('[data-mf="pair.engine"]');
   const mountEngine = () => {
     const host = root.querySelector('[data-pp-engine]'); if (!host || host.dataset.on || !engineFold?.open) return; host.dataset.on = '1';
-    if (!document.getElementById('inCss')) { const l = document.createElement('link'); l.id = 'inCss'; l.rel = 'stylesheet'; l.href = 'js/terminal/insight.css'; document.head.appendChild(l); }
+    insightCss();
     window.deskLevelWant = { ...(window.deskLevelWant ?? {}), inst: n };
     import('./levelEngineView.js').then(m => { if (!mine() || !host.isConnected) return; T.pairEngine = m.mountLevelEngine(host, { win: window, fetchJson: getJson });
       // a market the engine holds no forecast for opens on another one: say so, never leave another market's chances under this page's name

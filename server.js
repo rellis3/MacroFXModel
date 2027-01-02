@@ -314,7 +314,7 @@ import { normaliseTrades as _sxNormalise, tearsheet as _sxTearsheet, toolkitCsv 
 import { selectPairs as _psSelect } from './js/pairSelector.js';   // §9ae
 import { worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay, lastGood as _wrLastGood, bisSeries as _wrSeries, WORLD_RATES_BULK_URL as _WR_BULK, WORLD_RATES_KV as _WR_KV } from './js/worldRates.js';   // §9af
 import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
-import { buildChinaEm as _cemBuild, OECD_FILES as _CEM_OECD, FRED_SPREADS as _CEM_FRED, BIS_CPI_BULK_URL as _CEM_BIS_CPI, bisCpiSeries as _cemBisCpi } from './js/chinaEm.js';
+import { buildChinaEm as _cemBuild, OECD_FILES as _CEM_OECD, FRED_SPREADS as _CEM_FRED, BIS_CPI_BULK_URL as _CEM_BIS_CPI, bisCpiSeries as _cemBisCpi, CHINABOND_URL as _CEM_CGB, chinaBondYields as _cemCgb } from './js/chinaEm.js';
 import { yieldBoard as _mbYields, fxOver as _mbFxOver, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
 import { updateHist as _osHist, skewBoard as _osBoard } from './js/optionsSkew.js';
@@ -9275,12 +9275,13 @@ async function _buildChinaEm() {
   const errors = {}, q = 'startPeriod=2015-01&dimensionAtObservation=AllDimensions&format=csvfile', o = { timeoutMs: 90_000, headers: { 'User-Agent': 'stats-reader/1.0' }, maxAgeMs: 30 * 60e3 };
   const get = async (name, fn) => { try { return await fn(); } catch (e) { errors[name] = String(e.message).slice(0, 200); return null; } };
   const own = async path => { const r = await _dpFetchFeed({ path, timeoutMs: 60_000 }); if (!r.json?.ok) throw new Error(r.error ?? r.json?.error ?? 'no answer'); return r.json; };
-  const [keiCsv, cpiCsv, corp, hy, wr, em, bisCpi] = await Promise.all([
+  const [keiCsv, cpiCsv, corp, hy, wr, em, bisCpi, cgb] = await Promise.all([
     get('OECD key indicators', () => _osFetch(_osUrls.oecd(_CEM_OECD.kei, q), o)), get('OECD prices', () => _osFetch(_osUrls.oecd(_CEM_OECD.cpi, q), o)),
     get('EM corporate spread', () => _fredCsv(_CEM_FRED.corp.id)), get('EM high-yield spread', () => _fredCsv(_CEM_FRED.hy.id)),
     get('policy rates', () => own('world-rates')), get('EM currencies', () => own('em-gauges')),
-    get('BIS consumer prices', async () => _cemBisCpi(_zipReadEntry(await _osFetch(_CEM_BIS_CPI, { as: 'buffer', timeoutMs: 90_000, label: 'BIS bulk HTTP' }), /\.csv$/i).data.toString('utf8')))]);
-  return { ..._cemBuild({ keiCsv, cpiCsv, bisCpi, corp, hy, wr, em, errors, now: Date.now() }), generatedAt: new Date().toISOString() };
+    get('BIS consumer prices', async () => _cemBisCpi(_zipReadEntry(await _osFetch(_CEM_BIS_CPI, { as: 'buffer', timeoutMs: 90_000, label: 'BIS bulk HTTP' }), /\.csv$/i).data.toString('utf8'))),
+    get('ChinaBond yields', async () => { const y = _cemCgb(await _osFetch(_CEM_CGB, { timeoutMs: 30_000, label: 'HTTP' })); if (!y) throw new Error('the table was not on the page'); return y; })]);
+  return { ..._cemBuild({ keiCsv, cpiCsv, bisCpi, corp, hy, wr, em, cgb, errors, now: Date.now() }), generatedAt: new Date().toISOString() };
 }
 app.get('/api/china-em', async (req, res) => {
   try {

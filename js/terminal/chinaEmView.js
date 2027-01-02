@@ -23,7 +23,7 @@ export function chinaEmHtml(d) {
     glowLine(x.spark, { w: 220, h: 46, tone, label: `${label}, three years, monthly`, unit: unit === '%' ? '%' : '' })) : none(label, 'the OECD file did not answer'));
   const china = [
     c.policy ? tile('Policy rate', `${c.policy.rate.toFixed(2)}%`, `${esc(c.policy.cycle ?? '')}${fin(c.policy.change12m) ? ` \u00b7 ${sg(c.policy.change12m, 2)} in a year` : ''} \u00b7 ${esc(day(c.policy.date))}`) : none('Policy rate', 'the policy-rate board did not answer'),
-    monthly(c.y10, '10-year yield', '%', 2, 'monthly average', 'var(--gold)'),
+    c.cgb ? tile('10-year yield', `${c.cgb.y10.value.toFixed(2)}%`, `${fin(c.cgb.y10.bp) ? `${sg(c.cgb.y10.bp / 100, 2)} on the day` : ''}${fin(c.cgb.y10.bp1y) ? ` \u00b7 ${sg(c.cgb.y10.bp1y / 100, 2)} in a year` : ''}${c.cgb.y2 ? ` \u00b7 2-year ${c.cgb.y2.value.toFixed(2)}%` : ''} \u00b7 ${esc(day(c.cgb.date))}`, c.y10 ? glowLine(c.y10.spark, { w: 220, h: 46, tone: 'var(--gold)', label: '10-year yield, three years, monthly', unit: '%' }) : '') : monthly(c.y10, '10-year yield', '%', 2, 'monthly average', 'var(--gold)'),
     monthly(c.cpi, 'Inflation, y/y', '%', 1, '', 'var(--pur2)'),
     monthly(c.exports, 'Exports, y/y', '%', 1, '', 'var(--blue)'),
     monthly(c.confidence, 'Business confidence', '', 1, 'a balance, not a PMI', 'var(--pur2)'),
@@ -40,4 +40,9 @@ ${rows ? `<div class="bv-cap">Emerging-market central banks</div><div class="scr
 <p class="muted" style="font-size:12px;margin:8px 0 0">${esc(d.note ?? '')}${errs.length ? ` Did not answer: ${esc(errs.join(', '))}.` : ''}</p></div>`;
 }
 
+/** The closed line on World: China's yield, and the year's extra yield on emerging-market debt. */
+export function chinaEmLine(d, em = null) {
+  const c = d?.ok ? d.china ?? {} : {}, y = c.cgb?.y10?.value ?? c.y10?.value, k = d?.em?.credit?.corp, w = em?.ok ? em.stress?.level : null;
+  return [fin(y) ? `China\u2019s 10-year yield ${y.toFixed(2)}%` : '', c.policy ? `its policy rate ${c.policy.rate.toFixed(2)}%` : '', fin(k?.bp) ? `emerging-market companies pay ${(k.bp / 100).toFixed(2)}% more than the US government` : '', w ? `the peso and rand gauge reads ${w}` : ''].filter(Boolean).join(' \u00b7 ');
+}
 if (typeof globalThis !== 'undefined') globalThis.chinaEmHtml = chinaEmHtml;

@@ -217,3 +217,16 @@ p.in-cap { font-size: 11.5px; color: var(--tx2); }
 .in-link[aria-selected="true"] { border: 0; box-shadow: none; }
 .in-fold { margin: 10px 0; }
 .in-fold > .in-panel { margin-top: 10px; }
+/* gold's answer: what it did beside what the dollar and real yields usually give */
+.in-gsay { margin: 4px 0 12px; font-size: 15.5px; line-height: 1.5; }
+.in-gvr { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 62px; gap: 12px; align-items: center; padding: 4px 0; font-size: 13.5px; }
+.in-gvr b { font-family: var(--mono); text-align: right; }
+.in-gvb { position: relative; height: 22px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.in-gvb u { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--tx3); }
+.in-gvb i { position: absolute; top: 5px; height: 12px; border-radius: 2px; }
+.in-gton thead .muted { font: inherit; letter-spacing: 0; text-transform: none; }
+@media (max-width: 700px) { .in-gton th, .in-gton td { padding: 6px 4px; } .in-gton thead th { letter-spacing: 0; text-transform: none; } }
+.in-gvb i.g { background: var(--gold); }
+.in-gvb i.e { background: var(--blue); }
+.in-gvb em { position: absolute; top: 0; bottom: 0; background: rgba(var(--txrgb), .12); }
+@media (max-width: 700px) { .in-gvr { grid-template-columns: minmax(0, 1fr) 62px; } .in-gvr > span { grid-column: 1 / -1; } }

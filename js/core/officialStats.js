@@ -22,6 +22,8 @@ export const HOSTS = ['www.mof.go.jp', 'api.statistiken.bundesbank.de', 'www.ban
   'www.abs.gov.au',
   // 2026-12-28: Japan's official statistics portal (the owner's application ID, env ESTAT_APP_ID; js/core/nationalStats.js)
   'api.e-stat.go.jp',
+  // 2027-01-02: China's government bond yields, the central depository's daily page (js/chinaEm.js)
+  'yield.chinabond.com.cn',
   // 2026-12-23: the offices' release schedules (js/core/officialCalendar.js)
   'www.stats.govt.nz', 'www.stat.go.jp', 'www.esri.cao.go.jp', 'api.beta.ons.gov.uk', 'apps.bea.gov'];
 

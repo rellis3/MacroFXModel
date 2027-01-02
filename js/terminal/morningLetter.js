@@ -2,6 +2,7 @@
 // due, what would change it). Two blocks: WHO IS POSITIONED WHERE (core cot) and WHAT IS DUE (core event-calendar) set beside what each release would change (js/core/storyChange.js, as
 // js/terminal/storyChangeCard.js prints it). Pure: no DOM, no fetch, nothing worked out beyond picking and wording. Tested in morningLetter.test.mjs.
 import { esc, NAME } from './worldStoryCore.js';
+import { stripHtml, marksHtml, CSS as PPR_CSS } from './pastPrints.js';
 import { byEvent, sidesOf, sideText, whenOf } from './storyChangeCard.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), DAY = 864e5, HI = 90, LO = 10;
@@ -35,7 +36,10 @@ export function due(cal, ahead, now, days = 8, max = 7) {
   for (const r of cal ?? []) if (r?.tier === 1 && fin(r.ms) && r.ms > now && r.ms < now + days * DAY && r.kind !== 'holiday') { const k = `${r.ccy}|${r.ms}`, h = by.get(k); if (h) { h.names.push(r.event); h.figs.push(r); } else by.set(k, { ms: r.ms, ccy: r.ccy, names: [r.event], figs: [r], sure: r.certainty !== 'expected', e: ev.find(x => x.ccy === r.ccy && x.ms === r.ms) ?? null }); }
   for (const e of ev) if (e.ms > now && !by.has(`${e.ccy}|${e.ms}`)) by.set(`${e.ccy}|${e.ms}`, { ms: e.ms, ccy: e.ccy, names: [e.name], figs: [], sure: e.sure, e });
   for (const r of by.values()) { r.names.sort((a, b) => rank(a) - rank(b)); r.figs.sort((a, b) => rank(a.event) - rank(b.event)); }   // US payrolls day was listed as "Unemployment Rate" alone
-  const all = [...by.values()].sort((a, b) => a.ms - b.ms); return { rows: all.slice(0, max), more: Math.max(0, all.length - max) };
+  const all = [...by.values()].sort((a, b) => a.ms - b.ms); const rows = all.slice(0, max);
+  // the week's biggest US release always has its row: with eight releases before it, the jobs report fell off the end (2 Jan 2027)
+  const big = all.filter(r => r.ccy === 'USD' && rank(r.names[0]) < 4).sort((a, b) => rank(a.names[0]) - rank(b.names[0]) || a.ms - b.ms)[0]; if (big && !rows.includes(big)) rows[rows.length - 1] = big;
+  return { rows, more: Math.max(0, all.length - max) };
 }
 /** What is expected, what it was last time, and what a beat usually does: the half of a release a reader needs before it comes out. The usual effect is the textbook's, and is said as that. */
 const JOBS = /payroll|non-?farm/i, SHORT = [[/non-?farm|payrolls/i, 'New jobs (payrolls)'], [/average hourly earnings/i, 'Pay growth, month'], [/unemployment rate/i, 'Unemployment'], [/employment change/i, 'New jobs']], short = n => SHORT.find(([rx]) => rx.test(n))?.[1] ?? n, KNOWN = v => v != null && String(v).trim() !== '';
@@ -47,17 +51,20 @@ export function usualSay(ccy, f) {
 export const figsSay = figs => (figs ?? []).filter(f => KNOWN(f.estimate) || KNOWN(f.prev)).slice(0, 3).map(f => `${short(f.event)}: ${KNOWN(f.estimate) ? `<b>${esc(f.estimate)}</b> expected` : 'no estimate held yet'}${KNOWN(f.prev) ? `, last ${esc(f.prev)}` : ''}`);
 /** Releases of one country that would change the same pairs the same way share a row, under the first of them. */
 const oneRow = rows => { const by = new Map(), out = []; for (const r of rows) { const last = out.at(-1), k = r.e && `${r.ccy}|${sidesOf(r.e).join()}|${sideText(r.e.good, r.e.firm?.good)}|${sideText(r.e.bad, r.e.firm?.bad)}`; if (k && by.has(k) && by.get(k) === last) by.get(k).also.push(r); else { const x = { ...r, also: [] }; if (k) by.set(k, x); out.push(x); } } return out; };
-export function dueHtml(cal, env, now = Date.now()) {
+/** The releases "What is due" asks past prints for: the first figure of each row. */
+export const pastWanted = (cal, env, now = Date.now()) => (Array.isArray(cal) ? due(cal, env?.ok ? env.data?.ahead : null, now).rows.map(r => r.figs[0]).filter(f => f?.country && f.event && !/speaks|speech|minutes|conference/i.test(f.event)).map(f => ({ country: f.country, event: f.event })) : []);
+/** past(country, event) -> /api/release-history's answer for it, or null (js/terminal/pastPrints.js). */
+export function dueHtml(cal, env, now = Date.now(), past = null) {
   if (!Array.isArray(cal)) return ''; const { rows, more } = due(cal, env?.ok ? env.data?.ahead : null, now);
   // the week's biggest release is named before the list, which runs in date order
-  const big = rows.filter(r => r.ccy === 'USD' && rank(r.names[0]) < 4).sort((a, b) => rank(a.names[0]) - rank(b.names[0]) || a.ms - b.ms)[0], fig = r => { const fs = figsSay(r.figs), u = usualSay(r.ccy, r.figs?.[0]); return fs.length || u ? `<div class="mlt-d">${fs.length ? `<span>${fs.join(' · ')}</span>` : ''}${u ? `<small>${esc(u)}</small>` : ''}</div>` : ''; };
-  const lead = big ? `<p class="mlt-p"><b>The big one: ${JOBS.test(big.names[0]) ? 'the US jobs report' : `US ${esc(big.names[0])}`}, ${esc(whenOf(big.ms))}.</b>${figsSay(big.figs)[0] ? ` ${figsSay(big.figs)[0].replace(/^New jobs \(payrolls\)/, 'New jobs')}.` : ''}</p>` : '';
+  const big = rows.filter(r => r.ccy === 'USD' && rank(r.names[0]) < 4).sort((a, b) => rank(a.names[0]) - rank(b.names[0]) || a.ms - b.ms)[0], fig = r => { const fs = figsSay(r.figs), u = usualSay(r.ccy, r.figs?.[0]); const f0 = r.figs?.[0], mk = f0 && r !== big ? marksHtml(past?.(f0.country, f0.event)) : ''; return fs.length || u || mk ? `<div class="mlt-d">${fs.length ? `<span>${fs.join(' · ')}</span>` : ''}${u ? `<small>${esc(u)}</small>` : ''}${mk}</div>` : ''; };
+  const lead = big ? `<p class="mlt-p"><b>The big one: ${JOBS.test(big.names[0]) ? 'the US jobs report' : `US ${esc(big.names[0])}`}, ${esc(whenOf(big.ms))}.</b>${figsSay(big.figs)[0] ? ` ${figsSay(big.figs)[0].replace(/^New jobs \(payrolls\)/, 'New jobs')}.` : ''}</p>${big.figs[0] ? stripHtml(past?.(big.figs[0].country, big.figs[0].event), JOBS.test(big.names[0]) ? 'New jobs, the last six reports' : 'The last six') : ''}` : '';
   const row = r => { const [g, b] = r.e ? sidesOf(r.e) : [], nm = JOBS.test(r.names[0]) ? 'US jobs report' : r.e?.name ?? `${r.ccy} ${r.names[0]}`; return `<div class="stc-r"><div class="stc-w"><b>${esc(nm)}</b><small>${esc(whenOf(r.ms))}${r.sure ? '' : ' (expected date)'}</small>${(r.also ?? []).map(x => `<b>${esc(x.e.name)}</b><small>${esc(whenOf(x.ms))}${x.sure ? '' : ' (expected date)'}</small>`).join('')}</div>${r.e ? `<div><span class="stc-k">${esc(g)}</span>${sideText(r.e.good, r.e.firm?.good)}</div><div><span class="stc-k">${esc(b)}</span>${sideText(r.e.bad, r.e.firm?.bad)}</div>${fig(r)}` : fig(r) + (env ? '<div class="mlt-w muted">Would not turn any pair on its own.</div>' : '')}</div>`; };
-  return `<div class="card fxm stc"><div class="fxm-h"><span class="lbl">${env ? 'What is due, and what would change the story' : 'What is due'}</span><span class="r muted">next 8 days, London time</span></div>
-${lead}${oneRow(rows).map(row).join('') || '<p class="muted">No big release is due in the next 8 days.</p>'}${more ? `<p class="muted fxm-foot">And ${more} more after these, on the Calendar.</p>` : ''}
+  return `<div class="card fxm stc" data-due style="scroll-margin-top:${typeof innerWidth === 'number' && innerWidth < 700 ? 250 : 170}px"><div class="fxm-h"><span class="lbl">${env ? 'What is due, and what would change the story' : 'What is due'}</span><span class="r muted">next 8 days, London time</span></div>
+${lead}${oneRow(rows).map(row).join('') || '<p class="muted">No big release is due in the next 8 days.</p>'}${more ? `<p class="muted fxm-foot">And ${more} more, on the Calendar.</p>` : ''}
 ${!env ? '<p class="muted fxm-foot">How much each one usually moves its currency is on the Calendar.</p>' : `<details class="tdy-n" data-keep="due"><summary>How to read this</summary><p class="muted fxm-foot">The macro lean above, asked again with one fact changed: a clear surprise in that release. It says what the facts would then say, not what the release will be or where price would go.</p></details>`}</div>`;
 }
-export const CSS = `
+export const CSS = `${PPR_CSS}
 .mlt { margin-bottom: 14px; } .fxm + .mlt { margin-top: 14px; } .mlt-p { margin: 10px 0 12px; font-size: 15px; line-height: 1.55; color: var(--tx2); } .mlt-p b { color: var(--tx); } .mlt-w { grid-column: 2 / -1; }
 .mlt-bs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 18px; } .mlt-b b { display: block; font-size: 12.5px; font-weight: 600; color: var(--tx); } .mlt-b small { font-size: 11px; color: var(--tx3); }
 .mlt-b i { position: relative; display: block; height: 6px; margin: 6px 0 4px; border-radius: 3px; background: var(--line2); } .mlt-b u { position: absolute; top: -3px; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px; background: var(--tx2); } .mlt-b u.up { background: var(--up); } .mlt-b u.dn { background: var(--dn); }

@@ -6,7 +6,7 @@
  *   EM         policy rates and where each bank is in its cycle (BIS), inflation where the OECD holds it, and the two ICE BofA emerging-market credit
  *              spreads on FRED (corporate, and high yield)
  * WHAT IT IS NOT. Not the NBS or Caixin PMI: those are licensed and no free feed carries them; the OECD's business-confidence balance for China is shown under its
- * own name. China's 10-year is the OECD's monthly average, a month or two old, not a daily close. No release-against-consensus: the calendars hold no Chinese
+ * own name. China's yields are the central depository's daily figures (ChinaBond, 2027-01-02); the OECD's monthly average stands in when that page does not answer. No release-against-consensus: the calendars hold no Chinese
  * releases. It describes. Nothing here is tested for direction, and nothing enters a score.
  *
  * Pure: no fetch, no clock (now passed in). Tested in js/chinaEm.test.mjs.
@@ -27,6 +27,15 @@ export function bisCpiSeries(csv, areas = EM_BANKS.map(b => b[0]), from = '2015-
   while (i < s.length) { let j = s.indexOf('\n', i); if (j < 0) j = s.length; if (s.startsWith('dataflow', i) && s.indexOf(',M: Monthly,', i) > 0) { const m = rx.exec(s.slice(i, j)); if (m && want.has(m[1]) && m[2] >= from && Number.isFinite(+m[3])) out[m[1]].push({ date: `${m[2]}-01`, value: +m[3] }); } i = j + 1; }
   for (const a of areas) out[a].sort((x, y) => (x.date < y.date ? -1 : 1));
   return out;
+}
+/** China's government bond yields, every weekday: the China Central Depository's (ChinaBond) own English page, one table of nine maturities. */
+export const CHINABOND_URL = 'https://yield.chinabond.com.cn/cbweb-czb-web/czb/moreInfo?locale=en_US&nameType=1';
+/** The page's text -> { date, y2, y10 }, each { value (%), bp (on the day), bp1y }, or null when the table is not as expected. A yield outside 0 to 10% is not believed. */
+export function chinaBondYields(html) {
+  const s = String(html ?? ''), i = s.indexOf('id="gjqxData"'); if (i < 0) return null;
+  const cells = [...s.slice(i).matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(m => m[1].trim()), date = cells.find(x => /^\d{4}-\d{2}-\d{2}$/.test(x)); if (!date || cells[2] !== 'Yield(%)' || !/^Daily Change/.test(cells[3])) return null;
+  const of = t => { const k = cells.indexOf(t), v = k < 0 ? [] : [1, 2, 4].map(j => parseFloat(cells[k + j])); return Number.isFinite(v[0]) && v[0] > 0 && v[0] < 10 ? { value: v[0], bp: Number.isFinite(v[1]) ? v[1] : null, bp1y: Number.isFinite(v[2]) ? v[2] : null } : null; };
+  const y10 = of('10Yr'); return y10 ? { date, y2: of('2Yr'), y10 } : null;
 }
 export const FRED_SPREADS = { corp: { id: 'BAMLEMCBPIOAS', label: 'EM corporate spread' }, hy: { id: 'BAMLEMHBHYCRPIOAS', label: 'EM high-yield spread' } };
 export const EM_BANKS = [['CN', 'China'], ['IN', 'India'], ['BR', 'Brazil'], ['MX', 'Mexico'], ['ZA', 'South Africa'], ['TR', 'Turkey']];
@@ -55,7 +64,7 @@ export function spreadRead(points, now) {
  * keiCsv / cpiCsv: the OECD files' text. corp / hy: [{ date, value }] daily, percent. wr: /api/world-rates. em: /api/em-gauges. errors: { source: message }.
  * A source that did not answer leaves its figures null and its name in `errors`; nothing is filled in.
  */
-export function buildChinaEm({ keiCsv = null, cpiCsv = null, bisCpi = null, corp = null, hy = null, wr = null, em = null, errors = {}, now = Date.now() } = {}) {
+export function buildChinaEm({ keiCsv = null, cpiCsv = null, bisCpi = null, corp = null, hy = null, wr = null, em = null, cgb = null, errors = {}, now = Date.now() } = {}) {
   const kei = (m, extra = {}) => (keiCsv ? safe(() => oecdSeries(keiCsv, { REF_AREA: 'CHN', FREQ: 'M', MEASURE: m, ...extra })) : []);
   const cpi = a => (cpiCsv ? safe(() => oecdSeries(cpiCsv, { REF_AREA: a, FREQ: 'M' })) : []);
   const bank = id => { const b = wr?.banks?.[id]; return b && fin(b.rate) ? { rate: b.rate, date: b.asOfDay ?? b.asOf ?? null, change3m: b.change3m ?? null, change12m: b.change12m ?? null, cycle: b.cycle ?? null, stale: !!b.stale } : null; };
@@ -66,7 +75,7 @@ export function buildChinaEm({ keiCsv = null, cpiCsv = null, bisCpi = null, corp
     cpi: latest(cpi('CHN'), now),
     exports: latest(kei('EX', { TRANSFORMATION: 'GY' }), now),
     confidence: latest(kei('BCICP'), now),
-    cnh,
+    cnh, cgb: cgb?.y10 ? cgb : null,
   };
   const emRows = EM_BANKS.filter(([id]) => id !== 'CN').map(([id, name]) => ({ id, name, policy: bank(id), cpi: latest(cpi(CPI_AREA[id]), now) }))
     // an inflation print the OECD stopped updating (Mexico 2024, South Africa and Turkey 2025) is not today's inflation: it is left out and named, and no real rate is drawn from it
@@ -74,9 +83,9 @@ export function buildChinaEm({ keiCsv = null, cpiCsv = null, bisCpi = null, corp
     .map(r => { if (r.cpi && !r.cpi.behind) return r; const b = latest(bisCpi?.[r.id], now); return b && !b.behind ? { ...r, cpi: { ...b, source: 'BIS' } } : r; })
     .map(r => (r.cpi?.behind ? { ...r, cpi: null, cpiEnded: r.cpi.date } : r)).map(r => ({ ...r, real: r.policy && r.cpi ? r2(r.policy.rate - r.cpi.value) : null }));
   const credit = { corp: spreadRead(corp, now), hy: spreadRead(hy, now) };
-  const held = [china.policy, china.y10, china.cpi, china.exports, china.confidence, china.cnh, credit.corp, credit.hy, ...emRows.map(r => r.policy)].filter(Boolean).length;
+  const held = [china.policy, china.cgb ?? china.y10, china.cpi, china.exports, china.confidence, china.cnh, credit.corp, credit.hy, ...emRows.map(r => r.policy)].filter(Boolean).length;
   const dates = [credit.corp?.date, credit.hy?.date, cnh?.date].filter(Boolean).sort();
   return { ok: held > 0, asOf: dates.at(-1) ?? null, china, em: { rows: emRows, credit }, held, errors,
-    sources: { policy: 'BIS central bank policy rates', chinaMonthly: 'OECD key economic indicators (monthly)', cpi: 'OECD consumer prices, y/y; BIS consumer prices where the OECD series has ended', credit: 'ICE BofA emerging-market option-adjusted spreads (FRED)', fx: 'OANDA daily closes' },
-    note: 'Described, not tested. China has no licensed PMI feed here: the figure shown is the OECD business-confidence balance. The 10-year yield is a monthly average. A real rate is the policy rate less the latest inflation print.' };
+    sources: { policy: 'BIS central bank policy rates', chinaMonthly: 'OECD key economic indicators (monthly)', chinaYields: 'ChinaBond, daily', cpi: 'OECD consumer prices, y/y; BIS consumer prices where the OECD series has ended', credit: 'ICE BofA emerging-market option-adjusted spreads (FRED)', fx: 'OANDA daily closes' },
+    note: `Described, not tested. China has no licensed PMI feed here: the figure shown is the OECD business-confidence balance. ${china.cgb ? 'The 10-year yield is the day\u2019s figure from China\u2019s central bond depository.' : 'The 10-year yield is a monthly average.'} A real rate is the policy rate less the latest inflation print.` };
 }

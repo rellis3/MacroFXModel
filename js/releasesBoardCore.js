@@ -68,6 +68,9 @@ export function countable(x) {
   return plausibleActual({ estimate: e, prev: null }, a);
 }
 
+/** The release's own pair first, then the two it is usually read with (2 Jan 2027: the list held only EUR/USD, USD/JPY, gold and the US indices, so a Canadian release was told by gold). */
+const HOME_PAIR = { US: ['eurusd', 'usdjpy'], EU: ['eurusd'], DE: ['eurusd'], GB: ['gbpusd'], JP: ['usdjpy'], AU: ['audusd'], NZ: ['nzdusd'], CA: ['usdcad'], CH: ['usdchf'] }, BESIDE = ['eurusd', 'usdjpy', 'gold', 'nq', 'es'];
+export const homeFirst = (country, markets) => { const ids = [...new Set([...(HOME_PAIR[country] ?? []), ...BESIDE])]; return ids.map(id => (markets ?? []).find(m => m.id === id && fin(m.m30))).filter(Boolean).slice(0, 3); };
 export function buildReleasesBoard({ events = [], cot = null, reactions = null, eventDay = null, now = Date.now() } = {}) {
   const pos = positions(cot), byCcy = Object.fromEntries(pos.map(p => [p.ccy, p]));
   const rel = upcoming(events, now).map(r => {
@@ -88,7 +91,7 @@ export function buildReleasesBoard({ events = [], cot = null, reactions = null, 
   const rec = [...seen.values()].slice(0, 6).map(x => ({
     ms: x.ms, country: x.country, event: x._names.slice(0, 3).join(' · '), family: x.family ?? null, actual: x.surprise.actual ?? null, estimate: x.surprise.estimate ?? null, direction: x.surprise.direction ?? null, z: fin(x.zCore) ? Math.round(x.zCore * 100) / 100 : null,
     size: x.surprise.size ?? null, tone: x.regime?.tone ?? null, source: x.source,
-    markets: (x.markets ?? []).filter(m => ['eurusd', 'usdjpy', 'gold', 'nq', 'es'].includes(m.id) && fin(m.m30)).slice(0, 3).map(m => ({ id: m.id, label: m.label, m30: m.m30, unit: m.unit ?? '%', label30: m.label30 ?? null, m240: fin(m.m240) ? m.m240 : null, label240: m.label240 ?? null })) }));
+    markets: homeFirst(x.country, x.markets).map(m => ({ id: m.id, label: m.label, m30: m.m30, unit: m.unit ?? '%', label30: m.label30 ?? null, m240: fin(m.m240) ? m.m240 : null, label240: m.label240 ?? null })) }));
   const regimes = ['calm', 'normal', 'stressed'].map(rg => { const s = (reactions?.summary ?? []).find(x => x.family === 'ALL' && x.regime === rg); if (!s) return null;
     return { regime: rg, n: s.n, m30: { n: s.m30?.n ?? 0, nClear: s.m30?.nClear ?? 0, nDirectional: s.m30?.nDirectional ?? null, labels: s.m30?.labels ?? {}, asExpected: s.m30?.expected ?? null } }; }).filter(Boolean);
   const fe = eventDay?.frontEnds?.rows?.length ? { asOf: eventDay.frontEnds.asOf ?? null, stale: !!eventDay.frontEnds.stale, rows: eventDay.frontEnds.rows.map(r => { const k = r.unit === 'bp' ? 10 : 100; return { label: r.label, area: r.area, unit: r.unit, session: r.session ?? null, asOf: r.asOf ?? null, stale: !!r.stale, d1: fin(r.d1) ? Math.round(r.d1 * k) / k : null, d5: fin(r.d5) ? Math.round(r.d5 * k) / k : null }; }) } : null;

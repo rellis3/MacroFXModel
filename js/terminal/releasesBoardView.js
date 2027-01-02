@@ -16,11 +16,8 @@ import { cardFold } from './macroSubtabs.js';
 
 const sg = (v, d = 0) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
 const FLAG = { US: 'US', EU: 'EU', DE: 'DE', GB: 'UK', JP: 'JP', AU: 'AU', NZ: 'NZ', CA: 'CA', CH: 'CH', CN: 'CN' };
-/** The home pair of each country and whether the reaction layer measures it (js/releaseScorecard.js COUNTRY_INSTRUMENTS holds gold, the S&P, EUR/USD and USD/JPY only). */
-const HOME = { CA: 'USD/CAD', AU: 'AUD/USD', NZ: 'NZD/USD', GB: 'GBP/USD', CH: 'USD/CHF', CN: 'USD/CNH' };
 /** The label in words: "in line" beside gold −0.69% read as "gold did not move" (2026-12-29); it means usual for a surprise of that size. */
 const WORDS = { 'in line': 'usual for its size', 'priced in': 'smaller, priced in', underreaction: 'smaller than usual', overreaction: 'bigger than usual', opposite: 'the other way' };
-const LAB = { 'in line': '', 'priced in': 'pur', underreaction: 'gold', overreaction: 'gold', opposite: 'dn' };
 
 function positionCard(rb) {
   if (!rb.positions?.length) return '';
@@ -42,20 +39,6 @@ function releasesCard(rb) {
   return `<div class="card"><div class="ch"><span class="lbl">High-impact releases · the next ten days, with who is positioned and the usual size</span><span class="r muted">times London</span></div>
 ${rows ? `<div class="scroll"><table><thead><tr><th>When</th><th></th><th>Release</th><th>Positioning</th><th>Typical 30-minute move</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="muted">No high-impact release is on the calendar for the next ten days.</p>'}
 <p class="muted bv-note">"Typical 30-minute move" is the Event Book's median for that release, in multiples of an ordinary half-hour at the same clock (size is what the desk has shown is learnable). A crowded currency is the side that would have to act if the print surprises against it: this says who is exposed, not which way price will go. On 2018-2025 release days price drifted slightly against a crowded book (about 6% of a day's range, before costs); that is a hypothesis awaiting held-out years, and the day was not wider.</p></div>`;
-}
-
-function mk(m) {
-  return `<span style="display:flex;gap:6px;align-items:center;flex-basis:100%;min-width:0"><span class="chip ${LAB[m.label30] ?? ''}" style="white-space:nowrap" title="${esc(m.label)} 30 minutes after: ${sg(m.m30, 2)}${esc(m.unit)}${m.label240 ? `; 4 hours: ${sg(m.m240, 2)}${esc(m.unit)} (${esc(m.label240)})` : ''}">${esc(m.label)} ${sg(m.m30, 2)}${esc(m.unit)}</span><span class="muted" style="font-size:11px">${m.label30 ? `${esc(WORDS[m.label30] ?? m.label30)}${fin(m.m240) ? ' · ' : ''}` : ''}${fin(m.m240) ? `4h ${sg(m.m240, 2)}${esc(m.unit)}${m.label240 ? `, ${esc(WORDS[m.label240] ?? m.label240)}` : ''}` : ''}</span></span>`;
-}
-function recentCard(rb) {
-  if (!rb.recent?.length) return '';
-  // what a row was judged on, said on the row: the home pair is not measured for these countries, and two countries that printed in the same minute share one move
-  const on = x => { const h = HOME[x.country], ms = x.markets ?? [], twin = rb.recent.filter(y => y !== x && y.ms === x.ms).map(y => FLAG[y.country] ?? y.country);
-    return [h ? (ms.length ? `Judged on ${ms.map(m => m.label).join(', ')}: ${h} is not measured here` : `No market measured: ${h} is not held here`) : '', twin.length ? `same minute as the ${twin.join(' and ')} release, so this move belongs to both` : ''].filter(Boolean).join('; '); };
-  const rows = rb.recent.map(x => `<tr><td class="mono" style="white-space:nowrap">${esc(londonTime(x.ms))}</td><td><b>${esc(FLAG[x.country] ?? x.country)}</b></td><td>${esc(x.event)}<br><span class="muted mono" style="font-size:11px">${x.actual != null ? `${esc(x.actual)} vs ${esc(x.estimate ?? '?')}` : ''}</span></td><td class="mono ${x.direction === 'above' ? 'gold' : x.direction === 'below' ? 'pur' : ''}" style="white-space:nowrap">${esc(x.direction ?? '–')}${x.z != null ? ` <span class="muted" title="the site's one surprise z: + = stronger economy, against this release's earlier prints only">z ${sg(x.z, 1)}</span>` : ''}</td><td><div class="bv-chips">${x.markets.map(mk).join('')}</div>${on(x) ? `<div class="muted" style="font-size:11px;margin-top:3px">${esc(on(x))}.</div>` : ''}</td></tr>`).join('');
-  return `<div class="card"><div class="ch"><span class="lbl">What the last releases did</span><span class="r muted">30 minutes after the print</span></div>
-<div class="scroll"><table><thead><tr><th>When</th><th></th><th>Release</th><th>Against consensus</th><th>Markets, 30 min after</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="muted bv-note">Each reaction is judged only against earlier releases of its own kind for a surprise of that sign and size ("usual for its size", "smaller, priced in", "bigger than usual", "smaller than usual", "the other way"); no label means too few earlier ones. A label describes that one move, it is not a forecast.</p></div>`;
 }
 
 const SEG = ['in line', 'priced in', 'underreaction', 'overreaction', 'opposite'];
@@ -99,6 +82,6 @@ export function boardHtml(rb, extra = {}) {
   return `<div class="sfc" data-surface="panel.macro.releases">${head}
 ${stamp}${say && !extra.sayAbove ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
 <div class="grid g2" style="margin-top:14px;align-items:start">${releasesCard(rb)}${positionCard(rb)}</div>
-${cardFold('lastreleases', 'What the last releases did', recentCard(rb), lines.lastreleases ?? '')}${cardFold('ratelegs', 'Front-end rate legs: what rate futures and bonds did going into the data', legsCard(rb), lines.ratelegs ?? '')}${cardFold('releaseregimes', 'How releases ran, by volatility regime (study background)', regimeCard(rb), lines.releaseregimes ?? '')}
+<p class="muted bv-note">What each release did, measured on its own currency, is on the <a href="#cal" style="color:var(--pur2)">Calendar</a>.</p>${cardFold('ratelegs', 'Front-end rate legs: what rate futures and bonds did going into the data', legsCard(rb), lines.ratelegs ?? '')}${cardFold('releaseregimes', 'How releases ran, by volatility regime (study background)', regimeCard(rb), lines.releaseregimes ?? '')}
 <p class="muted bv-note" style="margin-top:8px">${links}</p></div>`;
 }

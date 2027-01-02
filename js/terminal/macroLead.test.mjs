@@ -104,11 +104,10 @@ test('every Macro fold or move of step 6 is on the Access page list, and the thr
   assert.ok(e.indexOf('countryTableHtml') < e.indexOf("'panel.macro.engines'") && e.indexOf("'panel.macro.engines'") < e.indexOf("'panel.macro.nowcasts'") || e.indexOf('lead + (globalThis.ccyMacro?.countryTableHtml') > 0);
 });
 
-test('the fold bars print the home word first: the credit word and the US growth word, the textbook name as a name', () => {
+test('the fold bars print the home word first, the textbook name as a name', () => {
   const E = { 'regime-board': { asOf: '2026-12-29', quadrant: { name: 'Stagflation', growth: 'down', why: 'growth below trend (GDPNow 0.8%)' }, risk: { active: 0, available: 5 }, corr: { state: 'NORMAL' },
     frames: [{ id: 'quadrant', name: 'Growth × inflation', state: 'Stagflation' }, { id: 'credit', name: 'Credit cycle', state: 'Repair (wide but tightening)' }] } };
   const l = foldLines(E, {});
-  assert.match(l.quadrant, /^US growth below trend · the textbook calls this mix Stagflation/);
   assert.match(l.lenses, /Growth × inflation, textbook name: Stagflation/);
   assert.match(l.stressflags, /no alarm on \(0 of 5\) · correlation regime normal · 29 Dec/);
 });

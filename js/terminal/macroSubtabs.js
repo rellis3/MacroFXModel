@@ -61,7 +61,7 @@ export const SUB_FEEDS = {
 };
 
 /** Feeds a section also reads that another section owns (each feed is listed once in SUB_FEEDS): the Fed path board reads the term premium. */
-export const SUB_FEEDS_ALSO = { policy: ['term-premium', 'real-yields'], rates: ['rates-board'], credit: ['regime-board'], economy: ['regime-board'], markets: ['credit-board', 'nowcast', 'funding-read?spark=0'] };   // the headline-word strip reads the regime stack's credit frame and quadrant
+export const SUB_FEEDS_ALSO = { policy: ['term-premium', 'real-yields'], rates: ['rates-board'], credit: ['regime-board'], economy: ['regime-board', 'regime'], markets: ['credit-board', 'nowcast', 'funding-read?spark=0'] };   // the headline-word strip reads the regime stack's credit frame and quadrant
 export const feedsFor = sub => [...(SUB_FEEDS[sub] ?? []), ...(SUB_FEEDS_ALSO[sub] ?? [])];
 
 export const subById = id => MACRO_SUBS.find(s => s.id === id) ?? null;

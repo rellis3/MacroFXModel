@@ -23,3 +23,9 @@ test('a position that is small for its market is not called a crowd', () => {
   const m = (net, netPctOI, pct) => ({ net, netPctOI, pct, reportDate: '2026-12-28' }), h = positionedHtml({ data: { markets: { EUR: m(-84354, -9.8, 0), GBP: m(-4347, -1.75, 1) } } });
   assert.match(h, /crowded <b>short the euro<\/b>/); assert.match(h, /The pound is only slightly net short \(1\.8%\), though that is the lowest in three years\./); assert.match(h, /net short 9\.8%/);
 });
+test('the jobs report keeps its row when the list is full, and its last six results stand beside it', () => {
+  const t = Date.parse('2027-01-08T13:30:00Z'), cal = [...Array.from({ length: 9 }, (_, i) => ({ tier: 1, ccy: 'EUR', country: 'EU', ms: t - (10 - i) * 36e5, event: `Release ${i}` })), { tier: 1, ccy: 'USD', country: 'US', ms: t, event: 'Nonfarm Payrolls', estimate: '75K', prev: '-6K' }], now0 = t - 5 * 864e5;
+  const d = due(cal, null, now0); assert.equal(d.rows.length, 7); assert.equal(d.rows.at(-1).names[0], 'Nonfarm Payrolls'); assert.equal(d.more, 3);
+  const row = (date, actual, forecast, beat) => ({ date, actual, forecast, beat }), past = (c, e) => (c === 'US' && /payroll/i.test(e) ? { ok: true, found: true, rows: [row('2026-12-04', '-6K', '92K', 'below'), row('2026-11-06', '165K', '65K', 'above'), row('2026-10-02', '29K', '89K', 'below')] } : null);
+  const h = dueHtml(cal, null, now0, past); assert.match(h, /New jobs, the last six reports: 1 above forecast, 2 below/); assert.match(h, /-6K<\/b><small>92K forecast/); assert.doesNotMatch(h, /undefined|NaN|null/);
+});

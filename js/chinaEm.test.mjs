@@ -56,3 +56,11 @@ test('BIS consumer prices fill an economy whose OECD series ended; a current OEC
   assert.deepEqual([by.MX.cpi.value, by.MX.cpi.source, by.MX.real, by.MX.cpiEnded], [3.88, 'BIS', 2.37, undefined]);
   assert.deepEqual([by.BR.cpi.value, by.BR.cpi.source], [4.82, undefined], 'the OECD figure stands while it is current');
 });
+
+test('ChinaBond: the page\'s table gives the day\'s 10-year and 2-year; a page without it gives nothing; the board uses it ahead of the monthly average', async () => {
+  const { chinaBondYields } = await import('./chinaEm.js'), td = a => a.map(x => `<td>${x}</td>`).join(' ');
+  const page = `<li>&nbsp;10Yr </li><div id="gjqxData"><table><tr>${td(['Date', 'Maturity', 'Yield(%)', 'Daily Change(BP)', 'Monthly Change (BP)', 'Annual Change(BP)'])}</tr><tr><td rowspan="9">2026-12-31</td>${td(['2Yr', '1.10', '2.92', '-10.00', '-25.84'])}</tr><tr>${td(['10Yr', '1.56', '0.52', '-1.99', '-28.32'])}</tr></table></div>`;
+  const y = chinaBondYields(page); assert.deepEqual(y, { date: '2026-12-31', y2: { value: 1.1, bp: 2.92, bp1y: -25.84 }, y10: { value: 1.56, bp: 0.52, bp1y: -28.32 } });
+  assert.equal(chinaBondYields('<html>busy</html>'), null); assert.equal(chinaBondYields(page.replace('Yield(%)', 'Price')), null);
+  const d = buildChinaEm({ keiCsv, cpiCsv, wr, em, cgb: y, now }); assert.match(chinaEmHtml(d), /1\.56%<\/span>[\s\S]*\+0\.01 on the day[\s\S]*31 Dec/); assert.match(d.note, /central bond depository/); assert.match(buildChinaEm({ keiCsv, now }).note, /monthly average/);
+});

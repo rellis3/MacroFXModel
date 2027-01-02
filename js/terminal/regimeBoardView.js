@@ -1,6 +1,6 @@
 /**
  * Desk Terminal, Macro tab: "Where the market is" (HTML), the regime stack. Numbers from js/regimeBoardCore.js (/api/regime-board); drawings from
- * boardViz.js and the quadrant below. Tokens only.
+ * boardViz.js. Tokens only.
  *
  * Words kept on the board on purpose (Evidence Book): the quiet state is quiet, not directionless; the active state says moves have been big, not
  * which way; the theory's expected asset reactions are NOT shown (tested only as a descriptor), and the correlation regime is a sizing fact.
@@ -15,24 +15,6 @@ import { cardFold } from './macroSubtabs.js';
 
 const sg = (v, d = 2) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
 
-/** The growth x inflation quadrant: four cells, the live one glowing and ringed. */
-export function quadrantSvg(q) {
-  if (!q?.cell) return '';
-  const CELLS = [['goldilocks', 'Goldilocks', 'growth high, inflation low', 0, 0], ['reflation', 'Reflation', 'growth high, inflation high', 1, 0], ['deflation', 'Slowdown', 'growth low, inflation low', 0, 1], ['stagflation', 'Stagflation', 'growth low, inflation high', 1, 1]];
-  const W = 250, H = 190, L = 22, T = 8, cw = (W - L - 6) / 2, ch = (H - T - 22) / 2, id = uid('bvq');
-  const cell = ([k, name, sub, cx, cy]) => {
-    const on = k === q.cell, x = L + cx * (cw + 4), y = T + cy * (ch + 4);
-    return `<g><rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="9" fill="${on ? 'var(--pur)' : 'var(--bg3)'}" fill-opacity="${on ? 0.28 : 0.55}" stroke="${on ? 'var(--gold)' : 'var(--line2)'}" stroke-width="${on ? 2 : 1}"${on ? ` filter="url(#${id})" class="bv-fade"` : ''}/>
-<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="9" fill="none" stroke="${on ? 'var(--gold)' : 'transparent'}" stroke-width="${on ? 2 : 0}"/>
-<text x="${x + cw / 2}" y="${y + ch / 2 - 2}" text-anchor="middle" font-size="${on ? 14 : 12}" font-weight="${on ? 700 : 500}" fill="${on ? 'var(--tx)' : 'var(--tx3)'}">${esc(name)}</text>
-<text x="${x + cw / 2}" y="${y + ch / 2 + 14}" text-anchor="middle" font-size="9" fill="${on ? 'var(--tx2)' : 'var(--tx3)'}">${esc(sub)}</text></g>`;
-  };
-  return `<svg class="bv-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:380px" role="img" aria-label="Growth and inflation quadrant: ${esc(q.name)}"><defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
-${CELLS.map(cell).join('')}
-<text x="${L - 8}" y="${T + ch + 2}" text-anchor="middle" font-size="10.5" fill="var(--tx3)" transform="rotate(-90 ${L - 8} ${T + ch + 2})">growth high · low</text>
-<text x="${L + cw + 2}" y="${H - 5}" text-anchor="middle" font-size="10.5" fill="var(--tx3)">inflation low · high</text></svg>`;
-}
-
 // every light prints its number with its unit and the line that turns it on (2026-12-29: "-18" and "0.12" had neither)
 const FLAG = { vix_level: ['VIX', '', 'on at 25'], vix_term: ['VIX/VIX3M', '', 'on at 1.00'], hy_speed: ['', 'bp in 5 sessions', 'on at +25bp'], jpy_bid: ['USD/JPY', '% in 5 sessions', 'on at −1.5%'], stock_bond_corr: ['correlation', '', ''], evz_stress: ['EUR/USD implied vol', '', 'on at the 80th percentile'] };
 const flagNum = f => { const u = FLAG[f.key], v = +f.value; if (!u || !Number.isFinite(v)) return String(f.value); return `${u[0] ? `${u[0]} ` : ''}${/^(hy_speed|jpy_bid)$/.test(f.key) ? sg(v, f.key === 'hy_speed' ? 0 : 2) : v}${u[1]}`; };
@@ -41,15 +23,13 @@ function lights(risk) {
   return `<div class="bv-lights">${risk.flags.filter(f => f.on !== null).map(f => `<span class="bv-light ${f.on ? 'on' : f.on === null ? 'na' : ''}" title="${esc(f.detail)}"><i></i>${esc(f.label)}${f.value != null ? ` <b class="mono">${esc(flagNum(f))}</b>` : f.on === null ? ' <span class="muted">not counted: no history held to rank it</span>' : ''}${f.value != null && FLAG[f.key]?.[2] ? ` <span class="muted" style="font-size:10.5px">${esc(FLAG[f.key][2])}</span>` : ''}${f.asOf ? ` <span class="muted mono" style="font-size:10.5px">${esc(String(f.asOf).slice(5, 10))}</span>` : ''}</span>`).join('')}</div>`;
 }
 
-const nowcastAsOf = E => { const n = E?.nowcast; if (!n?.ok) return ''; const cpi = n.cleveland?.asOf, day = n.at ? new Date(n.at).toISOString() : null; return cpi || day ? `. ${[cpi ? `Inflation nowcast of ${esc(dayMon(cpi))}` : '', day ? `both read on ${esc(dayMon(day))}` : ''].filter(Boolean).join(', ')}` : ''; };
 const cap = s => String(s).replace(/^the /, '').replace(/^gold$/, 'Gold');
 const LVL = { CALM: 'up', CAUTION: 'gold', RISK_OFF: 'dn' };
 function topTiles(rb, E = null) {
-  const q = rb.quadrant, c = rb.corr, r = rb.risk;
+  const c = rb.corr, r = rb.risk;
   const corrG = c && fin(c.z) ? arcGauge({ value: Math.max(-3, Math.min(3, c.z)), min: -3, max: 3, label: 'Correlation regime', sub: `mean |ρ| ${c.mean.toFixed(2)} · ${Math.round(c.highShare * 100)}% of pairs above 0.7`, w: 260,
     zones: [{ from: -3, to: -1, tone: 'gold' }, { from: -1, to: 1, tone: 'flat' }, { from: 1, to: 3, tone: 'dn' }], ticks: [{ v: -2, label: 'low' }, { v: 0, label: '0' }, { v: 2, label: 'high' }] }) : '';
-  const quad = `<div class="card"><div class="ch"><span class="lbl">US growth × inflation: levels now</span><span class="r"><span class="chip gold">${esc(q?.name ?? 'not available')}</span></span></div>${quadrantSvg(q)}<p class="muted bv-note">${esc(q?.why ?? 'not available')}${nowcastAsOf(E)}. This word and the risk word answer different questions: this one is where growth and inflation stand, the risk word in the header is what markets are buying. They often differ. This compares today's levels with fixed lines. The monthly regime elsewhere on the site asks whether growth and inflation are improving or fading, so the two can carry different names. A description of the macro backdrop; the theory's expected asset moves are not shown (tested only as a descriptor).</p></div>`;
-  return { quad, now: `<div class="grid g2" style="align-items:start">
+  return { now: `<div class="grid g2" style="align-items:start">
 <div class="card"><div class="ch"><span class="lbl">Correlation regime</span><span class="r">${c ? `<span class="chip ${c.state === 'HIGH' ? 'dn' : c.state === 'LOW' ? 'gold' : ''}">all markets: ${esc(c.state.toLowerCase())}</span>${c.asOf ? ` <span class="muted">${esc(dayMon(c.asOf))}</span>` : ''}` : ''}</span></div>${corrG ? `${corrG}<div class="muted" style="font-size:11px;text-align:center">the dial is a z-score: 0 = each pair's own five-year normal</div>` : '<p class="muted">The pair correlations are not built yet.</p>'}
 <p class="muted bv-note">Mean absolute correlation across ${c?.n ?? '–'} tracked pair combinations against each one's own five-year normal. High means several setups are really one bet and hedges hedge less; it is a sizing fact, not a direction. Two other cards measure something else: <b>Correlation of the majors</b> is seven dollar pairs over the last five days (the one to read before holding several FX positions at once), and <b>Who is moving whom</b> is how much of each market's swings come from the others.</p></div>
 <div class="card"><div class="ch"><span class="lbl" title="One-sided alarms on daily closes. Calm means no alarm is on, not risk-on. The site's risk word is the core risk state on the header chip.">Daily stress flags</span><span class="r">${r ? `<span class="chip ${LVL[r.level] ?? ''}">${r.level === 'CALM' ? 'calm: no alarm on' : esc(String(r.level).replace('_', ' ').toLowerCase())}</span> <span class="muted">${r.active} of ${r.available} on${r.flags?.length > r.available ? `, ${r.flags.length - r.available} not counted` : ''}</span>` : ''}</span></div>${lights(r)}${(xs => (xs.length ? `<p class="muted bv-note">Left out: ${esc(xs.map(f => f.label).join(', '))} (no history held to rank it).</p>` : ''))((r?.flags ?? []).filter(f => f.on === null))}
@@ -92,6 +72,9 @@ ${rows}<p class="muted bv-note">${h?.recordedSince ? `The server has recorded ev
 // drawn by js/terminal/sizeReads.js wherever a [data-sr-ov] slot stands.
 const edgesCard = () => '<div data-sr-ov style="margin:14px 0"></div>';
 
+// US growth x inflation left this board for Macro, Economy on 2 Jan 2027, joined with its direction (js/terminal/growthInflation.js)
+const GI_POINTER = '<p class="muted" style="margin:10px 2px">US growth and inflation, where they are and which way they are heading, is on <a href="#macro/economy" style="color:var(--pur2)">Economy</a>.</p>';
+
 /** The whole board. rb = /api/regime-board. */
 export function boardHtml(rb, extra = {}) {
   const E = extra?.E ?? null, lines = extra?.lines ?? {};
@@ -110,12 +93,12 @@ export function boardHtml(rb, extra = {}) {
   // lines hold?" directly under it (so the lines' record is printed once, there). 'rest' is everything else, each piece folded with its reading on the bar; the opening
   // sentence is not drawn, because the section's lead says the same from the same payload.
   if (extra?.part === 'edges') return `<div class="sfc" data-surface="panel.macro.regime"><div data-jump="Conditions for a bigger day" data-jump-top>${edgesCard()}</div></div>`;
-  if (extra?.part === 'rest') return `<div class="sfc" data-surface="panel.macro.regime"><div data-jump="Stress flags, quiet or active, textbook lenses">${cardFold('stressflags', 'Daily stress flags and the correlation regime', `<div style="margin-top:4px">${top.now}</div>`, lines.stressflags ?? '')}${cardFold('quietactive', 'Quiet or active, market by market: no better than chance for the next day', hmmCard(rb), lines.quietactive ?? '')}${cardFold('quadrant', 'US growth × inflation: the textbook name for the levels now (the headline word is on Economy)', top.quad, lines.quadrant ?? '')}${cardFold('lenses', 'Seven lenses on where the market is (reference: textbook names)', lensesCard(rb, E), lines.lenses ?? '')}
+  if (extra?.part === 'rest') return `<div class="sfc" data-surface="panel.macro.regime"><div data-jump="Stress flags, quiet or active, textbook lenses">${cardFold('stressflags', 'Daily stress flags and the correlation regime', `<div style="margin-top:4px">${top.now}</div>`, lines.stressflags ?? '')}${cardFold('quietactive', 'Quiet or active, market by market: no better than chance for the next day', hmmCard(rb), lines.quietactive ?? '')}${GI_POINTER}${cardFold('lenses', 'Seven lenses on where the market is (reference: textbook names)', lensesCard(rb, E), lines.lenses ?? '')}
 <p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div></div>`;
   return `<div class="sfc" data-surface="panel.macro.regime">${head}
 ${say ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
 ${edgesCard()}
 <div style="margin-top:14px">${top.now}</div>
-${cardFold('quietactive', 'Quiet or active, market by market: no better than chance for the next day', hmmCard(rb), lines.quietactive ?? '')}${cardFold('quadrant', 'US growth × inflation: levels now', top.quad, lines.quadrant ?? '')}${cardFold('lenses', 'Seven lenses on where the market is (reference: textbook names)', lensesCard(rb, E), lines.lenses ?? '')}
+${cardFold('quietactive', 'Quiet or active, market by market: no better than chance for the next day', hmmCard(rb), lines.quietactive ?? '')}${GI_POINTER}${cardFold('lenses', 'Seven lenses on where the market is (reference: textbook names)', lensesCard(rb, E), lines.lenses ?? '')}
 <p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div>`;
 }

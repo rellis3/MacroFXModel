@@ -10,7 +10,7 @@ import { world, whys, worldHtml, CSS as WCSS } from './worldStoryCore.js';
 import { brief, briefHtml, plainWhyHtml, moreHtml, shutToday, CSS as PCSS } from './todayPlain.js'; import { newsSay } from './tabsPlain.js';
 import { together, togetherLine, togetherHtml } from './togetherCore.js';
 import { farLine, boardNow } from './howFar.js'; import { driversHtml, CSS as DCSS } from './driversPicture.js';
-import { leansOn } from './leansOff.js'; import { biasHtml, CSS as BCSS } from './macroBiasCard.js'; import { CSS as SCSS } from './storyChangeCard.js'; import { positionedHtml, dueHtml, CSS as LCSS } from './morningLetter.js';
+import { leansOn } from './leansOff.js'; import { biasHtml, CSS as BCSS } from './macroBiasCard.js'; import { CSS as SCSS } from './storyChangeCard.js'; import { positionedHtml, dueHtml, pastWanted, CSS as LCSS } from './morningLetter.js'; import { pastLoader } from './pastPrints.js';
 
 if (typeof document !== 'undefined') {
   if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS + BCSS + SCSS + LCSS + PCSS + DCSS; document.head.appendChild(st); }
@@ -37,6 +37,8 @@ if (typeof document !== 'undefined') {
     } catch (e) { console.warn('currencies and pairs', e); } finally { S.busy = false; S.at = Date.now(); }
     paint(); sheets().catch(e => console.warn('currencies and pairs: sheets', e)); story().catch(e => console.warn('world story', e));
   }
+  // the Chain tab's "What is due" button (the week ahead moved here, 2 Jan 2027)
+  document.addEventListener('click', e => { if (!e.target.closest?.('[data-week-go]')) return; document.querySelector('#tabs [data-t="overview"]')?.click(); globalThis.openOverviewSection?.('today'); setTimeout(() => document.querySelector('[data-fxm] [data-due]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 500); });
   // THE WORLD STORY and the why of each currency (owner, 2026-12-30; js/terminal/worldStoryCore.js): the routes behind the Rates, Macro, Positioning, News and Calendar tabs, read
   // together by js/terminal/storyData.js, which the Pair page shares. A route that does not answer leaves its sentence out; nothing here can start a paid call.
   const story = async () => { if (await loadStory()) paint(); };
@@ -45,13 +47,16 @@ if (typeof document !== 'undefined') {
   // a short line for each economy (/api/core/economy-line, drawn by economyLineHtml when its module is on the page): asked for every ten minutes, and nothing is drawn when it does not answer
   const EC = { at: 0, v: null }, econ = () => { if (!globalThis.economyLineHtml || Date.now() - EC.at < 10 * 60_000) return; EC.at = Date.now(); j('/api/core/economy-line').then(r => { if (r?.ok) { EC.v = r; paint(); } }).catch(() => {}); };
   const econHtml = () => { try { return EC.v ? globalThis.economyLineHtml?.(EC.v, { compact: true }) ?? '' : ''; } catch (e) { console.warn('economy line', e); return ''; } };
+  // how the last prints of each release due landed (js/terminal/pastPrints.js): asked for once the calendar is in
+  const PAST = pastLoader(u => j(u));
   const extras = () => {
     const i = storyInputs(); if (!i || !S.raw?.strength) return {};
+    PAST.ask(pastWanted(i.cal, null), paint).catch(() => {});
     try {
       i.story = newsSay(i)?.rows ?? []; i.shut = shutToday(i.now ?? Date.now()); i.far = farLine(boardNow(), i.live, i.lines?.data); i.together = togetherLine(T.v, { gold: i.live?.markets?.GOLD?.chgPct, usd: i.today?.USD, live: i.live }); i.ends = S.raw.strength.horizons?.TODAY?.available ? endsOf(S.raw.strength.horizons.TODAY) : null;
       const H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
       const ws = H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null; if (ws) for (const x of Object.values(ws)) x.sp = i.live?.markets?.SPX500?.chgPct ?? null;
-      return { world: driversHtml(i.drivers) + briefHtml(brief(S.view, i), worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + togetherHtml(T.v)) + econHtml(), after: positionedHtml(i.cot) + (leansOn() ? biasHtml(i.bias, i.live?.markets) : '') + dueHtml(i.cal, leansOn() ? i.bias : null), whys: ws, whyHtml: plainWhyHtml, moreHtml };
+      return { world: driversHtml(i.drivers) + briefHtml(brief(S.view, i), worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + togetherHtml(T.v)) + econHtml(), after: positionedHtml(i.cot) + (leansOn() ? biasHtml(i.bias, i.live?.markets) : '') + dueHtml(i.cal, leansOn() ? i.bias : null, Date.now(), PAST.get), whys: ws, whyHtml: plainWhyHtml, moreHtml };
     } catch (e) { console.warn('world story', e); return {}; }
   };
   const TABS = { rates: ['macro', '#macro/policy'], yields: ['macro', '#macro/rates'], news: ['news'], cal: ['cal'], world: ['world'], risk: ['overview', '#overview/risk'] };

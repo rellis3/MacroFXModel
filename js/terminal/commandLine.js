@@ -66,6 +66,7 @@ export function perform(a, doc = document, win = window) {
     case 'roc': { const ok = tab('insight'); if (ok) { win.deskRocWant = a.key ?? null; win.setTimeout(() => { win.deskInsight?.show?.('roc'); if (a.key) win.deskRoc?.open?.(a.key); }, 60); } return ok; }
     // 2026-12-30 (site map change 3): the Level engine lives on the Pair page, on the market asked for; REACH opens it there (the Insight path below is kept for a page without one)
     case 'levelengine': { if (typeof win.openPairPage === 'function' && typeof win.deskPairMarket === 'function') { win.deskLevelWant = { inst: a.inst ?? null, level: a.level ?? null, level2: a.level2 ?? null, horizon: a.horizon ?? null }; win.openPairPage(a.inst ?? win.deskPairMarket() ?? 'EURUSD'); return true; } const ok = tab('insight'); if (ok) { win.deskLevelWant = a.inst || a.level ? { inst: a.inst ?? null, level: a.level ?? null, level2: a.level2 ?? null, horizon: a.horizon ?? null } : null; win.setTimeout(() => { win.deskInsight?.show?.('reach'); if (win.deskLevelWant && typeof win.deskLevelEngine?.open === 'function') { win.deskLevelEngine.open(win.deskLevelWant); win.deskLevelWant = null; } }, 60); } return ok; }
+    case 'worldem': return win.openWorldEm?.() ?? false;
     case 'insight': { const ok = tab('insight'); if (ok) win.setTimeout(() => win.deskInsight?.show?.(a.panel), 60); return ok; }
     case 'telegram': return win.deskTelegram?.open ? (win.deskTelegram.open(), true) : false;
     case 'alerts': return win.deskAlerts?.open ? (win.deskAlerts.open(), true) : false;

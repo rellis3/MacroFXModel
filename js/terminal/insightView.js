@@ -14,7 +14,7 @@ export const PANELS = [
   { key: 'flags', surface: 'panel.insight.flags', pill: '<button type="button" class="in-tab" data-p="flags" data-surface="panel.insight.flags">Risk flags</button>', load: () => import('./flagsView.js').then(m => m.mountFlags) },
   { key: 'reach', surface: 'panel.insight.reach', pill: '<button type="button" class="in-tab" data-p="reach" data-surface="panel.insight.reach">Level engine</button>', load: () => Promise.resolve(mountReachPointer) },   // 2026-12-30 (site map change 3): the Level engine moved to the Pair page; this pill says so and opens it there. The surface id is kept
   { key: 'spreads', surface: 'panel.insight.spreads', pill: '<button type="button" class="in-tab" data-p="spreads" data-surface="panel.insight.spreads">Spreads &amp; ratios</button>', load: () => import('./spreadsView.js').then(m => m.mountSpreads) },
-  { key: 'gold', surface: 'panel.insight.gold', pill: '<button type="button" class="in-tab" data-p="gold" data-surface="panel.insight.gold">Gold</button>', load: () => import('./goldView.js').then(m => m.mountGold) },
+  { key: 'gold', surface: 'panel.insight.gold', pill: '<button type="button" class="in-tab" data-p="gold" data-surface="panel.insight.gold">Gold</button>', load: () => Promise.resolve(mountGoldPointer) },   // 2 Jan 2027: the Gold board moved to gold's own Pair page; the pill opens it there. The surface id is kept
   { key: 'roc', surface: 'panel.insight.roc', pill: '<button type="button" class="in-tab" data-p="roc" data-surface="panel.insight.roc">Momentum</button>', load: () => import('./rocView.js').then(m => m.mountRoc) },
   { key: 'rotation', surface: 'panel.insight.rotation', pill: '<button type="button" class="in-tab" data-p="rotation" data-surface="panel.insight.rotation">Sector rotation</button>', load: () => import('./matrixView.js').then(m => m.mountRotation) },
   { key: 'fxmatrix', surface: 'panel.insight.fxmatrix', pill: '<button type="button" class="in-tab" data-p="fxmatrix" data-surface="panel.insight.fxmatrix">Currency matrix</button>', load: () => import('./fxMatrixView.js').then(m => m.mountFxPointer) },   // a pointer since 2026-11-29: the board is on the Currencies tab (panel.ccy.strength)
@@ -22,10 +22,10 @@ export const PANELS = [
   { key: 'bis', surface: 'panel.insight.bis', pill: '<button type="button" class="in-tab" data-p="bis" data-surface="panel.insight.bis">Bank credit</button>', load: () => Promise.resolve(mountBisPointer) },   // 2026-12-30 (site map change 3): Bank credit moved to Macro, Credit & liquidity; the pill is a pointer. The surface id is kept
   { key: 'evidence', surface: 'panel.insight.evidence', pill: '<button type="button" class="in-tab" data-p="evidence" data-surface="panel.insight.evidence">Evidence week</button>', load: () => Promise.resolve(mountEvidencePointer) },   // 2026-12-13: what the Evidence Book banked this week. 2026-12-30 (site map change 3): the board moved to Record, Calls; this pill says so and opens it there. The surface id is kept
 ];
-/** THE PAGE (panel review, 2 Jan 2027: twelve pills, five of them only saying that a board had moved). Two boards stay open, the rest are folds on the same page, and the moved ones are one line of links.
+/** THE PAGE (panel review, 2 Jan 2027: twelve pills, five of them only saying that a board had moved). One board stays open, the rest are folds on the same page, and the moved ones are one line of links.
  *  Every board keeps its key, its surface and its command; a pill opens its board and goes to it. */
-export const OPEN_BOARDS = ['unusual', 'gold'];
-export const MOVED_TO = { reach: 'Pair', fxmatrix: 'Currencies', economies: 'Macro, Economy', bis: 'Macro, Credit', evidence: 'Record, Calls' };
+export const OPEN_BOARDS = ['unusual'];
+export const MOVED_TO = { reach: 'Pair', gold: 'gold\u2019s Pair page', fxmatrix: 'Currencies', economies: 'Macro, Economy', bis: 'Macro, Credit', evidence: 'Record, Calls' };
 export const FOLD_SAY = { matrix: 'Cross-asset: 23 markets over 1, 5 and 20 sessions, and how they move together', flags: 'Risk flags: each stress light beside what our tests found for it', spreads: 'Spreads and ratios: one market against another, and its own past', roc: 'Momentum: who has gained and lost speed over 50 sessions', rotation: 'Sector rotation: which US sectors lead and lag the S&P 500' };
 /** The Level engine's old place on Insight: one line that says where it went, and the button that opens it on the market the terminal is on. */
 export function mountReachPointer(host, ctx) {
@@ -45,6 +45,7 @@ const movedPointer = (text, label, open) => (host, ctx) => {
 };
 export const mountEconomiesPointer = movedPointer('World economies moved to <b>Macro, Economy</b> on 30 Dec 2026: the same eight tiles (growth, prices, jobs and spending, each against its own anchor) now sit under the eight-economies table that opens that page, so the economies are read in one place.', 'Open World economies on Macro, Economy', win => win.openMacroBoard?.('panel.macro.engines'));
 export const mountBisPointer = movedPointer('Bank credit by quarter moved to <b>Macro, Credit &amp; liquidity</b> on 30 Dec 2026: it is in the fold "Bank credit (BIS, quarterly)" at the foot of that page, beside the credit cycle and global bank credit. It works as before, with its download.', 'Open Bank credit on Macro, Credit & liquidity', win => win.openMacroBoard?.('panel.macro.bankcredit'));
+export const mountGoldPointer = movedPointer('The Gold board moved to <b>gold\'s own Pair page</b> on 2 Jan 2027: whether gold is doing better than the dollar and real yields say it should, and the gold held in the funds, sit beside gold\'s levels and chart.', 'Open it on gold\'s Pair page', win => { win.deskGoldWant = true; win.openPairPage?.('GOLD'); });
 /** Evidence week's old place on Insight: one line that says where it went, and the button that opens it on Record. */
 export function mountEvidencePointer(host, ctx) {
   const win = ctx.win ?? window;
@@ -64,7 +65,7 @@ export function mountInsight({ doc = document, win = window, fetchJson = null } 
   const on = id => win.deskSurfaceOn?.(id) ?? true;
 
   sec.innerHTML = `<div class="in-tools"><div class="in-tabs" role="tablist" aria-label="Insight boards">${PANELS.filter(p => !MOVED_TO[p.key]).map(p => p.pill).join('')}</div></div>
-<p class="in-intro muted">What is far from its own normal, and gold against what usually moves it. Context, never a call. <span class="in-moved">Moved: ${PANELS.filter(p => MOVED_TO[p.key]).map(p => `<span data-surface="${p.surface}">${p.pill.replace('class="in-tab"', 'class="in-tab in-link"')} on ${MOVED_TO[p.key]}</span>`).join(' \u00b7 ')}</span></p>
+<p class="in-intro muted">What is far from its own normal. Context, never a call. <span class="in-moved">Moved: ${PANELS.filter(p => MOVED_TO[p.key]).map(p => `<span data-surface="${p.surface}">${p.pill.replace('class="in-tab"', 'class="in-tab in-link"')} on ${MOVED_TO[p.key]}</span>`).join(' \u00b7 ')}</span></p>
 ${OPEN_BOARDS.map(k => PANELS.find(p => p.key === k)).map(p => `<div class="in-panel in-open" id="in-p-${p.key}" data-p="${p.key}" data-surface="${p.surface}"></div>`).join('')}
 ${PANELS.filter(p => FOLD_SAY[p.key]).map(p => `<details class="tdy-n in-fold" data-infold="${p.key}" data-surface="${p.surface}"><summary>${FOLD_SAY[p.key].replace('&', '&amp;')}</summary><div class="in-panel" id="in-p-${p.key}" data-p="${p.key}" data-surface="${p.surface}"></div></details>`).join('')}
 ${PANELS.filter(p => MOVED_TO[p.key]).map(p => `<div class="in-panel" id="in-p-${p.key}" data-p="${p.key}" data-surface="${p.surface}" hidden></div>`).join('')}`;

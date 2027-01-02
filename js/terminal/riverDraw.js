@@ -107,7 +107,7 @@ export function chosenWords(d) {
 /**
  * Draw the river. ctx = 2D context; box = { x, y, w, h } in canvas px; d = /api/multiverse/cloud answer.
  * opts: { C: { tx, tx2, acc, gold, up, dn, bg }, fade (0..1), reveal (0..1: the threads grow out of NOW), replay: { d: the full-day answer, p (0..1) } | null,
- *         font (px, default 11), compact, title (bool, default true), chosen (default true: draw d.chosen), chosenReveal (0..1), collapse (0..1: dim the other paths) }
+ *         font (px, default 11), gutter (px kept at the right for the prices), compact, title (bool, default true), place (default true: print the finishing percentile on the picture), chosen (default true: draw d.chosen), chosenReveal (0..1), collapse (0..1: dim the other paths) }
  */
 export function drawRiver(ctx, box, d, opts = {}) {
   const C = { tx: 'white', tx2: 'gray', acc: 'steelblue', gold: 'goldenrod', up: 'seagreen', dn: 'indianred', ...(opts.C ?? {}) };   // callers pass the theme's colours (opts.C); these named ones are only a fallback
@@ -119,7 +119,7 @@ export function drawRiver(ctx, box, d, opts = {}) {
     ctx.fillText(d?.error ?? 'Reading the river...', box.x + box.w / 2, box.y + box.h / 2); ctx.restore(); return null;
   }
   const top = box.y + (opts.title === false ? fs * 1.6 : fs * 4.4), bot = box.y + box.h - fs * (compact ? 2.4 : 3.6);
-  const left = box.x + (compact ? 6 : 10), right = box.x + box.w - (compact ? 64 : 92);
+  const left = box.x + (compact ? 6 : 10), right = box.x + box.w - (opts.gutter ?? (compact ? 64 : 92));
   const [p0, p1] = priceRange(d, rp ? rp.d.past : null);
   const X = slot => left + (slot / SLOTS) * (right - left), Y = p => bot - (p - p0) / (p1 - p0) * (bot - top);
   const k = d.k, xNow = X(k);
@@ -234,7 +234,7 @@ export function drawRiver(ctx, box, d, opts = {}) {
     if (n > k && full[n - 1] != null) { ctx.fillStyle = C.tx; ctx.beginPath(); ctx.arc(X(n), Y(full[n - 1]), compact ? 3 : 4, 0, 6.2832); ctx.fill(); }
     if (rp.d.closed && n >= full.length && full.length) {
       pct = closePercentile(d.close, full[full.length - 1]);
-      if (pct != null) { ctx.font = `600 ${fs + 2}px ui-monospace,monospace`; ctx.textAlign = 'right'; ctx.fillStyle = C.tx; ctx.fillText(fitText(ctx, [`finished at the ${ordinal(pct)} percentile of the ${hhmm(k)} river`, `finished at the ${ordinal(pct)} percentile`, `${ordinal(pct)} percentile`], right - left), right, top + fs * 1.6); }
+      if (pct != null && opts.place !== false) { ctx.font = `600 ${fs + 2}px ui-monospace,monospace`; ctx.textAlign = 'right'; ctx.fillStyle = C.tx; ctx.fillText(fitText(ctx, [`finished at the ${ordinal(pct)} percentile of the ${hhmm(k)} river`, `finished at the ${ordinal(pct)} percentile`, `${ordinal(pct)} percentile`], right - left), right, top + fs * 1.6); }
     }
   }
   // NOW

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildRegimeBoard, correlationRegime, describeRegime, quadrantCell } from './regimeBoardCore.js';
-import { boardHtml, quadrantSvg } from './terminal/regimeBoardView.js';
+import { boardHtml } from './terminal/regimeBoardView.js';
 import { moreFixtures } from './terminal/moreBoards.fixtures.mjs';
 
 const NOW = Date.parse('2026-11-13T12:00:00Z');
@@ -63,8 +63,7 @@ test('the board: own surface, quiet-not-directionless wording, lit flags, null e
   assert.match(html, /data-surface="panel\.macro\.regime"/);
   assert.match(html, /Quiet means moves have been small and mean-reverting, not that price has no direction/);
   assert.match(html, /gr-hmm-trend-direction/);
-  assert.match(html, /aria-label="Growth and inflation quadrant: Goldilocks"/);
-  assert.equal(quadrantSvg({ cell: null }), '');
+  assert.match(html, /US growth and inflation[^<]*is on <a href="#macro\/economy"/, "the quadrant left for Economy: js/terminal/growthInflation.js");
   assert.doesNotMatch(html, /#[0-9a-f]{3,6}\b|rgb\(/i);
   assert.doesNotMatch(html, /go long|go short|buy |sell /i);
 });

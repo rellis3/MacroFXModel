@@ -15,3 +15,6 @@ test('Tokyo does not trade on 31 December, and a figure from an earlier day prin
 test('a late UK yield takes the futures estimate of the same day only, and says so', () => {
   const bonds = { today: { R: { bp: 6.9 } } }, a = regionsHtml({ monitor, bonds, date: '2026-12-31' }), b = regionsHtml({ monitor, bonds, date: '2027-01-04' }); assert.match(a, /about \+0\.07<\/b><small>estimate from futures; last official 5\.04% on Thu,? 17 Dec/); assert.doesNotMatch(b, /estimate from futures/); assert.doesNotMatch(a, /undefined|NaN|null/);
 });
+test('China\'s own 10-year, from its bond depository, fills its row and is read beside its shares only from the same day', () => {
+  const cgb = { date: '2026-12-31', y10: { value: 1.56, bp: -4, bp1y: -28 } }, c = regionRows({ monitor, em, cgb }).rows.find(x => x.n === 'China'); assert.equal(c.y.level, 1.56); assert.equal(c.say, 'cheaper borrowing helping shares'); assert.match(regionsHtml({ monitor, em, cgb }), /central bond depository/); assert.equal(regionRows({ monitor, em }).rows.find(x => x.n === 'China').y, null);
+});
