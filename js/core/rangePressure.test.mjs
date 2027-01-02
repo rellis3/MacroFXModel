@@ -38,4 +38,8 @@ assert.deepEqual([one.on, one.n, one.unread, one.rows.length], [2, 6, 0, 9]); as
 assert.deepEqual(one.forMarkets.fx, { name: 'Currencies', on: ['the turn of the month'], pct: 7 }); assert.equal(one.rows.find(r => r.key === 'shockIdx').value, 'S&P 500 -1.9%, VIX +2.0 over 5 sessions');
 assert.equal(one.rows.find(r => r.key === 'gexEs').counted, false, 'a fragile finding is shown, never counted'); assert.equal(one.rows.find(r => r.key === 'vixInversion').strength, 'fair');
 assert.equal(RP.nextSession(Date.parse('2027-01-02T09:00:00Z')), '2027-01-04'); assert.equal(RP.nextSession(Date.parse('2026-12-31T22:30:00Z')), '2027-01-01');
+// the state engine holds "input not loaded" after a stall (2 Jan 2027): its own rule on the daily stress record answers; with neither, the market is unread, never "no sign"
+const cold = edges.map(e => (/shock|gex/.test(e.id) ? { ...e, active: null, why: 'input not loaded' } : e)), held = RP.coreStore({ bundle: bundle({}), evidence, audit, auditWord, edges: cold, stress: { inputs: { spx5: -1.93, vixChg5: 2 }, conditions: { fxCount: 3, idxCount: 2 } } }, NOW).data;
+assert.deepEqual([held.on, held.n, held.unread], [2, 6, 0]); assert.equal(held.rows.find(r => r.key === 'shockIdx').on, true); assert.equal(held.rows.find(r => r.key === 'shockFx').on, false); assert.equal(held.forMarkets.idx.unread, undefined);
+assert.equal(RP.coreStore({ bundle: bundle({}), evidence, audit, auditWord, edges: cold }, NOW).data.forMarkets.idx.unread, 1);
 console.log('core range-pressure: ok');

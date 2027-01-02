@@ -20,7 +20,7 @@
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
 import { rangePressure, pressureWords } from '../rangePressure.js';
-import { isMonthEndSession } from '../stateLayers.js';
+import { isMonthEndSession, EDGE_RULES } from '../stateLayers.js';
 
 export const DATASET = 'range-pressure', VERSION = 'core-rp-2';
 export const STALE_DAYS = 4;   // daily closes: past four calendar days (a long weekend) a session has been missed
@@ -57,7 +57,8 @@ const sgn = (v, d = 1) => `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.abs(v).toFixe
 function stateRows({ edges, stress, session, evidence, audit, auditWord, at }) {
   const i = stress?.inputs ?? {}, c = stress?.conditions ?? {};
   return Object.entries(STATE_ROWS).map(([id, r]) => {
-    const e = (edges ?? []).find(x => x.id === id) ?? null, g = gradeWords(evidence[id], audit[id] ?? null), on = e && typeof e.active === 'boolean' ? e.active : id === 'forecast-miss-month-end-fx' ? isMonthEndSession(session) : null;
+    const e = (edges ?? []).find(x => x.id === id) ?? null, g = gradeWords(evidence[id], audit[id] ?? null), own = stress?.conditions && /shock/.test(id) ? EDGE_RULES.find(x => x.id === id)?.when({ stress })?.active ?? null : null,   // the engine rebuilt itself during a stall and held 'input not loaded' (2 Jan 2027): its own rule on the daily stress record answers
+      on = e && typeof e.active === 'boolean' ? e.active : own != null ? own : id === 'forecast-miss-month-end-fx' ? isMonthEndSession(session) : null;
     const value = on == null ? null : r.key === 'monthEnd' ? `next session ${dmy(session)}` : r.key === 'shockIdx' && fin(i.spx5) && fin(i.vixChg5) ? `S&P 500 ${sgn(i.spx5)}%, VIX ${sgn(i.vixChg5)} over 5 sessions` : r.key === 'shockFx' && fin(c.fxCount) ? `${c.fxCount} of 5 alarms on` : r.key === 'gexEs' ? (on ? 'estimated short' : 'estimated long') : String(e?.why ?? '').split(';')[0];
     return { key: r.key, evidence: id, label: r.label, short: r.short, value, on, effect: r.effect, onWhen: r.onWhen, counted: r.counted, ...(r.counted ? {} : { context: true }), markets: r.on, pct: r.pct ?? null, asOf: null, asOfTo: null, closes: r.key === 'monthEnd' ? 'the calendar' : at ? `read ${dmy(at)}` : '', mixedCloses: null,
       grade: r.counted ? g.word : 'context only: mostly already in the price of options', gradeOk: r.counted && g.ok, strength: r.counted && g.ok ? STRENGTH[auditWord[id]] ?? 'fair' : null, evidenceIds: [id] };
@@ -123,7 +124,7 @@ export function coreStore({ bundle = null, evidence = {}, audit = {}, auditWord 
   const from = ds[0] ?? null, to = ds.at(-1) ?? null, nAll = counted.length, onRows = counted.filter(r => r.on === true), nOn = onRows.length, stale = !to || age(from) > STALE_DAYS;
   const line = pressure?.n ? `Bigger-day signals: ${nOn} of ${nAll} on (${closesWords(from, to)})` : 'Bigger-day signals: not measurable (no closes held)';
   // what it means for each kind of market: the conditions that are on for it, and the widest measured effect among them (never added up: several rest on the same fall in shares)
-  const forMkts = Object.fromEntries([['fx', 'Currencies'], ['idx', 'Share indices']].map(([k, name]) => { const xs = onRows.filter(r => r.markets.includes(k)), pct = Math.max(0, ...xs.map(r => r.pct ?? 0)); return [k, { name, on: xs.map(r => r.short), pct: pct || null }]; }));
+  const forMkts = Object.fromEntries([['fx', 'Currencies'], ['idx', 'Share indices']].map(([k, name]) => { const xs = onRows.filter(r => r.markets.includes(k)), pct = Math.max(0, ...xs.map(r => r.pct ?? 0)); const un = rows.filter(r => r.counted && r.on == null && r.markets.includes(k)).length; return [k, { name, on: xs.map(r => r.short), pct: pct || null, ...(un ? { unread: un } : {}) }]; }));
   const calm = pressure?.calmFront ? ' Against that, very short-term fear is low, which has gone with narrower index days.' : '';
   const words = !pressure?.n ? 'Not measurable today.'
     : nOn ? `On: ${onRows.map(r => r.short).join('; ')}. Each has gone with bigger-than-usual ranges, never with a direction.${calm}${unread ? ` ${unread} could not be read.` : ''}`
