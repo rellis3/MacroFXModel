@@ -212,6 +212,8 @@ export function priceDay(rungs, pulledAt) {
   const n = d => ds.filter(x => x === d).length, asOf = [...new Set(ds)].sort((a, b) => n(b) - n(a) || (a < b ? -1 : 1))[0], c = (rungs ?? []).filter(r => r?.carried).length;
   return { asOf, oldest: ds[0] < asOf ? ds[0] : null, carried: c * 2 > (rungs ?? []).length, carriedN: c };
 }
+/** A rung with its TRUE week-ago close in place, where the pull gives one (a bar dated after the pull: refresh_cb_expectations.py rateWeekReal). */
+export const realWeek = r => (fin(num(r?.rateWeekReal)) && isDay(r.dateWeekReal) ? { ...r, rateWeekAgo: r.rateWeekReal, dateWeekAgo: r.dateWeekReal } : r);
 /** The day the week-ago close is from, and whether it really is about a week back (5 to 10 days) from the day of the price. */
 export function weekRef(rungs, day) {
   const at = (rungs ?? []).map(r => r?.dateWeekAgo).filter(isDay).sort().at(-1) ?? null, gap = at && isDay(day) ? Math.round((isoMs(day) - isoMs(at)) / DAY) : null;
@@ -262,7 +264,7 @@ export function bankPricing(meta, { futures = null, boe = null, boeSince = null,
         history: { w1: boe.ticks?.w1?.asOf ? { asOf: boe.ticks.w1.asOf } : null, since: boeSince?.asOf ? { asOf: boeSince.asOf } : null } };
     }
   }
-  const raw = futures?.banks?.[c];
+  const raw0 = futures?.banks?.[c], raw = raw0?.rungs?.some(r => r?.rateWeekReal != null) ? { ...raw0, rungs: raw0.rungs.map(realWeek) } : raw0;
   if (!raw?.rungs?.length) { base.notes.push(c === 'NZD' ? 'no market pricing source: the laptop\'s IBKR account lists no New Zealand rate futures and no free OIS feed is held' : 'no market pricing source in the pull'); return base; }
   if (raw.kind === 'bill') { base.notes.push('no market pricing source: only a bank-bill strip, which carries a credit spread over the policy rate'); return base; }
   if (!fin(pr)) { base.notes.push('no policy rate to anchor the futures'); return base; }
@@ -298,8 +300,11 @@ export function bankPricing(meta, { futures = null, boe = null, boeSince = null,
     }
   }
   const out = rows.map(r => ({ ...r, w1Bp: w1[r.date] ?? null, sinceBp: since[r.date] ?? null }));
+  // two meetings inside the contract that covers the next one (Canada, 27 Jan and 3 Mar 2027): only their move together is firm, so that is the figure a page may lead on
+  const endOf = r => (/^\d{8}$/.test(String(r?.expiry)) ? `${String(r.expiry).slice(0, 4)}-${String(r.expiry).slice(4, 6)}-${String(r.expiry).slice(6, 8)}` : null), end0 = b.kind === '3m' ? b.rungs.map(endOf).filter(e => e && e >= rows[0].date).sort()[0] : null, pairOf = end0 ? rows.filter(r => r.date <= end0) : [];
+  const shared = pairOf.length > 1 ? { by: pairOf.at(-1).date, n: pairOf.length, cumBp: pairOf.at(-1).cumBp } : null;
   if (b.kind === '3m') base.notes.push('quarterly contracts: the move by each quarter-end is firm; how it splits between two meetings in one quarter is a reading');
-  return { ...base, status: 'priced', meetings: out, base: { overnight: Math.round((pr + spread) * 1e4) / 1e4, spreadBp: Math.round(spread * 1e4) / 100, measured, asOf: measured ? policy.overnightAsOf ?? null : null },
+  return { ...base, status: 'priced', meetings: out, ...(shared ? { nextShared: shared } : {}), base: { overnight: Math.round((pr + spread) * 1e4) / 1e4, spreadBp: Math.round(spread * 1e4) / 100, measured, asOf: measured ? policy.overnightAsOf ?? null : null },
     source: { label: `${raw.source ?? 'short-rate futures'}${futures?.rebuilt ? ' (rebuilt from /api/cb-expectations)' : ''}`, kind: b.kind, asOf, pulledAt: futures?.asOf ?? null, carried: !!pd?.carried, oldest: pd?.oldest ?? null, ageH: ageHours(futures?.asOf, now), laptop: true },
     ...(dayRows.length && dayAt && dayAt < String(asOf).slice(0, 10) ? { dayAgo: { asOf: dayAt, rows: dayRows.map(r => ({ date: r.date, cumBp: r.cumBp })) } } : {}),
     // the day of the week-ago close as the pull recorded it (it takes the first close at least six days back, so not always seven)
@@ -361,7 +366,9 @@ const sideWords = x => { const a = Math.abs(x.prob); return `${a >= 0.995 ? 'ful
 /** "a 25bp hike: 54% on the Bank's own curve of 17 Dec, fully priced in futures of 31 Dec" */
 export const rangeWords = r => (r ? `a 25bp ${r.hi.prob > 0 ? 'hike' : 'cut'}: ${sideWords(r.lo)}, ${sideWords(r.hi)}` : '');
 /** The next meeting's chance in words: the range where two sources disagree, else the one figure. */
-export const nextText = bank => rangeWords(nextRange(bank)) || probWords(bank?.meetings?.[0]?.prob);
+export const nextText = bank => rangeWords(nextRange(bank)) || sharedWords(bank) || probWords(bank?.meetings?.[0]?.prob);
+/** "+17bp by 3 Mar over 2 meetings (one contract covers both)", when the split between them is only a reading and there is a move to split; '' otherwise. */
+export const sharedWords = bank => { const s = bank?.nextShared; return s && fin(s.cumBp) && Math.abs(s.cumBp) >= 5 ? `${bpWhole(s.cumBp)} by ${dayMonth(s.by)} over ${s.n} meetings (one contract covers both)` : ''; };
 /** The bank's one line (it also feeds the summary row): "next meeting 9 Dec: 72% chance of a 25bp hike". null when nothing is priced. */
 export function headline(bank) {
   const m = bank?.meetings?.[0]; if (!m) return null;
@@ -450,4 +457,4 @@ export const headlines = p => Object.fromEntries((p?.banks ?? []).filter(b => b.
 /** ccy -> { bp, date, source } priced by about 12 months: the one 12-month figure the summary row shows too (single voice, 2026-11-29). */
 export const m12Priced = p => Object.fromEntries((p?.banks ?? []).filter(b => b.m12 && fin(b.m12.bp)).map(b => [b.ccy, { bp: b.m12.bp, date: b.m12.date, source: b.source?.label ?? null, laptop: !!b.source?.laptop }]));
 /** ccy -> { date, text } for the next meeting ("72% chance of a 25bp hike"), for the summary row's next-meeting cell. */
-export const nextPriced = p => Object.fromEntries((p?.banks ?? []).filter(b => b.meetings?.[0]).map(b => [b.ccy, { date: b.meetings[0].date, prob: b.meetings[0].prob ?? null, text: nextText(b), laptop: !!b.source?.laptop, ...(r => (r ? { range: r } : {}))(nextRange(b)) }]));
+export const nextPriced = p => Object.fromEntries((p?.banks ?? []).filter(b => b.meetings?.[0]).map(b => [b.ccy, { date: b.meetings[0].date, prob: b.meetings[0].prob ?? null, text: nextText(b), laptop: !!b.source?.laptop, ...(r => (r ? { range: r } : {}))(nextRange(b)), ...(sharedWords(b) ? { shared: b.nextShared } : {}) }]));

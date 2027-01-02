@@ -91,22 +91,48 @@ export function tileHtml(b, beige = null) {
 <div class="score"><b>${esc(sg(r.score))}</b><small>tone, ${b.id === 'beige' ? 'Beige Book' : 'last statement'} · ${changeHtml(b.change) || 'no earlier read to compare'}</small></div>
 <div style="margin:6px 0 2px">${toneBar(r.score)}</div>
 ${r.headline ? `<p style="margin:8px 0 0;font-size:13px">${esc(rangeForm(rateOnly(r.headline), b.ccy))}</p>` : ''}${b.id !== 'beige' ? `<p class="muted" style="margin:4px 0 0;font-size:12px">${rateLean(r.score)}</p>` : ''}${CORRECTED[`${b.id}|${r.date}`] ? `<p class="muted" style="margin:4px 0 0;font-size:12px"><span class="chip gold">corrected</span> ${esc(CORRECTED[`${b.id}|${r.date}`])}</p>` : ''}${beigeNote}${b.id !== 'beige' && stance(r) === 'NEUTRAL' && /\b(hawkish|dovish)\b/i.test(r.headline ?? '') ? `<p class="muted" style="margin:4px 0 0;font-size:11.5px">The summary uses the word "${esc(/\b(hawkish|dovish)\b/i.exec(r.headline)[1].toLowerCase())}"; the whole text scores ${esc(sg(r.score))}, short of the 0.50 this board needs to say it.</p>` : ''}
-${r.vote ? `<p style="margin:6px 0 0"><span class="lbl">vote</span> <b class="mono">${esc(r.vote)}</b>${r.voteNote ? ` <span class="muted">· ${esc(r.voteNote)}</span>` : ''}</p>` : (b.id === 'beige' ? '' : `<p class="muted" style="margin:6px 0 0;font-size:12px">${['ecb', 'boc', 'snb'].includes(b.id) ? 'No vote published for this bank.' : r.voteNote ? `<span class="lbl">vote</span> ${esc(r.voteNote)}` : 'No vote in the stored read of this statement.'}</p>`)}
+${r.vote ? `<p style="margin:6px 0 0"><span class="lbl">vote</span> <b class="mono">${esc(r.vote)}</b>${r.voteNote ? ` <span class="muted">· ${noteHtml(r.voteNote)}</span>` : ''}</p>` : (b.id === 'beige' ? '' : `<p class="muted" style="margin:6px 0 0;font-size:12px">${['ecb', 'boc', 'snb'].includes(b.id) ? 'No vote published for this bank.' : r.voteNote ? `<span class="lbl">vote</span> ${noteHtml(r.voteNote)}` : 'No vote in the stored read of this statement.'}</p>`)}
 ${dimsHtml(r.dims)}
-${r.whatChanged && !/got this decision wrong/.test(r.headline ?? '') ? `<p class="muted" style="margin:10px 0 0;font-size:12px"><b>What changed:</b> ${esc(rangeForm(rateOnly(r.whatChanged), b.ccy))}</p>` : ''}${TT.stripHtml(b, { beige })}${foot}</div>`;
+${r.whatChanged && !/got this decision wrong/.test(r.headline ?? '') ? `<p class="muted" style="margin:10px 0 0;font-size:12px"><b>What changed:</b> ${noteHtml(r.whatChanged, x => rangeForm(rateOnly(x), b.ccy))}</p>` : ''}${TT.stripHtml(b, { beige })}${foot}</div>`;
 }
 
 /** What the futures price over about six months, per bank, as the strip's last column. cbx = { CCY: { m6: { bp } } }: since 2026-12-03 the desk terminal passes the
  *  core central-bank pricing store's banks (/api/core/cb-pricing data.banks, m6 = the change priced by the last meeting inside ~6 months), not /api/cb-expectations .banks. */
 const pricedOf = (cbx, ccy) => { const h = cbx?.[ccy]?.m6; return h && fin(h.bp) ? +h.bp : null; };
 
+/**
+ * A bank against its OWN stored statements (2027-01-02: every score was positive, so the fixed 0.50 line split banks that all lean one way). history = [{ date, score }] with the newest in
+ * it. { word, n, rank } with rank 1 = the firmest; under three statements nothing is ranked.
+ */
+export function ownRank(history) {
+  const h = (history ?? []).filter(x => fin(x?.score)).sort((a, b) => (a.date < b.date ? -1 : 1)), now = h.at(-1); if (h.length < 3) return { word: h.length ? `only ${h.length} held` : '', n: h.length, rank: null };
+  const up = h.filter(x => +x.score > +now.score).length, tie = h.slice(0, -1).filter(x => +x.score === +now.score).length, n = h.length;
+  const word = up === 0 ? `${tie ? 'level with ' : ''}the firmest of ${n} held` : up + tie >= n - 1 ? `${tie ? 'level with ' : ''}the softest of ${n} held` : `${up} of ${n} held ${up === 1 ? 'was' : 'were'} firmer`;
+  return { word, n, rank: up + 1 };
+}
+/** A vote note that called votes for a hike, after a hold, a push for a BIGGER one (js/statementCheck.js noteFix appends the correction): the wording is put right in place, so the error is not
+ *  what a reader meets first. The first wording is in the hover. */
+export function noteRight(text) {
+  const t = String(text ?? ''), m = /\s*\(Correction: ([^)]*)\)\s*$/.exec(t); if (!m) return { text: t, was: null };
+  const was = t.slice(0, m.index), now = was.replace(/\b(?:bigger|larger|deeper) (hike|cut|move|rise|increase)\b/gi, '$1 at that meeting');
+  return { text: now, was, why: m[1] };
+}
+const histOf = (d, x) => (d?.banks ?? []).find(b => b.ccy === x.ccy && !String(b.id).startsWith('beige'))?.history ?? [];
+/** One line: when every bank leans the same way, that is said first, then who is firmest and softest against its own past. */
+export function toneSay(d) {
+  const rk = d?.ranking ?? []; if (rk.length < 3) return '';
+  const all = rk.every(x => +x.score > 0) ? 'higher' : rk.every(x => +x.score < 0) ? 'lower' : null, own = rk.map(x => ({ b: x.bank, r: ownRank(histOf(d, x)) })), top = own.filter(x => x.r.rank === 1).map(x => x.b), low = own.filter(x => /softest/.test(x.r.word)).map(x => x.b), and = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+  return [all ? `All ${rk.length} banks lean towards ${all} rates.` : '', top.length ? `Firmest against their own past: ${and(top)}.` : '', low.length ? `Softest: ${and(low)}.` : ''].filter(Boolean).join(' ');
+}
+const noteHtml = (t, f = x => x) => { const n = noteRight(t); return `${esc(f(n.text))}${n.was ? ` <span class="chip" title="${esc(`First read as: ${n.was} ${n.why}`)}">wording corrected</span>` : ''}`; };
+
 /** The ranking strip: hawkish to dovish, tone change, priced path. */
 export function rankHtml(d, cbx) {
   const rk = d?.ranking ?? [];
   if (!rk.length) return '';
   return `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">Hawkish to dovish</span><span class="r muted">banks with a read for their latest meeting · tone -1 dovish to +1 hawkish</span></div>
-<div class="scroll"><table><thead><tr><th>Bank</th><th class="n">Tone</th><th class="n">Change</th><th>Latest statement</th>${cbx ? '<th class="n">Priced, ~6 months</th>' : ''}</tr></thead><tbody>${rk.map(x => { const p = pricedOf(cbx, x.ccy);
-    return `<tr><td><b>${esc(x.bank)}</b> <span class="muted">${esc(x.ccy)}</span></td><td class="n"><span class="${REGIME(stance(x))}" style="color:var(${/DOV/i.test(stance(x) ?? '') ? '--pur2' : /HAWK/i.test(stance(x) ?? '') ? '--gold' : '--tx2'})">${esc(sg(x.score))}</span></td><td class="n">${fin(x.delta) ? `<span style="color:var(${x.delta > 0.049 ? '--gold' : x.delta < -0.049 ? '--pur2' : '--tx3'})">${Math.abs(x.delta) < 0.05 ? '·' : x.delta > 0 ? '▲' : '▼'} ${esc(sg(x.delta))}</span>` : '<span class="muted">–</span>'}</td><td class="muted">${esc(dshort(x.date))}</td>${cbx ? `<td class="n ${p == null ? 'muted' : p > 0 ? 'up' : p < 0 ? 'dn' : ''}">${p == null ? '–' : `${p > 0 ? '+' : ''}${Math.round(p)}bp`}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>
+${(s => (s ? `<p style="margin:0 0 8px;font-size:14px;line-height:1.5">${esc(s)}</p>` : ''))(toneSay(d))}<div class="scroll"><table><thead><tr><th>Bank</th><th class="n">Tone</th><th>Against its own past</th><th class="n">Change</th><th>Latest statement</th>${cbx ? '<th class="n">Priced, ~6 months</th>' : ''}</tr></thead><tbody>${rk.map(x => { const p = pricedOf(cbx, x.ccy);
+    return `<tr><td><b>${esc(x.bank)}</b> <span class="muted">${esc(x.ccy)}</span></td><td class="n"><span class="${REGIME(stance(x))}" style="color:var(${/DOV/i.test(stance(x) ?? '') ? '--pur2' : /HAWK/i.test(stance(x) ?? '') ? '--gold' : '--tx2'})">${esc(sg(x.score))}</span></td><td class="muted">${esc(ownRank(histOf(d, x)).word)}</td><td class="n">${fin(x.delta) ? `<span style="color:var(${x.delta > 0.049 ? '--gold' : x.delta < -0.049 ? '--pur2' : '--tx3'})">${Math.abs(x.delta) < 0.05 ? '·' : x.delta > 0 ? '▲' : '▼'} ${esc(sg(x.delta))}</span>` : '<span class="muted">–</span>'}</td><td class="muted">${esc(dshort(x.date))}</td>${cbx ? `<td class="n ${p == null ? 'muted' : p > 0 ? 'up' : p < 0 ? 'dn' : ''}">${p == null ? '–' : `${p > 0 ? '+' : ''}${Math.round(p)}bp`}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>
 <p class="muted" style="font-size:12px">Tone and the futures-priced path are different questions: one is how hawkish the last statement read, the other is what the market expects the bank to do next. ${cbx ? 'Green = hikes priced, red = cuts.' : ''}</p></div>`;
 }
 

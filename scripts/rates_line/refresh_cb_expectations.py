@@ -100,8 +100,13 @@ def closes(ib, c):
             if b:
                 last_bar = b[-1]
                 pick = lambda days: next(((x.close, str(x.date)[:10]) for x in reversed(b) if (last_bar.date - x.date).days >= days), None)
-                return (last_bar.close, str(last_bar.date)[:10]), pick(6), pick(1), pick(27)
-    return None, None, None, None
+                # 2027-01-02: Tokyo books its evening session to the next trading day, so the newest bar can be dated after today (4 January on 1 January) and "six days back" from
+                # it is one or three real days. The closes above stay as they were (other readers use them); the true week is given beside them, counted from the last bar not after today.
+                today, done, real = datetime.now(timezone.utc).date(), [x for x in b if str(x.date)[:10] <= datetime.now(timezone.utc).strftime('%Y-%m-%d')], None
+                if str(last_bar.date)[:10] > str(today) and done:
+                    real = next(((x.close, str(x.date)[:10]) for x in reversed(b) if (done[-1].date - x.date).days >= 6), None)
+                return (last_bar.close, str(last_bar.date)[:10]), pick(6), pick(1), pick(27), real
+    return None, None, None, None, None
 
 
 def strip(ib, sym, exch, ccy, n, now, discover=False, tc='', kind='1m'):
@@ -134,14 +139,15 @@ def strip(ib, sym, exch, ccy, n, now, discover=False, tc='', kind='1m'):
         return [{'local': c.localSymbol, 'expiry': e, 'month': getattr(c, 'lastTradeDateOrContractMonth', '')[:6]} for e, c in cs], None
     rungs = []
     for exp, c in cs:
-        now_px, ago_px, day_px, w4_px = closes(ib, c)
+        now_px, ago_px, day_px, w4_px, wk_real = closes(ib, c)
         if not now_px:
             print(f'    {c.localSymbol}: no prices (no market-data subscription, or no trades)')
             continue
         rungs.append({'local': c.localSymbol, 'expiry': exp, 'month': exp[:6], 'price': now_px[0], 'rate': round(100 - now_px[0], 4), 'date': now_px[1],
                       'rateWeekAgo': round(100 - ago_px[0], 4) if ago_px else None, 'dateWeekAgo': ago_px[1] if ago_px else None,
                       'rateDayAgo': round(100 - day_px[0], 4) if day_px else None, 'dateDayAgo': day_px[1] if day_px else None,
-                      'rate4wAgo': round(100 - w4_px[0], 4) if w4_px else None, 'date4wAgo': w4_px[1] if w4_px else None})
+                      'rate4wAgo': round(100 - w4_px[0], 4) if w4_px else None, 'date4wAgo': w4_px[1] if w4_px else None,
+                      **({'rateWeekReal': round(100 - wk_real[0], 4), 'dateWeekReal': wk_real[1]} if wk_real else {})})
     return rungs, (None if rungs else 'no prices')
 
 

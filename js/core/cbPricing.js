@@ -83,6 +83,16 @@ export function onSameDay(a, b) {
   for (const p of reads(a)) for (const q of reads(b)) if (p.on === q.on) return { on: p.on, a: p, b: q };
   return null;
 }
+/**
+ * HOW MUCH MORE OR LESS each bank is priced to move over about a year than the Fed, both on one day: { CCY: { bp, on } }. The dollar's own row is the average of the others turned round
+ * ({ bp, n }). A subtraction of two stored figures; a pair with no common day is left out.
+ */
+export function yearAgainstUs(banks) {
+  const us = banks?.USD, out = {}; if (us?.status !== 'priced') return out;
+  for (const [c, b] of Object.entries(banks)) { if (c === 'USD' || b?.status !== 'priced') continue; const s = onSameDay(b, us); if (s && fin(s.a.m12) && fin(s.b.m12)) out[c] = { bp: r1(s.a.m12 - s.b.m12), on: s.on }; }
+  const v = Object.values(out).map(x => x.bp); if (v.length) out.USD = { bp: r1(-v.reduce((t, x) => t + x, 0) / v.length), n: v.length };
+  return out;
+}
 
 /** /api/cb-pricing body -> the core store. */
 export function coreStore(pricing, now = Date.now()) {

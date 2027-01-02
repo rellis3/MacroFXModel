@@ -315,7 +315,7 @@ import { selectPairs as _psSelect } from './js/pairSelector.js';   // §9ae
 import { worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay, lastGood as _wrLastGood, bisSeries as _wrSeries, WORLD_RATES_BULK_URL as _WR_BULK, WORLD_RATES_KV as _WR_KV } from './js/worldRates.js';   // §9af
 import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
 import { buildChinaEm as _cemBuild, OECD_FILES as _CEM_OECD, FRED_SPREADS as _CEM_FRED, BIS_CPI_BULK_URL as _CEM_BIS_CPI, bisCpiSeries as _cemBisCpi } from './js/chinaEm.js';
-import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
+import { yieldBoard as _mbYields, fxOver as _mbFxOver, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
 import { updateHist as _osHist, skewBoard as _osBoard } from './js/optionsSkew.js';
 import { parseEer as _gbEer, parseEerBulk as _gbEerBulk, EER_BULK_URL as _GB_EER_BULK, FAIR_AREAS as _GB_FV_AREAS, FAIR_FROM as _GB_FV_FROM, FAIR_KV as _GB_FV_KV, fairValue as _gbFair, parseOecdCli as _gbCli, cliBoard as _gbCliBoard, parseRbaI2 as _gbRba, monthly as _gbMonthly, commodityFx as _gbCommodity, carryVol as _gbCarry, sessionHeat as _gbHeat, ratioBoard as _gbRatio, PAIRS as _GB_PAIRS } from './js/globalBoards.js';
@@ -9312,7 +9312,7 @@ async function _mbGlobalYields() {
   const fx = {}, FX = { EUR: ['EUR_USD', false], GBP: ['GBP_USD', false], JPY: ['USD_JPY', true], CAD: ['USD_CAD', true], AUD: ['AUD_USD', false] };
   await Promise.all(Object.entries(FX).map(async ([c, [sym, inv]]) => { try { fx[c] = (await _btFetchD1(sym, 160)).sort((a, b) => (a.date < b.date ? -1 : 1)).map(b => ({ date: b.date, value: inv ? 1 / b.close : b.close })); } catch (e) { errors[`FX ${c}`] = e.message; } }));
   const raw = { USD: { y2: cut(y2c('USD', us2)), y10: cut(us10) }, EUR: { y2: cut(y2c('EUR')), y10: cut(de10) }, GBP: { y2: cut(y2c('GBP')), y10: cut(gb10) }, JPY: { y2: cut(y2c('JPY', jp?.y2)), y10: cut(jp?.y10) }, CAD: { y2: cut(y2c('CAD', ca?.y2)), y10: cut(ca?.y10) }, AUD: { y2: cut(y2c('AUD', au?.y2)), y10: cut(au?.y10) } };
-  _mbYieldRaw = { at: Date.now(), series: raw, errors };   // the same series, for the world monitor's 1d / 1w / YTD changes in bp (/api/world-monitor)
+  _mbYieldRaw = { at: Date.now(), series: raw, errors, fx };   // the same series, for the world monitor's 1d / 1w / YTD changes in bp (/api/world-monitor)
   const board = _mbYields(raw, fx);
   return { ok: board.rows.some(r => r.y2 != null), fetchedAt: new Date().toISOString(), errors, ...board, monthly: nzMonthly ? { NZD: nzMonthly } : {} };
 }
@@ -9331,7 +9331,7 @@ function _mbYieldsOnCore(board, rr) {
       o.gapToUs = c.gap.bp; o.gapAsOf = c.gap.date ?? null;
       // the two halves of the 20-day gap move, over the gap's OWN two dates (31 Dec 2026: Canada -7bp, the US -1bp, gap -16bp: the gap ran from 30 Nov, the US row from 1 Dec, and US yields jumped in between)
       const S2 = _mbYieldRaw?.series, part = (cc, a, b) => { const y = S2?.[cc]?.y2, p = y?.find(x => x.date === a), q = y?.find(x => x.date === b); return p && q ? Math.round((q.value - p.value) * 1000) / 10 : null; };
-      if (g?.fromDate && g?.toDate) { const own = part(r.ccy, g.fromDate, g.toDate), us = part('USD', g.fromDate, g.toDate); if (own != null && us != null && Math.abs(own - us - g.bp) < 0.6) { o.gapOwn20d = own; o.gapUs20d = us; o.gapFrom20d = g.fromDate; } }
+      if (g?.fromDate && g?.toDate) { const own = part(r.ccy, g.fromDate, g.toDate), us = part('USD', g.fromDate, g.toDate); if (own != null && us != null && Math.abs(own - us - g.bp) < 0.6) { o.gapOwn20d = own; o.gapUs20d = us; } o.gapFrom20d = g.fromDate; const fxc = _mbFxOver(_mbYieldRaw?.fx?.[r.ccy], g.fromDate, g.toDate); if (fxc != null) o.fxChgGap = fxc; }   // the currency over the gap's own days (the UK's ended 17 Dec, its last 20 closes did not)
       if (g && Number.isFinite(g.bp)) { o.gapChg20d = g.bp; o.gapMove20d = Math.abs(g.bp) < 1 ? `2y gap to the US little changed, ${g.fromDate} to ${g.toDate} (${g.bp}bp)` : `2y gap to the US moved ${Math.abs(g.bp)}bp in ${g.bp < 0 ? 'USD' : r.ccy}'s favour, ${g.fromDate} to ${g.toDate} (${r.ccy} 2y ${g.bp < 0 ? 'fell' : 'rose'} relative to the US 2y; gapChg20d ${g.bp > 0 ? '+' : ''}${g.bp})`; }
     }
     return o;
@@ -9668,7 +9668,8 @@ async function _taylorBoardBuild() {
     for (const [ccy, b] of Object.entries(core?.data?.banks ?? {})) { const r = policy?.[ccy]?.rate; if (Number.isFinite(b?.m12?.bp) && Number.isFinite(r)) banks[ccy] = { source: b.source?.label ?? 'core cb-pricing', asOf: b.source?.asOf ?? null, m12: { rate: +(r + b.m12.bp / 100).toFixed(3), bp: b.m12.bp, month: b.m12.date ?? null } }; }
     cbx = { asOf: core?.asOf ?? null, banks };
   } catch (e) { console.warn('[taylor-board] core cb-pricing:', e.message); }
-  const board = TR.taylorBoard(TR.inputsFromStores({ cpiStore, labourStore, policy, cbx }));
+  const lv = await _coreEconLevelsStore().then(x => x?.data?.ccys ?? {}).catch(() => ({})), core = Object.fromEntries(Object.entries(lv).map(([c, v]) => [c, v?.cpiCore]).filter(([, v]) => Number.isFinite(v?.value)));   // the second rule, on core inflation: the core's own figure
+  const board = TR.taylorBoard({ ...TR.inputsFromStores({ cpiStore, labourStore, policy, cbx }), core });
   return { ok: board.covered > 0, fetchedAt: new Date().toISOString(), cpiAt: cpiStore?.generatedAt ?? null, labourAt: labourStore?.generatedAt ?? null, ...board };
 }
 _mbRoute('/api/taylor-board', 'taylorboard', 0.5, _taylorBoardBuild);   // named so the swing-bias core (layer 4) reads it in process

@@ -80,19 +80,21 @@ export function ribbonSvg(doc, { idp = 'boe' } = {}) {
 const chipRate = '<span class="chip ct-ev" title="What the market has priced from the Bank of England OIS curve. It is what is priced, not what will happen, and a 25bp step is the Bank&#39;s habit, not a rule.">RATE PATH: PRICED, NOT FORECAST</span>';
 
 /** The table: one row per meeting. */
-function table(doc, esc) {
+function table(doc, esc, fut = null) {
+  // the SONIA futures' own reading of each meeting beside the curve's, with its date: the two UK answers in one table (2027-01-02)
+  const F = fut?.meetings?.length ? Object.fromEntries(fut.meetings.map(m => [m.date, m])) : null, fw = m => { if (!m || !fin(m.prob)) return '–'; const a = Math.abs(m.prob); return `${a >= 0.995 ? 'fully priced' : `${Math.round(a * 100)}%`} <span class="muted">${esc(bp(m.stepBp))}</span>`; };
   const rows = (doc.meetings ?? []).map(r => {
     const cls = r.dir === 'hike' ? 'up' : r.dir === 'cut' ? 'dn' : '';
     const w = Math.max(2, Math.min(100, Math.round(r.pMove * 100)));
     const dl = k => (fin(r.ticks?.[k]) ? `${bp((r.levelPct - r.ticks[k]) * 100)}` : '–');
     const word = r.dir === 'hold' ? 'hold' : r.multi ? `${r.steps} steps` : `${r.dir} ${Math.round(r.pMove * 100)}%`;
     return `<tr><td class="mono">${esc(dayWord(r.date))}</td><td class="n mono muted" title="Days from today. The path itself is measured from the curve date">${Math.max(0, r.daysAway - (doc.curveAgeDays ?? 0))}d</td><td class="n mono ${cls}">${bp(r.stepBp)}</td>
-<td class="n mono" style="min-width:150px"><span style="display:inline-block;height:8px;width:${w * 0.9}px;background:var(${r.dir === 'cut' ? '--dn' : '--up'});opacity:.55;border-radius:2px;vertical-align:middle;margin-right:6px"></span>${esc(word)}</td>
+<td class="n mono" style="min-width:150px"><span style="display:inline-block;height:8px;width:${w * 0.9}px;background:var(${r.dir === 'cut' ? '--dn' : '--up'});opacity:.55;border-radius:2px;vertical-align:middle;margin-right:6px"></span>${esc(word)}</td>${F ? `<td class="n mono">${fw(F[r.date])}</td>` : ''}
 <td class="n mono">${pct2(r.levelPct)}</td><td class="n mono muted">${dl('d1')}</td><td class="n mono muted">${dl('w1')}</td><td class="n mono muted">${dl('m1')}</td></tr>`;
   }).join('');
   // each change column says the two dates it runs between: the curve can be days old, and then "1 day" is not yesterday
   const th = (k, l) => `<th class="n"${doc.ticks?.[k]?.asOf ? ` title="the change in the priced Bank Rate after that meeting, from the curve of ${esc(dayYear(doc.ticks[k].asOf))} to the curve of ${esc(dayYear(doc.asOf))}"` : ''}>${l}${doc.ticks?.[k]?.asOf ? `<div class="muted" style="font-weight:400;font-size:10px">${esc(dayWord(doc.ticks[k].asOf))} to ${esc(dayWord(doc.asOf))}</div>` : ''}</th>`;
-  return `<div class="scroll"><table><thead><tr><th>MPC meeting</th><th class="n">In</th><th class="n">Priced move</th><th class="n">Chance of one 25bp step</th><th class="n">Bank Rate after</th>${th('d1', '1 day')}${th('w1', '1 week')}${th('m1', '1 month')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="scroll"><table><thead><tr><th>MPC meeting</th><th class="n">In</th><th class="n">Priced move</th><th class="n">Chance of one 25bp step${F ? `<div class="muted" style="font-weight:400;font-size:10px">the Bank's curve, ${esc(dayWord(doc.asOf))}</div>` : ''}</th>${F ? `<th class="n">In futures<div class="muted" style="font-weight:400;font-size:10px">${esc(dayWord(fut.asOf))}${fut.carried ? ', carried over' : ''}</div></th>` : ''}<th class="n">Bank Rate after</th>${th('d1', '1 day')}${th('w1', '1 week')}${th('m1', '1 month')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 /**
@@ -104,7 +106,7 @@ function soniaLine(sonia, doc, esc) {
   const asOf = String(sonia?.asOf ?? '').slice(0, 10), today = asOf; if (!asOf || asOf <= String(doc.asOf).slice(0, 10)) return '';
   const S = (sonia.strip ?? []).filter(s => fin(s.vsOvernightBp) && String(s.period).split(' to ')[0] > today).slice(0, 3); if (!S.length) return '';
   const per = s => String(s.period).split(' to ').map(dayWord).join(' to '), w = S.map(s => s.movedBp?.w1).filter(fin);
-  return `<div class="muted" style="font-size:12px;margin-top:8px"><b>Newer, from another source:</b> SONIA futures pulled ${esc(dayWord(asOf))} average ${S.map(s => `<span class="mono" title="4 weeks: ${esc(bp(s.movedBp?.w4))}">${esc(bp(s.vsOvernightBp))}</span> over ${esc(per(s))}`).join(', ')}, against today's overnight rate${w.length ? `; over the past week they moved ${w.every(v => Math.abs(v) < 1.5) ? 'by a basis point or less' : esc(w.map(v => bp(v)).join(', '))}` : ''}. Three-month averages, not meetings, so they are not in the path above.</div>`;
+  return `<div class="muted" style="font-size:12px;margin-top:8px"><b>Newer, from another source:</b> SONIA futures of ${esc(dayWord(asOf))} average ${S.map(s => `<span class="mono" title="4 weeks: ${esc(bp(s.movedBp?.w4))}">${esc(bp(s.vsOvernightBp))}</span> over ${esc(per(s))}`).join(', ')}, against today's overnight rate${w.length ? `; over the past week they moved ${w.every(v => Math.abs(v) < 1.5) ? 'by a basis point or less' : esc(w.map(v => bp(v)).join(', '))}` : ''}. Three-month averages, not meetings, so they are not in the path above.</div>`;
 }
 
 /**
@@ -120,7 +122,9 @@ export function boePathHtml(doc, h = {}, now = Date.now()) {
     const why = doc?.fetch?.reason ?? doc?.error ?? 'not loaded';
     return wrap(`<div class="card"><p class="muted">The Bank of England path is not available: ${esc(why)}. The Fed path and the curve above stand on their own.</p></div>`);
   }
-  const sentences = boeSentences(doc).map(s => `<div style="margin:3px 0">${esc(s)}</div>`).join('');
+  const f0 = h.futures?.meetings?.find(m => m.date === doc.meetings?.[0]?.date), m0 = doc.meetings?.[0];
+  const both = f0 && m0 && fin(f0.prob) ? `The next meeting, ${dayWord(m0.date)}: ${Math.round(m0.pMove * 100)}% on this curve of ${dayWord(doc.asOf)}, ${Math.abs(f0.prob) >= 0.995 ? 'fully priced' : `${Math.round(Math.abs(f0.prob) * 100)}%`} in futures of ${dayWord(h.futures.asOf)}. Read it as a range.` : '';
+  const sentences = [both, ...boeSentences(doc)].filter(Boolean).map(s => `<div style="margin:3px 0">${esc(s)}</div>`).join('');
   // one age, in trading days, as on every other board that shows this curve (js/terminal/boeCurveNote.js)
   const age = curveAge(doc.asOf, now), lv = !age.old ? 'ok' : age.pause || age.behind <= 4 ? 'warn' : 'bad', chip = `<span class="chip dage${lv === 'bad' ? ' dn' : lv === 'warn' ? ' gold' : ''}" data-age="${lv}" title="${esc(age.pause ? age.pause.note : 'The Bank publishes each day\'s curve the next business day')}">${esc(age.words)}</span>`;
   const pause = age.pause ? `<div class="muted" style="font-size:12px;margin-top:6px"><span class="chip gold">publication paused</span> ${esc(age.pause.note)}</div>`
@@ -138,7 +142,7 @@ export function boePathHtml(doc, h = {}, now = Date.now()) {
   const draw = ribbon ? `<div class="card"><div class="ch"><span class="lbl">The priced Bank Rate after each meeting</span><span class="r muted">gold = the curve of ${esc(dayWord(doc.asOf))} · violet = earlier readings</span></div>${ribbon}</div>` : '';
   const grid = draw ? `<div class="grid g2">${draw}${words}</div>` : words;
   const detail = `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">Meeting by meeting</span><span class="r muted">${doc.meetings.length} meetings ahead</span></div>
-${table(doc, esc)}${mpcDay}
+${table(doc, esc, h.futures)}${mpcDay}
 <p class="muted" style="font-size:12px;margin-top:8px"><b>How this is made.</b> The Bank publishes the market's expected overnight rate (SONIA swaps) for every future date. For each meeting, the move priced is the average expected rate in the window after it minus the window before it. The Bank's curve is smoothed, so one meeting's size blurs into its neighbours: read the running Bank Rate column before any single meeting's odds. A move of d bp is shown as a d/25 chance of one 25bp step, capped at 100%. Levels are anchored to the official Bank Rate (${pct2(doc.bankRate.pct)}${lc ? `, last changed ${esc(dayYear(lc.date))}` : ''}). The 1 day, 1 week and 1 month columns are how the priced Bank Rate after that meeting has moved.</p></div>`;
   return wrap(`${grid}${detail}`);
 }

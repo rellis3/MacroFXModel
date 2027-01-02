@@ -34,7 +34,7 @@ export function bankView(b, policy, nowYm, pulledAt = null) {
     ...(Number.isFinite(r.rate4wAgo) ? { w4Bp: Math.round((r.rate - r.rate4wAgo) * 100) } : {}),
     // 2027-01-02 (panel review): the day the price is really from, the day its week-ago close is from, and whether that is about a week (Tokyo's newest bar is booked to the next
     // trading day, so its "week" on 1 Jan 2027 was one day). Additive: weekBp keeps the value it had for the readers that use it.
-    ...(rungDay(r, pulledAt) ? { on: rungDay(r, pulledAt) } : {}), ...(r.dateWeekAgo ? { weekFrom: r.dateWeekAgo, weekOk: weekRef([r], rungDay(r, pulledAt)).ok } : {}), ...(r.dateDayAgo ? { dayFrom: r.dateDayAgo } : {}), ...(r.carried ? { carried: true } : {}) });
+    ...(rungDay(r, pulledAt) ? { on: rungDay(r, pulledAt) } : {}), ...(r.dateWeekAgo ? { weekFrom: r.dateWeekAgo, weekOk: weekRef([r], rungDay(r, pulledAt)).ok } : {}), ...(Number.isFinite(r.rateWeekReal) ? { weekRealBp: Math.round((r.rate - r.rateWeekReal) * 100) } : {}), ...(r.dateDayAgo ? { dayFrom: r.dateDayAgo } : {}), ...(r.carried ? { carried: true } : {}) });
   const h = m => { const r = at(rungs, nowYm, m); return r ? row(r) : null; };
   return { source: b.source, kind: b.kind, against: vsPolicy ? 'policy rate' : 'front contract', policy: Number.isFinite(policy) ? policy : null,
     ...(d => (d ? { pricedOn: d.asOf, carried: d.carried, ...(d.oldest ? { oldest: d.oldest } : {}) } : {}))(priceDay(rungs, pulledAt)),

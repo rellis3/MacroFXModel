@@ -184,3 +184,8 @@ test('the panels draw nothing before the feed lands, say why when it failed, and
   assert.match(taylorSummary({ ok: true, ...tr }), /rule above policy by 50bp\+: Fed/);
   assert.doesNotMatch(th + fh + th2, /#[0-9a-fA-F]{3,6}\b|rgb\(/, 'terminal tokens only');
 });
+// 2027-01-02, panel review: the rule on core inflation beside the headline one
+test('the Taylor table carries the same rule on core inflation, and the headline figure is unchanged', () => {
+  const inp = { cpi: { USD: { value: 3.73, date: '2026-11-01' } }, unemp: { USD: { value: 4, date: '2026-11-01' } }, policy: { USD: { rate: 4.125 } } }, a = taylorBoard(inp).rows[0], b = taylorBoard({ ...inp, core: { USD: { value: 2.93, date: '2026-11-01' } } }).rows[0];
+  assert.equal(a.core, undefined); assert.equal(a.rule, b.rule); assert.equal(b.core.rule, 4.6); assert.equal(b.core.ruleLessPolicyBp, 47);
+});

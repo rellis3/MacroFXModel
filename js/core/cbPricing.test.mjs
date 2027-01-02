@@ -159,3 +159,7 @@ test('two banks are compared only on a day both hold a price for', () => {
   assert.equal(eu.on, '2026-12-30'); assert.equal(eu.stepped, 'USD'); assert.ok(Math.abs(eu.m12 - (B27.EUR.m12.bp - B27.USD.dayAgo.m12)) < 1e-9); assert.equal(eu.w12, null);
   assert.equal(gu.stepped, undefined); assert.ok(Math.abs(gu.m12 - (B27.GBP.m12.bp - B27.USD.m12.bp)) < 1e-9); assert.equal(cbx.banks.USD.carried, true); assert.equal(cbx.banks.JPY.rungs[0].weekOk, false);
 });
+test('the true week, where the pull gives one beside a bar booked to the next trading day', () => {
+  const f = { ...F27.futures, banks: { JPY: { ...F27.futures.banks.JPY, rungs: F27.futures.banks.JPY.rungs.map(r => ({ ...r, rateWeekReal: r.rate - 0.04, dateWeekReal: '2026-12-24' })) } } };
+  const j = coreOf(buildPricing({ futures: f, policy: F27.policy, calendars: CAL27, now: NOW27 }), NOW27).data.banks.JPY; assert.ok(j.meetings.at(-1).w1Bp > 2 && j.meetings.at(-1).w1Bp < 6, `${j.meetings.at(-1).w1Bp}`); assert.equal(j.w1AsOf, '2026-12-24');
+});

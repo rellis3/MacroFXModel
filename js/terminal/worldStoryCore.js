@@ -84,7 +84,7 @@ export function world({ rates, priced, risk, stress, yields, live, monitor, news
 export function futuresGap(cbx, a, b, now = Date.now()) {
   const at = Date.parse(cbx?.asOf ?? ''); if (!Number.isFinite(at) || now - at > 4 * 864e5) return null;
   const R = repriced(cbx, now), x = R[a], y = R[b]; if (!x || !y || !fin(x.w4) || !fin(y.w4)) return null;
-  return { d20: x.w4 - y.w4, d5: fin(x.w1) && fin(y.w1) ? x.w1 - y.w1 : null, to: String(cbx.asOf).slice(0, 10) };
+  return { d20: x.w4 - y.w4, d5: fin(x.w1) && fin(y.w1) ? x.w1 - y.w1 : null, to: [x.on, y.on].filter(Boolean).sort()[0] ?? String(cbx.asOf).slice(0, 10) };   // the day of the older price, not of the pull
 }
 /**
  * TODAY'S move in yields, from the bond futures (/api/bond-futures `today`, js/bondFutures.js): one country's own (b null), or a less b. A pair of two-year futures where both exist
@@ -144,13 +144,13 @@ export function why(ccy, { today, week, rr, priced, sz, cot, live, news, officia
   // rates: the 2-year gap to the US over five sessions and over about a month (the dollar: its own 2-year yield). When the two disagree the fact counts for neither side
   const g = R?.gap, y = R?.y2, usd = ccy === 'USD', C5 = usd ? y?.chg?.d5?.bp : g?.chg?.d5?.bp, C20 = usd ? y?.chg?.d20?.bp : g?.chg?.d20?.bp, age = usd ? y?.ageBd : g?.ageBd;
   const stale = !usd && (!g?.ok || !fin(g.bp) || (fin(age) && age > 4)), fg = stale ? futuresGap(cbx, ccy, 'USD', now) : null;
-  if (fg) { const s = Math.abs(fg.d20) >= MONTH_BP ? Math.sign(fg.d20) : 0; facts.push({ k: 'rates', side: s, futures: true, span: 'month', bp: fg.d20, text: s ? `the rate markets expect a year from now has ${s > 0 ? 'risen' : 'fallen'} ${pts(fg.d20)} against the US one in four weeks (rate futures to ${dm(fg.to)}; its 2-year yield is not current)` : `the rate markets expect a year from now has moved in step with the US one (rate futures to ${dm(fg.to)}; its 2-year yield is not current)` }); }
+  if (fg) { const s = Math.abs(fg.d20) >= MONTH_BP ? Math.sign(fg.d20) : 0; facts.push({ k: 'rates', side: s, futures: true, span: 'month', bp: fg.d20, to: fg.to, text: s ? `the rate markets expect a year from now has ${s > 0 ? 'risen' : 'fallen'} ${pts(fg.d20)} against the US one in four weeks (rate futures to ${dm(fg.to)}; its 2-year yield is not current)` : `the rate markets expect a year from now has moved in step with the US one (rate futures to ${dm(fg.to)}; its 2-year yield is not current)` }); }
   else if (usd ? !fin(C5) && !fin(C20) : !g?.ok || !fin(g.bp)) facts.push({ k: 'rates', side: 0, none: true, text: usd ? 'no fresh US 2-year yield is held' : `no 2-year yield is held for it` });
   else if (fin(age) && age > 4) facts.push({ k: 'rates', side: 0, none: true, text: `the newest 2-year yield held is from ${dm(usd ? y.level?.date ?? y.date : g.date)}, too old to explain this week` });
   else {
     const s5 = fin(C5) && Math.abs(C5) >= GAP_BP ? Math.sign(C5) : 0, s20 = fin(C20) && Math.abs(C20) >= MONTH_BP ? Math.sign(C20) : 0, who = usd ? 'US 2-year yields' : 'its 2-year yield', vs = usd ? '' : ' on the US one', up = usd ? ['risen', 'fallen', 'rose', 'fell', 'have', 'have'] : ['gained', 'lost', 'gained', 'lost', 'has', 'has'];
     const mo = s20 ? `${who} ${up[4]} ${s20 > 0 ? up[0] : up[1]} ${pts(C20)}${vs} in about a month` : '', wkT = s5 ? `${who} ${s5 > 0 ? up[2] : up[3]} ${pts(C5)}${vs} in five sessions` : '';
-    facts.push({ k: 'rates', side: s5 && s20 && s5 !== s20 ? 0 : s20 || s5, mixed: !!(s5 && s20 && s5 !== s20), month: s20, d5: C5, bp: s20 ? C20 : C5, span: s20 ? 'month' : 'week', text: s5 && s20 ? (s5 === s20 ? mo : `${mo}, though it ${s5 > 0 ? up[2] : up[3]} ${pts(C5)} back in the last five sessions`) : mo || wkT || (usd ? 'US 2-year yields have barely moved in a month' : 'its yields have moved in step with US ones') });
+    facts.push({ k: 'rates', to: (usd ? y?.date ?? y?.level?.date : g?.date) ?? null, side: s5 && s20 && s5 !== s20 ? 0 : s20 || s5, mixed: !!(s5 && s20 && s5 !== s20), month: s20, d5: C5, bp: s20 ? C20 : C5, span: s20 ? 'month' : 'week', text: s5 && s20 ? (s5 === s20 ? mo : `${mo}, though it ${s5 > 0 ? up[2] : up[3]} ${pts(C5)} back in the last five sessions`) : mo || wkT || (usd ? 'US 2-year yields have barely moved in a month' : 'its yields have moved in step with US ones') });
   }
   // today's own move in yields, where a bond future is held (US, Germany, UK)
   const bt = bondsToday(bonds, ccy, usd ? null : 'USD'); if (bt) facts.push({ k: 'bonds', side: bt.side, bp: bt.bp, text: bt.text });

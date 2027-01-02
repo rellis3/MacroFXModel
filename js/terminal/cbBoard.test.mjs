@@ -174,3 +174,11 @@ test('stance word: one threshold for every bank, the bias engine\'s own', () => 
   const r = readOf('2026-09-24', { analysis: { hawkishScore: 0.3, regime: 'HAWKISH' } }, NOW);
   assert.equal(r.regime, 'NEUTRAL'); assert.equal(r.aiRegime, 'HAWKISH');
 });
+// 2027-01-02, panel review
+test('a bank is ranked against its own statements, and a corrected vote note is right the first time it is read', async () => {
+  const { ownRank, noteRight, toneSay } = await import('./cbBoardView.js'), h = xs => xs.map((score, i) => ({ date: `2026-0${i + 1}-01`, score }));
+  assert.equal(ownRank(h([0.3, 0.1, 0.75])).word, 'the firmest of 3 held'); assert.equal(ownRank(h([0.75, 0.3, 0.75])).word, 'level with the firmest of 3 held'); assert.equal(ownRank(h([0.5, 0.6, 0.35])).word, 'the softest of 3 held'); assert.equal(ownRank(h([0.3, 0.45])).rank, null);
+  const n = noteRight('The 12-0 vote removes the push for a bigger hike. (Correction: the meeting before was a hold, so those votes were for a move at all, not for a bigger one.)'); assert.match(n.text, /push for a hike at that meeting\.$/); assert.match(n.was, /bigger hike/); assert.equal(noteRight('Plain.').was, null);
+  const d = { ranking: [{ ccy: 'USD', bank: 'Fed', score: 0.75 }, { ccy: 'GBP', bank: 'BoE', score: 0.35 }, { ccy: 'CAD', bank: 'BoC', score: 0.45 }], banks: [{ id: 'fomc', ccy: 'USD', history: h([0.3, 0.1, 0.75]) }, { id: 'boe', ccy: 'GBP', history: h([0.5, 0.6, 0.35]) }] };
+  assert.equal(toneSay(d), 'All 3 banks lean towards higher rates. Firmest against their own past: Fed. Softest: BoE.');
+});

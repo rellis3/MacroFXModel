@@ -122,7 +122,9 @@ export function auctionResults(results, { limit = 14 } = {}) {
       highYield: num(x.highYield), bidToCover: num(x.bidToCoverRatio), offeringB: num(x.offeringAmount) != null ? r1(num(x.offeringAmount) / 1e9) : null,
       indirectPct: ip, directPct: dp, dealerPct: ip != null && dp != null ? r1(100 - ip - dp) : null };
   }).filter(x => x.date && x.type !== 'Bill' && (x.highYield != null || x.bidToCover != null)).sort((a, b) => (a.date < b.date ? 1 : -1));
-  const out = rows.map((x, i) => { const prev = rows.slice(i + 1).find(y => auctionTenor(y.term) === auctionTenor(x.term)); return { ...x, dYieldBp: prev && x.highYield != null && prev.highYield != null ? r1((x.highYield - prev.highYield) * 100) : null, dBidToCover: prev && x.bidToCover != null && prev.bidToCover != null ? r2(x.bidToCover - prev.bidToCover) : null, prevDate: prev?.date ?? null }; });
+  const out = rows.map((x, i) => { const prev = rows.slice(i + 1).find(y => auctionTenor(y.term) === auctionTenor(x.term)); return { ...x, dYieldBp: prev && x.highYield != null && prev.highYield != null ? r1((x.highYield - prev.highYield) * 100) : null, dBidToCover: prev && x.bidToCover != null && prev.bidToCover != null ? r2(x.bidToCover - prev.bidToCover) : null, prevDate: prev?.date ?? null,
+    // against the average of the six before it of the same term, so one good or bad sale before does not set the yardstick (2027-01-02)
+    ...(six => (x.bidToCover != null && six.length >= 3 ? { avgCover6: r2(six.reduce((s, v) => s + v, 0) / six.length), nCover6: six.length } : {}))(rows.slice(i + 1).filter(y => auctionTenor(y.term) === auctionTenor(x.term) && y.bidToCover != null).slice(0, 6).map(y => y.bidToCover)) }; });
   return out.slice(0, limit);
 }
 

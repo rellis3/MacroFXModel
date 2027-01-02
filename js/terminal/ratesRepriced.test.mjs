@@ -44,7 +44,7 @@ test('the currency\'s own move: a day and a week from the one strength read, 20 
 test('the sentence names the largest repricing per window, says how many banks have a figure, and never says which way a currency should go', () => {
   const banks = [{ ccy: 'USD', bank: 'Fed' }, { ccy: 'GBP', bank: 'BoE' }, { ccy: 'AUD', bank: 'RBA' }, { ccy: 'NZD', bank: 'RBNZ' }];
   const R = repriced(CBX, NOW), s = sentence(banks, R, { GBP: { w4: -2.39, w1: -0.1, d1: -0.2 } });
-  assert.match(s, /Over four weeks the BoE repriced most \(of the 2 banks with a figure for it\): \u221229bp \(lower rates priced for Dec 2027\), while GBP moved \u22122\.4% against the dollar in 20 sessions; then Fed \+6bp\./);
+  assert.match(s, /Over four weeks the BoE moved most \(of the 2 banks with a figure for it\): \u221229bp, lower; GBP \u22122\.4% against the dollar in 20 sessions\. Next: Fed \+6bp\./);
   assert.match(s, new RegExp(`Over one week no bank's pricing moved ${QUIET_BP}bp or more\\.`));
   assert.doesNotMatch(s + NOTE, /should (rise|fall|buy|sell)|bullish|bearish|signal|edge|promising/i);
   assert.equal(sentence(banks, {}, {}), '');
@@ -93,4 +93,14 @@ test('styles are scoped to their cards and use theme tokens only', () => {
   for (const css of [CSS, TY_CSS]) { assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/); assert.doesNotMatch(css, /rgba?\(\s*\d/); }
   for (const m of CSS.matchAll(/(^|[},])\s*([^{}@]+)\{/g)) assert.match(m[2], /\.cbs-/, m[2]);
   for (const m of TY_CSS.matchAll(/(^|[},])\s*([^{}@]+)\{/g)) assert.match(m[2], /\.typ-/, m[2]);
+});
+// 2027-01-02, panel review
+test('no day\u2019s move for a bank without the newest day, no week that is a day long, and the Fed minutes stay once they are out', async () => {
+  const { fair, minutesHtml } = await import('./ratesRepricedCore.js'), R = { USD: { on: '2026-12-31', d1: 13, w1: 13 }, EUR: { on: '2026-12-30', d1: -3, w1: -3 }, JPY: { on: '2026-12-30', d1: -1, w1: -1, w1Bad: '2026-12-29' } }, F = fair(R);
+  assert.equal(F.USD.d1, 13); assert.equal(F.EUR.d1, null); assert.equal(F.EUR.w1, -3); assert.equal(F.JPY.w1, null); assert.match(cellsHtml('EUR', R, {}), /No figure: its last price is from 30 Dec/); assert.deepEqual(R.EUR.d1, -3, 'the stored figures are not touched');
+  const m = { of: '2026-12-09', date: '2026-12-30', out: true }, at = Date.parse('2027-01-01T20:00:00Z'); assert.match(minutesHtml(m, at), /fomcminutes20261209\.htm/); assert.equal(minutesHtml({ ...m, out: false }, at), ''); assert.equal(minutesHtml(m, at + 40 * 864e5), '');
+});
+test('the newest day of the ten-year is split into its two parts only when both are from that day', async () => {
+  const { daySplit } = await import('./tenYearPartsCore.js'), ry = (d = '2026-12-31') => ({ rows: [{ id: 'US_REAL_10Y', date: '2026-12-31', chg1dBp: 11 }, { id: 'US_BEI_10Y', date: d, chg1dBp: 4 }] });
+  assert.equal(daySplit(ry(), 'it'), 'On 31 Dec it rose 0.15: 0.11 was the yield after inflation, 0.04 expected inflation.'); assert.equal(daySplit(ry('2026-12-30')), ''); assert.equal(daySplit(null), '');
 });
