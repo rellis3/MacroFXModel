@@ -39,7 +39,7 @@ export function lineHtml(r, { mx = 1, now, loading = {}, pick = null } = {}) {
   const gap = !g ? (loading.rr ? wait : none) : g.usd ? '<span class="muted">the base</span>' : g.bp == null ? '<span class="muted">none held</span>' : `<b class="mono">${sg1(g.bp)} bp</b>${fin(g.d20) ? ` <span class="mono cl-d">${sg1(g.d20)} in 20</span>` : ''}`;
   const gs = g?.usd ? 'gaps are measured to it' : g?.bp == null ? '' : `${dm(g.date)}${g.est ? ', estimate' : ''}${gw ? `, ${E(gw.word)}` : ''}`;
   const Y = r.year, yv = !Y ? (loading.rr ? wait : none) : Y.usd ? `<b class="mono">${bpWhole(Y.own)}</b> <span class="muted">the base</span>` : Y.vs == null ? '<span class="muted">not held</span>' : `<span class="dp-track cl-yb"><b class="${Y.vs > 0 ? 'up' : Y.vs < 0 ? 'dn' : ''}" style="left:${(Y.vs >= 0 ? 50 : 50 - Math.min(1, -Y.vs / 120) * 50).toFixed(1)}%;width:${(Math.min(1, Math.abs(Y.vs) / 120) * 50).toFixed(1)}%"></b></span><b class="mono">${Math.round(Y.vs) === 0 ? 'same' : bpWhole(Y.vs)}</b>`;
-  const ys = !Y ? '' : Y.usd ? 'priced for the Fed in a year' : Y.vs == null ? E(Y.why) : `its own ${bpWhole(Y.own)}`;
+  const ys = !Y ? '' : Y.usd ? 'priced for the Fed in a year' : Y.vs == null ? (/^read on/.test(Y.why ?? '') ? E(Y.why) : 'no rate futures held') : `its own ${bpWhole(Y.own)}`;
   const L = r.last, la = !L ? (loading.sz ? wait : none) : `${E(cap(L.event))}`;
   const ls = L ? `${dmL(L.ms)}: <b class="mono">${mn(L.actual)}</b>, ${BEAT[L.beat] ?? 'against'} ${mn(L.estimate)}${fin(L.z) ? ` <span class="mono">(z ${L.z === 0 ? '0.0' : sg1(L.z)})</span>` : ''}` : '';
   const d = r.due, du = d === undefined ? (loading.cal ? wait : none) : !d ? '<span class="muted">none listed</span>' : E(cap(d.event));

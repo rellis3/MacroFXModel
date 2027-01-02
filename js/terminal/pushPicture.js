@@ -30,7 +30,7 @@ function cellOf(f, x, markets, sur) {
   if (f.none) return null;
   if (k === 'rates' && f.oneDay?.day) say = `flat, then ${f.oneDay.day}’s ${up ? 'jump' : 'drop'}`;
   if (!f.side) return { ...(k === 'data' ? { sub: dataSub(x, sur) } : {}), side: 0, size: 0, solid: false, fig: '', say: f.oneDay ? 'flat, bar one day' : f.mixed ? 'mixed' : k === 'data' ? 'about as expected' : 'little change' };
-  return { ...(k === 'data' ? { sub: dataSub(x, sur), short: dataSub(x, sur) || fig } : {}), side: f.side, size: fin(v) ? Math.max(0.08, Math.min(1, Math.abs(v) / FULL[k])) : 0.15, say, fig, solid: (!f.tariff || !!x.hour?.by?.some(b => b.k === 'metals')) && reasonKeys(x).includes(f.k), weak: !!f.tariff };
+  return { ...(k === 'rates' && !f.oneDay?.day && !usd && fin(v) ? { short: `${sg(v / 100, 2)} pts vs US` } : {}), ...(k === 'data' ? { sub: dataSub(x, sur), short: dataSub(x, sur) || fig } : {}), side: f.side, size: fin(v) ? Math.max(0.08, Math.min(1, Math.abs(v) / FULL[k])) : 0.15, say, fig, solid: (!f.tariff || !!x.hour?.by?.some(b => b.k === 'metals')) && reasonKeys(x).includes(f.k), weak: !!f.tariff };
 }
 /** "1 beat, 3 missed · score −0.5": the main figures counted, and the capped score of every scored print (js/core/surpriseShown.js). */
 const dataSub = (x, sur) => [x.prints?.n ? `${x.prints.beat} beat, ${x.prints.miss} missed` : '', sur ? `score ${sg(Math.abs(sur.score) < 0.05 ? 0 : sur.score, 1)}` : ''].filter(Boolean).join(' · ');
