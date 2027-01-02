@@ -13,7 +13,7 @@ const inp = (o = {}) => ({ day, live: { date: day, markets: Object.fromEntries(O
   headlines: [{ title: 'Trump imposes 15% tariff on refined copper imports', ms: Date.parse(`${day}T05:00:00Z`), source: 'X', tier: 1 }], ...o });
 
 const d = build(inp()), R = Object.fromEntries(d.rows.map(r => [r.id, r]));
-assert.equal(d.rows[0].id, 'copper'); for (let i = 1; i < d.rows.length; i++) assert.ok(Math.abs(d.rows[i - 1].z) >= Math.abs(d.rows[i].z), 'most unusual first'); assert.match(d.lead, /^Most unusual today: copper, \d\.\d times a usual day, then /);
+assert.equal(d.rows[0].id, 'copper'); for (let i = 1; i < d.rows.length; i++) assert.ok(Math.abs(d.rows[i - 1].z) >= Math.abs(d.rows[i].z), 'most unusual first'); assert.match(d.lead, /^Most unusual today against the past year: copper, \d\.\d times its usual day, then /);
 // two yields, one move, one row
 assert.equal(d.rows.filter(r => /yield/i.test(r.name)).length, 1); assert.match(R.yields.text, /^\+0\.1\d points$/); assert.match(R.yields.level, /2-year .*10-year/);
 // fits: moved the usual way, the other way, hardly moved; 'loose' when the currency's own reason does not take it

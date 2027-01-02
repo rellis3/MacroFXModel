@@ -216,6 +216,16 @@ export function officialUpgrades(official = [], have = [], history = []) {
   return out;
 }
 
+/** Nasdaq's forward list had US CPI on both 12 and 13 Jan 2027; the government's schedule says the 13th. A forward row not yet printed, up to three days from the office's own
+ *  date for the same release and with no office date of its own, takes the office's date. -> [[row, the office's ms]] */
+export function officialMoves(official = [], have = [], now = Date.now()) {
+  return have.flatMap(r => {
+    if (r.source !== 'nasdaq' || r.kind !== 'release' || r.actual || !(r.ms > now)) return [];
+    const fam = familyOf(r), own = official.filter(o => o.country === r.country && familyOf(o) === fam).map(o => ({ ms: o.ms, gap: Math.abs(o.ms - r.ms) })).sort((x, y) => x.gap - y.gap)[0];
+    return own && own.gap > 12 * 36e5 && own.gap <= 72 * 36e5 ? [[r, own.ms]] : [];
+  });
+}
+
 const KEEP = new Set(['estimate', 'actual', 'prev', 'impact', 'ccy']);
 const text = v => (v == null || String(v).trim() === '' ? null : String(v).trim());
 /** One row of data.rows from any source's row. */
@@ -250,6 +260,7 @@ export function buildRows({ eco = [], week = [], meetings = [], history = [], au
   const near = (c, name, ms) => [...out.values()].some(r => r.country === c && lc(r.event) === lc(name) && Math.abs(r.ms - ms) < 18 * 36e5) || [...out.values()].some(r => r.country === c && r.kind === 'release' && /interest rate|rate decision/i.test(r.event) && Math.abs(r.ms - ms) < 18 * 36e5);
   for (const m of meetings) if (!near(m.cc, m.name, m.ms)) put({ country: m.cc, event: m.name, impact: 'high', kind: 'decision', ms: m.ms, source: 'cb-calendar', timeTentative: !!m.tentative });   // meetings run past the five weeks: all the desk holds
   for (const d of documents) if (Number(d.ms) <= to && ![...out.values()].some(r => r.country === d.country && Math.abs(r.ms - d.ms) < 18 * 36e5 && (wordKey(r.event) === wordKey(d.event) || (/fomc/i.test(d.event) && /fomc.*minutes/i.test(r.event))))) put(d);
+  for (const [r, ms] of officialMoves(official, [...out.values()], now)) { out.delete(r.key); put({ ...r, key: null, ms, time: null, note: null }); }   // put() drops it when the right day already holds the release
   for (const [r, event, impact] of officialUpgrades(official, [...out.values()], history)) { out.delete(r.key); put({ ...r, key: null, event, impact, ratedAs: null, note: null }); }
   for (const r of officialRows(official, [...out.values()], history, now)) put(r);
   const ruled = new Set();   // a weekly release has several dates ahead: only the first carries the last print as its previous

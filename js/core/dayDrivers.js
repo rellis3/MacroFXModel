@@ -82,7 +82,7 @@ export function build(i) {
   for (const r of rows) r.note = r.id === 'copper' && r.cause?.short && r.dir > 0 ? 'A US tax moved the price, so it says little about world demand.' : r.fits.length > 1 && r.fits.every(f => f.st !== 'yes') ? 'Nothing that usually goes with it did.' : null;
   const big = rows.filter(r => !r.old && fin(r.z) && Math.abs(r.z) >= 1), x = r => Math.abs(r.z).toFixed(1);
   const lead = !rows.some(r => !r.old && fin(r.z)) ? null : !big.length ? 'No driver stood out today: each moved less than its usual day.'
-    : `Most unusual today: ${big[0].low}, ${x(big[0])} times a usual day${big[1] ? `, then ${big[1].low} (${x(big[1])})` : ''}${big[2] ? ` and ${big[2].low} (${x(big[2])})` : ''}.`;
+    : `Most unusual today against the past year: ${big[0].low}, ${x(big[0])} times its usual day${big[1] ? `, then ${big[1].low} (${x(big[1])})` : ''}${big[2] ? ` and ${big[2].low} (${x(big[2])})` : ''}.`;
   return { day, lead, rows, shocks, moves, links };
 }
 export const QUALITY = [

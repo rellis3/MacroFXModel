@@ -10,7 +10,7 @@ const chip = f => `<span class="ddv-f ${f.st}" title="${esc(`${cap(f.name)} ${f.
 function row(r) {
   const w = fin(r.z) ? Math.min(100, (Math.abs(r.z) / FULL) * 100) : 0;
   return `<div class="ddv-r${r.old ? ' old' : ''}"><div class="ddv-n"><b>${esc(r.name)}</b><span class="ddv-m ${r.dir > 0 ? 'up' : r.dir < 0 ? 'dn' : ''}">${esc(r.text)}</span><small>${esc([r.old ? `last figure, ${dm(r.date)}` : r.est ? 'estimate from bond futures' : '', r.est ? '' : r.level].filter(Boolean).join(' · '))}</small></div>
-<div class="ddv-b">${r.old || !fin(r.z) ? '<small>not ranked: no figure for this day yet</small>' : `<span class="ddv-t" role="img" aria-label="${esc(`${Math.abs(r.z).toFixed(1)} times a usual day`)}"><i class="${r.shock ? 'shock' : ''}" style="width:${w.toFixed(0)}%"></i><u style="left:${(100 / FULL).toFixed(1)}%" title="one usual day"></u></span><small>${Math.abs(r.z).toFixed(1)}× a usual day</small>`}</div>
+<div class="ddv-b">${r.old || !fin(r.z) ? '<small>not ranked: no figure for this day yet</small>' : `<span class="ddv-t" role="img" aria-label="${esc(`${Math.abs(r.z).toFixed(1)} times its usual day of the past year`)}"><i class="${r.shock ? 'shock' : ''}" style="width:${w.toFixed(0)}%"></i><u style="left:${(100 / FULL).toFixed(1)}%" title="its usual day over the past year"></u></span><small>${Math.abs(r.z).toFixed(1)}× a usual day of the past year</small>`}</div>
 <div class="ddv-x">${r.fits.length ? `<div class="ddv-fs">${r.fits.map(chip).join('')}</div>` : ''}${r.note ? `<p>${esc(r.note)}</p>` : ''}${r.month?.hit?.length ? `<p>${esc(`Its month: ${sayWithout(r.month, { unit: r.unit })}.`)}</p>` : ''}${r.cause ? `<p class="ddv-h">“${esc(r.cause.title)}” <small>${esc([r.cause.src, hm(r.cause.ms)].filter(Boolean).join(', '))}</small></p>` : ''}<p class="ddv-w">${esc(r.why)}</p></div></div>`;
 }
 /** env = /api/core/day-drivers. '' when it has not answered. */
@@ -25,7 +25,7 @@ ${top.map(row).join('')}${rest.length ? `<details class="tdy-n" data-keep="drive
 /** US yields in one line for the tabs that lead with what is new. '' when the day's figure is not in. */
 export function yieldsLine(env) {
   const r = env?.ok ? env.data?.rows?.find(x => x.id === 'yields') : null; if (!r || r.old || !fin(r.move)) return '';
-  const a = Math.abs(r.move) < 3; return a ? `US yields hardly moved today (${r.text}).` : `US yields ${r.move > 0 ? 'rose' : 'fell'} ${fmtMove(Math.abs(r.move), 'bp').slice(1)} today${r.level && !r.est ? `: the ${r.level.replace(/(\d-year) /g, '$1 to ').replace(', ', ', the ')}` : ' by the bond futures’ estimate'}.${fin(r.z) && Math.abs(r.z) >= 1.5 ? ` That is ${Math.abs(r.z).toFixed(1)} times a usual day.` : ''} ${r.move > 0 ? 'Higher yields usually lift the dollar and weigh on gold and shares.' : 'Lower yields usually weigh on the dollar and help gold and shares.'}`;
+  const a = Math.abs(r.move) < 3; return a ? `US yields hardly moved today (${r.text}).` : `US yields ${r.move > 0 ? 'rose' : 'fell'} ${fmtMove(Math.abs(r.move), 'bp').slice(1)} today${r.level && !r.est ? `: the ${r.level.replace(/(\d-year) /g, '$1 to ').replace(', ', ', the ')}` : ' by the bond futures’ estimate'}.${fin(r.z) && Math.abs(r.z) >= 1.5 ? ` That is ${Math.abs(r.z).toFixed(1)} times a usual day of the past year.` : ''} ${r.move > 0 ? 'Higher yields usually lift the dollar and weigh on gold and shares.' : 'Lower yields usually weigh on the dollar and help gold and shares.'}`;
 }
 /** Copper's event day, for the links that rest on it. '' when its last 20 sessions hold no such day. */
 export function copperLine(env) {
