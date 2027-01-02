@@ -10502,7 +10502,7 @@ const _bfCache = {};   // KV key -> { at, store }
 async function _bfStore(key = _BF_KV) {
   const c = _bfCache[key] ??= { at: 0, store: null };
   if (c.store && Date.now() - c.at < 5 * 60_000) return c.store;
-  try { const raw = await kv.get(key); const p = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null; const store = p?.data?.roots ? p.data : p?.roots ? p : null; if (store) { c.at = Date.now(); c.store = store; } else c.at = Date.now() - 4 * 60_000; }
+  try { const raw = await kv.get(key); const p = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null; const store = p?.data?.roots ? p.data : p?.roots ? p : null; if (store) { for (const [k, r] of Object.entries(c.store?.roots ?? {})) if (r?.bars?.length && !store.roots[k]?.bars?.length) store.roots[k] = { ...r, carried: true };   /* a push without a future never drops the bars already held */ c.at = Date.now(); c.store = store; } else c.at = Date.now() - 4 * 60_000; }
   catch (e) { console.warn('[bond-futures]', e.message); }
   return c.store;
 }

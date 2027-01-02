@@ -8,7 +8,7 @@ test('a row per economy: the verdict, each figure with its period, and "not held
   assert.doesNotMatch(h, /undefined|NaN|null/); assert.equal((h.match(/data-ecl="/g) ?? []).length, 1, 'China has no Currencies page');
 });
 test('compact: the same verdicts, without jobs, the next release or the rules', () => {
-  const h = economyLineHtml(env, { compact: true }); assert.match(h, /class="ecl sm"/); assert.match(h, /Growing, prices too hot/); assert.doesNotMatch(h, /Out of work|How the verdict|Two\.|ecl-c n/); assert.ok(h.length < economyLineHtml(env).length);
+  const h = economyLineHtml(env, { compact: true }); assert.match(h, /class="ecl card sm"/); assert.match(h, /Growing, prices too hot/); assert.doesNotMatch(h, /Out of work|How the verdict|Two\.|ecl-c n/); assert.ok(h.length < economyLineHtml(env).length);
   assert.equal(economyLineHtml(null), ''); assert.equal(economyLineHtml({ data: { rows: [] } }), ''); assert.equal(globalThis.economyLineHtml, economyLineHtml);
 });
 test('theme tokens only, and the page loads and places it', async () => {

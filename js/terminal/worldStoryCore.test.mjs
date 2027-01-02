@@ -53,6 +53,8 @@ test('a US tariff on a country belongs to that country\'s currency, and an old o
 test('the official US yield replaces the estimate only on its own day, and a gap between two countries stays on futures', () => {
   const now = Date.parse('2026-12-31T22:00:00Z'), b = { today: { ZT: { bp: 12.3, at: now }, FGBS: { bp: 2, at: now } } }, rr = d => ({ data: { ccys: { USD: { y2: { official: true, chg: { d1: { bp: 15, toDate: d } } } } } } });
   const w = withOfficial(b, rr('2026-12-31'), now); assert.equal(bondsToday(w, 'USD').bp, 15); assert.equal(bondsToday(w, 'USD').official, true); assert.ok(Math.abs(bondsToday(w, 'EUR', 'USD').bp + 10.3) < 1e-9); assert.equal(bondsToday(withOfficial(b, rr('2026-12-30'), now), 'USD').bp, 12.3);
+  // no future held: the official move stands in for its own day only
+  assert.equal(bondsToday(withOfficial({ today: {} }, rr('2026-12-31'), now), 'USD').bp, 15); assert.equal(bondsToday(withOfficial(null, rr('2026-12-30'), now), 'USD'), null); assert.equal(bondsToday(withOfficial({ today: { FGBS: { bp: 2, at: now } } }, rr('2026-12-31'), now), 'EUR', 'USD'), null);
 });
 test('the headline beside the hour a currency moved is taken by time, its own first, then a world story, and a frozen one stays', () => {
   const from = Date.parse('2026-12-31T07:00:00Z'), hour = { from, to: from + 36e5 }, h = (title, min, o = {}) => ({ id: title.slice(0, 12), title, ms: from + min * 6e4, tier: 3, source: 'Finnhub/Reuters', ...o });

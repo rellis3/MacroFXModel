@@ -95,7 +95,7 @@ export function futuresGap(cbx, a, b, now = Date.now()) {
  */
 const FUT = { USD: { 2: 'ZT', 10: 'ZN' }, EUR: { 2: 'FGBS', 10: 'FGBL' }, GBP: { 10: 'R' } }, WHO = { USD: 'US', EUR: 'German', GBP: 'UK' };
 export function bondsToday(bonds, a, b = null) {
-  const m = bonds?.today, t = [2, 10].find(x => m?.[FUT[a]?.[x]] && (!b || m[FUT[b]?.[x]])); if (!t) return null;
+  const m = bonds?.today, both = r => r && !(r.official && !fin(r.live)) /* a gap keeps both sides on futures: an official figure alone is not set against one */, t = [2, 10].find(x => m?.[FUT[a]?.[x]] && (!b || (both(m[FUT[a][x]]) && both(m[FUT[b]?.[x]])))); if (!t) return null;
   const x = m[FUT[a][t]], y = b ? m[FUT[b][t]] : null, bp = b ? (x.live ?? x.bp) - (y.live ?? y.bp) : x.bp; if (!fin(bp)) return null;
   return { bp, tenor: t, official: !b && !!x.official, at: Math.min(x.at, y?.at ?? x.at), side: Math.abs(bp) >= 2 ? Math.sign(bp) : 0, text: `${WHO[a]} ${t}-year yields ${Math.abs(bp) >= 2 ? `have ${bp > 0 ? 'risen' : 'fallen'} about ${pts(bp)}${b ? ` against ${WHO[b]} ones` : ''} today` : `have barely moved${b ? ` against ${WHO[b]} ones` : ''} today`} (${!b && x.official ? 'official figure' : `bond futures, ${hm(Math.min(x.at, y?.at ?? x.at))}`})` };
 }
@@ -126,7 +126,9 @@ export function tariffOn(official, ccy, now = Date.now()) {
 /** The official US 2-year yield in place of the futures estimate once today's figure is out, so one number for the day's move stands on every page (31 Dec 2026: 0.12 here, 0.15 on Curve).
  *  Only the dollar's own line uses it: a gap between two countries keeps both sides on futures (`live`). */
 export function withOfficial(bonds, rr, now = Date.now()) {
-  const y = rr?.data?.ccys?.USD?.y2, d = y?.chg?.d1, zt = bonds?.today?.ZT; if (!zt || !y?.official || !fin(d?.bp) || d.toDate !== new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) || Math.sign(d.bp) !== Math.sign(zt.bp)) return bonds;
+  const y = rr?.data?.ccys?.USD?.y2, d = y?.chg?.d1, zt = bonds?.today?.ZT; if (!y?.official || !fin(d?.bp) || d.toDate !== new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) || (zt && Math.sign(d.bp) !== Math.sign(zt.bp))) return bonds;
+  // no future held for the day (IBKR refused US futures from 1 Jan 2027): the Treasury's own move still stands. It has no path through the day, so it is never said to have moved in time with anything
+  if (!zt) return { ...(bonds ?? {}), today: { ...(bonds?.today ?? {}), ZT: { bp: d.bp, official: true } } };
   return { ...bonds, today: { ...bonds.today, ZT: { ...zt, bp: d.bp, live: zt.bp, official: true } } };
 }
 /** The headline to set beside the hour a currency moved, when nothing we follow stood out in it. Taken by time: from ten minutes before the hour to its end. Best first: one the server has
