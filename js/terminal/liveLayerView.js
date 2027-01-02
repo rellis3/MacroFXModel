@@ -12,6 +12,7 @@
  */
 import { ordinal } from './ordinal.js';
 import { priceRead, sinceWord } from '../liveLayerCore.js';
+import { byToday } from './ccyCardsLive.js';
 import { load as loadStrength } from './ccyStrengthRead.js';
 import { clockState } from '../marketClock.js';
 import { esc, fin } from './boardViz.js';
@@ -139,7 +140,7 @@ export function priceReadHtml(pr, { closed = false } = {}) {
 <div class="ll-pt" aria-hidden="true"><i class="ll-pz"></i><i class="ll-pa ${a > 0 ? 'pos' : 'neg'}" style="${a > 0 ? 'left:50%' : `left:${50 - aw}%`};width:${aw}%"></i></div>
 <span class="mono ${tone(a)}">${fin(a) ? sg(a, 0) : '–'}</span>
 <div class="ll-pt" aria-hidden="true"><i class="ll-pz"></i><i class="ll-pa ${r.s4h + r.s1d > 0 ? 'pos' : 'neg'}" style="${r.s4h + r.s1d > 0 ? 'left:50%' : `left:${50 - pw}%`};width:${pw}%"></i></div>
-<span class="chip ${RT[r.read]}">${r.read}</span><span class="muted mono ll-ps">4H ${sg(r.s4h, 1)} · 1D ${sg(r.s1d, 1)}</span>
+<span class="chip ${RT[r.read]}">${r.read}</span><span class="muted mono ll-ps">${fin(r.today) ? `today ${sg(r.today, 1)} · ` : ''}4H ${sg(r.s4h, 1)} · 1D ${sg(r.s1d, 1)}</span>
 <span class="ll-tag ${r.state}">${r.state === 'disagree' ? 'disagree' : r.state === 'agree' ? 'agree' : r.state === 'no-analyst' ? '' : 'no compare'}</span></div>`;
   }).join('');
   return `${head}<div class="card" data-mktboard><div class="ch"><span class="lbl">Dawn read (left) · price read (right)</span><span class="r">${closed ? `<span class="chip gold">${esc(closedLabel())}</span>` : ''}</span></div>
@@ -173,7 +174,7 @@ function paintPriceRead() {
   let root = LL.prRoot; if (!root?.isConnected) root = LL.prRoot = typeof document !== 'undefined' ? document.getElementById('prx') : null;
   if (!root?.isConnected) return;
   const analyst = LL.getAnalyst?.() ?? {};
-  root.innerHTML = priceReadHtml(LL.strength ? priceRead({ strength: LL.strength, analyst }) : null, { closed: !!LL.payload?.closed });
+  root.innerHTML = priceReadHtml(LL.strength ? byToday(priceRead({ strength: LL.strength, analyst }), LL.strength) : null, { closed: !!LL.payload?.closed });
 }
 
 async function refresh() {

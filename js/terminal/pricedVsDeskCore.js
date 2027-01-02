@@ -111,11 +111,11 @@ export function marketOf(pricing, ccy) {
   return { status: 'priced', bank: b.bank, policy: b.policy ?? null,
     next: { date: n.date, prob: n.prob, cumBp: n.cumBp, w1Bp: n.w1Bp ?? null, text: b.headline ?? null },
     weekBp: b.m12 ? b.meetings.filter(m => m.date <= b.m12.date).map(m => m.w1Bp ?? null) : [],
-    m12: b.m12 ? { bp: b.m12.bp, date: b.m12.date, w1Bp: m12?.w1Bp ?? null } : null,
+    m12: b.m12 ? { bp: b.m12.bp, date: b.m12.date, w1Bp: m12?.w1Bp ?? null, w1AsOf: String(b.history?.w1?.asOf ?? b.w1AsOf ?? '').slice(0, 10) || null } : null,
     source: b.source ? { label: b.source.label, asOf: b.source.asOf ?? null, ageH: b.source.ageH ?? null, laptop: !!b.source.laptop } : null };
 }
 
-const more = (v, than) => `${Math.round(Math.abs(v))}bp ${v > 0 ? 'more' : 'less'} than ${than}`;
+const more = (v, than) => Math.round(Math.abs(v)) === 0 ? `the same as ${than}` : `${Math.round(Math.abs(v))}bp ${v > 0 ? 'more' : 'less'} than ${than}`;
 /** The gap in one sentence (template text). rel: { basket, fed } = this bank's 12-month pricing less the average of the other priced banks, and less the Fed's (bp; null where not held). */
 export function gapText({ ccy, bank, market, desk, views, rel = {} }) {
   const B = bank ?? BANK[ccy], bias = desk ? desk.bias : null;

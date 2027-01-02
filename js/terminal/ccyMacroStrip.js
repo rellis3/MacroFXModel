@@ -4,7 +4,7 @@
 // the next release date, and a glowing 12-month ribbon of the prints. Under it, the stacked bar of the six scorecard factors, so the composite is auditable and
 // a missing factor is visible. The numbers are the macro-engines board's own (/api/macro-engines-board, js/terminal/macroEnginesCore.js): nothing is refetched.
 // Description only: macro-as-signal is a banked null; the strip says what printed, not what a currency will do. Tokens only (macro-strip.css).
-import { FAMILIES, isStopped, doubtfulPrior, calendarDays, periodFor } from './macroEnginesCore.js';
+import { FAMILIES, isStopped, doubtfulPrior, calendarDays, periodFor, scoredPrint } from './macroEnginesCore.js';
 import { BANK_AIM } from '../worldEconomies.js';
 import { stackHtml, scorecardHtml } from './scorecardView.js';
 import { plainRuling, pairFit } from './ccyCardCore.js';
@@ -52,7 +52,9 @@ export function rowParts(ccy, fam, c) {
     const eng = c.engine?.score != null ? `level ${sg(c.engine.score)}${c.engine.asOf ? ` · ${String(c.engine.asOf).slice(0, 10)}` : ''}` : '';
     return { ...none, print: `feed stopped ${when}`, sub: `last print ${c.actual} · no current release in the store${eng ? ` · ${eng}` : ''}`, dirWord: 'No current read', next, stopped: true, event: c.event };
   }
-  const st = c.strength, basis = c.basis === 'consensus' ? 'vs expected' : c.basis === 'prior' ? 'vs prior' : 'no comparison';
+  // the figure is the newest; the beat or miss is the first estimate's, as on Economy (macroEnginesCore.js scoredPrint)
+  const f1 = scoredPrint(c); c = f1.firstEstimate ? { ...c, strength: f1.strength, basis: f1.basis, z: f1.z } : c;
+  const st = c.strength, basis = f1.firstEstimate ? `vs expected, first estimate (${f1.actual}, ${dayFmt(f1.ms)})` : c.basis === 'consensus' ? 'vs expected' : c.basis === 'prior' ? 'vs prior' : 'no comparison';
   // a price reading is higher or lower, never "weaker": 3.6% inflation against 3.7% expected is not bad news (review 2026-12-29)
   const px = fam?.key === 'cpi' || fam?.key === 'ppi';
   const word = st > 0 ? (px ? 'Higher' : 'Stronger') : st < 0 ? (px ? 'Lower' : 'Weaker') : st === 0 ? 'In line' : 'Printed';

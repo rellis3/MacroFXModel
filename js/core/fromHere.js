@@ -23,10 +23,10 @@ export function releases(book, rows, market, now) {
     if (r.tier !== 1 || (r.kind !== 'release' && r.kind !== 'decision') || r.numberless || !(r.ms > now && r.ms <= now + AHEAD_D * D) || !countriesFor(market).includes(r.country)) continue;
     const e = impactOf(book, r, market); if (!fin(e.times)) continue;
     const k = `${r.country}|${r.ms}`, h = by.get(k), score = x => (x.direction.length ? 100 : 0) + x.times;
-    if (!h || score(e) > score(h)) by.set(k, { ...e, name: nameOf(r.event, CCY[r.country] ?? r.country), sure: r.certainty !== 'expected' });
+    if (!h || score(e) > score(h)) by.set(k, { ...e, ccy: CCY[r.country] ?? null, name: nameOf(r.event, CCY[r.country] ?? r.country), sure: r.certainty !== 'expected' });
   }
   // more than fit: the ones that move this market most stay (the jobs report was the one cut when the soonest three were kept), still in date order
-  return [...by.values()].sort((a, b) => b.times - a.times).slice(0, MAX_REL).sort((a, b) => a.ms - b.ms).map(e => ({ key: e.key, name: e.name, ms: e.ms, sure: e.sure, n: e.n, times: e.times, usual30Pct: e.usual30Pct, ordinary30Pct: e.ordinary30Pct, direction: e.direction }));
+  return [...by.values()].sort((a, b) => b.times - a.times).slice(0, MAX_REL).sort((a, b) => a.ms - b.ms).map(e => ({ key: e.key, name: e.name, ms: e.ms, ccy: e.ccy ?? null, sure: e.sure, n: e.n, times: e.times, usual30Pct: e.usual30Pct, ordinary30Pct: e.ordinary30Pct, direction: e.direction }));
 }
 /** Weekdays from the day after a to b, inclusive. */
 export function weekdays(a, b) { let n = 0; for (let t = Math.floor(a / D) + 1; t <= Math.floor(b / D); t++) if (![0, 6].includes(new Date(t * D).getUTCDay())) n++; return n; }
@@ -39,7 +39,8 @@ export function fed(meetings, market, now) {
 }
 export function macro(item) {
   if (!item?.state || item.stale || !item.lasts) return null; const t = item.ownThird; if (t !== 'high' && t !== 'low') return null;
-  return { state: item.state, third: t, pct: Math.round(item.explainedPct), asOf: item.asOf, text: t === 'high' ? 'Macro is driving this market more than it usually does. Months like that were followed by another one 52% of the time, against 19% after a month when macro hardly mattered.' : 'Macro is driving this market less than it usually does. After months like that, macro took over in the next month only 19% of the time.', weak: 'This says the link tends to last, never which way price goes.' };
+  const byDollar = item.lead === 'dollar';   // the lead driver, by name: "macro" read as yields, and the rate panel beside it finds yields explain almost nothing (panel review, 1 Jan 2027)
+  return { state: item.state, third: t, pct: Math.round(item.explainedPct), asOf: item.asOf, text: t === 'high' ? `${byDollar ? 'The dollar is driving this market more than it usually does; yields and the market mood add little.' : 'Yields, the dollar and the market mood are driving this market more than they usually do.'} Months like that were followed by another one 52% of the time, against 19% after a month when they hardly mattered.` : 'Macro is driving this market less than it usually does. After months like that, macro took over in the next month only 19% of the time.', weak: 'This says the link tends to last, never which way price goes.' };
 }
 export function build({ market, book, cal, meetings, horizon, bias, now }) {
   const row = bias?.data?.rows?.find(r => r.id === market), c = row?.crowd ?? null;

@@ -87,7 +87,9 @@ export function changeStats(series, k, { maxSpanD = MAX_SPAN_D.d1, window = Z_WI
   if (span > maxSpanD) return { bp: null, fromDate: s[i - k].date, toDate: s[i].date, z: null, n: 0, why: `gap in the series (${s[i - k].date} to ${s[i].date})` };
   const x = s[i].v - s[i - k].v, past = [];
   for (let j = i - 1; j - k >= 0 && past.length < window; j--) past.push(s[j].v - s[j - k].v);
-  const out = { bp: r1(x), fromDate: s[i - k].date, toDate: s[i].date, z: null, n: past.length, zWhy: null };
+  // the largest single step inside the window, so a reader can tell a month's drift from one day's jump (js/core/oneJump.js, panel review 1 Jan 2027)
+  let big = null; if (k > 1) for (let j = i - k + 1; j <= i; j++) { const d = s[j].v - s[j - 1].v; if (!big || Math.abs(d) > Math.abs(big.bp)) big = { bp: r1(d), date: s[j].date }; }
+  const out = { bp: r1(x), fromDate: s[i - k].date, toDate: s[i].date, z: null, n: past.length, zWhy: null, ...(big ? { big } : {}) };
   if (past.length < minN) return { ...out, zWhy: `only ${past.length} past ${k}-observation changes held, ${minN} needed` };
   const mean = past.reduce((t, v) => t + v, 0) / past.length, sd = Math.sqrt(past.reduce((t, v) => t + (v - mean) ** 2, 0) / (past.length - 1));
   if (!(sd > 0)) return { ...out, zWhy: 'its past changes are all the same size: no spread to measure against' };

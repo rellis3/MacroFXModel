@@ -3,6 +3,7 @@
 // nothing says what to do. Tested in fromHereView.test.mjs.
 import { esc } from './worldStoryCore.js';
 import { whenOf } from './storyChangeCard.js';
+import { distText } from './pairLead.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), pc = v => (v < 0.01 ? 'under 1%' : `${Math.round(v * 100)}%`);
 const LINE = { p50: 'usual', p75: 'big-day', p90: 'far' };
@@ -17,18 +18,21 @@ const row = (k, body, small = '', cls = '') => ({ k, small, t: `<div class="fh-r
 /** "After a print above forecast, X rose in the first 30 minutes 46 times out of 66." -> "A higher number than forecast usually lifts X." 70% or more is "usually", under that "more often than
  *  not". The counts themselves go under the fold, word for word. A sentence of any other shape is printed as it came. */
 export const plainDir = t => { const m = /^After a print (above|below) forecast, (.+) (rose|fell) in the first 30 minutes (\d+) times out of (\d+)\.$/.exec(t); if (!m) return t; return `A ${m[1] === 'above' ? 'higher' : 'lower'} number than forecast ${m[4] / m[5] >= 0.7 ? 'usually' : 'more often than not'} ${m[3] === 'rose' ? 'lifts' : 'pulls down'} ${m[2]}.`; };
+/** "about 19 pips, against 5 in an ordinary half hour", or the multiple when no price is held. */
+const far = (m, v) => distText(m, v).replace(/^(\d+)\.(\d) pips$/, (x, a, b) => (+a >= 3 ? `${Math.round(+`${a}.${b}`)} pips` : x));
+const sizeOf = (e, d, last) => (fin(last) && fin(e.usual30Pct) ? `usually moves it <b>about ${far(d.market, last * e.usual30Pct / 100)}</b> in half an hour${fin(e.ordinary30Pct) ? `, against ${far(d.market, last * e.ordinary30Pct / 100)} in an ordinary one` : ''}` : `usually moves it <b>${e.times.toFixed(1)} times</b> an ordinary half hour`);
 export function fromHereHtml(env, sheet = null) {
   const d = env?.data; if (!d) return env?.why ? `<div class="fh card"><span class="lbl">What usually happens from here</span><p class="muted">${esc(env.why)}</p></div>` : '';
   const R = reach(sheet), out = [];
   if (R.length) out.push(row('Rest of today', R.map(r => `<b>${pc(r.p)}</b> chance of reaching ${esc(r.name)}, ${r.price.toFixed(digits(r.price))}`).join('; ') + '.', 'By 22:00 London. Tested on years the model had not seen.'));
   for (const e of d.releases ?? []) {
-    const s = e.times >= 1.3 ? `usually moves it <b>${e.times.toFixed(1)} times</b> an ordinary half hour` : 'rarely moves it more than an ordinary half hour';
+    const s = e.times >= 1.3 ? sizeOf(e, d, sheet?.price) : 'rarely moves it more than an ordinary half hour';
     out.push(row(whenOf(e.ms), `<b>${esc(e.name)}</b> ${s}.${e.direction.length ? ` ${esc(e.direction.map(plainDir).join(' '))}` : ''}`, `${e.direction.length ? `${esc(e.direction.join(' '))} ` : ''}${e.n} past releases${d.bookTo ? ` to ${esc(d.bookTo)}` : ''}${e.sure ? '' : ', expected date'}.${e.direction.length ? '' : ' No steady direction after a surprise.'}`));
   }
   if (!d.releases?.length && !d.missing?.some(m => /release|calendar/.test(m))) out.push(row('Releases', `Nothing in the next ${d.days} days that has a history for this market.`));
   if (d.crowd) out.push(row('Crowded', esc(d.crowd.text)));
   if (d.fed?.on) out.push(row(`After the Fed, day ${d.fed.session || 1} of 5`, esc(d.fed.text), esc(d.fed.weak)));
-  if (d.macro) out.push(row('Macro\'s hold', esc(d.macro.text), esc(d.macro.weak)));
+  if (d.macro) out.push(row('What drives it', esc(d.macro.text), esc(d.macro.weak)));
   const off = d.fed && !d.fed.on && d.fed.next ? ` Also on file, not running now: the dollar in the week after a Fed meeting (next: ${esc(whenOf(d.fed.next).split(',')[0])}).` : '';
   return `<div class="fh card"><div class="fh-h"><span class="lbl">What usually happens from here</span><span class="chip">past odds, not a signal</span></div>${out.map(r => r.t).join('')}
 <details class="tdy-n" data-keep="fh"><summary>How sure is this? Number of cases and weak spots</summary>${out.filter(r => r.small).map(r => `<p class="muted fh-f"><b>${esc(r.k)}.</b> ${r.small}</p>`).join('')}<p class="muted fh-f">After a release, moves are measured from just before the print, so they show how news was priced, not a move anyone could have joined.${off}${d.missing?.length ? ` Not loaded: ${esc(d.missing.join(', '))}.` : ''}</p></details></div>`;
@@ -50,5 +54,5 @@ if (typeof document !== 'undefined' && !globalThis.fromHereUi) {
     paint();
   }
   let t = null; new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = null; if (document.querySelector('[data-from-here]:not([data-fh-at])')) draw(); }, 150); }).observe(document.body, { childList: true, subtree: true });
-  addEventListener('marketlive', draw); document.addEventListener('toggle', () => draw(), true); addEventListener('sheetheld', paint); globalThis.fromHereUi = { draw }; draw();
+  addEventListener('marketlive', draw); document.addEventListener('toggle', () => draw(), true); addEventListener('sheetheld', paint); globalThis.fromHereUi = { draw, held: n => held.get(n)?.env?.data ?? null }; draw();
 }

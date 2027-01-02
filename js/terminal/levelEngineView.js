@@ -8,6 +8,7 @@ import { harSigmaDailyPct } from './reachCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { auditStatus } from '../evidenceAudit.js';
 import { esc } from './boardViz.js';
+import { nextDayText } from '../core/nextSession.js';
 
 const EV = new Map(DESK_EVIDENCE.map(e => [e.id, e]));
 const WORD = { validated: 'validated', null: 'no effect found', underpowered: 'too little data', context: 'context', notbanked: 'not banked', unverified: 'unverified', reopened: 'reopened' };
@@ -89,10 +90,12 @@ export function cardHtml(c) {
 
 /** What the ladder's chances are measured from, per horizon. */
 const BASIS = { ROS: 'Chances are from now to 22:00 London. A level inside today\'s range has already traded, so it gets no from-now chance.', EOD: 'Chances are for today\'s whole session, seen from its open: they are not what is left from here (press Rest of day for that).', EOW: 'Chances are from now to the week\'s last 22:00 London close, by a simple walk: approximate. "Touched" is a fact about this week so far.' };
-export function ladderHtml(rows, sym, horizon = null) {
+/** On a closed day the whole-day chance is the next session's, measured from the last price. */
+export const nextBasis = day => `Chances are for the whole of the next session, ${day}, measured from the last price: the markets are shut, so there is no "rest of day" to give.`;
+export function ladderHtml(rows, sym, horizon = null, next = '') {
   if (!rows.length) return '';
   const cell = x => `<td><button type="button" class="in-link" data-level="${x.level}">${esc(px(x.level, sym))}</button> <button type="button" class="in-link le-2" data-level2="${x.level}" aria-label="Race against ${esc(px(x.level, sym))}">vs</button></td><td>${x.p == null && x.why ? `<span class="muted">${esc(x.why)}</span>` : x.touched === 'touched today' ? `<span class="in-mv" style="--s:1">${esc(x.touched)}</span>` : `<span class="in-mv" style="--s:${(x.p ?? 0).toFixed(2)}">${pc(x.p)}</span>${x.touched ? ` <i class="in-gr">${esc(x.touched)}</i>` : ''}`}</td>`;
-  return `<h3 class="in-h">Other levels (click a price; "vs" sets it as the second level for the race)</h3>${BASIS[horizon] ? `<p class="in-cap" data-le-basis>${esc(BASIS[horizon])}</p>` : ''}<div class="in-tblw"><table class="in-tbl"><thead><tr><th>Distance</th><th>Below</th><th>Chance</th><th>Above</th><th>Chance</th></tr></thead><tbody>${rows.map(x => `<tr><th scope="row">${x.k} sigma</th>${cell(x.down)}${cell(x.up)}</tr>`).join('')}</tbody></table></div>`;
+  return `<h3 class="in-h">Other levels (click a price; "vs" sets it as the second level for the race)</h3>${BASIS[horizon] ? `<p class="in-cap" data-le-basis>${esc(next && horizon === 'EOD' ? nextBasis(next) : BASIS[horizon])}</p>` : ''}<div class="in-tblw"><table class="in-tbl"><thead><tr><th>Distance</th><th>Below</th><th>Chance</th><th>Above</th><th>Chance</th></tr></thead><tbody>${rows.map(x => `<tr><th scope="row">${x.k} sigma</th>${cell(x.down)}${cell(x.up)}</tr>`).join('')}</tbody></table></div>`;
 }
 export const footHtml = () => '<p class="in-foot muted">Level engine: reach, race and how far price may travel are context built from the components the Evidence Book holds, each with its own verdict. No level has a reaction edge after costs, the direction of the next move is never implied, and nothing here is a trade or a signal.</p>';
 
@@ -127,11 +130,13 @@ export function mountLevelEngine(host, ctx) {
     if (!state.sym || !state.fc) { out.innerHTML = `<div class="in-empty">${esc(state.err || (state.sym ? `No forecast for ${state.sym}.` : 'Pick a market.'))}</div>`; return; }
     if (state.b5?.sym !== state.sym && state.b1?.sym !== state.sym) { out.innerHTML = '<div class="in-empty">Reading recent prices…</div>'; state.err = null; if (!(await loadBars(my))) { if (my === seq && alive) out.innerHTML = `<div class="in-empty">${esc(state.err ?? '')}</div>`; return; } }
     const clock = clockOf(win), lvl = parseFloat(String(state.level).replace(/,/g, '')), l2 = parseFloat(String(state.level2).replace(/,/g, ''));
+    // while the markets are shut "rest of day" has no answer: the card opens on the whole of the next session, which does (panel review, 1 Jan 2027)
+    const ldn = new Date(clock.ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), nextDay = !clock.asof && state.sessionDate > ldn ? nextDayText(state.sessionDate) : ''; if (nextDay && !state.chose && state.horizon === 'ROS') { state.horizon = 'EOD'; for (const x of host.querySelectorAll('[data-hz]')) { x.classList.toggle('on', x.dataset.hz === 'EOD'); x.setAttribute('aria-pressed', String(x.dataset.hz === 'EOD')); } } { const b = host.querySelector('[data-hz="EOD"]'); if (b) b.textContent = nextDay ? 'Next session' : 'Whole day'; }
     const args = { sym: state.sym, fc: state.fc, bars: state.b5?.bars ?? [], weekBars: state.b1?.bars ?? [], nowMs: clock.ms, horizon: state.horizon, spx20: state.spx20 };
     const card = Number.isFinite(lvl) ? levelCard({ ...args, level: lvl, level2: Number.isFinite(l2) ? l2 : null }) : { ok: false, error: 'Type a price level, or click one in the ladder below.' };
     const when = `<p class="in-cap le-when">${clock.asof ? `<b>Time machine:</b> as of ${esc(utc(clock.ms))}; prices and the forecast are the saved records from then.` : 'Live.'} Forecast for the session of ${esc(state.sessionDate ?? 'n/a')}.</p>`;
     const lad = ladderLevels(args), why = ladderWhy(args, lad);
-    out.innerHTML = `${when}${cardHtml(card)}${ladderHtml(lad, state.sym, state.horizon)}${why ? `<p class="in-cap gold" data-le-why>${esc(why)}</p>` : ''}${state.pinned ? `<p class="muted" data-le-line>The lines on this card are the older export line${state.sessionDate ? `, forecast of ${esc(state.sessionDate)}` : ''}: its odds were tested on that line. Ranges elsewhere on the terminal are on the chosen line.</p>` : ''}${footHtml()}`;
+    out.innerHTML = `${when}${cardHtml(card)}${ladderHtml(lad, state.sym, state.horizon, nextDay)}${why ? `<p class="in-cap gold" data-le-why>${esc(why)}</p>` : ''}${state.pinned ? `<p class="muted" data-le-line>The lines on this card are the older export line${state.sessionDate ? `, forecast of ${esc(state.sessionDate)}` : ''}: its odds were tested on that line. Ranges elsewhere on the terminal are on the chosen line.</p>` : ''}${footHtml()}`;
   }
   const setLevel = (k, v) => { state[k] = v; const el = host.querySelector(k === 'level' ? '#le-level' : '#le-level2'); if (el) el.value = v; };
   const onInput = e => { if (e.target.id === 'le-level') { state.level = e.target.value; compute(); } else if (e.target.id === 'le-level2') { state.level2 = e.target.value; compute(); } };
@@ -139,7 +144,7 @@ export function mountLevelEngine(host, ctx) {
   const onChange = e => { if (e.target.id === 'le-sym' && pickSym(e.target.value.trim().toUpperCase())) { setLevel('level', ''); setLevel('level2', ''); compute(); } };
   const onClick = e => {
     const b = e.target.closest?.('[data-hz],[data-level],[data-level2]'); if (!b || !host.contains(b)) return;
-    if (b.dataset.hz) { state.horizon = b.dataset.hz; for (const x of host.querySelectorAll('[data-hz]')) { x.classList.toggle('on', x.dataset.hz === state.horizon); x.setAttribute('aria-pressed', String(x.dataset.hz === state.horizon)); } }
+    if (b.dataset.hz) { state.chose = true; state.horizon = b.dataset.hz; for (const x of host.querySelectorAll('[data-hz]')) { x.classList.toggle('on', x.dataset.hz === state.horizon); x.setAttribute('aria-pressed', String(x.dataset.hz === state.horizon)); } }
     else if (b.dataset.level2) setLevel('level2', px(+b.dataset.level2, state.sym));
     else setLevel('level', px(+b.dataset.level, state.sym));
     compute();
