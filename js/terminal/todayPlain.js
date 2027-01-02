@@ -12,6 +12,7 @@ import { repriced } from './ratesRepricedCore.js';
 import { sharesSay } from './marketsPlain.js';
 import { plainName } from './releasePlain.js';
 import { lastDay } from './shutDay.js';
+import { oneJumpOf, jumpDay } from '../core/oneJump.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), cap = s => (s ? s[0].toUpperCase() + s.slice(1) : ''), L = { timeZone: 'Europe/London' };
 const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')}${xs.slice(0, -1).some(x => /,/.test(x)) ? ',' : ''} and ${xs.at(-1)}`);
@@ -230,9 +231,11 @@ export function fitRows(v, i = {}) {
   if (sh < 0 && d(sc('CHF')) < 0 && j <= 0) A(`shares are down${gd > 0 ? ' and gold is up' : ''}, which looks like a nervous day, yet the Swiss franc is down and the yen ${j < 0 ? 'is down too' : 'has hardly moved'}. Those two usually gain when people are nervous, so fear alone does not explain the currencies.`);
   else if (gd > 0 && g >= 0.5 && j < 0 && d(sc('CHF')) < 0) A('gold is up, as it often is when people are nervous, yet the yen and the Swiss franc, which usually gain then too, are down.');
   // one jump is one reason here too: a month that is only today's move is not a slow pull (1 Jan 2027)
-  const bt0 = bondsToday(i.bonds, 'USD'), jump = y20 && bt0?.side === y20 && bt0.tenor === 2 && Math.abs(y.chg.d20.bp - bt0.bp) < 10;
+  const bt0 = bondsToday(i.bonds, 'USD'), jp = y20 ? oneJumpOf(y.chg) : null, jump = y20 && (!!jp || (bt0?.side === y20 && bt0.tenor === 2 && Math.abs(y.chg.d20.bp - bt0.bp) < 10));
+  // the jump may be an earlier day's: then it is named, and never called today's
+  const old = jp && !bt0?.side && jp.date !== i.live?.date ? jumpDay(jp.date, i.now ?? Date.now()) : '';
   // on the page the Rates row under this one already sets today's yields beside the dollar: one pair of facts, said once
-  if (jump && u && !i.once) (u === y20 ? T : A)(`US two-year yields are ${y20 > 0 ? 'up' : 'down'} sharply today and the dollar is ${u > 0 ? 'up' : 'down'}${u === y20 ? ' too' : ''}. ${y20 > 0 ? 'Higher yields pay more for holding it, so the two often rise together' : 'Lower yields pay less for holding it, so the two often fall together'}${u === y20 ? ', though that is not proof of the cause' : '; something else is in charge today'}.`);
+  if (jump && u && !i.once) (u === y20 ? T : A)(`${old ? `US two-year yields ${y20 > 0 ? 'jumped' : 'dropped'} on ${old} after a flat month, and the dollar is ${u > 0 ? 'up' : 'down'} today` : `US two-year yields are ${y20 > 0 ? 'up' : 'down'} sharply today and the dollar is ${u > 0 ? 'up' : 'down'}${u === y20 ? ' too' : ''}`}. ${y20 > 0 ? 'Higher yields pay more for holding it, so the two often rise together' : 'Lower yields pay less for holding it, so the two often fall together'}${u === y20 ? ', though that is not proof of the cause' : '; something else is in charge today'}.`);
   else if (!jump && y20 && u && !(i.once && u === y20 && bondsToday(i.bonds, 'USD')?.side === u)) (u === y20 ? T : A)(u === y20 ? `US yields have ${u > 0 ? 'risen this past month and the dollar is up today. Higher yields pay more for holding it, so they are a slow pull behind it' : 'fallen this past month and the dollar is down today. Lower yields pay less for holding it, so they are a slow pull behind it'}, not proof of today's cause.${gd === -u ? ` Gold is ${u > 0 ? 'down: it pays no interest, so it looks worse when yields rise' : 'up: it pays no interest, so it looks better when yields fall'}.` : ''}`
     : `US yields have ${y20 > 0 ? 'risen' : 'fallen'} this past month, yet the dollar is ${u > 0 ? 'up' : 'down'} today. Yields usually lead it, so something else is in charge today.`);
   return out;
