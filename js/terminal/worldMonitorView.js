@@ -34,7 +34,7 @@ export function sectionHtml(s, live = null) {
   if (!s?.rows?.length) return '';
   const unitNote = s.unit === 'bp' ? 'changes in bp' : 'changes in %';
   // a yield from an earlier day than the newest one names its day: -1bp of Wednesday's stood beside +15bp of Thursday's (1 Jan 2027)
-  const top = s.unit === 'bp' ? s.rows.filter(r => r.ok).map(r => r.asOf).sort().at(-1) : null, old = (r, c) => (top && r.asOf < top ? c.replace(/<\/td>$/, ` <small class="muted">on ${new Date(`${r.asOf}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}</small></td>`) : c);
+  const top = s.unit === 'bp' ? s.rows.filter(r => r.ok).map(r => r.asOf).sort().at(-1) : null, old = (r, c) => (top && fin(r.d1) && r.asOf < top ? c.replace(/<\/td>$/, ` <small class="muted">on ${new Date(`${r.asOf}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}</small></td>`) : c);
   const rows = s.rows.map(r => r.ok
     ? `<tr data-id="${esc(r.id)}"${fin(r.z) && Math.abs(r.z) >= 2 ? ' class="wm-big"' : ''}><td><b>${esc(r.label)}</b>${fin(r.z) && Math.abs(r.z) >= 2 ? ' <span class="chip" title="the 1D move is at least twice the usual size of this market\'s daily moves over the past year">twice a usual day</span>' : ''}${r.region ? ` <span class="muted mono">${esc(r.region)}</span>` : ''}${r.note ? ` <span class="muted" title="${esc(r.note)}">ⓘ</span>` : ''}<div class="wm-at">${asOfHtml(r)}</div></td><td class="n">${level(r)}</td>${today(r.id, live)}${old(r, chg(r, 'd1'))}${chg(r, 'w1')}${chg(r, 'ytd')}</tr>`
     : `<tr><td><b>${esc(r.label)}</b></td><td colspan="5" class="muted">${esc(r.why ?? 'no data')}</td></tr>`).join('');
@@ -60,7 +60,8 @@ export function worldMonitorHtml(data, { live = null } = {}) {
   if (!data?.ok) return `<div class="card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span></div><p class="muted">${esc(data?.error ?? 'The world monitor is not available yet.')}</p></div>`;
   return `<div class="card wm-card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span><span class="r">${sourcesHtml(data)}</span></div>
 ${data.big?.length ? `<p class="muted" style="margin:0 0 8px;font-size:12.5px">Unusual, from one close to the next: ${data.big.slice(0, 5).map(r => `<b>${esc(r.label)}</b> ${r.unit === 'bp' ? bp(r.d1) : pct(r.d1)} (${Math.abs(r.z).toFixed(1)} times its usual daily change)`).join(' · ')}</p>` : ''}
-<div class="wm-cols">${halves(data.sections ?? []).map(part => `<div class="scroll fxp-box"><table class="wm-t">${WM_HEAD}
+<div class="wm-cols">${halves((data.sections ?? []).filter(s => s.id !== 'fx')).map(part => `<div class="scroll fxp-box"><table class="wm-t">${WM_HEAD}
 ${part.map(s => sectionHtml(s, live)).join('')}</table></div>`).join('')}</div>
+${(fx => (fx ? `<details class="tdy-n" data-keep="wm-fx"><summary>The seven dollar pairs (also in the currency tables below)</summary><div class="scroll fxp-box"><table class="wm-t">${WM_HEAD}${sectionHtml(fx, live)}</table></div></details>` : ''))((data.sections ?? []).find(s => s.id === 'fx' && s.rows?.length))}
 <p class="muted fxp-foot">${esc(data.note ?? '')}</p></div>`;
 }

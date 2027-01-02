@@ -323,3 +323,8 @@ test('a related yield that did not move is said so, with the same issuer\'s 10-y
   const t = ratesLine(m, { USD2y: { bp: 0, z: 0 }, USD10y: { bp: 3, z: 0.5 } }, -1, s).text;
   assert.match(t, /^the related yields did not move: US 2y 0\.0 bp; US 10y \+3\.0 bp$/); assert.doesNotMatch(t, /moved too/);
 });
+test('US and Canadian yields that moved together take one row on World, and every other row stays (2 Jan 2027)', async () => {
+  const { yieldStory, movedWhyHtml } = await import('./movedWhyView.js'), y = (id, label, move, z) => ({ id, label, group: 'yield', unit: 'bp', move, z, unusual: true, causes: [] }), cu = { id: 'COPPER', label: 'Copper', group: 'commodity', unit: 'pct', move: 9.5, z: 5.4, unusual: true, causes: [] };
+  const M = [cu, y('USD10y', 'US 10y', 15, 3.2), y('USD2y', 'US 2y', 15, 2.9), y('CAD10y', 'Canada 10y', 11, 2.4)], h = movedWhyHtml({ ok: true, session: { mode: 'last', date: '2026-12-31' }, movers: M }, { max: 4, groupYields: true });
+  assert.equal((h.match(/class="mw-row/g) ?? []).length, 2); assert.match(h, /US and Canadian yields/); assert.match(h, /US 10-year \+0\.15, US 2-year \+0\.15, Canada 10-year \+0\.11/); assert.equal((movedWhyHtml({ ok: true, session: {}, movers: M }, { max: 4 }).match(/class="mw-row/g) ?? []).length, 4); assert.equal(yieldStory([M[1]]), null);
+});

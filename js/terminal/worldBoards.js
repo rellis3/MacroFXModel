@@ -10,7 +10,8 @@
 // Each board fetches only while its tab is open (one call per board, refreshed on a timer) and is skipped when its surface is switched off
 // (js/terminal/tabRegistry.js: panel.world.monitor, panel.world.fxperf, panel.world.fxmatrix, panel.cal.ecogrid).
 import { worldMonitorHtml, fillToday } from './worldMonitorView.js';
-import { mountFxPerf } from './fxPerfView.js';
+import { mountFxPerf, perfLead } from './fxPerfView.js';
+import { regionsHtml } from './worldRegions.js';
 import './loadFail.js';
 import { mountEcoGrid, fromCore } from './ecoGridView.js';
 import { movedWhyHtml, wireMovedWhy } from './movedWhyView.js';
@@ -37,21 +38,25 @@ function onTab(t, enter, leave) {
 export function mountWorld() {
   const sec = document.getElementById('world'); if (!sec || sec.dataset.wbMounted) return false;
   sec.dataset.wbMounted = '1';
-  sec.innerHTML = `<div data-lnk="world"></div><div data-odds-picture data-surface="panel.world.odds"></div><div class="sfc" data-surface="panel.world.movedwhy"><div class="sec"><h2>What moved and why</h2><span class="lbl">the day's most unusual moves, each with the releases, headlines and central-bank events matched to it by currency and time · coincidence in time, not proof</span></div><div id="mw-host"><div class="card muted">Loading what moved…</div></div></div>
-<div class="sec"><h2>World monitor</h2><span class="lbl">equities, yields, the dollar, commodities and FX on one screen · every source with its as-of date</span></div><div id="wm-host"><div class="card muted">Loading the world monitor…</div></div>
-<details class="tdy-n wb-fx" data-fold="world-fx"><summary>Currency tables: how every pair has done, and each currency against the others (finished daily closes)</summary><div id="fxp-host" class="fxp-grid" style="margin-top:10px"><div class="card muted">Loading the FX table…</div></div></details>`;
+  sec.innerHTML = `<div data-lnk="world"></div><div class="sfc" data-surface="panel.world.movedwhy"><div class="sec"><h2>What was unusual, and why</h2><span class="lbl">the biggest moves for each market's own normal, with what came out beside them · same time, not proof</span></div><div id="mw-host"><div class="card muted">Loading what moved…</div></div></div>
+<div class="sec"><h2>Around the world</h2></div><div id="wr-host" data-surface="panel.world.monitor"></div><details class="tdy-n" data-fold="world-monitor"><summary>World monitor: every index, yield, dollar index and commodity, with its week, its year and its date</summary><div id="wm-host" style="margin-top:10px"><div class="card muted">Loading the world monitor…</div></div></details>
+<div data-odds-picture data-surface="panel.world.odds" style="margin-top:14px"></div>
+<p id="fxp-lead" class="fxp-lead" data-surface="panel.world.fxperf" hidden></p><details class="tdy-n wb-fx" data-fold="world-fx"><summary>Currency tables: how every pair has done, and each currency against the others (finished daily closes)</summary><div id="fxp-host" class="fxp-grid" style="margin-top:10px"><div class="card muted">Loading the FX table…</div></div></details>`;
   const wm = sec.querySelector('#wm-host'), fx = mountFxPerf(sec.querySelector('#fxp-host')), mw = sec.querySelector('#mw-host');
-  let timer = null, loaded = false;
+  let timer = null, loaded = false, mon = null;
+  // the economy rows also take the yuan and the bond futures from the story loader, which can answer after the monitor does
+  const regions = () => { const h = sec.querySelector('#wr-host'); if (!h || !mon) return; const i = globalThis.deskStoryInputs?.(), t = regionsHtml({ monitor: mon, em: i?.em, bonds: i?.bonds, date: i?.live?.date }); if (h.wrHtml !== t) { h.wrHtml = t; h.innerHTML = t; } };
   async function load() {
     const [w, f, m] = await Promise.all([on('panel.world.monitor') ? getJson('/api/world-monitor') : null, on('panel.world.fxperf') || on('panel.world.fxmatrix') ? getJson('/api/fx-performance') : null,
       on('panel.world.movedwhy') ? movedGet() : null]);
+    if (w) { mon = w; regions(); setTimeout(regions, 4000); }
     if (w) wm.innerHTML = worldMonitorHtml(w, { live: globalThis.liveLayer?.payload?.()?.markets }); else wm.innerHTML = '';
-    if (m) keepFolds(mw, () => { mw.innerHTML = movedWhyHtml(m, { max: 4, dedupe: true, callOf: callOfLive, surface: 'panel.world.movedwhy' }); }); else mw.innerHTML = '';
+    if (m) keepFolds(mw, () => { mw.innerHTML = movedWhyHtml(m, { max: 4, dedupe: true, callOf: callOfLive, surface: 'panel.world.movedwhy', groupYields: true }); }); else mw.innerHTML = '';
     wireMovedWhy(mw);
-    if (f) fx.set(f);
+    if (f) { fx.set(f); const l = sec.querySelector('#fxp-lead'), t = perfLead(f); if (l) { l.textContent = t; l.hidden = !t; } }
     loaded = true;
   }
-  addEventListener('marketlive', () => { if (!sec.hidden) fillToday(wm, globalThis.liveLayer?.payload?.()?.markets); });
+  addEventListener('marketlive', () => { if (!sec.hidden) regions(); if (!sec.hidden) fillToday(wm, globalThis.liveLayer?.payload?.()?.markets); });
   onTab('world', () => { if (timer) return; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.world); }, () => { if (timer) clearInterval(timer); timer = null; });
   return { load, get loaded() { return loaded; } };
 }

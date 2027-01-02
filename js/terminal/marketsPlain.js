@@ -6,6 +6,7 @@
 import { esc, NAME, COUNTRIES, bondsToday } from './worldStoryCore.js';
 import { instLabel } from './commandCore.js';
 import { tilesHtml } from './marketTiles.js';
+import { closedMarkets, tokyoShut } from '../marketCalendars.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v), cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '');
 const list = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
@@ -33,7 +34,7 @@ export function sharesWhy(news, dir, now, hours = 36, { sp, nq } = {}) {
   return list(out.slice(0, 2));
 }
 /** m = /api/world-monitor. -> { day, rows: [{ k, text }] } or null. Only rows from the S&P 500's own close date are set side by side. */
-export function worldSay(m, { news = null, now = Date.now() } = {}) {
+export function worldSay(m, { news = null, now = Date.now(), em = null, story = null } = {}) {
   const R = new Map((m?.sections ?? []).flatMap(s => s.rows ?? []).filter(r => r.ok && !r.stale && fin(r.d1)).map(r => [r.id, r])), sp = R.get('SPX500'); if (!sp?.asOf) return null;
   const at = id => (R.get(id)?.asOf === sp.asOf ? R.get(id) : null), v = id => at(id)?.d1 ?? null, day = new Date(`${sp.asOf}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }), out = [];
   const st = COUNTRIES.map(([id, n]) => ({ n, d: v(id) })).filter(x => fin(x.d)), pick = s => st.filter(x => dir(x.d, MIN.shares) === s).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)), up = pick(1), dn = pick(-1), fl = pick(0), w = xs => list(xs.map(x => `${x.n} (${sg(x.d)})`));
@@ -50,8 +51,18 @@ export function worldSay(m, { news = null, now = Date.now() } = {}) {
   if (D && G) fit.push(D === -G ? `The dollar ${D > 0 ? 'rose and gold fell' : 'fell and gold rose'}, as they usually do: gold is priced in dollars.` : `The dollar and gold both ${D > 0 ? 'rose' : 'fell'}. They usually move in opposite directions, ${D > 0 && fear ? 'so something else was moving gold, most likely the fighting: gold usually gains when people are nervous' : 'so something else was moving gold'}.`);
   if (fit.length) out.push({ k: 'How it fits', text: fit.join(' ') });
 
-  const as = [['JP225', 'Japan'], ['HK33', 'Hong Kong'], ['AU200', 'Australia']].map(([id, n]) => ({ n, d: v(id) })).filter(x => fin(x.d));
-  return { day, asOf: sp.asOf, rows: out, asia: as.length ? `${list(as.map(x => `${x.n} ${dir(x.d, 0.1) ? `${x.d > 0 ? 'rose' : 'fell'} ${Math.abs(x.d).toFixed(1)}%` : 'was flat'}`))}.` : '' };
+  // Tokyo does not trade on 31 December: the price that moved was the offshore one (panel review, 1 Jan 2027: "Japan fell 0.8%")
+  const as = [['JP225', tokyoShut(sp.asOf) ? 'the offshore Nikkei price (Tokyo was shut)' : 'Japan'], ['AU200', 'Australia']].map(([id, n]) => ({ n, d: v(id) })).filter(x => fin(x.d));
+  const wd = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }), mv = d => (dir(d, 0.1) ? `${d > 0 ? 'rose' : 'fell'} ${Math.abs(d).toFixed(1)}%` : 'was flat');
+  // Europe and China in their own lines. A market shut that day says so and gives its last close with its day, never beside the others as if it had traded
+  const eu = [['DE30', 'the DAX'], ['EU50', 'the Euro Stoxx 50']].map(([id, n]) => ({ n, r: R.get(id) })).filter(x => x.r), eOld = eu.filter(x => x.r.asOf < sp.asOf), eNow = eu.filter(x => x.r.asOf === sp.asOf);
+  const europe = [eNow.length ? `${cap(list(eNow.map(x => `${x.n} ${mv(x.r.d1)}`)))}.` : '', eOld.length ? `${closedMarkets(sp.asOf).DE30 ? 'Frankfurt was shut' : 'No close that day'}: ${list(eOld.map(x => `${x.n} last ${mv(x.r.d1)}`))} on ${wd(eOld[0].r.asOf)}.` : ''].filter(Boolean).join(' ');
+  const cn = em?.pairs?.USDCNH, yu = cn?.ok && fin(cn.chg1d) && cn.date === sp.asOf ? cn.chg1d : null, hk = v('HK33');
+  const china = [fin(yu) ? (Math.abs(yu) < 0.15 ? `The yuan hardly moved against the dollar (${yu > 0 ? 'down ' : yu < 0 ? 'up ' : ''}${Math.abs(yu).toFixed(1)}%).` : `The yuan ${yu > 0 ? 'fell' : 'rose'} ${Math.abs(yu).toFixed(1)}% against the dollar. A ${yu > 0 ? 'weaker' : 'firmer'} yuan usually ${yu > 0 ? 'weighs on' : 'helps'} the Australian and New Zealand dollars.`) : '', fin(hk) ? `Hong Kong shares ${hk === 0 ? 'were flat' : mv(hk).replace('was flat', 'were flat')}.` : ''].filter(Boolean).join(' ');
+  // yields that moved together across North America are one story, told once
+  const ca = at('CAD10y'), fed = (story ?? []).some(x => x.k === 'The Fed' && /more rate rises/.test(x.short ?? '')), pts = b => `${b > 0 ? '+' : '\u2212'}${(Math.abs(b) / 100).toFixed(2)}`;
+  const ylds = yr && dir(yr.d1, MIN.yield) ? `${ca && dir(ca.d1, MIN.yield) === dir(yr.d1, MIN.yield) ? 'US and Canadian yields' : 'US yields'} ${yr.d1 > 0 ? (yr.z >= 2 ? 'jumped' : 'rose') : yr.z <= -2 ? 'dropped' : 'fell'}${ca && dir(ca.d1, MIN.yield) === dir(yr.d1, MIN.yield) ? ' together, one story' : ''}: the US 10-year to ${yr.level.toFixed(2)}% (${pts(yr.d1)})${ca && dir(ca.d1, MIN.yield) === dir(yr.d1, MIN.yield) ? `, Canada\u2019s to ${ca.level.toFixed(2)}% (${pts(ca.d1)})` : ''}.${fed && yr.d1 > 0 ? ' The headlines point to more Fed rate rises.' : ''} ${yr.d1 > 0 ? 'Higher US yields usually lift the dollar.' : 'Lower US yields usually weigh on the dollar.'}` : '';
+  return { day, asOf: sp.asOf, rows: out, europe, china, ylds, asia: as.length ? `${cap(list(as.map(x => `${x.n} ${dir(x.d, 0.1) ? `${x.d > 0 ? 'rose' : 'fell'} ${Math.abs(x.d).toFixed(1)}%` : 'was flat'}`)))}.` : '' };
 }
 
 /** L = /api/market-live .markets: what has moved most of its own normal day since 00:00 London, and what has already had a normal day's range. */
@@ -84,8 +95,8 @@ export function sinceClose(L, { story = null, news = null, now = Date.now(), bon
 }
 /** On the evening of the day itself the last close IS today's, so the day is told once (31 Dec 2026: UK shares were "up 0.5%" and, four rows on, "little changed"). o.date = the day the live prices are from. */
 /** Every row under today's says which day it is about (31 Dec 2026: "gold is up 1.8%" stood over "gold fell 0.5%" with no date on either). */
-export const worldHtml = (m, L = null, o = {}) => { const x = worldSay(m, o), t = x && sinceClose(L, o); if (t && o.date === x.asOf) { const f = x.rows.find(r => r.k === 'How it fits'); x.rows = [...(t.rows ?? [t]), ...(x.asia ? [{ k: 'Asia, earlier', text: x.asia }] : []), ...(o.fit ? [{ k: 'How it fits', text: o.fit }] : f ? [f] : [])]; return sayHtml(x, 'The markets in short: today'); } if (t) { x.rows = x.rows.map(r => ({ ...r, k: `${x.day}: ${r.k.toLowerCase()}` })); x.rows.unshift(...(t.rows ?? [t])); } return sayHtml(x, `The markets in short: ${t ? 'today, then ' : ''}${x?.day}'s close`); };
+export const worldHtml = (m, L = null, o = {}) => { const x = worldSay(m, o), t = x && sinceClose(L, o); if (t && o.date === x.asOf) { const f = x.rows.find(r => r.k === 'How it fits'); const T = t.rows ?? [t], sh = T.findIndex(r => r.k === 'Today: shares'), eu = x.europe ? [{ k: 'Europe', text: x.europe }] : []; x.rows = [...T.slice(0, sh + 1), ...eu, ...(x.ylds && !T.some(r => r.k === 'Today: yields') ? [{ k: 'Yields', text: x.ylds }] : []), ...T.slice(sh + 1), ...(x.china ? [{ k: 'China', text: x.china }] : []), ...(x.asia ? [{ k: 'Asia, earlier', text: x.asia }] : []), ...(o.fit ? [{ k: 'How it fits', text: o.fit }] : f ? [f] : [])]; return sayHtml(x, 'The markets in short: today'); } if (t) { if (x.china) x.rows.push({ k: 'China', text: x.china }); x.rows = x.rows.map(r => ({ ...r, k: `${x.day}: ${r.k.toLowerCase()}` })); x.rows.unshift(...(t.rows ?? [t])); } return sayHtml(x, `The markets in short: ${t ? 'today, then ' : ''}${x?.day}'s close`); };
 /** story = the News tab's rows (tabsPlain.js newsSay): the reason behind the big movers, in its short form. */
-export const assetsHtml = (L, story = null) => { const x = assetsSay(L), t = (story ?? []).filter(r => r.short); if (x && t.length) x.rows.splice(1, 0, { k: 'Why', text: t.map(r => r.short).join(' ') }); const tl = tilesHtml(L); if (!tl || !x) return sayHtml(x, 'Today in short');
-  // the tiles already show what moved and by how much: the sentences that only repeat them are behind a press, the reasons stay out
-  const why = x.rows.filter(r => r.k === 'Why'), rest = x.rows.filter(r => r.k !== 'Why'); return tl + sayHtml({ rows: why }, 'Why, today') + `<details class="tdy-n" data-keep="assets-words"><summary>The same thing in sentences, and who has used up a normal day</summary>${sayHtml({ rows: rest }, 'Today in short')}</details>`; };
+export const assetsHtml = (L, story = null, o = {}) => { const x = assetsSay(L), t = (story ?? []).filter(r => r.short); if (x && t.length) x.rows.splice(1, 0, { k: 'Why', text: t.map(r => r.short).join(' ') }); const tl = tilesHtml(L, o); if (!tl || !x) return sayHtml(x, 'Today in short');
+  // the tiles already show what moved and by how much: the sentences that only repeat them are behind a press, the reasons are World's own rows, so they wait here with a link to it (panel review 1 Jan 2027: the same sentences stood on both)
+  const why = x.rows.filter(r => r.k === 'Why'), rest = x.rows.filter(r => r.k !== 'Why'); return tl + `<details class="tdy-n" data-keep="assets-words"><summary>Why, and who has used up a normal day</summary>${sayHtml({ rows: why }, 'Why, today')}<p class="muted" style="margin:0 0 8px;font-size:13px">The full story, with currencies and how it fits, is on <a href="#world">World ›</a></p>${sayHtml({ rows: rest }, 'Today in short')}</details>`; };

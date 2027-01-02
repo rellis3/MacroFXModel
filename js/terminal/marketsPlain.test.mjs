@@ -39,3 +39,8 @@ test('on the evening of the day itself World tells the day once; the next day ke
   const m = mon([r('SPX500', -1.1), r('UK100', 0.2), r('JP225', -0.8), r('GOLD', 1.5), r('USD10y', 15)]), L = { SPX500: { chgPct: -1.07 }, UK100: { chgPct: 0.46 }, GOLD: { chgPct: 1.6 } }, day = worldSay(m).asOf;
   const one = worldHtml(m, L, { date: day }), two = worldHtml(m, L, { date: '2027-01-04' }); assert.match(one, /in short: today</); assert.match(one, /Japan fell 0\.8%/); assert.doesNotMatch(one, /Little changed|: shares</i); assert.match(two, /day: shares/);
 });
+test('31 December: Tokyo was shut, Frankfurt last closed the day before, China has its own line, and the yields are one story', () => {
+  const d = { asOf: '2026-12-31' }, x = worldSay(mon([r('SPX500', -1.07, d), r('DE30', 0.12), r('EU50', -0.1), r('JP225', -0.75, d), r('HK33', 0.61, d), r('USD10y', 15, { ...d, level: 5.21, z: 3.2 }), r('CAD10y', 11, { ...d, level: 3.83 })]), { em: { pairs: { USDCNH: { ok: true, chg1d: 0.11, date: '2026-12-31' } } }, story: [{ k: 'The Fed', short: 'The Fed headlines point to more rate rises, which usually lifts the dollar.' }] });
+  assert.equal(x.asia, 'The offshore Nikkei price (Tokyo was shut) fell 0.8%.'); assert.equal(x.europe, 'Frankfurt was shut: the DAX last rose 0.1% and the Euro Stoxx 50 last fell 0.1% on Wednesday.');
+  assert.equal(x.china, 'The yuan hardly moved against the dollar (down 0.1%). Hong Kong shares rose 0.6%.'); assert.match(x.ylds, /^US and Canadian yields jumped together, one story: the US 10-year to 5\.21% \(\+0\.15\), Canada\u2019s to 3\.83% \(\+0\.11\)\. The headlines point to more Fed rate rises\./);
+});

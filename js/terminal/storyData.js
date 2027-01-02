@@ -6,7 +6,7 @@ import { economyLead } from './macroLeadCore.js';
 import { withOfficial } from './worldStoryCore.js';
 import { sessionNow } from './shutDay.js';
 
-const PATHS = { rates: 'world-rates', priced: 'priced-vs-desk', risk: 'core/risk-state', stress: 'world-stress', yields: 'global-yields', cal: 'core/event-calendar', rr: 'core/rates-read', sz: 'core/surprise-z', cot: 'core/cot', live: 'market-live', news: 'desk-news', cs: 'core/ccy-strength', monitor: 'world-monitor', cbx: 'cb-expectations', official: 'official-news', bonds: 'bond-futures', bias: 'core/macro-bias', mb: 'macro-engines-board', split: 'core/move-split', lines: 'core/line-record', drivers: 'core/day-drivers' };
+const PATHS = { rates: 'world-rates', priced: 'priced-vs-desk', risk: 'core/risk-state', stress: 'world-stress', yields: 'global-yields', cal: 'core/event-calendar', rr: 'core/rates-read', sz: 'core/surprise-z', cot: 'core/cot', live: 'market-live', news: 'desk-news', cs: 'core/ccy-strength', monitor: 'world-monitor', cbx: 'cb-expectations', official: 'official-news', bonds: 'bond-futures', bias: 'core/macro-bias', mb: 'macro-engines-board', split: 'core/move-split', lines: 'core/line-record', drivers: 'core/day-drivers', em: 'em-gauges' };
 const FAST = new Set(['live', 'news', 'cs', 'split']), SLOW_MS = 10 * 60_000, FAST_MS = 60_000;
 const S = { raw: {}, slowAt: 0, fastAt: 0, busy: null };
 /** Ask for what is old. Resolves when it is in. */
