@@ -32,28 +32,29 @@ function modules() {
 }
 
 /**
- * Parse one file without running it. `node --check` is a real ESM parser, so multi-line imports, dynamic import() and
- * import.meta all read correctly - a hand-rolled regex strip got those wrong and reported working files as broken.
- * The copy is given a .mjs name so node parses it as a module whatever this package's "type" is; imports are NOT
- * resolved by --check, so a missing path is not an error here.
+ * Parse files without running them, as real ES modules (vm.SourceTextModule compiles, it does not resolve imports or run a line).
+ * One child process for the whole list: one `node --check` per file was 445 Node starts in a row, 15 to 30 minutes of a push on a
+ * busy laptop (2027-01-02). The list goes in on stdin, because 445 paths do not fit on a Windows command line.
  */
-function parseError(file) {
-  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'parse-')), 'm.mjs');
-  fs.copyFileSync(file, tmp);
-  const r = spawnSync(process.execPath, ['--check', tmp], { encoding: 'utf8' });
-  fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
-  if (r.status === 0) return null;
-  const line = String(r.stderr || '').split('\n').find(l => /SyntaxError|Error:/.test(l)) ?? String(r.stderr).trim().split('\n')[0];
-  return line.trim();
+function parseErrors(files) {
+  const code = "const vm = require('node:vm'), fs = require('node:fs'), out = [];"
+    + " for (const f of JSON.parse(fs.readFileSync(0, 'utf8'))) { try { new vm.SourceTextModule(fs.readFileSync(f, 'utf8'), { identifier: f }); } catch (e) { out.push([f, `${e.name}: ${e.message}`]); } }"
+    + " console.log(JSON.stringify(out));";
+  const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', '-e', code], { encoding: 'utf8', input: JSON.stringify(files) });
+  assert.equal(r.status, 0, `the parse check did not run: ${r.stderr}`);
+  return JSON.parse(r.stdout).map(([f, e]) => `${path.basename(f)}: ${e}`);
 }
 
 test('every terminal module parses', () => {
-  const bad = [];
-  for (const f of modules()) {
-    const e = parseError(path.join(DIR, f));
-    if (e) bad.push(`${f}: ${e}`);
-  }
+  const files = modules().map(f => path.join(DIR, f)); assert.ok(files.length > 300, `found only ${files.length} modules`);
+  const bad = parseErrors(files);
   assert.deepEqual(bad, [], `these modules do not parse:\n  ${bad.join('\n  ')}`);
+});
+
+test('the parse check catches a broken module', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'parse-')), f = path.join(dir, 'broken.js');
+  fs.writeFileSync(f, 'export const html = `<div>never closed;\n');
+  assert.equal(parseErrors([f]).length, 1); fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('the Options tab markup template is closed', () => {

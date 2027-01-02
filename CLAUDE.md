@@ -51,10 +51,11 @@ Read `plans/CORE_BRAIN_ARCHITECTURE.md` first (owner, 2026-12-04).
 - This laptop clone: `git pull` before you start and before you push (it rebases and autostashes), push from the
   folder you committed in, and stage only your own files: other sessions work in the same folder. `git status -sb`
   should show no ahead/behind; if it does, run `git cherry origin/main main` and never reset over a `+` line.
-- Before pushing, run the guard: `echo "x 0 refs/heads/main 0" | sh .githooks/pre-push` (it runs by itself on
-  `git push`, and a Claude hook runs it in cloud sessions). It runs the list guards plus the tests of the files being
-  pushed. If it fails, fix the named test: add the one line to the list it names, or update a test pinned to wording
-  you changed. Never `--no-verify`.
+- Just push: the guard (`scripts/prepush_guard.mjs`) runs by itself, once, for 90 seconds at most. Don't run it by hand first.
+  It runs the tests of the files being pushed plus the list guards. A test that fails stops the push: fix it (add the one
+  line to the list it names, or update a test pinned to wording you changed). Never `--no-verify`. A test that runs out of
+  time is left to GitHub, which runs every test after the push: look there when the guard says so. If another session
+  pushed first, rebase and push again.
 - Full suite: `node scripts/run_tests.mjs` (what CI runs; `tests/KNOWN_FAILING.json` lists the exceptions).
 - Commits end with the Co-Authored-By line. The public repo carries no P&L and no credentials.
 
