@@ -7,8 +7,7 @@
 // in commandCore.js (INSIGHT_WORDS). ctx: { getBundle(), fetchJson(url), go(target), win, doc }.
 import { getBundle, getExtras } from './insightData.js';
 
-// In the order a morning reads them (2026-12-29): today's boards, then the background ones, which change by the week or the quarter.
-export const BACKGROUND_FROM = 'economies';
+// In the order a morning reads them (2026-12-29).
 export const PANELS = [
   { key: 'unusual', surface: 'panel.insight.unusual', pill: '<button type="button" class="in-tab" data-p="unusual" data-surface="panel.insight.unusual">Unusual now</button>', load: () => import('./unusualView.js').then(m => m.mountUnusual) },
   { key: 'matrix', surface: 'panel.insight.matrix', pill: '<button type="button" class="in-tab" data-p="matrix" data-surface="panel.insight.matrix">Cross-asset</button>', load: () => import('./matrixView.js').then(m => m.mountCross) },
@@ -23,6 +22,11 @@ export const PANELS = [
   { key: 'bis', surface: 'panel.insight.bis', pill: '<button type="button" class="in-tab" data-p="bis" data-surface="panel.insight.bis">Bank credit</button>', load: () => Promise.resolve(mountBisPointer) },   // 2026-12-30 (site map change 3): Bank credit moved to Macro, Credit & liquidity; the pill is a pointer. The surface id is kept
   { key: 'evidence', surface: 'panel.insight.evidence', pill: '<button type="button" class="in-tab" data-p="evidence" data-surface="panel.insight.evidence">Evidence week</button>', load: () => Promise.resolve(mountEvidencePointer) },   // 2026-12-13: what the Evidence Book banked this week. 2026-12-30 (site map change 3): the board moved to Record, Calls; this pill says so and opens it there. The surface id is kept
 ];
+/** THE PAGE (panel review, 2 Jan 2027: twelve pills, five of them only saying that a board had moved). Two boards stay open, the rest are folds on the same page, and the moved ones are one line of links.
+ *  Every board keeps its key, its surface and its command; a pill opens its board and goes to it. */
+export const OPEN_BOARDS = ['unusual', 'gold'];
+export const MOVED_TO = { reach: 'Pair', fxmatrix: 'Currencies', economies: 'Macro, Economy', bis: 'Macro, Credit', evidence: 'Record, Calls' };
+export const FOLD_SAY = { matrix: 'Cross-asset: 23 markets over 1, 5 and 20 sessions, and how they move together', flags: 'Risk flags: each stress light beside what our tests found for it', spreads: 'Spreads and ratios: one market against another, and its own past', roc: 'Momentum: who has gained and lost speed over 50 sessions', rotation: 'Sector rotation: which US sectors lead and lag the S&P 500' };
 /** The Level engine's old place on Insight: one line that says where it went, and the button that opens it on the market the terminal is on. */
 export function mountReachPointer(host, ctx) {
   const win = ctx.win ?? window;
@@ -49,8 +53,6 @@ export function mountEvidencePointer(host, ctx) {
   host.addEventListener('click', onClick);
   return { destroy() { host.removeEventListener('click', onClick); } };
 }
-const LS = 'deskInsight:v1';
-
 /** '#insight/unusual' -> 'unusual' (any other hash -> null). */
 export const panelFromHash = h => { const m = /^#insight\/([a-z0-9-]+)$/.exec(String(h ?? '')); return m && PANELS.some(p => p.key === m[1]) ? m[1] : null; };
 
@@ -59,13 +61,13 @@ export function mountInsight({ doc = document, win = window, fetchJson = null } 
   if (!sec || sec.dataset.mounted) return null;
   sec.dataset.mounted = '1';
   const getJson = fetchJson ?? (async url => { const r = await win.fetch(url, { credentials: 'same-origin' }); try { return await r.json(); } catch { return { ok: false, error: `The server answered ${r.status}.` }; } });
-  const store = () => { try { return win.localStorage ?? null; } catch { return null; } };
   const on = id => win.deskSurfaceOn?.(id) ?? true;
-  const first = () => PANELS.find(p => on(p.surface)) ?? null;
 
-  sec.innerHTML = `<div class="in-tools"><div class="in-tabs" role="tablist" aria-label="Insight boards">${PANELS.map(p => (p.key === BACKGROUND_FROM ? '<span class="in-tabbr" aria-hidden="true"></span><span class="in-tabsep" aria-hidden="true">background</span>' : '') + p.pill).join('')}</div></div>
-<p class="in-intro muted">Boards that read the data the terminal already holds in a new way. Each says how far to trust it. Context for the day, not trade signals.</p>
-${PANELS.map(p => `<div class="in-panel" id="in-p-${p.key}" data-p="${p.key}" data-surface="${p.surface}" hidden></div>`).join('')}`;
+  sec.innerHTML = `<div class="in-tools"><div class="in-tabs" role="tablist" aria-label="Insight boards">${PANELS.filter(p => !MOVED_TO[p.key]).map(p => p.pill).join('')}</div></div>
+<p class="in-intro muted">What is far from its own normal, and gold against what usually moves it. Context, never a call. <span class="in-moved">Moved: ${PANELS.filter(p => MOVED_TO[p.key]).map(p => `<span data-surface="${p.surface}">${p.pill.replace('class="in-tab"', 'class="in-tab in-link"')} on ${MOVED_TO[p.key]}</span>`).join(' \u00b7 ')}</span></p>
+${OPEN_BOARDS.map(k => PANELS.find(p => p.key === k)).map(p => `<div class="in-panel in-open" id="in-p-${p.key}" data-p="${p.key}" data-surface="${p.surface}"></div>`).join('')}
+${PANELS.filter(p => FOLD_SAY[p.key]).map(p => `<details class="tdy-n in-fold" data-infold="${p.key}" data-surface="${p.surface}"><summary>${FOLD_SAY[p.key].replace('&', '&amp;')}</summary><div class="in-panel" id="in-p-${p.key}" data-p="${p.key}" data-surface="${p.surface}"></div></details>`).join('')}
+${PANELS.filter(p => MOVED_TO[p.key]).map(p => `<div class="in-panel" id="in-p-${p.key}" data-p="${p.key}" data-surface="${p.surface}" hidden></div>`).join('')}`;
   const tabs = [...sec.querySelectorAll('.in-tab')];
   const mounted = {};
   const ctx = {
@@ -78,22 +80,24 @@ ${PANELS.map(p => `<div class="in-panel" id="in-p-${p.key}" data-p="${p.key}" da
     },
   };
   let current = null;
-  async function show(key) {
+  /** Open a board and go to it. A moved one goes straight to where it lives now; go = false only draws it. */
+  async function show(key, go = true) {
     const p = PANELS.find(x => x.key === key && on(x.surface)); if (!p) return false;
     current = key;
-    for (const t of tabs) t.setAttribute('aria-selected', t.dataset.p === key ? 'true' : 'false');
-    for (const h of sec.querySelectorAll('.in-panel')) h.hidden = h.dataset.p !== key;
-    try { store()?.setItem(LS, key); } catch { /* private window */ }
+    if (go) { for (const t of tabs) t.setAttribute('aria-selected', t.dataset.p === key ? 'true' : 'false'); const f = sec.querySelector(`[data-infold="${key}"]`); if (f) f.open = true; }
     if (!mounted[key]) {
       const host = sec.querySelector(`#in-p-${key}`);
       mounted[key] = {};   // claim it now so a second click while the module loads does not mount twice
       try { const fn = await p.load(); mounted[key] = fn(host, ctx) ?? {}; } catch (e) { host.innerHTML = `<div class="in-empty">This board could not load (${String(e?.message ?? e).replace(/</g, '&lt;')}).</div>`; }
     }
+    if (go && key === 'fxmatrix') win.openCcyStrength?.(); else if (go && MOVED_TO[key]) sec.querySelector(`#in-p-${key} button, #in-p-${key} [data-open-strength]`)?.click();
+    else if (go) sec.querySelector(`#in-p-${key}`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
     return true;
   }
+  sec.addEventListener('toggle', e => { const k = e.target?.dataset?.infold; if (k && e.target.open && !mounted[k]) show(k, false); }, true);
   sec.addEventListener('click', e => { const t = e.target.closest?.('.in-tab'); if (t) show(t.dataset.p); });
   const tabBtn = doc.querySelector('#tabs [data-t="insight"]');
-  const enter = () => { if (current) return; let k = panelFromHash(win.location?.hash); if (!k) { try { k = store()?.getItem(LS); } catch { k = null; } } if (!PANELS.some(p => p.key === k && on(p.surface))) k = first()?.key; if (k) show(k); };
+  const enter = async () => { if (current) return; const k = panelFromHash(win.location?.hash); for (const b of OPEN_BOARDS) await show(b, false); if (k && PANELS.some(p => p.key === k && on(p.surface))) show(k); };
   tabBtn?.addEventListener('click', () => win.setTimeout(enter, 0));
   if (tabBtn?.getAttribute('aria-selected') === 'true') enter();
   win.deskInsight = { show: k => show(k), panels: () => PANELS.map(p => p.key) };

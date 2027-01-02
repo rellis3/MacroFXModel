@@ -50,3 +50,5 @@
 .kp-none { font-size: 12px; margin: 0; }
 .kp-foot { font-size: 12.5px; color: var(--tx2); line-height: 1.5; margin: 0; max-width: 110ch; }
 @media (max-width: 720px) { .kp-reset { margin-left: 0; } .kc-prac input { width: 92px; } }
+
+.kc-say{margin:6px 0 4px;font-size:15px;line-height:1.45}

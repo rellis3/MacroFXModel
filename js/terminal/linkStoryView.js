@@ -70,5 +70,5 @@ if (typeof document !== 'undefined' && !globalThis.linkStory) {
   });
   addEventListener('marketlive', draw); addEventListener('ccystrength', () => { if (!document.hidden && hosts().length) paint(); });
   let tm = null; new MutationObserver(() => { if (tm) return; tm = setTimeout(() => { tm = null; if (hosts().some(b => !b.dataset.done) || (globalThis.ccyLine?.pick?.() ?? null) !== wasOpen) draw(); }, 180); }).observe(document.body, { childList: true, subtree: true });
-  globalThis.linkStory = { draw, whyHtml: n => whyHtml(n, OWN[n] ? storyInputs() : null), assetsHtml: () => { const i = storyInputs(); return assetsHtml(i?.live?.markets, i ? newsSay(i)?.rows : null, { monitor: i?.monitor, em: i?.em, day: i?.live?.date ?? null }); } }; draw();
+  globalThis.linkStory = { draw, dayWhy: n => { const i = storyInputs(); if (!i) return ''; const h = whyHtml(n, i) || (ccysOf(n).length === 2 ? legHtml(n, i) : ''), d = document.createElement('div'); d.innerHTML = dayWords(h, i.live, i.now).replace(/<span class="muted">[^<]*<\/span>/g, ''); return d.textContent.trim(); }, whyHtml: n => whyHtml(n, OWN[n] ? storyInputs() : null), assetsHtml: () => { const i = storyInputs(); return assetsHtml(i?.live?.markets, i ? newsSay(i)?.rows : null, { monitor: i?.monitor, em: i?.em, day: i?.live?.date ?? null }); } }; draw();
 }

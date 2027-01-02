@@ -9,7 +9,7 @@ const api = (lists = []) => { const o = { lists, posts: [], list: async () => ({
 
 test('starts on the first starter; add / remove / move change the open monitor and mark it unsaved', async () => {
   const st = createMonitorState({ api: api(), store: store() }); await st.init();
-  assert.equal(st.current.name, STARTERS[0].name); assert.equal(st.dirty, false);
+  assert.equal(st.current.name, STARTERS[0].name); assert.equal(st.dirty, false); st.load('FX majors');
   assert.equal(st.add('gold').ok, true); assert.equal(st.current.items.at(-1), 'GOLD'); assert.equal(st.dirty, true);
   assert.equal(st.add('gold').ok, false, 'no repeat'); assert.match(st.add('zzz').error, /not a market/);
   st.move('GOLD', -1); assert.equal(st.current.items.at(-2), 'GOLD');
@@ -30,7 +30,7 @@ test('save needs a name of your own, then shares it; delete keeps the open marke
   assert.match((await st.remove()).error, /starter|saved/);
 });
 test('this browser remembers the open monitor; markets that no longer exist are dropped with a note', async () => {
-  const s = store(), st = createMonitorState({ api: api(), store: s }); await st.init(); st.add('GOLD');
+  const s = store(), st = createMonitorState({ api: api(), store: s }); await st.init(); st.load('FX majors'); st.add('GOLD');
   const st2 = createMonitorState({ api: api(), store: s }); await st2.init();
   assert.ok(st2.current.items.includes('GOLD')); assert.equal(st2.dirty, true);
   s.m.set(LOCAL_KEY, JSON.stringify({ name: 'X', source: 'new', items: ['NQ', 'GONE'] }));
@@ -42,11 +42,11 @@ test('offline or a corrupt store: the starters still work', async () => {
   const st = createMonitorState({ api: { list: async () => { throw new Error('down'); }, post: async () => { throw new Error('down'); } }, store: bad });
   await st.init(); assert.equal(st.current.name, STARTERS[0].name); assert.match(st.note, /could not be reached/);
   assert.equal((await st.save('Mine')).ok, false);
-  assert.equal(st.load('indices').ok, true); assert.equal(st.current.name, STARTERS[1].name);
+  assert.equal(st.load('indices').ok, true); assert.equal(st.current.name, 'Indices, gold and oil');
   assert.equal(st.load('zzz').ok, false);
 });
 test('add takes the everyday name of a market: XAUUSD, nasdaq, EUR/JPY', async () => {
   const st = createMonitorState({ api: { list: async () => ({ ok: true, lists: [] }), post: async () => ({ ok: true }) } });
-  assert.equal(st.add('XAUUSD').inst, 'GOLD'); assert.equal(st.add('nasdaq').inst, 'NQ'); assert.equal(st.add('EUR/JPY').inst, 'EURJPY');
+  st.load('FX majors'); assert.equal(st.add('XAUUSD').inst, 'GOLD'); assert.equal(st.add('nasdaq').inst, 'NQ'); assert.equal(st.add('EUR/JPY').inst, 'EURJPY');
   assert.equal(st.add('gold').ok, false); assert.equal(st.add('zzz').ok, false);
 });

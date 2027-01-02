@@ -30,7 +30,7 @@ const LEG = { EUR: ['EURUSD', 1], GBP: ['GBPUSD', 1], AUD: ['AUDUSD', 1], NZD: [
 export const DXY_W = { EUR: 0.576, JPY: 0.136, GBP: 0.119, CAD: 0.091, CHF: 0.036 };
 export const SETS = {
   ccy: CCY8.map(c => `${c}*`),
-  key: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'SILVER', 'COPPER', 'WTI', 'NQ', 'SPX500', 'USDCNH'],
+  key: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'SILVER', 'COPPER', 'WTI', 'NQ', 'SPX500', 'USDCNH', 'US10Y'],
 };
 
 const fin = v => v != null && Number.isFinite(v);

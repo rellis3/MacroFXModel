@@ -19,12 +19,15 @@ import { chipsFor } from './corrEvidence.js';
 import * as HV from './hedgeView.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { memFold } from './memFold.js';
-import { together, togetherLine, togetherHtml } from './togetherCore.js';
+import { dayWords } from './shutDay.js';
+import { together, togetherLine, changedLine, linksPicture, LINKS_CSS } from './togetherCore.js';
 
 export const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fin = v => v != null && Number.isFinite(v);
 export const sg = (v, dp = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(dp)}` : '–');
 const LONDON = 'Europe/London';
+/** The first two are the page; the rest wait under More views (panel review, 1 Jan 2027). */
+export const MAIN = new Set(['matrix', 'hedges']);
 export const VIEWS = [['matrix', 'Matrix'], ['rolling', 'Rolling'], ['factors', 'Factors'], ['hedges', 'Hedges'], ['regimes', 'Regimes']];
 export const FCOL = { DXY: 'var(--blue)', RATES: 'var(--pur2)', RISK: 'var(--teal)', OIL: '#e0a458' };
 
@@ -163,12 +166,13 @@ export async function render(root, { getJson, book = () => ({}) } = {}) {
   if (!root) return;
   if (ST.view === 'hedges' && globalThis.deskSurfaceOn?.('panel.corr.hedges') === false) ST.view = 'matrix';   // the hedge finder is a recommendation: not for the desk login
   if (!document.querySelector('link[data-corr-css]')) document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${new URL('./corr-tab.css', import.meta.url).href}" data-corr-css>`);
+  if (!document.getElementById('lk-css')) { const st = document.createElement('style'); st.id = 'lk-css'; st.textContent = LINKS_CSS; document.head.append(st); }
   if (!root.dataset.built) {
     root.dataset.built = '1';
     root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">Correlations &amp; hedges</span><h2 style="flex-basis:100%">How markets are moving together, and what has offset what</h2></div>
 <div id="ct-say"></div>
 ${memFold({ id: 'corr.changed', title: 'What has changed, in figures', cls: 'mf-lite', body: '<p class="tt-sum" id="ct-lead" style="margin:0 0 10px;min-height:22px"></p>' })}
-<div class="ct-bar" style="margin-bottom:8px">${pills('view', VIEWS.filter(([k]) => k !== 'hedges' || globalThis.deskSurfaceOn?.('panel.corr.hedges') !== false), ST.view)}</div>
+<div class="ct-bar" style="margin-bottom:8px">${pills('view', VIEWS.filter(([k]) => MAIN.has(k) && (k !== 'hedges' || globalThis.deskSurfaceOn?.('panel.corr.hedges') !== false)), ST.view)}<details class="tdy-n ct-moreviews"${MAIN.has(ST.view) ? '' : ' open'}><summary>More views: one pair over time, what drives each market, quiet against busy days</summary>${pills('view', VIEWS.filter(([k]) => !MAIN.has(k)), ST.view)}</details></div>
 ${memFold({ id: 'corr.how', title: 'How to read this', cls: 'mf-lite', preview: '<span id="ct-asof"></span>', body: `<p class="tt-note" style="margin-top:0">Daily log-return correlations over trailing 20, 60 and 120 trading days. <b>Descriptive, not a signal:</b> what has moved together, not what will. Each view says at its foot what has been tested. The web of today's published calls is on ${globalThis.document?.querySelector?.('#tabs button[data-t="ana"]:not([hidden])') ? '<button type="button" class="ct-golink" data-tabgo="ana">Analytics</button>' : 'Analytics'}. ${ownerOnly(`The earlier, fuller version of this board is still there: ${ownerLink('correlations.html', 'open the full correlations page')}.`)}</p>` })}</div>
 <div id="ct-body" style="margin-top:14px"><div class="tt-load">Loading the correlation panel…</div></div>
 ${globalThis.deskIsViewer?.() ? '' : '<details class="ct-admin"><summary>Admin</summary><p class="muted">The server rebuilds this every 6 hours from OANDA four-hour prices; the tab uses the last 780 daily closes, about three years. Force a rebuild only if the time above is stale.</p><button class="btn" data-rebuild>Rebuild now</button> <span class="muted" id="ct-rb"></span></details>'}`;
@@ -223,23 +227,25 @@ function draw(root, getJson, book) {
     if (r && !r.ok) setTimeout(() => load(getJson, true).then(() => { if (!root.hidden) draw(root, getJson, book); }), 60_000);
     return;
   }
-  // the answer first, the same sentence Today prints (js/terminal/togetherCore.js), then each usual link with its reason; the figures are the fold under it
-  const sayEl = root.querySelector('#ct-say'); if (sayEl) { const t = together(r), h = t ? `<p class="ct-said">${esc(togetherLine(t))}</p>${togetherHtml(t, 'Every figure is in the views below.')}` : ''; if (sayEl.innerHTML !== h) sayEl.innerHTML = h; }
+  // the answer first: what has changed, the same sentence Today prints (js/terminal/togetherCore.js) with the last session's exceptions, then each link at three lengths
+  const say = () => { const el = root.querySelector('#ct-say'); if (!el) return; const i = globalThis.deskStoryInputs?.() ?? null, live = i?.live ?? globalThis.liveLayer?.payload?.() ?? null, t = together(r, Date.now(), i?.drivers?.data?.shocks ?? null);
+    const line = t ? dayWords(esc(togetherLine(t, { gold: live?.markets?.GOLD?.chgPct, usd: i?.today?.USD, live, noLinks: true })), live) : '', h = t ? `<p class="ct-said"><b>${esc(changedLine(t))}</b></p><p class="ct-said">${line}</p>${linksPicture(t)}` : ''; if (el.ctHtml !== h) { el.ctHtml = h; el.innerHTML = h; } };
+  say(); globalThis.deskStoryLoad?.()?.then?.(say).catch?.(() => {});
   const v = ST.view, leadEl = root.querySelector('#ct-lead');
   // the header follows the window pills of the view on screen (it was fixed at 60 days, so it named a link the last 20 days no longer show)
   if (leadEl) { const k = idsFor(S, 'key'), lw = v === 'hedges' ? ST.hwin : ST.win, w = lw === 120 ? 60 : lw, nz = M.changeNoise(S, k, { w, base: 120 }); leadEl.innerHTML = leadText(M.changes(S, k, { w, base: 120, top: Infinity, noise: nz }), w, { chance: nz.chance?.mean, at20: (a, b) => M.corrAt(S, a, b, 20) }); }
   if (v === 'matrix') {
     const ids = idsFor(S, ST.set), mx = M.matrix(S, ids, ST.win), cw = ST.win === 120 ? 20 : ST.win;
     // the dashed marks compare the shorter window with the 120-day, so the 120-day map itself carries none
-    const nz = M.changeNoise(S, ids, { w: cw, base: 120 }), all = M.changes(S, ids, { w: cw, base: 120, top: Infinity, noise: nz }), moved = all.filter(c => c.label !== 'steady'), ch = all.slice(0, 10);
+    const nz = M.changeNoise(S, ids, { w: cw, base: 120 }), all = M.changes(S, ids, { w: cw, base: 120, top: Infinity, noise: nz }), moved = all.filter(c => c.label !== 'steady'), ch = moved.slice(0, 10);
     const marks = ST.win === 120 ? {} : Object.fromEntries(moved.map(c => [`${c.a}|${c.b}`, c.label]));
     const xt = M.extremes(S, ids, { w: 60, top: Infinity }), room = (body.clientWidth || 1200) - 150;
     // All takes the full row and fills it; the two smaller sets sit beside the change cards on a wide screen
     const wide = ids.length <= 16 && room >= 1000, cell = window.innerWidth < 600 ? 28 : ids.length > 16 ? Math.max(28, Math.min(46, Math.floor(room / ids.length))) : ids.length <= 8 ? 60 : 40;
     body.innerHTML = `<div class="ct-bar">${pills('set', [['ccy', 'Currencies'], ['key', 'Key markets'], ['all', 'All']], ST.set)}${winPills(ST.win)}</div>
 <div class="ct-grid ct-mx${wide ? ' ct-side' : ''}" style="--mxw:${Math.max(560, 112 + ids.length * cell + 38)}px"><div class="card"><div class="ch"><span class="lbl">Correlation matrix · ${esc(ST.win)}-day</span><span class="r muted">purple = move together · gold = move against · 90 = a correlation of +0.90${ST.win === 120 ? '' : ' · dashed = changed vs 120d by more than luck'} · tap a cell for its history</span></div><div class="ct-scroll">${heatmapSvg(mx, { marks, cell })}</div>${ST.set === 'ccy' ? '<p class="tt-note">Currencies = each currency against an equal-weighted basket of the other seven, built from the USD legs. The eight baskets sum to zero, so they lean negative together.</p>' : ''}${chipsFor('matrix')}</div>
-<div class="card"><div class="ch"><span class="lbl">Changed most vs 120d</span><span class="r muted">${esc(cw)}-day now against the 120-day</span></div>${ST.win === 120 ? '<p class="muted">The 120-day is the yardstick here, so with 120d pressed this card shows the 20-day against it.</p>' : ''}${changesHtml(ch, cw, { ...nz, moved: moved.length })}</div>
-<div class="card"><div class="ch"><span class="lbl">At an extreme for the pair · always 60-day</span><span class="r muted">against its own last year; the window pills do not change it</span></div>${extremesHtml(xt.slice(0, 6), 60, { out: xt.length, pairs: ids.length * (ids.length - 1) / 2 })}</div></div>`;
+<div class="card"><div class="ch"><span class="lbl">Changed most vs 120d</span><span class="r muted">${esc(cw)}-day now against the 120-day</span></div>${ST.win === 120 ? '<p class="muted">The 120-day is the yardstick here, so with 120d pressed this card shows the 20-day against it.</p>' : ''}${ch.length ? changesHtml(ch, cw, { ...nz, moved: moved.length }) : '<p class="muted">No pair here has moved by more than luck usually gives.</p>'}</div>
+${memFold({ id: 'corr.extremes', title: 'Outside its own past year', preview: `${xt.length} of ${ids.length * (ids.length - 1) / 2} pairs, about ${Math.round(ids.length * (ids.length - 1) / 10)} on an ordinary day`, body: extremesHtml(xt.slice(0, 6), 60, { out: xt.length, pairs: ids.length * (ids.length - 1) / 2 }) })}</div>`;
   } else if (v === 'rolling') {
     const ids = allIds(S), from = Math.max(0, S.n - ST.range), regs = ST.shade === 'none' ? null : M.regimeOf(S, ST.shade);
     const opts = cur => ids.map(id => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${name(id)}</option>`).join('');
@@ -259,7 +265,8 @@ function draw(root, getJson, book) {
 <p class="tt-note" style="margin-top:0">Each tile: beta of the market's daily return to each factor (one factor at a time), its correlation, and the beta over the last year (every 5 days). The bar is as long as the share of the daily moves the strongest factor explains (r²), its colours split that between the factors, and the chip names the strongest. Where another window names a different factor the tile says so: treat that link as unsettled. Every beta is a % move: for ${M.factorsOf(S).some(f => f.k === 'RATES' && f.unit) ? 'RATES per 10bp rise in the 2-year yield, for the others per 1% move in the factor' : 'a 1% move in the factor'}. Each small line has its own scale; the faint line is zero. These are what moved together, not causes: "RATES +2%" on an equity index says yields and shares rose on the same days in this window, not that a rate rise lifts shares. Gold's dollar beta on Insight &gt; Gold is a different fit (the dollar and the real yield together, over about a year), so the two figures differ. Factors: ${M.factorsOf(S).map(f => `${esc(f.label)} = ${esc(f.note)}`).join('; ')}.</p>
 <div class="ct-ftiles">${rows.map(r => factorTile(S, r, ST.win, from, alt.map(a => ({ w: a.w, k: a.dom[r.id] })).filter(a => a.k && r.dom && a.k !== r.dom).map(a => ({ w: a.w, label: M.factorsOf(S).find(f => f.k === a.k)?.label ?? a.k })))).join('')}</div>${chipsFor('factors')}</div>`;
   } else if (v === 'hedges') {
-    body.innerHTML = `<div class="ct-hedges">${HV.html(S, { win: ST.hwin, book: book(), getJson, winPills })}</div>`;
+    const g = together(r)?.group ?? [], LEGS = { EUR: 'EUR/USD', GBP: 'GBP/USD', AUD: 'AUD/USD', NZD: 'NZD/USD', JPY: 'USD/JPY', CAD: 'USD/CAD', CHF: 'USD/CHF' }, gp = g.map(c => LEGS[c]);
+    body.innerHTML = `${gp.length > 1 ? `<p class="ct-said">${esc(gp.slice(0, -1).join(', '))} and ${esc(gp.at(-1))} are close to one dollar position, so one does not spread the risk of another.</p>` : ''}<div class="ct-hedges">${HV.html(S, { win: ST.hwin, book: book(), getJson, winPills })}</div>`;
     HV.after(body.querySelector('.ct-hedges'), S, { getJson, redraw: () => { if (ST.view === 'hedges') draw(root, getJson, book); } });
   } else if (v === 'regimes') {
     const def = M.REGIMES[ST.reg], regs = M.regimeOf(S, ST.reg), ids = M.SETS.key.filter(id => M.has(S, id));
