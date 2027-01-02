@@ -23426,7 +23426,9 @@ async function computeRiskFlags() {
     return pctChange ? (b - a) / a * 100 : b - a;
   };
 
-  const [hyHist, jpyHist, vixHist, vix3mHist] = await Promise.all([hist('hy'), hist('usd_jpy'), hist('vix'), hist('vix3m')]);
+  // the yen's five days end on the last close, as on the price boards (panel review, 1 Jan 2027: the flag judged 24 Dec a week later, on the Fed's weekly release). The Fed's fixings stand in when OANDA does not answer
+  const jpyCloses = async () => { try { const b = (await _wbBars('USD_JPY')).filter(x => x.close > 0).slice(-90); if (b.length > 20) return { own: true, rows: b.map(x => ({ date: x.date, value: x.close })) }; } catch { /* the Fed's below */ } return { own: false, rows: await hist('usd_jpy') }; };
+  const [hyHist, jpySrc, vixHist, vix3mHist] = await Promise.all([hist('hy'), jpyCloses(), hist('vix'), hist('vix3m')]), jpyHist = jpySrc.rows;
   let cvol = null;
   try { cvol = await _getCvol(); } catch { /* flag reports unavailable */ }
   let move = null;
@@ -23464,9 +23466,8 @@ async function computeRiskFlags() {
       detail: hyChg != null ? `HY OAS ${hyChg >= 0 ? '+' : ''}${(hyChg * 100).toFixed(0)}bp over the last 5 daily prints${Array.isArray(hyHist) && hyHist.at(-1)?.date ? ` to ${hyHist.at(-1).date}` : ''} (flag ≥+25bp)` : 'HY OAS history unavailable' },
     { key: 'jpy_bid', label: 'JPY safe-haven bid',
       on: jpyChg != null ? jpyChg <= -1.5 : null,
-      value: jpyChg != null ? +jpyChg.toFixed(2) : null, asOf: jpyHist.at(-1)?.date ?? null,
-      // the Fed's own USD/JPY fixing, published weekly: its five days end earlier than the live boards' five (+0.1% here beside +0.59% there, review 2026-12-29), so it says which five
-      detail: jpyChg != null ? `USD/JPY ${jpyChg >= 0 ? '+' : ''}${jpyChg.toFixed(1)}% from ${jpyHist.at(-6)?.date} to ${jpyHist.at(-1)?.date}, the last five daily fixings the Federal Reserve has published (noon New York, released weekly, so it ends earlier than the live price boards; flag ≤−1.5%)` : 'USD/JPY history unavailable' },
+      value: jpyChg != null ? +jpyChg.toFixed(2) : null, asOf: jpyHist?.at(-1)?.date ?? null,
+      detail: jpyChg != null ? `USD/JPY ${jpyChg >= 0 ? '+' : ''}${jpyChg.toFixed(1)}% from ${jpyHist.at(-6)?.date} to ${jpyHist.at(-1)?.date}${jpySrc.own ? ', five daily closes (flag ≤−1.5%)' : ', the last five daily fixings the Federal Reserve has published (noon New York, released weekly, so it ends earlier than the live price boards; flag ≤−1.5%)'}` : 'USD/JPY history unavailable' },
     { key: 'evz_stress', label: 'FX implied vol stressed',
       on: evzPct != null ? evzPct >= 80 : null, value: evzPct,
       detail: evzPct != null

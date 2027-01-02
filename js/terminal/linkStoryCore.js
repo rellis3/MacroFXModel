@@ -5,14 +5,14 @@
 // Pure: no DOM, no fetch. Tested in linkStoryCore.test.mjs.
 import { lastDay, pricesToday, sessionNow } from './shutDay.js';
 import { why, bondsToday, esc, NAME, BANK, COUNTRIES, futuresGap, levelOff, tariffOn } from './worldStoryCore.js';
-import { countSay, whyShort, oneLine, displayFacts, howItWorks, plainFact, plainParts, plainWhy, restOf, unsureNote, headFits, dataOf, flatToday, yieldsSay } from './todayPlain.js';
+import { countSay, whyShort, displayFacts, howItWorks, plainFact, plainParts, plainWhy, restOf, unsureNote, headFits, dataOf, flatToday, yieldsSay } from './todayPlain.js';
 import { repriced } from './ratesRepricedCore.js';
 import { shownZ } from '../core/surpriseZ.js';
 import { leadCcy } from './movedWhyCore.js';
 import { causeScore } from '../officialNews.js';
 import { plainName } from './releasePlain.js';
-import { newsSay } from './tabsPlain.js';
 import { sharesSay } from './marketsPlain.js';
+import { yieldsLine } from './driversPicture.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const EIGHT = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
@@ -111,17 +111,14 @@ const turnsSay = (h4, shut = false) => {
   const E = Object.entries(h4 ?? {}).filter(([c, v]) => EIGHT.includes(c) && fin(v) && Math.abs(v) >= 0.95).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), up = E.filter(e => e[1] > 0).map(([c]) => low(c)), dn = E.filter(e => e[1] < 0).map(([c]) => low(c));
   return up.length || dn.length ? [`In the last four hours${shut ? ' before the close' : ''} ${[up.length ? `the ${join(up)} rose` : '', dn.length ? `the ${join(dn)} fell` : ''].filter(Boolean).join(' and ')}.`] : [];
 };
-/** One currency's reason in a line, cut from the sentence Currencies prints in full. */
-// (oneLine is js/terminal/todayPlain.js's, which News prints too)
 /** Rows [{ k, items: [text], none }]: every figure one another tab prints, measured over the last day. A row with nothing new says so. */
 export function sinceYesterday(i) {
-  const now = i.now ?? Date.now(), out = [], WHY = [], D = Object.entries(i.day ?? {}).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]);
+  const now = i.now ?? Date.now(), out = [], D = Object.entries(i.day ?? {}).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]);
   if (D.length >= 2) { const up = D.filter(([, v]) => v >= 0.95).map(([c]) => low(c)), dn = D.filter(([, v]) => v <= -0.95).reverse().map(([c]) => low(c)); out.push({ k: 'Currencies', items: up.length || dn.length ? [`Over 24 hours ${[up.length ? `the ${join(up)} rose` : '', dn.length ? `the ${join(dn)} fell` : ''].filter(Boolean).join(' and ')} by more than a normal move.`, ...turnsSay(i.h4, !!lastDay(i.live, now))] : turnsSay(i.h4, !!lastDay(i.live, now)), none: 'No currency has moved more than normal in 24 hours.' }); }
-  // why, for the day's two ends: the same sentence Today and Currencies print
-  const T2 = Object.entries(i.today ?? {}).filter(([c, v]) => EIGHT.includes(c) && fin(v)).sort((a, b) => b[1] - a[1]), E2 = T2.filter(e => Math.abs(e[1]) >= 0.95); if (E2.length) WHY.push({ k: 'Why', items: [...E2.map(([c]) => oneLine(whyOf(c, i))).filter(Boolean), 'The full reasons are on Currencies.'] });
-  const LM = pricesToday(i.live, now) || i.live?.open === undefined ? i.live?.markets : null, us = LM?.SPX500?.chgPct, gd = LM?.GOLD?.chgPct, uy = LM ? bondsToday(i.bonds, 'USD') : null, td = [fin(us) && Math.abs(us) >= 0.3 ? `US shares are ${us > 0 ? 'up' : 'down'} ${Math.abs(us).toFixed(1)}% today${sharesSay(i.news, LM, now).why}.` : '', uy?.side ? `US yields are ${uy.side > 0 ? 'up' : 'down'} about ${(Math.abs(uy.bp) / 100).toFixed(2)} points today.` : '', fin(gd) && Math.abs(gd) >= 0.5 ? `Gold is ${gd > 0 ? 'up' : 'down'} ${Math.abs(gd).toFixed(1)}% today.` : ''].filter(Boolean); if (td.length) out.push({ k: 'Today so far', items: td });
-  // copper and oil, when the news behind them is the day's story: the same sentence Today prints (31 Dec 2026: the two biggest moves of the day were missing here)
-  const cm = (newsSay({ ...i, now })?.rows ?? []).filter(r => /^(Copper|Oil)$/.test(r.k)).map(r => r.short ?? r.text); if (cm.length) out.push({ k: 'Commodities', items: cm });
+  // why they moved, and copper and oil, are Today's job (one job a tab, panel review 1 Jan 2027: the same sentences stood on four tabs); this tab only says what is new
+  const LM = pricesToday(i.live, now) || i.live?.open === undefined ? i.live?.markets : null, us = LM?.SPX500?.chgPct, gd = LM?.GOLD?.chgPct, uy = LM ? bondsToday(i.bonds, 'USD') : null, td = [fin(us) && Math.abs(us) >= 0.3 ? `US shares are ${us > 0 ? 'up' : 'down'} ${Math.abs(us).toFixed(1)}% today${sharesSay(i.news, LM, now).why}.` : '', fin(gd) && Math.abs(gd) >= 0.5 ? `Gold is ${gd > 0 ? 'up' : 'down'} ${Math.abs(gd).toFixed(1)}% today.` : ''].filter(Boolean); if (td.length) out.push({ k: 'Today so far', items: td });
+  // US yields lead: on 31 Dec 2026 they jumped 0.15 points, one of the day's most unusual moves, and this page never said so. Core day-drivers' figure; the futures' estimate when it has not answered
+  const yl = yieldsLine(i.drivers) || (uy?.side ? `US yields are ${uy.side > 0 ? 'up' : 'down'} about ${(Math.abs(uy.bp) / 100).toFixed(2)} points today.` : ''); if (yl) out.push({ k: 'US yields', items: [yl] });
   const R = new Map((i.monitor?.sections ?? []).flatMap(x => x.rows ?? []).map(r => [r.id, r])), sh = COUNTRIES.map(([id, n]) => ({ id, n, r: R.get(id) })).filter(x => x.r?.ok && !x.r.stale && fin(x.r.d1) && !(x.id === 'SPX500' && td.length && x.r.asOf === new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/London' })));
   if (sh.length) out.push({ k: 'Shares', items: sh.filter(x => Math.abs(x.r.d1) >= 0.5).sort((a, b) => Math.abs(b.r.d1) - Math.abs(a.r.d1)).map(x => `${cap(x.n)} ${pcs(x.r.d1)} ${closeDay(x.r.asOf, now)}.`), none: 'No share market on the list moved half a percent at its last close.' });
   if (i.cbx?.asOf && now - Date.parse(i.cbx.asOf) < 4 * DAY) { const P = Object.entries(repriced(i.cbx, now)).filter(([, v]) => fin(v.d1) && Math.abs(v.d1) >= 3).sort((a, b) => Math.abs(b[1].d1) - Math.abs(a[1].d1)); out.push({ k: 'Expected rates', items: P.map(([c, v]) => `Markets now expect ${v.d1 > 0 ? 'higher' : 'lower'} rates from ${BANK[c]} a year out, by ${(Math.abs(v.d1) / 100).toFixed(2)} points in a day (from rate futures)${fin(v.w4) && Math.sign(v.w4) === -Math.sign(v.d1) && Math.abs(v.w4) >= 5 ? `, though that is still ${v.w4 > 0 ? 'higher' : 'lower'} than a month ago` : ''}.`), none: 'No central bank\'s expected path moved enough to matter.' }); }
@@ -131,12 +128,12 @@ export function sinceYesterday(i) {
   }
   if (i.official?.items) out.push({ k: 'Announced', items: i.official.items.filter(x => now - x.ms < 1.75 * DAY).slice(0, 4).map(x => `${x.who} (${new Date(x.ms).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' })}): ${x.say ?? `\u201C${x.title}\u201D`}.${minutesSaid(x, i.news)}${tariffSay(i.official, x, now)}`), none: 'Nothing market-relevant from the central banks, Japan\'s finance ministry or the White House.' });
   // what is newly known comes before the prices it moved, and the reasons, which Currencies tells in full, come last (31 Dec 2026: five copied paragraphs hid the news)
-  const RANK = ['Currencies', 'Announced', 'Expected rates', 'Data', 'Today so far', 'Commodities', 'Shares']; out.sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k)); out.push(...WHY);
+  const RANK = ['US yields', 'Currencies', 'Announced', 'Expected rates', 'Data', 'Today so far', 'Shares']; out.sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k));
   const nx = (i.cal ?? []).filter(r => fin(r.ms) && r.ms > now && r.ms - now < DAY && r.kind !== 'holiday' && r.tier === 1).sort((a, b) => a.ms - b.ms).slice(0, 4);
   if (Array.isArray(i.cal)) out.push({ k: 'Next 24 hours', items: nx.map(r => `${r.ccy} ${r.event}, ${when(r.ms)}.`), none: 'No high-impact release.' });
   return out;
 }
-export const sinceHtml = rows => (!rows?.length ? '' : `<div class="card lnk"><div class="lnk-h"><span class="lbl">What is new since yesterday</span><span class="chip">description, not a forecast</span></div>${rows.map(r => `<div class="lnk-r"><span class="lnk-k">${esc(r.k)}</span><div>${r.k === 'Why' && r.items.length > 1 ? `<details class="lnk-why" data-keep="changed-why"><summary>Why the strongest and weakest moved, in the same words as Currencies</summary>${r.items.map(esc).join('<br>')}</details>` : r.items.length ? r.items.map(esc).join('<br>') : `<span class="muted">${esc(r.none)}</span>`}</div></div>`).join('')}</div>`);
+export const sinceHtml = rows => (!rows?.length ? '' : `<div class="card lnk"><div class="lnk-h"><span class="lbl">What is new since yesterday</span><span class="chip">description, not a forecast</span></div>${rows.map(r => `<div class="lnk-r"><span class="lnk-k">${esc(r.k)}</span><div>${r.items.length ? r.items.map(esc).join('<br>') : `<span class="muted">${esc(r.none)}</span>`}</div></div>`).join('')}<p class="muted" style="margin:10px 0 0;font-size:13px">Why each market moved is on the <a href="#overview">Overview ›</a></p></div>`);
 
 // ── the deep dive's digest: what in these cards is out of the ordinary for this market ──
 /** o = storyInputs plus { inst, name, legs, fv: /api/fair-value, skew: /api/options-skew }. -> { odd: [text], usual: [text] } */

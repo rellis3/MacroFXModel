@@ -73,7 +73,11 @@ export function followThrough(vals = {}, win = 1) {
   const day = d => String(d ?? '').slice(0, 10), leadDay = lead ? day(vals?.[lead.key]?.asOf) : '';
   const sameDay = r => !leadDay || win === 'live' || !day(vals?.[r.key]?.asOf) || day(vals[r.key].asOf) === leadDay;
   const cand = rows.filter(r => r.group === 'Dollar and FX' || r.group === 'Rates'), others = cand.filter(sameDay), offDay = cand.filter(r => !sameDay(r));
-  const moved = others.filter(r => Math.abs(r.z) >= 1);
+  // ONE MOVE, ONE VOTE (panel review, 1 Jan 2027): the dollar index, USD/JPY and EUR/USD are all the dollar, and the 2- and 10-year are one move in yields. Counting them singly called one dollar move
+  // "three of four markets". The dollar is its index when that printed the same day, else its furthest pair
+  const far = xs => xs.slice().sort((a, b) => Math.abs(b.z) - Math.abs(a.z))[0] ?? null, usdUp = r => (r.key === 'usdjpy' || r.key === 'dxy' ? 1 : -1) * r.z > 0;
+  const fx = others.filter(r => r.group === 'Dollar and FX'), usd = fx.find(r => r.key === 'dxy') ?? far(fx), yld = far(others.filter(r => r.group === 'Rates'));
+  const votes = [usd && { name: 'the dollar', z: usd.z, did: usdUp(usd) ? 'rose' : 'fell' }, yld && { name: 'US yields', z: yld.z, did: yld.z > 0 ? 'rose' : 'fell' }].filter(Boolean), moved = votes.filter(v => Math.abs(v.z) >= 1);
   // 2026-12-29: every row carries ITS OWN date. The Fed broad dollar's 24 Dec move (-0.3%) was drawn under "on the last close (28 Dec)" beside EUR/USD -0.3%
   // and USD/JPY +0.5% of the 28th. A row that did not print on the lead day (credit included) is marked offDay so the drawing dates it and greys it.
   for (const r of rows) r.offDay = !sameDay(r);
@@ -82,10 +86,10 @@ export function followThrough(vals = {}, win = 1) {
   if (!lead) { verdict = 'none'; line = 'No stock data for this window.'; }
   else if (Math.abs(lead.z) < FT_MIN_LEAD) { verdict = 'quiet'; line = `${lead.label} moved ${lead.text}, inside ${FT_MIN_LEAD}x its noise band: no big stock move to test.`; }
   else if (!others.length) { verdict = 'none'; line = `No FX or rates market printed on the same day as the stock move${leadDay ? ` (${leadDay})` : ''}, so there is nothing to compare with.`; }
-  else if (moved.length >= 2) { verdict = 'followed'; line = `${lead.label} moved ${lead.text} and ${moved.length} of ${others.length} currency and rate markets made a clear move with it: the whole market is reacting, not only shares.${offTxt}`; }
-  else if (moved.length === 1) { verdict = 'partial'; line = `${lead.label} moved ${lead.text}; only ${moved[0].label} made a clear move with it. Only half the market is reacting.${offTxt}`; }
+  else if (moved.length >= 2) { verdict = 'followed'; line = `${lead.label} ${lead.z > 0 ? 'rose' : 'fell'} (${lead.text}), and ${moved.map(v => `${v.name} ${v.did}`).join(' and ')} with it: shares, rates and the dollar all moved, so this is more than shares alone.${offTxt}`; }
+  else if (moved.length === 1) { verdict = 'partial'; line = `${lead.label} ${lead.z > 0 ? 'rose' : 'fell'} (${lead.text}) and ${moved[0].name} ${moved[0].did}${votes.length > 1 ? `, but ${votes.find(v => v !== moved[0]).name} hardly moved. Only half the market is reacting.` : '. No other market printed that day to check.'}${offTxt}`; }
   else { verdict = 'contained'; line = `${lead.label} moved ${lead.text} and no FX or rates market moved past its noise band with it. On the rule of thumb this check comes from (untested here) that reads as positioning rather than a macro story.${offTxt}`; }
-  return { win, rows, lead, moved: moved.length, of: others.length, verdict, line, day: leadDay || null };   // day: the session the one-day figures are for
+  return { win, rows, lead, moved: moved.length, of: votes.length, verdict, line, day: leadDay || null };   // day: the session the one-day figures are for
 }
 
 // ── two clocks (Pattern W): the same market pushed one way today and the other way over the month ──

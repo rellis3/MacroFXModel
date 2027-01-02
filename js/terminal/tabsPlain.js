@@ -7,6 +7,7 @@ import { dayWords, lastDay, sessionNow } from './shutDay.js';
 import { sayHtml } from './marketsPlain.js';
 import { pickHeadlines, NAME, levelOff, why, tariffOn } from './worldStoryCore.js';
 import { oneLine } from './todayPlain.js';
+import { yieldsLine } from './driversPicture.js';
 import { leadCcy } from './movedWhyCore.js';
 import { instLabel } from './commandCore.js';
 
@@ -86,8 +87,10 @@ export function newsSay(i) {
 }
 export const newsHtml = i => sayHtml(newsSay(i), `What the news means${lastDay(i?.live, i?.now ?? Date.now()) ? '' : ' today'}`);
 
-/** The Trader's read opens on the same stories in their short form: what is moving and why, before the checks. */
-export const readHtml = i => { const x = newsSay(i); return x ? sayHtml({ rows: x.rows.map(r => ({ k: r.k, text: r.short ?? r.text })) }, lastDay(i?.live, i?.now ?? Date.now()) ? 'What moved in the last session, and why' : 'What is moving today, and why') : ''; };
+/** The Trader's read is the evidence and the checks (one job a tab, panel review 1 Jan 2027): copper, oil and the currencies are told on Today, so it opens on US yields and on the lines Today leaves out. */
+const LEFT = /^(Since the close|Tariffs|Also moving)$/;
+export const readHtml = i => { const y = yieldsLine(i?.drivers), rows = [...(y ? [{ k: 'US yields', text: y }] : []), ...(newsSay(i)?.rows ?? []).filter(r => LEFT.test(r.k)).map(r => ({ k: r.k, text: r.short ?? r.text }))];
+  return `${rows.length ? sayHtml({ rows }, 'What the Overview leaves out') : ''}<p class="muted" style="margin:0 0 12px;font-size:13px">What moved and why is on the <a href="#overview">Overview ›</a>. Here: the evidence, and the checks traders run on a move.</p>`; };
 
 // ── INSIGHT: what is out of the ordinary, why it matters, and that the rest is normal ──
 const HOT = 0.9, YIELDS = { us2y: '2-year', us5y: '5-year', us10y: '10-year', us30y: '30-year' };

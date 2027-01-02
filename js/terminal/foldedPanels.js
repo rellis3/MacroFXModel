@@ -9,6 +9,12 @@
 // Pure data. The Today tab's folds read it (js/terminal/overviewSections.js); the Access page lists it (desk-admin.html).
 export const FOLD_LS = 'deskOvFolds:v1';
 export const PANELS = [
+  { surface: 'tab.today', tab: 'Today › Chain', hash: '#today', title: 'The week ahead', state: 'folded', date: '2027-01-02',
+    why: 'What is due, with the estimate, the last figure and what a beat usually does, is now on the Overview. This list keeps its one extra: how the last prints of each release landed.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
+  { surface: 'tab.changed', tab: 'Today › Overview', hash: '#overview', title: 'Why the strongest and weakest moved, and the copper and oil sentences', state: 'moved', date: '2027-01-02',
+    why: 'The same sentences stood on four tabs. The Overview tells them; Changed keeps only what is new and opens on US yields, which it had left out.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
+  { surface: 'tab.read', tab: 'Today › Overview', hash: '#overview', title: 'What moved in the last session, and why: copper, oil, the Fed and the currencies', state: 'moved', date: '2027-01-02',
+    why: 'The Overview tells them. Trader’s read keeps the lines it leaves out (tariffs, the other movers, news since the close) above the evidence and the checks.', asked: 'Panel review, 1 Jan 2027: "Do 7 now too"' },
   { surface: 'panel.changed.since', tab: 'Today \u203a Changed', hash: '#changed', title: 'Since you last looked', state: 'folded', date: '2027-01-01',
     why: 'It repeated the page in the site\'s own terms. The page now opens on what is new and how unusual the week is.', asked: '1 Jan 2027: "i want the bad and the shit that\'s left working on" (Changed, Options and Assets: one answer and one picture on top).' },
   { surface: 'tab.assets', tab: 'Markets \u203a Assets', hash: '#tab/assets', title: 'The market cards, the strength line and the two background tests', state: 'folded', date: '2027-01-01',
