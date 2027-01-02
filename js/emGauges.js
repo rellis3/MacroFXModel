@@ -43,6 +43,8 @@ export function emGauges(byPair) {
   const mx = out.USDMXN?.z5, za = out.USDZAR?.z5;
   if (stress && Number.isFinite(mx) && Number.isFinite(za) && Math.sign(mx) !== Math.sign(za) && Math.abs(mx - za) >= 1.5 && stress.level !== 'calm')
     stress.read = `mixed: ${mx > za ? 'MXN' : 'ZAR'} weaker (USD/${mx > za ? 'MXN' : 'ZAR'} z ${r2(Math.max(mx, za))}) while ${mx > za ? 'ZAR' : 'MXN'} is firmer (z ${r2(Math.min(mx, za))}); on the mean the carry pair reads ${stress.level}`;
+  // the verdict is the peso's and the rand's alone; a lira at z +3.7 under "nothing unusual" had no word beside it (panel review, 1 Jan 2027)
+  if (stress?.level === 'calm') { const L = out.USDTRY, N = out.USDCNH, by = [L?.z5 >= 2 ? 'the lira fell more than its usual steady slide' : '', Math.abs(N?.z5) >= 1.5 ? `the yuan had a ${N.z5 < 0 ? 'firm' : 'weak'} week` : ''].filter(Boolean); stress.read = `the peso and the rand are calm${by.length ? `; ${by.join(' and ')}` : ''}`; }
   if (stress) { stress.horizon = '5-day move, daily closes'; stress.asOf = [out.USDMXN?.date, out.USDZAR?.date].filter(Boolean).sort().at(-1) ?? null; }
   return { pairs: out, stress, label: 'gauges the desk reads, not trades; USD/EM up = the EM currency weaker' };
 }

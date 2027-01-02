@@ -29,7 +29,7 @@ export function wordOf(score) {
 const tone = w => (w === 'strong' || w === 'firm' ? 'up' : w === 'weak' || w === 'soft' ? 'dn' : 'flat');
 const sgn = v => (!fin(v) || Math.abs(v) < FIRM ? 0 : v > 0 ? 1 : -1);
 const sg = (v, d = 1) => (!fin(v) ? '\u2013' : `${Number(Math.abs(v).toFixed(d)) === 0 ? '' : v > 0 ? '+' : '\u2212'}${Math.abs(v).toFixed(d)}`);
-const OTHERS = ['GOLD', 'NQ', 'SPX500'], OTHER_NAME = { GOLD: 'Gold', NQ: 'Nasdaq', SPX500: 'S&P 500' };
+const OTHERS = ['GOLD', 'NQ', 'SPX500', 'BRENT', 'COPPER'], OTHER_NAME = { GOLD: 'Gold', NQ: 'Nasdaq', SPX500: 'S&P 500', BRENT: 'Brent oil', COPPER: 'Copper' }, BIG_ONLY = { BRENT: 200, COPPER: 200 };   // oil and copper only on a day they used twice a normal day
 
 /** The market that trades two currencies, whichever way round the site lists it: { name, base, quote } or null. names = the markets the site holds. */
 export function pairOf(a, b, names) {
@@ -100,7 +100,7 @@ export function build({ strength, desk, used, calls, sheets, cot } = {}, { top =
   for (const p of pairs) { if (p.gap < STRONG || listed.length >= top) continue; if ((seen[p.base] ?? 0) >= per || (seen[p.quote] ?? 0) >= per) continue; seen[p.base] = (seen[p.base] ?? 0) + 1; seen[p.quote] = (seen[p.quote] ?? 0) + 1; listed.push(p); }
   // the dollar pair of the strongest and of the weakest currency is always on the list, whatever its gap (2026-12-30: USD/JPY was missing on the yen's biggest day)
   for (const c of [ccys[0], ccys.at(-1)]) { if (c.ccy === 'USD' || sgn(c.score) === 0) continue; const m = pairs.find(p => (p.base === c.ccy && p.quote === 'USD') || (p.base === 'USD' && p.quote === c.ccy)); if (m && !listed.some(x => x.name === m.name)) listed.push({ ...m, major: true }); }
-  const others = OTHERS.filter(n => names.has(n)).map(n => ({ name: n, label: OTHER_NAME[n] ?? n, other: true, ...common(n) })).map(o => ({ ...o, so: soToday(o) }));
+  const others = OTHERS.filter(n => names.has(n)).map(n => ({ name: n, label: OTHER_NAME[n] ?? n, other: true, ...common(n) })).filter(o => !BIG_ONLY[o.name] || o.usedPct >= BIG_ONLY[o.name]).map(o => ({ ...o, so: soToday(o) }));
   const L = h.lead ?? {}, sTop = ccys[0], sBot = ccys.at(-1);
   const lead = h.flat ? 'No currency has moved yet.' : L.leader === sTop.ccy && L.laggard === sBot.ccy ? `${sTop.ccy} is the strongest and ${sBot.ccy} the weakest.`
     : L.leader === sTop.ccy ? `${sTop.ccy} is the strongest; no currency is clearly the weakest.` : L.laggard === sBot.ccy ? `${sBot.ccy} is the weakest; no currency is clearly the strongest.` : 'No currency is clearly leading or trailing: the gaps are inside the noise.';

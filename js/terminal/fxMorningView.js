@@ -9,11 +9,11 @@ import { loadStory, storyInputs } from './storyData.js';
 import { world, whys, worldHtml, CSS as WCSS } from './worldStoryCore.js';
 import { brief, briefHtml, plainWhyHtml, moreHtml, shutToday, CSS as PCSS } from './todayPlain.js'; import { newsSay } from './tabsPlain.js';
 import { together, togetherLine, togetherHtml } from './togetherCore.js';
-import { farLine, boardNow } from './howFar.js';
+import { farLine, boardNow } from './howFar.js'; import { driversHtml, CSS as DCSS } from './driversPicture.js';
 import { leansOn } from './leansOff.js'; import { biasHtml, CSS as BCSS } from './macroBiasCard.js'; import { CSS as SCSS } from './storyChangeCard.js'; import { positionedHtml, dueHtml, CSS as LCSS } from './morningLetter.js';
 
 if (typeof document !== 'undefined') {
-  if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS + BCSS + SCSS + LCSS + PCSS; document.head.appendChild(st); }
+  if (!document.getElementById('fxm-css')) { const st = document.createElement('style'); st.id = 'fxm-css'; st.textContent = CSS + WCSS + BCSS + SCSS + LCSS + PCSS + DCSS; document.head.appendChild(st); }
   const KEEP = 60_000, S = { at: 0, busy: false, view: null, pick: null, raw: null, sheets: {} };
   const on = id => globalThis.deskSurfaceOn?.(id) ?? true;
   const vis = e => !!e && e.offsetParent !== null;
@@ -42,13 +42,16 @@ if (typeof document !== 'undefined') {
   const story = async () => { if (await loadStory()) paint(); };
   // WHICH MARKETS MOVE TOGETHER (js/terminal/togetherCore.js): the Correlations tab's own panel, finished daily closes, so asked for once every six hours
   const T = { at: 0, v: null }, corr = () => { if (Date.now() - T.at < (T.v ? 6 * 36e5 : 5 * 60_000)) return; T.at = Date.now(); j('/api/corr-terminal').then(r => { const v = together(r); if (v) { T.v = v; paint(); } }).catch(() => {}); };
+  // a short line for each economy (/api/core/economy-line, drawn by economyLineHtml when its module is on the page): asked for every ten minutes, and nothing is drawn when it does not answer
+  const EC = { at: 0, v: null }, econ = () => { if (!globalThis.economyLineHtml || Date.now() - EC.at < 10 * 60_000) return; EC.at = Date.now(); j('/api/core/economy-line').then(r => { if (r?.ok) { EC.v = r; paint(); } }).catch(() => {}); };
+  const econHtml = () => { try { return EC.v ? globalThis.economyLineHtml?.(EC.v, { compact: true }) ?? '' : ''; } catch (e) { console.warn('economy line', e); return ''; } };
   const extras = () => {
     const i = storyInputs(); if (!i || !S.raw?.strength) return {};
     try {
       i.story = newsSay(i)?.rows ?? []; i.shut = shutToday(i.now ?? Date.now()); i.far = farLine(boardNow(), i.live, i.lines?.data); i.together = togetherLine(T.v, { gold: i.live?.markets?.GOLD?.chgPct, usd: i.today?.USD, live: i.live }); i.ends = S.raw.strength.horizons?.TODAY?.available ? endsOf(S.raw.strength.horizons.TODAY) : null;
       const H = S.raw.strength.horizons ?? {}, wk = Object.fromEntries((H['1W']?.scores ?? []).map(s => [s.ccy, s.score]));
       const ws = H.TODAY?.available ? whys(H.TODAY.scores, wk, i) : null; if (ws) for (const x of Object.values(ws)) x.sp = i.live?.markets?.SPX500?.chgPct ?? null;
-      return { world: briefHtml(brief(S.view, i), worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + togetherHtml(T.v)), after: positionedHtml(i.cot) + (leansOn() ? biasHtml(i.bias, i.live?.markets) : '') + dueHtml(i.cal, leansOn() ? i.bias : null), whys: ws, whyHtml: plainWhyHtml, moreHtml };
+      return { world: driversHtml(i.drivers) + briefHtml(brief(S.view, i), worldHtml(world(i), { at: `read ${new Date(i.readAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` }) + togetherHtml(T.v)) + econHtml(), after: positionedHtml(i.cot) + (leansOn() ? biasHtml(i.bias, i.live?.markets) : '') + dueHtml(i.cal, leansOn() ? i.bias : null), whys: ws, whyHtml: plainWhyHtml, moreHtml };
     } catch (e) { console.warn('world story', e); return {}; }
   };
   const TABS = { rates: ['macro', '#macro/policy'], yields: ['macro', '#macro/rates'], news: ['news'], cal: ['cal'], world: ['world'], risk: ['overview', '#overview/risk'] };
@@ -58,7 +61,7 @@ if (typeof document !== 'undefined') {
   function paint() { const box = document.querySelector('[data-fxm]'); if (box && S.view && !wait()) { { const si = storyInputs(); put(box, (si ? '' : '<p class="muted" role="status" style="margin:0 0 10px">The reasons are still loading. They appear here as soon as the yields and headlines arrive.</p>') + dayWords(html(S.view, S.pick, extras()), si?.live, si?.now)); } box.classList.add('ready'); } }
   function draw() {
     const box = document.querySelector('[data-fxm]'); if (document.hidden || !box || !on('panel.ov.fxmorning') || !vis(box)) return;
-    paint(); corr(); if (Date.now() - S.at > KEEP) load();
+    paint(); corr(); econ(); if (Date.now() - S.at > KEEP) load();
   }
   // the hand-off to Currencies (site map 2.1): the chip's small "why" opens that tab on the currency; the chip itself still lists the currency's pairs
   document.addEventListener('click', e => { const w = e.target.closest?.('[data-fxm-why]'); if (w) globalThis.openCurrency?.(w.dataset.fxmWhy); });

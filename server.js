@@ -11137,7 +11137,8 @@ async function _clYield(name, tRef, nowS, frozen = false) {
   let D = s.D; const dc = _clDur[name];
   if (dc && Date.now() - dc.at < 6 * 3600_000) D = dc.D;
   else { try { const L = await _ylLeg(name); if (L?.duration?.fitted) D = L.duration.D; } catch { /* the yieldLegs fallback duration */ } _clDur[name] = { at: Date.now(), D }; }
-  const official = (await _ylOfficial(s.daily)).slice(-12);
+  // the US figures are the Treasury's own, a day ahead of FRED's copy of them, so Chain and Trader's read end on the date Today and the rates read end on (panel review, 1 Jan 2027)
+  const held = await _ylOfficial(s.daily), official = (s.daily.src === 'fred' ? await _vixNewest(s.daily.id, held) : held).slice(-12);
   const from = new Date(Date.now() - 8 * 86400e3).toISOString().slice(0, 10);
   const [b5, m1] = await Promise.all([fetchIntraday(s.cfd, 'M5', { from }), fetchIntradayOnce(s.cfd, 'M1', { count: 3, incomplete: true })]);
   // ONE SERIES FOR BOTH ENDS (2026-12-29). Since 28 Dec the M5 bars of a dead bond CFD are the exchange future's (the stand-in, js/bondFutures.js), but the
@@ -21886,6 +21887,27 @@ async function _coreMoveSplitStore() {
   })().finally(() => { _msplBusy = null; }));
 }
 app.get('/api/core/move-split', _coreStoreRoute(_coreMoveSplitStore));
+// ── dataset: the day's drivers, ranked, and the one-day shocks (js/core/dayDrivers.js, L4, with js/core/dayShock.js; panel review 1 Jan 2027, items 3 and 5). No new pull: the boards' own daily
+// closes, the yield board's Treasury points, the history cache's VIX, the live layer, and the stored headline days. Kept two minutes.
+let _ddrC = { at: 0, body: null }, _ddrBusy = null;
+async function _coreDayDriversStore() {
+  if (_ddrC.body && Date.now() - _ddrC.at < 120_000) return _ddrC.body;
+  return (_ddrBusy ??= (async () => {
+    const [DD, DS, MW, SD] = await Promise.all([import('./js/core/dayDrivers.js'), import('./js/core/dayShock.js'), import('./js/terminal/movedWhyCore.js'), import('./js/terminal/storyData.js')]), missing = [];
+    const ask = async p => { const r = await _coreLocal(p); if (!r) missing.push(p); return r; };
+    const [live, cs, why, rr, bonds, sz, cal, ys, got, vix] = await Promise.all([ask('market-live'), ask('core/ccy-strength'), ask('core/ccy-why'), ask('core/rates-read'), ask('bond-futures'), ask('core/surprise-z'), ask('core/event-calendar'),
+      _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw?.series?.USD ?? null).catch(() => null), _wbBarsFor(DD.BARS, Object.fromEntries(DD.BARS.map(n => [n, _mwSym(n)]))).catch(() => ({ bars: {} })), _coreMsRead(kv, 'vix').catch(() => null)]);
+    if (!ys) missing.push('global-yields'); if (!vix?.length) missing.push('fredhistory');
+    const i = SD.inputsFrom({ live, cs, rr, bonds, sz, cal }, Date.now()), series = Object.fromEntries(Object.entries(got.bars).map(([k, b]) => [k, b.map(x => ({ date: x.date, value: x.close }))]));
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(live?.date ?? '') ? live.date : series.EURUSD?.at(-1)?.date ?? _dpLondonDate(Date.now());
+    // the headlines of the day on screen, and of any earlier day in the last 60 that moved four usual days or more
+    const big = [['COPPER', series.COPPER, 'pct'], ['BRENT', series.BRENT, 'pct'], ['GOLD', series.GOLD, 'pct'], ['SPX500', series.SPX500, 'pct'], ['US2Y', ys?.y2, 'bp'], ['US10Y', ys?.y10, 'bp'], ['VIX', vix, 'pt']].flatMap(([market, p, unit]) => DS.shocksOf(p ?? [], { market, unit, all: true }).map(s => s.date));
+    const headlines = (await Promise.all([...new Set([day, ...big])].map(d => _mwNews(MW.sessionBounds(d)).catch(() => [])))).flat();
+    const body = DD.coreStore({ day, live, scores: i.today, why: why?.data?.rows ?? null, y2: ys?.y2, y10: ys?.y10, bonds: i.bonds?.today ?? null, vix, series, releases: sz?.data?.releases ?? [], cal: cal?.data?.rows ?? [], headlines, missing }, { now: Date.now() });
+    _ddrC = { at: missing.length ? Date.now() - 90_000 : Date.now(), body }; return body;
+  })().finally(() => { _ddrBusy = null; }));
+}
+app.get('/api/core/day-drivers', _coreStoreRoute(_coreDayDriversStore));
 // ── dataset: days like today (js/core/daysLike.js, L3; owner 2026-12-30). One market a call; kept until the London date changes, or 30 minutes while a part is missing.
 const _dlkC = new Map(), _dlkBusy = new Map();
 async function _coreDaysLikeStore(market) {
@@ -23416,7 +23438,9 @@ async function computeRiskFlags() {
     return pctChange ? (b - a) / a * 100 : b - a;
   };
 
-  const [hyHist, jpyHist, vixHist, vix3mHist] = await Promise.all([hist('hy'), hist('usd_jpy'), hist('vix'), hist('vix3m')]);
+  // the yen's five days end on the last close, as on the price boards (panel review, 1 Jan 2027: the flag judged 24 Dec a week later, on the Fed's weekly release). The Fed's fixings stand in when OANDA does not answer
+  const jpyCloses = async () => { try { const b = (await _wbBars('USD_JPY')).filter(x => x.close > 0).slice(-90); if (b.length > 20) return { own: true, rows: b.map(x => ({ date: x.date, value: x.close })) }; } catch { /* the Fed's below */ } return { own: false, rows: await hist('usd_jpy') }; };
+  const [hyHist, jpySrc, vixHist, vix3mHist] = await Promise.all([hist('hy'), jpyCloses(), hist('vix'), hist('vix3m')]), jpyHist = jpySrc.rows;
   let cvol = null;
   try { cvol = await _getCvol(); } catch { /* flag reports unavailable */ }
   let move = null;
@@ -23454,9 +23478,8 @@ async function computeRiskFlags() {
       detail: hyChg != null ? `HY OAS ${hyChg >= 0 ? '+' : ''}${(hyChg * 100).toFixed(0)}bp over the last 5 daily prints${Array.isArray(hyHist) && hyHist.at(-1)?.date ? ` to ${hyHist.at(-1).date}` : ''} (flag ≥+25bp)` : 'HY OAS history unavailable' },
     { key: 'jpy_bid', label: 'JPY safe-haven bid',
       on: jpyChg != null ? jpyChg <= -1.5 : null,
-      value: jpyChg != null ? +jpyChg.toFixed(2) : null, asOf: jpyHist.at(-1)?.date ?? null,
-      // the Fed's own USD/JPY fixing, published weekly: its five days end earlier than the live boards' five (+0.1% here beside +0.59% there, review 2026-12-29), so it says which five
-      detail: jpyChg != null ? `USD/JPY ${jpyChg >= 0 ? '+' : ''}${jpyChg.toFixed(1)}% from ${jpyHist.at(-6)?.date} to ${jpyHist.at(-1)?.date}, the last five daily fixings the Federal Reserve has published (noon New York, released weekly, so it ends earlier than the live price boards; flag ≤−1.5%)` : 'USD/JPY history unavailable' },
+      value: jpyChg != null ? +jpyChg.toFixed(2) : null, asOf: jpyHist?.at(-1)?.date ?? null,
+      detail: jpyChg != null ? `USD/JPY ${jpyChg >= 0 ? '+' : ''}${jpyChg.toFixed(1)}% from ${jpyHist.at(-6)?.date} to ${jpyHist.at(-1)?.date}${jpySrc.own ? ', five daily closes (flag ≤−1.5%)' : ', the last five daily fixings the Federal Reserve has published (noon New York, released weekly, so it ends earlier than the live price boards; flag ≤−1.5%)'}` : 'USD/JPY history unavailable' },
     { key: 'evz_stress', label: 'FX implied vol stressed',
       on: evzPct != null ? evzPct >= 80 : null, value: evzPct,
       detail: evzPct != null
@@ -23862,13 +23885,22 @@ function _refreshFlowChain() {
     .finally(() => { _flowChain.building = null; });
   return _flowChain.building;
 }
+// The 2- and 10-year end on the Treasury's newest day, not FRED's (panel review, 1 Jan 2027: the slow chain ended at 4.83% and 5.06% beside 4.98% and 5.21% on Today). Checked at each request, since
+// the history itself is kept twelve hours; only days FRED has not filled yet are added.
+async function _flowTreasury(d) {
+  for (const [col, id] of [['us_2y', 'DGS2'], ['us_10y', 'DGS10']]) {
+    const xs = d?.line?.[col], T = d?.dates; if (!xs || !T) continue; const rows = T.map((date, j) => ({ date, value: xs[j] })).slice(-40).filter(p => Number.isFinite(p.value)), out = await _vixNewest(id, rows); if (out === rows) continue;
+    const M = new Map(out.map(p => [p.date, p.value])); for (let j = T.length - 1; j >= 0 && j > T.length - 41; j--) if (!Number.isFinite(xs[j]) && M.has(T[j])) { xs[j] = M.get(T[j]); d.src[col] = 'US Treasury daily par curve'; }
+  }
+  return d;
+}
 app.get('/api/flow-chain', async (_req, res) => {
   try {
     const stale = Date.now() - _flowChain.at > 12 * 3600_000;
     if (!_flowChain.data) await _refreshFlowChain(); else if (stale) _refreshFlowChain();
     if (!_flowChain.data) return res.status(503).json({ ok: false, error: 'flow chain not built yet' });
     res.set('Cache-Control', 'private, max-age=1800');
-    res.json(_flowChain.data);
+    res.json(await _flowTreasury(_flowChain.data).catch(() => _flowChain.data));
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
