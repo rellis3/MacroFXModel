@@ -1,9 +1,14 @@
 {
- "updated": "2027-01-01T03:30:25+00:00",
+ "updated": "2027-01-02T03:15:15+00:00",
  "weeks": [
   {
-   "date": "latest (2027-01-01)",
+   "date": "latest (2027-01-02)",
    "pack": "analysis/output/market-review/latest/pack.json",
+   "reviews": []
+  },
+  {
+   "date": "2027-01-02",
+   "pack": "analysis/output/market-review/2027-01-02/pack.json",
    "reviews": []
   },
   {
