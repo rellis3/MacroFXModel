@@ -271,6 +271,7 @@ import { DESK_EVIDENCE as _DESK_EVIDENCE, evidenceForPrompt as _evidenceForPromp
 import { stripDesk as _stripDesk } from './js/deskStrip.js';
 import { normaliseTheoryLabPath } from './js/theoryLabUrl.js';
 import * as _learnClasses from './js/learnClasses.js';
+import { makeCogClassroom, COG_CLASSROOM_RE } from './js/cogClassroom.js';
 import { buildEodReviewPrompt } from './js/eodReview.js';
 import { scoreRelease as _scoreRelease, HEADLINE_INSTRUMENT as _NEWS_HEADLINE } from './js/newsOutcome.js';
 // the equity half of the board, summarised server-side for today.html (see /api/wider-market)
@@ -43637,6 +43638,10 @@ app.use(async (req, res, next) => {
     next();
   } catch (e) { next(e); }
 });
+
+// The temporary COG Classroom link (js/cogClassroom.js): its own long key, three classes, and it ends on its date. Before the login check, which it replaces.
+app.get(COG_CLASSROOM_RE, makeCogClassroom({ root: __dirname,
+  audio: makeClassAudioHandler({ root: __dirname, getObjectStream: _r2GetObjectStream, headObject: _r2HeadObject, noteBytes: _egressNoteBytes }) }));
 
 app.use(requireAuth);
 
