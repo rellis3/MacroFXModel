@@ -5,6 +5,7 @@
 //   3. "World economies", which arrived from Markets > Insight (approved change 3): the same tiles, drawn inside the Economy lead; read once and kept ten minutes
 //   4. "Bank credit by quarter", which arrived from Insight too: mounted inside its fold on Credit & liquidity the first time the fold is opened
 import * as ML from './macroLeadCore.js';
+import { lastDay } from './shutDay.js';
 import { headlineWords } from './plumbingView.js';   // the one home of the credit, liquidity and US growth words
 
 if (typeof document !== 'undefined') {
@@ -32,7 +33,7 @@ if (typeof document !== 'undefined') {
     if (Array.isArray(range)) S.range = range;
     const q = globalThis.deskQlike, board = q?.board?.() ?? null;
     if (!board) { q?.load?.().then(b => { if (b) paintSize(); }); return ''; }
-    return ML.sizeTableHtml(ML.sizeRows({ range: S.range, board, live: globalThis.liveLayer?.payload?.()?.markets ?? {} }), { session: board.session });
+    return ML.sizeTableHtml(ML.sizeRows({ range: S.range, board, live: globalThis.liveLayer?.payload?.()?.markets ?? {} }), { session: board.session, day: lastDay(globalThis.liveLayer?.payload?.()) });
   };
   const paintSize = () => { for (const h of document.querySelectorAll('#macro [data-mxl-size]')) { const t = sizeHtml(); if (t && h.innerHTML !== t) h.innerHTML = t; } };
   let sizeT = 0;

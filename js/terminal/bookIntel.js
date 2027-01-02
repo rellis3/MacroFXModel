@@ -19,6 +19,7 @@ import { callsInWords } from '../publishedBook.js';
 
 const n2 = v => (Number.isFinite(v) ? (Math.round(v * 100) / 100).toString() : '–');
 const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + n2(Math.abs(v));
+// the core's word is neutral; the book keeps its older spelling for it (js/deskPublic.js), which is never shown
 const toneTxt = t => String(t ?? '').replace(/_/g, '-') || 'no ruling';
 // the desk login reads a net position as a lean (bullish / bearish), never as a position (long / short)
 const sideTxt = (net, k) => { const w = globalThis.deskIsViewer?.() ? (net > 0 ? 'bullish' : 'bearish') : (net > 0 ? 'long' : 'short'); return k === EQUITY ? `${w} equities` : `${w} ${k}`; };
@@ -52,7 +53,7 @@ export function bookIntel({ run, cards: shown = null, risk = null, matrix = null
   const biasWord = b => (b > 0 ? 'bullish' : 'bearish');
 
   const tiles = [
-    { k: core ? 'Risk state' : 'Global call', v: toneTxt(tone), s: core ? 'the core risk state' : conv ? `${conv} conviction · the Head's ruling` : "the Head's ruling", tone: /off/i.test(tone ?? '') ? 'dn' : /on/i.test(tone ?? '') ? 'up' : '' },
+    { k: core ? 'Risk state' : 'Global call', v: core && /^mixed$/i.test(tone ?? '') ? 'neutral' : toneTxt(tone), s: core ? 'the core risk state' : conv ? `${conv} conviction · the Head's ruling` : "the Head's ruling", tone: /off/i.test(tone ?? '') ? 'dn' : /on/i.test(tone ?? '') ? 'up' : '' },
     { k: 'Largest net currency', v: top ? `${sideTxt(top.net, top.key)} ${n2(Math.abs(top.net))}` : '–', s: top ? `${top.cards.length} call${top.cards.length === 1 ? '' : 's'} · one unit per call${priced(top)}${cap && !pub ? ` · cap ±${cap}` : ''}` : pub ? 'no call on a currency' : 'no FX lean', tone: '' },
     { k: 'Effective bets', v: eb ? `${n2(eb.bets)} of ${eb.of}` : '–', s: eb ? `independent bets · ${eb.short ? `short-window variant, ${eb.days} sessions' correlations` : `the ${eb.days}-day factor model, as on Analytics`}` : (risk?.error ?? risk?.reason ?? 'risk read not loaded'), tone: '' },
     { k: 'Largest scenario loss', v: worst ? `${sgn(worst.total)} card-σ` : '–', s: worst ? `${worst.label}${worst.totalPct != null ? ` · ${sgn(worst.totalPct)}% of the book's gross size` : ''} · 1 card-σ = one size-1 ${callW} moving one usual day (one daily σ)` : matrix ? 'no listed scenario loses' : 'scenarios not loaded', tone: worst ? 'dn' : '' },

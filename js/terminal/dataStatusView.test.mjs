@@ -1,7 +1,8 @@
 // The Data status tab (site review 2026-12-27): stopped and late data sorted by who has to act. node --test js/terminal/dataStatusView.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dataStatus, dataStatusHtml, bucketOfIssue, BUCKETS } from './dataStatusView.js';
+import { dataStatus, dataStatusHtml, bucketOfIssue, BUCKETS, trustHtml, shutOnly } from './dataStatusView.js';
+import { gradeAll } from '../core/publisherDates.js';
 
 const board = { ok: true, cells: {
   AUD: { retail: { stopped: true, event: 'Retail Sales m/m', ms: Date.UTC(2025, 6, 2), engine: { score: -0.91, asOf: '2026-10-01' } },
@@ -87,4 +88,19 @@ test('a job that wrote its stores and then marked itself down is worth a look, n
   assert.equal(bucketOfIssue('laptop-jobs', { id: 'roe', why: 'last run ended with an error, but it wrote its stores after it started' }), 'other');
   assert.equal(bucketOfIssue('laptop-jobs', { id: 'oi', why: 'last run ended with an error' }), 'ours');
   assert.equal(bucketOfIssue('desk-week', { id: 'x', why: 'no week view yet' }), 'other');
+});
+
+test('the page opens on what not to trust: the date inside each series, its publisher\'s days, and the pages it touches', () => {
+  const inside = gradeAll([{ id: 'jp', name: 'Japanese yields', date: '2026-12-25', cal: 'JP', lag: 1, touches: 'the yield gaps', covers: ['jgbCurve'] }, { id: 'uk', name: 'UK yields', date: '2026-12-17', cal: 'UK', lag: 1, touches: 'the pound' }, { id: 'us', name: 'US Treasury yields', date: '2026-12-31', cal: 'US', lag: 0, touches: 'the yield gaps' }], Date.parse('2027-01-02T09:00:00Z'));
+  const h = trustHtml(inside); assert.match(h, /2 of the 3 main series are old\. Do not set them beside a newer figure/); assert.match(h, /the Bank of England|The Bank of England has put out nothing newer for 7 working days/); assert.match(h, /Japan’s finance ministry has been shut\. It has missed nothing\.<small>Next one due Mon,? 4 Jan\./);
+  assert.match(h, /Up to date:<\/b> US Treasury yields/); assert.equal(trustHtml(null), '');
+  const s = dataStatus({ health: { rows: [{ id: 'jgbCurve', label: 'Japan JGB curve', last: '2026-12-25', state: 'lagging', why: '8 sessions behind' }], inside }, quality: { ok: true, datasets: { 'yield-2y': { issues: [{ key: 'JPY', id: 'fresh', why: 'JPY 2y: the newest official print (2026-12-25) is 5 business days old: MoF has published nothing newer' }] } }, engines: {} }, board: { ok: true, cells: {} }, today: '2027-01-02' });
+  assert.equal(s.counts.publisher, 1, 'the counts other readers use are unchanged'); const page = dataStatusHtml(s); assert.ok(!/2-year yield: JPY/.test(page) && !/Japan JGB curve/.test(page), 'a series in the lead is not listed a second time'); assert.match(page, /Stores no page depends on/); assert.match(page, /not how new the figures are/);
+});
+test('a shut market is not a fault: no bars on a holiday, and a laptop pull that ran on one', () => {
+  const q = (ds, why, d) => shutOnly(ds, { why }, d);
+  assert.equal(q('session-refs', 'no minute bars today', '2027-01-01'), true); assert.equal(q('session-refs', 'no minute bars today', '2027-01-04'), false);
+  assert.equal(q('rates-regime', 'the US 2y CFD / NAS100 bars end 2026-12-31 21:45 UTC (25.9h ago)', '2027-01-02'), true); assert.equal(q('rates-regime', 'bars end 2026-12-31 21:45 UTC', '2027-01-05'), false);
+  assert.equal(q('laptop-jobs', 'exit 1 at 2027-01-01 21:10 UTC', '2027-01-04'), true); assert.equal(q('laptop-jobs', 'exit 4 at 2026-12-31 22:40 UTC', '2027-01-01'), false, 'a job that failed on a trading day stays ours');
+  assert.equal(q('cb-expectations', '1 input failed: USD: ZQ CBOT: no prices', '2027-01-02'), true); assert.equal(q('cb-expectations', '1 input failed: USD: ZQ CBOT: no prices', '2027-01-05'), false);
 });

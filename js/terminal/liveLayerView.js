@@ -77,6 +77,12 @@ function yieldsCard(y) {
 ${stale}${y.line && !old.length ? `<div class="bv-say card"><p>${esc(y.line)} <span class="muted">This is the move since last night's close only: the Seven lenses further down name the curve's move over 20 sessions, which can be the other way.</span></p></div>` : ''}${how}</div>`;
 }
 
+/** Shut markets: the last session's moves, from the live layer (/api/market-live), under that day's name. On 1 Jan 2027 the card said "small caps are keeping pace" over seven zeros. */
+export function lastSessionCard(live) {
+  const K = [['NQ', 'Nasdaq 100'], ['SPX500', 'S&P 500'], ['US30', 'Dow'], ['US2000', 'Russell 2000'], ['DE30', 'DAX 40'], ['UK100', 'FTSE 100']].map(([k, n]) => [n, live?.markets?.[k]]).filter(([, m]) => fin(m?.chgPct)); if (!K.length || !live?.date) return '';
+  const d = new Date(`${live.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return `<div class="card"><div class="ch"><span class="lbl">Share indices, ${esc(d)}: the last session</span></div><div class="ll-tiles">${K.map(([n, m]) => `<div class="ll-tile"><span class="lbl">${esc(n)}</span><div class="mono ll-big ${tone(m.chgPct)}">${sg(m.chgPct, 2)}%</div></div>`).join('')}</div><p class="muted bv-note">From 00:00 London to the close. The markets are shut, so there is no newer move. The range used and live yields come back when they open.</p></div>`;
+}
 function indicesCard(ix) {
   if (!ix?.ok) return `<div class="card"><div class="ch"><span class="lbl">Equity indices, live</span></div><p class="muted">${esc(ix?.error ?? 'not available')}.</p></div>`;
   const tiles = Object.values(ix.rows).map(r => `<div class="ll-tile"><span class="lbl">${esc(r.label)}</span><div class="mono ll-big ${tone(r.chgPct)}">${sg(r.chgPct, 2)}%</div><span class="muted mono">${Number(r.live).toLocaleString('en-GB', { maximumFractionDigits: 0 })}</span></div>`).join('');
@@ -125,6 +131,8 @@ export function boardHtml(p0, extra = {}) {
   return `<div class="sfc" data-surface="panel.macro.livelayer">${head}<div data-llroot data-mktboard>${inner(p)}</div></div>`;
 }
 function inner(p) {
+  const shut = p.closed ? lastSessionCard(globalThis.liveLayer?.payload?.()) : '';
+  if (shut) return `<div class="ll-meta">${stampHtml(p)}</div><div class="grid g2" style="margin-top:12px;align-items:start"><div>${shut}</div><div>${corrCard(p.state?.corr)}</div></div>`;
   return `<div class="ll-meta">${stampHtml(p)}</div><div class="grid g2" style="margin-top:12px;align-items:start"><div>${rangeCard(p.state?.range)}<div style="margin-top:12px">${corrCard(p.state?.corr)}</div></div><div>${indicesCard(p.indices)}<div style="margin-top:12px">${yieldsCard(p.yields)}</div></div></div>`;
 }
 

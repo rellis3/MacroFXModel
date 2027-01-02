@@ -16,7 +16,7 @@ for (const s of [{}, { vix: flat(25) }, { vix: [...flat(17).slice(0, -1), null] 
   assert.equal(JSON.stringify(e.data.pressure), JSON.stringify(old)); assert.equal(e.data.sentence, pressureWords(old)); assert.deepEqual(checkEnvelope(e), []);
 }
 const calm = RP.coreStore({ bundle: bundle({}), evidence, audit }, NOW);
-assert.equal(calm.data.line, 'Bigger-day signals: 0 of 3 on (closes of 22 Dec)'); assert.equal(calm.stale, false); assert.match(calm.data.words, /does not promise a quiet day/);
+assert.equal(calm.data.line, 'Bigger-day signals: 0 of 4 on (closes of 22 Dec)'); assert.equal(calm.stale, false); assert.match(calm.data.words, /does not promise a quiet day/);
 // a feed one close behind is said on the row and in the line
 const behind = RP.coreStore({ bundle: bundle({ vix: [...flat(17).slice(0, -1), null] }), evidence, audit }, NOW);
 assert.match(behind.data.line, /closes of 21 Dec to 22 Dec/); assert.match(behind.data.rows[0].mixedCloses, /VIX 21 Dec, VIX3M 22 Dec/); assert.equal(behind.quality.status, 'warn');
@@ -29,4 +29,13 @@ for (const r of calm.data.rows) assert.equal(r.gradeOk, r.counted, r.key);
 assert.equal(RP.gradeWords({ verdict: 'validated' }, 'reopened').ok, false); assert.equal(RP.gradeWords(null).ok, false);
 for (const id of Object.values(RP.ROWS).flatMap(r => r.evidence)) assert.ok(evidence[id], id);
 assert.ok(!/\b(bullish|bearish|buy|sell|go long|go short)\b/i.test(JSON.stringify([calm.data.line, calm.data.words, on.data.words])));
+// one list (2027-01-02): the market-state engine's conditions are joined on, each counted once, and one count is printed
+assert.equal(calm.data.unread, 2); assert.match(calm.data.words, /2 could not be read/);
+const auditWord = { 'vix-inversion': 'PLAUSIBLE', 'vol-curve-front': 'ROBUST', 'forecast-miss-shock-idx': 'ROBUST', 'forecast-miss-month-end-fx': 'ROBUST', 'forecast-miss-shock-fx': 'ROBUST', 'gex-range-es': 'FRAGILE' };
+const edges = [['forecast-miss-shock-fx', false], ['forecast-miss-shock-idx', true], ['forecast-miss-month-end-fx', true], ['vix-inversion', false], ['nq-down-week', true], ['gex-range-es', true]].map(([id, active]) => ({ id, active, why: 'x; y' }));
+const one = RP.coreStore({ bundle: bundle({}), evidence, audit, auditWord, edges, stress: { inputs: { spx5: -1.93, vixChg5: 2 }, conditions: { fxCount: 3 } } }, Date.parse('2026-12-23T07:00:00Z')).data;
+assert.deepEqual([one.on, one.n, one.unread, one.rows.length], [2, 6, 0, 9]); assert.equal(new Set(one.rows.flatMap(r => r.evidenceIds)).size, one.rows.flatMap(r => r.evidenceIds).length, 'no finding sits on two rows');
+assert.deepEqual(one.forMarkets.fx, { name: 'Currencies', on: ['the turn of the month'], pct: 7 }); assert.equal(one.rows.find(r => r.key === 'shockIdx').value, 'S&P 500 -1.9%, VIX +2.0 over 5 sessions');
+assert.equal(one.rows.find(r => r.key === 'gexEs').counted, false, 'a fragile finding is shown, never counted'); assert.equal(one.rows.find(r => r.key === 'vixInversion').strength, 'fair');
+assert.equal(RP.nextSession(Date.parse('2027-01-02T09:00:00Z')), '2027-01-04'); assert.equal(RP.nextSession(Date.parse('2026-12-31T22:30:00Z')), '2027-01-01');
 console.log('core range-pressure: ok');

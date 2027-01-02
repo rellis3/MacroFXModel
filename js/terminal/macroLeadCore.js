@@ -97,29 +97,9 @@ export function creditLead({ hw = null, fr = null } = {}) {
 }
 
 // ── MARKETS & FX ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// the measured size of each range condition, as its Evidence Book entry gives it (the same words as the Registered range edges card)
+// the measured size of each range condition, as its Evidence Book entry gives it (read by js/core/daysLike.js for one pair; the whole list is core range-pressure)
 export const EDGE_SAY = { 'forecast-miss-month-end-fx': 'it is one of the last two or first two sessions of a month, and FX ranges ran about 7% beyond the forecast on those', 'forecast-miss-shock-fx': 'equity and volatility stress is stacked, and FX ranges ran 6% to 15% beyond the forecast on those days',
   'forecast-miss-shock-idx': 'the S&P fell or the VIX rose over five sessions, and index ranges ran about 6% beyond the forecast on those days', 'vix-inversion': 'the VIX curve is inverted, and the week after it first inverts ran wider' };
-/**
- * The Markets & FX lead. rb = /api/regime-board; vb = /api/vol-board; hw = headlineWords(); range = the live layer's range rows (state.range.rows).
- * -> { say: [sentences], on: [edge ids], label }
- */
-export function marketsLead({ rb = null, vb = null, hw = null, range = [] } = {}) {
-  const say = [];
-  if (rb?.ok !== false && rb?.risk) {
-    const r = rb.risk, vix = (vb?.gauges ?? []).find(g => g.id === 'VIX');
-    say.push(`${r.active ? `${r.active} of ${r.available} daily stress alarms ${r.active === 1 ? 'is' : 'are'} on` : `No daily stress alarm is on (0 of ${r.available})`}${vix && fin(+vix.last) ? `; the VIX closed at ${(+vix.last).toFixed(1)} on ${dm(vix.asOf)}` : ''}${rb.corr?.state ? `; markets are moving together ${rb.corr.state === 'NORMAL' ? 'about as much as usual' : rb.corr.state === 'HIGH' ? 'more than usual, so several positions can be one bet' : 'less than usual'}` : ''}.`);
-  }
-  const back = [hw?.growth?.word ? `US growth ${hw.growth.word}` : '', hw?.credit?.word ? `credit ${hw.credit.word}` : ''].filter(Boolean);
-  if (back.length) say.push(`Backdrop: ${back.join(', ')} (the headline words on Economy and on Credit & liquidity).`);
-  const edges = (rb?.edges ?? []).filter(e => e.active === true && e.grade !== 'FRAGILE'), on = edges.map(e => e.id);
-  if (rb?.edges?.length) say.push(edges.length ? `Signs of a bigger day than normal: ${edges.length === 1 ? 'one tested condition is' : `${edges.length} tested conditions are`} on: ${edges.map(e => EDGE_SAY[e.id] ?? String(e.label ?? '').toLowerCase()).join('; ')}.`
-    : 'Signs of a bigger day than normal: none of the tested conditions that widen the day is on.');
-  const rr = (range ?? []).filter(r => fin(r.used)), over = rr.filter(r => r.used >= 1);
-  if (rr.length) say.push(over.length ? `${over.length} of ${rr.length} markets ${over.length === 1 ? 'has' : 'have'} already used a full median day.` : `No market has used a full median day yet (${rr.length} read).`);
-  return { say, on, label: LABEL };
-}
-
 /** The size of a day, one row per market (site map section 4, item 8): the QLIKE lines' median day and 75% line, today's range against the median, and what is left.
  *  range = the live layer's range rows ({ name, used, hl, forecast, basis }); board = the QLIKE board ({ session, levels: { EURUSD: { hl_p50, hl_p75 } } });
  *  live = the live layer's markets ({ EURUSD: { open, hi, lo } }); names = which markets, in order. A market the QLIKE lines do not cover is named, not filled. */
@@ -163,17 +143,17 @@ ${handHtml([{ go: 'ccyblock:panel.ccy.dollar', label: 'What it means for the dol
 }
 
 const pc = (v, d = 2) => (fin(v) ? `${v.toFixed(d)}%` : '–');
-export function sizeTableHtml(rows, { session = '' } = {}) {
+/** day = the weekday the prices are from while the markets are shut: the lines are then the next session's, so the range used is headed with its own day and nothing is "left". */
+export function sizeTableHtml(rows, { session = '', day = null } = {}) {
   const xs = (rows ?? []).filter(r => r.covered || r.name); if (!xs.length) return '';
-  const row = r => (r.covered ? `<tr data-mxl-go="pair:${esc(r.name)}" tabindex="0" title="${esc(`Open ${r.label} on the Pair page`)}"><td><b>${esc(r.label)}</b></td><td class="n mono">${pc(r.med)}${fin(r.medPips) ? `<span class="muted"> · ${Math.round(r.medPips)} pips</span>` : ''}</td><td class="n mono">${pc(r.p75)}</td><td class="n mono">${fin(r.used) ? `<span class="mxl-bar"><i style="width:${Math.min(100, Math.round(r.used * 100))}%"></i></span> ${Math.round(r.used * 100)}%` : '–'}</td><td class="n mono">${fin(r.used) && r.used >= 1 ? '<span class="muted" title="Today\'s range is already wider than the median day">none left</span>' : fin(r.leftPips) ? `${Math.round(r.leftPips)} pips` : fin(r.leftPct) ? pc(r.leftPct) : '–'}</td></tr>`
-    : `<tr><td><b>${esc(r.label)}</b></td><td class="muted" colspan="4">the QLIKE lines do not cover this market today</td></tr>`);
+  const row = r => (r.covered ? `<tr data-mxl-go="pair:${esc(r.name)}" tabindex="0" title="${esc(`Open ${r.label} on the Pair page`)}"><td><b>${esc(r.label)}</b></td><td class="n mono">${pc(r.med)}${fin(r.medPips) ? `<span class="muted"> · ${Math.round(r.medPips)} pips</span>` : ''}</td><td class="n mono">${pc(r.p75)}</td><td class="n mono">${fin(r.used) ? `<span class="mxl-bar"><i style="width:${Math.min(100, Math.round(r.used * 100))}%"></i></span> ${Math.round(r.used * 100)}%` : '–'}</td>${day ? '' : `<td class="n mono">${fin(r.used) && r.used >= 1 ? '<span class="muted" title="Today\'s range is already wider than the median day">none left</span>' : fin(r.leftPips) ? `${Math.round(r.leftPips)} pips` : fin(r.leftPct) ? pc(r.leftPct) : '–'}</td>`}</tr>`
+    : `<tr><td><b>${esc(r.label)}</b></td><td class="muted" colspan="${day ? 3 : 4}">the QLIKE lines do not cover this market today</td></tr>`);
   return `<div class="card mxl-size" data-mxl="size"><div class="ch"><span class="lbl">The size of a day, market by market</span><span class="r muted">the QLIKE lines${session ? ` for ${esc(dm(session))}` : ''}, set at 00:00 London and held all day · the one size of day on the site</span></div>
-<div class="scroll"><table><thead><tr><th>Market</th><th class="n" title="The middle of the forecast: half of days are expected to have a smaller high-to-low range than this">Median day</th><th class="n" title="Three days in four are expected to stay inside this range">75% line</th><th class="n" title="Today's high minus low since 00:00 London, as a share of the median day (the core's range used)">Used so far</th><th class="n" title="The median day minus today's range so far">Left in the median day</th></tr></thead><tbody>${xs.map(row).join('')}</tbody></table></div>
-<p class="muted mxl-note">High to low, as a % of the 00:00 London open. "Used" is the site's one range-used figure. How far, never which way. The 75% line has held less often than 75% of days: its record is the card "Did the range lines hold?" below. Press a row to open that market on Pair.</p></div>`;
+<div class="scroll"><table><thead><tr><th>Market</th><th class="n" title="The middle of the forecast: half of days are expected to have a smaller high-to-low range than this">Median day</th><th class="n" title="Three days in four are expected to stay inside this range">75% line</th><th class="n" title="Today's high minus low since 00:00 London, as a share of that day's own median (the core's range used)">${day ? `Used on ${esc(day)}` : 'Used so far'}</th>${day ? '' : '<th class="n" title="The median day minus today\'s range so far">Left in the median day</th>'}</tr></thead><tbody>${xs.map(row).join('')}</tbody></table></div>
+<p class="muted mxl-note">High to low, as a % of the 00:00 London open. ${day ? `Used is ${esc(day)}'s range against ${esc(day)}'s own lines.` : '"Used" is the site\'s one range-used figure.'} How far, never which way. The 75% line has held less often than 75% of days: its record is "Did the range lines hold?" below. Press a row to open that market on Pair.</p></div>`;
 }
 
-export function marketsLeadHtml(lead, { linked = null } = {}) {
-  if (!lead?.say?.length) return '';
-  return `<div class="card mxl-lead" data-mxl="markets">${sayHtml('What kind of market is it, and is today likely to be bigger than normal?', lead)}
-${handHtml([{ go: 'g:today', label: 'The same size of day on Today', title: 'Today reads the same QLIKE lines and the same range used' }, ...(linked ? [{ go: `pair:${linked}`, label: `${marketName(linked)}: Pair`, title: `Open ${marketName(linked)}, the linked market, on the Pair page` }] : [{ go: 'pair', label: 'One market: Pair', title: 'The Pair page' }]), { go: 't:cal', label: 'What is due: Calendar', title: 'The Calendar' }])}</div>`;
+/** The hand-off under the picture at the top of Markets & FX (js/terminal/marketPicture.js). The sentences that stood here counted the bigger-day conditions a second way (until 2 Jan 2027). */
+export function marketsHandHtml({ linked = null } = {}) {
+  return handHtml([{ go: 'g:today', label: 'What drove the day: Today', title: 'Today: the drivers ranked, and what is due' }, ...(linked ? [{ go: `pair:${linked}`, label: `${marketName(linked)}: Pair`, title: `Open ${marketName(linked)}, the linked market, on the Pair page` }] : [{ go: 'pair', label: 'One market: Pair', title: 'The Pair page' }]), { go: 't:cal', label: 'What is due: Calendar', title: 'The Calendar' }]);
 }

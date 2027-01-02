@@ -11,7 +11,6 @@ import { creditWords, dayMon } from '../creditWords.js';
 import { arcGauge, stateStrip, esc, fin, uid } from './boardViz.js';
 import { chipFor } from './corrEvidence.js';
 import { ownerLink, ownerOnly } from './links.js';
-import { rangeLineRecord } from './paperBoardsView.js';
 import { cardFold } from './macroSubtabs.js';
 
 const sg = (v, d = 2) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
@@ -39,7 +38,7 @@ const FLAG = { vix_level: ['VIX', '', 'on at 25'], vix_term: ['VIX/VIX3M', '', '
 const flagNum = f => { const u = FLAG[f.key], v = +f.value; if (!u || !Number.isFinite(v)) return String(f.value); return `${u[0] ? `${u[0]} ` : ''}${/^(hy_speed|jpy_bid)$/.test(f.key) ? sg(v, f.key === 'hy_speed' ? 0 : 2) : v}${u[1]}`; };
 function lights(risk) {
   if (!risk?.flags?.length) return '';
-  return `<div class="bv-lights">${risk.flags.map(f => `<span class="bv-light ${f.on ? 'on' : f.on === null ? 'na' : ''}" title="${esc(f.detail)}"><i></i>${esc(f.label)}${f.value != null ? ` <b class="mono">${esc(flagNum(f))}</b>` : f.on === null ? ' <span class="muted">not counted: no history held to rank it</span>' : ''}${f.value != null && FLAG[f.key]?.[2] ? ` <span class="muted" style="font-size:10.5px">${esc(FLAG[f.key][2])}</span>` : ''}${f.asOf ? ` <span class="muted mono" style="font-size:10.5px">${esc(String(f.asOf).slice(5, 10))}</span>` : ''}</span>`).join('')}</div>`;
+  return `<div class="bv-lights">${risk.flags.filter(f => f.on !== null).map(f => `<span class="bv-light ${f.on ? 'on' : f.on === null ? 'na' : ''}" title="${esc(f.detail)}"><i></i>${esc(f.label)}${f.value != null ? ` <b class="mono">${esc(flagNum(f))}</b>` : f.on === null ? ' <span class="muted">not counted: no history held to rank it</span>' : ''}${f.value != null && FLAG[f.key]?.[2] ? ` <span class="muted" style="font-size:10.5px">${esc(FLAG[f.key][2])}</span>` : ''}${f.asOf ? ` <span class="muted mono" style="font-size:10.5px">${esc(String(f.asOf).slice(5, 10))}</span>` : ''}</span>`).join('')}</div>`;
 }
 
 const nowcastAsOf = E => { const n = E?.nowcast; if (!n?.ok) return ''; const cpi = n.cleveland?.asOf, day = n.at ? new Date(n.at).toISOString() : null; return cpi || day ? `. ${[cpi ? `Inflation nowcast of ${esc(dayMon(cpi))}` : '', day ? `both read on ${esc(dayMon(day))}` : ''].filter(Boolean).join(', ')}` : ''; };
@@ -53,7 +52,7 @@ function topTiles(rb, E = null) {
   return { quad, now: `<div class="grid g2" style="align-items:start">
 <div class="card"><div class="ch"><span class="lbl">Correlation regime</span><span class="r">${c ? `<span class="chip ${c.state === 'HIGH' ? 'dn' : c.state === 'LOW' ? 'gold' : ''}">all markets: ${esc(c.state.toLowerCase())}</span>${c.asOf ? ` <span class="muted">${esc(dayMon(c.asOf))}</span>` : ''}` : ''}</span></div>${corrG ? `${corrG}<div class="muted" style="font-size:11px;text-align:center">the dial is a z-score: 0 = each pair's own five-year normal</div>` : '<p class="muted">The pair correlations are not built yet.</p>'}
 <p class="muted bv-note">Mean absolute correlation across ${c?.n ?? '–'} tracked pair combinations against each one's own five-year normal. High means several setups are really one bet and hedges hedge less; it is a sizing fact, not a direction. Two other cards measure something else: <b>Correlation of the majors</b> is seven dollar pairs over the last five days (the one to read before holding several FX positions at once), and <b>Who is moving whom</b> is how much of each market's swings come from the others.</p></div>
-<div class="card"><div class="ch"><span class="lbl" title="One-sided alarms on daily closes. Calm means no alarm is on, not risk-on. The site's risk word is the core risk state on the header chip.">Daily stress flags</span><span class="r">${r ? `<span class="chip ${LVL[r.level] ?? ''}">${r.level === 'CALM' ? 'calm: no alarm on' : esc(String(r.level).replace('_', ' ').toLowerCase())}</span> <span class="muted">${r.active} of ${r.available} on${r.flags?.length > r.available ? `, ${r.flags.length - r.available} not counted` : ''}</span>` : ''}</span></div>${lights(r)}
+<div class="card"><div class="ch"><span class="lbl" title="One-sided alarms on daily closes. Calm means no alarm is on, not risk-on. The site's risk word is the core risk state on the header chip.">Daily stress flags</span><span class="r">${r ? `<span class="chip ${LVL[r.level] ?? ''}">${r.level === 'CALM' ? 'calm: no alarm on' : esc(String(r.level).replace('_', ' ').toLowerCase())}</span> <span class="muted">${r.active} of ${r.available} on${r.flags?.length > r.available ? `, ${r.flags.length - r.available} not counted` : ''}</span>` : ''}</span></div>${lights(r)}${(xs => (xs.length ? `<p class="muted bv-note">Left out: ${esc(xs.map(f => f.label).join(', '))} (no history held to rank it).</p>` : ''))((r?.flags ?? []).filter(f => f.on === null))}
 ${r?.move ? `<div class="bv-stats" style="margin-top:8px"><div><span class="lbl">Bond vol (MOVE)</span><div class="mono bv-kv">${r.move.level}</div></div><div><span class="lbl">1y percentile</span><div class="mono bv-kv">${ordinal(r.move.pct1y ?? '–')}</div></div><div><span class="lbl">20 days</span><div class="mono bv-kv">${sg(r.move.chg20, 1)}</div></div></div>` : ''}
 <p class="muted bv-note">${esc(r?.note ?? '')} Lit flags are the alarms that are on. They count trouble only: the risk-on or risk-off word is the core risk state in the header, a different measure.${r?.move ? ' Bond vol is ranked against one year here and against five years on the fear complex below.' : ''}</p></div></div>` };
 }
@@ -89,19 +88,9 @@ ${active.length ? `<p style="margin:0;font-size:12.5px">Active now: <b>${active.
 ${rows}<p class="muted bv-note">${h?.recordedSince ? `The server has recorded every session since ${esc(dayMon(h.recordedSince))}.` : 'Until 29 Dec 2026 a day was kept only if someone opened the old morning page, which is why almost none are here; the server now records each session itself.'} Days missed before that are left empty, not filled in: an empty cell is not a quiet day.${lastDay && gapDays > 2 ? ` Last recorded ${esc(dayMon(lastDay))}.` : ''}${noToday.length ? ` No state today for ${esc(noToday.join(', '))}.` : ''}</p></details><p class="muted bv-note">The daily two-state model's read of each market. <b>Quiet means moves have been small and mean-reverting, not that price has no direction; active means moves have been big, and says nothing about which way.</b> It is not the Volatility row at the top, which ranks the size of day we expect against the past year: a market can be in its quiet state here and still have a bigger expected day than most of its year.</p></div>`;
 }
 
-// the measured size of each effect, from its Evidence Book entry (2026-12-29: the row said a condition mattered, not by how much)
-const EDGE_SIZE = { 'forecast-miss-shock-fx': 'FX ranges ran 6% beyond the forecast with 4 of the 5 on, 15% with all 5 (2020 to 2026)', 'forecast-miss-shock-idx': 'index ranges ran 6% beyond the forecast with both on, 4% inside it with neither (2020 to 2026)', 'forecast-miss-month-end-fx': 'FX ranges ran about 7% beyond the forecast on these sessions (2020 to 2026)', 'vix-inversion': 'on the first day it inverts, the next week was wider by 0.8 average days on the S&P 500 and Nasdaq, 0.4 on USD/JPY and gold (86 cases since 2008)' };
-function edgesCard(rb, cov, { coverageBelow = false } = {}) {
-  if (!rb.edges?.length) return '';
-  const GR = { ROBUST: 'up', PLAUSIBLE: 'gold', FRAGILE: '' };
-  // a broker's symbol never reaches the reader (site review 2026-12-29: "SPX500_USD" in a reading)
-  const SYM = { SPX500_USD: 'the S&P 500', NAS100_USD: 'the Nasdaq 100', US30_USD: 'the Dow', US2000_USD: 'the Russell 2000', XAU_USD: 'gold', XAG_USD: 'silver', DE30_EUR: 'the DAX', UK100_GBP: 'the FTSE 100', WTICO_USD: 'WTI crude', BCO_USD: 'Brent crude' };
-  const plain = t => String(t ?? '').replace(/\b[A-Z0-9]{2,8}_[A-Z]{3}\b/g, m => SYM[m] ?? (/^[A-Z]{3}_[A-Z]{3}$/.test(m) ? m.replace('_', '/') : m));
-  const rows = [...rb.edges].sort((a, b) => (b.active === true) - (a.active === true)).map(e => `<tr><td>${esc(plain(e.label))}</td><td><span class="chip ${GR[e.grade] ?? ''}">${esc(String(e.grade ?? '').toLowerCase())}</span></td><td>${e.active === true ? '<span class="chip gold">on today</span>' : e.active === false ? '<span class="chip">off today</span>' : '<span class="chip">not scored</span>'}</td><td class="bv-why">${esc(plain(e.why ?? ''))}${EDGE_SIZE[e.id] ? `<div class="muted" style="font-size:11px">Measured: ${esc(EDGE_SIZE[e.id])}.</div>` : ''}</td></tr>`).join('');
-  return `<div class="card"><div class="ch"><span class="lbl">Registered range edges</span><span class="r muted">conditions that have been shown to change the size of the day</span></div>
-<div class="scroll"><table><thead><tr><th>Condition</th><th>Grade</th><th>Today</th><th>Reading</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="muted bv-note">These are range effects (how wide the day tends to run), never direction. "On today" means the condition is met now. The grade is how well the finding held when our audit re-ran it (robust, plausible, fragile); the Evidence Book tags at the foot carry the first study's own verdict, so one finding can read "validated" there and "plausible" here. How often the plain range lines held, market by market, is in "Did the range lines hold?" ${coverageBelow ? 'directly below' : 'further down'}.</p>${!coverageBelow && rangeLineRecord(cov) ? `<p style="font-size:12.5px;margin:6px 0 0"><span class="chip gold">measured</span> ${esc(rangeLineRecord(cov))}</p>` : ''}</div>`;
-}
+// "Registered range edges" had its own list, its own grades and its own count beside Today's Bigger-day signals. They are one list since 2 Jan 2027: the core's (js/core/rangePressure.js),
+// drawn by js/terminal/sizeReads.js wherever a [data-sr-ov] slot stands.
+const edgesCard = () => '<div data-sr-ov style="margin:14px 0"></div>';
 
 /** The whole board. rb = /api/regime-board. */
 export function boardHtml(rb, extra = {}) {
@@ -117,16 +106,16 @@ export function boardHtml(rb, extra = {}) {
   ].filter(Boolean).join('');
   const stamp = `<div class="bv-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Regimes here describe size and backdrop. Where a regime has been tested it changed how wide the day runs; none has been shown to call direction.</span></div>`;
   const links = ownerOnly(` ${ownerLink('regime.html', 'Regime page')} · ${ownerLink('state.html', 'Market State page')}.`);
-  // SITE MAP 2.16 (2026-12-30): Markets & FX draws the board in two parts. 'edges' is the Registered range edges card alone, second on the page, with "Did the range
+  // SITE MAP 2.16 (2026-12-30): Markets & FX draws the board in two parts. 'edges' is the conditions for a bigger day alone, second on the page, with "Did the range
   // lines hold?" directly under it (so the lines' record is printed once, there). 'rest' is everything else, each piece folded with its reading on the bar; the opening
   // sentence is not drawn, because the section's lead says the same from the same payload.
-  if (extra?.part === 'edges') return `<div class="sfc" data-surface="panel.macro.regime"><div data-jump="Registered range edges" data-jump-top>${edgesCard(rb, E?.['markets-extra']?.coverage, { coverageBelow: true })}</div></div>`;
-  if (extra?.part === 'rest') return `<div class="sfc" data-surface="panel.macro.regime"><div data-jump="Stress flags, quiet or active, textbook lenses">${cardFold('stressflags', 'Daily stress flags and the correlation regime', `<div style="margin-top:4px">${top.now}</div>`, lines.stressflags ?? '')}${cardFold('quietactive', 'Quiet or active today, market by market', hmmCard(rb), lines.quietactive ?? '')}${cardFold('quadrant', 'US growth × inflation: the textbook name for the levels now (the headline word is on Economy)', top.quad, lines.quadrant ?? '')}${cardFold('lenses', 'Seven lenses on where the market is (reference: textbook names)', lensesCard(rb, E), lines.lenses ?? '')}
+  if (extra?.part === 'edges') return `<div class="sfc" data-surface="panel.macro.regime"><div data-jump="Conditions for a bigger day" data-jump-top>${edgesCard()}</div></div>`;
+  if (extra?.part === 'rest') return `<div class="sfc" data-surface="panel.macro.regime"><div data-jump="Stress flags, quiet or active, textbook lenses">${cardFold('stressflags', 'Daily stress flags and the correlation regime', `<div style="margin-top:4px">${top.now}</div>`, lines.stressflags ?? '')}${cardFold('quietactive', 'Quiet or active, market by market: no better than chance for the next day', hmmCard(rb), lines.quietactive ?? '')}${cardFold('quadrant', 'US growth × inflation: the textbook name for the levels now (the headline word is on Economy)', top.quad, lines.quadrant ?? '')}${cardFold('lenses', 'Seven lenses on where the market is (reference: textbook names)', lensesCard(rb, E), lines.lenses ?? '')}
 <p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div></div>`;
   return `<div class="sfc" data-surface="panel.macro.regime">${head}
 ${say ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
-<div style="margin-top:14px">${edgesCard(rb, E?.['markets-extra']?.coverage)}</div>
+${edgesCard()}
 <div style="margin-top:14px">${top.now}</div>
-${cardFold('quietactive', 'Quiet or active today, market by market', hmmCard(rb), lines.quietactive ?? '')}${cardFold('quadrant', 'US growth × inflation: levels now', top.quad, lines.quadrant ?? '')}${cardFold('lenses', 'Seven lenses on where the market is (reference: textbook names)', lensesCard(rb, E), lines.lenses ?? '')}
+${cardFold('quietactive', 'Quiet or active, market by market: no better than chance for the next day', hmmCard(rb), lines.quietactive ?? '')}${cardFold('quadrant', 'US growth × inflation: levels now', top.quad, lines.quadrant ?? '')}${cardFold('lenses', 'Seven lenses on where the market is (reference: textbook names)', lensesCard(rb, E), lines.lenses ?? '')}
 <p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div>`;
 }

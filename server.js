@@ -9054,7 +9054,7 @@ async function _mlTick() {
     ML.tapeHistory(_ml.tapeHist, _ml.tape, now);   // 2026-12-22: this call had sat inside the comment above since 2026-12-03, so no label history was kept ("since" was always empty)
     // THE RISK WORD (owner 2026-12-22, one lead): the core risk state, compact, travels with the live payload so the header chip and the cards read the
     // core's word, number and as-of, with the price tape's equity leg beside it. At most every 5 minutes; core down = null (the chip says so).
-    if (!_ml.riskAt || now - _ml.riskAt > 5 * 60_000) { _ml.riskAt = now; try { _ml.risk = (await import('./js/core/riskLead.js')).compactRisk(await _coreRiskStore()); } catch (e) { _ml.risk = null; console.warn('[market-live] core risk', e.message); } }
+    await _mlRisk(now);
     _ml.tapeSince = ML.tapeSince(_ml.tapeHist, _ml.tapeFrom, _dsLondonMs(date, 0));
     if (_ml.tapeHist.length !== nHist) await kv.put(_ML_TAPE_KEY(date), JSON.stringify({ hist: _ml.tapeHist, from: _ml.tapeFrom }), { expirationTtl: 3 * 86400 }).catch(e => console.warn('[market-live] tape history', e.message));
     _ml.at = new Date(now).toISOString();
@@ -9072,6 +9072,11 @@ async function _mlTick() {
       await kv.put(_ML_DAY_KEY(date), JSON.stringify(_mlPayload()), { expirationTtl: 400 * 86400 }).catch(e => { _ml.saved = false; console.warn('[market-live] day record', e.message); });
     }
   } finally { _mlBusy = false; }
+}
+/** The core's risk state, at most five minutes old. The route calls it too: the ticks stop while the markets are shut, and the header kept 31 Dec's +0.25 beside the core's 0.00 on 1 Jan 2027. */
+async function _mlRisk(now = Date.now()) {
+  if (_ml.riskAt && now - _ml.riskAt <= 5 * 60_000) return; _ml.riskAt = now;
+  try { _ml.risk = (await import('./js/core/riskLead.js')).compactRisk(await _coreRiskStore()) ?? _ml.risk ?? null; } catch (e) { _ml.risk = null; console.warn('[market-live] core risk', e.message); }
 }
 const _mlPayload = () => ({ ok: !!_ml.at, date: _ml.date, runDate: _ml.runDate, at: _ml.at, open: _fxWeekOpen(Date.now()), markets: _ml.view, ccy: _ml.ccy, ccyUnit: 'typical moves', ccyUnitNote: 'unit renamed 2026-12-22 (was σ): 1.0 = the median absolute move of a typical currency for the time of day, about 0.67 of a standard deviation; the numbers did not change', ccySource: '/api/core/ccy-strength today (since 00:00 London)', ccyU: _ml.ccyU ?? [],
   risk: _ml.risk ?? null,   // the core risk state, compact (js/core/riskLead.js compactRisk): the one risk word
@@ -9134,6 +9139,7 @@ app.get('/api/market-live', async (req, res) => {
     const d = String(req.query.date ?? '');
     if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d !== _ml.date) { const raw = await kv.get(_ML_DAY_KEY(d)).catch(() => null); return res.json(raw ? { ...JSON.parse(raw), stored: true } : { ok: false, date: d, error: 'no stored record for that day (written at 21:05 London on days the live layer ran)' }); }
     if (!_ml.at) await _mlTick().catch(() => {});
+    await _mlRisk();
     res.json({ ..._mlPayload(), ...(_ml.at ? {} : { error: 'the live layer has not run yet (the FX week is shut, or no desk book)' }) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -9590,8 +9596,10 @@ _mbRoute('/api/session-heat', 'sessionheat', 24, async () => {
   const b = _gbHeat(bars); return { ok: b.rows.length > 0, fetchedAt: new Date().toISOString(), window: '42 days', errors, ...b };
 });
 _mbRoute('/api/copper-gold', 'coppergold', 6, async () => {
-  const [cu, au, brent, wti] = await Promise.all(['XCU_USD', 'XAU_USD', 'BCO_USD', 'WTICO_USD'].map(s => _gbD1(s, 400).catch(() => [])));
-  return { ok: true, fetchedAt: new Date().toISOString(),
+  const [cu, au, brent, wti, aud, nzd, dd] = await Promise.all([...['XCU_USD', 'XAU_USD', 'BCO_USD', 'WTICO_USD', 'AUD_USD', 'NZD_USD'].map(s => _gbD1(s, 400).catch(() => [])), _coreLocal('core/day-drivers')]);
+  // a one-day shock (the US copper tariff of 31 Dec 2026 made the whole month's figure): the same figures again without that day, through js/core/dayShock.js
+  const P = b => b.map(x => ({ date: x.date, value: x.close })), G = new Map(au.map(x => [x.date, x.close])), ratio = cu.filter(x => G.get(x.date) > 0).map(x => ({ date: x.date, value: x.close / G.get(x.date) }));
+  return { ok: true, fetchedAt: new Date().toISOString(), split: (await import('./js/globalBoards.js')).copperSplit({ copper: P(cu), ratio, AUD: P(aud), NZD: P(nzd) }, dd?.data?.shocks?.COPPER ?? []),
     copperGold: _gbRatio(cu, au, { label: 'Copper / gold (growth against fear)' }), brentWti: _gbRatio(brent, wti, { label: 'Brent less WTI (global against US oil)', diff: true }),
     note: 'Copper/gold rising = markets pricing growth over safety (it tends to move with the US 10-year yield and the commodity currencies); falling = fear. Brent over WTI widening = tighter global supply than in the US.' };
 });
@@ -21079,11 +21087,15 @@ app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
 app.get('/api/core/range-used', _coreStoreRoute(_coreRuStore));   // range used, the one definition (js/core/rangeUsed.js; the store is built beside the live layer above)
 // ── datasets: BIGGER-DAY SIGNALS, RATES vs NASDAQ, LINE TOUCHES (js/core/rangePressure.js, nqRates.js, lineTouch.js; layer 3; owner 2026-12-23) ──
 // Built from what this server already holds: the market bundle, the chart page's rates monitor and the vol line engine's own payload. No new outside pull.
+let _rpEdges = null;
 async function _coreRpStore() {
   const RP = await import('./js/core/rangePressure.js');
   if (Date.now() - _drillBundle.at > 24 * 3600_000) await _refreshDrillBundle();
-  const { DESK_EVIDENCE } = await import('./js/deskEvidence.js'), { auditStatus } = await import('./js/evidenceAudit.js'), ids = Object.values(RP.ROWS).flatMap(r => r.evidence);
-  return RP.coreStore({ bundle: _drillBundle.data, evidence: Object.fromEntries(DESK_EVIDENCE.filter(e => ids.includes(e.id)).map(e => [e.id, { verdict: e.verdict }])), audit: Object.fromEntries(ids.map(id => [id, auditStatus(id)])) }, Date.now());
+  const { DESK_EVIDENCE } = await import('./js/deskEvidence.js'), { auditStatus, EVIDENCE_AUDIT } = await import('./js/evidenceAudit.js'), ids = [...Object.values(RP.ROWS).flatMap(r => r.evidence), ...Object.keys(RP.STATE_ROWS)];
+  // the conditions the market-state engine reads, joined on (2027-01-02): a slow answer waits ten seconds at most and then the last one held stands in, for six hours
+  if (!_rpEdges || Date.now() - _rpEdges.at > 15 * 60_000) { const [rb, st] = await Promise.race([Promise.all([_coreLocal('regime-board'), _coreLocal('stress-shadow')]), new Promise(r => setTimeout(() => r([]), 10_000))]); if (rb?.edges?.length) _rpEdges = { at: Date.now(), edges: rb.edges, edgesAt: rb.builtAt ?? null, stress: st ?? null }; }
+  const ed = _rpEdges && Date.now() - _rpEdges.at < 6 * 3600_000 ? _rpEdges : null;
+  return RP.coreStore({ bundle: _drillBundle.data, edges: ed?.edges ?? null, edgesAt: ed?.edgesAt ?? null, stress: ed?.stress ?? null, auditWord: Object.fromEntries(ids.map(id => [id, EVIDENCE_AUDIT[id]?.audit ?? null])), evidence: Object.fromEntries(DESK_EVIDENCE.filter(e => ids.includes(e.id)).map(e => [e.id, { verdict: e.verdict }])), audit: Object.fromEntries(ids.map(id => [id, auditStatus(id)])) }, Date.now());
 }
 async function _coreNqrStore() { return (await import('./js/core/nqRates.js')).coreStore(await _nqrBuild('NAS100', 120, 100).catch(e => { console.warn('[nq-rates]', e.message); return null; }), Date.now()); }
 async function _coreLtStore() { return (await import('./js/core/lineTouch.js')).coreStore(await _coreLocal('vol-line-engine'), Date.now(), { open: _fxWeekOpen(Date.now()) }); }
@@ -23270,6 +23282,12 @@ async function _buildDataHealth() {
   out.counts = out.rows.reduce((o, r) => ({ ...o, [r.state]: (o[r.state] ?? 0) + 1 }), {}); out.needsEyes = out.rows.filter(r => ['dead', 'stale', 'lagging'].includes(r.state)).length;
   if (out.needsEyes) out.summary = `${out.needsEyes} of ${out.rows.length} need eyes`; if (out.worst === 'fresh' || out.worst === 'unknown') out.worst = out.counts.lagging ? 'lagging' : out.worst;
   _fwTries = _fwSettled(_fwTries, out.rows);
+  // the newest date INSIDE each main series, graded on its publisher's own calendar (js/core/publisherDates.js, 2027-01-02): a copy saved today can hold a curve that stops on 25 December
+  try {
+    const PD = await import('./js/core/publisherDates.js'), [y2, iy, jgb, boe, credit, fund] = await Promise.all(['core/yield-2y', 'intl-yields', 'jgb-curve', 'cb-path/boe', 'credit-board', 'funding-read?spark=0'].map(_coreLocal)), of = id => out.rows.find(r => r.id === id)?.last ?? null;
+    const dx = _drillBundle.data?.series?.dxy, dd = _drillBundle.data?.dates ?? []; let dollar = null; for (let i = (dx?.length ?? 0) - 1; i >= 0; i--) if (dx[i] != null) { dollar = dd[i]; break; }
+    out.inside = PD.gradeAll(PD.seriesRows({ y2, iy, jgb, boe, credit, fund, mpt: of('mpt'), crack: of('crack'), dollar }), Date.now());
+  } catch (e) { console.warn('[data-health] inside dates:', e.message); out.inside = null; }
   const gbpSrc = out.rows.some(r => r.id === 'boePath' && r.state !== 'fresh') ? (await _coreCbpStore().catch(() => null))?.data?.banks?.GBP?.source : null;
   out.rows = _fwNotes(out.rows, _fwTries, gbpSrc?.laptop ? { boePath: `interest rate futures of ${String(gbpSrc.asOf ?? '').slice(0, 10)}` } : {});
   _dataHealthCache = { at: Date.now(), data: out };

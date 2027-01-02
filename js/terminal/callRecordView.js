@@ -37,7 +37,7 @@ function strip(r) {
 }
 export function historyText(h) {
   if (!h) return ''; const w = Math.round(h.winShare * 100);
-  return `The engine's own trades from ${short(h.from)} to ${day(h.to)}: ${h.closed} closed, ${w}% won, average ${sg(h.mean)} of a usual day's move <b>before</b> costs; ${h.open} still open.${h.watch?.n ? ` Watch-only index trades, kept apart: ${h.watch.n} closed, ${sg(h.watch.meanSigma)}.` : ''}`;
+  return `The engine's own trades from ${short(h.from)} to ${day(h.to)}: ${h.closed} closed, ${w}% won, average ${sg(h.mean)} of a usual day's move <b>before</b> costs; ${h.open} still open.${h.watch?.n >= 30 ? ` Watch-only index trades, kept apart: ${h.watch.n} closed${Number.isFinite(h.watch.hit) ? `, ${Math.round(h.watch.hit * 100)}% won` : ''}, ${sg(h.watch.meanSigma)}.` : h.watch?.n ? ` Watch-only index trades, kept apart: ${h.watch.n} closed, too few to show a result.` : ''}`;
 }
 /** r: the answer; undefined = still loading; null = it did not answer. */
 export function recordHtml(r) {

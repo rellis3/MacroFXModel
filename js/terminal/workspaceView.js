@@ -42,7 +42,7 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
 <label class="ws-l" for="ws-pick">Workspace</label><select id="ws-pick"></select>
 <button type="button" class="btn" data-ws="save">Save</button><button type="button" class="btn" data-ws="saveas">Save as…</button><button type="button" class="btn" data-ws="rename">Rename</button><button type="button" class="btn" data-ws="delete">Delete</button>
 <span class="ws-sep"></span>
-<label class="ws-l" for="ws-add">Add a panel</label><select id="ws-add"></select>
+<label class="ws-l" for="ws-add">Add a panel</label><input id="ws-find" type="search" placeholder="Find a panel" aria-label="Find a panel by name" style="width:130px"><select id="ws-add"></select>
 <span class="ws-sep"></span>
 <button type="button" class="btn" data-ws="export">Export file</button><button type="button" class="btn" data-ws="import">Import file</button><input id="ws-file" type="file" accept=".json,application/json" hidden>
 </div><div id="ws-note" class="ws-note" role="status" aria-live="polite"></div><div id="ws-grid" class="ws-grid"></div>`;
@@ -63,7 +63,10 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
       + (cur.source === 'new' ? `<optgroup label="Open now"><option value="" selected>${esc(cur.name)} (not saved)</option></optgroup>` : '');
     const used = new Set(state.current.tiles.map(t => t.id)), groups = new Map();
     for (const [id, row] of PANELS) if (!used.has(id) && on(win, id)) { if (!groups.has(row.group)) groups.set(row.group, []); groups.get(row.group).push([id, row]); }
-    add.innerHTML = `<option value="">Choose…</option>${[...groups].map(([g, rows]) => `<optgroup label="${esc(g)}">${rows.map(([id, row]) => `<option value="${esc(id)}">${esc(label(id))}</option>`).join('')}</optgroup>`).join('')}`;
+    // the search box narrows the list by a panel's name or its page; the pages stay as the list's headings
+    const q = ($('#ws-find')?.value ?? '').trim().toLowerCase(); if (q) for (const [g, rows] of [...groups]) { const k = rows.filter(([id]) => `${g} ${label(id)}`.toLowerCase().includes(q)); if (k.length) groups.set(g, k); else groups.delete(g); }
+    const found = [...groups.values()].reduce((a, r) => a + r.length, 0);
+    add.innerHTML = `<option value="">${q ? (found ? `${found} found…` : 'None found') : 'Choose…'}</option>${[...groups].map(([g, rows]) => `<optgroup label="${esc(g)}">${rows.map(([id, row]) => `<option value="${esc(id)}">${esc(label(id))}</option>`).join('')}</optgroup>`).join('')}`;
     sec.querySelector('[data-ws="delete"]').disabled = cur.source !== 'saved';
     sec.querySelector('[data-ws="rename"]').disabled = cur.source !== 'saved';
     noteEl.textContent = flash || state.note || (state.dirty ? 'Unsaved changes. Save keeps them for the whole desk.' : '');
@@ -235,6 +238,7 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
   // ── the toolbar ──
   const say = (r, ok = '') => { flash = r.ok ? ok : (r.error ?? ''); drawBar(); if (flash) win.setTimeout(() => { flash = ''; drawBar(); }, 6000); };
   pick.addEventListener('change', () => { if (!pick.value) return; if (state.dirty && !sure('Open another workspace and drop the changes you have not saved?')) { drawBar(); return; } flash = ''; const r = state.load(pick.value); if (!r.ok) say(r); });
+  $('#ws-find')?.addEventListener('input', () => drawBar());
   add.addEventListener('change', () => { if (!add.value) return; const r = state.add(add.value); if (!r.ok) say(r); });
   sec.querySelector('.ws-bar').addEventListener('click', async e => {
     const b = e.target.closest?.('[data-ws]'); if (!b) return;
