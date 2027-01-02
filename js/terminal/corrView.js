@@ -175,7 +175,7 @@ ${memFold({ id: 'corr.changed', title: 'What has changed, in figures', cls: 'mf-
 <div class="ct-bar" style="margin-bottom:8px">${pills('view', VIEWS.filter(([k]) => MAIN.has(k) && (k !== 'hedges' || globalThis.deskSurfaceOn?.('panel.corr.hedges') !== false)), ST.view)}<details class="tdy-n ct-moreviews"${MAIN.has(ST.view) ? '' : ' open'}><summary>More views: one pair over time, what drives each market, quiet against busy days</summary>${pills('view', VIEWS.filter(([k]) => !MAIN.has(k)), ST.view)}</details></div>
 ${memFold({ id: 'corr.how', title: 'How to read this', cls: 'mf-lite', preview: '<span id="ct-asof"></span>', body: `<p class="tt-note" style="margin-top:0">Daily log-return correlations over trailing 20, 60 and 120 trading days. <b>Descriptive, not a signal:</b> what has moved together, not what will. Each view says at its foot what has been tested. The web of today's published calls is on ${globalThis.document?.querySelector?.('#tabs button[data-t="ana"]:not([hidden])') ? '<button type="button" class="ct-golink" data-tabgo="ana">Analytics</button>' : 'Analytics'}. ${ownerOnly(`The earlier, fuller version of this board is still there: ${ownerLink('correlations.html', 'open the full correlations page')}.`)}</p>` })}</div>
 <div id="ct-body" style="margin-top:14px"><div class="tt-load">Loading the correlation panel…</div></div>
-${globalThis.deskIsViewer?.() ? '' : '<details class="ct-admin"><summary>Admin</summary><p class="muted">The server rebuilds this every 6 hours from OANDA four-hour prices; the tab uses the last 780 daily closes, about three years. Force a rebuild only if the time above is stale.</p><button class="btn" data-rebuild>Rebuild now</button> <span class="muted" id="ct-rb"></span></details>'}`;
+`;
     root.addEventListener('click', e => onClick(e, root, getJson, book));
     root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.ct-click')) { e.preventDefault(); onClick(e, root, getJson, book); } });
     root.addEventListener('change', e => onChange(e, root, getJson, book));
@@ -203,11 +203,6 @@ function onClick(e, root, getJson, book) {
   if (ds.range) { ST.range = +ds.range; return draw(root, getJson, book); }
   if (ds.shade) { ST.shade = ds.shade; return draw(root, getJson, book); }
   if (ds.reg) { ST.reg = ds.reg; return draw(root, getJson, book); }
-  if (ds.rebuild !== undefined) {
-    const out = root.querySelector('#ct-rb'); t.disabled = true;
-    fetch('/api/corr-history/rebuild', { method: 'POST' }).then(r => r.json()).then(j => { out.textContent = j.message ?? ''; }).catch(err => { out.textContent = err.message; }).finally(() => { t.disabled = false; });
-    return;
-  }
   if (ds.a && ds.b && !t.closest('.ct-hedges')) { ST.a = ds.a; ST.b = ds.b; setView(root, 'rolling'); draw(root, getJson, book); root.querySelector('#ct-body')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (t.closest('.ct-hedges')) HV.onClick(e, t, () => draw(root, getJson, book));
 }

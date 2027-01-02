@@ -35,6 +35,8 @@ export const URLS = {
   tdUpcoming: `${TD}/upcoming?format=json`,
   /** Fiscal Data, Daily Treasury Statement operating cash balance (the TGA); query as a string. */
   dtsCash: query => `https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance${q(query)}`,
+  /** Fiscal Data, Debt to the Penny: the US government's total debt each working day; query as a string. */
+  debtToPenny: query => `https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny${q(query)}`,
   /** Treasury daily par yield curve for one calendar year, CSV, newest row first (posted the same evening; FRED republishes it a day later as DGS1MO..DGS30). */
   treasuryParCurve: year => `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${year}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${year}&page&_format=csv`,
   /** Treasury daily par REAL yield curve (TIPS), same file shape; FRED republishes the 10 YR column later as DFII10. */

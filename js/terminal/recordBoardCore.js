@@ -261,12 +261,15 @@ export const STUDIES = [
   { id: 'skewhist', title: 'The SKEW index and the 2022 break', says: 'What the price of S&P crash protection has done since 2020, and what the test of it found.', here: true, from: 'Macro, Markets', surface: 'panel.macro.skewhist' },
   { id: 'season', title: 'Seasonality', says: 'How each market has moved by calendar month and weekday.', go: 'hash:#ana/market' },
   { id: 'rank', title: 'Currency ranking against what happened', says: 'The desk\'s morning order of the currencies against how they finished.', go: 'tab:charts' },
-  { id: 'thesis', title: 'Morning thesis against the evening', says: 'What the morning said and what the day did. A description of the day.', go: 'tab:changed' },
+  { id: 'thesis', title: 'Morning thesis against the evening', says: 'What the morning said and what the day did. A description of the day.', here: true, from: 'Today, Changed', on: '2 Jan', surface: 'panel.changed.thesis' },
+  { id: 'paper', title: 'Paper trades on the alerts', says: 'The running total of trading every alert by its own rules, after costs.', here: true, from: 'Today, Changed', on: '2 Jan', surface: 'panel.changed.paper' },
+  { id: 'nulls', title: 'Memory in prices, and who leads whom', says: 'Two tests over years of data: does a market follow its own last move, and does one market lead another? Neither gave anything you can use.', here: true, from: 'Markets, Assets', on: '2 Jan', surface: 'tab.assets' },
+  { id: 'trendbasket', title: 'The trend basket', says: 'Each currency against the dollar over a year, held as a rule, and how that has done.', here: true, from: 'Macro, Markets', on: '2 Jan', surface: 'panel.macro.trendbasket' },
   { id: 'replay', title: 'Replay', says: 'Any past day played back: the chart, the book then, the levels and the touches. It describes, it never predicts.', go: 'tab:replay' },
   { id: 'release', title: 'Release reactions and data surprises', says: 'Moved to the Calendar on 30 Dec, beside the releases they score.', go: 'tab:cal' },
 ];
 export function studiesHtml(isOn = () => true) {
   return STUDIES.filter(s => !s.surface || isOn(s.surface)).map(s => (s.here
-    ? `<details class="ct-acc mfold rb-here" data-rb-study="${E(s.id)}" data-surface="${E(s.surface)}"><summary><b>${E(s.title)}</b><span class="mf-pre">${E(s.says)} Arrived from ${E(s.from)} on 30 Dec.</span></summary><div class="ct-acc-body" data-rb-study-body="${E(s.id)}"><p class="muted">Opening\u2026</p></div></details>`
+    ? `<details class="ct-acc mfold rb-here" data-rb-study="${E(s.id)}" data-surface="${E(s.surface)}"><summary><b>${E(s.title)}</b><span class="mf-pre">${E(s.says)} Arrived from ${E(s.from)} on ${E(s.on ?? '30 Dec')}.</span></summary><div class="ct-acc-body" data-rb-study-body="${E(s.id)}"><p class="muted">Opening\u2026</p></div></details>`
     : `<div class="rb-st-row"><b>${E(s.title)}</b><span>${E(s.says)}</span><button type="button" class="btn" data-rb-go="${E(s.go)}">open \u203a</button></div>`)).join('');
 }

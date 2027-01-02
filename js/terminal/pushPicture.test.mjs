@@ -14,4 +14,8 @@ test('a figure that is not held is a dash, never a bar, and nothing unsafe is pr
   const r = pushRows([x({ facts: [{ k: 'rates', side: 0, none: true }], prints: null })], { USD: 1 }); assert.deepEqual(r[0].cells, {});
   const h = pushHtml(r, { pick: 'USD' }); assert.equal((h.match(/class="psh-0"/g) ?? []).length, COLS.length); assert.doesNotMatch(h, /undefined|NaN|null/); assert.match(h, /data-ccy-story-pick="USD" aria-pressed="true"/); assert.equal(pushHtml([]), '');
 });
+test('the one-look rows: one bar a currency, strongest first, the reason in a few words, and no reason for one that hardly moved', () => {
+  const h = pushHtml(pushRows([yen, x()], { USD: 2.1, JPY: -0.1 })), q = h.match(/<button type="button" class="psq[\s\S]*?<\/button>/g); assert.equal(q.length, 2);
+  assert.match(q[0], /USD[\s\S]*up a lot[\s\S]*psq-w">Possibly helped by higher yields/); assert.match(q[1], /JPY[\s\S]*hardly moved/); assert.doesNotMatch(q[1], /psq-w/); assert.match(h, /data-keep="pshall"/);
+});
 test('a currency with no strength held is left out', () => { assert.equal(pushRows([x()], {}).length, 0); });

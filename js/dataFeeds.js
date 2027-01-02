@@ -369,7 +369,7 @@ const HAND_FEEDS = [
     purpose: 'The bank-lending leg of the money chain: cross-border credit growth by currency, non-bank borrowers, Cayman USD, yen lent outside Japan. Regime context only (bank-credit-dollar-*).',
     details: '4 keyless SDMX CSV requests (js/bankCredit.js). Quarterly, ~4 months after quarter end; back quarters revise.',
     refresh: 'Server job bankCredit every 12 h; the date each quarter is first seen is kept (point-in-time).', store: 'KV bank_credit_v1',
-    endpoints: ['/api/bank-credit'], hosts: ['stats.bis.org'] },
+    endpoints: ['/api/bank-credit'], hosts: ['stats.bis.org', 'api.fiscaldata.treasury.gov'] },
   { id: 'funding_read', name: 'Funding & leverage read', provider: 'FRED (H.4.1, H.8, NY Fed rates) + CFTC TFF', category: 'macro',
     purpose: 'Daily read of dollar shortage (swap lines), repo plumbing (SOFR−IORB, volume, RRP, reserves), basis-trade size (leveraged-fund Treasury futures) and offshore dollars. Context only.',
     details: '8 FRED series via the keyed API and the TFF report for 2Y/5Y/10Y/bond futures (js/fundingRead.js).',

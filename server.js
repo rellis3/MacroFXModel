@@ -11788,12 +11788,18 @@ async function _bcRead() {
   catch { /* fall through to a live build */ }
   return _bcTick({ silent: true });
 }
+// The US government's own debt, shown beside the bank loans so the two are not mixed up (owner, 2 Jan 2027: "The numbers show us have 25tn of debt but thought about 43tn?").
+const _usDebt = () => _mbCached('us_debt', 12, async () => {
+  const r = (await _usFetch(_usUrls.debtToPenny('sort=-record_date&page%5Bsize%5D=1'), { as: 'json', timeoutMs: 15_000, label: 'Treasury debt HTTP' })).data?.[0], bn = v => Math.round(+v / 1e8) / 10;
+  if (!r || !(+r.tot_pub_debt_out_amt > 0)) throw new Error('no debt figure'); return { asOf: r.record_date, totalBn: bn(r.tot_pub_debt_out_amt), publicBn: bn(r.debt_held_public_amt) };
+});
 app.get('/api/bank-credit', async (_req, res) => {
   try {
     const r = await _bcRead();
     if (!r.snap) return res.status(503).json({ ok: false, error: r.error ?? 'bank credit not built yet' });
     res.set('Cache-Control', 'public, max-age=1800');
-    res.json({ ok: true, ...r.snap, line: _bcLine(r.snap), releases: r.releases ?? [], lastAlert: r.lastAlert ?? null, error: r.error ?? null });
+    const usDebt = await _usDebt().catch(() => null);
+    res.json({ ok: true, ...r.snap, usDebt, line: _bcLine(r.snap), releases: r.releases ?? [], lastAlert: r.lastAlert ?? null, error: r.error ?? null });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/bank-credit/tick', async (req, res) => {
@@ -38040,19 +38046,25 @@ app.get('/api/world-monitor', async (_req, res) => {
     res.set('Cache-Control', 'no-store');
     res.json(await _mbCached('worldmon', _WB_TTL_MS / 3600e3, async () => {
       const errors = {}, fetchedAt = {};
-      const [{ bars, errors: be }, yields, broad] = await Promise.all([
+      const [{ bars, errors: be }, yields, broad, china] = await Promise.all([
         process.env.OANDA_KEY ? _wbBarsFor(Object.keys(_WB_OANDA), _WB_OANDA) : { bars: {}, errors: { OANDA: 'OANDA_KEY not configured' } },
         _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw).catch(e => { errors.yields = e.message; return null; }),
         _mbCached('wm_broad', 6, async () => ({ rows: await _mbFred('DTWEXBGS', 2), at: Date.now() })).catch(e => { errors.broad = e.message; return null; }),
+        _mbCached('wm_china', 2, async () => ({ rows: await _wbChina(), at: Date.now() })).catch(e => { errors.CSI300 = e.message; return null; }),
       ]);
       Object.assign(errors, be, Object.fromEntries(Object.entries(yields?.errors ?? {}).map(([k, v]) => [`yield ${k}`, v])));
-      fetchedAt.oanda = new Date().toISOString(); if (yields?.at) fetchedAt.yields = new Date(yields.at).toISOString(); if (broad?.at) fetchedAt.broad = new Date(broad.at).toISOString();
+      fetchedAt.oanda = new Date().toISOString(); if (yields?.at) fetchedAt.yields = new Date(yields.at).toISOString(); if (broad?.at) fetchedAt.broad = new Date(broad.at).toISOString(); if (china?.at) fetchedAt.china = new Date(china.at).toISOString();
       const ys = { ...(yields?.series ?? {}) };
       if (ys.USD) ys.USD = { ...ys.USD, y10: await _wbUs10(ys.USD.y10).catch(e => { errors['US 10y (Treasury)'] = e.message; return ys.USD.y10; }) };
-      return _wbWorld({ bars, yields: ys, broad: broad?.rows ?? null, errors, now: Date.now(), fetchedAt });
+      return _wbWorld({ bars, china: china?.rows ?? null, yields: ys, broad: broad?.rows ?? null, errors, now: Date.now(), fetchedAt });
     }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
+// The CSI 300's finished closes: today's only once Shanghai has shut (15:00 there; 16:00 to be safe).
+async function _wbChina() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value])), day = `${p.year}-${p.month}-${p.day}`;
+  return (await _yahooDaily('000300.SS', '2y')).filter(o => o.date < day || (o.date === day && +p.hour >= 16)).map(o => ({ date: o.date, close: o.value }));
+}
 // GET /api/fx-factors: the G10 FX factor scorecard (carry, rates momentum, value, price momentum, positioning, data surprises, risk beta,
 // terms of trade for AUD/NZD/CAD from the /api/tot-board build;
 // an equal-weight composite with coverage) for the Currencies tab, built in js/terminal/factorScorecardCore.js from data this server already

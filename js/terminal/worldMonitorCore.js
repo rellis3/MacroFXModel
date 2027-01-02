@@ -20,6 +20,8 @@ export const EQUITY = [
   ['EU50', 'Euro Stoxx 50', 'EU'], ['DE30', 'DAX 40', 'EU'], ['UK100', 'FTSE 100', 'EU'],
   ['JP225', 'Nikkei 225 CFD', 'Asia'], ['HK33', 'Hang Seng CFD', 'Asia'], ['AU200', 'ASX 200 CFD', 'Asia'],
 ];
+/** Mainland China: the one share index here that is a real local close (Shanghai, 15:00 there), from Yahoo; OANDA has no mainland index. Its holidays are not held, so it is called late only after a week and always prints its day. */
+export const CHINA = ['CSI300', 'CSI 300, Shanghai close', 'Asia'];
 export const COMMODITIES = [['GOLD', 'Gold', 'USD/oz'], ['SILVER', 'Silver', 'USD/oz'], ['WTI', 'WTI crude', 'USD/bbl'], ['BRENT', 'Brent crude', 'USD/bbl'], ['COPPER', 'Copper', 'USD/lb'], ['NATGAS', 'US natural gas', 'USD/MMBtu']];
 export const FX = [['EURUSD', 'EUR/USD'], ['GBPUSD', 'GBP/USD'], ['USDJPY', 'USD/JPY'], ['AUDUSD', 'AUD/USD'], ['NZDUSD', 'NZD/USD'], ['USDCAD', 'USD/CAD'], ['USDCHF', 'USD/CHF']];
 /** The OANDA instrument of every bar series the monitor reads (the server fetches these; most are already in js/volForecastScheduler.js). */
@@ -34,7 +36,7 @@ export const YIELDS = [
   ['USD', 'US', 'Treasury', '2y', '10y'], ['EUR', 'Germany', 'Bund', '2y', '10y', 'Euro area AAA'], ['GBP', 'UK', 'Gilt', '2y', '10y'],
   ['JPY', 'Japan', 'JGB', '2y', '10y'], ['CAD', 'Canada', 'GoC', '2y', '10y'], ['AUD', 'Australia', 'ACGB', '2y', '10y'],
 ];
-export const STALE_AFTER = { oanda: 0, yields: 2, broad: 7, dxy: 0 };
+export const STALE_AFTER = { oanda: 0, china: 7, yields: 2, broad: 7, dxy: 0 };
 
 const fin = v => v != null && Number.isFinite(+v);
 const round = (v, dp) => (fin(v) ? +(+v).toFixed(dp) : null);
@@ -101,10 +103,11 @@ export function dxySeries(barsByName) {
  *   broad   [{ date, value }]: the Fed's nominal broad dollar index (FRED DTWEXBGS)
  *   errors  { key: message } of what failed to load; each is listed in `missing`
  */
-export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors = {}, now, fetchedAt = {} } = {}) {
+export function buildWorldMonitor({ bars = {}, china = null, yields = {}, broad = null, errors = {}, now, fetchedAt = {} } = {}) {
   const today = londonDay(now);
   const o = { source: 'oanda', today, staleAfter: STALE_AFTER.oanda };
   const equity = EQUITY.filter(([n]) => bars[n]).map(([n, label, region]) => seriesRow(n, label, bars[n], { ...o, dp: 1, extra: { region } }));
+  if (china?.length) equity.push(seriesRow(CHINA[0], CHINA[1], china, { source: 'china', today, staleAfter: STALE_AFTER.china, dp: 1, extra: { region: CHINA[2] } }));
   const commodities = COMMODITIES.filter(([n]) => bars[n]).map(([n, label, quote]) => seriesRow(n, label, bars[n], { ...o, dp: n === 'NATGAS' || n === 'COPPER' ? 3 : 2, extra: { quote } }));
   const fx = FX.filter(([n]) => bars[n]).map(([n, label]) => seriesRow(n, label, bars[n], { ...o, dp: /JPY/.test(n) ? 3 : 5 }));
   const dollar = [];
@@ -132,6 +135,7 @@ export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors
     return { id, label, asOf: newest, oldest: d[0] ?? null, stale: newest ? weekdaysBehind(newest, today) > (STALE_AFTER[id] ?? 0) : false, older: late.length, olderRows: late.map(r => r.label).slice(0, 12), fetchedAt: fetched ?? null, n: rows.length }; };
   const sources = [
     src('oanda', 'OANDA daily closes (17:00 New York)', all.filter(r => r.source === 'oanda' || r.source === 'dxy'), fetchedAt.oanda),
+    ...(all.some(r => r.source === 'china') ? [src('china', 'CSI 300, the close in Shanghai (Yahoo)', all.filter(r => r.source === 'china'), fetchedAt.china)] : []),
     src('yields', 'Government yields (US Treasury and FRED, ECB, Bundesbank, Bank of England and the other issuers\' own files)', all.filter(r => r.source === 'yields'), fetchedAt.yields),
     src('broad', 'Fed broad dollar (FRED, weekly)', all.filter(r => r.source === 'broad'), fetchedAt.broad),
   ].filter(s => s.n);

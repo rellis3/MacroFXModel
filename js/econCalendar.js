@@ -120,6 +120,12 @@ export function weekStartMs(now = Date.now()) {
   const sunLocal = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay());
   return sunLocal - etOffsetMs(sunLocal);
 }
+/** Is this session's DAY inside the week these rows are for?  A Friday-night pull holds last week, so Monday is not in it (2 Jan 2027). */
+export function holdsDay(events, day) {
+  const t = Date.parse(`${day}T12:00:00Z`), n = new Map(); if (!Number.isFinite(t)) return false;
+  for (const e of events ?? []) { const ms = Number(e?.ms); if (Number.isFinite(ms) && ms > 0) { const w = weekStartMs(ms); n.set(w, (n.get(w) ?? 0) + 1); } }
+  return n.has(weekStartMs(t));
+}
 /** Do these events cover the week holding `now` (any row inside it)? A previous week's file has none. */
 export function coversWeek(events, now = Date.now()) {
   const ws = weekStartMs(now), we = ws + 7 * 864e5;

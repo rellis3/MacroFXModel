@@ -33,7 +33,7 @@ export const MACRO_SUBS = [
   { id: 'markets', alias: 'markets', label: 'Markets & FX',
     // 2027-01-02 (panel review): one picture on top (js/terminal/marketPicture.js), the one list of bigger-day conditions (a part of regime), the size-of-day table and its record;
     // the rest is folded: what is behind the picture, the currency cards (the commodity ones are one card now) and the slow references
-    blocks: ['panel.macro.regime', 'panel.macro.rangecoverage', 'panel.macro.states', 'panel.macro.vol', 'panel.macro.signalnoise', 'panel.macro.livelayer', 'panel.macro.connected', 'panel.macro.carry', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.trendbasket', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.copper', 'panel.macro.analogues', 'panel.macro.uncertainty', 'panel.macro.gpr'] },
+    blocks: ['panel.macro.regime', 'panel.macro.rangecoverage', 'panel.macro.states', 'panel.macro.vol', 'panel.macro.signalnoise', 'panel.macro.livelayer', 'panel.macro.connected', 'panel.macro.fxfv', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.copper', 'panel.macro.analogues', 'panel.macro.uncertainty', 'panel.macro.gpr'] },
 ];
 
 /** Rates & central banks, 2026-12-30: the rate cycle's one line is the first line of the summary card (its switch still hides it); the speakers, the speech drift and
@@ -42,8 +42,8 @@ export const MERGED_INTO_LEAD = ['panel.macro.ratecycle'];
 export const CALENDAR_FOLD = { id: 'cbcalendar', blocks: ['panel.macro.speakers', 'panel.macro.speechdrift', 'panel.macro.fomcstrip'] };
 /** panel.macro.carryside is a column inside the carry block, not a block of its own. */
 export const MACRO_CHILD_SURFACES = ['panel.macro.carryside'];
-/** Boards that left Macro but keep their surface id and Access switch: where each one opens now (js/terminal/macroLeadView.js go). 2026-12-30. */
-export const MOVED_OUT = { 'panel.macro.walls': 'opt:levels', 'panel.macro.skewhist': 'rec:skewhist' };
+/** Boards that left Macro but keep their surface id and Access switch: where each one opens now (js/terminal/macroLeadView.js go). 2026-12-30; carry, fair value and the trend basket 2027-01-02. */
+export const MOVED_OUT = { 'panel.macro.walls': 'opt:levels', 'panel.macro.skewhist': 'rec:skewhist', 'panel.macro.trendbasket': 'rec:trendbasket', 'panel.macro.carry': 'ccy', 'panel.macro.fairvalue': 'ccy' };
 
 export const SUB_IDS = MACRO_SUBS.map(s => s.id);
 export const ALL_BLOCKS = MACRO_SUBS.flatMap(s => s.blocks);
@@ -57,7 +57,7 @@ export const SUB_FEEDS = {
   rates: ['curve-board', 'term-premium', 'rates-extra', 'real-yields'],
   economy: ['core/economy-line', 'nowcast', 'leading-indicators', 'releases-board', 'state?part=countries', 'labor-market', 'core/econ-levels'],   // the last two: the plain country table (site review step 5)
   credit: ['credit-board', 'credit-cycle', 'liquidity-board', 'xccy-basis', 'funding-read?spark=0', 'credit-liquidity', 'fci-board'],
-  markets: ['regime-board', 'vol-board', 'live-layer', 'fx-fair-value', 'carry-vol', 'commodity-fx', 'copper-gold', 'markets-extra', 'tot-board', 'core/line-record'],
+  markets: ['regime-board', 'vol-board', 'live-layer', 'fx-fair-value', 'commodity-fx', 'copper-gold', 'markets-extra', 'tot-board', 'core/line-record'],
 };
 
 /** Feeds a section also reads that another section owns (each feed is listed once in SUB_FEEDS): the Fed path board reads the term premium. */

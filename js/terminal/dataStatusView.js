@@ -246,12 +246,16 @@ export async function readDataStatus({ getJson = u => fetch(u, { cache: 'no-stor
 const hhmm = ms => { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms)); } catch { return ''; } };
 // Where the wire's headlines are sent (moved here from the News tab on 30 Dec 2026, site map 2.18: settings, not news). The two buttons open the same windows as before.
 export const SENDING_HTML = '<div class="card ds-send" style="margin-top:12px"><div class="ch"><span class="lbl">Sending settings</span><span class="r muted">where the news wire and the bot\'s messages are sent · moved here from the News tab on 30 Dec 2026</span></div><p style="margin:6px 0 0"><button type="button" class="btn" data-ds-tgfeeds title="Turn each kind of Telegram message from the bot on or off">Telegram feeds</button> <button type="button" class="btn" data-ds-newsch title="Send the wire\'s headlines to a Telegram channel">Share channel</button></p></div>';
-const draw = (root, rec) => { root.innerHTML = dataStatusHtml(rec.status) + SENDING_HTML + `<p class="muted" style="font-size:11.5px;margin:8px 2px">Counted ${hhmm(rec.at)} London. The header's Data chip prints the counts of this same read.</p>`; };
+/** The owner's rebuild button for the correlations, moved here from the Correlations tab on 2 Jan 2027 (panel review): upkeep, not a market read. */
+export const REBUILD_HTML = '<div class="card" style="margin-top:12px"><div class="ch"><span class="lbl">Correlations: rebuild</span><span class="r muted">moved here from the Correlations tab on 2 Jan 2027</span></div><p class="muted" style="margin:6px 0">The server rebuilds these every 6 hours from OANDA four-hour prices; the tab uses the last 780 daily closes, about three years. Press this only if the time on that tab is old.</p><button type="button" class="btn" data-ds-corr>Rebuild now</button> <span class="muted" data-ds-corrsay></span></div>';
+const draw = (root, rec) => { root.innerHTML = dataStatusHtml(rec.status) + SENDING_HTML + (globalThis.deskIsViewer?.() ? '' : REBUILD_HTML) + `<p class="muted" style="font-size:11.5px;margin:8px 2px">Counted ${hhmm(rec.at)} London. The header's Data chip prints the counts of this same read.</p>`; };
 
 /** Read the three checks and draw. Re-reads when the tab is opened again after five minutes; a newer read by the header chip redraws it too. */
 export async function mount(root, { getJson, win = globalThis } = {}) {
   if (!root) return;
-  if (!root.dataset.send) { root.dataset.send = '1'; root.addEventListener?.('click', e => { if (e.target.closest?.('[data-ds-tgfeeds]')) win.deskTelegram?.open?.(); else if (e.target.closest?.('[data-ds-newsch]')) win.deskNewsChannel?.(); }); }
+  if (!root.dataset.send) { root.dataset.send = '1'; root.addEventListener?.('click', e => { if (e.target.closest?.('[data-ds-tgfeeds]')) win.deskTelegram?.open?.(); else if (e.target.closest?.('[data-ds-newsch]')) win.deskNewsChannel?.();
+    const b = e.target.closest?.('[data-ds-corr]'); if (!b) return; const out = root.querySelector('[data-ds-corrsay]'); b.disabled = true;
+    fetch('/api/corr-history/rebuild', { method: 'POST' }).then(r => r.json()).then(x => { out.textContent = x.message ?? ''; }).catch(err => { out.textContent = err.message; }).finally(() => { b.disabled = false; }); }); }
   if (!root.dataset.listen) { root.dataset.listen = '1'; win.addEventListener?.('datastatus-read', () => { if (root.isConnected !== false && win.__dataStatusRead && root.dataset.at) draw(root, win.__dataStatusRead); }); }
   if (root.dataset.at && Date.now() - Number(root.dataset.at) < 5 * 60_000) return;
   root.dataset.at = String(Date.now());

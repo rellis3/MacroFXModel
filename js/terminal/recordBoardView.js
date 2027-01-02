@@ -104,7 +104,7 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
     const sec = $('overview'); if (!sec || !sec.querySelector('[data-recb]')) return;
     if (sec.querySelector(':scope > .rb-studies')) return;
     const el = document.createElement('div'); el.className = 'rb-studies';
-    el.innerHTML = memFold({ id: 'rec.studies', title: 'Studies and reference', preview: 'records and studies that are not a morning read: Evidence week, seasonality, the ranking record, replay', body: studiesHtml(on) });
+    el.innerHTML = memFold({ id: 'rec.studies', title: 'Studies and reference', preview: 'records and studies that are not a morning read: Evidence week, the morning thesis, paper trades, closed tests, seasonality, replay', body: studiesHtml(on) });
     sec.appendChild(el);
   }
   async function openEvidence(body) {
@@ -120,7 +120,16 @@ if (typeof document !== 'undefined' && !globalThis.deskRecordBoard) {
     const mx = await j('/api/markets-extra').catch(() => null), t = mx ? globalThis.paperBoardById?.('panel.macro.skewhist', { 'markets-extra': mx }) : null;
     body.innerHTML = t || '<p class="muted">The SKEW history did not load. Close this and open it again to retry.</p>'; if (!t) delete body.dataset.rbMounted;
   }
-  const STUDY = { evidence: openEvidence, skewhist: openSkew };
+  // moved here on 2 Jan 2027 (panel review): records and closed tests, each drawn by the code that drew it on its old tab, when it is first opened
+  const once = (surface, fn) => async body => {
+    if (!body || body.dataset.rbMounted || globalThis.deskSurfaceOn?.(surface) === false) return; body.dataset.rbMounted = '1';
+    try { await fn(body); } catch { body.innerHTML = '<p class="muted">This did not load. Close it and open it again to retry.</p>'; delete body.dataset.rbMounted; }
+  };
+  const need = x => { if (!x) throw new Error('not loaded'); return x; };
+  const openThesis = once('panel.changed.thesis', b => { b.innerHTML = '<div class="sfc" data-surface="panel.changed.thesis"><div class="card"><p class="muted">Opening\u2026</p></div></div>'; return need(globalThis.deskStudyDraw).thesis(b.querySelector('.card')); }), openPaper = once('panel.changed.paper', b => { b.innerHTML = '<div class="sfc" data-surface="panel.changed.paper"><div class="card"><p class="muted">Opening\u2026</p></div></div>'; return need(globalThis.deskStudyDraw).paper(b.querySelector('.card')); });
+  const openNulls = once('tab.assets', async b => { const [ac, ll] = await Promise.all([j('/api/autocorrelation'), j('/api/lead-lag')]); b.innerHTML = need(`${ac ? globalThis.acBoardHtml?.(ac) ?? '' : ''}${ll ? globalThis.llGridHtml?.(ll) ?? '' : ''}`); });
+  const openTrend = once('panel.macro.trendbasket', async b => { if (globalThis.deskSurfaceOn?.('panel.macro.trendbasket') === false) return; const mx = need(await j('/api/markets-extra')); b.innerHTML = need(globalThis.paperBoardById?.('panel.macro.trendbasket', { 'markets-extra': mx })); });
+  const STUDY = { evidence: openEvidence, skewhist: openSkew, thesis: openThesis, paper: openPaper, nulls: openNulls, trendbasket: openTrend };
   /** Open Record > Calls on the records table; with an id, on that row (the hand-off other tabs use: deskRecordBoard.open('size')). 'evidence' opens Evidence week. */
   function open(id = null) {
     document.querySelector('#tabsMerged button[data-g="record"]')?.click();

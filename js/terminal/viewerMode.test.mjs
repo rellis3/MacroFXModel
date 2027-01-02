@@ -174,5 +174,5 @@ test('a withheld read hides its whole panel, and the correlation Admin (rebuild)
   const bp = fs.readFileSync(path.join(root, 'js', 'terminal', 'bookPanels.js'), 'utf8');
   assert.match(bp, /if \(withheld\(idx\)\) return hideShell\(el\)/, 'ranking vs realised hides itself when its route is refused');
   const cv = fs.readFileSync(path.join(root, 'js', 'terminal', 'corrView.js'), 'utf8');
-  assert.match(cv, /\$\{globalThis\.deskIsViewer\?\.\(\) \? '' : '<details class="ct-admin">/, 'the Admin / Rebuild now box is owner-only');
+  assert.doesNotMatch(cv, /corr-history\/rebuild/, 'the Rebuild now button left the Correlations tab on 2 Jan 2027'); assert.match(fs.readFileSync(path.join(root, 'js', 'terminal', 'dataStatusView.js'), 'utf8'), /globalThis\.deskIsViewer\?\.\(\) \? '' : REBUILD_HTML/, 'and is owner-only on Data status');
 });
